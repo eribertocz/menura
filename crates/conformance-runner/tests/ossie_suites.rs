@@ -50,8 +50,9 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
         .count()
 }
 
-/// The Layer 2 cases the 0.5.0 slice compiles (issue #382), which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 7] = [
+/// The Layer 2 cases the 0.5.0 slice compiles (issue #382), and `a15`, which arrived at 4d70c2a
+/// and is in the same subset, which must pass (CS-4.6).
+const PASSING_QUERY_CASES: [&str; 8] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -59,6 +60,7 @@ const PASSING_QUERY_CASES: [&str; 7] = [
     "query/a06_nulls_follow_aggregate",
     "query/a07_empty_input_set",
     "query/a08_group_by_all_skips_measures",
+    "query/a15_null_measure_propagates",
 ];
 
 #[test]
