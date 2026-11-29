@@ -136,11 +136,16 @@ impl Parser<'_> {
     /// The call is read with the grammar's generic call form first (E0F-9.1), so a text the
     /// grammar rejects stays `E0F-01`: the arguments (with `*`, `DISTINCT`, or the `x AS type`
     /// of `TRY_CAST`), then an optional `WITHIN GROUP (ORDER BY …)` and `FILTER (WHERE …)`. An
-    /// `OVER (…)` after them makes it a windowed call (E0F-2.4); otherwise it is `E0F-02`.
+    /// `OVER (…)` after them makes it a windowed call (E0F-2.4), unless a call form E0F-9.4
+    /// rejects comes first: `OVER` exempts only itself, so that form stays `E0F-02`. Without
+    /// `OVER` the call is `E0F-02`.
     fn unsupported_call(&mut self, start: Span) -> Parsed<Expression> {
-        let operands = self.generic_call(start)?;
+        let call = self.generic_call(start)?;
         if self.keyword_at(0, "OVER") {
-            return self.windowed_call(start, operands);
+            return match call.rejected_form {
+                Some(error) => Err(error),
+                None => self.windowed_call(start, call.operands),
+            };
         }
         let name = self.text[start.start..start.end].to_owned();
         Err(ExpressionError::new(
@@ -149,29 +154,44 @@ impl Parser<'_> {
         ))
     }
 
-    /// Reads a call in the grammar's generic form, and returns the expressions it holds, in
-    /// written order.
-    fn generic_call(&mut self, start: Span) -> Parsed<Vec<Expression>> {
+    /// Reads a call in the grammar's generic form.
+    fn generic_call(&mut self, start: Span) -> Parsed<GenericCall> {
         let is_try_cast = self.text[start.start..start.end].eq_ignore_ascii_case("TRY_CAST");
         self.position += 2;
-        let mut operands = Vec::new();
+        let mut call = GenericCall {
+            operands: Vec::new(),
+            rejected_form: None,
+        };
         if is_try_cast {
-            operands.push(self.expression()?);
+            call.operands.push(self.expression()?);
             self.expect_keyword("AS")?;
             self.type_name()?;
             self.expect_symbol(Symbol::RightParenthesis)?;
         } else {
-            operands.extend(self.call_arguments()?.arguments);
+            let arguments = self.call_arguments()?;
+            if arguments.star {
+                call.reject(UNSUPPORTED_STAR, start);
+            }
+            if let Some(span) = arguments.distinct {
+                call.reject(UNSUPPORTED_DISTINCT, span);
+            }
+            call.operands.extend(arguments.arguments);
         }
         if self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP") {
+            call.reject(UNSUPPORTED_WITHIN_GROUP, self.next_span());
             self.position += 2;
             self.expect_symbol(Symbol::LeftParenthesis)?;
             let items = self.sort_items()?;
-            operands.extend(items.into_iter().map(|(expression, _)| expression));
+            call.operands
+                .extend(items.into_iter().map(|(expression, _)| expression));
             self.expect_symbol(Symbol::RightParenthesis)?;
         }
-        operands.extend(self.filter()?.map(|condition| *condition));
-        Ok(operands)
+        if self.keyword_at(0, "FILTER") && self.symbol_at(1, Symbol::LeftParenthesis) {
+            call.reject(UNSUPPORTED_FILTER, self.next_span());
+        }
+        call.operands
+            .extend(self.filter()?.map(|condition| *condition));
+        Ok(call)
     }
 
     /// A type name with optional parameters, as the grammar reads it: a word, then an optional
@@ -188,6 +208,28 @@ impl Parser<'_> {
         Ok(())
     }
 }
+
+/// A call read in the grammar's generic form.
+struct GenericCall {
+    /// The expressions it holds, in written order.
+    operands: Vec<Expression>,
+    /// The first call form E0F-9.4 rejects on a function outside E0F-10, from left to right.
+    rejected_form: Option<ExpressionError>,
+}
+
+impl GenericCall {
+    /// Records `construct` at `span`, unless an earlier form is already recorded.
+    fn reject(&mut self, construct: &'static str, span: Span) {
+        self.rejected_form.get_or_insert_with(|| {
+            ExpressionError::new(ExpressionErrorKind::UnsupportedConstruct(construct), span)
+        });
+    }
+}
+
+const UNSUPPORTED_STAR: &str = "* outside COUNT(*)";
+const UNSUPPORTED_DISTINCT: &str = "DISTINCT outside SUM and COUNT";
+const UNSUPPORTED_WITHIN_GROUP: &str = "WITHIN GROUP outside PERCENTILE_CONT and PERCENTILE_DISC";
+const UNSUPPORTED_FILTER: &str = "FILTER on a function that is not an aggregate of E0F-10.5";
 
 /// `E0F-02` when a function of E0F-10 gets a number of arguments it does not take.
 pub(super) fn check_arity(

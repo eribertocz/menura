@@ -50,7 +50,7 @@ fn parse_filter_text(location: &str, text: &str) -> Result<QueryFilter, ParseErr
             expression: filter.expression,
             windowed_calls: filter
                 .windowed_calls
-                .into_iter()
+                .iter()
                 .map(|call| windowed_call(text, call))
                 .collect(),
             origin: QueryLocation::new(location, None),
@@ -70,12 +70,11 @@ fn parse_filter_text(location: &str, text: &str) -> Result<QueryFilter, ParseErr
 }
 
 /// `call` with the text of `filter` it spans.
-fn windowed_call(filter: &str, call: WindowedCall) -> QueryWindowedCall {
+fn windowed_call(filter: &str, call: &WindowedCall) -> QueryWindowedCall {
     QueryWindowedCall {
         text: filter
             .get(call.span.start..call.span.end)
             .unwrap_or_default()
             .to_owned(),
-        operands: call.operands,
     }
 }

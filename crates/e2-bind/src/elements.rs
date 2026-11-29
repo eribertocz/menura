@@ -248,18 +248,16 @@ fn expression_reads(
     Ok(reads)
 }
 
-/// The references of a filter, in the order they appear in its text (E2-5.3), then those of
-/// its windowed calls, in the order they appear in each call (E1-3.2).
+/// The references of a filter, in the order they appear in its text (E2-5.3), those inside its
+/// windowed calls included (E1-3.2).
 fn resolve_filter<'tree>(
     filter: &'tree QueryFilter,
     scope: NameScope<'_>,
     resolver: &mut Resolver<'_>,
 ) -> Result<ResolvedFilter<'tree>, BindError> {
     let mut targets = Vec::new();
-    let windowed_operands = filter.windowed_calls.iter().flat_map(|call| &call.operands);
-    for (reference, expected) in std::iter::once(&filter.expression)
-        .chain(windowed_operands)
-        .flat_map(nodes)
+    for (reference, expected) in nodes(&filter.expression)
+        .into_iter()
         .filter_map(expected_reference)
     {
         let target = resolver

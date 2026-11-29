@@ -5,7 +5,7 @@
 //! a windowed call. In a query filter the call is recorded and parsing goes on (E1-3.2); in
 //! every other place it is an error.
 
-use menura_model::expression::{Expression, Literal};
+use menura_model::expression::{Expression, Literal, ScalarFunction};
 
 use super::{Parsed, Parser};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
@@ -16,8 +16,9 @@ impl Parser<'_> {
     /// A call starting at `start` that reads `operands` and whose next token is `OVER`.
     ///
     /// The clause's syntax error if it has one. Otherwise, in a query filter, the call is
-    /// recorded with its operands and the clause's expressions, and stands as `NULL` in the
-    /// tree; elsewhere it is [`ExpressionErrorKind::WindowFunction`] over the call and its
+    /// recorded and stands in the tree as `COALESCE(NULL, operands…)`, where the operands are
+    /// followed by the clause's expressions: a node that reads what the call reads, in written
+    /// order. Elsewhere it is [`ExpressionErrorKind::WindowFunction`] over the call and its
     /// clause.
     pub(super) fn windowed_call(
         &mut self,
@@ -28,8 +29,13 @@ impl Parser<'_> {
         let span = start.to(self.previous_span());
         match self.windowed_calls.as_mut() {
             Some(calls) => {
-                calls.push(WindowedCall { span, operands });
-                Ok(Expression::Literal(Literal::Null))
+                calls.push(WindowedCall { span });
+                Ok(Expression::Function {
+                    function: ScalarFunction::Coalesce,
+                    arguments: std::iter::once(Expression::Literal(Literal::Null))
+                        .chain(operands)
+                        .collect(),
+                })
             }
             None => Err(ExpressionError::new(
                 ExpressionErrorKind::WindowFunction,

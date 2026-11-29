@@ -110,24 +110,15 @@ fn field_in_metrics(columns: &[ResolvedColumn<'_>], sql_form: bool) -> Result<()
     Ok(())
 }
 
-/// Row 6: a filter holds no aggregate and no metric, the operands of its windowed calls
-/// included.
+/// Row 6: a filter holds no aggregate and no metric, inside its windowed calls included.
 fn aggregate_in_where(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagnostic> {
     let found = filters.iter().find(|filter| {
-        let windowed_operands = filter
-            .filter
-            .windowed_calls
-            .iter()
-            .flat_map(|call| &call.operands);
-        let aggregates = std::iter::once(&filter.filter.expression)
-            .chain(windowed_operands)
-            .flat_map(nodes)
-            .any(|node| {
-                matches!(
-                    node,
-                    Expression::Aggregate { .. } | Expression::MetricAggregate(_)
-                )
-            });
+        let aggregates = nodes(&filter.filter.expression).into_iter().any(|node| {
+            matches!(
+                node,
+                Expression::Aggregate { .. } | Expression::MetricAggregate(_)
+            )
+        });
         aggregates
             || filter
                 .targets

@@ -7,7 +7,7 @@
 mod support;
 
 use menura_e2_bind::BindCode;
-use menura_model::expression::{BinaryOperator, Expression, Literal};
+use menura_model::expression::{BinaryOperator, Expression, Literal, ScalarFunction};
 use menura_representations::query_tree::{QueryFilter, QueryTreeParts, QueryWindowedCall};
 
 use support::query::{column, count_rows_filter, dimension, filter, tree};
@@ -17,20 +17,40 @@ const ANALYST: &[&str] = &["analyst"];
 const FIRST: &str = "/query/nonportable_extensions/0/data/filters/0";
 const SECOND: &str = "/query/nonportable_extensions/0/data/filters/1";
 
-/// `NULL = 1`, the tree of `ROW_NUMBER() OVER (ORDER BY operands…) = 1`, with its windowed
-/// call reading `operands`.
+/// The tree of `ROW_NUMBER() OVER (ORDER BY operands…) = 1` at `pointer`: the windowed call
+/// stands as `COALESCE(NULL, operands…)`.
 fn windowed(pointer: &str, operands: Vec<Expression>) -> QueryFilter {
-    let mut windowed = filter(
-        pointer,
-        Expression::Binary {
-            operator: BinaryOperator::Equal,
-            left: Box::new(Expression::Literal(Literal::Null)),
-            right: Box::new(Expression::Literal(Literal::Text("1".to_owned()))),
+    windowed_then(pointer, operands, None)
+}
+
+/// As [`windowed`], then `AND later`.
+fn windowed_then(
+    pointer: &str,
+    operands: Vec<Expression>,
+    later: Option<Expression>,
+) -> QueryFilter {
+    let call = Expression::Function {
+        function: ScalarFunction::Coalesce,
+        arguments: std::iter::once(Expression::Literal(Literal::Null))
+            .chain(operands)
+            .collect(),
+    };
+    let comparison = Expression::Binary {
+        operator: BinaryOperator::Equal,
+        left: Box::new(call),
+        right: Box::new(Expression::Literal(Literal::Text("1".to_owned()))),
+    };
+    let expression = match later {
+        Some(later) => Expression::Binary {
+            operator: BinaryOperator::And,
+            left: Box::new(comparison),
+            right: Box::new(later),
         },
-    );
+        None => comparison,
+    };
+    let mut windowed = filter(pointer, expression);
     windowed.windowed_calls = vec![QueryWindowedCall {
         text: "ROW_NUMBER() OVER (ORDER BY orders.region)".to_owned(),
-        operands,
     }];
     windowed
 }
@@ -116,4 +136,24 @@ fn e1_3_2_aggregate_in_where_comes_before_window_in_where() {
         ]),
         (BindCode::AggregateInWhere, SECOND.to_owned())
     );
+}
+
+#[test]
+fn e2_5_3_names_inside_a_windowed_call_are_resolved_in_text_order() {
+    let query = tree(
+        vec![dimension(0, "orders.region")],
+        vec![],
+        QueryTreeParts {
+            filters: vec![windowed_then(
+                FIRST,
+                vec![column("orders.colour")],
+                Some(column("orders.shade")),
+            )],
+            ..QueryTreeParts::default()
+        },
+    );
+    let found = diagnostic(&query, ANALYST);
+    assert_eq!(found.code, BindCode::NameNotFound);
+    assert!(found.message.contains("colour"), "{}", found.message);
+    assert!(!found.message.contains("shade"), "{}", found.message);
 }
