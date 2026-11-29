@@ -135,3 +135,43 @@ fn oss_5_1_dataset_metric_references_reported_by_e0d_get_no_type() {
         "the qualifier `source` is a regular identifier"
     );
 }
+
+#[test]
+fn e0f_2_2_agg_in_a_dataset_metric_is_e0f_02_whatever_its_argument() {
+    for expression in [
+        "AGG(quantity)",
+        "agg(source.price)",
+        "AGG(orders.quantity)",
+        "AGG(total_quantity)",
+        "AGG(total_line_price)",
+        "AGG(undeclared)",
+        "SUM(quantity) + AGG(quantity)",
+        "COUNT(*) FILTER (WHERE AGG(quantity) > 0)",
+    ] {
+        let model = MODEL.replace(
+            "expression: {sql: SUM(source.price)}",
+            &format!("expression: {{sql: '{expression}'}}"),
+        );
+        let typing = type_development(&model);
+        let found: Vec<_> = typing
+            .warnings
+            .iter()
+            .filter(|warning| warning.pointer.as_str() == "/datasets/0/metrics/1/expression")
+            .collect();
+        assert_eq!(found.len(), 1, "{expression}");
+        assert_eq!(found[0].code.as_str(), "E0F-02", "{expression}");
+        assert!(
+            found[0].message.contains("measure relation"),
+            "{expression}: {}",
+            found[0].message
+        );
+        assert!(
+            typing
+                .unusable
+                .iter()
+                .any(|element| element.kind == ElementKind::DatasetMetric
+                    && element.pointer.as_str() == "/datasets/0/metrics/1"),
+            "{expression}"
+        );
+    }
+}

@@ -38,6 +38,9 @@ pub enum MetricAggregates<'resolver> {
     ReportedElsewhere,
     /// In a field or a dataset metric, where no metric may be read: `E0F-02`.
     OutsideSubset,
+    /// In a dataset metric of the development line: `AGG(…)`, whatever its argument, is
+    /// `E0F-02`, because a catalog `source` is never a measure relation (E0F-2.2, section 4.5).
+    NoMeasureRelation,
     /// In a derived formula: `AGG(m)` has the type and nullability of `m` (DER-5.1.3), which
     /// this resolver finds.
     Typed(&'resolver Resolver<'resolver>),
@@ -139,7 +142,7 @@ impl<'resolver> TypingScope<'resolver> {
         }
     }
 
-    /// The type of `AGG(metric)` (DER-5.1.2, DER-5.1.3).
+    /// The type of `AGG(metric)` (DER-5.1.2, DER-5.1.3, E0F-2.2).
     fn metric_aggregate(&self, metric: &Reference) -> Outcome<Typed> {
         match self.metric_aggregates {
             MetricAggregates::ReportedElsewhere => Err(Stop::ReportedElsewhere),
@@ -148,6 +151,13 @@ impl<'resolver> TypingScope<'resolver> {
                 format!(
                     "AGG({}) reads a metric, which only a model metric may do (DER-5.1.2)",
                     metric.name.text()
+                ),
+            ),
+            MetricAggregates::NoMeasureRelation => problem(
+                TypingCode::OutsideSubset,
+                format!(
+                    "AGG({}) in a dataset metric reads a measure of its source, but a catalog source is never a measure relation (E0F-2.2)",
+                    written(metric)
                 ),
             ),
             MetricAggregates::Typed(resolve) => resolve(metric),
@@ -222,6 +232,14 @@ pub(super) fn expect_text(typed: &Typed, role: &str) -> Outcome<()> {
 /// Whether any of `typed` can be NULL.
 pub(super) fn any_nullable(typed: &[Typed]) -> bool {
     typed.iter().any(|typed| typed.nullable)
+}
+
+/// `reference` as written, with its qualifier when it has one.
+fn written(reference: &Reference) -> String {
+    match &reference.qualifier {
+        Some(qualifier) => format!("{}.{}", qualifier.text(), reference.name.text()),
+        None => reference.name.text().to_owned(),
+    }
 }
 
 /// The type of a literal (E0F-9.3).

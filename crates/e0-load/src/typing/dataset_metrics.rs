@@ -1,7 +1,8 @@
 //! Types the dataset-scoped metrics of the development format (section 4.5), reading their
 //! references as E0.d resolves them: a bare name is a field of the metric's dataset, and
-//! `source.column` a column of the catalog relation of the dataset's `source`. A dataset metric
-//! reads no other metric: `AGG(…)` in it is `E0F-02` (DER-5.1.2).
+//! `source.column` a column of the catalog relation of the dataset's `source`. `AGG(…)` in a
+//! dataset metric, whatever its argument, is `E0F-02`: a catalog `source` is never a measure
+//! relation (E0F-2.2, section 4.5).
 
 use std::collections::HashMap;
 
@@ -34,7 +35,7 @@ pub(crate) fn type_dataset_metrics<'model>(
         let resolve = |reference: &Reference| reference_type(dataset, relation, fields, reference);
         for metric in &dataset.metrics {
             let typer = TypingScope::new(&resolve, Aggregates::Allowed)
-                .with_metric_aggregates(MetricAggregates::OutsideSubset);
+                .with_metric_aggregates(MetricAggregates::NoMeasureRelation);
             record(
                 scope,
                 &typer,
