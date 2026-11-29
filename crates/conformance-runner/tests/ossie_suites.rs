@@ -25,16 +25,28 @@ fn ossie_report() -> Result<&'static Report, &'static String> {
         .as_ref()
 }
 
-fn case_folders(suite: &str) -> usize {
-    let folder = conformance_directory()
-        .join("ossie")
-        .join(suite)
-        .join("cases");
+/// The number of `ost` scripts of `suite`; each gives at least one case (CS-4.4).
+fn scripts(suite: &str) -> usize {
+    let folder = conformance_directory().join("ossie").join(suite);
     fs::read_dir(folder)
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|entry| entry.path().is_dir())
+        .filter(|entry| {
+            entry
+                .path()
+                .extension()
+                .is_some_and(|extension| extension == "ost")
+        })
+        .count()
+}
+
+fn suite_cases(report: &Report, suite: &str) -> usize {
+    let prefix = format!("{suite}/");
+    report
+        .cases
+        .iter()
+        .filter(|case| case.id.as_str().starts_with(&prefix))
         .count()
 }
 
@@ -52,9 +64,32 @@ const PASSING_QUERY_CASES: [&str; 7] = [
 #[test]
 fn oss_2_3_every_vendored_case_is_reported() {
     let report = ossie_report().unwrap();
-    let expected = case_folders("wide_table") + case_folders("query");
-    assert_eq!(report.cases.len(), expected);
+    assert_eq!(suite_cases(report, "wide_table"), scripts("wide_table"));
+    assert!(suite_cases(report, "query") >= scripts("query"));
+    assert_eq!(
+        report.cases.len(),
+        suite_cases(report, "wide_table") + suite_cases(report, "query")
+    );
     assert!(!report.has_failures(), "{}", report.render());
+}
+
+#[test]
+fn cs_4_4_each_case_of_a_script_with_several_cases_has_its_case_id() {
+    let report = ossie_report().unwrap();
+    let ids: Vec<&str> = report
+        .cases
+        .iter()
+        .map(|case| case.id.as_str())
+        .filter(|id| id.starts_with("query/b08_many_to_many_chasm_trap"))
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "query/b08_many_to_many_chasm_trap#B8",
+            "query/b08_many_to_many_chasm_trap#B8a",
+            "query/b08_many_to_many_chasm_trap#B8b",
+        ]
+    );
 }
 
 #[test]
@@ -95,7 +130,7 @@ fn oss_2_4b_every_layer_3_case_is_run_and_compared() {
         .iter()
         .filter(|case| case.id.as_str().starts_with("wide_table/"))
         .collect();
-    assert_eq!(wide_table.len(), case_folders("wide_table"));
+    assert_eq!(wide_table.len(), scripts("wide_table"));
     for case in wide_table {
         match &case.status {
             CaseStatus::Passed => {}
@@ -128,7 +163,7 @@ fn cs_4_4_wide_table_cases_are_reported_under_their_rules() {
     let case = report
         .cases
         .iter()
-        .find(|case| case.id.as_str() == "wide_table/e22_ambiguous_path_dimension")
+        .find(|case| case.id.as_str() == "wide_table/e24_ambiguous_path_dimension")
         .unwrap();
     let rules: Vec<&str> = case.rules.iter().map(RuleId::as_str).collect();
     assert_eq!(rules, ["CS-4.4", "OSS-2.3"]);
@@ -168,7 +203,7 @@ fn cs_3_1_the_suites_are_vendored_at_the_tracked_commit() {
     let text = fs::read_to_string(conformance_directory().join("ossie/upstream.json")).unwrap();
     let upstream: serde_json::Value = serde_json::from_str(&text).unwrap();
     let commit = upstream["tracked_commit"].as_str().unwrap();
-    assert!(commit.starts_with("aa500d3"));
+    assert!(commit.starts_with("4d70c2a"));
     assert_eq!(commit.len(), 40);
 }
 

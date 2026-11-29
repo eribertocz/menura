@@ -1,7 +1,7 @@
 //! Runs a prepared Apache Ossie case through `core` (CS-4.4, CS-4.6): the model is loaded over
 //! the catalog schema built from the created tables (CS-4.4), the query envelope is compiled for the runner
 //! security context (CS-4.5), and the plan's rows on the fixture are compared with the expected
-//! rows, or the first error code with the expected one.
+//! table, or the first error code with the expected one.
 
 use duckdb::Connection;
 use menura_contracts::types::audit_record;
@@ -14,7 +14,7 @@ use crate::diagnostic_check::describe;
 use crate::execution::{ExecutionFailure, execute_plan};
 use crate::ossie::catalog_schema::catalog_schema_document;
 use crate::ossie::comparison::rows_mismatch;
-use crate::ossie::expected::{ExpectedResult, ExpectedRows};
+use crate::ossie::expected::{ExpectedResult, ExpectedTable};
 use crate::ossie::outer_order::has_outer_order_by;
 use crate::ossie::prepare::PreparedCase;
 
@@ -60,11 +60,11 @@ pub(crate) fn query_mismatch(
         (ExpectedResult::Error(code), CompileResult::Plan(_)) => Some(format!(
             "the query compiles, but the case expects the error {code}"
         )),
-        (ExpectedResult::Rows(_), CompileResult::Error(error)) => Some(format!(
+        (ExpectedResult::Table(_), CompileResult::Error(error)) => Some(format!(
             "the query does not compile: {}",
             describe(error.errors.first())
         )),
-        (ExpectedResult::Rows(expected), CompileResult::Plan(plan)) => {
+        (ExpectedResult::Table(expected), CompileResult::Plan(plan)) => {
             plan_rows_mismatch(&plan, expected, ordered(&prepared.query), connection)
         }
     }
@@ -73,7 +73,7 @@ pub(crate) fn query_mismatch(
 /// Executes `plan` on `connection` and compares its rows with `expected`.
 fn plan_rows_mismatch(
     plan: &CompiledPlanDocument,
-    expected: &ExpectedRows,
+    expected: &ExpectedTable,
     ordered: bool,
     connection: &Connection,
 ) -> Option<String> {

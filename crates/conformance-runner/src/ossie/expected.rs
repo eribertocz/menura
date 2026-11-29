@@ -1,197 +1,202 @@
-//! The expected result of an Apache Ossie case: rows or a first error code (CS-4.4, CS-4.6).
+//! The expected result of an Apache Ossie case, read from the expected output of its command
+//! (CS-4.4): a table, or the code of an error. The value before it, the expansion, is not
+//! normative and is ignored.
 
-use duckdb::Connection;
-use duckdb::types::Value;
-use serde::Deserialize;
+use crate::ossie::script_text::OutputPart;
 
-use crate::error::RunnerErrorKind;
-
-/// Expected rows, with the output names in query order.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ExpectedRows {
-    /// The output column names.
+/// An expected table: the column headers and, for each row, its cells. `None` is an empty cell,
+/// which is NULL; `Some` is the text of the cell.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExpectedTable {
+    /// The headers, in column order.
     pub columns: Vec<String>,
-    /// The rows; each has one value per column.
-    pub rows: Vec<Vec<Value>>,
+    /// The rows; each has one cell per column.
+    pub rows: Vec<Vec<Option<String>>>,
 }
 
 /// What a case expects.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExpectedResult {
-    /// The query returns these rows.
-    Rows(ExpectedRows),
-    /// The query fails with this first error code.
+    /// The query returns this table.
+    Table(ExpectedTable),
+    /// Compilation fails with this first error code.
     Error(String),
 }
 
-/// The fixture a wide-table case loads (`fixture` of `expected.json`, upstream
-/// `compliance/wide_table/README.md`).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum WideTableFixture {
-    /// `retail/`, the default when `fixture` is omitted.
-    #[default]
-    Retail,
-    /// `stores/` with one path from `store_sales` to `date_dim`.
-    Stores,
-    /// `stores/` with two paths from `store_sales` to `date_dim`.
-    StoresAmbiguous,
-}
-
-/// The fixture and the expected result of a wide-table case.
-#[derive(Debug, Clone, PartialEq)]
-pub struct WideTableExpectation {
-    /// The fixture to load.
-    pub fixture: WideTableFixture,
-    /// The expected result.
-    pub result: ExpectedResult,
-}
-
-/// `expected.json` of a wide-table case. Descriptive members (`title`, `question`, `behavior`,
-/// `spec`) are not read; unknown members are allowed because the suite runs unchanged (CS-3.1).
-#[derive(Deserialize)]
-struct ExpectedFile {
-    #[serde(default)]
-    fixture: WideTableFixture,
-    columns: Option<Vec<String>>,
-    rows: Option<Vec<Vec<serde_json::Value>>>,
-    error: Option<String>,
-}
-
-/// Parses the `expected.json` of a wide-table case.
-///
-/// A JSON number without a fraction or an exponent is an exact numeric, any other JSON number an
-/// approximate one, and `null` is SQL NULL (upstream "Comparing results").
+/// The expected result in `output`.
 ///
 /// # Errors
 ///
-/// Returns [`RunnerErrorKind::Malformed`] when the text is not JSON of that shape, when it gives
-/// both or neither of `error` and `columns` with `rows`, or when a value is not a scalar.
-pub fn parse_wide_table_expectation(text: &str) -> Result<WideTableExpectation, RunnerErrorKind> {
-    let file: ExpectedFile = serde_json::from_str(text)
-        .map_err(|error| RunnerErrorKind::Malformed(error.to_string()))?;
-    let result = match (file.error, file.columns, file.rows) {
-        (Some(code), None, None) => ExpectedResult::Error(code),
-        (None, Some(columns), Some(rows)) => ExpectedResult::Rows(ExpectedRows {
-            columns,
-            rows: rows
-                .iter()
-                .map(|row| row.iter().map(json_value).collect())
-                .collect::<Result<_, _>>()?,
-        }),
-        _ => {
-            return Err(RunnerErrorKind::Malformed(
-                "`expected.json` needs either `error` or both `columns` and `rows`".to_owned(),
-            ));
-        }
+/// Returns why `output` holds no single table or error: none, both, several, or a table whose
+/// lines are not border, header, border, rows and border.
+pub(crate) fn expected_result(output: &[OutputPart]) -> Result<ExpectedResult, String> {
+    let errors: Vec<&String> = output
+        .iter()
+        .filter_map(|part| match part {
+            OutputPart::Error(message) => Some(message),
+            _ => None,
+        })
+        .collect();
+    let table_lines: Vec<&str> = output
+        .iter()
+        .filter_map(|part| match part {
+            OutputPart::TableLine(line) => Some(line.as_str()),
+            _ => None,
+        })
+        .collect();
+    match (errors.as_slice(), table_lines.is_empty()) {
+        ([message], true) => Ok(ExpectedResult::Error(error_code(message))),
+        ([], false) => parse_table(&table_lines).map(ExpectedResult::Table),
+        ([], true) => Err("the case has no expected table or error".to_owned()),
+        _ => Err("the case expects more than one table or error".to_owned()),
+    }
+}
+
+/// The code of the error message `<code>: <message>`.
+fn error_code(message: &str) -> String {
+    message
+        .split_once(':')
+        .map_or(message, |(code, _)| code)
+        .trim()
+        .to_owned()
+}
+
+/// The table written by `lines`.
+fn parse_table(lines: &[&str]) -> Result<ExpectedTable, String> {
+    let is_border = |line: &&str| line.starts_with('+');
+    let (Some(first), Some(last)) = (lines.first(), lines.last()) else {
+        return Err("the table is empty".to_owned());
     };
-    Ok(WideTableExpectation {
-        fixture: file.fixture,
-        result,
-    })
+    let well_formed = lines.len() >= 4
+        && is_border(first)
+        && is_border(last)
+        && is_border(&lines[2])
+        && lines[1..lines.len() - 1]
+            .iter()
+            .enumerate()
+            .all(|(index, line)| index == 1 || line.starts_with('|'));
+    if !well_formed {
+        return Err("the table is not border, header, border, rows and border".to_owned());
+    }
+    let columns = table_cells(lines[1])?
+        .into_iter()
+        .map(Option::unwrap_or_default)
+        .collect::<Vec<_>>();
+    let rows = lines[3..lines.len() - 1]
+        .iter()
+        .map(|line| table_cells(line))
+        .collect::<Result<Vec<_>, _>>()?;
+    if rows.iter().any(|row| row.len() != columns.len()) {
+        return Err("a row of the table has not one cell per column".to_owned());
+    }
+    Ok(ExpectedTable { columns, rows })
 }
 
-/// A scalar of `expected.json` as a database value.
-fn json_value(value: &serde_json::Value) -> Result<Value, RunnerErrorKind> {
-    match value {
-        serde_json::Value::Null => Ok(Value::Null),
-        serde_json::Value::Bool(boolean) => Ok(Value::Boolean(*boolean)),
-        serde_json::Value::String(text) => Ok(Value::Text(text.clone())),
-        serde_json::Value::Number(number) => number_value(number),
-        serde_json::Value::Array(_) | serde_json::Value::Object(_) => Err(
-            RunnerErrorKind::Malformed(format!("expected value `{value}` is not a scalar")),
-        ),
+/// The cells of the table line `line`: separated by `|`, read without their padding spaces. An
+/// empty cell is `None`; a cell that starts with `"` is a quoted string with the escapes of JSON.
+pub(crate) fn table_cells(line: &str) -> Result<Vec<Option<String>>, String> {
+    let mut rest = line
+        .strip_prefix('|')
+        .ok_or_else(|| format!("the table line `{line}` does not start with `|`"))?;
+    let mut cells = Vec::new();
+    while !rest.is_empty() {
+        let trimmed = rest.trim_start_matches(' ');
+        let (cell, after) = if trimmed.starts_with('"') {
+            let (text, after) = quoted_cell(trimmed)?;
+            (Some(text), after.trim_start_matches(' '))
+        } else {
+            let end = trimmed
+                .find('|')
+                .ok_or_else(|| format!("the table line `{line}` does not end with `|`"))?;
+            let text = trimmed[..end].trim_end_matches(' ');
+            ((!text.is_empty()).then(|| text.to_owned()), &trimmed[end..])
+        };
+        rest = after
+            .strip_prefix('|')
+            .ok_or_else(|| format!("a cell of the table line `{line}` is not closed by `|`"))?;
+        cells.push(cell);
     }
+    Ok(cells)
 }
 
-fn number_value(number: &serde_json::Number) -> Result<Value, RunnerErrorKind> {
-    if let Some(integer) = number.as_i64() {
-        return Ok(Value::BigInt(integer));
+/// The quoted cell at the start of `text`, decoded with the escapes of JSON, and the text after
+/// it.
+fn quoted_cell(text: &str) -> Result<(String, &str), String> {
+    let mut escaped = false;
+    for (index, character) in text.char_indices().skip(1) {
+        match character {
+            _ if escaped => escaped = false,
+            '\\' => escaped = true,
+            '"' => {
+                let quoted = &text[..=index];
+                let value: String = serde_json::from_str(quoted)
+                    .map_err(|error| format!("the quoted cell {quoted} is invalid: {error}"))?;
+                return Ok((value, &text[index + 1..]));
+            }
+            _ => {}
+        }
     }
-    if let Some(integer) = number.as_u64() {
-        return Ok(Value::HugeInt(i128::from(integer)));
-    }
-    number
-        .as_f64()
-        .map(Value::Double)
-        .ok_or_else(|| RunnerErrorKind::Malformed(format!("number `{number}` is out of range")))
-}
-
-/// Runs the `expected.sql` of a Layer 2 case on the prepared fixture to obtain the expected rows
-/// (CS-4.6).
-///
-/// # Errors
-///
-/// Returns the `DuckDB` error when the statement fails.
-pub fn expected_rows_of(connection: &Connection, sql: &str) -> Result<ExpectedRows, duckdb::Error> {
-    let mut statement = connection.prepare(sql)?;
-    let rows = statement
-        .query_map([], |row| {
-            let count = row.as_ref().column_count();
-            (0..count).map(|index| row.get::<_, Value>(index)).collect()
-        })?
-        .collect::<Result<Vec<Vec<Value>>, _>>()?;
-    Ok(ExpectedRows {
-        columns: statement.column_names(),
-        rows,
-    })
+    Err(format!("the quoted cell {text} is not closed"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn cs_4_4_reads_rows_with_exact_and_approximate_numbers() {
-        let text = r#"{"title": "t", "columns": ["region", "n", "x"],
-                       "rows": [["EAST", 350, 1.5], [null, 0, 2e0]]}"#;
-        let expectation = parse_wide_table_expectation(text).unwrap();
-        assert_eq!(expectation.fixture, WideTableFixture::Retail);
-        let ExpectedResult::Rows(rows) = expectation.result else {
-            panic!("rows expected");
-        };
-        assert_eq!(rows.columns, ["region", "n", "x"]);
-        assert_eq!(
-            rows.rows,
-            [
-                vec![
-                    Value::Text("EAST".to_owned()),
-                    Value::BigInt(350),
-                    Value::Double(1.5)
-                ],
-                vec![Value::Null, Value::BigInt(0), Value::Double(2.0)],
-            ]
-        );
+    fn lines(text: &str) -> Vec<OutputPart> {
+        text.lines()
+            .map(|line| OutputPart::TableLine(line.to_owned()))
+            .collect()
     }
 
     #[test]
-    fn cs_4_4_reads_the_expected_error_and_the_fixture() {
-        let text = r#"{"fixture": "stores_ambiguous", "error": "E_AMBIGUOUS_PATH"}"#;
-        let expectation = parse_wide_table_expectation(text).unwrap();
-        assert_eq!(expectation.fixture, WideTableFixture::StoresAmbiguous);
-        assert_eq!(
-            expectation.result,
-            ExpectedResult::Error("E_AMBIGUOUS_PATH".to_owned())
-        );
-    }
-
-    #[test]
-    fn cs_4_4_rejects_an_expectation_with_both_rows_and_an_error() {
-        let text = r#"{"columns": ["n"], "rows": [[1]], "error": "E_NO_PATH"}"#;
-        assert!(matches!(
-            parse_wide_table_expectation(text),
-            Err(RunnerErrorKind::Malformed(_))
+    fn cs_4_4_reads_the_expected_table_after_the_expansion() {
+        let mut output = vec![OutputPart::Value("{_|\nSELECT 1\n|_} : string".to_owned())];
+        output.extend(lines(
+            "+--------+-----+\n| region | n   |\n+--------+-----+\n| NORTH  |     |\n|   WEST | 300 |\n+--------+-----+",
         ));
+        assert_eq!(
+            expected_result(&output),
+            Ok(ExpectedResult::Table(ExpectedTable {
+                columns: vec!["region".to_owned(), "n".to_owned()],
+                rows: vec![
+                    vec![Some("NORTH".to_owned()), None],
+                    vec![Some("WEST".to_owned()), Some("300".to_owned())],
+                ],
+            }))
+        );
     }
 
     #[test]
-    fn cs_4_6_runs_expected_sql_to_obtain_the_rows() {
-        let connection = Connection::open_in_memory().unwrap();
-        let sql =
-            "-- comment\nSELECT *\nFROM (VALUES (29025.00, 14)) AS expected (sum_sal, emp_count);";
-        let rows = expected_rows_of(&connection, sql).unwrap();
-        assert_eq!(rows.columns, ["sum_sal", "emp_count"]);
-        assert_eq!(rows.rows.len(), 1);
-        assert_eq!(rows.rows[0][1], Value::Int(14));
+    fn cs_4_4_a_quoted_cell_is_literal_text() {
+        assert_eq!(
+            table_cells("| \"\" | \"a|b\" | \" x\\n\" |"),
+            Ok(vec![
+                Some(String::new()),
+                Some("a|b".to_owned()),
+                Some(" x\n".to_owned())
+            ])
+        );
+    }
+
+    #[test]
+    fn cs_4_4_an_expected_error_keeps_only_its_code() {
+        let output = [OutputPart::Error(
+            "E_AMBIGUOUS_PATH: 2 paths lead from store_sales to date_dim".to_owned(),
+        )];
+        assert_eq!(
+            expected_result(&output),
+            Ok(ExpectedResult::Error("E_AMBIGUOUS_PATH".to_owned()))
+        );
+    }
+
+    #[test]
+    fn cs_4_4_a_case_needs_exactly_one_table_or_error() {
+        assert!(expected_result(&[]).is_err());
+        let mut both = lines("+---+\n| a |\n+---+\n+---+");
+        both.push(OutputPart::Error("E_X: y".to_owned()));
+        assert!(expected_result(&both).is_err());
+        assert!(expected_result(&lines("+---+\n| a |\n| 1 |\n+---+")).is_err());
+        assert!(expected_result(&lines("+---+\n| a |\n+---+\n| 1 | 2 |\n+---+")).is_err());
     }
 }

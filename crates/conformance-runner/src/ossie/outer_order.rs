@@ -1,5 +1,5 @@
-//! Whether a Layer 2 query orders its result: upstream `compliance/query/README.md` ("Comparing
-//! results") compares the row order only when `query.ossie.sql` has `ORDER BY`.
+//! Whether a Layer 2 query orders its result: the row order is compared only for a Layer 2 query
+//! with `ORDER BY` (CS-4.4, "Comparison").
 
 /// Whether the outermost query of `sql` has `ORDER BY`. Comments, quoted text and everything
 /// inside parentheses (subqueries, window definitions) are skipped.

@@ -1,9 +1,11 @@
-//! The two vendored Apache Ossie suites and the discovery of their cases (CS-3.1).
+//! The two vendored Apache Ossie suites and the discovery of their cases (CS-3.1, CS-4.4).
 
 use std::path::{Path, PathBuf};
 
 use crate::case::RuleId;
 use crate::error::{RunnerError, RunnerErrorKind};
+use crate::fixture::read_text;
+use crate::ossie::script_cases::{CaseReading, read_script};
 use crate::runner::list_directory;
 
 /// A vendored Apache Ossie suite.
@@ -50,67 +52,77 @@ impl Suite {
     }
 }
 
-/// One case of a vendored suite: a folder under `<suite>/cases/`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// One case of a vendored suite: a case of a script `<suite>/<script>.ost`.
+#[derive(Debug, Clone, PartialEq)]
 pub struct OssieCase {
     /// The suite the case belongs to.
     pub suite: Suite,
-    /// The name of the case folder, such as `a01_shared_dimension`.
-    pub name: String,
+    /// The name of the script, without `.ost`, such as `a01_shared_dimension`.
+    pub script: String,
     /// The folder of the suite, `conformance/ossie/<suite>/`.
     pub suite_directory: PathBuf,
+    /// The case as read from its script, with its case id.
+    pub reading: CaseReading,
 }
 
 impl OssieCase {
-    /// The key of the case in `expected-failures.yaml` and in the report:
-    /// `<suite folder>/<case folder>`.
+    /// The identity of the case (CS-4.4), its key in `expected-failures.yaml` (OSS-2.4) and in
+    /// the report: `<suite>/<script>`, or `<suite>/<script>#<case id>` in a script with several
+    /// cases.
     #[must_use]
     pub fn key(&self) -> String {
-        format!("{}/{}", self.suite.folder_name(), self.name)
+        let base = format!("{}/{}", self.suite.folder_name(), self.script);
+        match &self.reading.id {
+            Some(id) => format!("{base}#{id}"),
+            None => base,
+        }
     }
 
-    /// The folder holding the case files.
+    /// The path of the script that holds the case.
     #[must_use]
-    pub fn folder(&self) -> PathBuf {
-        self.suite_directory.join("cases").join(&self.name)
+    pub fn script_path(&self) -> PathBuf {
+        self.suite_directory.join(format!("{}.ost", self.script))
     }
 }
 
-/// Every case of every suite under `ossie_directory`, suites in [`Suite::ALL`] order and cases
-/// sorted by folder name.
+/// Every case of every suite under `ossie_directory`: suites in [`Suite::ALL`] order, scripts
+/// sorted by name, and the cases of a script in script order.
 ///
 /// # Errors
 ///
-/// Returns a [`RunnerError`] when a `cases` folder cannot be read or a case folder name is not
-/// UTF-8.
+/// Returns a [`RunnerError`] when a suite folder or a script cannot be read, or a script name is
+/// not UTF-8. A script that cannot be read as CS-4.4 says still gives its cases, each with the
+/// reason.
 pub fn discover_cases(ossie_directory: &Path) -> Result<Vec<OssieCase>, RunnerError> {
     let mut cases = Vec::new();
     for suite in Suite::ALL {
         let suite_directory = ossie_directory.join(suite.folder_name());
-        for folder in list_directory(&suite_directory.join("cases"))? {
-            if !folder.is_dir() {
+        for path in list_directory(&suite_directory)? {
+            if !path.is_file() || path.extension().is_none_or(|extension| extension != "ost") {
                 continue;
             }
-            let name = folder_name(&folder)?;
-            cases.push(OssieCase {
-                suite,
-                name,
-                suite_directory: suite_directory.clone(),
-            });
+            let script = script_name(&path)?;
+            for reading in read_script(&read_text(&path)?) {
+                cases.push(OssieCase {
+                    suite,
+                    script: script.clone(),
+                    suite_directory: suite_directory.clone(),
+                    reading,
+                });
+            }
         }
     }
     Ok(cases)
 }
 
-fn folder_name(folder: &Path) -> Result<String, RunnerError> {
-    folder
-        .file_name()
+fn script_name(path: &Path) -> Result<String, RunnerError> {
+    path.file_stem()
         .and_then(|name| name.to_str())
         .map(str::to_owned)
         .ok_or_else(|| {
             RunnerError::new(
-                RunnerErrorKind::Malformed("the case folder name is not UTF-8".to_owned()),
-                folder,
+                RunnerErrorKind::Malformed("the script name is not UTF-8".to_owned()),
+                path,
             )
         })
 }
@@ -119,6 +131,18 @@ fn folder_name(folder: &Path) -> Result<String, RunnerError> {
 mod tests {
     use super::*;
 
+    fn case(id: Option<&str>) -> OssieCase {
+        OssieCase {
+            suite: Suite::Query,
+            script: "b08_many_to_many_chasm_trap".to_owned(),
+            suite_directory: PathBuf::from("ossie/query"),
+            reading: CaseReading {
+                id: id.map(str::to_owned),
+                case: Err("unread".to_owned()),
+            },
+        }
+    }
+
     #[test]
     fn oss_2_4b_only_the_layer_3_suite_blocks() {
         assert!(Suite::WideTable.blocks());
@@ -126,16 +150,15 @@ mod tests {
     }
 
     #[test]
-    fn cs_4_3_case_keys_name_the_suite_and_the_folder() {
-        let case = OssieCase {
-            suite: Suite::WideTable,
-            name: "a01_shared_dimension".to_owned(),
-            suite_directory: PathBuf::from("ossie/wide_table"),
-        };
-        assert_eq!(case.key(), "wide_table/a01_shared_dimension");
+    fn cs_4_4_the_identity_of_a_case_names_the_suite_the_script_and_the_case_id() {
+        assert_eq!(case(None).key(), "query/b08_many_to_many_chasm_trap");
         assert_eq!(
-            case.folder(),
-            Path::new("ossie/wide_table/cases/a01_shared_dimension")
+            case(Some("B8a")).key(),
+            "query/b08_many_to_many_chasm_trap#B8a"
+        );
+        assert_eq!(
+            case(None).script_path(),
+            Path::new("ossie/query/b08_many_to_many_chasm_trap.ost")
         );
     }
 }

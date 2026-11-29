@@ -81,7 +81,7 @@ pub(crate) fn expected_cell(
 }
 
 /// An exact number written with an optional `-`, digits and an optional fraction.
-fn exact_of_text(text: &str) -> Option<Cell> {
+pub(crate) fn exact_of_text(text: &str) -> Option<Cell> {
     let unsigned = text.strip_prefix('-').unwrap_or(text);
     let (whole, fraction) = unsigned.split_once('.').unwrap_or((unsigned, ""));
     let all_digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
@@ -98,7 +98,7 @@ fn exact_of_text(text: &str) -> Option<Cell> {
 }
 
 /// An exact number without trailing fraction zeros, so that `45` and `45.00` are equal.
-fn exact_cell(mut mantissa: i128, mut scale: u32) -> Cell {
+pub(crate) fn exact_cell(mut mantissa: i128, mut scale: u32) -> Cell {
     while scale > 0 && mantissa % 10 == 0 {
         mantissa /= 10;
         scale -= 1;
@@ -125,7 +125,7 @@ fn describe_cell(cell: &Cell) -> String {
     }
 }
 
-fn describe_exact(mantissa: i128, scale: u32) -> String {
+pub(crate) fn describe_exact(mantissa: i128, scale: u32) -> String {
     let digits = mantissa.unsigned_abs().to_string();
     let sign = if mantissa < 0 { "-" } else { "" };
     let Ok(scale) = usize::try_from(scale) else {
