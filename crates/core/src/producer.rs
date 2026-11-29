@@ -14,7 +14,7 @@ pub(crate) const OSSIE_NORMATIVE: &str = "0.1.1";
 
 /// The Apache Ossie development commit the compiler tracks, as
 /// `conformance/ossie/upstream.json` records it (OSS-5.1).
-pub(crate) const OSSIE_TRACKED_COMMIT: &str = "aa500d37894c3d62c96cdce4192cbecea4d7f06a";
+pub(crate) const OSSIE_TRACKED_COMMIT: &str = "4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1";
 
 /// The producer of every compiled plan: the compiler version, the Apache Ossie release and
 /// commit, and the version of the time-zone database E1 uses (E6-5.5).
