@@ -74,7 +74,17 @@ pub(super) fn reads(
 /// its position among the model's populations. The node only joins the dependency graph: it
 /// is never listed as an unusable element.
 struct PopulationNodes {
-    nodes: Vec<(Name, JsonPointer)>,
+    nodes: Vec<PopulationNode>,
+}
+
+/// One population in the dependency graph.
+struct PopulationNode {
+    /// Its name, as declared.
+    name: Name,
+    /// The JSON Pointer of the dataset that declares it.
+    dataset: JsonPointer,
+    /// Its graph node.
+    node: JsonPointer,
 }
 
 impl PopulationNodes {
@@ -84,24 +94,41 @@ impl PopulationNodes {
             .populations
             .iter()
             .enumerate()
-            .map(|(position, population)| {
-                (
-                    Name::declared(&population.name),
-                    population_node(population, position),
-                )
+            .map(|(position, population)| PopulationNode {
+                name: Name::declared(&population.name),
+                dataset: population.dataset.clone(),
+                node: population_node(population, position),
             })
             .collect();
         Self { nodes }
     }
 
-    /// The nodes of the populations named `name`, written as declared; one in a valid model,
-    /// where population names are unique (POP-4.3).
+    /// The nodes of the populations of the model named `name`, written as declared; one in a
+    /// valid model, where population names are unique (POP-4.3).
     fn named<'nodes>(&'nodes self, name: &str) -> impl Iterator<Item = &'nodes JsonPointer> {
+        self.matching(name, None)
+    }
+
+    /// The nodes of the populations named `name` that the dataset at `dataset` declares.
+    fn named_on<'nodes>(
+        &'nodes self,
+        name: &str,
+        dataset: &'nodes JsonPointer,
+    ) -> impl Iterator<Item = &'nodes JsonPointer> {
+        self.matching(name, Some(dataset))
+    }
+
+    fn matching<'nodes>(
+        &'nodes self,
+        name: &str,
+        dataset: Option<&'nodes JsonPointer>,
+    ) -> impl Iterator<Item = &'nodes JsonPointer> {
         let wanted = Name::declared(name);
         self.nodes
             .iter()
-            .filter(move |(declared, _)| *declared == wanted)
-            .map(|(_, node)| node)
+            .filter(move |population| population.name == wanted)
+            .filter(move |population| dataset.is_none_or(|dataset| population.dataset == *dataset))
+            .map(|population| &population.node)
     }
 }
 
@@ -235,26 +262,31 @@ fn relationship_reads(
         }
     }
     if let Some(declaration) = input.extensions.temporal_declaration(&relationship.pointer) {
-        let from = relationship
-            .from
-            .as_ref()
-            .and_then(|end| index.dataset(&end.name));
-        read.extend(temporal_reads(populations, from, declaration));
+        let [from, to] = [&relationship.from, &relationship.to]
+            .map(|end| end.as_ref().and_then(|end| index.dataset(&end.name)));
+        read.extend(temporal_reads(populations, from, to, declaration));
     }
     read
 }
 
-/// The `from_time` field of `from`, when it resolves, and the population that `declaration`
-/// names.
+/// The `from_time` field of `from` and the population of `to` that `declaration` names, each
+/// when it resolves: the population is looked up on `to` only (VAL-2.3).
 fn temporal_reads(
     populations: &PopulationNodes,
     from: Option<&DatasetOutline<'_>>,
+    to: Option<&DatasetOutline<'_>>,
     declaration: &TemporalDeclaration,
 ) -> Vec<JsonPointer> {
     let mut read = Vec::new();
     if let Some(field) = from.and_then(|from| from.field(&Name::declared(&declaration.from_time))) {
         read.push(field.pointer.clone());
     }
-    read.extend(populations.named(&declaration.population).cloned());
+    if let Some(to) = to {
+        read.extend(
+            populations
+                .named_on(&declaration.population, &to.pointer)
+                .cloned(),
+        );
+    }
     read
 }

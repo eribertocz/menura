@@ -1,0 +1,17 @@
+id: e0-unusable-population-periodic-001
+rules: [E0-4.2a, ADD-5.1.7]
+model: e0-unusable-population
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  reference_time: "2026-11-15T12:00:00-04:00"
+  time_zone: UTC
+  query:
+    dimensions: [debt.period]
+    metrics:
+      - {metric: roster_balance, alias: roster_balance}
+expect:
+  outcome: error
+  error: E0D-03
+  warnings: [W0D-01]

@@ -50,5 +50,5 @@
   "contract": "menura.integrity_checks",
   "contract_version": "@schema",
   "dialect": "duckdb",
-  "model_hash": "79e67f2174b8ee7b86afb0f744976059bc7d905bdea3e06e0960f879c0f74412"
+  "model_hash": "c2fb6db5a6cf801cfe2da7846de048c9188c7a0eee8e45b197a13d6fe3490c38"
 }
