@@ -14,7 +14,7 @@ an extension (population conditions, row policies, summary definitions).
 | Category | Accepted |
 |---|---|
 | Literals | Text, number, boolean, `DATE '…'`, `TIME '…'`, `TIMESTAMP '…'`, `TIMESTAMP_NTZ '…'`, `NULL` (E0F-9.3) |
-| References | `dataset.field` in metrics; `source` columns in field expressions; `AGG(metric)` only in derived and context metrics; `AGG(…)` in a development-line dataset metric, whatever its argument, is `E0F-02`, because a `source` is never a measure relation (section 4.5); `USER_ATTRIBUTE('name')` only in row policies |
+| References | `dataset.field` in metrics; `source` columns in field expressions; `AGG(metric)` only in derived and context metrics; `AGG(reference)` in a development-line dataset metric, whatever the reference names, is `E0F-02`, reported in written order like every other typing problem (a form the grammar does not accept as `AGG`, such as `AGG(1)` or `AGG(*)`, stays `E0F-01`), because a `source` is never a measure relation (section 4.5); `USER_ATTRIBUTE('name')` only in row policies |
 | Operators | Arithmetic (including `%`), comparison (including `!=`), `AND`, `OR`, `NOT`, `IS [NOT] NULL`, `IS [NOT] DISTINCT FROM`, `[NOT] IN (list)`, `BETWEEN`, `LIKE`, `ILIKE`, `||` |
 | Conditionals | Simple and searched `CASE`, and the conditional functions of E0F-10.4 |
 | Conversion | `CAST(x AS type)` with the target types of E0F-11 |
@@ -24,7 +24,7 @@ an extension (population conditions, row policies, summary definitions).
 - **E0F-2.3** Forbidden everywhere: subqueries, non-deterministic functions and engine-specific functions. `CURRENT_DATE` and `CURRENT_TIMESTAMP` are allowed and are resolved at compilation from the query's `reference_time` and `time_zone`, never from a clock; a query that needs them without `reference_time` fails with `EQRY-03`.
 - **E0F-2.4** Window functions are part of `OSSIE_SQL_2026` but not of version 1; in metrics they produce `E_DEFERRED_WINDOWED_METRIC`, as in Apache Ossie Layer 3.
 - **E0F-2.5** Numeric semantics follow Apache Ossie: `/` is true division, also between integers; `ROUND` rounds half away from zero.
-- **E0F-2.6** Everything else the language allows is outside the subset (`E0F-02`): `TRY_CAST`, the RECOMMENDED and EXPERIMENTAL functions, dialect functions, and any function or form E0F-10 does not list. The REQUIRED functions the subset leaves out are deviation DEV-10. A call to `METRIC`, in any capitalization, is also `E0F-02`: Apache Ossie reserves the name for metric definition and forbids `OSSIE_SQL_2026` expressions to call it. The reservation covers only the call: a field, metric or column named `metric` stays valid.
+- **E0F-2.6** Everything else the language allows is outside the subset (`E0F-02`): `TRY_CAST`, the RECOMMENDED and EXPERIMENTAL functions, dialect functions, and any function or form E0F-10 does not list. The REQUIRED functions the subset leaves out are deviation DEV-10. A call to `METRIC`, in any capitalization, is also `E0F-02`, unless it carries `OVER`, which is a windowed call like any other (E0F-2.4): Apache Ossie reserves the name for metric definition and forbids `OSSIE_SQL_2026` expressions to call it. The reservation covers only the call: a field, metric or column named `metric` stays valid.
 
 The source of E0F-9 to E0F-11 is Apache Ossie `core-spec/expression_language.md`,
 `core-spec/grammar/OssieExpression.g4` and `compliance/expressions/` at the tracked commit

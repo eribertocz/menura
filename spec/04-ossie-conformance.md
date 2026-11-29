@@ -59,7 +59,7 @@ the same internal model:
 | `expression: {dialects: […]}` | As in 0.1.1 |
 | `expression` with both `sql` and `dialects` | `sql` is compiled, as `OSSIE_SQL_2026`; the `dialects` entries are kept and not compiled, with `W0B-01` for each entry in a dialect other than `ANSI_SQL`, and no `W0B-02` |
 | `datatype` on fields and metrics | Checked against the catalog type; a mismatch is `E0F-03` |
-| Dataset-scoped `metrics` | Dataset metrics: one component each, referenced as `dataset.metric`. In their expressions a bare name is a field of that dataset, `source.column` is a source column, and `COUNT(*)` counts the dataset's rows. `AGG(…)`, whatever its argument, is outside the accepted subset (`E0F-02`, E0F-2.2): the catalog schema declares no measure columns, so a dataset's `source` is never a measure relation, and Apache Ossie Metric Scoping rule 9 requires rejecting the call |
+| Dataset-scoped `metrics` | Dataset metrics: one component each, referenced as `dataset.metric`. In their expressions a bare name is a field of that dataset, `source.column` is a source column, and `COUNT(*)` counts the dataset's rows. `AGG(reference)`, whatever the reference names, is outside the accepted subset (`E0F-02`, E0F-2.2): the catalog schema declares no measure columns, so a dataset's `source` is never a measure relation, and Apache Ossie Metric Scoping rule 9 requires rejecting the call |
 | `version: 0.3.0.dev0` (or the tracked commit's version) | Accepted instead of E0B-3.1 |
 | `datatype` values | Mapped to logical kinds by the table of OSS-5.2 |
 | `nonportable_extensions` with object `data` | Extensions; ours use the same keys as in MDL-2 |
