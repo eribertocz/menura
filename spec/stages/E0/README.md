@@ -48,7 +48,7 @@ Run in this order. A substage runs only if the substages it depends on succeeded
 | Unknown development-line `datatype` (OSS-5.2) | Unusable | `W0B-03` | `E0B-09` |
 | `E0C-*` (extensions), except `E0C-37` | Reject | — | — |
 | `E0C-37` (`AGG()` of a model metric outside derived and context metrics) | Unusable | `W0G-01` | `E0C-37` |
-| `E0D-01` duplicate names (DEV-2), `E0D-02` source not in catalog (DEV-3), `E0D-08` | Reject | — | — |
+| `E0D-01` duplicate names, including a field named twice in one key (DEV-2, E0D-3.1), `E0D-02` source not in catalog (DEV-3), `E0D-08` | Reject | — | — |
 | `E0D-03`–`E0D-07` (missing references) | Unusable | `W0D-01` | The `E0D` code |
 | `E0E-01`, `E0E-02` (relationships) | Unusable (relationship) | `W0E-04` | `E_NAME_NOT_FOUND` when named, otherwise the path errors of E3 |
 | `E0F-*` (expressions and types, including outside the subset) | Unusable | `W0F-01` | The `E0F` code |
