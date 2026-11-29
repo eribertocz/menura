@@ -4,9 +4,10 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.2.0**: temporal validity, the executor contract, `sql_metrics` in `describe` and
-> `sources` in the model dependencies, and SQL-form lookup by position
-> ([roadmap 7.2](spec/07-roadmap.md)).
+> Status: **1.2.1**: the 1.2.0 feature set (temporal validity, the executor contract,
+> `sql_metrics` in `describe`, `sources` in the model dependencies, and SQL-form lookup by
+> position; [roadmap 7.2](spec/07-roadmap.md)) plus fixes for a summary branch that keeps a
+> Join (#664) and unusable populations (#652).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
