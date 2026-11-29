@@ -177,6 +177,39 @@ mod tests {
     }
 
     #[test]
+    fn cs_4_4_the_sql_commands_before_a_case_run_in_order_after_its_fixture() {
+        let suite = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/ossie/query");
+        let case = ScriptCase {
+            id: None,
+            line: 1,
+            fixture: Some("scott".to_owned()),
+            model_path: "scott/scott_model.ossie.yaml".to_owned(),
+            setup_sql: vec![
+                "CREATE TABLE scott.setup_rows AS SELECT COUNT(*) AS n FROM scott.emp".to_owned(),
+                "INSERT INTO scott.setup_rows SELECT n + 1 FROM scott.setup_rows".to_owned(),
+                "SELECT * FROM scott.setup_rows".to_owned(),
+            ],
+            question: Question::Sql("SELECT 1".to_owned()),
+            expected: ExpectedResult::Error("E_X".to_owned()),
+        };
+        let (prepared, connection) = prepare_case(&case, &suite, &json!({})).unwrap();
+        let counts: Vec<i64> = connection
+            .prepare("SELECT n FROM scott.setup_rows ORDER BY n")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(counts, [14, 15]);
+        assert!(
+            prepared
+                .created_tables
+                .iter()
+                .any(|table| table.source == "scott.setup_rows")
+        );
+    }
+
+    #[test]
     fn cs_4_4_connect_runs_the_fixture_script_of_the_suite() {
         let suite = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/ossie/query");
         let script = data_script(Some("scott"), &suite).unwrap();

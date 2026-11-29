@@ -34,9 +34,9 @@ pub struct ScriptCase {
     pub fixture: Option<String>,
     /// The path of the model document, relative to the suite's folder.
     pub model_path: String,
-    /// The SQL commands that precede the case in its script, in script order, without their
-    /// terminating `;`. The runner executes them on `DuckDB`, without the compiler, after the
-    /// fixture; their expected output is ignored.
+    /// The SQL commands between the last `connect` before the case and the case, in script
+    /// order, without their terminating `;`. The runner executes them on `DuckDB`, without the
+    /// compiler, after the fixture of that `connect`; their expected output is ignored.
     pub setup_sql: Vec<String>,
     /// The query of the case.
     pub question: Question,
@@ -49,7 +49,8 @@ pub struct ScriptCase {
 struct Setup {
     fixture: Option<String>,
     models: Vec<(String, String)>,
-    /// Every SQL command so far: `connect` does not forget them.
+    /// The SQL commands since the last `connect`, which forgets the earlier ones with the
+    /// connection they ran on, as `ost` does.
     sql_commands: Vec<String>,
 }
 
@@ -70,8 +71,10 @@ pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
         let located = |reason: String| format!("line {}: {reason}", command.line);
         match parse_call(&command.body).map_err(located)? {
             ScriptCall::Connect(fixture) => {
-                setup.fixture = Some(fixture);
-                setup.models.clear();
+                setup = Setup {
+                    fixture: Some(fixture),
+                    ..Setup::default()
+                };
             }
             ScriptCall::Set { property, value } => {
                 if (property.as_str(), value.as_str()) != DOUBLE_DIGITS {
@@ -330,6 +333,21 @@ mod tests {
             ]
         );
         assert_eq!(cases[1].fixture.as_deref(), Some("scott"));
+    }
+
+    #[test]
+    fn cs_4_4_a_sql_command_runs_after_the_connect_before_it_and_connect_forgets_it() {
+        let text = format!(
+            "SELECT 0;\n{SETUP}CREATE TABLE scott.t (n INTEGER);\n# ---\n# A1. One\nexecuteExpand(SELECT 1);\n{TABLE}SELECT 2;\nconnect(\"retail\");\nmodelFile(\"m\", \"retail/m.yaml\");\nSELECT 3;\n# ---\n# A2. Two\nexecuteLower(\"m\", {{}});\n> error: E_X: y\n"
+        );
+        let cases = script_cases(&text).unwrap();
+        assert_eq!(cases.len(), 2);
+        assert_eq!(
+            cases[0].setup_sql,
+            ["CREATE TABLE scott.t (n INTEGER)".to_owned()]
+        );
+        assert_eq!(cases[1].fixture.as_deref(), Some("retail"));
+        assert_eq!(cases[1].setup_sql, ["SELECT 3".to_owned()]);
     }
 
     #[test]
