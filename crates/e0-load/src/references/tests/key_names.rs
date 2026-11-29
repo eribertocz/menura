@@ -175,3 +175,19 @@ fn e0d_3_1_w0d_02_is_located_at_the_entry() {
         "the location of the entry, one past the outer bracket"
     );
 }
+
+#[test]
+fn e0d_3_1_an_entry_rejected_with_e0d_01_is_not_tested_for_w0d_02() {
+    let keys = "primary_key: [order_id], unique_keys: [[order_id, ORDER_ID]]";
+    for (result, dataset) in [
+        (release_result(keys), ORDERS),
+        (development_result(keys), DEVELOPMENT_ORDERS),
+    ] {
+        let rejection = result.expect_err("the model is rejected");
+        assert_eq!(
+            summary(&rejection.errors),
+            [pair("E0D-01", &format!("{dataset}/unique_keys/0/1"))]
+        );
+        assert!(rejection.warnings.is_empty(), "{:?}", rejection.warnings);
+    }
+}

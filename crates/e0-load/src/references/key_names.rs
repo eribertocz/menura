@@ -52,7 +52,9 @@ fn repeated_names(key: &KeyOutline<'_>) -> Vec<Finding> {
 }
 
 /// The `W0D-02` findings of the `unique_keys` entries of `dataset` that restate `primary_key`
-/// or an earlier entry, each located at the entry.
+/// or an earlier entry, each located at the entry. An entry that names a field twice, already
+/// rejected with `E0D-01`, is not tested (E0D-3.1); it is still a key a later entry can
+/// restate.
 fn restated_keys(dataset: &DatasetOutline<'_>) -> Vec<Finding> {
     let mut earlier: HashMap<BTreeSet<&Name>, &JsonPointer> = HashMap::new();
     if let Some(primary_key) = &dataset.primary_key
@@ -65,6 +67,12 @@ fn restated_keys(dataset: &DatasetOutline<'_>) -> Vec<Finding> {
         let Some(names) = name_set(key) else {
             continue;
         };
+        if names.len() < key.names.len() {
+            // The entry names a field twice: it is rejected with `E0D-01` and is not tested
+            // for `W0D-02` (E0D-3.1).
+            earlier.entry(names).or_insert(&key.pointer);
+            continue;
+        }
         if let Some(restated) = earlier.get(&names) {
             findings.push(Finding::warning(
                 ReferenceCode::RestatedKey,

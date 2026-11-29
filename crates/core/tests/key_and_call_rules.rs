@@ -187,3 +187,43 @@ fn e0f_2_6_a_call_to_metric_is_e0f_02_and_the_name_metric_stays_valid() {
         &analyst(),
     ));
 }
+
+#[test]
+fn e0d_3_1_an_entry_rejected_with_e0d_01_reports_no_w0d_02() {
+    let error = rejected(
+        conformance_model!("e0-references-key-names-a-field-twice-002"),
+        &LoadOptions::default(),
+    );
+    assert_eq!(
+        first_error(&error),
+        (
+            "E0D-01".to_owned(),
+            "/semantic_model/0/datasets/0/unique_keys/0/1".to_owned()
+        )
+    );
+    assert_eq!(error.errors.len(), 1);
+    assert!(
+        error
+            .warnings
+            .iter()
+            .all(|warning| warning.code != "W0D-02"),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn e0f_2_6_e0f_2_4_a_call_to_metric_with_over_is_a_windowed_metric() {
+    let handle = loaded(
+        conformance_model!("e0-metric-call-windowed"),
+        &LoadOptions::default(),
+    );
+    assert_eq!(warning_codes(&handle), ["W0F-01"]);
+    assert_eq!(
+        first_code(compile_default(
+            &handle,
+            &metric_query("windowed_metric_call"),
+            &analyst()
+        )),
+        "E_DEFERRED_WINDOWED_METRIC"
+    );
+}
