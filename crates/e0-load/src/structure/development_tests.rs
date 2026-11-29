@@ -62,7 +62,7 @@ fn oss_5_1_the_development_schema_is_embedded_with_its_source() {
     assert_eq!(DEVELOPMENT_SCHEMA_SOURCE.tag, None);
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.commit,
-        "aa500d37894c3d62c96cdce4192cbecea4d7f06a"
+        "4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1"
     );
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.path,
@@ -271,6 +271,19 @@ fn oss_5_1_an_expression_without_sql_or_dialects_misses_a_property() {
         ),
         [pair("E0B-02", "/datasets/0/fields/0/expression")]
     );
+}
+
+#[test]
+fn oss_5_1_e0d_3_1_the_unique_items_of_a_key_are_left_to_e0d() {
+    // OSS-5.1: `uniqueItems` on `primary_key` and on each `unique_keys` entry is a
+    // name-uniqueness rule that E0.d reports as `E0D-01`, never an E0B code.
+    let text = "version: 0.3.0.dev0\nname: shop\ndatasets:\n  - name: orders\n    source: shop.orders\n    \
+                primary_key: [order_id, order_id]\n    unique_keys: [[amount, amount], [amount]]\n    \
+                fields:\n      - {name: order_id, expression: {sql: order_id}}\n      \
+                - {name: amount, expression: {sql: amount}}\n";
+    let document = read(text.as_bytes());
+    let structure = load(&document);
+    assert!(structure.warnings.is_empty());
 }
 
 #[test]

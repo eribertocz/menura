@@ -1,6 +1,6 @@
-//! Prepares one Apache Ossie case as CS-4.4 and CS-4.6 say: the fixture loaded into a fresh
-//! database, the catalog read from the created tables, the query wrapped in an envelope and the
-//! expected result.
+//! Prepares one Apache Ossie case as CS-4.4 and CS-4.6 say: the fixture of its `connect` loaded
+//! into a fresh database, the model of its `modelFile`, the catalog read from the created tables,
+//! the query wrapped in an envelope, and the expected result.
 
 use std::path::Path;
 
@@ -13,10 +13,8 @@ use crate::error::{RunnerError, RunnerErrorKind};
 use crate::fixture::{ModelFixture, read_text};
 use crate::load_options::DEFAULT_NAMESPACE;
 use crate::ossie::created_tables::{CreatedRelation, read_created_tables};
-use crate::ossie::expected::{
-    ExpectedResult, WideTableFixture, expected_rows_of, parse_wide_table_expectation,
-};
-use crate::ossie::suite::{OssieCase, Suite};
+use crate::ossie::expected::ExpectedResult;
+use crate::ossie::script_cases::{Question, ScriptCase};
 
 /// Everything the compiler needs to run a case, and what the case expects.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,43 +31,37 @@ pub struct PreparedCase {
     pub query: Value,
     /// The runner security context (CS-4.5).
     pub security_context: Value,
-    /// The expected rows or first error code.
+    /// The expected table or first error code.
     pub expected: ExpectedResult,
 }
 
-/// The fixture files of a case, relative to its suite folder.
-struct FixtureFiles {
-    data_script: &'static str,
-    model: &'static str,
-}
-
-/// Prepares `case` in a fresh database, with the runner security context `security_context`,
-/// and returns the database with the fixture loaded, on which the case runs.
+/// Prepares `case`, read from a script of the suite folder `suite_directory`, in a fresh
+/// database, with the runner security context `security_context`, and returns the database with
+/// the fixture loaded, on which the case runs.
 ///
 /// # Errors
 ///
-/// Returns a [`RunnerError`] when a case or fixture file cannot be read or parsed, or when the
-/// database cannot be prepared or `expected.sql` fails.
+/// Returns a [`RunnerError`] when the fixture script or the model file cannot be read or parsed,
+/// or when the database cannot be prepared.
 pub fn prepare_case(
-    case: &OssieCase,
+    case: &ScriptCase,
+    suite_directory: &Path,
     security_context: &Value,
 ) -> Result<(PreparedCase, Connection), RunnerError> {
-    let folder = case.folder();
-    let (files, query, expected) = case_inputs(case, &folder)?;
-    let model_text = read_text(&case.suite_directory.join(files.model))?;
-    let model = parse_model(&model_text, &case.suite_directory.join(files.model))?;
+    let model_path = suite_directory.join(&case.model_path);
+    let model_text = read_text(&model_path)?;
+    let model = parse_model(&model_text, &model_path)?;
     let fixture = ModelFixture {
         sources: dataset_sources(&model),
-        data_script: read_text(&case.suite_directory.join(files.data_script))?,
+        data_script: data_script(case.fixture.as_deref(), suite_directory)?,
     };
-    let database_error = |error| RunnerError::new(RunnerErrorKind::Database(error), &folder);
+    let database_error =
+        |error| RunnerError::new(RunnerErrorKind::Database(error), suite_directory);
     let connection = prepare_database(&fixture).map_err(database_error)?;
     let created_tables = read_created_tables(&connection).map_err(database_error)?;
-    let expected = if let Some(expected) = expected {
-        expected
-    } else {
-        let sql = read_text(&folder.join("expected.sql"))?;
-        ExpectedResult::Rows(expected_rows_of(&connection, &sql).map_err(database_error)?)
+    let query = match &case.question {
+        Question::WideTable(question) => query_envelope("query", question.clone()),
+        Question::Sql(text) => query_envelope("sql", Value::String(text.clone())),
     };
     let prepared = PreparedCase {
         model,
@@ -78,61 +70,17 @@ pub fn prepare_case(
         created_tables,
         query,
         security_context: security_context.clone(),
-        expected,
+        expected: case.expected.clone(),
     };
     Ok((prepared, connection))
 }
 
-/// The fixture files, the query envelope and, for a wide-table case, the expected result read
-/// from the case folder. A Layer 2 case gets its expected result from `expected.sql` once the
-/// fixture is loaded (CS-4.6).
-fn case_inputs(
-    case: &OssieCase,
-    folder: &Path,
-) -> Result<(FixtureFiles, Value, Option<ExpectedResult>), RunnerError> {
-    match case.suite {
-        Suite::WideTable => {
-            let path = folder.join("expected.json");
-            let expectation = parse_wide_table_expectation(&read_text(&path)?)
-                .map_err(|kind| RunnerError::new(kind, &path))?;
-            let question = read_json(&folder.join("query.json"))?;
-            Ok((
-                wide_table_files(expectation.fixture),
-                query_envelope("query", question),
-                Some(expectation.result),
-            ))
-        }
-        Suite::Query => {
-            let text = read_text(&folder.join("query.ossie.sql"))?;
-            Ok((
-                SCOTT_FILES,
-                query_envelope("sql", Value::String(text)),
-                None,
-            ))
-        }
-    }
-}
-
-const SCOTT_FILES: FixtureFiles = FixtureFiles {
-    data_script: "scott/scott.sql",
-    model: "scott/scott_model.ossie.yaml",
-};
-
-/// The files of a wide-table fixture (upstream `compliance/wide_table/README.md`, "Fixtures").
-fn wide_table_files(fixture: WideTableFixture) -> FixtureFiles {
+/// The text of the script that `connect("<fixture>")` runs: `<fixture>/<fixture>.sql` of the
+/// suite's folder (CS-4.4). A case without `connect` runs on an empty database.
+fn data_script(fixture: Option<&str>, suite_directory: &Path) -> Result<String, RunnerError> {
     match fixture {
-        WideTableFixture::Retail => FixtureFiles {
-            data_script: "retail/retail.sql",
-            model: "retail/retail_model.ossie.yaml",
-        },
-        WideTableFixture::Stores => FixtureFiles {
-            data_script: "stores/stores.sql",
-            model: "stores/stores_model.ossie.yaml",
-        },
-        WideTableFixture::StoresAmbiguous => FixtureFiles {
-            data_script: "stores/stores.sql",
-            model: "stores/stores_ambiguous_model.ossie.yaml",
-        },
+        Some(name) => read_text(&suite_directory.join(name).join(format!("{name}.sql"))),
+        None => Ok(String::new()),
     }
 }
 
@@ -179,11 +127,6 @@ fn parse_model(text: &str, path: &Path) -> Result<Value, RunnerError> {
         .map_err(|error| RunnerError::new(RunnerErrorKind::Malformed(error.to_string()), path))
 }
 
-fn read_json(path: &Path) -> Result<Value, RunnerError> {
-    serde_json::from_str(&read_text(path)?)
-        .map_err(|error| RunnerError::new(RunnerErrorKind::Malformed(error.to_string()), path))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -220,5 +163,13 @@ mod tests {
     fn cs_4_2_reads_the_sources_of_the_datasets() {
         let model = json!({"datasets": [{"source": "retail.orders"}, {"source": "a.b.c"}]});
         assert_eq!(dataset_sources(&model), ["retail.orders", "a.b.c"]);
+    }
+
+    #[test]
+    fn cs_4_4_connect_runs_the_fixture_script_of_the_suite() {
+        let suite = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/ossie/query");
+        let script = data_script(Some("scott"), &suite).unwrap();
+        assert!(script.contains("CREATE SCHEMA scott;"));
+        assert_eq!(data_script(None, &suite).unwrap(), "");
     }
 }

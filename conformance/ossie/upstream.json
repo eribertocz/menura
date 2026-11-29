@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/apache/ossie",
-  "tracked_commit": "aa500d37894c3d62c96cdce4192cbecea4d7f06a",
+  "tracked_commit": "4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1",
   "recorded_release": "osi-0.1.1-rc1",
   "suites": {
     "wide_table": "compliance/wide_table",

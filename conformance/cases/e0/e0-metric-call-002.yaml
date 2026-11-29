@@ -1,0 +1,19 @@
+id: e0-metric-call-002
+rules: [E0F-2.6]
+model: e0-metric-call
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  reference_time: "2026-11-15T12:00:00-04:00"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: metric, alias: metric}
+expect:
+  outcome: plan
+  sql_clickhouse: e0-metric-call-002.clickhouse.sql
+  warnings: [W0F-01, W0F-01]
+  rows: e0-metric-call-002.csv
+  row_order: any

@@ -9,7 +9,9 @@ use menura_model::expression::{
     AggregateCall, BinaryOperator, CaseBranch, DistinctAggregate, Expression, Identifier, LikeCase,
     PercentileFunction, Reference, ScalarFunction, SimpleAggregate, SortDirection, UnaryOperator,
 };
-use support::{assert_code, binary, call, code_of, column, decimal, field, integer, text, tree};
+use support::{
+    assert_code, assert_parses, binary, call, code_of, column, decimal, field, integer, text, tree,
+};
 
 #[test]
 fn e0f_2_2_references() {
@@ -232,6 +234,35 @@ fn e0f_2_6_everything_else_is_outside_the_subset() {
             "SOUNDEX(a)",
         ],
     );
+}
+
+#[test]
+fn e0f_2_6_a_call_to_metric_is_outside_the_subset_in_any_capitalization() {
+    assert_code(
+        ExpressionCode::OutsideSubset,
+        &[
+            "METRIC(SUM(x))",
+            "metric(amount)",
+            "Metric(SUM(orders.amount)) / 2",
+            "1 + mEtRiC()",
+        ],
+    );
+}
+
+#[test]
+fn e0f_2_6_a_reference_named_metric_stays_valid() {
+    assert_eq!(tree("metric"), column("metric"));
+    assert_eq!(
+        tree("METRIC + 1"),
+        binary(BinaryOperator::Add, column("METRIC"), integer("1"))
+    );
+    assert_eq!(tree("orders.metric"), field("orders", "metric"));
+    assert_parses(&[
+        "SUM(metric)",
+        "\"metric\"",
+        "source.metric",
+        "COUNT(metric) FILTER (WHERE metric > 0)",
+    ]);
 }
 
 #[test]

@@ -1,0 +1,7 @@
+id: e0-references-key-names-a-field-twice-001
+rules: [E0D-3.1, E0D-1.3, E0D-01, DEV-2]
+model: e0-references-key-names-a-field-twice-001
+expect:
+  outcome: load_error
+  error: E0D-01
+  location: {document: model, pointer: /semantic_model/0/datasets/0/primary_key/1}

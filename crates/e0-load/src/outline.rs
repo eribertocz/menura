@@ -52,11 +52,32 @@ pub(crate) struct DatasetOutline<'document> {
     pub(crate) fields: Vec<ElementOutline<'document>>,
     /// Its dataset-scoped metrics (development format, section 4.5), in document order.
     pub(crate) metrics: Vec<ElementOutline<'document>>,
-    /// The names of `primary_key`, then of every `unique_keys` entry, in document order.
-    pub(crate) keys: Vec<DeclaredName<'document>>,
+    /// Its `primary_key`, when it has one.
+    pub(crate) primary_key: Option<KeyOutline<'document>>,
+    /// Its `unique_keys` entries, in document order.
+    pub(crate) unique_keys: Vec<KeyOutline<'document>>,
+}
+
+/// One key: `primary_key`, or one entry of `unique_keys`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct KeyOutline<'document> {
+    /// The JSON Pointer of its list of names.
+    pub(crate) pointer: JsonPointer,
+    /// Where its list of names starts.
+    pub(crate) location: Location,
+    /// Its names, in document order.
+    pub(crate) names: Vec<DeclaredName<'document>>,
 }
 
 impl<'document> DatasetOutline<'document> {
+    /// The names of `primary_key`, then of every `unique_keys` entry, in document order.
+    pub(crate) fn key_names(&self) -> impl Iterator<Item = &DeclaredName<'document>> {
+        self.primary_key
+            .iter()
+            .chain(&self.unique_keys)
+            .flat_map(|key| &key.names)
+    }
+
     /// The first field named `name`.
     pub(crate) fn field(&self, name: &Name) -> Option<&ElementOutline<'document>> {
         self.fields
@@ -123,16 +144,24 @@ pub(crate) fn semantic_model_names(document: &Node) -> Vec<DeclaredName<'_>> {
 
 fn dataset(node: &Node, pointer: JsonPointer) -> DatasetOutline<'_> {
     let unique_keys_pointer = pointer.member("unique_keys");
-    let mut keys = names(node, &pointer, "primary_key");
-    for (index, key) in items(member(node, "unique_keys")) {
-        keys.extend(name_list(Some(key), &unique_keys_pointer.item(index)));
-    }
     DatasetOutline {
         name: declared(node, &pointer, "name"),
         source: located(node, &pointer, "source"),
         fields: elements(node, &pointer, "fields"),
         metrics: elements(node, &pointer, "metrics"),
-        keys,
+        primary_key: member(node, "primary_key")
+            .map(|list| key(list, pointer.member("primary_key"))),
+        unique_keys: items(member(node, "unique_keys"))
+            .map(|(index, list)| key(list, unique_keys_pointer.item(index)))
+            .collect(),
+        pointer,
+    }
+}
+
+fn key(list: &Node, pointer: JsonPointer) -> KeyOutline<'_> {
+    KeyOutline {
+        names: name_list(Some(list), &pointer),
+        location: list.location,
         pointer,
     }
 }

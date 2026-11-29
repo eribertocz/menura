@@ -1,23 +1,21 @@
-//! Compares the rows of a plan with the expected rows of a Layer 2 case (CS-4.6) under the rules
-//! of upstream `compliance/query/README.md`, "Comparing results": columns by position with names
-//! compared case-insensitively, rows as multisets and in order when the query orders them, values
-//! equal regardless of type, and approximate numerics within `1e-9 * max(|a|, |e|, 1)`.
+//! Compares the rows of a plan with the expected table of an Apache Ossie case (CS-4.4,
+//! "Comparison"): columns by position with headers compared case-insensitively, rows as multisets
+//! and in order when the query orders them, and each value with its cell by the type of its
+//! column.
 
 use duckdb::types::Value;
 use menura_contracts::types::compiled_plan::ResultColumn;
 
-use crate::cells::{Cell, actual_cell, describe_rows};
-use crate::ossie::expected::ExpectedRows;
-
-/// The relative tolerance of approximate numerics, also the absolute tolerance near zero.
-const TOLERANCE: f64 = 1e-9;
+use crate::cells::{Cell, describe_rows, exact_of_text};
+use crate::ossie::expected::ExpectedTable;
+use crate::ossie::ost_text::comparable_cell;
 
 /// Why the rows a plan with `schema` returned differ from `expected`, or `None` when they match.
 /// `ordered` says whether the row order is compared too.
 pub(crate) fn rows_mismatch(
     schema: &[ResultColumn],
     actual: &[Vec<Value>],
-    expected: &ExpectedRows,
+    expected: &ExpectedTable,
     ordered: bool,
 ) -> Option<String> {
     let names: Vec<&str> = schema.iter().map(|column| column.name.as_str()).collect();
@@ -37,14 +35,25 @@ pub(crate) fn rows_mismatch(
         Ok(cells) => cells,
         Err(reason) => return Some(reason),
     };
-    let wanted = match cells_of(schema, &expected.rows) {
-        Ok(cells) => cells,
-        Err(reason) => return Some(format!("the expected rows: {reason}")),
-    };
-    cells_mismatch(&actual, &wanted, ordered)
+    let matched = actual.len() == expected.rows.len()
+        && if ordered {
+            actual
+                .iter()
+                .zip(&expected.rows)
+                .all(|(row, wanted)| row_matches(row, wanted))
+        } else {
+            same_multiset(&actual, &expected.rows)
+        };
+    (!matched).then(|| {
+        format!(
+            "the plan returns {}, expected {}",
+            describe_rows(&actual),
+            describe_expected(&expected.rows)
+        )
+    })
 }
 
-/// The rows as cells, each value read by the logical type of its column.
+/// The rows as the cells they are compared as, each value read by the type of its column.
 fn cells_of(schema: &[ResultColumn], rows: &[Vec<Value>]) -> Result<Vec<Vec<Cell>>, String> {
     rows.iter()
         .map(|row| {
@@ -57,76 +66,53 @@ fn cells_of(schema: &[ResultColumn], rows: &[Vec<Value>]) -> Result<Vec<Vec<Cell
             }
             row.iter()
                 .zip(schema)
-                .map(|(value, column)| actual_cell(value, &column.logical_type))
+                .map(|(value, column)| comparable_cell(value, &column.logical_type))
                 .collect()
         })
         .collect()
 }
 
-fn cells_mismatch(actual: &[Vec<Cell>], expected: &[Vec<Cell>], ordered: bool) -> Option<String> {
-    let matched = actual.len() == expected.len()
-        && if ordered {
-            actual
-                .iter()
-                .zip(expected)
-                .all(|(row, wanted)| rows_equal(row, wanted))
-        } else {
-            same_multiset(actual, expected)
-        };
-    (!matched).then(|| {
-        format!(
-            "the plan returns {}, expected {}",
-            describe_rows(actual),
-            describe_rows(expected)
-        )
-    })
-}
-
-/// Whether every expected row matches its own actual row.
-fn same_multiset(actual: &[Vec<Cell>], expected: &[Vec<Cell>]) -> bool {
+/// Whether every expected row matches its own actual row, duplicates included.
+fn same_multiset(actual: &[Vec<Cell>], expected: &[Vec<Option<String>>]) -> bool {
     let mut unused: Vec<&Vec<Cell>> = actual.iter().collect();
     expected.iter().all(|wanted| {
-        let found = unused.iter().position(|row| rows_equal(row, wanted));
+        let found = unused.iter().position(|row| row_matches(row, wanted));
         found.map(|index| unused.swap_remove(index)).is_some()
     })
 }
 
-fn rows_equal(actual: &[Cell], expected: &[Cell]) -> bool {
+fn row_matches(actual: &[Cell], expected: &[Option<String>]) -> bool {
     actual.len() == expected.len()
         && actual
             .iter()
             .zip(expected)
-            .all(|(value, wanted)| cells_equal(value, wanted))
+            .all(|(value, cell)| value_matches(value, cell.as_deref()))
 }
 
-/// Two values match when both are NULL, or neither is and they are equal; a comparison with an
-/// approximate numeric uses the tolerance.
-fn cells_equal(actual: &Cell, expected: &Cell) -> bool {
-    match (actual, expected) {
-        (Cell::Float(_), _) | (_, Cell::Float(_)) => match (number(actual), number(expected)) {
-            (Some(value), Some(wanted)) => {
-                (value - wanted).abs() <= TOLERANCE * value.abs().max(wanted.abs()).max(1.0)
-            }
-            _ => false,
-        },
-        _ => actual == expected,
+/// Two values match when both are NULL, or neither is NULL and they are equal: a number equals
+/// the cell's number, whatever its type, and a text equals the cell's text.
+fn value_matches(actual: &Cell, cell: Option<&str>) -> bool {
+    match (actual, cell) {
+        (Cell::Null, None) => true,
+        (Cell::Exact { .. }, Some(text)) => exact_of_text(text).as_ref() == Some(actual),
+        (Cell::Text(value), Some(text)) => value == text,
+        _ => false,
     }
 }
 
-/// The value of a numeric cell as an approximate number.
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "an exact number is compared with an approximate one only within the tolerance"
-)]
-fn number(cell: &Cell) -> Option<f64> {
-    match cell {
-        Cell::Float(value) => Some(*value),
-        Cell::Exact { mantissa, scale } => {
-            let exponent = i32::try_from(*scale).ok()?;
-            Some(*mantissa as f64 / 10_f64.powi(exponent))
-        }
-        Cell::Null | Cell::Text(_) => None,
-    }
+fn describe_expected(rows: &[Vec<Option<String>>]) -> String {
+    let row = |cells: &Vec<Option<String>>| {
+        let values: Vec<String> = cells
+            .iter()
+            .map(|cell| {
+                cell.as_ref()
+                    .map_or_else(|| "NULL".to_owned(), |text| format!("{text:?}"))
+            })
+            .collect();
+        format!("({})", values.join(", "))
+    };
+    let rows: Vec<String> = rows.iter().map(row).collect();
+    format!("[{}]", rows.join(", "))
 }
 
 #[cfg(test)]
@@ -165,65 +151,81 @@ mod tests {
         ]
     }
 
-    fn expected(rows: Vec<Vec<Value>>) -> ExpectedRows {
-        ExpectedRows {
+    fn expected(rows: &[[Option<&str>; 2]]) -> ExpectedTable {
+        ExpectedTable {
             columns: vec!["deptno".to_owned(), "avg_sal".to_owned()],
-            rows,
+            rows: rows
+                .iter()
+                .map(|row| row.iter().map(|cell| cell.map(str::to_owned)).collect())
+                .collect(),
         }
     }
 
     #[test]
-    fn cs_4_6_names_match_case_insensitively_and_exact_numerics_ignore_their_type() {
-        let decimal = Decimal::new(5, 0, 10).unwrap();
-        let actual = [vec![Value::BigInt(10), Value::Double(2.5)]];
-        let wanted = expected(vec![vec![Value::Decimal(decimal), Value::Double(2.5)]]);
-        assert_eq!(rows_mismatch(&schema(), &actual, &wanted, false), None);
+    fn cs_4_4_headers_match_case_insensitively_and_numbers_ignore_their_type() {
+        let decimal = Decimal::new(10, 1, 100).unwrap();
+        let actual = [vec![Value::Decimal(decimal), Value::Double(2.5)]];
+        let wanted = expected(&[[Some("10"), Some("2.50")]]);
+        let schema = [
+            column(
+                "deptno",
+                LogicalType::Decimal {
+                    precision: 10,
+                    scale: 1,
+                },
+            ),
+            schema()[1].clone(),
+        ];
+        assert_eq!(rows_mismatch(&schema, &actual, &wanted, false), None);
     }
 
     #[test]
-    fn cs_4_6_approximate_numerics_match_within_the_tolerance() {
+    fn cs_4_4_approximate_numerics_match_once_rounded_to_2_places() {
         let actual = [vec![Value::Int(10), Value::Double(2_073.214_285_714_286)]];
-        let close = expected(vec![vec![
-            Value::Int(10),
-            Value::Double(2_073.214_285_714_285),
-        ]]);
-        let far = expected(vec![vec![Value::Int(10), Value::Double(2_073.214_3)]]);
-        assert_eq!(rows_mismatch(&schema(), &actual, &close, false), None);
+        let wanted = expected(&[[Some("10"), Some("2073.21")]]);
+        let far = expected(&[[Some("10"), Some("2073.214")]]);
+        assert_eq!(rows_mismatch(&schema(), &actual, &wanted, false), None);
         assert!(rows_mismatch(&schema(), &actual, &far, false).is_some());
     }
 
     #[test]
-    fn cs_4_6_rows_match_as_multisets_and_in_order_only_when_ordered() {
+    fn cs_4_4_rows_match_as_multisets_and_in_order_only_when_ordered() {
         let actual = [
             vec![Value::Int(20), Value::Null],
             vec![Value::Int(10), Value::Double(1.0)],
         ];
-        let wanted = expected(vec![
-            vec![Value::Int(10), Value::Double(1.0)],
-            vec![Value::Int(20), Value::Null],
-        ]);
+        let wanted = expected(&[[Some("10"), Some("1.00")], [Some("20"), None]]);
         assert_eq!(rows_mismatch(&schema(), &actual, &wanted, false), None);
         assert!(rows_mismatch(&schema(), &actual, &wanted, true).is_some());
     }
 
     #[test]
-    fn cs_4_6_duplicates_count_and_null_matches_only_null() {
+    fn cs_4_4_duplicates_count_and_null_matches_only_an_empty_cell() {
         let actual = [
             vec![Value::Int(10), Value::Null],
             vec![Value::Int(10), Value::Null],
         ];
-        let once = expected(vec![vec![Value::Int(10), Value::Null]]);
-        let zero = expected(vec![
-            vec![Value::Int(10), Value::Double(0.0)],
-            vec![Value::Int(10), Value::Null],
-        ]);
+        let once = expected(&[[Some("10"), None]]);
+        let zero = expected(&[[Some("10"), Some("0")], [Some("10"), None]]);
         assert!(rows_mismatch(&schema(), &actual, &once, false).is_some());
         assert!(rows_mismatch(&schema(), &actual, &zero, false).is_some());
     }
 
     #[test]
-    fn cs_4_6_different_output_names_do_not_match() {
-        let wanted = ExpectedRows {
+    fn cs_4_4_a_text_matches_the_cell_text_exactly() {
+        let schema = [column("name", LogicalType::Text)];
+        let table = |text: &str| ExpectedTable {
+            columns: vec!["name".to_owned()],
+            rows: vec![vec![Some(text.to_owned())]],
+        };
+        let actual = [vec![Value::Text(String::new())]];
+        assert_eq!(rows_mismatch(&schema, &actual, &table(""), false), None);
+        assert!(rows_mismatch(&schema, &actual, &table(" "), false).is_some());
+    }
+
+    #[test]
+    fn cs_4_4_different_headers_do_not_match() {
+        let wanted = ExpectedTable {
             columns: vec!["deptno".to_owned(), "sum_sal".to_owned()],
             rows: Vec::new(),
         };

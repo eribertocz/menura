@@ -105,6 +105,30 @@ mod tests {
     }
 
     #[test]
+    fn e0f_2_6_a_call_to_metric_is_e0f_02_and_a_reference_named_metric_is_not() {
+        for place in [
+            ExpressionPlace::Field,
+            ExpressionPlace::Metric,
+            ExpressionPlace::Extension,
+        ] {
+            for text in ["METRIC(SUM(x))", "metric(orders.amount)", "1 + Metric(a)"] {
+                assert_eq!(code_of(text, place).as_str(), "E0F-02", "{text}");
+            }
+        }
+        for text in [
+            "metric",
+            "SUM(orders.metric)",
+            "metric + 1",
+            "source.METRIC",
+        ] {
+            assert!(
+                parse_element_expression(text, ExpressionPlace::Metric).is_ok(),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
     fn e0f_2_4_window_functions_are_deferred_only_in_metrics() {
         let window = "SUM(orders.amount) OVER (ORDER BY orders.order_id)";
         assert_eq!(
@@ -116,5 +140,24 @@ mod tests {
             code_of(window, ExpressionPlace::Extension).as_str(),
             "E0F-02"
         );
+    }
+
+    #[test]
+    fn e0f_2_6_e0f_2_4_a_call_to_metric_with_over_is_a_windowed_call() {
+        for window in [
+            "METRIC(SUM(orders.amount)) OVER (ORDER BY orders.order_id)",
+            "metric(orders.amount) OVER (PARTITION BY orders.status)",
+        ] {
+            assert_eq!(
+                code_of(window, ExpressionPlace::Metric).as_str(),
+                "E_DEFERRED_WINDOWED_METRIC",
+                "{window}"
+            );
+            assert_eq!(code_of(window, ExpressionPlace::Field).as_str(), "E0F-02");
+            assert_eq!(
+                code_of(window, ExpressionPlace::Extension).as_str(),
+                "E0F-02"
+            );
+        }
     }
 }

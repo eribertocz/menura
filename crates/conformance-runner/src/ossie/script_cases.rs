@@ -1,0 +1,350 @@
+//! Reads the cases of an `ost` script (CS-4.4): each `executeLower` or `executeExpand` with the
+//! setup commands before it, its case id when the script has several cases, and its expected
+//! result.
+
+use std::collections::BTreeSet;
+
+use serde_json::Value;
+
+use crate::ossie::case_id::case_ids;
+use crate::ossie::expected::{ExpectedResult, expected_result};
+use crate::ossie::script_call::{ScriptCall, parse_call};
+use crate::ossie::script_text::{ScriptCommand, split_commands};
+
+/// The only property, and value, a script may set (CS-4.4).
+const DOUBLE_DIGITS: (&str, &str) = ("doubleDigits", "2");
+
+/// The question of a case.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Question {
+    /// A Layer 3 case: the wide-table query, the second argument of `executeLower`.
+    WideTable(Value),
+    /// A Layer 2 case: the query text, the argument of `executeExpand` (CS-4.6).
+    Sql(String),
+}
+
+/// One case of a script, with the setup that precedes it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ScriptCase {
+    /// The case id, for a script with several cases.
+    pub id: Option<String>,
+    /// The line of the case's command, counted from 1.
+    pub line: usize,
+    /// The fixture of the last `connect`, if any.
+    pub fixture: Option<String>,
+    /// The path of the model document, relative to the suite's folder.
+    pub model_path: String,
+    /// The query of the case.
+    pub question: Question,
+    /// What the case expects.
+    pub expected: ExpectedResult,
+}
+
+/// The setup in effect at a point of a script.
+#[derive(Default)]
+struct Setup {
+    fixture: Option<String>,
+    models: Vec<(String, String)>,
+}
+
+/// The cases of the script `text`.
+///
+/// # Errors
+///
+/// Returns why the script cannot be read: it is malformed, has a command other than those of
+/// CS-4.4 or `set` of another property or value, names a model it does not load, has a case
+/// without a single expected table or error, or has several cases and one of them without a
+/// single case id, or two with the same id.
+pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
+    let commands = split_commands(text)
+        .map_err(|problem| format!("line {}: {}", problem.line, problem.message))?;
+    let mut setup = Setup::default();
+    let mut cases = Vec::new();
+    for (index, command) in commands.iter().enumerate() {
+        let located = |reason: String| format!("line {}: {reason}", command.line);
+        match parse_call(&command.body).map_err(located)? {
+            ScriptCall::Connect(fixture) => {
+                setup = Setup {
+                    fixture: Some(fixture),
+                    models: Vec::new(),
+                };
+            }
+            ScriptCall::Set { property, value } => {
+                if (property.as_str(), value.as_str()) != DOUBLE_DIGITS {
+                    return Err(located(format!(
+                        "`set(\"{property}\", {value})` is not supported"
+                    )));
+                }
+            }
+            ScriptCall::ModelFile { name, path } => setup.models.push((name, path)),
+            ScriptCall::Skip(_) => {}
+            ScriptCall::ExecuteLower { model, query } => {
+                let path = named_model(&setup, &model).map_err(located)?;
+                let query = serde_json::from_str(&query)
+                    .map_err(|error| located(format!("the query is not JSON: {error}")))?;
+                let question = Question::WideTable(query);
+                cases.push(new_case(command, index, &setup, path, question)?);
+            }
+            ScriptCall::ExecuteExpand(sql) => {
+                let path = only_model(&setup).map_err(located)?;
+                cases.push(new_case(command, index, &setup, path, Question::Sql(sql))?);
+            }
+        }
+    }
+    assign_case_ids(&commands, &mut cases)?;
+    Ok(cases.into_iter().map(|(case, _)| case).collect())
+}
+
+/// One case of a script as the runner reads it: its case id, and the case, or why its script
+/// cannot be read (CS-4.4).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CaseReading {
+    /// The case id, for a script with several cases.
+    pub id: Option<String>,
+    /// The case, or why its script cannot be read.
+    pub case: Result<ScriptCase, String>,
+}
+
+/// Every case of the script `text`. When the script cannot be read, each of its cases, as far as
+/// its commands show them, carries the reason, so that each of them fails (CS-4.4).
+pub(crate) fn read_script(text: &str) -> Vec<CaseReading> {
+    match script_cases(text) {
+        Ok(cases) => cases
+            .into_iter()
+            .map(|case| CaseReading {
+                id: case.id.clone(),
+                case: Ok(case),
+            })
+            .collect(),
+        Err(reason) => unreadable_identities(text)
+            .into_iter()
+            .map(|id| CaseReading {
+                id,
+                case: Err(reason.clone()),
+            })
+            .collect(),
+    }
+}
+
+fn new_case(
+    command: &ScriptCommand,
+    index: usize,
+    setup: &Setup,
+    model_path: String,
+    question: Question,
+) -> Result<(ScriptCase, usize), String> {
+    let expected = expected_result(&command.output)
+        .map_err(|reason| format!("line {}: {reason}", command.line))?;
+    let case = ScriptCase {
+        id: None,
+        line: command.line,
+        fixture: setup.fixture.clone(),
+        model_path,
+        question,
+        expected,
+    };
+    Ok((case, index))
+}
+
+/// The path of the model that `modelFile` loaded as `name`, the last one if several did.
+fn named_model(setup: &Setup, name: &str) -> Result<String, String> {
+    setup
+        .models
+        .iter()
+        .rev()
+        .find(|(model, _)| model == name)
+        .map(|(_, path)| path.clone())
+        .ok_or_else(|| format!("no `modelFile` loads the model `{name}`"))
+}
+
+/// The path of the one model a Layer 2 case reads.
+fn only_model(setup: &Setup) -> Result<String, String> {
+    match setup.models.as_slice() {
+        [(_, path)] => Ok(path.clone()),
+        models => Err(format!(
+            "a Layer 2 case needs exactly one model loaded, and {} are",
+            models.len()
+        )),
+    }
+}
+
+/// Gives each case of a script with several cases its case id.
+fn assign_case_ids(
+    commands: &[ScriptCommand],
+    cases: &mut [(ScriptCase, usize)],
+) -> Result<(), String> {
+    let indices: Vec<usize> = cases.iter().map(|(_, index)| *index).collect();
+    let ids = identities(commands, &indices)?;
+    for ((case, _), id) in cases.iter_mut().zip(ids) {
+        case.id = id;
+    }
+    Ok(())
+}
+
+/// The case ids of the cases whose commands are at `indices`: none for a script with one case,
+/// otherwise the one case id of each, from the comment lines between the previous command other
+/// than `skip` and the case's command.
+fn identities(
+    commands: &[ScriptCommand],
+    indices: &[usize],
+) -> Result<Vec<Option<String>>, String> {
+    if indices.len() < 2 {
+        return Ok(vec![None; indices.len()]);
+    }
+    let mut seen = BTreeSet::new();
+    let mut ids = Vec::new();
+    for index in indices {
+        let line = commands[*index].line;
+        let found = case_ids(&lines_before(commands, *index));
+        let [id] = found.as_slice() else {
+            return Err(format!(
+                "line {line}: the case of a script with several cases needs one case id, and has {}",
+                found.len()
+            ));
+        };
+        if !seen.insert(id.clone()) {
+            return Err(format!("line {line}: the case id {id} is repeated"));
+        }
+        ids.push(Some(id.clone()));
+    }
+    Ok(ids)
+}
+
+/// The case ids of a script that cannot be read, as far as its commands show them: one entry,
+/// `None`, when its commands or their ids cannot be told apart.
+fn unreadable_identities(text: &str) -> Vec<Option<String>> {
+    let Ok(commands) = split_commands(text) else {
+        return vec![None];
+    };
+    let indices: Vec<usize> = commands
+        .iter()
+        .enumerate()
+        .filter(|(_, command)| {
+            matches!(
+                parse_call(&command.body),
+                Ok(ScriptCall::ExecuteLower { .. } | ScriptCall::ExecuteExpand(_))
+            )
+        })
+        .map(|(index, _)| index)
+        .collect();
+    match identities(&commands, &indices) {
+        Ok(ids) if !ids.is_empty() => ids,
+        _ => vec![None],
+    }
+}
+
+/// The blank and comment lines between the previous command other than `skip` and the command
+/// at `index`, in order.
+fn lines_before(commands: &[ScriptCommand], index: usize) -> Vec<String> {
+    let mut first = index;
+    while first > 0
+        && matches!(
+            parse_call(&commands[first - 1].body),
+            Ok(ScriptCall::Skip(_))
+        )
+    {
+        first -= 1;
+    }
+    commands[first..=index]
+        .iter()
+        .flat_map(|command| command.preceding.iter().cloned())
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::ossie::expected::ExpectedTable;
+
+    const SETUP: &str = "connect(\"scott\");\nset(\"doubleDigits\", 2);\nmodelFile(\"scott_model\", \"scott/scott_model.ossie.yaml\");\n";
+
+    const TABLE: &str = "+---+\n| n |\n+---+\n| 1 |\n+---+\n";
+
+    #[test]
+    fn cs_4_4_a_script_with_one_case_has_no_case_id() {
+        let text = format!(
+            "{SETUP}\n# ---\n# A1. Total\nexecuteExpand(\n  SELECT AGG(n) AS n\n  FROM scott_model.emp);\n> {{_|\nSELECT 1\n|_}} : string\n{TABLE}"
+        );
+        let cases = script_cases(&text).unwrap();
+        assert_eq!(
+            cases,
+            [ScriptCase {
+                id: None,
+                line: 7,
+                fixture: Some("scott".to_owned()),
+                model_path: "scott/scott_model.ossie.yaml".to_owned(),
+                question: Question::Sql("SELECT AGG(n) AS n\n  FROM scott_model.emp".to_owned()),
+                expected: ExpectedResult::Table(ExpectedTable {
+                    columns: vec!["n".to_owned()],
+                    rows: vec![vec![Some("1".to_owned())]],
+                }),
+            }]
+        );
+    }
+
+    #[test]
+    fn cs_4_4_each_case_of_a_script_with_several_cases_has_its_id() {
+        let text = format!(
+            "{SETUP}# ---\n# B8. One\nexecuteExpand(SELECT 1);\n{TABLE}\n# ---\n# B8a. Two\nskip(\"gap\");\nexecuteExpand(SELECT 2);\n> error: E_X: y\n"
+        );
+        let cases = script_cases(&text).unwrap();
+        let ids: Vec<_> = cases.iter().map(|case| case.id.as_deref()).collect();
+        assert_eq!(ids, [Some("B8"), Some("B8a")]);
+        assert_eq!(cases[1].expected, ExpectedResult::Error("E_X".to_owned()));
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_3_case_reads_its_query_as_json() {
+        let text = "connect(\"retail\");\nmodelFile(\"m\", \"retail/m.yaml\");\nexecuteLower(\"m\", {\n  \"metrics\": [\"o.n\"]\n});\n> error: E_NO_PATH: x\n";
+        let cases = script_cases(text).unwrap();
+        assert_eq!(
+            cases[0].question,
+            Question::WideTable(json!({"metrics": ["o.n"]}))
+        );
+        assert_eq!(cases[0].model_path, "retail/m.yaml");
+    }
+
+    #[test]
+    fn cs_4_4_a_script_that_cannot_be_read_gives_no_case() {
+        let unsupported = format!("{SETUP}query(SELECT 1);\n{TABLE}");
+        assert!(script_cases(&unsupported).is_err());
+        let other_digits = "set(\"doubleDigits\", 3);\n";
+        assert!(script_cases(other_digits).is_err());
+        let unknown_model = "executeLower(\"m\", {});\n> error: E: x\n";
+        assert!(script_cases(unknown_model).is_err());
+        let no_id =
+            format!("{SETUP}executeExpand(SELECT 1);\n{TABLE}executeExpand(SELECT 2);\n{TABLE}");
+        assert!(script_cases(&no_id).is_err());
+        let same_id = format!(
+            "{SETUP}# ---\n# B1. a\nexecuteExpand(SELECT 1);\n{TABLE}# ---\n# B1. b\nexecuteExpand(SELECT 2);\n{TABLE}"
+        );
+        assert!(script_cases(&same_id).is_err());
+        let no_expected = format!("{SETUP}executeExpand(SELECT 1);\n");
+        assert!(script_cases(&no_expected).is_err());
+    }
+
+    #[test]
+    fn cs_4_4_each_case_of_a_script_that_cannot_be_read_fails() {
+        let text = format!(
+            "{SETUP}# ---\n# B8. One\nexecuteExpand(SELECT 1);\n{TABLE}SELECT 2;\n{TABLE}# ---\n# B8a. Two\nexecuteExpand(SELECT 3);\n{TABLE}"
+        );
+        let readings = read_script(&text);
+        let ids: Vec<_> = readings
+            .iter()
+            .map(|reading| reading.id.as_deref())
+            .collect();
+        assert_eq!(ids, [Some("B8"), Some("B8a")]);
+        assert!(readings.iter().all(|reading| reading.case.is_err()));
+        let one = format!("{SETUP}executeExpand(SELECT 1);\n{TABLE}SELECT 2;\n");
+        let readings = read_script(&one);
+        assert_eq!(readings.len(), 1);
+        assert_eq!(readings[0].id, None);
+        assert!(
+            read_script("executeExpand(;\n")
+                .iter()
+                .all(|r| r.id.is_none())
+        );
+    }
+}

@@ -1,0 +1,8 @@
+id: e0-references-development-key-names-a-field-twice-001
+rules: [E0D-3.1, E0D-01, OSS-5.1, DEV-2]
+model: e0-references-development-key-names-a-field-twice-001
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0D-01
+  location: {document: model, pointer: /datasets/0/primary_key/1}

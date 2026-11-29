@@ -3,7 +3,9 @@
 //!
 //! Names are compared after normalization (E0D-1). Duplicate and over-long names (`E0D-01`) and
 //! sources the catalog does not describe (`E0D-02`) reject the model; a missing reference
-//! (`E0D-03` to `E0D-07`) makes its element unusable and is reported as `W0D-01` (E0-4).
+//! (`E0D-03` to `E0D-07`) makes its element unusable and is reported as `W0D-01` (E0-4). A
+//! field named twice in one key is `E0D-01` too, and a `unique_keys` entry that restates
+//! another key is `W0D-02`, which leaves the model valid (E0D-3.1).
 //!
 //! A query `source` that is not a single read-only `SELECT` (`E0D-08`) rejects the model too,
 //! and a reference form E0D-3 does not list is `E0F-02`, reported as `W0F-01` (E0D-3.4).
@@ -29,6 +31,7 @@ pub(crate) mod derived;
 mod diagnostic;
 mod expression_references;
 mod finding;
+mod key_names;
 mod keys;
 mod output;
 pub(crate) mod populations;
@@ -79,6 +82,7 @@ pub fn resolve_references(
     let scope = Scope::new(&model, catalog, &structure.expressions);
     let semantic_models = outline::semantic_model_names(document);
     let mut findings = uniqueness::name_findings(&semantic_models, &model);
+    findings.extend(key_names::key_findings(&model));
     findings.extend(sources::source_findings(&scope));
     findings.extend(query_sources::query_source_findings(&scope));
     findings.extend(expression_references::column_findings(&scope));
@@ -93,28 +97,42 @@ pub fn resolve_references(
             finding.diagnostic.code,
         )
     });
-    let mut errors = Vec::new();
-    let mut warnings = Vec::new();
-    let mut unusable: HashMap<JsonPointer, UnusableElement> = HashMap::new();
-    for Finding {
-        diagnostic,
-        element,
-    } in findings
-    {
-        match element {
-            None => errors.push(diagnostic),
-            Some((kind, pointer)) => {
-                mark_unusable(&mut unusable, kind, pointer, diagnostic.code);
-                warnings.push(diagnostic);
-            }
-        }
-    }
+    let (errors, warnings, unusable) = partition(findings);
     if !errors.is_empty() {
         return Err(ReferenceRejection { errors, warnings });
     }
     let mut unusable: Vec<UnusableElement> = unusable.into_values().collect();
     unusable.sort_by_cached_key(|element| position(document, &element.pointer));
     Ok(References { unusable, warnings })
+}
+
+/// The rejecting diagnostics of `findings`, the others, and the elements they make unusable,
+/// keeping the order of `findings`.
+fn partition(
+    findings: Vec<Finding>,
+) -> (
+    Vec<ReferenceDiagnostic>,
+    Vec<ReferenceDiagnostic>,
+    HashMap<JsonPointer, UnusableElement>,
+) {
+    let mut errors = Vec::new();
+    let mut warnings = Vec::new();
+    let mut unusable = HashMap::new();
+    for Finding {
+        diagnostic,
+        element,
+    } in findings
+    {
+        if diagnostic.code.rejects() {
+            errors.push(diagnostic);
+            continue;
+        }
+        if let Some((kind, pointer)) = element {
+            mark_unusable(&mut unusable, kind, pointer, diagnostic.code);
+        }
+        warnings.push(diagnostic);
+    }
+    (errors, warnings, unusable)
 }
 
 /// Records that `pointer` is unusable because of `code`, keeping the lowest code of an element

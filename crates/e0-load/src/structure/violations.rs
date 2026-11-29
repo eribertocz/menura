@@ -12,10 +12,16 @@ use crate::read::Node;
 
 /// Every diagnostic of `document` against the schema of `format`, unordered: the official 0.1.1
 /// schema, or the development-line schema (MDL-1.1).
+///
+/// A `uniqueItems` violation is never a diagnostic here: the only `uniqueItems` of both schemas,
+/// on `primary_key` and on each `unique_keys` entry of the development line (checked by tests),
+/// is a name-uniqueness rule that E0.d checks with the comparison of E0D-1 and reports as
+/// `E0D-01` (OSS-5.1, E0D-3.1).
 pub(crate) fn schema_diagnostics(document: &Node, format: OssieFormat) -> Vec<StructureDiagnostic> {
     match serde_json::from_str::<serde_json::Value>(schema_text(format)) {
         Ok(schema) => schema_violations(&schema, &to_json(document))
             .into_iter()
+            .filter(|violation| violation.kind != SchemaViolationKind::UniqueItems)
             .map(|violation| diagnostic(document, violation))
             .collect(),
         Err(error) => vec![StructureDiagnostic {
@@ -42,10 +48,10 @@ fn diagnostic(document: &Node, violation: SchemaViolation) -> StructureDiagnosti
 ///
 /// The official schema uses only `type`, `const`, `enum`, `required`, `properties`,
 /// `additionalProperties`, `items`, `minItems`, `oneOf` and `$ref`; the development-line schema
-/// adds `minLength` and `anyOf` (checked by tests). The only `oneOf` of both chooses between a
-/// string and an object (`AIContext`), so failing it is a wrong type. The only `anyOf`, of the
-/// development line, requires `sql` or `dialects` (`Expression`), so failing it is a missing
-/// property.
+/// adds `minLength`, `anyOf` and `uniqueItems` (checked by tests). The only `oneOf` of both
+/// chooses between a string and an object (`AIContext`), so failing it is a wrong type. The only
+/// `anyOf`, of the development line, requires `sql` or `dialects` (`Expression`), so failing it
+/// is a missing property. `uniqueItems` never reaches this function ([`schema_diagnostics`]).
 fn code_of(pointer: &JsonPointer, kind: &SchemaViolationKind) -> StructureCode {
     let version = JsonPointer::root().member("version");
     match kind {
@@ -126,7 +132,7 @@ mod tests {
     }
 
     /// The keywords the development-line schema adds, and the annotation `examples`.
-    const DEVELOPMENT_ONLY: [&str; 3] = ["minLength", "anyOf", "examples"];
+    const DEVELOPMENT_ONLY: [&str; 4] = ["minLength", "anyOf", "uniqueItems", "examples"];
 
     fn schema_keywords(text: &str) -> Vec<String> {
         let schema: Json = serde_json::from_str(text).expect("the schema is JSON");
@@ -167,5 +173,20 @@ mod tests {
         }
         let count = DEVELOPMENT_SCHEMA_TEXT.matches("\"anyOf\"").count();
         assert_eq!(count, 1, "the development schema has one anyOf");
+    }
+
+    #[test]
+    fn oss_5_1_unique_items_is_only_on_the_names_of_keys() {
+        let schema: Json =
+            serde_json::from_str(DEVELOPMENT_SCHEMA_TEXT).expect("the schema is JSON");
+        let dataset = &schema["$defs"]["Dataset"]["properties"];
+        assert_eq!(dataset["primary_key"]["uniqueItems"], Json::Bool(true));
+        assert_eq!(
+            dataset["unique_keys"]["items"]["uniqueItems"],
+            Json::Bool(true)
+        );
+        let count = DEVELOPMENT_SCHEMA_TEXT.matches("\"uniqueItems\"").count();
+        assert_eq!(count, 2, "uniqueItems is only on the two key lists");
+        assert!(!OFFICIAL_SCHEMA_TEXT.contains("\"uniqueItems\""));
     }
 }

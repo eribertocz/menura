@@ -9,8 +9,9 @@ use crate::pointer::JsonPointer;
 pub struct References {
     /// One entry per unusable element, in document order.
     pub unusable: Vec<UnusableElement>,
-    /// One diagnostic per missing reference or unlisted reference form, in document order then
-    /// by code (E0-4.3). Each is reported as `W0D-01` or `W0F-01` ([`ReferenceCode::load_code`]).
+    /// One diagnostic per missing reference, unlisted reference form or restated key, in
+    /// document order then by code (E0-4.3). Each is reported as `W0D-01`, `W0F-01` or `W0D-02`
+    /// ([`ReferenceCode::load_code`]).
     pub warnings: Vec<ReferenceDiagnostic>,
 }
 

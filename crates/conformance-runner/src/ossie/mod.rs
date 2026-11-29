@@ -1,15 +1,20 @@
-//! The vendored Apache Ossie suites of `conformance/ossie/` (CS-3): finds their cases, prepares
-//! and runs each one as CS-4.4 and CS-4.6 say, and checks the results against the expected-failure
-//! list (OSS-2.4), which the Layer 3 suite blocks on (OSS-2.4b).
+//! The vendored Apache Ossie suites of `conformance/ossie/` (CS-3): reads the cases of their
+//! `ost` scripts, prepares and runs each one as CS-4.4 and CS-4.6 say, and checks the results
+//! against the expected-failure list (OSS-2.4), which the Layer 3 suite blocks on (OSS-2.4b).
 
+mod case_id;
 mod catalog_schema;
 mod comparison;
 pub mod created_tables;
 pub mod expected;
 pub mod expected_failures;
+mod ost_text;
 mod outer_order;
 pub mod prepare;
 mod query_run;
+mod script_call;
+pub mod script_cases;
+mod script_text;
 pub mod suite;
 
 use std::collections::BTreeSet;
@@ -35,7 +40,9 @@ pub const OSSIE_AREA: &str = "ossie";
 /// What running a case gave.
 #[derive(Debug)]
 enum CaseOutcome {
-    /// The case files or its fixture cannot be prepared.
+    /// The script of the case cannot be read (CS-4.4), with the reason; the case does not pass.
+    Unreadable(String),
+    /// The fixture or the model of the case cannot be prepared.
     Unprepared(RunnerError),
     /// The case ran and does not match its expectation, with the reason.
     Mismatch(String),
@@ -66,9 +73,10 @@ pub fn check_layout(ossie_directory: &Path) -> Result<(), RunnerError> {
 /// OSS-2.3), after checking their layout as [`check_layout`] does.
 ///
 /// Every case is run through `core` and compared with its expected result (CS-4.4, CS-4.6). A
-/// case that does not pass is pending when it is listed in `expected-failures.yaml` and fails when
-/// it is not; a case whose fixtures cannot be prepared fails (OSS-2.4). A case of a suite that
-/// blocks fails when it passes while listed (OSS-2.4b).
+/// case that does not pass, a case of a script that cannot be read included, is pending when it
+/// is listed in `expected-failures.yaml` and fails when it is not; a case whose fixtures cannot be
+/// prepared fails (OSS-2.4). A case of a suite that blocks fails when it passes while listed
+/// (OSS-2.4b).
 ///
 /// # Errors
 ///
@@ -107,7 +115,16 @@ fn read_suites(ossie_directory: &Path) -> Result<Suites, RunnerError> {
 
 /// Prepares `case` and runs it.
 fn run_case(case: &OssieCase, security_context: &Value) -> CaseOutcome {
-    match prepare_case(case, security_context) {
+    let script_case = match &case.reading.case {
+        Ok(script_case) => script_case,
+        Err(reason) => {
+            return CaseOutcome::Unreadable(format!(
+                "the script {} cannot be read (CS-4.4): {reason}",
+                case.script_path().display()
+            ));
+        }
+    };
+    match prepare_case(script_case, &case.suite_directory, security_context) {
         Err(error) => CaseOutcome::Unprepared(error),
         Ok((prepared, connection)) => match query_mismatch(&case.key(), &prepared, &connection) {
             Some(reason) => CaseOutcome::Mismatch(reason),
@@ -127,10 +144,10 @@ fn case_status(suite: Suite, outcome: CaseOutcome, entry: Option<&ExpectedFailur
         (CaseOutcome::Matched, None) => CaseStatus::Passed,
         (CaseOutcome::Matched, Some(_)) if suite.blocks() => CaseStatus::Failed(LISTED.to_owned()),
         (CaseOutcome::Matched, Some(_)) => CaseStatus::Pending(LISTED.to_owned()),
-        (CaseOutcome::Mismatch(reason), Some(entry)) => {
+        (CaseOutcome::Mismatch(reason) | CaseOutcome::Unreadable(reason), Some(entry)) => {
             CaseStatus::Pending(format!("{}: {reason}", listed_reason(entry)))
         }
-        (CaseOutcome::Mismatch(reason), None) => {
+        (CaseOutcome::Mismatch(reason) | CaseOutcome::Unreadable(reason), None) => {
             CaseStatus::Failed(format!("{reason}; the case {NOT_LISTED}"))
         }
     }
@@ -220,6 +237,21 @@ mod tests {
             case_status(Suite::Query, CaseOutcome::Matched, Some(&entry())),
             CaseStatus::Pending(_)
         ));
+    }
+
+    #[test]
+    fn cs_4_4_a_case_of_a_script_that_cannot_be_read_does_not_pass() {
+        for suite in Suite::ALL {
+            let unreadable = || CaseOutcome::Unreadable("no".to_owned());
+            assert!(matches!(
+                case_status(suite, unreadable(), Some(&entry())),
+                CaseStatus::Pending(_)
+            ));
+            assert!(matches!(
+                case_status(suite, unreadable(), None),
+                CaseStatus::Failed(_)
+            ));
+        }
     }
 
     #[test]
