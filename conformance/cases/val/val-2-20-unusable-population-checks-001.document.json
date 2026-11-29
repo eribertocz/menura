@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "check_id": "population:CUSTOMER_HISTORY",
+      "definition_hash": "45d486df2c77a2d3a4faaa2810887842d4385592c274bfa0185775158f1f5d54",
+      "kind": "population",
+      "parameters": [],
+      "sources": [
+        "shop.customer_versions"
+      ],
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"customer_versions\"\n  ),\n  \"menura_2_bounds\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VALID_FROM\",\n      \"VALID_TO\",\n      \"VALID_FROM\" AS \"menura.from\",\n      \"VALID_TO\" AS \"menura.to\",\n      row_number() OVER (ORDER BY \"CUSTOMER_ID\", \"VALID_FROM\", \"VALID_TO\") AS \"menura.row\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_3_overlaps\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_2_bounds\" AS \"menura_row\"\n    JOIN \"menura_2_bounds\" AS \"menura_other\" ON \"menura_row\".\"menura.row\" <> \"menura_other\".\"menura.row\" AND \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL AND \"menura_row\".\"CUSTOMER_ID\" = \"menura_other\".\"CUSTOMER_ID\" AND \"menura_row\".\"menura.from\" IS NOT NULL AND (\"menura_row\".\"menura.to\" IS NULL OR \"menura_row\".\"menura.from\" < \"menura_row\".\"menura.to\") AND \"menura_other\".\"menura.from\" IS NOT NULL AND (\"menura_other\".\"menura.to\" IS NULL OR \"menura_other\".\"menura.from\" < \"menura_other\".\"menura.to\") AND (\"menura_other\".\"menura.to\" IS NULL OR \"menura_row\".\"menura.from\" < \"menura_other\".\"menura.to\") AND (\"menura_row\".\"menura.to\" IS NULL OR \"menura_other\".\"menura.from\" < \"menura_row\".\"menura.to\")\n    GROUP BY 1\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'invalid_interval' AS \"violation\"\nFROM \"menura_2_bounds\"\nWHERE \"menura.from\" IS NOT NULL AND \"menura.to\" IS NOT NULL AND \"menura.from\" >= \"menura.to\"\nUNION ALL\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'overlap' AS \"violation\"\nFROM \"menura_2_bounds\"\nWHERE \"menura.row\" IN (SELECT \"menura.row\" FROM \"menura_3_overlaps\")",
+      "target": "CUSTOMER_HISTORY"
+    }
+  ],
+  "contract": "menura.integrity_checks",
+  "contract_version": "@schema",
+  "dialect": "duckdb",
+  "model_hash": "1cbd20b5de783fa76bcb0bd16633ed5cf4ab19c9d24fdffa86920cfad672d59e"
+}

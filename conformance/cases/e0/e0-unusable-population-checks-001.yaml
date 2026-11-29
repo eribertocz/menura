@@ -1,0 +1,6 @@
+id: e0-unusable-population-checks-001
+rules: [E0H-4.3, E0-4.2a, POP-4.3]
+model: e0-unusable-population
+expect:
+  outcome: integrity_checks
+  document: e0-unusable-population-checks-001.document.json

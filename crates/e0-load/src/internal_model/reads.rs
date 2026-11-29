@@ -4,11 +4,11 @@ use std::collections::HashMap;
 
 use super::ModelInput;
 use super::index::ModelIndex;
-use super::trees::compiled;
+use super::trees::{compiled, parse};
 use super::usability::read_names;
 use crate::expressions::ExpressionPlace;
+use crate::extensions::Population;
 use crate::extensions::additivity::FieldReference;
-use crate::extensions::populations::PopulationMode;
 use crate::extensions::temporal::TemporalDeclaration;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ModelOutline, RelationshipOutline};
@@ -28,7 +28,8 @@ pub(super) fn reads(
         .iter()
         .map(|expression| (&expression.pointer, expression.variant))
         .collect();
-    let mut pairs = Vec::new();
+    let populations = PopulationNodes::new(input);
+    let mut pairs = population_reads(input, model);
     for dataset in &model.datasets {
         for field in &dataset.fields {
             pairs.push((field.pointer.clone(), dataset.pointer.clone()));
@@ -54,23 +55,110 @@ pub(super) fn reads(
         let tree = variants
             .get(&metric.pointer)
             .and_then(|variant| compiled(*variant, ExpressionPlace::Metric));
-        for read in metric_reads(input, index, &metric.pointer, tree.as_ref()) {
+        for read in metric_reads(input, index, &populations, &metric.pointer, tree.as_ref()) {
             pairs.push((metric.pointer.clone(), read));
         }
     }
     for relationship in &model.relationships {
-        for read in relationship_reads(input, index, relationship) {
+        for read in relationship_reads(input, index, &populations, relationship) {
             pairs.push((relationship.pointer.clone(), read));
         }
     }
     pairs
 }
 
+/// The graph node of every population, by normalized name (POP-4.3).
+///
+/// A population has no JSON Pointer of its own, because it is written inside the `data`
+/// string of its dataset's entry, so its node extends the pointer of that `data` member with
+/// its position among the model's populations. The node only joins the dependency graph: it
+/// is never listed as an unusable element.
+struct PopulationNodes {
+    nodes: Vec<(Name, JsonPointer)>,
+}
+
+impl PopulationNodes {
+    fn new(input: &ModelInput<'_, '_>) -> Self {
+        let nodes = input
+            .extensions
+            .populations
+            .iter()
+            .enumerate()
+            .map(|(position, population)| {
+                (
+                    Name::declared(&population.name),
+                    population_node(population, position),
+                )
+            })
+            .collect();
+        Self { nodes }
+    }
+
+    /// The nodes of the populations named `name`, written as declared; one in a valid model,
+    /// where population names are unique (POP-4.3).
+    fn named<'nodes>(&'nodes self, name: &str) -> impl Iterator<Item = &'nodes JsonPointer> {
+        let wanted = Name::declared(name);
+        self.nodes
+            .iter()
+            .filter(move |(declared, _)| *declared == wanted)
+            .map(|(_, node)| node)
+    }
+}
+
+/// The graph node of `population`, at `position` among the model's populations.
+fn population_node(population: &Population, position: usize) -> JsonPointer {
+    population.data.member("populations").item(position)
+}
+
+/// The fields every population names: its `entity`, its time fields and the bare names of
+/// its `required_when`, each a field of its dataset (POP-4.3, E0-4.2a).
+fn population_reads(
+    input: &ModelInput<'_, '_>,
+    model: &ModelOutline<'_>,
+) -> Vec<(JsonPointer, JsonPointer)> {
+    let mut pairs = Vec::new();
+    for (position, population) in input.extensions.populations.iter().enumerate() {
+        let Some(dataset) = model
+            .datasets
+            .iter()
+            .find(|dataset| dataset.pointer == population.dataset)
+        else {
+            continue;
+        };
+        let node = population_node(population, position);
+        let mut names: Vec<Name> = population
+            .named_fields()
+            .into_iter()
+            .map(Name::declared)
+            .collect();
+        if let Some(tree) = population
+            .required_when
+            .as_deref()
+            .and_then(|text| parse(text, ExpressionPlace::Extension).ok())
+        {
+            names.extend(
+                read_names(&tree)
+                    .references
+                    .into_iter()
+                    .filter(|(qualifier, _)| qualifier.is_none())
+                    .map(|(_, name)| name),
+            );
+        }
+        for name in &names {
+            if let Some(field) = dataset.field(name) {
+                pairs.push((node.clone(), field.pointer.clone()));
+            }
+        }
+    }
+    pairs
+}
+
 /// The fields and metrics the metric at `pointer` reads: its expression, its context base and
-/// time fields, and the fields of its additivity declaration.
+/// time fields, the fields of its additivity declaration and the population it names.
 fn metric_reads(
     input: &ModelInput<'_, '_>,
     index: &ModelIndex<'_, '_>,
+    populations: &PopulationNodes,
     pointer: &JsonPointer,
     tree: Option<&menura_model::expression::Expression>,
 ) -> Vec<JsonPointer> {
@@ -108,6 +196,9 @@ fn metric_reads(
     {
         fields.push(&semi.over);
         fields.extend(&semi.entity);
+        if let Some(population) = &semi.population {
+            read.extend(populations.named(population).cloned());
+        }
     }
     read.extend(
         fields
@@ -119,21 +210,20 @@ fn metric_reads(
 }
 
 /// The datasets a relationship joins and the fields its column lists name; for a temporal
-/// relationship, also its `from_time` field and its population's `valid_from` and `valid_to`
-/// fields (VAL-2.20).
+/// relationship, also its `from_time` field and its population, which reads its `valid_from`
+/// and `valid_to` fields (VAL-2.20, E0-4.2a).
 fn relationship_reads(
     input: &ModelInput<'_, '_>,
     index: &ModelIndex<'_, '_>,
+    populations: &PopulationNodes,
     relationship: &RelationshipOutline<'_>,
 ) -> Vec<JsonPointer> {
     let mut read = Vec::new();
-    let mut ends = Vec::new();
     for (end, columns) in [
         (&relationship.from, &relationship.from_columns),
         (&relationship.to, &relationship.to_columns),
     ] {
         let dataset = end.as_ref().and_then(|end| index.dataset(&end.name));
-        ends.push(dataset);
         let Some(dataset) = dataset else {
             continue;
         };
@@ -144,50 +234,27 @@ fn relationship_reads(
             }
         }
     }
-    if let (Some(declaration), [from, to]) = (
-        input.extensions.temporal_declaration(&relationship.pointer),
-        ends.as_slice(),
-    ) {
-        read.extend(temporal_reads(input, *from, *to, declaration));
+    if let Some(declaration) = input.extensions.temporal_declaration(&relationship.pointer) {
+        let from = relationship
+            .from
+            .as_ref()
+            .and_then(|end| index.dataset(&end.name));
+        read.extend(temporal_reads(populations, from, declaration));
     }
     read
 }
 
-/// The `from_time` field of `from` and the `valid_from` and `valid_to` fields of the
-/// population of `to` that `declaration` names, each when it resolves.
+/// The `from_time` field of `from`, when it resolves, and the population that `declaration`
+/// names.
 fn temporal_reads(
-    input: &ModelInput<'_, '_>,
+    populations: &PopulationNodes,
     from: Option<&DatasetOutline<'_>>,
-    to: Option<&DatasetOutline<'_>>,
     declaration: &TemporalDeclaration,
 ) -> Vec<JsonPointer> {
     let mut read = Vec::new();
     if let Some(field) = from.and_then(|from| from.field(&Name::declared(&declaration.from_time))) {
         read.push(field.pointer.clone());
     }
-    let Some(to) = to else {
-        return read;
-    };
-    let wanted = Name::declared(&declaration.population);
-    for population in input
-        .extensions
-        .populations
-        .iter()
-        .filter(|population| population.dataset == to.pointer)
-        .filter(|population| Name::declared(&population.name) == wanted)
-    {
-        if let PopulationMode::Validity {
-            valid_from,
-            valid_to,
-            ..
-        } = &population.mode
-        {
-            for name in [valid_from, valid_to] {
-                if let Some(field) = to.field(&Name::declared(name)) {
-                    read.push(field.pointer.clone());
-                }
-            }
-        }
-    }
+    read.extend(populations.named(&declaration.population).cloned());
     read
 }

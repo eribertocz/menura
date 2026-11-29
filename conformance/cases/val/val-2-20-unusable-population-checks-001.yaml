@@ -1,0 +1,6 @@
+id: val-2-20-unusable-population-checks-001
+rules: [VAL-2.20, E0H-4.3, E0-4.2a]
+model: val-temporal-unusable
+expect:
+  outcome: integrity_checks
+  document: val-2-20-unusable-population-checks-001.document.json

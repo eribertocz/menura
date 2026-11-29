@@ -54,20 +54,7 @@ pub(super) fn recorded_checks(model: &CheckedModel<'_>) -> Vec<RecordedCheck> {
             summary.definition_hash.clone(),
         ));
     }
-    for dataset in model
-        .datasets
-        .iter()
-        .filter(|dataset| dataset.query_errors.is_empty())
-    {
-        for declared in &dataset.populations {
-            let definition = population_check(dataset, declared);
-            checks.push(check(
-                CheckKind::Population,
-                declared.name.as_str(),
-                &definition,
-            ));
-        }
-    }
+    checks.extend(population_checks(model));
     for metric in model.metrics {
         checks.extend(semi_additive(model, None, metric));
     }
@@ -77,6 +64,30 @@ pub(super) fn recorded_checks(model: &CheckedModel<'_>) -> Vec<RecordedCheck> {
         }
     }
     checks.sort_by(|left, right| left.check_id.cmp(&right.check_id));
+    checks
+}
+
+/// The `population` check of every usable population of a usable dataset (E0H-4.3).
+fn population_checks(model: &CheckedModel<'_>) -> Vec<RecordedCheck> {
+    let mut checks = Vec::new();
+    for dataset in model
+        .datasets
+        .iter()
+        .filter(|dataset| dataset.query_errors.is_empty())
+    {
+        for declared in dataset
+            .populations
+            .iter()
+            .filter(|declared| is_usable_population(dataset, declared))
+        {
+            let definition = population_check(dataset, declared);
+            checks.push(check(
+                CheckKind::Population,
+                declared.name.as_str(),
+                &definition,
+            ));
+        }
+    }
     checks
 }
 
@@ -195,9 +206,19 @@ fn temporal_check(model: &CheckedModel<'_>, relationship: &Relationship) -> Opti
     ]))
 }
 
-/// What `population` reads: the population, the `source` of its dataset and every field it
-/// reads (CHK-3).
-fn population_check(dataset: &Dataset, declared: &Population) -> Json {
+/// Whether `declared`, a population of `dataset`, is usable: every field it names is usable
+/// (E0-4.2a).
+fn is_usable_population(dataset: &Dataset, declared: &Population) -> bool {
+    population_fields(declared).iter().all(|name| {
+        dataset
+            .field(name)
+            .is_some_and(|field| field.query_errors.is_empty())
+    })
+}
+
+/// Every field `declared` names: its `entity`, its time fields and the names its
+/// `required_when` reads (POP-4.3).
+fn population_fields(declared: &Population) -> Vec<NormalizedName> {
     let mut read: Vec<NormalizedName> = declared.named_fields().into_iter().cloned().collect();
     if let Some(condition) = &declared.required_when {
         read.extend(
@@ -207,6 +228,13 @@ fn population_check(dataset: &Dataset, declared: &Population) -> Json {
                 .map(|(_, field)| NormalizedName::new(field.as_str())),
         );
     }
+    read
+}
+
+/// What `population` reads: the population, the `source` of its dataset and every field it
+/// reads (CHK-3).
+fn population_check(dataset: &Dataset, declared: &Population) -> Json {
+    let read = population_fields(declared);
     object([
         ("population", population(declared)),
         ("source", text(&dataset.source)),
