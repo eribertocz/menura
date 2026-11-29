@@ -1,0 +1,17 @@
+id: e0-development-agg-in-dataset-metric-001
+rules: [E0F-2.2, E0F-02, W0F-01, OSS-5.1]
+model: e0-development-agg-in-dataset-metric
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  reference_time: "2026-11-15T12:00:00-04:00"
+  time_zone: UTC
+  query:
+    metrics:
+      - {metric: orders.agg_of_field, alias: agg_of_field}
+load_options: {ossie_format: development}
+expect:
+  outcome: error
+  error: E0F-02
+  warnings: [W0F-01, W0F-01, W0F-01, W0F-01]

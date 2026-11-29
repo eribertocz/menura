@@ -1,0 +1,19 @@
+id: e0-references-restated-key-001
+rules: [E0D-3.1, W0D-02]
+model: e0-references-restated-key
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  reference_time: "2026-11-15T12:00:00-04:00"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+expect:
+  outcome: plan
+  sql_clickhouse: e0-references-restated-key-001.clickhouse.sql
+  warnings: [W0D-02, W0D-02]
+  rows: e0-references-restated-key-001.csv
+  row_order: any

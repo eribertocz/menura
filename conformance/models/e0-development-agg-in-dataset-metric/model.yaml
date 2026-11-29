@@ -1,0 +1,31 @@
+version: "0.3.0.dev0"
+name: e0_development_agg_in_dataset_metric
+description: Development-line model whose dataset metrics call AGG, on a field, on a source column, on another dataset metric and on an aggregate, next to a dataset metric that does not
+nonportable_extensions:
+  - vendor_name: COMMON
+    data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
+datasets:
+  - name: orders
+    source: shop.orders
+    primary_key: [order_id]
+    fields:
+      - name: order_id
+        expression: {sql: order_id}
+      - name: status
+        expression: {sql: status}
+      - name: amount
+        expression: {sql: amount}
+    metrics:
+      - name: amount_sum
+        expression: {sql: SUM(amount)}
+      - name: agg_of_field
+        expression: {sql: AGG(amount)}
+      - name: agg_of_source_column
+        expression: {sql: AGG(source.amount)}
+      - name: agg_of_dataset_metric
+        expression: {sql: AGG(amount_sum)}
+      - name: agg_of_aggregate
+        expression: {sql: AGG(SUM(amount))}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
