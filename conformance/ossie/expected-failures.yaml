@@ -10,10 +10,6 @@
 # case that does not pass and is not listed (checked by `just conformance ossie`). Only the
 # ossie-update skill changes this file (CS-3.2).
 
-wide_table/e08_window_in_filter:
-  reason: a window call in a query filter is rejected as E0F-02 at E2 row 1 before E_WINDOW_IN_WHERE; spec issue to follow
-  fixed_in: "1.2.2"
-  issue: "#691"
 query/a04_having_on_unselected_measure:
   reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"

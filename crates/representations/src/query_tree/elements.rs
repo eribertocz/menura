@@ -80,10 +80,23 @@ pub enum QueryMetricKind {
 /// A filter: a parsed expression, assigned to its datasets in E2.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QueryFilter {
-    /// The parsed expression.
+    /// The parsed expression; each windowed call stands as the literal `NULL`.
     pub expression: Expression,
+    /// The windowed calls of the filter, in written order (E1-3.2). A filter with one is
+    /// rejected as `E_WINDOW_IN_WHERE` (E2-5 row 7), after the rows before it have read its
+    /// operands.
+    pub windowed_calls: Vec<QueryWindowedCall>,
     /// Where it is written.
     pub origin: QueryLocation,
+}
+
+/// A call with `OVER (…)` in a filter (E0F-2.4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryWindowedCall {
+    /// The call and its window clause, as written.
+    pub text: String,
+    /// The expressions the call and its window clause read, in written order.
+    pub operands: Vec<Expression>,
 }
 
 /// A date range on a dimension, as written (QRY-4.2); E2 resolves a relative one.

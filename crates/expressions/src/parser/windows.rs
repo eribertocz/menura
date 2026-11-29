@@ -1,67 +1,93 @@
 //! The window clause `OVER (…)` of the grammar (`overClause` of `OssieExpression.g4`).
 //!
-//! Window functions are not part of version 1 (E0F-2.4), so the clause is read only to let the
-//! grammar decide first (E0F-9.1): a clause it rejects is `E0F-01`, and one it accepts makes the
-//! call a window function. Nothing of the clause is kept.
+//! Window functions are not part of version 1 (E0F-2.4). The clause is read so that the grammar
+//! decides first (E0F-9.1): a clause it rejects is `E0F-01`, and one it accepts makes the call
+//! a windowed call. In a query filter the call is recorded and parsing goes on (E1-3.2); in
+//! every other place it is an error.
+
+use menura_model::expression::{Expression, Literal};
 
 use super::{Parsed, Parser};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
 use crate::lexer::Symbol;
+use crate::windowed::WindowedCall;
 
 impl Parser<'_> {
-    /// The error for a call starting at `start` whose next token is `OVER`: the clause's syntax
-    /// error if it has one, otherwise [`ExpressionErrorKind::WindowFunction`] over the call and
-    /// its clause.
-    pub(super) fn window_function(&mut self, start: Span) -> ExpressionError {
-        match self.over_clause() {
-            Ok(()) => ExpressionError::new(
+    /// A call starting at `start` that reads `operands` and whose next token is `OVER`.
+    ///
+    /// The clause's syntax error if it has one. Otherwise, in a query filter, the call is
+    /// recorded with its operands and the clause's expressions, and stands as `NULL` in the
+    /// tree; elsewhere it is [`ExpressionErrorKind::WindowFunction`] over the call and its
+    /// clause.
+    pub(super) fn windowed_call(
+        &mut self,
+        start: Span,
+        mut operands: Vec<Expression>,
+    ) -> Parsed<Expression> {
+        operands.extend(self.over_clause()?);
+        let span = start.to(self.previous_span());
+        match self.windowed_calls.as_mut() {
+            Some(calls) => {
+                calls.push(WindowedCall { span, operands });
+                Ok(Expression::Literal(Literal::Null))
+            }
+            None => Err(ExpressionError::new(
                 ExpressionErrorKind::WindowFunction,
-                start.to(self.previous_span()),
-            ),
-            Err(error) => error,
+                span,
+            )),
         }
     }
 
-    /// `OVER ( [PARTITION BY expr, …] [ORDER BY sortItem, …] [frameClause] )`.
-    fn over_clause(&mut self) -> Parsed<()> {
+    /// `OVER ( [PARTITION BY expr, …] [ORDER BY sortItem, …] [frameClause] )`, and the
+    /// expressions it holds, in written order.
+    fn over_clause(&mut self) -> Parsed<Vec<Expression>> {
         self.expect_keyword("OVER")?;
         self.expect_symbol(Symbol::LeftParenthesis)?;
+        let mut expressions = Vec::new();
         if self.eat_keyword("PARTITION") {
             self.expect_keyword("BY")?;
-            self.expression_list()?;
+            expressions.extend(self.expression_list()?);
         }
         if self.keyword_at(0, "ORDER") {
-            self.sort_items()?;
+            let items = self.sort_items()?;
+            expressions.extend(items.into_iter().map(|(expression, _)| expression));
         }
         if self.eat_keyword("ROWS") || self.eat_keyword("RANGE") {
-            self.frame_extent()?;
+            expressions.extend(self.frame_extent()?);
         }
-        self.expect_symbol(Symbol::RightParenthesis)
+        self.expect_symbol(Symbol::RightParenthesis)?;
+        Ok(expressions)
     }
 
-    /// After `ROWS` or `RANGE`: `BETWEEN frameBound AND frameBound`, or one `frameBound`.
-    fn frame_extent(&mut self) -> Parsed<()> {
+    /// After `ROWS` or `RANGE`: `BETWEEN frameBound AND frameBound`, or one `frameBound`; the
+    /// offsets it holds.
+    fn frame_extent(&mut self) -> Parsed<Vec<Expression>> {
+        let mut offsets = Vec::new();
         if self.eat_keyword("BETWEEN") {
-            self.frame_bound()?;
+            offsets.extend(self.frame_bound()?);
             self.expect_keyword("AND")?;
         }
-        self.frame_bound()
+        offsets.extend(self.frame_bound()?);
+        Ok(offsets)
     }
 
     /// `UNBOUNDED PRECEDING`, `UNBOUNDED FOLLOWING`, `CURRENT ROW`, or `expr PRECEDING` /
-    /// `expr FOLLOWING`.
+    /// `expr FOLLOWING`; the offset `expr`, if written.
     ///
     /// The offset is read at the level of `+` and `-`, so the `AND` of `BETWEEN … AND …` is
     /// never taken as part of it.
-    fn frame_bound(&mut self) -> Parsed<()> {
+    fn frame_bound(&mut self) -> Parsed<Option<Expression>> {
         if self.eat_keyword("CURRENT") {
-            return self.expect_keyword("ROW");
+            self.expect_keyword("ROW")?;
+            return Ok(None);
         }
-        if !self.eat_keyword("UNBOUNDED") {
-            self.additive()?;
-        }
+        let offset = if self.eat_keyword("UNBOUNDED") {
+            None
+        } else {
+            Some(self.additive()?)
+        };
         if self.eat_keyword("PRECEDING") || self.eat_keyword("FOLLOWING") {
-            Ok(())
+            Ok(offset)
         } else {
             Err(self.unexpected("PRECEDING or FOLLOWING"))
         }

@@ -7,7 +7,7 @@ mod tests;
 
 pub use elements::{
     QueryDateRange, QueryDimension, QueryDimensionKind, QueryFilter, QueryLimit, QueryMetric,
-    QueryMetricKind, QueryOrderItem, QueryPath, QueryRelation, TimeGrainChoice,
+    QueryMetricKind, QueryOrderItem, QueryPath, QueryRelation, QueryWindowedCall, TimeGrainChoice,
 };
 pub use reference::{QueryReference, ReferencePart};
 

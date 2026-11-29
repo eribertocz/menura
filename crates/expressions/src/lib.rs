@@ -20,7 +20,9 @@ mod parser;
 mod printer;
 pub mod typing;
 mod vocabulary;
+mod windowed;
 
 pub use error::{ExpressionCode, ExpressionError, ExpressionErrorKind, Span};
-pub use parser::parse;
+pub use parser::{parse, parse_filter};
 pub use printer::print;
+pub use windowed::{FilterExpression, WindowedCall};

@@ -1,6 +1,6 @@
 //! Function calls: dispatch by name, the plain scalar functions of E0F-10, `AGG(metric)`,
-//! `USER_ATTRIBUTE('name')`, and the detection of calls outside the subset and of window
-//! functions (E0F-2.4, E0F-2.6, E0F-9.4).
+//! `USER_ATTRIBUTE('name')`, and the detection of calls outside the subset and of windowed
+//! calls (E0F-2.4, E0F-2.6, E0F-9.4).
 
 use menura_model::expression::Expression;
 
@@ -45,9 +45,12 @@ impl Parser<'_> {
         } else if let Some(aggregate) = self.aggregate_call(word, start)? {
             return Ok(aggregate);
         } else {
-            return Err(self.unsupported_call(start));
+            return self.unsupported_call(start);
         };
-        self.reject_aggregate_clauses(start)?;
+        if self.keyword_at(0, "OVER") {
+            return self.windowed_call(start, vec![expression]);
+        }
+        self.reject_aggregate_clauses()?;
         Ok(expression)
     }
 
@@ -94,12 +97,9 @@ impl Parser<'_> {
         Ok(arguments.arguments)
     }
 
-    /// After a call that is not an aggregate: `OVER` makes it a window function (E0F-2.4), and
-    /// `FILTER` or `WITHIN GROUP` is outside the subset (E0F-9.4).
-    pub(super) fn reject_aggregate_clauses(&mut self, start: Span) -> Parsed<()> {
-        if self.keyword_at(0, "OVER") {
-            return Err(self.window_function(start));
-        }
+    /// After a call that is not an aggregate and has no `OVER`: `FILTER` or `WITHIN GROUP` is
+    /// outside the subset (E0F-9.4).
+    fn reject_aggregate_clauses(&self) -> Parsed<()> {
         let clause = (self.keyword_at(0, "FILTER") && self.symbol_at(1, Symbol::LeftParenthesis))
             || (self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP"));
         if clause {
@@ -131,43 +131,47 @@ impl Parser<'_> {
         Ok(Expression::UserAttribute(name))
     }
 
-    /// The error for a call of a function outside the subset, whose name is the next token.
+    /// A call of a function outside the subset, whose name is the next token.
     ///
     /// The call is read with the grammar's generic call form first (E0F-9.1), so a text the
     /// grammar rejects stays `E0F-01`: the arguments (with `*`, `DISTINCT`, or the `x AS type`
     /// of `TRY_CAST`), then an optional `WITHIN GROUP (ORDER BY …)` and `FILTER (WHERE …)`. An
-    /// `OVER (…)` after them makes it a window function (E0F-2.4); otherwise it is `E0F-02`.
-    fn unsupported_call(&mut self, start: Span) -> ExpressionError {
-        match self.generic_call(start) {
-            Ok(()) if self.keyword_at(0, "OVER") => self.window_function(start),
-            Ok(()) => {
-                let name = self.text[start.start..start.end].to_owned();
-                ExpressionError::new(ExpressionErrorKind::UnsupportedFunction(name), start)
-            }
-            Err(error) => error,
+    /// `OVER (…)` after them makes it a windowed call (E0F-2.4); otherwise it is `E0F-02`.
+    fn unsupported_call(&mut self, start: Span) -> Parsed<Expression> {
+        let operands = self.generic_call(start)?;
+        if self.keyword_at(0, "OVER") {
+            return self.windowed_call(start, operands);
         }
+        let name = self.text[start.start..start.end].to_owned();
+        Err(ExpressionError::new(
+            ExpressionErrorKind::UnsupportedFunction(name),
+            start,
+        ))
     }
 
-    /// Reads a call in the grammar's generic form, discarding it.
-    fn generic_call(&mut self, start: Span) -> Parsed<()> {
+    /// Reads a call in the grammar's generic form, and returns the expressions it holds, in
+    /// written order.
+    fn generic_call(&mut self, start: Span) -> Parsed<Vec<Expression>> {
         let is_try_cast = self.text[start.start..start.end].eq_ignore_ascii_case("TRY_CAST");
         self.position += 2;
+        let mut operands = Vec::new();
         if is_try_cast {
-            self.expression()?;
+            operands.push(self.expression()?);
             self.expect_keyword("AS")?;
             self.type_name()?;
             self.expect_symbol(Symbol::RightParenthesis)?;
         } else {
-            self.call_arguments()?;
+            operands.extend(self.call_arguments()?.arguments);
         }
         if self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP") {
             self.position += 2;
             self.expect_symbol(Symbol::LeftParenthesis)?;
-            self.sort_items()?;
+            let items = self.sort_items()?;
+            operands.extend(items.into_iter().map(|(expression, _)| expression));
             self.expect_symbol(Symbol::RightParenthesis)?;
         }
-        self.filter()?;
-        Ok(())
+        operands.extend(self.filter()?.map(|condition| *condition));
+        Ok(operands)
     }
 
     /// A type name with optional parameters, as the grammar reads it: a word, then an optional
