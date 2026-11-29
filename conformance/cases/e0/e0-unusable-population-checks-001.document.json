@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "check_id": "key_uniqueness:DEBT_CUSTOMERS",
+      "definition_hash": "e406fed169266ffe2ee5a744221bd7750e21d9b8cfb320675ac02720605fa497",
+      "kind": "key_uniqueness",
+      "parameters": [],
+      "sources": [
+        "shop.customers"
+      ],
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "target": "DEBT_CUSTOMERS"
+    },
+    {
+      "check_id": "orphan_keys:DEBT_CUSTOMERS",
+      "definition_hash": "a0fceda9429e21ad34793c4e217960573f0e255a8783c7afdbfad30134f057ea",
+      "kind": "orphan_keys",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.debt"
+      ],
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"debt\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"DEBT_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"DEBT_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"DEBT_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"DEBT_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"DEBT_CUSTOMERS.CUSTOMER_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\"\nFROM \"menura_6_project\"",
+      "target": "DEBT_CUSTOMERS"
+    },
+    {
+      "check_id": "population:ACTIVE_CUSTOMERS",
+      "definition_hash": "a81945230fb9fccf319b7e3827538fe2e9a2076b25953a31c9a653c9acf26586",
+      "kind": "population",
+      "parameters": [],
+      "sources": [
+        "shop.customers"
+      ],
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_days\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VALID_FROM\",\n      \"VALID_TO\",\n      \"VALID_FROM\" AS \"menura.from_day\",\n      \"VALID_TO\" AS \"menura.to_day\",\n      row_number() OVER (ORDER BY \"CUSTOMER_ID\", \"VALID_FROM\", \"VALID_TO\") AS \"menura.row\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_3_overlaps\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_2_days\" AS \"menura_row\"\n    JOIN \"menura_2_days\" AS \"menura_other\" ON \"menura_row\".\"menura.row\" <> \"menura_other\".\"menura.row\" AND \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL AND \"menura_row\".\"CUSTOMER_ID\" = \"menura_other\".\"CUSTOMER_ID\" AND \"menura_row\".\"menura.from_day\" IS NOT NULL AND (\"menura_row\".\"menura.to_day\" IS NULL OR \"menura_row\".\"menura.from_day\" <= \"menura_row\".\"menura.to_day\") AND \"menura_other\".\"menura.from_day\" IS NOT NULL AND (\"menura_other\".\"menura.to_day\" IS NULL OR \"menura_other\".\"menura.from_day\" <= \"menura_other\".\"menura.to_day\") AND (\"menura_other\".\"menura.to_day\" IS NULL OR \"menura_row\".\"menura.from_day\" <= \"menura_other\".\"menura.to_day\") AND (\"menura_row\".\"menura.to_day\" IS NULL OR \"menura_other\".\"menura.from_day\" <= \"menura_row\".\"menura.to_day\")\n    GROUP BY 1\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'invalid_interval' AS \"violation\"\nFROM \"menura_2_days\"\nWHERE \"menura.from_day\" IS NOT NULL AND \"menura.to_day\" IS NOT NULL AND \"menura.from_day\" > \"menura.to_day\"\nUNION ALL\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'overlap' AS \"violation\"\nFROM \"menura_2_days\"\nWHERE \"menura.row\" IN (SELECT \"menura.row\" FROM \"menura_3_overlaps\")",
+      "target": "ACTIVE_CUSTOMERS"
+    },
+    {
+      "check_id": "semi_additive:ACTIVE_BALANCE",
+      "definition_hash": "1750b01a2ad728c01e1943c95c6e703052b123fdcea3093a7a606ce27a8c9189",
+      "kind": "semi_additive",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.debt"
+      ],
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"period\" AS \"PERIOD\"\n    FROM \"shop\".\"debt\"\n  ),\n  \"menura_2_snapshots\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      CAST(date_trunc('month', \"PERIOD\") AS DATE) AS \"menura.period\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL AND \"PERIOD\" IS NOT NULL\n  ),\n  \"menura_3_seen\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.period\" AS \"menura.period\"\n    FROM \"menura_2_snapshots\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_bounds\" AS (\n    SELECT\n      MIN(\"menura.period\") AS \"menura.first\",\n      MAX(\"menura.period\") AS \"menura.last\"\n    FROM \"menura_2_snapshots\"\n  ),\n  \"menura_5_starts\" AS (\n    SELECT\n      unnest(generate_series(CAST(\"menura.first\" AS TIMESTAMP), CAST(\"menura.last\" AS TIMESTAMP), INTERVAL 1 MONTH)) AS \"menura.start\"\n    FROM \"menura_4_bounds\"\n  ),\n  \"menura_6_series\" AS (\n    SELECT\n      CAST(\"menura.start\" AS DATE) AS \"menura.period\"\n    FROM \"menura_5_starts\"\n  ),\n  \"menura_7_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_8_expected\" AS (\n    SELECT\n      \"menura_row\".\"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura_period\".\"menura.period\" AS \"menura.period\"\n    FROM \"menura_7_scan\" AS \"menura_row\"\n    JOIN \"menura_6_series\" AS \"menura_period\" ON \"menura_row\".\"VALID_FROM\" <= CAST(\"menura_period\".\"menura.period\" + INTERVAL 1 MONTH - INTERVAL 1 DAY AS DATE) AND (\"menura_row\".\"VALID_TO\" IS NULL OR \"menura_row\".\"VALID_TO\" >= \"menura_period\".\"menura.period\")\n    WHERE \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL\n    GROUP BY 1, 2\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"menura.period\" AS \"PERIOD\",\n  'duplicate_snapshot' AS \"violation\"\nFROM \"menura_2_snapshots\"\nGROUP BY 1, 2\nHAVING COUNT(*) > 1\nUNION ALL\nSELECT\n  CAST(NULL AS INTEGER) AS \"CUSTOMER_ID\",\n  \"menura.period\" AS \"PERIOD\",\n  'gap' AS \"violation\"\nFROM \"menura_6_series\"\nWHERE \"menura.period\" NOT IN (SELECT \"menura.period\" FROM \"menura_3_seen\")\nUNION ALL\nSELECT\n  \"menura_expected\".\"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"menura_expected\".\"menura.period\" AS \"PERIOD\",\n  'missing_entity' AS \"violation\"\nFROM \"menura_8_expected\" AS \"menura_expected\"\nLEFT JOIN \"menura_3_seen\" AS \"menura_seen\" ON \"menura_expected\".\"CUSTOMER_ID\" = \"menura_seen\".\"CUSTOMER_ID\" AND \"menura_expected\".\"menura.period\" = \"menura_seen\".\"menura.period\"\nWHERE \"menura_seen\".\"menura.period\" IS NULL\nUNION ALL\nSELECT\n  \"menura_seen\".\"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"menura_seen\".\"menura.period\" AS \"PERIOD\",\n  'unexpected_entity' AS \"violation\"\nFROM \"menura_3_seen\" AS \"menura_seen\"\nLEFT JOIN \"menura_8_expected\" AS \"menura_expected\" ON \"menura_seen\".\"CUSTOMER_ID\" = \"menura_expected\".\"CUSTOMER_ID\" AND \"menura_seen\".\"menura.period\" = \"menura_expected\".\"menura.period\"\nWHERE \"menura_expected\".\"menura.period\" IS NULL",
+      "target": "ACTIVE_BALANCE"
+    }
+  ],
+  "contract": "menura.integrity_checks",
+  "contract_version": "@schema",
+  "dialect": "duckdb",
+  "model_hash": "c2fb6db5a6cf801cfe2da7846de048c9188c7a0eee8e45b197a13d6fe3490c38"
+}

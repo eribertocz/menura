@@ -2,10 +2,12 @@
 //!
 //! The own causes come from the substages, in substage order; E0.h then propagates them,
 //! transitively, to every element that reads an unusable element: the fields and dataset
-//! metrics of a dataset, the fields and metrics an expression or an extension reads, and the
-//! datasets and fields a relationship names. A dataset that reaches an unusable relationship
-//! leading to row policies is then unusable too (`E0H-01`), and is propagated in turn with the
-//! relationship that cuts it off. A propagated cause reports no new warning.
+//! metrics of a dataset, the fields and metrics an expression or an extension reads, the
+//! datasets and fields a relationship names, the fields a population names, and the
+//! population a semi-additive metric or a temporal relationship names. A dataset that reaches
+//! an unusable relationship leading to row policies is then unusable too (`E0H-01`), and is
+//! propagated in turn with the relationship that cuts it off. A propagated cause reports no
+//! new warning.
 
 use std::collections::{BTreeSet, HashMap, VecDeque};
 
