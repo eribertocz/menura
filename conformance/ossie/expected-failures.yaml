@@ -11,11 +11,11 @@
 # ossie-update skill changes this file (CS-3.2).
 
 wide_table/e08_window_in_filter:
-  reason: window functions in model expressions (E0F-2.4) are not supported (spec/07-roadmap.md F6)
-  fixed_in: "1.x"
+  reason: a window call in a query filter is rejected as E0F-02 at E2 row 1 before E_WINDOW_IN_WHERE; spec issue to follow
+  fixed_in: "1.2.2"
   issue: "#691"
 query/a04_having_on_unselected_measure:
-  reason: not implemented
+  reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/a09_rollup_not_average_of_averages:
@@ -23,134 +23,134 @@ query/a09_rollup_not_average_of_averages:
   fixed_in: "1.x"
   issue: "#691"
 query/a10_cte_passes_measures_through:
-  reason: not implemented
+  reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/a11_agg_in_where_subquery:
-  reason: not implemented
+  reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/a12_aggregate_over_agg_values:
-  reason: not implemented
+  reason: a derived table is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/a13_nested_ctes_pass_measures_through:
-  reason: not implemented
+  reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/a14_agg_in_correlated_subquery:
-  reason: not implemented
+  reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b01_many_to_one_no_fan_out:
-  reason: the script has a SQL command, which CS-4.4 does not support, so it cannot be read; joins are not implemented
+  reason: the script cannot be read because of its plain SQL command (CS-4.4); its case also needs JOIN, which is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b02_filter_on_joined_relation:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b03_top_n_join_as_filter:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b04_one_side_counted_once:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b05_manager_counted_once#B5:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b05_manager_counted_once#B5a:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b06_range_join_fan_out:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b07_three_way_join_fan_out:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b08_many_to_many_chasm_trap#B8:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b08_many_to_many_chasm_trap#B8a:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b08_many_to_many_chasm_trap#B8b:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b09_inner_join_matched_rows#B9:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b09_inner_join_matched_rows#B9a:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b10_left_join_null_padding#B10:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b10_left_join_null_padding#B10a:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b11_right_join_keeps_non_managers#B11:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b11_right_join_keeps_non_managers#B11a:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b12_full_join_each_row_once#B12:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b12_full_join_each_row_once#B12a:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b13_cross_join_no_inflation#B13:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b13_cross_join_no_inflation#B13a:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b14_ratio_across_relations:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b15_left_join_changes_ratio:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b16_on_filter_keeps_left_rows:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b17_left_join_empty_group:
-  reason: not implemented
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b18_filter_restricts_one_side_measure:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b19_nonunique_filter_no_fan_out:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b20_having_on_one_side_measure:
-  reason: not implemented
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
