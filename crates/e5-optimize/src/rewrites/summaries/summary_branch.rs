@@ -224,7 +224,9 @@ impl<'input> Mapping<'input> {
     }
 
     /// The `Join` `base` with `left` as its left input, its `from_columns` mapped; `None` along
-    /// a temporal relationship, which never uses a summary (VAL-2.19).
+    /// a temporal relationship, which never uses a summary (VAL-2.19). Its output schema is the
+    /// columns of `left`, then the right columns of `base` as `base` outputs them, nullable
+    /// under a `left` join (E4-4.1).
     fn join(&self, left: PlanNode, base: &PlanNode) -> Option<PlanNode> {
         let Operation::Join {
             right,
@@ -241,8 +243,12 @@ impl<'input> Mapping<'input> {
         if temporal.is_some() {
             return None;
         }
+        let base_columns = base.schema().columns();
+        let right_start = base_columns
+            .len()
+            .checked_sub(right.schema().columns().len())?;
         let mut columns = left.schema().columns().to_vec();
-        columns.extend(right.schema().columns().iter().cloned());
+        columns.extend(base_columns.get(right_start..)?.iter().cloned());
         Some(PlanNode::new(
             Operation::Join {
                 left: Box::new(left),

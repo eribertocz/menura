@@ -1,0 +1,19 @@
+id: e5-summary-join-nullable-001
+rules: [E5-3.5a, E4-4.1]
+model: e5-summary-join
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [customers.segment]
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+expect:
+  outcome: plan
+  sql: e5-summary-join-nullable-001.sql
+  sql_clickhouse: e5-summary-join-nullable-001.clickhouse.sql
+  rows: e5-summary-join-nullable-001.csv
+  row_order: any
+  explanation: [DEV-4, E4-4.0e, E4-4.1, E5-3.2, E5-3.3, E5-3.5, E5-4]
