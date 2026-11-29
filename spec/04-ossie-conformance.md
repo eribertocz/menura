@@ -5,7 +5,7 @@
 | Part | Normative source | Pinned at |
 |---|---|---|
 | Semantic model | Apache Ossie 0.1.1 | Tag `osi-0.1.1-rc1` of the Apache Ossie repository (`core-spec/osi-schema.json`, `core-spec/spec.md`) |
-| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); today `aa500d3` |
+| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); today `4d70c2a` |
 
 - **OSS-1.1** The model is read normatively at 0.1.1. The query interfaces are normative at the tracked commit, because no official release contains them yet. When an official release does, it replaces the tracked commit for those parts.
 - **OSS-1.2** A model document in the development-line format is accepted only with the explicit load option `ossie_format: development` (section 4.5). It is never accepted by default.
@@ -15,7 +15,7 @@
 - **OSS-2.1** Loading never rejects a document that the official 0.1.1 schema and reference validator both accept, except for the deviations of section 4.6.
 - **OSS-2.2** An element the compiler cannot compile (an expression outside the accepted subset, an expression without an `ANSI_SQL` variant, an invalid metric) does not reject the model. It is marked **unusable** with a warning at load time, and a query that names it fails with the error Apache Ossie specifies, or the compiler's own code where Apache Ossie specifies none.
 - **OSS-2.3** Where an official release ships conformance suites, passing all of them is required. Suites at the tracked commit run in CI; Layer 3 suites block the build from 0.7.0 on; Layer 2 suites run in study mode and do not block until the Layer 2 coverage they test is implemented (QRY-5).
-- **OSS-2.4** For the suites that block (OSS-2.3), an expected-failure list (`conformance/ossie/expected-failures.yaml`) names every suite case not yet passing. Each entry has `reason`, `fixed_in` (the roadmap version expected to fix it) and, once one exists, `issue` (the issue that will fix it). A stale list always fails the build, whether the suite blocks or not: an entry that names no vendored case, or a vendored case that does not pass and is not listed. For a suite that blocks, a case that passes while listed also fails the build. Layer 2 suites are reported against the same list but never fail the build until they block.
+- **OSS-2.4** For the suites that block (OSS-2.3), an expected-failure list (`conformance/ossie/expected-failures.yaml`) names every suite case not yet passing. Each entry is keyed by the identity of its case (CS-4.4): `<suite>/<script>` for a script with one case, and `<suite>/<script>#<case id>` for each case of a script with several, such as `query/b08_many_to_many_chasm_trap#B8a`. Each entry has `reason`, `fixed_in` (the roadmap version expected to fix it) and, once one exists, `issue` (the issue that will fix it). A stale list always fails the build, whether the suite blocks or not: an entry that names no vendored case, or a vendored case that does not pass and is not listed. For a suite that blocks, a case that passes while listed also fails the build. Layer 2 suites are reported against the same list but never fail the build until they block.
 - **OSS-2.4a** The issue that makes a suite block removes, in the same pull request, the expected-failure entries of every case it makes pass; so does any issue that makes a listed case pass. An entry whose case still fails stays listed, with its `fixed_in` set to a later roadmap version.
 - **OSS-2.4b** From 0.7.0, Layer 3 suites block (OSS-2.3). `just conformance ossie` then runs every Layer 3 case through the compiler and compares its result (CS-4.4); no Layer 3 case is only prepared or reported as not run. A listed case that does not pass is reported as an expected failure, and a listed case that passes fails the build (OSS-2.4).
 - **OSS-2.5** The compiler never claims full conformance to an interface while any of its suite cases is in the expected-failure list.
@@ -59,12 +59,12 @@ the same internal model:
 | `expression: {dialects: […]}` | As in 0.1.1 |
 | `expression` with both `sql` and `dialects` | `sql` is compiled, as `OSSIE_SQL_2026`; the `dialects` entries are kept and not compiled, with `W0B-01` for each entry in a dialect other than `ANSI_SQL`, and no `W0B-02` |
 | `datatype` on fields and metrics | Checked against the catalog type; a mismatch is `E0F-03` |
-| Dataset-scoped `metrics` | Dataset metrics: one component each, referenced as `dataset.metric`. In their expressions a bare name is a field of that dataset, `source.column` is a source column, and `COUNT(*)` counts the dataset's rows |
+| Dataset-scoped `metrics` | Dataset metrics: one component each, referenced as `dataset.metric`. In their expressions a bare name is a field of that dataset, `source.column` is a source column, and `COUNT(*)` counts the dataset's rows. `AGG(reference)`, whatever the reference names, is outside the accepted subset (`E0F-02`, E0F-2.2): the catalog schema declares no measure columns, so a dataset's `source` is never a measure relation, and Apache Ossie Metric Scoping rule 9 requires rejecting the call |
 | `version: 0.3.0.dev0` (or the tracked commit's version) | Accepted instead of E0B-3.1 |
 | `datatype` values | Mapped to logical kinds by the table of OSS-5.2 |
 | `nonportable_extensions` with object `data` | Extensions; ours use the same keys as in MDL-2 |
 
-- **OSS-5.1** The development-line JSON Schema at the tracked commit is the structure of reference for this format.
+- **OSS-5.1** The development-line JSON Schema at the tracked commit is the structure of reference for this format. Its `uniqueItems` on `primary_key` and on each `unique_keys` entry is a name-uniqueness rule, so E0.d checks it with the comparison of E0D-1 and reports `E0D-01` (E0D-3.1), never an E0B code.
 - **OSS-5.2** `datatype` mapping: `String` → `text`; `Integer` → `integer` (any width); `Decimal` → `decimal` (any precision and scale); `Float` → `float`; `Boolean` → `boolean`; `Date` → `date`; `DateTime` → `timestamp` without time zone; `DateTimeTz` → `timestamp` with time zone; `Time` → `time`. The schema decides first (OSS-5.1): a value outside its `datatype` enumeration is `E0B-05` and rejects the model. A value the schema accepts but this table does not map (today `Opaque`) makes the element unusable (`W0B-03`).
 
 ## 4.6 Declared deviations
@@ -74,10 +74,10 @@ Each deviation is deliberate, justified, and reported with its own code.
 | ID | Apache Ossie behavior | Compiler behavior | Reason |
 |---|---|---|---|
 | DEV-1 | The 0.1.1 reference validator accepts duplicate YAML keys (the last value wins) | Duplicate keys are an error (`E0A-04`) | A document with two readings violates P1 |
-| DEV-2 | 0.1.1 compares names exactly | Names that differ only in case collide (`E0D-01`), as in the development line | Avoids models that break when the development rule becomes normative |
+| DEV-2 | 0.1.1 compares names exactly, and lets a key name a field twice | Names that differ only in case collide (`E0D-01`), and a `primary_key` or `unique_keys` entry that names one field twice, compared that way, is an error (`E0D-01`, E0D-3.1), as in the development line | Avoids models that break when the development rule becomes normative |
 | DEV-3 | 0.1.1 needs no catalog | Every dataset `source` MUST be described by the catalog schema (`E0D-02`) | Types and nullability must be known to guarantee results (P1) |
 | DEV-4 | 0.1.1 has no security | Datasets without `access` are inaccessible (P9), unless the load option `grant_authenticated_to_all: true` is set; that option is recorded in the explanation and the audit record of every plan | Deny by default |
-| DEV-5 | The development line allows `AGG()` only of a dataset-scoped metric | Derived and context metrics may use `AGG(metric)` of a model metric | 0.1.1 has only model metrics; the form migrates mechanically |
+| DEV-5 | The development line allows `AGG()` only of a dataset-scoped metric, in a model-scoped metric, and of a source measure, in a dataset-scoped metric over a measure relation | Derived and context metrics may use `AGG(metric)` of a model metric | 0.1.1 has only model metrics; the form migrates mechanically |
 | DEV-6 | Layer 2 applies the engine's division semantics | Division by zero yields NULL (E0F-6) | The same result on every engine (P3) |
 | DEV-7 | A model may contain several semantic models, or none (`semantic_model: []`) | `load` compiles exactly one: a document without any is rejected, and with more than one the load option `model_name` is required (`E0B-07`) | One handle, one model |
 | DEV-8 | Layer 2 exposes only dataset-scoped metrics as measures | A 0.1.1 model metric whose every component has home dataset `D` is exposed as a measure of relation `D` in the SQL form (QRY-5.2) | 0.1.1 has no dataset-scoped metrics |

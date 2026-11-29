@@ -4,7 +4,7 @@
   "producer": {
     "compiler_version": "1.0.0",
     "ossie_normative": "0.1.1",
-    "ossie_tracked_commit": "aa500d3",
+    "ossie_tracked_commit": "4d70c2a",
     "tzdata_version": "2026a"
   },
   "dialect": "duckdb",
