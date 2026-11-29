@@ -23,6 +23,7 @@ become normative.
 | `fields[].name` | Its dataset |
 | `metrics[].name` | The model |
 | `relationships[].name` | The model |
+| The names of `primary_key`, and of each `unique_keys` entry | That key (E0D-3.1) |
 | Names declared by extensions (populations, policies) | The model |
 
 A metric and a dataset may share a name: metric references and field references never share a syntactic position.
@@ -39,7 +40,7 @@ A metric and a dataset may share a name: metric references and field references 
 | `primary_key`, `unique_keys`, `from_columns`, `to_columns` | Fields of the corresponding dataset |
 | References inside extensions | As defined by each extension |
 
-- **E0D-3.1** A name in `primary_key`, `unique_keys`, `from_columns` or `to_columns` resolves to the dataset field of that name (development-line rule); if no field has it, to the `source` column of that name (0.1.1 wording). If both exist and the field is not exactly that column, it is an error (`E0D-07`). The type is checked in E0.f.
+- **E0D-3.1** A name in `primary_key`, `unique_keys`, `from_columns` or `to_columns` resolves to the dataset field of that name (development-line rule); if no field has it, to the `source` column of that name (0.1.1 wording). If both exist and the field is not exactly that column, it is an error (`E0D-07`). The type is checked in E0.f. A key (`primary_key`, or one entry of `unique_keys`) names each field once: two of its names that are the same name under E0D-1.3, such as `[email, EMAIL]`, are an error (`E0D-01`, located at the later name), in both formats (DEV-2, OSS-5.1). A `unique_keys` entry whose names, compared the same way and in any order, are the same set as those of `primary_key` or of an earlier `unique_keys` entry restates that key: the model is valid, and the entry produces one `W0D-02`, located at the entry. An entry already rejected with `E0D-01` is not tested for `W0D-02`.
 - **E0D-3.2** When an extension defines a specific code for a missing reference, that code is used instead of the generic one.
 - **E0D-3.3** A `source` that is a query passes `E0D-08` only if, outside string literals, quoted identifiers and comments, it has no `;` except one at the end, its first keyword is `SELECT` or `WITH`, and it contains none of these keywords as a word: `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `UPSERT`, `REPLACE`, `CREATE`, `DROP`, `ALTER`, `TRUNCATE`, `COPY`, `ATTACH`, `DETACH`, `INSTALL`, `LOAD`, `PRAGMA`, `SET`, `RESET`, `CALL`, `EXPORT`, `IMPORT`, `INTO`, `VACUUM`, `CHECKPOINT`, `GRANT`, `REVOKE`, `BEGIN`, `COMMIT`, `ROLLBACK`. The check guards the model text; the executor's read-only identity remains the protection at run time.
 - **E0D-3.4** A reference form the table above does not list (a qualified reference in a field expression, an unqualified one in a metric expression) is outside the accepted subset: `E0F-02` (E0F-2.2, row "References").
@@ -48,7 +49,7 @@ A metric and a dataset may share a name: metric references and field references 
 
 | Code | Condition |
 |---|---|
-| `E0D-01` | Duplicate name, name longer than 128 characters, or malformed delimited name (E0D-1.4) |
+| `E0D-01` | Duplicate name, including a field named twice in one key (E0D-3.1), name longer than 128 characters, or malformed delimited name (E0D-1.4) |
 | `E0D-02` | Dataset `source` not in the catalog schema |
 | `E0D-03` | Field expression reads a column not in its catalog relation |
 | `E0D-04` | Metric refers to a missing dataset or field |
@@ -57,3 +58,4 @@ A metric and a dataset may share a name: metric references and field references 
 | `E0D-07` | Key name is both a field and a different source column |
 | `E0D-08` | A `source` that is a query is not a single read-only `SELECT` |
 | `W0D-01` | A missing reference; the element is unusable (E0-4.1) |
+| `W0D-02` | A `unique_keys` entry restates `primary_key` or an earlier `unique_keys` entry (E0D-3.1); the model is valid |

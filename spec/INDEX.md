@@ -166,15 +166,15 @@ Find a rule ID or a section here, then open only that file at that line.
 | [08-conformance-suite.md](08-conformance-suite.md#L88) | 88 | rule | CS-4.2 |
 | [08-conformance-suite.md](08-conformance-suite.md#L89) | 89 | rule | CS-4.3 |
 | [08-conformance-suite.md](08-conformance-suite.md#L90) | 90 | rule | CS-4.4 |
-| [08-conformance-suite.md](08-conformance-suite.md#L91) | 91 | rule | CS-4.5 |
-| [08-conformance-suite.md](08-conformance-suite.md#L92) | 92 | rule | CS-4.6 |
-| [08-conformance-suite.md](08-conformance-suite.md#L93) | 93 | rule | CS-4.7 |
-| [08-conformance-suite.md](08-conformance-suite.md#L94) | 94 | rule | CS-4.8 |
-| [08-conformance-suite.md](08-conformance-suite.md#L96) | 96 | section | CS-5 Producer suite |
-| [08-conformance-suite.md](08-conformance-suite.md#L101) | 101 | rule | CS-5.1 |
-| [08-conformance-suite.md](08-conformance-suite.md#L102) | 102 | rule | CS-5.2 |
-| [08-conformance-suite.md](08-conformance-suite.md#L103) | 103 | rule | CS-5.3 |
-| [08-conformance-suite.md](08-conformance-suite.md#L104) | 104 | rule | CS-5.4 |
+| [08-conformance-suite.md](08-conformance-suite.md#L99) | 99 | rule | CS-4.5 |
+| [08-conformance-suite.md](08-conformance-suite.md#L100) | 100 | rule | CS-4.6 |
+| [08-conformance-suite.md](08-conformance-suite.md#L101) | 101 | rule | CS-4.7 |
+| [08-conformance-suite.md](08-conformance-suite.md#L102) | 102 | rule | CS-4.8 |
+| [08-conformance-suite.md](08-conformance-suite.md#L104) | 104 | section | CS-5 Producer suite |
+| [08-conformance-suite.md](08-conformance-suite.md#L109) | 109 | rule | CS-5.1 |
+| [08-conformance-suite.md](08-conformance-suite.md#L110) | 110 | rule | CS-5.2 |
+| [08-conformance-suite.md](08-conformance-suite.md#L111) | 111 | rule | CS-5.3 |
+| [08-conformance-suite.md](08-conformance-suite.md#L112) | 112 | rule | CS-5.4 |
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
 | [09-continuous-integration.md](09-continuous-integration.md#L35) | 35 | section | CI-2 Scheduled |
@@ -865,12 +865,12 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E0/references.md](stages/E0/references.md#L10) | 10 | rule | E0D-1.4 |
 | [stages/E0/references.md](stages/E0/references.md#L11) | 11 | rule | E0D-1.5 |
 | [stages/E0/references.md](stages/E0/references.md#L17) | 17 | section | E0D-2 Uniqueness |
-| [stages/E0/references.md](stages/E0/references.md#L30) | 30 | section | E0D-3 Existence |
-| [stages/E0/references.md](stages/E0/references.md#L42) | 42 | rule | E0D-3.1 |
-| [stages/E0/references.md](stages/E0/references.md#L43) | 43 | rule | E0D-3.2 |
-| [stages/E0/references.md](stages/E0/references.md#L44) | 44 | rule | E0D-3.3 |
-| [stages/E0/references.md](stages/E0/references.md#L45) | 45 | rule | E0D-3.4 |
-| [stages/E0/references.md](stages/E0/references.md#L47) | 47 | section | E0D-4 Diagnostics |
+| [stages/E0/references.md](stages/E0/references.md#L31) | 31 | section | E0D-3 Existence |
+| [stages/E0/references.md](stages/E0/references.md#L43) | 43 | rule | E0D-3.1 |
+| [stages/E0/references.md](stages/E0/references.md#L44) | 44 | rule | E0D-3.2 |
+| [stages/E0/references.md](stages/E0/references.md#L45) | 45 | rule | E0D-3.3 |
+| [stages/E0/references.md](stages/E0/references.md#L46) | 46 | rule | E0D-3.4 |
+| [stages/E0/references.md](stages/E0/references.md#L48) | 48 | section | E0D-4 Diagnostics |
 | [stages/E0/relationships.md](stages/E0/relationships.md#L1) | 1 | section | E0.e Analyze relationships |
 | [stages/E0/relationships.md](stages/E0/relationships.md#L3) | 3 | section | E0E-1 Purpose |
 | [stages/E0/relationships.md](stages/E0/relationships.md#L8) | 8 | section | E0E-2 Graph |
