@@ -39,7 +39,7 @@ query/a14_agg_in_correlated_subquery:
   fixed_in: "1.x"
   issue: "#691"
 query/b01_many_to_one_no_fan_out:
-  reason: the script cannot be read because of its plain SQL command (CS-4.4); its case also needs JOIN, which is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/b02_filter_on_joined_relation:

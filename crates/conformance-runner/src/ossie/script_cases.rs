@@ -1,6 +1,6 @@
 //! Reads the cases of an `ost` script (CS-4.4): each `executeLower` or `executeExpand` with the
-//! setup commands before it, its case id when the script has several cases, and its expected
-//! result.
+//! setup commands before it, SQL commands included, its case id when the script has several
+//! cases, and its expected result.
 
 use std::collections::BTreeSet;
 
@@ -34,6 +34,10 @@ pub struct ScriptCase {
     pub fixture: Option<String>,
     /// The path of the model document, relative to the suite's folder.
     pub model_path: String,
+    /// The SQL commands that precede the case in its script, in script order, without their
+    /// terminating `;`. The runner executes them on `DuckDB`, without the compiler, after the
+    /// fixture; their expected output is ignored.
+    pub setup_sql: Vec<String>,
     /// The query of the case.
     pub question: Question,
     /// What the case expects.
@@ -45,6 +49,8 @@ pub struct ScriptCase {
 struct Setup {
     fixture: Option<String>,
     models: Vec<(String, String)>,
+    /// Every SQL command so far: `connect` does not forget them.
+    sql_commands: Vec<String>,
 }
 
 /// The cases of the script `text`.
@@ -64,10 +70,8 @@ pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
         let located = |reason: String| format!("line {}: {reason}", command.line);
         match parse_call(&command.body).map_err(located)? {
             ScriptCall::Connect(fixture) => {
-                setup = Setup {
-                    fixture: Some(fixture),
-                    models: Vec::new(),
-                };
+                setup.fixture = Some(fixture);
+                setup.models.clear();
             }
             ScriptCall::Set { property, value } => {
                 if (property.as_str(), value.as_str()) != DOUBLE_DIGITS {
@@ -78,6 +82,7 @@ pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
             }
             ScriptCall::ModelFile { name, path } => setup.models.push((name, path)),
             ScriptCall::Skip(_) => {}
+            ScriptCall::Sql(sql) => setup.sql_commands.push(sql),
             ScriptCall::ExecuteLower { model, query } => {
                 let path = named_model(&setup, &model).map_err(located)?;
                 let query = serde_json::from_str(&query)
@@ -140,6 +145,7 @@ fn new_case(
         line: command.line,
         fixture: setup.fixture.clone(),
         model_path,
+        setup_sql: setup.sql_commands.clone(),
         question,
         expected,
     };
@@ -275,6 +281,7 @@ mod tests {
                 line: 7,
                 fixture: Some("scott".to_owned()),
                 model_path: "scott/scott_model.ossie.yaml".to_owned(),
+                setup_sql: Vec::new(),
                 question: Question::Sql("SELECT AGG(n) AS n\n  FROM scott_model.emp".to_owned()),
                 expected: ExpectedResult::Table(ExpectedTable {
                     columns: vec!["n".to_owned()],
@@ -307,6 +314,34 @@ mod tests {
     }
 
     #[test]
+    fn cs_4_4_a_sql_command_is_setup_of_every_later_case_and_its_output_is_ignored() {
+        let text = format!(
+            "{SETUP}# ---\n# B1. One\nexecuteExpand(SELECT 1);\n{TABLE}\n# A note.\nCREATE TABLE scott.t AS\nSELECT 1 AS n;\n{TABLE}SELECT * FROM scott.t;\n> 1\n# ---\n# B1a. Two\nexecuteExpand(SELECT 2);\n{TABLE}"
+        );
+        let cases = script_cases(&text).unwrap();
+        let ids: Vec<_> = cases.iter().map(|case| case.id.as_deref()).collect();
+        assert_eq!(ids, [Some("B1"), Some("B1a")]);
+        assert!(cases[0].setup_sql.is_empty());
+        assert_eq!(
+            cases[1].setup_sql,
+            [
+                "CREATE TABLE scott.t AS\nSELECT 1 AS n".to_owned(),
+                "SELECT * FROM scott.t".to_owned(),
+            ]
+        );
+        assert_eq!(cases[1].fixture.as_deref(), Some("scott"));
+    }
+
+    #[test]
+    fn cs_4_4_a_sql_command_after_the_only_case_leaves_it_readable() {
+        let text = format!("{SETUP}executeExpand(SELECT 1);\n{TABLE}\nSELECT 2;\n{TABLE}");
+        let readings = read_script(&text);
+        assert_eq!(readings.len(), 1);
+        assert_eq!(readings[0].id, None);
+        assert!(readings[0].case.as_ref().unwrap().setup_sql.is_empty());
+    }
+
+    #[test]
     fn cs_4_4_a_script_that_cannot_be_read_gives_no_case() {
         let unsupported = format!("{SETUP}query(SELECT 1);\n{TABLE}");
         assert!(script_cases(&unsupported).is_err());
@@ -328,7 +363,7 @@ mod tests {
     #[test]
     fn cs_4_4_each_case_of_a_script_that_cannot_be_read_fails() {
         let text = format!(
-            "{SETUP}# ---\n# B8. One\nexecuteExpand(SELECT 1);\n{TABLE}SELECT 2;\n{TABLE}# ---\n# B8a. Two\nexecuteExpand(SELECT 3);\n{TABLE}"
+            "{SETUP}# ---\n# B8. One\nexecuteExpand(SELECT 1);\n{TABLE}query(SELECT 2);\n{TABLE}# ---\n# B8a. Two\nexecuteExpand(SELECT 3);\n{TABLE}"
         );
         let readings = read_script(&text);
         let ids: Vec<_> = readings
@@ -337,7 +372,7 @@ mod tests {
             .collect();
         assert_eq!(ids, [Some("B8"), Some("B8a")]);
         assert!(readings.iter().all(|reading| reading.case.is_err()));
-        let one = format!("{SETUP}executeExpand(SELECT 1);\n{TABLE}SELECT 2;\n");
+        let one = format!("{SETUP}executeExpand(SELECT 1);\n{TABLE}query(SELECT 2);\n");
         let readings = read_script(&one);
         assert_eq!(readings.len(), 1);
         assert_eq!(readings[0].id, None);

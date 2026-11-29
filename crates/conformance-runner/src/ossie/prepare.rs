@@ -1,6 +1,7 @@
 //! Prepares one Apache Ossie case as CS-4.4 and CS-4.6 say: the fixture of its `connect` loaded
-//! into a fresh database, the model of its `modelFile`, the catalog read from the created tables,
-//! the query wrapped in an envelope, and the expected result.
+//! into a fresh database, then the SQL commands before it executed, the model of its
+//! `modelFile`, the catalog read from the created tables, the query wrapped in an envelope, and
+//! the expected result.
 
 use std::path::Path;
 
@@ -58,6 +59,7 @@ pub fn prepare_case(
     let database_error =
         |error| RunnerError::new(RunnerErrorKind::Database(error), suite_directory);
     let connection = prepare_database(&fixture).map_err(database_error)?;
+    run_setup_sql(&connection, &case.setup_sql).map_err(database_error)?;
     let created_tables = read_created_tables(&connection).map_err(database_error)?;
     let query = match &case.question {
         Question::WideTable(question) => query_envelope("query", question.clone()),
@@ -73,6 +75,15 @@ pub fn prepare_case(
         expected: case.expected.clone(),
     };
     Ok((prepared, connection))
+}
+
+/// Executes the SQL commands that precede a case, in order, on `connection`, without the
+/// compiler (CS-4.4). Their results are discarded: the script's expected output for them is
+/// ignored.
+fn run_setup_sql(connection: &Connection, commands: &[String]) -> Result<(), duckdb::Error> {
+    commands
+        .iter()
+        .try_for_each(|command| connection.execute_batch(command))
 }
 
 /// The text of the script that `connect("<fixture>")` runs: `<fixture>/<fixture>.sql` of the
