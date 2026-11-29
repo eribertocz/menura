@@ -20,8 +20,7 @@ pub(crate) fn dataset_key_findings(scope: &Scope<'_, '_>) -> Vec<Finding> {
         .flat_map(|dataset| {
             let element = (ElementKind::Dataset, &dataset.pointer);
             dataset
-                .keys
-                .iter()
+                .key_names()
                 .filter_map(move |key| resolve(scope, dataset, key, element))
         })
         .collect()

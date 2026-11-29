@@ -91,7 +91,7 @@ fn e0d_3_1_a_key_resolves_to_a_field_then_to_a_source_column() {
 fn e0d_3_1_unique_keys_and_both_relationship_ends_are_resolved() {
     let dataset = orders("order_id", "").replace(
         "primary_key: [order_id]",
-        "primary_key: [order_id], unique_keys: [[order_id], [amount, tax]]",
+        "primary_key: [order_id], unique_keys: [[order_id, amount], [amount, tax]]",
     );
     let relationship = "    relationships:\n      - {name: self, from: orders, to: orders, from_columns: [amount], to_columns: [fee]}\n";
     let references = loaded((&document(&dataset, relationship), CATALOG));

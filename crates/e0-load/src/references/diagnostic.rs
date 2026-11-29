@@ -8,10 +8,12 @@ use crate::read::Location;
 /// The code of a reference diagnostic (E0D-4, and `E0F-02` of E0D-3.4).
 ///
 /// The order of the variants is the order of E2-5 row 12a, so the lowest code of an unusable
-/// element is the query error a query that names it raises.
+/// element is the query error a query that names it raises. [`Self::RestatedKey`] makes no
+/// element unusable, so it comes last.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ReferenceCode {
-    /// `E0D-01`: a duplicate name, or a name longer than 128 characters.
+    /// `E0D-01`: a duplicate name, including a field named twice in one key (E0D-3.1), a name
+    /// longer than 128 characters, or a malformed delimited name.
     InvalidName,
     /// `E0D-02`: a dataset `source` that the catalog schema does not describe.
     SourceNotInCatalog,
@@ -29,6 +31,9 @@ pub enum ReferenceCode {
     UnsafeQuerySource,
     /// `E0F-02`: a reference form E0D-3 does not list, outside the accepted subset (E0D-3.4).
     UnlistedReferenceForm,
+    /// `W0D-02`: a `unique_keys` entry restates `primary_key` or an earlier entry (E0D-3.1);
+    /// the model is valid and no element is unusable.
+    RestatedKey,
 }
 
 impl ReferenceCode {
@@ -37,6 +42,9 @@ impl ReferenceCode {
 
     /// The load warning reported for every expression problem, `E0F-02` included (E0-4 table).
     pub const EXPRESSION_WARNING: &'static str = "W0F-01";
+
+    /// The load warning of a `unique_keys` entry that restates another key (E0D-3.1).
+    pub const RESTATED_KEY_WARNING: &'static str = "W0D-02";
 
     /// The code as the specification writes it, such as `E0D-04`.
     #[must_use]
@@ -51,6 +59,7 @@ impl ReferenceCode {
             Self::KeyFieldIsOtherColumn => "E0D-07",
             Self::UnsafeQuerySource => "E0D-08",
             Self::UnlistedReferenceForm => "E0F-02",
+            Self::RestatedKey => Self::RESTATED_KEY_WARNING,
         }
     }
 
@@ -66,11 +75,13 @@ impl ReferenceCode {
 
     /// The code the load reports: the code itself when it rejects, otherwise its load warning,
     /// [`Self::MISSING_REFERENCE_WARNING`] or, for `E0F-02`, [`Self::EXPRESSION_WARNING`]; the
-    /// code itself is then the query error of the unusable element (E0-4.1).
+    /// code itself is then the query error of the unusable element (E0-4.1). A restated key is
+    /// reported as [`Self::RESTATED_KEY_WARNING`], and makes no element unusable.
     #[must_use]
     pub fn load_code(self) -> &'static str {
         match self {
             Self::UnlistedReferenceForm => Self::EXPRESSION_WARNING,
+            Self::RestatedKey => Self::RESTATED_KEY_WARNING,
             code if code.rejects() => code.as_str(),
             _ => Self::MISSING_REFERENCE_WARNING,
         }

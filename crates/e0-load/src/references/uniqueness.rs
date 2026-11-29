@@ -98,7 +98,7 @@ fn unscoped_malformed_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
     let dataset_names = model
         .datasets
         .iter()
-        .flat_map(|dataset| dataset.keys.iter().chain(names(&dataset.metrics)));
+        .flat_map(|dataset| dataset.key_names().chain(names(&dataset.metrics)));
     let relationship_columns = model.relationships.iter().flat_map(|relationship| {
         relationship
             .from_columns

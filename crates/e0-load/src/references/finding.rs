@@ -11,7 +11,8 @@ use crate::read::Location;
 pub(crate) struct Finding {
     /// The diagnostic.
     pub(crate) diagnostic: ReferenceDiagnostic,
-    /// The element made unusable, for a missing reference; `None` when the code rejects.
+    /// The element made unusable, for a missing reference; `None` when the code rejects, or
+    /// for a warning that makes no element unusable (`W0D-02`).
     pub(crate) element: Option<(ElementKind, JsonPointer)>,
 }
 
@@ -27,6 +28,23 @@ impl Finding {
                 code,
                 pointer: written.pointer.clone(),
                 location: written.location,
+                message,
+            },
+            element: None,
+        }
+    }
+
+    /// A warning at `pointer` that makes no element unusable.
+    pub(crate) fn warning(
+        code: ReferenceCode,
+        (pointer, location): (&JsonPointer, Location),
+        message: String,
+    ) -> Self {
+        Self {
+            diagnostic: ReferenceDiagnostic {
+                code,
+                pointer: pointer.clone(),
+                location,
                 message,
             },
             element: None,
