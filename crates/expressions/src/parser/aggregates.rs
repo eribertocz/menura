@@ -32,7 +32,8 @@ impl Parser<'_> {
         }
         let filter = self.filter()?;
         if self.keyword_at(0, "OVER") {
-            return Err(self.window_function(start));
+            let operands = aggregate_operands(call, filter);
+            return self.windowed_call(start, operands).map(Some);
         }
         Ok(Some(Expression::Aggregate { call, filter }))
     }
@@ -144,6 +145,23 @@ impl Parser<'_> {
         self.expect_symbol(Symbol::RightParenthesis)?;
         Ok(Some(Box::new(condition)))
     }
+}
+
+/// The expressions an aggregate call reads, in written order: its arguments, then its
+/// `FILTER (WHERE …)` condition. The aggregate itself is not one of them: with `OVER` it is a
+/// windowed call, not an aggregate (E0F-2.4).
+fn aggregate_operands(call: AggregateCall, filter: Option<Box<Expression>>) -> Vec<Expression> {
+    let mut operands = match call {
+        AggregateCall::CountRows => Vec::new(),
+        AggregateCall::Simple { argument, .. } | AggregateCall::Distinct { argument, .. } => {
+            vec![*argument]
+        }
+        AggregateCall::Percentile {
+            fraction, ordering, ..
+        } => vec![*fraction, *ordering],
+    };
+    operands.extend(filter.map(|condition| *condition));
+    operands
 }
 
 fn percentile_function(word: &str) -> Option<PercentileFunction> {

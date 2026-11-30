@@ -18,8 +18,7 @@ pub(crate) fn check_rows_4_to_9(elements: &ResolvedElements<'_>) -> Result<(), B
     metric_in_dimensions(&elements.columns, sql_form)?;
     field_in_metrics(&elements.columns, sql_form)?;
     aggregate_in_where(&elements.filters)?;
-    // Row 7, `E_WINDOW_IN_WHERE`: no query tree holds a window function, because the
-    // expression language rejects one as `E0F-02` (E0F-2.4), which E1 reports at row 1.
+    window_in_where(&elements.filters)?;
     cross_dataset_filter(&elements.filters)?;
     name_collision(&elements.columns)
 }
@@ -111,7 +110,7 @@ fn field_in_metrics(columns: &[ResolvedColumn<'_>], sql_form: bool) -> Result<()
     Ok(())
 }
 
-/// Row 6: a filter holds no aggregate and no metric.
+/// Row 6: a filter holds no aggregate and no metric, inside its windowed calls included.
 fn aggregate_in_where(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagnostic> {
     let found = filters.iter().find(|filter| {
         let aggregates = nodes(&filter.filter.expression).into_iter().any(|node| {
@@ -130,6 +129,24 @@ fn aggregate_in_where(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagnost
         Some(filter) => Err(BindDiagnostic::new(
             BindCode::AggregateInWhere,
             "this filter holds an aggregate or a metric; a filter reads fields only".to_owned(),
+            &filter.filter.origin,
+        )),
+        None => Ok(()),
+    }
+}
+
+/// Row 7: a filter holds no windowed call (E1-3.2, E0F-2.4).
+fn window_in_where(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagnostic> {
+    let found = filters
+        .iter()
+        .find_map(|filter| Some((filter, filter.filter.windowed_calls.first()?)));
+    match found {
+        Some((filter, call)) => Err(BindDiagnostic::new(
+            BindCode::WindowInWhere,
+            format!(
+                "this filter has a window function, `{}`; a filter is a condition on each row",
+                call.text
+            ),
             &filter.filter.origin,
         )),
         None => Ok(()),

@@ -1,6 +1,7 @@
 //! Prepares one Apache Ossie case as CS-4.4 and CS-4.6 say: the fixture of its `connect` loaded
-//! into a fresh database, the model of its `modelFile`, the catalog read from the created tables,
-//! the query wrapped in an envelope, and the expected result.
+//! into a fresh database, then the SQL commands before it executed, the model of its
+//! `modelFile`, the catalog read from the created tables, the query wrapped in an envelope, and
+//! the expected result.
 
 use std::path::Path;
 
@@ -58,6 +59,7 @@ pub fn prepare_case(
     let database_error =
         |error| RunnerError::new(RunnerErrorKind::Database(error), suite_directory);
     let connection = prepare_database(&fixture).map_err(database_error)?;
+    run_setup_sql(&connection, &case.setup_sql).map_err(database_error)?;
     let created_tables = read_created_tables(&connection).map_err(database_error)?;
     let query = match &case.question {
         Question::WideTable(question) => query_envelope("query", question.clone()),
@@ -73,6 +75,15 @@ pub fn prepare_case(
         expected: case.expected.clone(),
     };
     Ok((prepared, connection))
+}
+
+/// Executes the SQL commands that precede a case, in order, on `connection`, without the
+/// compiler (CS-4.4). Their results are discarded: the script's expected output for them is
+/// ignored.
+fn run_setup_sql(connection: &Connection, commands: &[String]) -> Result<(), duckdb::Error> {
+    commands
+        .iter()
+        .try_for_each(|command| connection.execute_batch(command))
 }
 
 /// The text of the script that `connect("<fixture>")` runs: `<fixture>/<fixture>.sql` of the
@@ -163,6 +174,39 @@ mod tests {
     fn cs_4_2_reads_the_sources_of_the_datasets() {
         let model = json!({"datasets": [{"source": "retail.orders"}, {"source": "a.b.c"}]});
         assert_eq!(dataset_sources(&model), ["retail.orders", "a.b.c"]);
+    }
+
+    #[test]
+    fn cs_4_4_the_sql_commands_before_a_case_run_in_order_after_its_fixture() {
+        let suite = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/ossie/query");
+        let case = ScriptCase {
+            id: None,
+            line: 1,
+            fixture: Some("scott".to_owned()),
+            model_path: "scott/scott_model.ossie.yaml".to_owned(),
+            setup_sql: vec![
+                "CREATE TABLE scott.setup_rows AS SELECT COUNT(*) AS n FROM scott.emp".to_owned(),
+                "INSERT INTO scott.setup_rows SELECT n + 1 FROM scott.setup_rows".to_owned(),
+                "SELECT * FROM scott.setup_rows".to_owned(),
+            ],
+            question: Question::Sql("SELECT 1".to_owned()),
+            expected: ExpectedResult::Error("E_X".to_owned()),
+        };
+        let (prepared, connection) = prepare_case(&case, &suite, &json!({})).unwrap();
+        let counts: Vec<i64> = connection
+            .prepare("SELECT n FROM scott.setup_rows ORDER BY n")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(counts, [14, 15]);
+        assert!(
+            prepared
+                .created_tables
+                .iter()
+                .any(|table| table.source == "scott.setup_rows")
+        );
     }
 
     #[test]

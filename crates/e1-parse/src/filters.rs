@@ -1,9 +1,9 @@
 //! Filter texts parsed as expressions of the E0F-2 language (E1-3.2).
 
 use menura_contracts::types::query::WideTableQuery;
-use menura_expressions::{ExpressionCode, parse};
+use menura_expressions::{ExpressionCode, WindowedCall, parse_filter};
 use menura_representations::origin::QueryLocation;
-use menura_representations::query_tree::QueryFilter;
+use menura_representations::query_tree::{QueryFilter, QueryWindowedCall};
 
 use crate::error::{ParseError, ParseErrorCode};
 use crate::pointer::{self, FILTER};
@@ -13,7 +13,8 @@ use crate::pointer::{self, FILTER};
 /// # Errors
 ///
 /// The first filter text that does not parse (`E0F-01`) or uses a construct outside the subset
-/// (`E0F-02`), located at that filter.
+/// (`E0F-02`), located at that filter. A windowed call is not outside the subset here: it is
+/// kept in [`QueryFilter::windowed_calls`] for E2-5 row 7 (E1-3.2).
 pub(crate) fn parse_filters(query: &WideTableQuery) -> Result<Vec<QueryFilter>, ParseError> {
     let extension_filters = query
         .nonportable_extensions
@@ -39,14 +40,19 @@ pub(crate) fn parse_filters(query: &WideTableQuery) -> Result<Vec<QueryFilter>, 
         .iter()
         .map(|text| (FILTER.to_owned(), text))
         .chain(extension_filters)
-        .map(|(location, text)| parse_filter(&location, text))
+        .map(|(location, text)| parse_filter_text(&location, text))
         .collect()
 }
 
-fn parse_filter(location: &str, text: &str) -> Result<QueryFilter, ParseError> {
-    match parse(text) {
-        Ok(expression) => Ok(QueryFilter {
-            expression,
+fn parse_filter_text(location: &str, text: &str) -> Result<QueryFilter, ParseError> {
+    match parse_filter(text) {
+        Ok(filter) => Ok(QueryFilter {
+            expression: filter.expression,
+            windowed_calls: filter
+                .windowed_calls
+                .iter()
+                .map(|call| windowed_call(text, call))
+                .collect(),
             origin: QueryLocation::new(location, None),
         }),
         Err(error) => {
@@ -60,5 +66,15 @@ fn parse_filter(location: &str, text: &str) -> Result<QueryFilter, ParseError> {
                 format!("the filter `{text}` is not accepted: {}", error.kind()),
             ))
         }
+    }
+}
+
+/// `call` with the text of `filter` it spans.
+fn windowed_call(filter: &str, call: &WindowedCall) -> QueryWindowedCall {
+    QueryWindowedCall {
+        text: filter
+            .get(call.span.start..call.span.end)
+            .unwrap_or_default()
+            .to_owned(),
     }
 }

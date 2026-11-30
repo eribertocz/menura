@@ -10,9 +10,6 @@ use menura_model::internal_model::DiagnosticCode;
 use menura_representations::origin::QueryLocation;
 
 /// The codes rows 3 to 12b of E2-5 report.
-///
-/// Row 7, `E_WINDOW_IN_WHERE`, has no code here: the expression language rejects a window
-/// function as `E0F-02` (E0F-2.4), which E1 reports at row 1, so no query tree holds one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum BindCode {
     /// `E_NAME_NOT_FOUND`: an unknown or unauthorized name (row 3).
@@ -23,6 +20,8 @@ pub enum BindCode {
     FieldInMetrics,
     /// `E_AGGREGATE_IN_WHERE`: an aggregate or a metric in a filter (row 6).
     AggregateInWhere,
+    /// `E_WINDOW_IN_WHERE`: a windowed call in a filter (row 7, E1-3.2).
+    WindowInWhere,
     /// `E_CROSS_DATASET_FILTER`: a filter that reads fields of more than one dataset (row 8).
     CrossDatasetFilter,
     /// `E_NAME_COLLISION`: a repeated output name (row 9).
@@ -75,6 +74,7 @@ impl BindCode {
             Self::MetricInDimensions => "E_METRIC_IN_DIMENSIONS",
             Self::FieldInMetrics => "E_FIELD_IN_METRICS",
             Self::AggregateInWhere => "E_AGGREGATE_IN_WHERE",
+            Self::WindowInWhere => "E_WINDOW_IN_WHERE",
             Self::CrossDatasetFilter => "E_CROSS_DATASET_FILTER",
             Self::NameCollision => "E_NAME_COLLISION",
             Self::UnaggregatedFinerGrainReference => "E_UNAGGREGATED_FINER_GRAIN_REFERENCE",

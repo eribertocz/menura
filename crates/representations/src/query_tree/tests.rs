@@ -38,6 +38,7 @@ fn every_element() -> QueryTreeParts {
     QueryTreeParts {
         filters: vec![QueryFilter {
             expression: true_literal(),
+            windowed_calls: Vec::new(),
             origin: at("/query/filter"),
         }],
         time_grains: Vec::new(),

@@ -74,6 +74,7 @@ pub fn inline_item(expression: Expression, alias: &str, column: usize) -> SqlCol
 pub fn where_filter(expression: Expression, column: usize) -> QueryFilter {
     QueryFilter {
         expression,
+        windowed_calls: Vec::new(),
         origin: sql_at(column),
     }
 }

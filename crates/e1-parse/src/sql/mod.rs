@@ -235,5 +235,6 @@ fn query_filter(sql: &str, filter: &SqlExpression) -> Result<QueryFilter, Failur
     Ok(QueryFilter {
         origin: location(sql, filter.start),
         expression: tree.clone(),
+        windowed_calls: Vec::new(),
     })
 }

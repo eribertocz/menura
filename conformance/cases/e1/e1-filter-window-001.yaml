@@ -1,0 +1,19 @@
+id: e1-filter-window-001
+rules: [E1-3.2, E0F-2.4]
+model: slice
+security_context: auditor.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region"]
+    metrics:
+      - {"metric": "sale_count", "alias": "sale_count"}
+    filter: "ROW_NUMBER() OVER (ORDER BY sales.quantity) = 1"
+expect:
+  outcome: "error"
+  error: "E_WINDOW_IN_WHERE"
+  location:
+    document: "query"
+    pointer: "/query/filter"

@@ -31,6 +31,9 @@ pub(crate) enum ScriptCall {
     ExecuteExpand(String),
     /// `skip("<reason>")`.
     Skip(String),
+    /// A SQL command: a command that is not a function call, run on `DuckDB` without the
+    /// compiler as setup for the cases after it. The text, without its terminating `;`.
+    Sql(String),
 }
 
 /// The kinds of argument of the supported functions.
@@ -41,12 +44,13 @@ enum Kind {
     Query,
 }
 
-/// The command `body` as a supported call.
+/// The command `body` as a supported call, or as a SQL command when it is not a function call:
+/// a name, then `(`, the arguments and `)` at the end of the command.
 ///
 /// # Errors
 ///
-/// Returns why the command is not a supported call: a SQL command, another function, or
-/// arguments of the wrong number or kind.
+/// Returns why the command is not a supported call: another function, or arguments of the wrong
+/// number or kind.
 pub(crate) fn parse_call(body: &str) -> Result<ScriptCall, String> {
     let name_length = body
         .find(|character: char| !(character.is_ascii_alphanumeric() || character == '_'))
@@ -56,7 +60,10 @@ pub(crate) fn parse_call(body: &str) -> Result<ScriptCall, String> {
     let arguments = after_name
         .strip_prefix('(')
         .and_then(|rest| rest.strip_suffix(')'))
-        .ok_or_else(|| format!("`{}` is not a function call", first_line(body)))?;
+        .filter(|_| !name.is_empty());
+    let Some(arguments) = arguments else {
+        return Ok(ScriptCall::Sql(body.to_owned()));
+    };
     let kinds: &[Kind] = match name {
         "connect" | "skip" => &[Kind::Text],
         "set" => &[Kind::Text, Kind::Literal],
@@ -90,10 +97,6 @@ fn call_of(name: &str, values: Vec<String>) -> ScriptCall {
         "executeExpand" => ScriptCall::ExecuteExpand(next()),
         _ => ScriptCall::Skip(next()),
     }
-}
-
-fn first_line(text: &str) -> &str {
-    text.lines().next().unwrap_or_default()
 }
 
 /// The arguments of `text`, one per kind of `kinds`.
@@ -204,8 +207,23 @@ mod tests {
     }
 
     #[test]
+    fn cs_4_4_a_command_that_is_not_a_function_call_is_a_sql_command() {
+        for body in [
+            "select * from emp",
+            "SELECT d.dname,\n       SUM(e.sal) AS sum_sal\nFROM scott.emp AS e",
+            "SELECT (1) + 2",
+            "(SELECT 1)",
+        ] {
+            assert_eq!(
+                parse_call(body),
+                Ok(ScriptCall::Sql(body.to_owned())),
+                "{body}"
+            );
+        }
+    }
+
+    #[test]
     fn cs_4_4_any_other_command_cannot_be_read() {
-        assert!(parse_call("select * from emp").is_err());
         assert!(parse_call("query(select 1)").is_err());
         assert!(parse_call("connect(\"a\", \"b\")").is_err());
         assert!(parse_call("connect(a)").is_err());

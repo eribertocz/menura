@@ -104,7 +104,8 @@ pub enum ExpressionErrorKind {
         found: usize,
     },
     /// A window function, `… OVER (…)`: not part of version 1 (E0F-2.4). `E0F-02`; in a
-    /// metric, E0 reports `E_DEFERRED_WINDOWED_METRIC` instead (E0G-2.2).
+    /// metric, E0 reports `E_DEFERRED_WINDOWED_METRIC` instead (E0G-2.2). A query filter is
+    /// parsed with [`crate::parse_filter`], which never returns it.
     WindowFunction,
 }
 

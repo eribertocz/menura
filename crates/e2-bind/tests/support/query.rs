@@ -114,6 +114,7 @@ pub fn count_rows_filter() -> Expression {
 pub fn filter(pointer: &str, expression: Expression) -> QueryFilter {
     QueryFilter {
         expression,
+        windowed_calls: Vec::new(),
         origin: at(pointer),
     }
 }

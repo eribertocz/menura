@@ -248,7 +248,8 @@ fn expression_reads(
     Ok(reads)
 }
 
-/// The references of a filter, in the order they appear in its text (E2-5.3).
+/// The references of a filter, in the order they appear in its text (E2-5.3), those inside its
+/// windowed calls included (E1-3.2).
 fn resolve_filter<'tree>(
     filter: &'tree QueryFilter,
     scope: NameScope<'_>,

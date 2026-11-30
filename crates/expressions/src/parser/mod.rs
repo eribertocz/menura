@@ -16,6 +16,7 @@ use menura_model::expression::{Expression, Identifier};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
 use crate::lexer::{Symbol, Token, TokenKind, tokenize};
 use crate::vocabulary::{is_keyword, is_reserved};
+use crate::windowed::{FilterExpression, WindowedCall};
 
 /// The result of one parsing step.
 type Parsed<T> = Result<T, ExpressionError>;
@@ -37,23 +38,66 @@ type Parsed<T> = Result<T, ExpressionError>;
 /// assert_eq!(parse("SUM(").unwrap_err().code(), ExpressionCode::Unparsable);
 /// ```
 pub fn parse(text: &str) -> Result<Expression, ExpressionError> {
-    let mut parser = Parser {
-        text,
-        tokens: tokenize(text),
-        position: 0,
-    };
-    let expression = parser.expression()?;
-    if parser.peek().is_some() {
-        return Err(parser.unexpected("an operator or the end of the expression"));
-    }
-    Ok(expression)
+    Parser::new(text, None).whole_text()
 }
 
-/// The parser's state: the tokens and the index of the next one.
+/// Parses the text of a query filter (E1-3.2): as [`parse`], except that a windowed call (a
+/// call with `OVER`) is not an error of the language (E0F-2.4). Each one is recorded in
+/// [`FilterExpression::windowed_calls`], and parsing goes on, so that a later problem of the
+/// text is still found.
+///
+/// # Errors
+///
+/// The first problem from left to right (E0F-9.1): `E0F-01` when the grammar rejects the text,
+/// `E0F-02` when it accepts a construct outside the subset other than a windowed call.
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{ExpressionCode, parse_filter};
+/// let filter = parse_filter("ROW_NUMBER() OVER (ORDER BY orders.amount) = 1").unwrap();
+/// assert_eq!(filter.windowed_calls.len(), 1);
+/// let error = parse_filter("ROW_NUMBER() OVER () = 1 AND RANDOM() > 0").unwrap_err();
+/// assert_eq!(error.code(), ExpressionCode::OutsideSubset);
+/// ```
+pub fn parse_filter(text: &str) -> Result<FilterExpression, ExpressionError> {
+    let mut parser = Parser::new(text, Some(Vec::new()));
+    let expression = parser.whole_text()?;
+    Ok(FilterExpression {
+        expression,
+        windowed_calls: parser.windowed_calls.unwrap_or_default(),
+    })
+}
+
+/// The parser's state: the tokens, the index of the next one, and, in a query filter, the
+/// windowed calls read so far.
 struct Parser<'text> {
     text: &'text str,
     tokens: Vec<Token>,
     position: usize,
+    /// `Some` in a query filter, where a windowed call is recorded; `None` where it is an
+    /// error.
+    windowed_calls: Option<Vec<WindowedCall>>,
+}
+
+impl<'text> Parser<'text> {
+    fn new(text: &'text str, windowed_calls: Option<Vec<WindowedCall>>) -> Self {
+        Parser {
+            text,
+            tokens: tokenize(text),
+            position: 0,
+            windowed_calls,
+        }
+    }
+
+    /// One expression that spans the whole text.
+    fn whole_text(&mut self) -> Parsed<Expression> {
+        let expression = self.expression()?;
+        if self.peek().is_some() {
+            return Err(self.unexpected("an operator or the end of the expression"));
+        }
+        Ok(expression)
+    }
 }
 
 impl Parser<'_> {
