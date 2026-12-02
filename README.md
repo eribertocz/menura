@@ -4,12 +4,12 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.2.2**: the 1.2.0 feature set (temporal validity, the executor contract,
-> `sql_metrics` in `describe`, `sources` in the model dependencies, and SQL-form lookup by
-> position; [roadmap 7.2](spec/07-roadmap.md)) and the 1.2.1 fixes (a summary branch that
-> keeps a Join, #664, and unusable populations, #652), plus the Apache Ossie development
-> line `4d70c2a` with the `.ost` conformance suites (#689), and window calls in filters
-> reported as `E_WINDOW_IN_WHERE` and SQL setup commands in `.ost` scripts (#695).
+> Status: **1.3.0**: the 1.2.2 feature set (the 1.2.0 features: temporal validity, the
+> executor contract, `sql_metrics` in `describe`, `sources` in the model dependencies, and
+> SQL-form lookup by position, [roadmap 7.2](spec/07-roadmap.md); the 1.2.1 fixes, #664 and
+> #652; the Apache Ossie development line `4d70c2a` with the `.ost` conformance suites, #689
+> and #695), plus integrity-checks contract 1.5.0, where every `summary` check carries
+> `coverage_grain` and `base` (#700, #702), and the yanked `pin-project-lite` replaced (#704).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
