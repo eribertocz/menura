@@ -1,6 +1,7 @@
 //! Contract versions (CON-3) and the optional members contract version 1.2.0 adds to the types of
 //! the compiled plan (PLN-1, PLN-4, PLN-5.4), the audit record (PLN-6), the model description
-//! (DSC-2, DSC-3.6) and the integrity checks (CHK-2, CHK-7).
+//! (DSC-2, DSC-3.6) and the integrity checks (CHK-2, CHK-7), and the members contract version
+//! 1.5.0 adds to the integrity checks (CHK-5.6).
 //!
 //! The members are optional, so these tests decode documents built from the published examples,
 //! whatever their contract version; the schema verdicts are the cases of `spec/contracts/corpus/`.
@@ -10,7 +11,7 @@
 mod support;
 
 use menura_contracts::types::audit_record::AuditRecordDocument;
-use menura_contracts::types::common::Step;
+use menura_contracts::types::common::{Grain, Step};
 use menura_contracts::types::compiled_plan::{CompileErrorDocument, CompiledPlanDocument};
 use menura_contracts::types::descriptions::{
     AiContext, AiContextTrust, Binding, CheckParameter, IntegrityChecksDocument,
@@ -309,6 +310,46 @@ fn chk_2_a_check_may_carry_its_build_query() {
     let checks: IntegrityChecksDocument = decode(&document);
     let build = checks.checks[0].build.as_ref().expect("the build decodes");
     assert_eq!(build.columns, ["x"]);
+    assert!(round_trips::<IntegrityChecksDocument>(&document));
+}
+
+#[test]
+fn chk_5_6_a_summary_check_carries_its_coverage_grain_and_base() {
+    let document = adding(
+        example("integrity-checks.example.json"),
+        "/checks/1",
+        "coverage_grain",
+        json!("week"),
+    );
+    let document = adding(
+        document,
+        "/checks/1",
+        "base",
+        json!("sales.public.fact_invoice"),
+    );
+    let checks: IntegrityChecksDocument = decode(&document);
+    assert_eq!(checks.checks[1].coverage_grain, Some(Grain::Week));
+    assert_eq!(
+        checks.checks[1].base.as_deref(),
+        Some("sales.public.fact_invoice")
+    );
+    assert!(round_trips::<IntegrityChecksDocument>(&document));
+}
+
+#[test]
+fn chk_5_6_a_document_of_an_earlier_version_decodes_without_them() {
+    let document = with(
+        example("integrity-checks.example.json"),
+        "/contract_version",
+        json!("1.4.0"),
+    );
+    let checks: IntegrityChecksDocument = decode(&document);
+    assert!(
+        checks
+            .checks
+            .iter()
+            .all(|check| check.coverage_grain.is_none() && check.base.is_none())
+    );
     assert!(round_trips::<IntegrityChecksDocument>(&document));
 }
 

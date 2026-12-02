@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use duckdb::{Connection, params_from_iter};
 use menura_conformance_runner::database::prepare_database;
 use menura_conformance_runner::fixture::ModelFixture;
+use menura_contracts::types::common::Grain;
 use menura_core::{Dialect, IntegrityChecksDocument, LoadOptions, integrity_checks, load};
 
 type Rows = Vec<Vec<Option<String>>>;
@@ -189,6 +190,14 @@ fn chk_5_3_a_summary_passes_its_check_only_in_the_time_zone_it_was_built_in() {
 fn chk_5_6_day_bounds_that_cover_whole_months_build_the_same_rows() {
     let document = document();
     let connection = database();
+    let monthly = document
+        .checks
+        .iter()
+        .find(|check| check.check_id == MONTHLY)
+        .unwrap();
+    // The check states the grain the day bounds cover whole periods of, over the base it reads.
+    assert_eq!(monthly.coverage_grain, Some(Grain::Month));
+    assert_eq!(monthly.base.as_deref(), Some("shop.orders"));
     let build = sql(&document, MONTHLY, true);
     assert_eq!(
         rows(&connection, &build, &["2026-10-01", "2026-11-30"]),

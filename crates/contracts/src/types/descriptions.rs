@@ -256,6 +256,14 @@ pub struct IntegrityCheck {
     /// (CHK-5.4); absent before contract version 1.2.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub build: Option<BuildQuery>,
+    /// The grain of the summary's `coverage_field`: present on every `summary` check and on no
+    /// other kind (CHK-5.6); absent before contract version 1.5.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coverage_grain: Option<Grain>,
+    /// The entry of `sources` that is the summary's base relation: present on every `summary`
+    /// check and on no other kind (CHK-5.6); absent before contract version 1.5.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
 }
 
 /// The build query of a summary (CHK-5.4).
