@@ -1,6 +1,6 @@
 # Contract: integrity checks
 
-**Contract version:** 1.4.0 · **Owner:** `menura` · **Producer:** compiler (`integrity_checks`) · **Consumer:** data pipelines
+**Contract version:** 1.5.0 · **Owner:** `menura` · **Producer:** compiler (`integrity_checks`) · **Consumer:** data pipelines
 
 ## CHK-1 Purpose
 
@@ -21,6 +21,8 @@ after each load and report the results in the catalog state (`checks`, `aggregat
 | `parameters` | Positional parameters of `sql`, in position order; each has exactly one of `value` or `binding` (CHK-7) |
 | `sources` | Catalog relations it reads, whose versions the result must report in `verified` |
 | `build` | Only on a `summary` check, and required there: the summary's build query `{sql, parameters, columns}` (CHK-5.4) |
+| `coverage_grain` | Only on a `summary` check, and always there from contract version 1.5.0: the grain G of the summary's `coverage_field` (CHK-5.6) |
+| `base` | Only on a `summary` check, and always there from contract version 1.5.0: the entry of `sources` that is the summary's base relation (CHK-5.6) |
 
 - **CHK-2.1** A check passes when its query returns **zero rows**. Returned rows are the violations, for diagnosis.
 - **CHK-2.2** The check queries see all rows: no row policy applies to them. They are run by the pipeline's identity, never by end users.
@@ -59,7 +61,11 @@ Moved from E0H-4 at the 0.2.0 gate, because they are checked by the stages that 
 - **CHK-5.3** A summary with a time dimension whose base field is a `timestamp` with time zone serves only queries in the time zone it was built in (CAT-7.2, condition 5). To serve several time zones, a model declares one summary per time zone.
 - **CHK-5.4** Every `summary` check carries its summary's build query in `build`: `sql` (a read-only query in the dialect, generated as E6 states), `parameters` (as in CHK-2, with the same bindings as the check: CHK-7) and `columns`. No other kind carries `build`.
 - **CHK-5.5** `build.columns` lists the summary's catalog columns in the summary's field order, which is the order of its fields by normalized name (E0H-1.4): for each field, the column its expression names. The build query returns exactly these columns, in this order, one row per group of the summary's dimensions: each dimension as its `base` field truncated to its `grain` (E6-5.2), each measure as its `base_aggregate` over the base rows of the group. Groups compare dimension values with `IS NOT DISTINCT FROM`, so NULL values form a group.
-- **CHK-5.6** The build query reads only the base rows in the bound period range (CHK-7.4). The pipeline binds a range that covers whole periods at the coverage grain G (the grain of `coverage_field`): `period_from` is the first base period of a period of G, and `period_to` the last base period of a period of G. The same holds for the range bound to the summary check. So no summary row is built or checked from part of its period.
+- **CHK-5.6** The build query reads only the base rows in the bound period range (CHK-7.4). The pipeline binds a range that covers whole periods at the coverage grain G (the grain of `coverage_field`): `period_from` is the first base period of a period of G, and `period_to` the last base period of a period of G. The same holds for the range bound to the summary check. So no summary row is built or checked from part of its period. From contract version 1.5.0, every `summary` check states what this binding needs, and no other kind carries these members:
+  - `coverage_grain` is G: the `grain` of the summary dimension that `coverage_field` names (SUM-6.1.1), one of `day`, `week`, `month`, `quarter` or `year`. `week` is the ISO 8601 week, which starts on Monday (E6-5.2) and whose periods are written `YYYY-Www` (CAT-5.1).
+  - `base` is the base relation: the `source` of the summary's `of` dataset, written exactly as its entry in `sources`. The build query reads its rows, and the grain of its `partitions` is the grain of `period_from` and `period_to` (CHK-7.4).
+
+  Both derive from the summary definition, which the summary definition hash already covers (E0H-3.3: the normalized extension, with `coverage_field` and every dimension `grain`, and the base dataset `source`). So they add nothing to `definition_hash` (CHK-3), and a change to either changes that hash. A document of an earlier contract version does not carry them.
 
 ## CHK-6 Check queries
 

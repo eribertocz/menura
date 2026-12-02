@@ -484,6 +484,84 @@
           "value": 1
         }
       ]
+    },
+    {
+      "name": "summary check with a month coverage grain over a day-partitioned base (CHK-5.6)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/checks/1/coverage_grain",
+          "value": "month"
+        },
+        {
+          "op": "add",
+          "path": "/checks/1/base",
+          "value": "sales.public.fact_invoice"
+        }
+      ]
+    },
+    {
+      "name": "summary check with an ISO week coverage grain (CHK-5.6)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/checks/1/coverage_grain",
+          "value": "week"
+        },
+        {
+          "op": "add",
+          "path": "/checks/1/base",
+          "value": "sales.public.fact_invoice"
+        }
+      ]
+    },
+    {
+      "name": "coverage grain on another kind (CHK-5.6)",
+      "valid": false,
+      "keywords": [
+        "else",
+        "not",
+        "anyOf"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/checks/0/coverage_grain",
+          "value": "month"
+        }
+      ]
+    },
+    {
+      "name": "base on another kind (CHK-5.6)",
+      "valid": false,
+      "keywords": [
+        "else",
+        "not",
+        "anyOf"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/checks/0/base",
+          "value": "sales.public.fact_invoice"
+        }
+      ]
+    },
+    {
+      "name": "unknown coverage grain (CHK-5.6)",
+      "valid": false,
+      "keywords": [
+        "enum"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/checks/1/coverage_grain",
+          "value": "iso_week"
+        }
+      ]
     }
   ]
 }
