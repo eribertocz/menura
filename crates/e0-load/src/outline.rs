@@ -1,6 +1,7 @@
 //! The names and references declared by the selected semantic model, read from the data tree
 //! once so that every substage that checks them works on the same located values.
 
+use crate::cardinality::{Cardinality, cardinality};
 use crate::names::{Name, is_delimited};
 use crate::nodes::{items, member, text};
 use crate::pointer::JsonPointer;
@@ -114,6 +115,8 @@ pub(crate) struct RelationshipOutline<'document> {
     pub(crate) from_columns: Vec<DeclaredName<'document>>,
     /// The names of `to_columns`.
     pub(crate) to_columns: Vec<DeclaredName<'document>>,
+    /// Its `cardinality` (OSS-5.3).
+    pub(crate) cardinality: Cardinality,
 }
 
 /// The outline of the semantic model `model`, found at `pointer`.
@@ -195,6 +198,7 @@ fn relationship(node: &Node, pointer: JsonPointer) -> RelationshipOutline<'_> {
         to: declared(node, &pointer, "to"),
         from_columns: names(node, &pointer, "from_columns"),
         to_columns: names(node, &pointer, "to_columns"),
+        cardinality: cardinality(node),
         pointer,
     }
 }

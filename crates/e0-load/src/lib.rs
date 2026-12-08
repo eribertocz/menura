@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+mod cardinality;
 mod classification;
 mod columns;
 mod expression_tree;

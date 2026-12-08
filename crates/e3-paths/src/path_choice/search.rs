@@ -18,10 +18,11 @@ pub(crate) enum PathsFound {
 }
 
 /// The edges of the relationship graph that the authorized subgraph keeps, indexed by
-/// relationship name and by the dataset they leave.
+/// relationship name and the dataset they leave, and by the dataset they leave alone. The two
+/// edges of a `OneToOne` relationship share its name and leave different datasets (OSS-5.3).
 #[derive(Debug)]
 pub(crate) struct AuthorizedEdges<'model> {
-    by_relationship: BTreeMap<&'model NormalizedName, &'model GraphEdge>,
+    by_relationship: BTreeMap<(&'model NormalizedName, &'model NormalizedName), &'model GraphEdge>,
     leaving: BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
 }
 
@@ -34,7 +35,7 @@ impl<'model> AuthorizedEdges<'model> {
         let mut leaving: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
         for edge in &graph.edges {
             if subgraph.contains_relationship(&edge.relationship) {
-                by_relationship.insert(&edge.relationship, edge);
+                by_relationship.insert((&edge.relationship, &edge.from), edge);
                 leaving.entry(&edge.from).or_default().push(edge);
             }
         }
@@ -44,9 +45,21 @@ impl<'model> AuthorizedEdges<'model> {
         }
     }
 
-    /// The authorized edge of `relationship`, when there is one.
-    pub(crate) fn edge(&self, relationship: &NormalizedName) -> Option<&'model GraphEdge> {
-        self.by_relationship.get(relationship).copied()
+    /// The authorized edge of `relationship` that leaves `from`, when there is one.
+    pub(crate) fn edge(
+        &self,
+        relationship: &NormalizedName,
+        from: &NormalizedName,
+    ) -> Option<&'model GraphEdge> {
+        self.by_relationship.get(&(relationship, from)).copied()
+    }
+
+    /// Whether the authorized subgraph has an edge of `relationship`, whatever dataset it
+    /// leaves.
+    pub(crate) fn has_relationship(&self, relationship: &NormalizedName) -> bool {
+        self.by_relationship
+            .keys()
+            .any(|(name, _)| *name == relationship)
     }
 
     /// The paths from `from` to `to`, a different dataset: each step crosses an edge in its

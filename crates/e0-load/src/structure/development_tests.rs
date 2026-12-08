@@ -111,7 +111,10 @@ fn mdl_1_1_oss_5_1_a_development_format_model_loads() {
     assert_eq!(
         summary(&structure.warnings),
         [
-            pair("W0B-01", "/datasets/0/fields/1/expression/nonportable_dialects/1"),
+            pair(
+                "W0B-01",
+                "/datasets/0/fields/1/expression/nonportable_dialects/1"
+            ),
             pair("W0B-03", "/datasets/0/fields/2/datatype"),
         ]
     );
@@ -207,7 +210,10 @@ fn w0b_03_e0b_08_comes_before_e0b_09_for_an_element_with_both_causes() {
         summary(&structure.warnings),
         [
             pair("W0B-02", &format!("{field}/expression")),
-            pair("W0B-01", &format!("{field}/expression/nonportable_dialects/0")),
+            pair(
+                "W0B-01",
+                &format!("{field}/expression/nonportable_dialects/0")
+            ),
             pair("W0B-03", &format!("{field}/datatype")),
         ]
     );
@@ -240,7 +246,10 @@ fn oss_5_1_sql_is_compiled_when_nonportable_dialects_are_also_given() {
     );
     assert_eq!(
         summary(&structure.warnings),
-        [pair("W0B-01", "/datasets/0/fields/0/expression/nonportable_dialects/1")]
+        [pair(
+            "W0B-01",
+            "/datasets/0/fields/0/expression/nonportable_dialects/1"
+        )]
     );
 }
 
@@ -257,7 +266,10 @@ fn oss_5_1_an_ossie_sql_dialect_entry_is_read_as_in_0_1_1() {
         summary(&structure.warnings),
         [
             pair("W0B-02", &format!("{field}/expression")),
-            pair("W0B-01", &format!("{field}/expression/nonportable_dialects/0")),
+            pair(
+                "W0B-01",
+                &format!("{field}/expression/nonportable_dialects/0")
+            ),
         ]
     );
 }
@@ -280,9 +292,7 @@ fn oss_5_1_section_4_5_dialects_is_not_part_of_the_development_format() {
     let field = "/datasets/0/fields/0/expression";
     assert_eq!(
         errors(
-            &minimal(
-                "        expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}\n"
-            ),
+            &minimal("        expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}\n"),
             OssieFormat::Development
         ),
         [

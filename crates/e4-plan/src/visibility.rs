@@ -96,9 +96,10 @@ impl Visibility<'_> {
             let relationship = self
                 .model
                 .relationship(&edge.relationship)
-                .ok_or_else(|| unknown_relationship(dataset))?;
+                .ok_or_else(|| unknown_relationship(dataset))?
+                .leaving(&edge.from);
             fields.extend(relationship.from_columns.iter().cloned());
-            if let Some(range) = self.model.temporal_range(relationship) {
+            if let Some(range) = self.model.temporal_range(&relationship) {
                 fields.push(range.from_time.clone());
             }
         }
@@ -193,7 +194,9 @@ impl Visibility<'_> {
         let relationship = self
             .model
             .relationship(&edge.relationship)
-            .ok_or_else(|| unknown_relationship(dataset))?;
+            .ok_or_else(|| unknown_relationship(dataset))?
+            .leaving(&edge.from);
+        let relationship = relationship.as_ref();
         let origin = Origin::Model(relationship.location.clone());
         let related = self.related_dataset(edge, &origin)?;
         let on = key_pairs(relationship, prefix);

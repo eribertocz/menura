@@ -1,0 +1,20 @@
+id: oss-cardinality-one-to-one-001
+rules: [OSS-5.3, E3-3.1]
+model: oss-cardinality
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: [customers.region]
+    metrics:
+      - {metric: profiles.total_points, alias: total_points}
+load_options: {ossie_format: development}
+expect:
+  outcome: plan
+  warnings: [W0E-02]
+  sql: oss-cardinality-one-to-one-001.sql
+  sql_clickhouse: oss-cardinality-one-to-one-001.clickhouse.sql
+  row_order: any
+  rows: oss-cardinality-one-to-one-001.csv

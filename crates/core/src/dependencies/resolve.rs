@@ -84,15 +84,31 @@ impl<'model> Resolver<'model> {
             .get(visible_from)
             .into_iter()
             .flat_map(|inputs| inputs.model.iter())
-            .filter_map(|input| match input {
-                ModelInput::Relationship(followed) => self
-                    .model
-                    .relationship(followed)
-                    .and_then(|relationship| self.model.dataset(&relationship.to)),
-                _ => None,
+            .flat_map(|input| match input {
+                ModelInput::Relationship(followed) => self.reached_along(followed, visible_from),
+                _ => Vec::new(),
             });
         sources.extend(datasets.map(|reached| reached.source.clone()));
         sources.into_iter().collect()
+    }
+
+    /// The datasets that V(`visible_from`) reaches along the relationship `followed`: the
+    /// dataset each of its edges reaches, which is never `visible_from`, where V starts. A
+    /// `OneToOne` relationship has an edge in each direction (OSS-5.3); the end it was followed
+    /// from is `visible_from` or a dataset reached before it.
+    fn reached_along(
+        &self,
+        followed: &NormalizedName,
+        visible_from: &NormalizedName,
+    ) -> Vec<&'model Dataset> {
+        self.model
+            .parts()
+            .graph
+            .edges
+            .iter()
+            .filter(|edge| &edge.relationship == followed && &edge.to != visible_from)
+            .filter_map(|edge| self.model.dataset(&edge.to))
+            .collect()
     }
 
     /// The `source` of every summary dataset whose `aggregate.of` names the dataset `base`.

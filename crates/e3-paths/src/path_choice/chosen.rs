@@ -80,12 +80,14 @@ fn steps_of(
     let mut current = path.from();
     let mut steps = Vec::new();
     for relationship in path.relationships() {
-        let edge = edges
-            .edge(relationship)
-            .ok_or_else(|| InvariantViolation::UnauthorizedPathRelationship { origin: origin() })?;
-        if &edge.from != current {
-            return Err(InvariantViolation::BrokenPathChain { origin: origin() });
+        if !edges.has_relationship(relationship) {
+            return Err(InvariantViolation::UnauthorizedPathRelationship { origin: origin() });
         }
+        // The edge of the relationship in the direction the path travels: a `OneToOne`
+        // relationship has one in each direction (OSS-5.3).
+        let edge = edges
+            .edge(relationship, current)
+            .ok_or_else(|| InvariantViolation::BrokenPathChain { origin: origin() })?;
         steps.push(step(edge));
         current = &edge.to;
     }

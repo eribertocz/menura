@@ -114,6 +114,7 @@ fn index_of(relationships: &Relationships, name: &str) -> usize {
 }
 
 mod additivity;
+mod cardinality;
 mod context;
 mod keys;
 mod model;

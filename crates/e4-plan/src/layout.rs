@@ -108,9 +108,13 @@ impl<'model> Layout<'model> {
     ) -> Result<PlacedInstance<'model>, PlanError> {
         let step = &instance.step;
         let home_origin = Origin::Model(self.home.location.clone());
-        let relationship = model.relationship(&step.relationship).ok_or_else(|| {
-            PlanError::invariant(InvariantViolation::UnknownRelationship, &home_origin)
-        })?;
+        let relationship = model
+            .relationship(&step.relationship)
+            .ok_or_else(|| {
+                PlanError::invariant(InvariantViolation::UnknownRelationship, &home_origin)
+            })?
+            .leaving(&step.from);
+        let relationship = relationship.as_ref();
         let origin = Origin::Model(relationship.location.clone());
         let fail = |violation| PlanError::invariant(violation, &origin);
         let dataset = model
