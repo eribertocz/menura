@@ -12,6 +12,7 @@ use menura_model::internal_model::{NormalizedName, RowAccessCut};
 use super::ModelInput;
 use super::index::ModelIndex;
 use super::located::declared;
+use crate::cardinality::Cardinality;
 use crate::outline::{DeclaredName, ModelOutline};
 use crate::pointer::JsonPointer;
 
@@ -55,18 +56,23 @@ impl<'model> DeclaredGraph<'model> {
             name.and_then(|name| index.dataset(&name.name))
                 .and_then(|dataset| position.get(&dataset.pointer).copied())
         };
-        let mut edges: Vec<DeclaredEdge<'model>> = model
-            .relationships
-            .iter()
-            .filter_map(|relationship| {
-                Some(DeclaredEdge {
+        let mut edges: Vec<DeclaredEdge<'model>> = Vec::new();
+        for relationship in &model.relationships {
+            let (Some(from), Some(to)) = (
+                dataset_at(relationship.from.as_ref()),
+                dataset_at(relationship.to.as_ref()),
+            ) else {
+                continue;
+            };
+            for (from, to) in step_directions(relationship.cardinality, from, to) {
+                edges.push(DeclaredEdge {
                     pointer: &relationship.pointer,
                     name: declared(relationship.name.as_ref()),
-                    from: dataset_at(relationship.from.as_ref())?,
-                    to: dataset_at(relationship.to.as_ref())?,
-                })
-            })
-            .collect();
+                    from,
+                    to,
+                });
+            }
+        }
         edges.sort_by(|left, right| left.name.cmp(&right.name));
         let mut incoming: Vec<Vec<usize>> = datasets.iter().map(|_| Vec::new()).collect();
         for edge in &edges {
@@ -126,6 +132,18 @@ impl<'model> DeclaredGraph<'model> {
                 ))
             })
             .collect()
+    }
+}
+
+/// The edges of a relationship written from the dataset at `from` to the dataset at `to`, each
+/// as the dataset it leaves and the dataset it reaches, in the direction of its steps (OSS-5.3):
+/// as written for `ManyToOne`, exchanged for `OneToMany`, and both ways for `OneToOne`, as
+/// E0.e reads it.
+fn step_directions(cardinality: Cardinality, from: usize, to: usize) -> Vec<(usize, usize)> {
+    match cardinality {
+        Cardinality::ManyToOne => vec![(from, to)],
+        Cardinality::OneToMany => vec![(to, from)],
+        Cardinality::OneToOne => vec![(from, to), (to, from)],
     }
 }
 

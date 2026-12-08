@@ -5,7 +5,9 @@
 
 use menura_model::internal_model::{DiagnosticCode, ElementKind, InternalModel, RowAccessCut};
 
-use super::{load, name};
+use menura_contracts::types::audit_record::OssieFormat;
+
+use super::{load, load_in_format, name};
 
 const MODEL: &str =
     include_str!("../../../../../conformance/models/e0-row-access-unreachable/model.yaml");
@@ -160,4 +162,63 @@ fn e0_4_2a_the_cut_is_not_part_of_the_model_hash() {
         super::super::hashing::model_hash(&parts),
         model.hash().clone()
     );
+}
+
+/// A development-line model where `customers` has `row_access` and the only relationship
+/// between `customers` and `orders`, written from `customers`, is unusable (`E0E-01`) and
+/// declares `cardinality`.
+fn development_model(cardinality: &str) -> String {
+    format!(
+        "version: \"0.3.0.dev0\"\nname: cardinality_routes\n\
+         nonportable_extensions:\n  - vendor_name: COMMON\n    data: {{namespace: menura, version: 1, \
+         security_context: {{roles: [analyst], attributes: [{{name: regions, type: \"list<text>\"}}]}}}}\n\
+         datasets:\n  - name: customers\n    source: shop.customers\n    primary_key: [customer_id]\n    \
+         fields:\n      - {{name: customer_id, expression: {{sql: customer_id}}}}\n      \
+         - {{name: region, expression: {{sql: region}}}}\n    nonportable_extensions:\n      \
+         - vendor_name: COMMON\n        data: {{namespace: menura, version: 1, access: {{mode: roles, roles: [analyst]}}, \
+         row_access: [{{name: customer_region, condition: \"region IN (USER_ATTRIBUTE('regions'))\"}}]}}\n  \
+         - name: orders\n    source: shop.orders\n    primary_key: [order_id]\n    \
+         fields:\n      - {{name: order_id, expression: {{sql: order_id}}}}\n      \
+         - {{name: customer_id, expression: {{sql: customer_id}}}}\n      \
+         - {{name: region, expression: {{sql: region}}}}\n    nonportable_extensions:\n      \
+         - vendor_name: COMMON\n        data: {{namespace: menura, version: 1, access: {{mode: roles, roles: [analyst]}}}}\n\
+         relationships:\n  - name: customers_orders\n    from: customers\n    to: orders\n    \
+         from_columns: [customer_id, region]\n    to_columns: [customer_id]\n    cardinality: {cardinality}\n"
+    )
+}
+
+fn development(cardinality: &str) -> InternalModel {
+    load_in_format(
+        &development_model(cardinality),
+        CATALOG,
+        OssieFormat::Development,
+    )
+}
+
+#[test]
+fn oss_5_3_e0h_2_3_a_one_to_many_route_runs_from_its_to_side() {
+    // `customers_orders` is `OneToMany` from `customers`, so its step runs from `orders` to
+    // `customers`: `orders` loses its route to the row policies of `customers`.
+    let model = development("OneToMany");
+    assert_eq!(dataset_errors(&model, "orders"), e0h_01());
+    assert_eq!(dataset_errors(&model, "customers"), Vec::new());
+}
+
+#[test]
+fn oss_5_3_e0h_2_3_a_one_to_one_route_runs_both_ways() {
+    // `customers_orders` is `OneToOne`, so it also has a step from `orders` to `customers`, and
+    // `orders` loses its route to the row policies of `customers`. The unusable edge from
+    // `customers` reaches `orders`, which reaches `customers` in the declared graph, so E0H-01
+    // also applies to `customers`, as for any cycle of two relationships.
+    let model = development("OneToOne");
+    assert_eq!(dataset_errors(&model, "orders"), e0h_01());
+    assert_eq!(dataset_errors(&model, "customers"), e0h_01());
+}
+
+#[test]
+fn oss_5_3_e0h_2_3_a_many_to_one_route_runs_as_written() {
+    // As written, the step runs from `customers` to `orders`, which has no row policies.
+    let model = development("ManyToOne");
+    assert_eq!(dataset_errors(&model, "orders"), Vec::new());
+    assert_eq!(dataset_errors(&model, "customers"), Vec::new());
 }
