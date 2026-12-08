@@ -5,7 +5,7 @@
 | Part | Normative source | Pinned at |
 |---|---|---|
 | Semantic model | Apache Ossie 0.1.1 | Tag `osi-0.1.1-rc1` of the Apache Ossie repository (`core-spec/osi-schema.json`, `core-spec/spec.md`) |
-| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); today `4d70c2a` |
+| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); today `d4a0393` |
 
 - **OSS-1.1** The model is read normatively at 0.1.1. The query interfaces are normative at the tracked commit, because no official release contains them yet. When an official release does, it replaces the tracked commit for those parts.
 - **OSS-1.2** A model document in the development-line format is accepted only with the explicit load option `ossie_format: development` (section 4.5). It is never accepted by default.
@@ -56,16 +56,20 @@ the same internal model:
 |---|---|
 | Flat root: `version`, `name`, `datasets`, `relationships`, `metrics` | One semantic model |
 | `expression: {sql: …}` | The expression, interpreted as `OSSIE_SQL_2026` |
-| `expression: {dialects: […]}` | As in 0.1.1 |
-| `expression` with both `sql` and `dialects` | `sql` is compiled, as `OSSIE_SQL_2026`; the `dialects` entries are kept and not compiled, with `W0B-01` for each entry in a dialect other than `ANSI_SQL`, and no `W0B-02` |
+| `expression: {nonportable_dialects: […]}` | As `dialects` in 0.1.1. The key `dialects` is not part of this format: the schema rejects it (OSS-5.1) |
+| `expression` with both `sql` and `nonportable_dialects` | `sql` is compiled, as `OSSIE_SQL_2026`; the `nonportable_dialects` entries are kept and not compiled, with `W0B-01` for each entry in a dialect other than `ANSI_SQL`, and no `W0B-02` |
 | `datatype` on fields and metrics | Checked against the catalog type; a mismatch is `E0F-03` |
 | Dataset-scoped `metrics` | Dataset metrics: one component each, referenced as `dataset.metric`. In their expressions a bare name is a field of that dataset, `source.column` is a source column, and `COUNT(*)` counts the dataset's rows. `AGG(reference)`, whatever the reference names, is outside the accepted subset (`E0F-02`, E0F-2.2): the catalog schema declares no measure columns, so a dataset's `source` is never a measure relation, and Apache Ossie Metric Scoping rule 9 requires rejecting the call |
 | `version: 0.3.0.dev0` (or the tracked commit's version) | Accepted instead of E0B-3.1 |
 | `datatype` values | Mapped to logical kinds by the table of OSS-5.2 |
 | `nonportable_extensions` with object `data` | Extensions; ours use the same keys as in MDL-2 |
+| Relationship `cardinality` | The direction of its steps (OSS-5.3) |
+| `display_name` and `extended_metadata` on fields and metrics | Kept, never compiled (OSS-5.4) |
 
 - **OSS-5.1** The development-line JSON Schema at the tracked commit is the structure of reference for this format. Its `uniqueItems` on `primary_key` and on each `unique_keys` entry is a name-uniqueness rule, so E0.d checks it with the comparison of E0D-1 and reports `E0D-01` (E0D-3.1), never an E0B code.
 - **OSS-5.2** `datatype` mapping: `String` → `text`; `Integer` → `integer` (any width); `Decimal` → `decimal` (any precision and scale); `Float` → `float`; `Boolean` → `boolean`; `Date` → `date`; `DateTime` → `timestamp` without time zone; `DateTimeTz` → `timestamp` with time zone; `Time` → `time`. The schema decides first (OSS-5.1): a value outside its `datatype` enumeration is `E0B-05` and rejects the model. A value the schema accepts but this table does not map (today `Opaque`) makes the element unusable (`W0B-03`).
+- **OSS-5.3** A relationship's `cardinality` sets the direction of its steps, as Apache Ossie Layer 3 section 4 states. `ManyToOne`, or no `cardinality`, is the relationship as in 0.1.1: one edge (E0E-2.2) from `from` to `to`. `OneToMany` is one edge from `to` to `from`: every rule of E0E, E3 and E4 reads the relationship with `from` and `to`, and `from_columns` and `to_columns`, exchanged, so `W0E-02` (E0E-3.2) tests the columns of the `from` dataset and a step crosses from `to` to `from` (E3-3.1). `OneToOne` is two edges with the relationship's name, one in each direction, and E0E-3.2 tests each, so `W0E-02` is reported once for each side whose columns are not a key of its dataset. The two edges of one `OneToOne` relationship never make two paths between a pair of datasets, because a path never repeats a dataset (E0E-2.4); a `paths` entry that names the relationship (QRY-4.3) takes the edge in the direction its path travels. A temporal relationship (VAL-2.1) whose `cardinality` is `OneToMany` or `OneToOne` is `E0C-73`, because its matching reads time on the `from` side only (VAL-2.8). The 0.1.1 format has no `cardinality`, so every relationship there is `ManyToOne`.
+- **OSS-5.4** `display_name` and `extended_metadata` on fields and metrics are kept and never affect compilation or any contract, as E0B-3.5 states for `ai_context`. The schema checks their form (OSS-5.1), so a property on the wrong kind of object or an unknown enumeration value rejects the model with its E0B code.
 
 ## 4.6 Declared deviations
 
