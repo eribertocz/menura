@@ -1,0 +1,8 @@
+id: val-temporal-cardinality-001
+rules: [VAL-2.1, E0C-73, OSS-5.3]
+model: val-temporal-cardinality-001
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0C-73
+  location: {document: model, pointer: /relationships/0/nonportable_extensions/0/data}

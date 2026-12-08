@@ -1,5 +1,5 @@
 //! The `temporal` extension of a relationship, in E0.c: the shape of every declaration
-//! (VAL-2.1, `E0C-02`, `E0C-03`).
+//! (VAL-2.1, `E0C-02`, `E0C-03`), and the `cardinality` of its relationship (`E0C-73`).
 //!
 //! `temporal` is valid on relationships only (`E0C-05`), which the common rules check
 //! (E0C-2.3). The names a declaration holds are resolved in E0.d (`E0C-67` to `E0C-69`) and
@@ -14,6 +14,9 @@ use serde_json::{Map, Value as Json};
 use super::diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use super::output::OwnEntry;
 use super::problems::{Problems, report};
+use crate::cardinality::{Cardinality, cardinality};
+use crate::pointer::resolve;
+use crate::read::Node;
 
 /// The extension key of a temporal relationship (VAL-2.1).
 pub(crate) const TEMPORAL: &str = "temporal";
@@ -33,8 +36,9 @@ pub(crate) struct TemporalDeclarations {
     pub(crate) errors: Vec<ExtensionDiagnostic>,
 }
 
-/// Reads the `temporal` of every entry of `entries`, which are in document order.
-pub(crate) fn validate_temporal(entries: &[OwnEntry]) -> TemporalDeclarations {
+/// Reads the `temporal` of every entry of `entries` of `document`, which are in document
+/// order.
+pub(crate) fn validate_temporal(document: &Node, entries: &[OwnEntry]) -> TemporalDeclarations {
     let mut found = TemporalDeclarations::default();
     for entry in entries {
         let Some(value) = entry.extensions.get(TEMPORAL) else {
@@ -42,6 +46,9 @@ pub(crate) fn validate_temporal(entries: &[OwnEntry]) -> TemporalDeclarations {
         };
         let mut problems = Vec::new();
         let names = read_declaration(value, &mut problems);
+        if names.is_some() && problems.is_empty() {
+            check_cardinality(document, entry, &mut problems);
+        }
         if let (Some((from_time, population)), true) = (names, problems.is_empty()) {
             found.declarations.push(TemporalDeclaration {
                 relationship: entry.object_pointer.clone(),
@@ -54,6 +61,25 @@ pub(crate) fn validate_temporal(entries: &[OwnEntry]) -> TemporalDeclarations {
         found.errors.extend(report(entry, problems));
     }
     found
+}
+
+/// Records `E0C-73` in `problems` when the relationship of `entry`, a temporal relationship,
+/// declares a `cardinality` other than `ManyToOne`: its matching reads time on the `from` side
+/// only (VAL-2.1, VAL-2.8, OSS-5.3). Only the development-line format has `cardinality`.
+fn check_cardinality(document: &Node, entry: &OwnEntry, problems: &mut Problems) {
+    let Some(relationship) = resolve(document, &entry.object_pointer) else {
+        return;
+    };
+    let declared = cardinality(relationship);
+    if declared != Cardinality::ManyToOne {
+        problems.push((
+            ExtensionCode::TemporalCardinality,
+            format!(
+                "a temporal relationship is `ManyToOne`, but this one is `{}`",
+                declared.as_written()
+            ),
+        ));
+    }
 }
 
 /// The `from_time` and `population` of the declaration `value`, recording in `problems` a

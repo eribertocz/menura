@@ -159,6 +159,9 @@ pub enum ExtensionCode {
     /// that are not both `date`, or not both `timestamp` with the same `with_time_zone`
     /// (VAL-1.5).
     ExclusiveRangeKinds,
+    /// `E0C-73`: a temporal relationship whose `cardinality` is not `ManyToOne` (VAL-2.1,
+    /// OSS-5.3; development-line format only).
+    TemporalCardinality,
     /// `W0C-01`: a `COMMON` entry whose `data` is not valid JSON; kept, not interpreted.
     NotJson,
     /// `W0C-02`: an entry under the former namespace `semantic_compiler`, read as ours until
@@ -237,6 +240,7 @@ impl ExtensionCode {
             Self::TemporalKinds => "E0C-70",
             Self::TemporalClock => "E0C-71",
             Self::ExclusiveRangeKinds => "E0C-72",
+            Self::TemporalCardinality => "E0C-73",
             Self::NotJson => "W0C-01",
             Self::FormerNamespace => "W0C-02",
             Self::NoSecurityContext => "W0C-40",
