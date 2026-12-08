@@ -221,6 +221,10 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      # The scheduled ossie-watch job runs the same tests; running them here fails the pull
+      # request that makes them stale, such as one that moves the tracked commit (OSS-4.4).
+      - name: Test the Apache Ossie watch and the tracked commit against the vendored files (OSS-4.1, OSS-4.4)
+        run: python3 -m unittest discover -s scripts/ci -p 'test_ossie_watch.py' -v
       - name: Run the Apache Ossie suites at the tracked commit against expected-failures.yaml (OSS-2.3, OSS-2.4)
         shell: bash
         run: cargo run --locked --quiet -p menura-conformance-runner -- conformance ossie | tee "$RUNNER_TEMP/ossie-report.txt"

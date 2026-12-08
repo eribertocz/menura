@@ -1,6 +1,15 @@
-"""Unit tests of the Apache Ossie watch (OSS-4.1). Run: python3 -m unittest discover scripts/ci"""
+"""Unit tests of the Apache Ossie watch (OSS-4.1, OSS-4.4).
+
+Run: python3 -m unittest discover -s scripts/ci -p 'test_ossie_watch.py'
+
+The OSS-4.1 tests use a fixed fixture commit and never read the repository. The OSS-4.4 test reads
+the repository: the tracked commit must be the commit the vendored files record.
+"""
+import json
 import pathlib
+import re
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -8,12 +17,23 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ossie_watch  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+VENDORED = ROOT / "conformance" / "ossie"
+SOURCE_COMMIT = re.compile(r"^Commit: ([0-9a-f]{40})\b", re.MULTILINE)
 TRACKED = "aa500d37894c3d62c96cdce4192cbecea4d7f06a"
 UPSTREAM = {
     "repository": "https://github.com/apache/ossie",
     "tracked_commit": TRACKED,
     "recorded_release": "osi-0.1.1-rc1",
 }
+
+
+def vendored_commits(directory):
+    """The commit of each `SOURCE` file under `directory`, by path; None when a file has no `Commit:` line."""
+    commits = {}
+    for source in sorted(directory.rglob("SOURCE")):
+        match = SOURCE_COMMIT.search(source.read_text(encoding="utf-8"))
+        commits[source.relative_to(directory).as_posix()] = None if match is None else match.group(1)
+    return commits
 
 
 class OssieWatchTest(unittest.TestCase):
@@ -55,13 +75,27 @@ class OssieWatchTest(unittest.TestCase):
         self.assertEqual([change["title"] for change in remaining], ["Apache Ossie development line moved past aa500d3"])
 
     def test_oss_4_1_a_manual_run_replaces_the_recorded_commit(self):
-        upstream = ossie_watch.read_upstream(ROOT, {"RECORDED_COMMIT": "0" * 40, "RECORDED_RELEASE": ""})
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            upstream_file = root / ossie_watch.UPSTREAM_FILE
+            upstream_file.parent.mkdir(parents=True)
+            upstream_file.write_text(json.dumps(UPSTREAM), encoding="utf-8")
+            upstream = ossie_watch.read_upstream(root, {"RECORDED_COMMIT": "0" * 40, "RECORDED_RELEASE": ""})
         self.assertEqual(upstream["tracked_commit"], "0" * 40)
         self.assertEqual(upstream["recorded_release"], "osi-0.1.1-rc1")
 
+
+class VendoredCommitTest(unittest.TestCase):
+    """OSS-4.4: the tracked commit moves together with the vendored files, in one pull request."""
+
     def test_oss_4_4_the_recorded_commit_is_the_vendored_one(self):
-        upstream = ossie_watch.read_upstream(ROOT, {})
-        self.assertEqual(upstream["tracked_commit"], TRACKED)
+        tracked = ossie_watch.read_upstream(ROOT, {})["tracked_commit"]
+        commits = vendored_commits(VENDORED)
+        self.assertTrue(commits, f"no SOURCE file under {VENDORED}")
+        for path, commit in commits.items():
+            with self.subTest(source=path):
+                self.assertIsNotNone(commit, f"{path} has no `Commit:` line with a full commit")
+                self.assertEqual(commit, tracked, f"{path} records another commit than upstream.json")
 
 
 if __name__ == "__main__":
