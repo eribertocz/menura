@@ -12,7 +12,7 @@
   "producer": {
     "compiler_version": "1.0.0",
     "ossie_normative": "0.1.1",
-    "ossie_tracked_commit": "4d70c2a",
+    "ossie_tracked_commit": "d4a0393",
     "tzdata_version": "2026a"
   },
   "outcome": {

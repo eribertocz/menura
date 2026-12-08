@@ -30,7 +30,7 @@ applies to it, with the changes below.
 
 | ID | Rule |
 |---|---|
-| VAL-2.1 | **Declaration.** `temporal` is a key of the entry of ours on a Relationship (E0C-2.3). It is an object with exactly `from_time` and `population`, each a non-empty string. A missing key, a wrong type or an empty string is `E0C-03`, and an unknown key is `E0C-02` (E0C-2.4). All of this is checked in E0.c. A relationship with a valid `temporal` entry is a **temporal relationship**. |
+| VAL-2.1 | **Declaration.** `temporal` is a key of the entry of ours on a Relationship (E0C-2.3). It is an object with exactly `from_time` and `population`, each a non-empty string. A missing key, a wrong type or an empty string is `E0C-03`, and an unknown key is `E0C-02` (E0C-2.4). All of this is checked in E0.c. A relationship with a valid `temporal` entry is a **temporal relationship**. In the development-line format, a temporal relationship whose `cardinality` is not `ManyToOne` is `E0C-73`, also checked in E0.c (OSS-5.3). |
 | VAL-2.2 | **Time of the `from` row.** `from_time` is a declared name (E0D-1.4) that names a field of the relationship's `from` dataset under E0D-1.3. A name with no such field is `E0C-67`. It is checked in E0.d only when `from` resolves. |
 | VAL-2.3 | **Population.** `population` names a population (POP-4.3) declared on the relationship's `to` dataset whose `mode` is `validity`. Any other name, or a population of another mode or another dataset, is `E0C-68`. It is checked in E0.d only when `to` resolves. The population supplies `valid_from`, `valid_to`, `valid_to_bound` and `open_end` (POP-2, VAL-1.1, VAL-1.2). Its `partial_period` and `required_when` play no part in the join. |
 | VAL-2.4 | **Entity keys.** The population's `entity` and the relationship's `to_columns` hold the same set of columns, compared as E0E-3.8 compares a column list with a key. A difference is `E0C-69`, checked in E0.d only when every name in both resolves. Pair i of the relationship still compares `from_columns` i with `to_columns` i. |
@@ -67,3 +67,4 @@ applies to it, with the changes below.
 | `E0C-70` | `from_time`, `valid_from` and `valid_to` are not all `date`, or not all `timestamp` with the same `with_time_zone` |
 | `E0C-71` | `from_time` uses `CURRENT_DATE`, `CURRENT_TIME` or `CURRENT_TIMESTAMP`, directly or through other fields |
 | `E0C-72` | Under `valid_to_bound: exclusive`, `valid_from` and `valid_to` are not both `date`, or not both `timestamp` with the same `with_time_zone` |
+| `E0C-73` | A temporal relationship declares a `cardinality` other than `ManyToOne` (OSS-5.3; development-line format only) |

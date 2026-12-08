@@ -193,7 +193,7 @@
     "slice_version": "0.7.0",
     "ossie": {
       "normative": "0.1.1",
-      "tracked_commit": "4d70c2a",
+      "tracked_commit": "d4a0393",
       "formats": [
         "development",
         "release"
