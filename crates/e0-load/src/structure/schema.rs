@@ -51,7 +51,7 @@ pub const OFFICIAL_SCHEMA_SOURCE: SchemaSource = SchemaSource {
 pub const DEVELOPMENT_SCHEMA_SOURCE: SchemaSource = SchemaSource {
     repository: "https://github.com/apache/ossie",
     tag: None,
-    commit: "4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1",
+    commit: "d4a03935ed6a42d964ec9d0c1733201a180030b3",
     path: "core-spec/ossie-schema.json",
 };
 
@@ -61,7 +61,7 @@ pub(crate) const OFFICIAL_SCHEMA_TEXT: &str =
 
 /// The text of the development-line schema, byte for byte as published.
 pub(crate) const DEVELOPMENT_SCHEMA_TEXT: &str =
-    include_str!("../../schemas/ossie-development-4d70c2a/ossie-schema.json");
+    include_str!("../../schemas/ossie-development-d4a0393/ossie-schema.json");
 
 /// The text of the structure of reference of `format` (MDL-1.1).
 pub(crate) fn schema_text(format: OssieFormat) -> &'static str {

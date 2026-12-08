@@ -93,7 +93,7 @@ pub enum CompiledVariant<'document> {
     /// The text of the single `ANSI_SQL` variant.
     AnsiSql(&'document str),
     /// The text of a development-line `sql` expression, interpreted as `OSSIE_SQL_2026`. It is
-    /// compiled even when `dialects` is also given (section 4.5).
+    /// compiled even when `nonportable_dialects` is also given (section 4.5).
     OssieSql2026(&'document str),
     /// No `sql` and no single `ANSI_SQL` variant: the element is unusable (`W0B-02`, OSS-2.2),
     /// and a query that names it fails with [`ElementExpression::NO_SINGLE_ANSI_SQL_QUERY_ERROR`].

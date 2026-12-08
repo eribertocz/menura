@@ -62,7 +62,7 @@ fn oss_5_1_the_development_schema_is_embedded_with_its_source() {
     assert_eq!(DEVELOPMENT_SCHEMA_SOURCE.tag, None);
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.commit,
-        "4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1"
+        "d4a03935ed6a42d964ec9d0c1733201a180030b3"
     );
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.path,
@@ -111,7 +111,7 @@ fn mdl_1_1_oss_5_1_a_development_format_model_loads() {
     assert_eq!(
         summary(&structure.warnings),
         [
-            pair("W0B-01", "/datasets/0/fields/1/expression/dialects/1"),
+            pair("W0B-01", "/datasets/0/fields/1/expression/nonportable_dialects/1"),
             pair("W0B-03", "/datasets/0/fields/2/datatype"),
         ]
     );
@@ -197,7 +197,7 @@ fn w0b_03_e0b_09_an_unknown_datatype_makes_the_element_unusable() {
 #[test]
 fn w0b_03_e0b_08_comes_before_e0b_09_for_an_element_with_both_causes() {
     let text = minimal(
-        "        expression: {dialects: [{dialect: SNOWFLAKE, expression: amount}]}\n        datatype: Opaque\n",
+        "        expression: {nonportable_dialects: [{dialect: SNOWFLAKE, expression: amount}]}\n        datatype: Opaque\n",
     );
     let document = read(text.as_bytes());
     let structure = load(&document);
@@ -207,7 +207,7 @@ fn w0b_03_e0b_08_comes_before_e0b_09_for_an_element_with_both_causes() {
         summary(&structure.warnings),
         [
             pair("W0B-02", &format!("{field}/expression")),
-            pair("W0B-01", &format!("{field}/expression/dialects/0")),
+            pair("W0B-01", &format!("{field}/expression/nonportable_dialects/0")),
             pair("W0B-03", &format!("{field}/datatype")),
         ]
     );
@@ -226,11 +226,11 @@ fn oss_5_2_a_datatype_outside_the_schema_enumeration_is_rejected() {
 }
 
 #[test]
-fn oss_5_1_sql_is_compiled_when_dialects_are_also_given() {
-    // Section 4.5, `expression` with both `sql` and `dialects`: `sql` is compiled, `W0B-01` for
-    // each entry in a dialect other than `ANSI_SQL`, and no `W0B-02`.
+fn oss_5_1_sql_is_compiled_when_nonportable_dialects_are_also_given() {
+    // Section 4.5, `expression` with both `sql` and `nonportable_dialects`: `sql` is compiled,
+    // `W0B-01` for each entry in a dialect other than `ANSI_SQL`, and no `W0B-02`.
     let text = minimal(
-        "        expression:\n          sql: amount\n          dialects:\n            - {dialect: ANSI_SQL, expression: total}\n            - {dialect: SNOWFLAKE, expression: total}\n",
+        "        expression:\n          sql: amount\n          nonportable_dialects:\n            - {dialect: ANSI_SQL, expression: total}\n            - {dialect: SNOWFLAKE, expression: total}\n",
     );
     let document = read(text.as_bytes());
     let structure = load(&document);
@@ -240,14 +240,14 @@ fn oss_5_1_sql_is_compiled_when_dialects_are_also_given() {
     );
     assert_eq!(
         summary(&structure.warnings),
-        [pair("W0B-01", "/datasets/0/fields/0/expression/dialects/1")]
+        [pair("W0B-01", "/datasets/0/fields/0/expression/nonportable_dialects/1")]
     );
 }
 
 #[test]
 fn oss_5_1_an_ossie_sql_dialect_entry_is_read_as_in_0_1_1() {
     let text = minimal(
-        "        expression: {dialects: [{dialect: OSSIE_SQL_2026, expression: amount}]}\n",
+        "        expression: {nonportable_dialects: [{dialect: OSSIE_SQL_2026, expression: amount}]}\n",
     );
     let document = read(text.as_bytes());
     let structure = load(&document);
@@ -257,7 +257,7 @@ fn oss_5_1_an_ossie_sql_dialect_entry_is_read_as_in_0_1_1() {
         summary(&structure.warnings),
         [
             pair("W0B-02", &format!("{field}/expression")),
-            pair("W0B-01", &format!("{field}/expression/dialects/0")),
+            pair("W0B-01", &format!("{field}/expression/nonportable_dialects/0")),
         ]
     );
 }
@@ -270,6 +270,25 @@ fn oss_5_1_an_expression_without_sql_or_dialects_misses_a_property() {
             OssieFormat::Development
         ),
         [pair("E0B-02", "/datasets/0/fields/0/expression")]
+    );
+}
+
+#[test]
+fn oss_5_1_section_4_5_dialects_is_not_part_of_the_development_format() {
+    // Section 4.5: the development line reads `nonportable_dialects` as 0.1.1 reads `dialects`;
+    // the key `dialects` is not part of this format, so the schema rejects it (OSS-5.1).
+    let field = "/datasets/0/fields/0/expression";
+    assert_eq!(
+        errors(
+            &minimal(
+                "        expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}\n"
+            ),
+            OssieFormat::Development
+        ),
+        [
+            pair("E0B-02", field),
+            pair("E0B-04", &format!("{field}/dialects")),
+        ]
     );
 }
 

@@ -193,7 +193,7 @@ fn oss_5_1_the_compiled_sql_variant_is_the_one_resolved() {
     let document = "version: \"0.3.0.dev0\"\nname: shop\ndatasets:\n  - {name: orders, \
                     source: shop.orders, primary_key: [order_id], fields: [\
                     {name: order_id, expression: {sql: order_id}}, \
-                    {name: fee, expression: {sql: fee, dialects: [{dialect: ANSI_SQL, expression: amount}]}}]}\n";
+                    {name: fee, expression: {sql: fee, nonportable_dialects: [{dialect: ANSI_SQL, expression: amount}]}}]}\n";
     assert_eq!(
         summary(&development((document, CATALOG)).warnings),
         [pair("E0D-03", "/datasets/0/fields/1/expression")]

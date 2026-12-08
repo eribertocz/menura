@@ -1,6 +1,8 @@
 //! The compiled variant of every expression of the selected model (E0B-3.3, E0B-3.4, section
 //! 4.5).
 
+use menura_contracts::types::audit_record::OssieFormat;
+
 use super::datatype::declared_datatype;
 use super::diagnostic::{StructureCode, StructureDiagnostic};
 use super::output::{CompiledVariant, ElementExpression, ElementKind};
@@ -15,18 +17,33 @@ const ANSI_SQL: &str = "ANSI_SQL";
 pub(crate) struct Variants<'document> {
     pub(crate) expressions: Vec<ElementExpression<'document>>,
     pub(crate) warnings: Vec<StructureDiagnostic>,
+    /// The key of the list of dialect variants of an expression in the format read.
+    dialects_key: &'static str,
 }
 
-/// Picks the compiled variant of every field and metric of a structurally valid `model`, located
-/// at `pointer`: each dataset's fields, then its dataset-scoped metrics (development format),
-/// then the model metrics. The caller sorts the expressions and the warnings.
+/// The key of the list of dialect variants of an expression: `dialects` in 0.1.1, and
+/// `nonportable_dialects` in the development line, read as 0.1.1 reads `dialects` (section
+/// 4.5).
+fn dialects_key(format: OssieFormat) -> &'static str {
+    match format {
+        OssieFormat::Release => "dialects",
+        OssieFormat::Development => "nonportable_dialects",
+    }
+}
+
+/// Picks the compiled variant of every field and metric of a structurally valid `model` of
+/// `format`, located at `pointer`: each dataset's fields, then its dataset-scoped metrics
+/// (development format), then the model metrics. The caller sorts the expressions and the
+/// warnings.
 pub(crate) fn pick_variants<'document>(
     model: &'document Node,
     pointer: &JsonPointer,
+    format: OssieFormat,
 ) -> Variants<'document> {
     let mut variants = Variants {
         expressions: Vec::new(),
         warnings: Vec::new(),
+        dialects_key: dialects_key(format),
     };
     let dataset_list = pointer.member("datasets");
     for (index, dataset) in items(member(model, "datasets")) {
@@ -88,9 +105,9 @@ impl<'document> Variants<'document> {
         expression: &'document Node,
         expression_pointer: &JsonPointer,
     ) -> Vec<&'document str> {
-        let dialects_pointer = expression_pointer.member("dialects");
+        let dialects_pointer = expression_pointer.member(self.dialects_key);
         let mut ansi_sql = Vec::new();
-        for (index, variant) in items(member(expression, "dialects")) {
+        for (index, variant) in items(member(expression, self.dialects_key)) {
             match (
                 text(member(variant, "dialect")),
                 text(member(variant, "expression")),

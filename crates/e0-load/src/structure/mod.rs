@@ -6,8 +6,9 @@
 //! The structure is the official 0.1.1 JSON Schema ([`schema::OFFICIAL_SCHEMA_SOURCE`]) or, with
 //! `ossie_format: development`, the development-line JSON Schema at the tracked commit
 //! ([`schema::DEVELOPMENT_SCHEMA_SOURCE`]). Both are embedded at compile time and evaluated by
-//! the evaluator of `menura-contracts`. `dialects`, `vendors` and `ai_context` are
-//! validated and kept, and never affect compilation (E0B-3.5).
+//! the evaluator of `menura-contracts`. `dialects` (`nonportable_dialects` in the development
+//! line), `vendors` and `ai_context` are validated and kept, and never affect compilation
+//! (E0B-3.5); so are `display_name` and `extended_metadata` of the development line (OSS-5.4).
 
 mod datatype;
 mod diagnostic;
@@ -72,7 +73,7 @@ pub fn validate_structure<'document>(
             message: "the document has no list of semantic models".to_owned(),
         }]);
     };
-    let found = pick_variants(semantic_model.node, &semantic_model.pointer);
+    let found = pick_variants(semantic_model.node, &semantic_model.pointer, format);
     let mut expressions = found.expressions;
     expressions.sort_by_cached_key(|expression| position(document, &expression.pointer));
     let mut extensions = nonportable_extensions(semantic_model.node, &semantic_model.pointer);
