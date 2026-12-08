@@ -51,6 +51,9 @@ fn loaded(model: &str) -> Handle {
 fn visits_by_region(handle: &Handle) -> CompiledPlanDocument {
     let query = query(r#"{"dimensions": ["customers.region"], "metrics": ["visits.visit_count"]}"#);
     let mut plan = plan(compile_default(handle, &query, &analyst()));
+    // The metadata adds lines to the model text, so a warning about a later node, here the
+    // `W0E-02` of `customer_profile`, starts on a later line in the model with metadata. Line
+    // and column locate the text, not the model; the code and JSON Pointer are still compared.
     for warning in &mut plan.warnings {
         if let Some(location) = warning.location.as_mut() {
             location.line = None;
