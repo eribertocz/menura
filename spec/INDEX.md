@@ -180,15 +180,15 @@ Find a rule ID or a section here, then open only that file at that line.
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
 | [09-continuous-integration.md](09-continuous-integration.md#L35) | 35 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L42) | 42 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L44) | 44 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L45) | 45 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L47) | 47 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L51) | 51 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L43) | 43 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L45) | 45 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L46) | 46 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L48) | 48 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.5 |
 | [README.md](README.md#L1) | 1 | section | Menura — Specification |
 | [README.md](README.md#L9) | 9 | section | Reading order |
 | [README.md](README.md#L28) | 28 | section | Conventions |
