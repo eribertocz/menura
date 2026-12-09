@@ -129,8 +129,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L56) | 56 | rule | VS-5 |
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
-| [07-roadmap.md](07-roadmap.md#L86) | 86 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L108) | 108 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L87) | 87 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L109) | 109 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
@@ -180,15 +180,15 @@ Find a rule ID or a section here, then open only that file at that line.
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
 | [09-continuous-integration.md](09-continuous-integration.md#L35) | 35 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L42) | 42 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L44) | 44 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L45) | 45 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L47) | 47 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L51) | 51 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L43) | 43 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L45) | 45 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L46) | 46 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L48) | 48 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.5 |
 | [README.md](README.md#L1) | 1 | section | Menura — Specification |
 | [README.md](README.md#L9) | 9 | section | Reading order |
 | [README.md](README.md#L28) | 28 | section | Conventions |

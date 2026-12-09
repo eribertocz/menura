@@ -150,12 +150,32 @@ query/b20_having_on_one_side_measure:
   reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
-query/dayofweek_iso:
-  reason: the script has three cases and no case ids, so the runner cannot read it (CS-4.4, case identity)
+query/dayofweek_iso#1:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
-query/e01_semantic_model_not_a_relation:
-  reason: the query is rejected with EQRY-05, but CS-4.4 compares the expected error by its code, and the script expects the text `cannot evaluate AGG(sum_sal)`
+query/dayofweek_iso#2:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
-query/join_without_measures:
-  reason: the script uses the command `modelInline`, which the runner does not support (CS-4.4), and JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+query/dayofweek_iso#3:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
+query/join_without_measures#1:
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.x"
+  issue: "#691"
+query/join_without_measures#3:
+  reason: JOIN and a subquery are outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.x"
+  issue: "#691"
+query/join_without_measures#5:
+  reason: NATURAL JOIN and a derived table are outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.x"
+  issue: "#691"
+query/join_without_measures#6:
+  reason: WITH and NATURAL JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.x"
+  issue: "#691"
+query/join_without_measures#7:
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28); the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
+  fixed_in: "1.x"
+  issue: "#691"

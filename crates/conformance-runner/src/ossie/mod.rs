@@ -12,6 +12,7 @@ mod ost_text;
 mod outer_order;
 pub mod prepare;
 mod query_run;
+mod relation_models;
 mod script_call;
 pub mod script_cases;
 mod script_text;
@@ -42,6 +43,9 @@ pub const OSSIE_AREA: &str = "ossie";
 enum CaseOutcome {
     /// The script of the case cannot be read (CS-4.4), with the reason; the case does not pass.
     Unreadable(String),
+    /// A Layer 2 case has no model to compile with (CS-4.4, "Relations"), with the reason; the
+    /// case does not pass.
+    NoModel(String),
     /// The fixture or the model of the case cannot be prepared.
     Unprepared(RunnerError),
     /// The case ran and does not match its expectation, with the reason.
@@ -124,7 +128,16 @@ fn run_case(case: &OssieCase, security_context: &Value) -> CaseOutcome {
             ));
         }
     };
-    match prepare_case(script_case, &case.suite_directory, security_context) {
+    let model = match &script_case.model {
+        Ok(model) => model,
+        Err(reason) => {
+            return CaseOutcome::NoModel(format!(
+                "the case at line {} has no model to compile with (CS-4.4, Relations): {reason}",
+                script_case.line
+            ));
+        }
+    };
+    match prepare_case(script_case, model, &case.suite_directory, security_context) {
         Err(error) => CaseOutcome::Unprepared(error),
         Ok((prepared, connection)) => match query_mismatch(&case.key(), &prepared, &connection) {
             Some(reason) => CaseOutcome::Mismatch(reason),
@@ -144,12 +157,18 @@ fn case_status(suite: Suite, outcome: CaseOutcome, entry: Option<&ExpectedFailur
         (CaseOutcome::Matched, None) => CaseStatus::Passed,
         (CaseOutcome::Matched, Some(_)) if suite.blocks() => CaseStatus::Failed(LISTED.to_owned()),
         (CaseOutcome::Matched, Some(_)) => CaseStatus::Pending(LISTED.to_owned()),
-        (CaseOutcome::Mismatch(reason) | CaseOutcome::Unreadable(reason), Some(entry)) => {
-            CaseStatus::Pending(format!("{}: {reason}", listed_reason(entry)))
-        }
-        (CaseOutcome::Mismatch(reason) | CaseOutcome::Unreadable(reason), None) => {
-            CaseStatus::Failed(format!("{reason}; the case {NOT_LISTED}"))
-        }
+        (
+            CaseOutcome::Mismatch(reason)
+            | CaseOutcome::Unreadable(reason)
+            | CaseOutcome::NoModel(reason),
+            Some(entry),
+        ) => CaseStatus::Pending(format!("{}: {reason}", listed_reason(entry))),
+        (
+            CaseOutcome::Mismatch(reason)
+            | CaseOutcome::Unreadable(reason)
+            | CaseOutcome::NoModel(reason),
+            None,
+        ) => CaseStatus::Failed(format!("{reason}; the case {NOT_LISTED}")),
     }
 }
 
@@ -252,6 +271,19 @@ mod tests {
                 CaseStatus::Failed(_)
             ));
         }
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_2_case_without_the_model_its_relations_name_does_not_pass() {
+        let no_model = || CaseOutcome::NoModel("no".to_owned());
+        assert!(matches!(
+            case_status(Suite::Query, no_model(), Some(&entry())),
+            CaseStatus::Pending(_)
+        ));
+        assert!(matches!(
+            case_status(Suite::Query, no_model(), None),
+            CaseStatus::Failed(_)
+        ));
     }
 
     #[test]

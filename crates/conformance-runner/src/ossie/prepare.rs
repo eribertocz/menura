@@ -1,9 +1,9 @@
 //! Prepares one Apache Ossie case as CS-4.4 and CS-4.6 say: the fixture of its `connect` loaded
 //! into a fresh database, then the SQL commands before it executed, the model of its
-//! `modelFile`, the catalog read from the created tables, the query wrapped in an envelope, and
+//! `modelFile` or `modelInline`, the catalog read from the created tables, the query wrapped in an envelope, and
 //! the expected result.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use duckdb::Connection;
 use menura_contracts::types::audit_record::{LoadOptions, OssieFormat};
@@ -15,14 +15,15 @@ use crate::fixture::{ModelFixture, read_text};
 use crate::load_options::DEFAULT_NAMESPACE;
 use crate::ossie::created_tables::{CreatedRelation, read_created_tables};
 use crate::ossie::expected::ExpectedResult;
-use crate::ossie::script_cases::{Question, ScriptCase};
+use crate::ossie::script_cases::{ModelSource, Question, ScriptCase};
 
 /// Everything the compiler needs to run a case, and what the case expects.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PreparedCase {
-    /// The Apache Ossie model document, as read from its YAML file.
+    /// The Apache Ossie model document, as read from its YAML text.
     pub model: Value,
-    /// The text of the model file, which the compiler loads unchanged (CS-3.1).
+    /// The text of the model file, or the document of `modelInline`, which the compiler loads
+    /// unchanged (CS-3.1, CS-4.4).
     pub model_text: String,
     /// `ossie_format: development` and `grant_authenticated_to_all: true` (CS-4.4).
     pub load_options: LoadOptions,
@@ -36,21 +37,21 @@ pub struct PreparedCase {
     pub expected: ExpectedResult,
 }
 
-/// Prepares `case`, read from a script of the suite folder `suite_directory`, in a fresh
-/// database, with the runner security context `security_context`, and returns the database with
+/// Prepares `case`, read from a script of the suite folder `suite_directory`, with the model
+/// `model` it reads, in a fresh database, with the runner security context `security_context`, and returns the database with
 /// the fixture loaded, on which the case runs.
 ///
 /// # Errors
 ///
-/// Returns a [`RunnerError`] when the fixture script or the model file cannot be read or parsed,
-/// or when the database cannot be prepared.
+/// Returns a [`RunnerError`] when the fixture script or the model file cannot be read, the model
+/// cannot be parsed, or the database cannot be prepared.
 pub fn prepare_case(
     case: &ScriptCase,
+    model: &ModelSource,
     suite_directory: &Path,
     security_context: &Value,
 ) -> Result<(PreparedCase, Connection), RunnerError> {
-    let model_path = suite_directory.join(&case.model_path);
-    let model_text = read_text(&model_path)?;
+    let (model_text, model_path) = model_text(model, suite_directory)?;
     let model = parse_model(&model_text, &model_path)?;
     let fixture = ModelFixture {
         sources: dataset_sources(&model),
@@ -75,6 +76,22 @@ pub fn prepare_case(
         expected: case.expected.clone(),
     };
     Ok((prepared, connection))
+}
+
+/// The text of the model `source`, and the path its errors name: the file of `modelFile`, read
+/// relative to `suite_directory`, or the document of `modelInline`, loaded as a file would be
+/// (CS-4.4), whose errors name the suite's folder.
+fn model_text(
+    source: &ModelSource,
+    suite_directory: &Path,
+) -> Result<(String, PathBuf), RunnerError> {
+    match source {
+        ModelSource::File(path) => {
+            let path = suite_directory.join(path);
+            read_text(&path).map(|text| (text, path))
+        }
+        ModelSource::Inline(document) => Ok((document.clone(), suite_directory.to_path_buf())),
+    }
 }
 
 /// Executes the SQL commands that precede a case, in order, on `connection`, without the
@@ -183,7 +200,7 @@ mod tests {
             id: None,
             line: 1,
             fixture: Some("scott".to_owned()),
-            model_path: "scott/scott_model.ossie.yaml".to_owned(),
+            model: Ok(ModelSource::File("scott/scott_model.ossie.yaml".to_owned())),
             setup_sql: vec![
                 "CREATE TABLE scott.setup_rows AS SELECT COUNT(*) AS n FROM scott.emp".to_owned(),
                 "INSERT INTO scott.setup_rows SELECT n + 1 FROM scott.setup_rows".to_owned(),
@@ -192,7 +209,8 @@ mod tests {
             question: Question::Sql("SELECT 1".to_owned()),
             expected: ExpectedResult::Error("E_X".to_owned()),
         };
-        let (prepared, connection) = prepare_case(&case, &suite, &json!({})).unwrap();
+        let model = ModelSource::File("scott/scott_model.ossie.yaml".to_owned());
+        let (prepared, connection) = prepare_case(&case, &model, &suite, &json!({})).unwrap();
         let counts: Vec<i64> = connection
             .prepare("SELECT n FROM scott.setup_rows ORDER BY n")
             .unwrap()
@@ -207,6 +225,28 @@ mod tests {
                 .iter()
                 .any(|table| table.source == "scott.setup_rows")
         );
+    }
+
+    #[test]
+    fn cs_4_4_model_inline_prepares_its_document_as_model_file_prepares_the_file() {
+        let suite = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/ossie/query");
+        let path = "scott/scott_model.ossie.yaml";
+        let file = ModelSource::File(path.to_owned());
+        let case = ScriptCase {
+            id: None,
+            line: 1,
+            fixture: Some("scott".to_owned()),
+            model: Ok(file.clone()),
+            setup_sql: Vec::new(),
+            question: Question::Sql("SELECT 1".to_owned()),
+            expected: ExpectedResult::Rejection,
+        };
+        let inline = ModelSource::Inline(read_text(&suite.join(path)).unwrap());
+        let (from_file, _) = prepare_case(&case, &file, &suite, &json!({})).unwrap();
+        let (from_inline, _) = prepare_case(&case, &inline, &suite, &json!({})).unwrap();
+        assert_eq!(from_inline, from_file);
+        let malformed = ModelSource::Inline("name: [".to_owned());
+        assert!(prepare_case(&case, &malformed, &suite, &json!({})).is_err());
     }
 
     #[test]

@@ -37,6 +37,7 @@ GitHub Actions (WF-8.0). Blocking checks are required by branch protection.
 | Check name | Schedule | Action |
 |---|---|---|
 | `ossie-watch` | Daily | Opens an `ossie-watch` issue for each Apache Ossie release or specification change (OSS-4.1) |
+| `dependency-watch` | Daily | Runs `cargo deny --locked check` on `main`. On failure it opens an issue labeled `impl` titled "Dependency check fails on main", with the failing advisories and yanked crates in its body; while such an issue is open, it adds a comment to it instead of opening another. It never changes code or `Cargo.lock` |
 | `release-assets` | When a release is published, or dispatched by hand with a tag | Attaches every `spec/contracts/schemas/*.schema.json` of the release's tag as a release asset, replacing an asset of the same name, then fails if any schema of the tag is missing from the release (CON-0.3); from 1.0.0 also attaches the compatibility matrix (CI-4) |
 
 ## CI-3 Rules
