@@ -310,7 +310,7 @@ mod tests {
                 id: None,
                 line: 7,
                 fixture: Some("scott".to_owned()),
-                model: ModelSource::File("scott/scott_model.ossie.yaml".to_owned()),
+                model: Ok(ModelSource::File("scott/scott_model.ossie.yaml".to_owned())),
                 setup_sql: Vec::new(),
                 question: Question::Sql("SELECT AGG(n) AS n\n  FROM scott_model.emp".to_owned()),
                 expected: ExpectedResult::Table(ExpectedTable {
@@ -342,7 +342,7 @@ mod tests {
         );
         assert_eq!(
             cases[0].model,
-            ModelSource::File("retail/m.yaml".to_owned())
+            Ok(ModelSource::File("retail/m.yaml".to_owned()))
         );
         assert_eq!(
             cases[0].expected,
@@ -353,20 +353,37 @@ mod tests {
     #[test]
     fn cs_4_4_model_inline_loads_the_document_written_in_the_script() {
         let text = format!(
-            "connect(\"scott\");\nmodelInline(\"m\", {{_|\nname: m\n|_}});\nexecuteExpand(SELECT 1);\n{TABLE}"
+            "connect(\"scott\");\nmodelInline(\"m\", {{_|\nname: m\n|_}});\nexecuteExpand(SELECT 1 FROM m.d);\n{TABLE}"
         );
         let cases = script_cases(&text).unwrap();
         assert_eq!(
             cases[0].model,
-            ModelSource::Inline("\nname: m\n".to_owned())
+            Ok(ModelSource::Inline("\nname: m\n".to_owned()))
         );
         let layer_3 =
             "modelInline(\"m\", {_|\nname: m\n|_});\nexecuteLower(\"m\", {});\n> error: E_X: y\n";
         let cases = script_cases(layer_3).unwrap();
         assert_eq!(
             cases[0].model,
-            ModelSource::Inline("\nname: m\n".to_owned())
+            Ok(ModelSource::Inline("\nname: m\n".to_owned()))
         );
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_2_case_reads_the_model_its_relations_name() {
+        let text = format!(
+            "modelFile(\"a\", \"a.yaml\");\nexecuteExpand(SELECT 1 FROM b.d);\n{TABLE}modelInline(\"b\", {{_|\nname: b\n|_}});\nexecuteExpand(SELECT 1 FROM a.d);\n{TABLE}executeExpand(SELECT 1 FROM b.d);\n{TABLE}executeExpand(SELECT 1 FROM a.d JOIN b.e ON TRUE);\n{TABLE}executeExpand(SELECT 1);\n{TABLE}"
+        );
+        let cases = script_cases(&text).unwrap();
+        assert_eq!(cases.len(), 5);
+        assert!(cases[0].model.is_err(), "b is not loaded before the case");
+        assert_eq!(cases[1].model, Ok(ModelSource::File("a.yaml".to_owned())));
+        assert_eq!(
+            cases[2].model,
+            Ok(ModelSource::Inline("\nname: b\n".to_owned()))
+        );
+        assert!(cases[3].model.is_err(), "the relations name two models");
+        assert!(cases[4].model.is_err(), "the relations name no model");
     }
 
     #[test]

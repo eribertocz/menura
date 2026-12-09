@@ -12,6 +12,7 @@ mod ost_text;
 mod outer_order;
 pub mod prepare;
 mod query_run;
+mod relation_models;
 mod script_call;
 pub mod script_cases;
 mod script_text;
@@ -252,6 +253,19 @@ mod tests {
                 CaseStatus::Failed(_)
             ));
         }
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_2_case_without_the_model_its_relations_name_does_not_pass() {
+        let no_model = || CaseOutcome::NoModel("no".to_owned());
+        assert!(matches!(
+            case_status(Suite::Query, no_model(), Some(&entry())),
+            CaseStatus::Pending(_)
+        ));
+        assert!(matches!(
+            case_status(Suite::Query, no_model(), None),
+            CaseStatus::Failed(_)
+        ));
     }
 
     #[test]
