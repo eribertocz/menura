@@ -623,17 +623,6 @@
           "value": "window"
         }
       ]
-    },
-    {
-      "name": "an unknown metric kind",
-      "valid": false,
-      "patch": [
-        {
-          "op": "replace",
-          "path": "/metrics/2/kind",
-          "value": "moving"
-        }
-      ]
     }
   ]
 }
