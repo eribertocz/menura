@@ -190,6 +190,20 @@ mod tests {
     }
 
     #[test]
+    fn cs_4_4_reads_model_inline_with_the_document_between_its_fences() {
+        assert_eq!(
+            parse_call("modelInline(\"m\", {_|\nname: m\ndatasets: []\n|_})"),
+            Ok(ScriptCall::ModelInline {
+                name: "m".to_owned(),
+                document: "\nname: m\ndatasets: []\n".to_owned()
+            })
+        );
+        assert!(parse_call("modelInline(\"m\", \"name: m\")").is_err());
+        assert!(parse_call("modelInline(\"m\", {_|name: m)").is_err());
+        assert!(parse_call("modelInline(\"m\", {_|name: m|_}, 1)").is_err());
+    }
+
+    #[test]
     fn cs_4_4_reads_the_query_of_a_case_without_surrounding_spaces_and_line_breaks() {
         assert_eq!(
             parse_call("executeLower(\"m\", {\n  \"metrics\": [\"o.n\"]\n}\n)"),

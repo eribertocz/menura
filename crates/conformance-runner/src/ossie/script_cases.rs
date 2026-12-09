@@ -283,7 +283,7 @@ mod tests {
                 id: None,
                 line: 7,
                 fixture: Some("scott".to_owned()),
-                model_path: "scott/scott_model.ossie.yaml".to_owned(),
+                model: ModelSource::File("scott/scott_model.ossie.yaml".to_owned()),
                 setup_sql: Vec::new(),
                 question: Question::Sql("SELECT AGG(n) AS n\n  FROM scott_model.emp".to_owned()),
                 expected: ExpectedResult::Table(ExpectedTable {
@@ -302,7 +302,7 @@ mod tests {
         let cases = script_cases(&text).unwrap();
         let ids: Vec<_> = cases.iter().map(|case| case.id.as_deref()).collect();
         assert_eq!(ids, [Some("B8"), Some("B8a")]);
-        assert_eq!(cases[1].expected, ExpectedResult::Error("E_X".to_owned()));
+        assert_eq!(cases[1].expected, ExpectedResult::Rejection);
     }
 
     #[test]
@@ -313,7 +313,77 @@ mod tests {
             cases[0].question,
             Question::WideTable(json!({"metrics": ["o.n"]}))
         );
-        assert_eq!(cases[0].model_path, "retail/m.yaml");
+        assert_eq!(
+            cases[0].model,
+            ModelSource::File("retail/m.yaml".to_owned())
+        );
+        assert_eq!(
+            cases[0].expected,
+            ExpectedResult::Error("E_NO_PATH".to_owned())
+        );
+    }
+
+    #[test]
+    fn cs_4_4_model_inline_loads_the_document_written_in_the_script() {
+        let text = format!(
+            "connect(\"scott\");\nmodelInline(\"m\", {{_|\nname: m\n|_}});\nexecuteExpand(SELECT 1);\n{TABLE}"
+        );
+        let cases = script_cases(&text).unwrap();
+        assert_eq!(
+            cases[0].model,
+            ModelSource::Inline("\nname: m\n".to_owned())
+        );
+        let layer_3 =
+            "modelInline(\"m\", {_|\nname: m\n|_});\nexecuteLower(\"m\", {});\n> error: E_X: y\n";
+        let cases = script_cases(layer_3).unwrap();
+        assert_eq!(
+            cases[0].model,
+            ModelSource::Inline("\nname: m\n".to_owned())
+        );
+    }
+
+    #[test]
+    fn cs_4_4_the_cases_of_a_script_without_case_ids_are_keyed_by_position() {
+        let text = format!(
+            "{SETUP}# ---\n# Monday is 1.\nexecuteExpand(SELECT 1);\n{TABLE}\nexecuteExpand(SELECT 2);\n{TABLE}skip(\"gap\");\nexecuteExpand(SELECT 3);\n> error: no\n"
+        );
+        let cases = script_cases(&text).unwrap();
+        let ids: Vec<_> = cases.iter().map(|case| case.id.as_deref()).collect();
+        assert_eq!(ids, [Some("1"), Some("2"), Some("3")]);
+        let unreadable = format!("{text}query(SELECT 4);\n");
+        let ids: Vec<_> = read_script(&unreadable)
+            .into_iter()
+            .map(|reading| reading.id)
+            .collect();
+        assert_eq!(
+            ids,
+            [
+                Some("1".to_owned()),
+                Some("2".to_owned()),
+                Some("3".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn cs_4_4_a_script_where_only_some_cases_have_a_case_id_cannot_be_read() {
+        let text = format!(
+            "{SETUP}# ---\n# B1. One\nexecuteExpand(SELECT 1);\n{TABLE}\nexecuteExpand(SELECT 2);\n{TABLE}"
+        );
+        assert!(script_cases(&text).is_err());
+        let readings = read_script(&text);
+        assert_eq!(readings.len(), 1);
+        assert_eq!(readings[0].id, None);
+        assert!(readings[0].case.is_err());
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_2_expected_error_without_a_code_is_any_rejection() {
+        let text = format!(
+            "{SETUP}executeExpand(\n  SELECT AGG(sum_sal) AS sum_sal\n  FROM scott_model);\n> error: cannot evaluate AGG(sum_sal)\n"
+        );
+        let cases = script_cases(&text).unwrap();
+        assert_eq!(cases[0].expected, ExpectedResult::Rejection);
     }
 
     #[test]
@@ -367,9 +437,6 @@ mod tests {
         assert!(script_cases(other_digits).is_err());
         let unknown_model = "executeLower(\"m\", {});\n> error: E: x\n";
         assert!(script_cases(unknown_model).is_err());
-        let no_id =
-            format!("{SETUP}executeExpand(SELECT 1);\n{TABLE}executeExpand(SELECT 2);\n{TABLE}");
-        assert!(script_cases(&no_id).is_err());
         let same_id = format!(
             "{SETUP}# ---\n# B1. a\nexecuteExpand(SELECT 1);\n{TABLE}# ---\n# B1. b\nexecuteExpand(SELECT 2);\n{TABLE}"
         );

@@ -117,6 +117,39 @@ mod tests {
 
     use super::*;
 
+    fn diagnostic(code: &str) -> Diagnostic {
+        Diagnostic {
+            code: code.to_owned(),
+            message: "m".to_owned(),
+            location: None,
+            alternatives: None,
+        }
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_3_expected_error_whose_first_code_differs_fails() {
+        let expected = ExpectedResult::Error("E_NO_PATH".to_owned());
+        assert!(error_mismatch(&expected, Some(&diagnostic("E_NAME_NOT_FOUND"))).is_some());
+        assert!(error_mismatch(&expected, None).is_some());
+        assert_eq!(
+            error_mismatch(&expected, Some(&diagnostic("E_NO_PATH"))),
+            None
+        );
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_2_expected_error_passes_on_any_rejection() {
+        let expected = ExpectedResult::Rejection;
+        assert_eq!(
+            error_mismatch(&expected, Some(&diagnostic("EQRY-05"))),
+            None
+        );
+        assert_eq!(
+            error_mismatch(&expected, Some(&diagnostic("E_NAME_NOT_FOUND"))),
+            None
+        );
+    }
+
     #[test]
     fn cs_4_6_the_row_order_is_compared_only_for_an_ordered_sql_query() {
         assert!(ordered(&json!({"sql": "SELECT a FROM m.d ORDER BY a"})));

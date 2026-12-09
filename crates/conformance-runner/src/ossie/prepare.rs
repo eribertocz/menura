@@ -15,7 +15,7 @@ use crate::fixture::{ModelFixture, read_text};
 use crate::load_options::DEFAULT_NAMESPACE;
 use crate::ossie::created_tables::{CreatedRelation, read_created_tables};
 use crate::ossie::expected::ExpectedResult;
-use crate::ossie::script_cases::{Question, ScriptCase};
+use crate::ossie::script_cases::{ModelSource, Question, ScriptCase};
 
 /// Everything the compiler needs to run a case, and what the case expects.
 #[derive(Debug, Clone, PartialEq)]
@@ -183,7 +183,7 @@ mod tests {
             id: None,
             line: 1,
             fixture: Some("scott".to_owned()),
-            model_path: "scott/scott_model.ossie.yaml".to_owned(),
+            model: ModelSource::File("scott/scott_model.ossie.yaml".to_owned()),
             setup_sql: vec![
                 "CREATE TABLE scott.setup_rows AS SELECT COUNT(*) AS n FROM scott.emp".to_owned(),
                 "INSERT INTO scott.setup_rows SELECT n + 1 FROM scott.setup_rows".to_owned(),
@@ -207,6 +207,33 @@ mod tests {
                 .iter()
                 .any(|table| table.source == "scott.setup_rows")
         );
+    }
+
+    #[test]
+    fn cs_4_4_model_inline_prepares_its_document_as_model_file_prepares_the_file() {
+        let suite = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/ossie/query");
+        let path = "scott/scott_model.ossie.yaml";
+        let file_case = ScriptCase {
+            id: None,
+            line: 1,
+            fixture: Some("scott".to_owned()),
+            model: ModelSource::File(path.to_owned()),
+            setup_sql: Vec::new(),
+            question: Question::Sql("SELECT 1".to_owned()),
+            expected: ExpectedResult::Rejection,
+        };
+        let inline_case = ScriptCase {
+            model: ModelSource::Inline(read_text(&suite.join(path)).unwrap()),
+            ..file_case.clone()
+        };
+        let (from_file, _) = prepare_case(&file_case, &suite, &json!({})).unwrap();
+        let (inline, _) = prepare_case(&inline_case, &suite, &json!({})).unwrap();
+        assert_eq!(inline, from_file);
+        let malformed = ScriptCase {
+            model: ModelSource::Inline("name: [".to_owned()),
+            ..file_case
+        };
+        assert!(prepare_case(&malformed, &suite, &json!({})).is_err());
     }
 
     #[test]

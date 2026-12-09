@@ -156,7 +156,7 @@ mod tests {
             "+--------+-----+\n| region | n   |\n+--------+-----+\n| NORTH  |     |\n|   WEST | 300 |\n+--------+-----+",
         ));
         assert_eq!(
-            expected_result(&output),
+            expected_result(&output, ExpectedError::FirstCode),
             Ok(ExpectedResult::Table(ExpectedTable {
                 columns: vec!["region".to_owned(), "n".to_owned()],
                 rows: vec![
@@ -185,18 +185,39 @@ mod tests {
             "E_AMBIGUOUS_PATH: 2 paths lead from store_sales to date_dim".to_owned(),
         )];
         assert_eq!(
-            expected_result(&output),
+            expected_result(&output, ExpectedError::FirstCode),
             Ok(ExpectedResult::Error("E_AMBIGUOUS_PATH".to_owned()))
         );
     }
 
     #[test]
+    fn cs_4_4_a_layer_2_expected_error_is_any_rejection_whatever_its_text() {
+        let output = [OutputPart::Error("cannot evaluate AGG(sum_sal)".to_owned())];
+        assert_eq!(
+            expected_result(&output, ExpectedError::AnyRejection),
+            Ok(ExpectedResult::Rejection)
+        );
+    }
+
+    #[test]
     fn cs_4_4_a_case_needs_exactly_one_table_or_error() {
-        assert!(expected_result(&[]).is_err());
+        assert!(expected_result(&[], ExpectedError::FirstCode).is_err());
         let mut both = lines("+---+\n| a |\n+---+\n+---+");
         both.push(OutputPart::Error("E_X: y".to_owned()));
-        assert!(expected_result(&both).is_err());
-        assert!(expected_result(&lines("+---+\n| a |\n| 1 |\n+---+")).is_err());
-        assert!(expected_result(&lines("+---+\n| a |\n+---+\n| 1 | 2 |\n+---+")).is_err());
+        assert!(expected_result(&both, ExpectedError::FirstCode).is_err());
+        assert!(
+            expected_result(
+                &lines("+---+\n| a |\n| 1 |\n+---+"),
+                ExpectedError::FirstCode
+            )
+            .is_err()
+        );
+        assert!(
+            expected_result(
+                &lines("+---+\n| a |\n+---+\n| 1 | 2 |\n+---+"),
+                ExpectedError::FirstCode
+            )
+            .is_err()
+        );
     }
 }
