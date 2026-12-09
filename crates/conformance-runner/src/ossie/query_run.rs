@@ -1,12 +1,13 @@
 //! Runs a prepared Apache Ossie case through `core` (CS-4.4, CS-4.6): the model is loaded over
 //! the catalog schema built from the created tables (CS-4.4), the query envelope is compiled for the runner
 //! security context (CS-4.5), and the plan's rows on the fixture are compared with the expected
-//! table, or the first error code with the expected one.
+//! table, the first error code with the expected one in a Layer 3 case, or any rejection accepted
+//! in a Layer 2 case (CS-4.4, "Errors").
 
 use duckdb::Connection;
 use menura_contracts::types::audit_record;
 use menura_core::{
-    CompileOptions, CompileResult, CompiledPlanDocument, LoadOptions, compile, load,
+    CompileOptions, CompileResult, CompiledPlanDocument, Diagnostic, LoadOptions, compile, load,
 };
 use serde_json::Value;
 
@@ -52,20 +53,32 @@ pub(crate) fn query_mismatch(
     )
     .result;
     match (&prepared.expected, result) {
-        (ExpectedResult::Error(code), CompileResult::Error(error)) => {
-            let first = error.errors.first();
-            (first.map(|diagnostic| diagnostic.code.as_str()) != Some(code.as_str()))
-                .then(|| format!("the first error is {}, expected {code}", describe(first)))
+        (_, CompileResult::Error(error)) => {
+            error_mismatch(&prepared.expected, error.errors.first())
         }
         (ExpectedResult::Error(code), CompileResult::Plan(_)) => Some(format!(
             "the query compiles, but the case expects the error {code}"
         )),
-        (ExpectedResult::Table(_), CompileResult::Error(error)) => Some(format!(
-            "the query does not compile: {}",
-            describe(error.errors.first())
-        )),
+        (ExpectedResult::Rejection, CompileResult::Plan(_)) => {
+            Some("the query compiles, but the case expects it to be rejected".to_owned())
+        }
         (ExpectedResult::Table(expected), CompileResult::Plan(plan)) => {
             plan_rows_mismatch(&plan, expected, ordered(&prepared.query), connection)
+        }
+    }
+}
+
+/// Why a compilation that failed with the first error `first` does not match `expected`, or
+/// `None` when it matches: a Layer 3 case expects that first error code, a Layer 2 case any
+/// rejection (CS-4.4, "Errors"), and a table is never matched by an error.
+fn error_mismatch(expected: &ExpectedResult, first: Option<&Diagnostic>) -> Option<String> {
+    match expected {
+        ExpectedResult::Error(code) => (first.map(|diagnostic| diagnostic.code.as_str())
+            != Some(code.as_str()))
+        .then(|| format!("the first error is {}, expected {code}", describe(first))),
+        ExpectedResult::Rejection => None,
+        ExpectedResult::Table(_) => {
+            Some(format!("the query does not compile: {}", describe(first)))
         }
     }
 }
@@ -116,6 +129,39 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    fn diagnostic(code: &str) -> Diagnostic {
+        Diagnostic {
+            code: code.to_owned(),
+            message: "m".to_owned(),
+            location: None,
+            alternatives: None,
+        }
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_3_expected_error_whose_first_code_differs_fails() {
+        let expected = ExpectedResult::Error("E_NO_PATH".to_owned());
+        assert!(error_mismatch(&expected, Some(&diagnostic("E_NAME_NOT_FOUND"))).is_some());
+        assert!(error_mismatch(&expected, None).is_some());
+        assert_eq!(
+            error_mismatch(&expected, Some(&diagnostic("E_NO_PATH"))),
+            None
+        );
+    }
+
+    #[test]
+    fn cs_4_4_a_layer_2_expected_error_passes_on_any_rejection() {
+        let expected = ExpectedResult::Rejection;
+        assert_eq!(
+            error_mismatch(&expected, Some(&diagnostic("EQRY-05"))),
+            None
+        );
+        assert_eq!(
+            error_mismatch(&expected, Some(&diagnostic("E_NAME_NOT_FOUND"))),
+            None
+        );
+    }
 
     #[test]
     fn cs_4_6_the_row_order_is_compared_only_for_an_ordered_sql_query() {
