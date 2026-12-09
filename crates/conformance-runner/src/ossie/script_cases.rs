@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use crate::ossie::case_id::case_ids;
-use crate::ossie::expected::{ExpectedResult, expected_result};
+use crate::ossie::expected::{ExpectedError, ExpectedResult, expected_result};
 use crate::ossie::script_call::{ScriptCall, parse_call};
 use crate::ossie::script_text::{ScriptCommand, split_commands};
 
@@ -23,17 +23,27 @@ pub enum Question {
     Sql(String),
 }
 
+/// Where the model of a case is written (CS-4.4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModelSource {
+    /// `modelFile`: the path of the model document, relative to the suite's folder.
+    File(String),
+    /// `modelInline`: the model document itself, as written between its fences.
+    Inline(String),
+}
+
 /// One case of a script, with the setup that precedes it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScriptCase {
-    /// The case id, for a script with several cases.
+    /// The case id, for a script with several cases: from its comment, or its position, from 1,
+    /// when no case of the script has a case id in its comment.
     pub id: Option<String>,
     /// The line of the case's command, counted from 1.
     pub line: usize,
     /// The fixture of the last `connect`, if any.
     pub fixture: Option<String>,
-    /// The path of the model document, relative to the suite's folder.
-    pub model_path: String,
+    /// The model the case reads.
+    pub model: ModelSource,
     /// The SQL commands between the last `connect` before the case and the case, in script
     /// order, without their terminating `;`. The runner executes them on `DuckDB`, without the
     /// compiler, after the fixture of that `connect`; their expected output is ignored.
@@ -48,7 +58,7 @@ pub struct ScriptCase {
 #[derive(Default)]
 struct Setup {
     fixture: Option<String>,
-    models: Vec<(String, String)>,
+    models: Vec<(String, ModelSource)>,
     /// The SQL commands since the last `connect`, which forgets the earlier ones with the
     /// connection they ran on, as `ost` does.
     sql_commands: Vec<String>,
@@ -60,8 +70,8 @@ struct Setup {
 ///
 /// Returns why the script cannot be read: it is malformed, has a command other than those of
 /// CS-4.4 or `set` of another property or value, names a model it does not load, has a case
-/// without a single expected table or error, or has several cases and one of them without a
-/// single case id, or two with the same id.
+/// without a single expected table or error, or has several cases of which some have a case id
+/// and others not, one with more than one, or two with the same id.
 pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
     let commands = split_commands(text)
         .map_err(|problem| format!("line {}: {}", problem.line, problem.message))?;
@@ -83,19 +93,24 @@ pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
                     )));
                 }
             }
-            ScriptCall::ModelFile { name, path } => setup.models.push((name, path)),
+            ScriptCall::ModelFile { name, path } => {
+                setup.models.push((name, ModelSource::File(path)));
+            }
+            ScriptCall::ModelInline { name, document } => {
+                setup.models.push((name, ModelSource::Inline(document)));
+            }
             ScriptCall::Skip(_) => {}
             ScriptCall::Sql(sql) => setup.sql_commands.push(sql),
             ScriptCall::ExecuteLower { model, query } => {
-                let path = named_model(&setup, &model).map_err(located)?;
+                let model = named_model(&setup, &model).map_err(located)?;
                 let query = serde_json::from_str(&query)
                     .map_err(|error| located(format!("the query is not JSON: {error}")))?;
                 let question = Question::WideTable(query);
-                cases.push(new_case(command, index, &setup, path, question)?);
+                cases.push(new_case(command, index, &setup, model, question)?);
             }
             ScriptCall::ExecuteExpand(sql) => {
-                let path = only_model(&setup).map_err(located)?;
-                cases.push(new_case(command, index, &setup, path, Question::Sql(sql))?);
+                let model = only_model(&setup).map_err(located)?;
+                cases.push(new_case(command, index, &setup, model, Question::Sql(sql))?);
             }
         }
     }
@@ -138,16 +153,20 @@ fn new_case(
     command: &ScriptCommand,
     index: usize,
     setup: &Setup,
-    model_path: String,
+    model: ModelSource,
     question: Question,
 ) -> Result<(ScriptCase, usize), String> {
-    let expected = expected_result(&command.output)
+    let error_reading = match question {
+        Question::WideTable(_) => ExpectedError::FirstCode,
+        Question::Sql(_) => ExpectedError::AnyRejection,
+    };
+    let expected = expected_result(&command.output, error_reading)
         .map_err(|reason| format!("line {}: {reason}", command.line))?;
     let case = ScriptCase {
         id: None,
         line: command.line,
         fixture: setup.fixture.clone(),
-        model_path,
+        model,
         setup_sql: setup.sql_commands.clone(),
         question,
         expected,
@@ -155,21 +174,21 @@ fn new_case(
     Ok((case, index))
 }
 
-/// The path of the model that `modelFile` loaded as `name`, the last one if several did.
-fn named_model(setup: &Setup, name: &str) -> Result<String, String> {
+/// The model that `modelFile` or `modelInline` loaded as `name`, the last one if several did.
+fn named_model(setup: &Setup, name: &str) -> Result<ModelSource, String> {
     setup
         .models
         .iter()
         .rev()
         .find(|(model, _)| model == name)
-        .map(|(_, path)| path.clone())
-        .ok_or_else(|| format!("no `modelFile` loads the model `{name}`"))
+        .map(|(_, source)| source.clone())
+        .ok_or_else(|| format!("no `modelFile` or `modelInline` loads the model `{name}`"))
 }
 
-/// The path of the one model a Layer 2 case reads.
-fn only_model(setup: &Setup) -> Result<String, String> {
+/// The one model a Layer 2 case reads.
+fn only_model(setup: &Setup) -> Result<ModelSource, String> {
     match setup.models.as_slice() {
-        [(_, path)] => Ok(path.clone()),
+        [(_, source)] => Ok(source.clone()),
         models => Err(format!(
             "a Layer 2 case needs exactly one model loaded, and {} are",
             models.len()
@@ -190,9 +209,9 @@ fn assign_case_ids(
     Ok(())
 }
 
-/// The case ids of the cases whose commands are at `indices`: none for a script with one case,
+/// The case ids of the cases whose commands are at `indices`: none for a script with one case;
 /// otherwise the one case id of each, from the comment lines between the previous command other
-/// than `skip` and the case's command.
+/// than `skip` and the case's command, or, when no case has one, the position of each, from 1.
 fn identities(
     commands: &[ScriptCommand],
     indices: &[usize],
@@ -200,14 +219,22 @@ fn identities(
     if indices.len() < 2 {
         return Ok(vec![None; indices.len()]);
     }
+    let found: Vec<Vec<String>> = indices
+        .iter()
+        .map(|index| case_ids(&lines_before(commands, *index)))
+        .collect();
+    if found.iter().all(Vec::is_empty) {
+        return Ok((1..=indices.len())
+            .map(|position| Some(position.to_string()))
+            .collect());
+    }
     let mut seen = BTreeSet::new();
     let mut ids = Vec::new();
-    for index in indices {
+    for (index, found) in indices.iter().zip(found) {
         let line = commands[*index].line;
-        let found = case_ids(&lines_before(commands, *index));
         let [id] = found.as_slice() else {
             return Err(format!(
-                "line {line}: the case of a script with several cases needs one case id, and has {}",
+                "line {line}: some cases of the script have a case id, and this one has {}",
                 found.len()
             ));
         };

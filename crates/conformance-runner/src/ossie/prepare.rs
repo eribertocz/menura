@@ -1,9 +1,9 @@
 //! Prepares one Apache Ossie case as CS-4.4 and CS-4.6 say: the fixture of its `connect` loaded
 //! into a fresh database, then the SQL commands before it executed, the model of its
-//! `modelFile`, the catalog read from the created tables, the query wrapped in an envelope, and
+//! `modelFile` or `modelInline`, the catalog read from the created tables, the query wrapped in an envelope, and
 //! the expected result.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use duckdb::Connection;
 use menura_contracts::types::audit_record::{LoadOptions, OssieFormat};
@@ -20,9 +20,10 @@ use crate::ossie::script_cases::{ModelSource, Question, ScriptCase};
 /// Everything the compiler needs to run a case, and what the case expects.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PreparedCase {
-    /// The Apache Ossie model document, as read from its YAML file.
+    /// The Apache Ossie model document, as read from its YAML text.
     pub model: Value,
-    /// The text of the model file, which the compiler loads unchanged (CS-3.1).
+    /// The text of the model file, or the document of `modelInline`, which the compiler loads
+    /// unchanged (CS-3.1, CS-4.4).
     pub model_text: String,
     /// `ossie_format: development` and `grant_authenticated_to_all: true` (CS-4.4).
     pub load_options: LoadOptions,
@@ -42,15 +43,14 @@ pub struct PreparedCase {
 ///
 /// # Errors
 ///
-/// Returns a [`RunnerError`] when the fixture script or the model file cannot be read or parsed,
-/// or when the database cannot be prepared.
+/// Returns a [`RunnerError`] when the fixture script or the model file cannot be read, the model
+/// cannot be parsed, or the database cannot be prepared.
 pub fn prepare_case(
     case: &ScriptCase,
     suite_directory: &Path,
     security_context: &Value,
 ) -> Result<(PreparedCase, Connection), RunnerError> {
-    let model_path = suite_directory.join(&case.model_path);
-    let model_text = read_text(&model_path)?;
+    let (model_text, model_path) = model_text(&case.model, suite_directory)?;
     let model = parse_model(&model_text, &model_path)?;
     let fixture = ModelFixture {
         sources: dataset_sources(&model),
@@ -75,6 +75,22 @@ pub fn prepare_case(
         expected: case.expected.clone(),
     };
     Ok((prepared, connection))
+}
+
+/// The text of the model `source`, and the path its errors name: the file of `modelFile`, read
+/// relative to `suite_directory`, or the document of `modelInline`, loaded as a file would be
+/// (CS-4.4), whose errors name the suite's folder.
+fn model_text(
+    source: &ModelSource,
+    suite_directory: &Path,
+) -> Result<(String, PathBuf), RunnerError> {
+    match source {
+        ModelSource::File(path) => {
+            let path = suite_directory.join(path);
+            read_text(&path).map(|text| (text, path))
+        }
+        ModelSource::Inline(document) => Ok((document.clone(), suite_directory.to_path_buf())),
+    }
 }
 
 /// Executes the SQL commands that precede a case, in order, on `connection`, without the
