@@ -37,8 +37,8 @@ pub struct PreparedCase {
     pub expected: ExpectedResult,
 }
 
-/// Prepares `case`, read from a script of the suite folder `suite_directory`, in a fresh
-/// database, with the runner security context `security_context`, and returns the database with
+/// Prepares `case`, read from a script of the suite folder `suite_directory`, with the model
+/// `model` it reads, in a fresh database, with the runner security context `security_context`, and returns the database with
 /// the fixture loaded, on which the case runs.
 ///
 /// # Errors
@@ -47,10 +47,11 @@ pub struct PreparedCase {
 /// cannot be parsed, or the database cannot be prepared.
 pub fn prepare_case(
     case: &ScriptCase,
+    model: &ModelSource,
     suite_directory: &Path,
     security_context: &Value,
 ) -> Result<(PreparedCase, Connection), RunnerError> {
-    let (model_text, model_path) = model_text(&case.model, suite_directory)?;
+    let (model_text, model_path) = model_text(model, suite_directory)?;
     let model = parse_model(&model_text, &model_path)?;
     let fixture = ModelFixture {
         sources: dataset_sources(&model),

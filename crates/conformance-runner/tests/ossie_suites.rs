@@ -51,9 +51,9 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
 }
 
 /// The Layer 2 cases the 0.5.0 slice compiles (issue #382), `a15`, which arrived at 4d70c2a
-/// and is in the same subset, and `e01`, an error case that passes on any rejection (CS-4.4,
-/// "Errors"), which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 9] = [
+/// and is in the same subset, and the error cases that pass on any rejection (CS-4.4, "Errors"),
+/// which must pass (CS-4.6).
+const PASSING_QUERY_CASES: [&str; 12] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -63,6 +63,9 @@ const PASSING_QUERY_CASES: [&str; 9] = [
     "query/a08_group_by_all_skips_measures",
     "query/a15_null_measure_propagates",
     "query/e01_semantic_model_not_a_relation",
+    "query/join_without_measures#2",
+    "query/join_without_measures#4",
+    "query/join_without_measures#8",
 ];
 
 #[test]

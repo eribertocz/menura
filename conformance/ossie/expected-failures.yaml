@@ -160,26 +160,22 @@ query/dayofweek_iso#3:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
 query/join_without_measures#1:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
-query/join_without_measures#2:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  issue: "#691"
 query/join_without_measures#3:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: JOIN and a subquery are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
-query/join_without_measures#4:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  issue: "#691"
 query/join_without_measures#5:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: NATURAL JOIN and a derived table are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
+  issue: "#691"
 query/join_without_measures#6:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: WITH and NATURAL JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
+  issue: "#691"
 query/join_without_measures#7:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28); the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
   fixed_in: "1.x"
-query/join_without_measures#8:
-  reason: the script loads two models after its `modelInline`, and a Layer 2 case reads exactly one, so the runner cannot read it (CS-4.4); JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  issue: "#691"

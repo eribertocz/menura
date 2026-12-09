@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use crate::ossie::case_id::case_ids;
 use crate::ossie::expected::{ExpectedError, ExpectedResult, expected_result};
+use crate::ossie::relation_models::relation_models;
 use crate::ossie::script_call::{ScriptCall, parse_call};
 use crate::ossie::script_text::{ScriptCommand, split_commands};
 
@@ -42,8 +43,10 @@ pub struct ScriptCase {
     pub line: usize,
     /// The fixture of the last `connect`, if any.
     pub fixture: Option<String>,
-    /// The model the case reads.
-    pub model: ModelSource,
+    /// The model the case reads, or why a Layer 2 case has none: its relations name no model,
+    /// more than one, or one not loaded before it (CS-4.4, "Relations"). Such a case does not
+    /// pass.
+    pub model: Result<ModelSource, String>,
     /// The SQL commands between the last `connect` before the case and the case, in script
     /// order, without their terminating `;`. The runner executes them on `DuckDB`, without the
     /// compiler, after the fixture of that `connect`; their expected output is ignored.
@@ -102,14 +105,14 @@ pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
             ScriptCall::Skip(_) => {}
             ScriptCall::Sql(sql) => setup.sql_commands.push(sql),
             ScriptCall::ExecuteLower { model, query } => {
-                let model = named_model(&setup, &model).map_err(located)?;
+                let model = Ok(named_model(&setup, &model).map_err(located)?);
                 let query = serde_json::from_str(&query)
                     .map_err(|error| located(format!("the query is not JSON: {error}")))?;
                 let question = Question::WideTable(query);
                 cases.push(new_case(command, index, &setup, model, question)?);
             }
             ScriptCall::ExecuteExpand(sql) => {
-                let model = only_model(&setup).map_err(located)?;
+                let model = relations_model(&setup, &sql);
                 cases.push(new_case(command, index, &setup, model, Question::Sql(sql))?);
             }
         }
@@ -153,7 +156,7 @@ fn new_case(
     command: &ScriptCommand,
     index: usize,
     setup: &Setup,
-    model: ModelSource,
+    model: Result<ModelSource, String>,
     question: Question,
 ) -> Result<(ScriptCase, usize), String> {
     let error_reading = match question {
@@ -182,16 +185,21 @@ fn named_model(setup: &Setup, name: &str) -> Result<ModelSource, String> {
         .rev()
         .find(|(model, _)| model == name)
         .map(|(_, source)| source.clone())
-        .ok_or_else(|| format!("no `modelFile` or `modelInline` loads the model `{name}`"))
+        .ok_or_else(|| {
+            format!("no `modelFile` or `modelInline` loads the model `{name}` before the case")
+        })
 }
 
-/// The one model a Layer 2 case reads.
-fn only_model(setup: &Setup) -> Result<ModelSource, String> {
-    match setup.models.as_slice() {
-        [(_, source)] => Ok(source.clone()),
-        models => Err(format!(
-            "a Layer 2 case needs exactly one model loaded, and {} are",
-            models.len()
+/// The model a Layer 2 case of the query `sql` reads: the one its relations name, among those
+/// loaded before it (CS-4.4, "Relations").
+fn relations_model(setup: &Setup, sql: &str) -> Result<ModelSource, String> {
+    let names = relation_models(sql);
+    let mut names = names.iter();
+    match (names.next(), names.next()) {
+        (Some(name), None) => named_model(setup, name),
+        (None, _) => Err("the relations of the case name no model".to_owned()),
+        (Some(first), Some(second)) => Err(format!(
+            "the relations of the case name more than one model: `{first}` and `{second}`"
         )),
     }
 }
