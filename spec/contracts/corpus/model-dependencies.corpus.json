@@ -200,7 +200,7 @@
         {
           "op": "replace",
           "path": "/metrics/0/kind",
-          "value": "moving"
+          "value": "window"
         }
       ]
     },
@@ -225,17 +225,6 @@
           "value": [
             ""
           ]
-        }
-      ]
-    },
-    {
-      "name": "a window metric (WIN-8.1.4)",
-      "valid": true,
-      "patch": [
-        {
-          "op": "replace",
-          "path": "/metrics/0/kind",
-          "value": "window"
         }
       ]
     }

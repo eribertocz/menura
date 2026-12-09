@@ -62,7 +62,7 @@ Let `g` be the query grain of `time_dimension` and `t` a result row's time value
 | `E0C-61` | `time_dimension` is not a time field reachable from the base metric |
 | `E0C-62` | `offset` is not a positive integer |
 | `E0C-63` | A `remove` field does not exist |
-| `E0C-64` | `base` is itself a modified metric, or reads one (version 1 allows one level) |
+| `E0C-64` | `base` is itself a modified metric (a context or window metric), or reads one (version 1 allows one level) |
 | `E0C-65` | A `period_to_date` base is semi-additive, or reads a semi-additive metric |
 | `E4-02` | The query lacks the required time dimension, or its grain is coarser than `grain` |
 

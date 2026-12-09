@@ -1053,64 +1053,63 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E4-plan.md](stages/E4-plan.md#L31) | 31 | rule | E4-3.14 |
 | [stages/E4-plan.md](stages/E4-plan.md#L32) | 32 | rule | E4-3.15 |
 | [stages/E4-plan.md](stages/E4-plan.md#L33) | 33 | rule | E4-3.16 |
-| [stages/E4-plan.md](stages/E4-plan.md#L34) | 34 | rule | E4-3.17 |
-| [stages/E4-plan.md](stages/E4-plan.md#L36) | 36 | rule | E4-3.11 |
-| [stages/E4-plan.md](stages/E4-plan.md#L38) | 38 | section | E4-4 Branch plan |
-| [stages/E4-plan.md](stages/E4-plan.md#L42) | 42 | rule | E4-4.0a |
-| [stages/E4-plan.md](stages/E4-plan.md#L43) | 43 | rule | E4-4.0b |
-| [stages/E4-plan.md](stages/E4-plan.md#L44) | 44 | rule | E4-4.0c |
-| [stages/E4-plan.md](stages/E4-plan.md#L45) | 45 | rule | E4-4.0d |
-| [stages/E4-plan.md](stages/E4-plan.md#L46) | 46 | rule | E4-4.0e |
-| [stages/E4-plan.md](stages/E4-plan.md#L47) | 47 | rule | E4-4.0f |
-| [stages/E4-plan.md](stages/E4-plan.md#L48) | 48 | rule | E4-4.0g |
-| [stages/E4-plan.md](stages/E4-plan.md#L50) | 50 | rule | E4-4.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L51) | 51 | rule | E4-4.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L53) | 53 | section | E4-5 Stitching branches |
-| [stages/E4-plan.md](stages/E4-plan.md#L57) | 57 | rule | E4-5.0a |
-| [stages/E4-plan.md](stages/E4-plan.md#L58) | 58 | rule | E4-5.0b |
-| [stages/E4-plan.md](stages/E4-plan.md#L59) | 59 | rule | E4-5.0c |
-| [stages/E4-plan.md](stages/E4-plan.md#L61) | 61 | rule | E4-5.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L62) | 62 | rule | E4-5.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L64) | 64 | section | E4-6 Row policies |
-| [stages/E4-plan.md](stages/E4-plan.md#L68) | 68 | rule | E4-6.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L69) | 69 | rule | E4-6.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L70) | 70 | rule | E4-6.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L71) | 71 | rule | E4-6.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L72) | 72 | rule | E4-6.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L73) | 73 | rule | E4-6.5a |
-| [stages/E4-plan.md](stages/E4-plan.md#L74) | 74 | rule | E4-6.5b |
-| [stages/E4-plan.md](stages/E4-plan.md#L75) | 75 | rule | E4-6.5c |
-| [stages/E4-plan.md](stages/E4-plan.md#L76) | 76 | rule | E4-6.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L77) | 77 | rule | E4-6.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L78) | 78 | rule | E4-6.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L79) | 79 | rule | E4-6.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L80) | 80 | rule | E4-6.9a |
-| [stages/E4-plan.md](stages/E4-plan.md#L81) | 81 | rule | E4-6.9b |
-| [stages/E4-plan.md](stages/E4-plan.md#L82) | 82 | rule | E4-6.10 |
-| [stages/E4-plan.md](stages/E4-plan.md#L84) | 84 | section | E4-7 Additivity |
-| [stages/E4-plan.md](stages/E4-plan.md#L92) | 92 | rule | E4-7.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L93) | 93 | rule | E4-7.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L94) | 94 | rule | E4-7.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L95) | 95 | rule | E4-7.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L96) | 96 | rule | E4-7.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L97) | 97 | rule | E4-7.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L98) | 98 | rule | E4-7.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L99) | 99 | rule | E4-7.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L100) | 100 | rule | E4-7.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L102) | 102 | section | E4-8 Context modifiers |
-| [stages/E4-plan.md](stages/E4-plan.md#L110) | 110 | rule | E4-8.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L111) | 111 | rule | E4-8.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L112) | 112 | rule | E4-8.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L113) | 113 | rule | E4-8.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L114) | 114 | rule | E4-8.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L115) | 115 | rule | E4-8.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L116) | 116 | rule | E4-8.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L117) | 117 | rule | E4-8.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L118) | 118 | rule | E4-8.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L120) | 120 | section | E4-9 Order and limit |
-| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-9.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-9.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L125) | 125 | section | E4-10 Diagnostics |
+| [stages/E4-plan.md](stages/E4-plan.md#L37) | 37 | rule | E4-3.11 |
+| [stages/E4-plan.md](stages/E4-plan.md#L39) | 39 | section | E4-4 Branch plan |
+| [stages/E4-plan.md](stages/E4-plan.md#L43) | 43 | rule | E4-4.0a |
+| [stages/E4-plan.md](stages/E4-plan.md#L44) | 44 | rule | E4-4.0b |
+| [stages/E4-plan.md](stages/E4-plan.md#L45) | 45 | rule | E4-4.0c |
+| [stages/E4-plan.md](stages/E4-plan.md#L46) | 46 | rule | E4-4.0d |
+| [stages/E4-plan.md](stages/E4-plan.md#L47) | 47 | rule | E4-4.0e |
+| [stages/E4-plan.md](stages/E4-plan.md#L48) | 48 | rule | E4-4.0f |
+| [stages/E4-plan.md](stages/E4-plan.md#L49) | 49 | rule | E4-4.0g |
+| [stages/E4-plan.md](stages/E4-plan.md#L51) | 51 | rule | E4-4.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L52) | 52 | rule | E4-4.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L54) | 54 | section | E4-5 Stitching branches |
+| [stages/E4-plan.md](stages/E4-plan.md#L58) | 58 | rule | E4-5.0a |
+| [stages/E4-plan.md](stages/E4-plan.md#L59) | 59 | rule | E4-5.0b |
+| [stages/E4-plan.md](stages/E4-plan.md#L60) | 60 | rule | E4-5.0c |
+| [stages/E4-plan.md](stages/E4-plan.md#L62) | 62 | rule | E4-5.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L63) | 63 | rule | E4-5.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L65) | 65 | section | E4-6 Row policies |
+| [stages/E4-plan.md](stages/E4-plan.md#L69) | 69 | rule | E4-6.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L70) | 70 | rule | E4-6.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L71) | 71 | rule | E4-6.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L72) | 72 | rule | E4-6.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L73) | 73 | rule | E4-6.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L74) | 74 | rule | E4-6.5a |
+| [stages/E4-plan.md](stages/E4-plan.md#L75) | 75 | rule | E4-6.5b |
+| [stages/E4-plan.md](stages/E4-plan.md#L76) | 76 | rule | E4-6.5c |
+| [stages/E4-plan.md](stages/E4-plan.md#L77) | 77 | rule | E4-6.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L78) | 78 | rule | E4-6.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L79) | 79 | rule | E4-6.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L80) | 80 | rule | E4-6.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L81) | 81 | rule | E4-6.9a |
+| [stages/E4-plan.md](stages/E4-plan.md#L82) | 82 | rule | E4-6.9b |
+| [stages/E4-plan.md](stages/E4-plan.md#L83) | 83 | rule | E4-6.10 |
+| [stages/E4-plan.md](stages/E4-plan.md#L85) | 85 | section | E4-7 Additivity |
+| [stages/E4-plan.md](stages/E4-plan.md#L93) | 93 | rule | E4-7.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L94) | 94 | rule | E4-7.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L95) | 95 | rule | E4-7.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L96) | 96 | rule | E4-7.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L97) | 97 | rule | E4-7.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L98) | 98 | rule | E4-7.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L99) | 99 | rule | E4-7.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L100) | 100 | rule | E4-7.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L101) | 101 | rule | E4-7.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L103) | 103 | section | E4-8 Context modifiers |
+| [stages/E4-plan.md](stages/E4-plan.md#L111) | 111 | rule | E4-8.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L112) | 112 | rule | E4-8.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L113) | 113 | rule | E4-8.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L114) | 114 | rule | E4-8.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L115) | 115 | rule | E4-8.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L116) | 116 | rule | E4-8.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L117) | 117 | rule | E4-8.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L118) | 118 | rule | E4-8.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L119) | 119 | rule | E4-8.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L121) | 121 | section | E4-9 Order and limit |
+| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-9.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L124) | 124 | rule | E4-9.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L126) | 126 | section | E4-10 Diagnostics |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L1) | 1 | section | E5 Optimize |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L3) | 3 | section | E5-1 Purpose |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L9) | 9 | section | E5-2 Input and output |

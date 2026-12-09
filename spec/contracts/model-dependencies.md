@@ -1,6 +1,6 @@
 # Contract: model dependencies and model diff
 
-**Contract version:** model dependencies 1.2.0, model diff 1.0.0 · **Owner:** `menura` · **Producer:** compiler (`dependencies`, `diff`) · **Consumers:** impact analysis (Mergus), modelers, editors
+**Contract version:** model dependencies 1.1.0, model diff 1.0.0 · **Owner:** `menura` · **Producer:** compiler (`dependencies`, `diff`) · **Consumers:** impact analysis (Mergus), modelers, editors
 
 ## DEP-1 Purpose
 
@@ -26,7 +26,7 @@ Each entry has:
 | Member | Content |
 |---|---|
 | `object` | `dataset:<name>`, `relationship:<name>`, `field:<dataset>.<field>`, `metric:<name>` (a dataset-scoped metric of the development format, `metric:<dataset>.<metric>`, as a query names it, QRY-3.2) or `policy:<dataset>.<policy>`, with normalized names (E0H-1.1, PLN-7.2) |
-| `kind` | Metrics only: `base`, `derived`, `context` or, from contract version 1.2.0, `window`, as in the model description (DSC-2) |
+| `kind` | Metrics only: `base`, `derived` or `context`, as in the model description (DSC-2) |
 | `definition_hash` | The element's definition hash (DEP-3.10) |
 | `usable` | `false` for an element E0 marked unusable (E0-4.1) |
 | `query_error_code` | Present only when `usable` is `false`: the code a query that reads the element gets (E0-4.1) |

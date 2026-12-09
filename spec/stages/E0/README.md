@@ -47,7 +47,7 @@ Run in this order. A substage runs only if the substages it depends on succeeded
 | Expression without a single `ANSI_SQL` variant (E0B-3.3) | Unusable | `W0B-02` | `E0B-08` |
 | Unknown development-line `datatype` (OSS-5.2) | Unusable | `W0B-03` | `E0B-09` |
 | `E0C-*` (extensions), except `E0C-37` | Reject | — | — |
-| `E0C-37` (`AGG()` of a model metric outside derived and context metrics) | Unusable | `W0G-01` | `E0C-37` |
+| `E0C-37` (`AGG()` of a model metric outside derived, context and window metrics) | Unusable | `W0G-01` | `E0C-37` |
 | `E0D-01` duplicate names, including a field named twice in one key (DEV-2, E0D-3.1), `E0D-02` source not in catalog (DEV-3), `E0D-08` | Reject | — | — |
 | `E0D-03`–`E0D-07` (missing references) | Unusable | `W0D-01` | The `E0D` code |
 | `E0E-01`, `E0E-02` (relationships) | Unusable (relationship) | `W0E-04` | `E_NAME_NOT_FOUND` when named, otherwise the path errors of E3 |
@@ -66,5 +66,5 @@ Run in this order. A substage runs only if the substages it depends on succeeded
 | Reachability inside extensions (`E0C-16`, `E0C-61`, `E0C-75`) | E0.e | E0.d |
 | Expressions and types inside extensions (`E0C-12`, `E0C-17`, `E0C-23`, `E0C-61` and `E0C-75` (time kind), `E0C-24`, `E0C-30`, `E0C-31`, `E0C-34`, `E0C-35`, `E0C-46`, `E0C-48`, `E0C-52`, `E0C-53`, `E0C-57`, `E0C-66`, `E0C-70`–`E0C-72`) | E0.f | E0.e |
 
-Extension-specific validation (additivity, population, derived, context, security, summaries, validity)
+Extension-specific validation (additivity, population, derived, context, window, security, summaries, validity)
 is specified in [`spec/extensions/`](../../extensions/README.md) and runs within E0.c, E0.d and E0.f.

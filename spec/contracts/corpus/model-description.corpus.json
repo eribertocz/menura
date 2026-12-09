@@ -612,17 +612,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "a window metric (WIN-8.1.4)",
-      "valid": true,
-      "patch": [
-        {
-          "op": "replace",
-          "path": "/metrics/2/kind",
-          "value": "window"
-        }
-      ]
     }
   ]
 }

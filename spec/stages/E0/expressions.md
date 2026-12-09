@@ -14,7 +14,7 @@ an extension (population conditions, row policies, summary definitions).
 | Category | Accepted |
 |---|---|
 | Literals | Text, number, boolean, `DATE '…'`, `TIME '…'`, `TIMESTAMP '…'`, `TIMESTAMP_NTZ '…'`, `NULL` (E0F-9.3) |
-| References | `dataset.field` in metrics; `source` columns in field expressions; `AGG(metric)` only in derived and context metrics; `AGG(reference)` in a development-line dataset metric, whatever the reference names, is `E0F-02`, reported in written order like every other typing problem (a form the grammar does not accept as `AGG`, such as `AGG(1)` or `AGG(*)`, stays `E0F-01`), because a `source` is never a measure relation (section 4.5); `USER_ATTRIBUTE('name')` only in row policies |
+| References | `dataset.field` in metrics; `source` columns in field expressions; `AGG(metric)` only in derived, context and window metrics; `AGG(reference)` in a development-line dataset metric, whatever the reference names, is `E0F-02`, reported in written order like every other typing problem (a form the grammar does not accept as `AGG`, such as `AGG(1)` or `AGG(*)`, stays `E0F-01`), because a `source` is never a measure relation (section 4.5); `USER_ATTRIBUTE('name')` only in row policies |
 | Operators | Arithmetic (including `%`), comparison (including `!=`), `AND`, `OR`, `NOT`, `IS [NOT] NULL`, `IS [NOT] DISTINCT FROM`, `[NOT] IN (list)`, `BETWEEN`, `LIKE`, `ILIKE`, `||` |
 | Conditionals | Simple and searched `CASE`, and the conditional functions of E0F-10.4 |
 | Conversion | `CAST(x AS type)` with the target types of E0F-11 |
