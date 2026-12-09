@@ -4,12 +4,15 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.3.0**: the 1.2.2 feature set (the 1.2.0 features: temporal validity, the
-> executor contract, `sql_metrics` in `describe`, `sources` in the model dependencies, and
-> SQL-form lookup by position, [roadmap 7.2](spec/07-roadmap.md); the 1.2.1 fixes, #664 and
-> #652; the Apache Ossie development line `4d70c2a` with the `.ost` conformance suites, #689
-> and #695), plus integrity-checks contract 1.5.0, where every `summary` check carries
-> `coverage_grain` and `base` (#700, #702), and the yanked `pin-project-lite` replaced (#704).
+> Status: **1.4.0**: the 1.3.0 feature set (the 1.2.2 features: temporal validity, the
+> executor contract, `sql_metrics` in `describe`, `sources` in the model dependencies,
+> SQL-form lookup by position, [roadmap 7.2](spec/07-roadmap.md), the 1.2.1 fixes and the
+> `.ost` conformance suites; integrity-checks contract 1.5.0 with `coverage_grain` and `base`
+> on every `summary` check, #700 and #702), plus tracking of the Apache Ossie development
+> line `d4a0393` (#716, #718): relationship `cardinality` (OSS-5.3), `display_name` and
+> `extended_metadata` kept but not compiled (OSS-5.4), and `nonportable_dialects`;
+> `serde_json` updated for RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (#711); and the yanked
+> `serde` 1.0.229 replaced (#719).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
