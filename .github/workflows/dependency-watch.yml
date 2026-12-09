@@ -1,0 +1,64 @@
+# Check `dependency-watch` of spec/09-continuous-integration.md CI-2: every day, run
+# `cargo deny --locked check` on main. On failure, open an `impl` issue titled "Dependency check
+# fails on main" with the failing advisories, the yanked crates and the link to the run; while
+# that issue is open, add a comment to it instead. It never changes code or Cargo.lock.
+#
+# The Rust toolchain and cargo-deny are the versions of the `dependencies` job in ci.yml.
+name: dependency-watch
+
+on:
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dependency-watch
+  cancel-in-progress: false
+
+env:
+  RUST_TOOLCHAIN: "1.97.0"
+  CARGO_DENY_VERSION: "0.20.2"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  dependency-watch:
+    name: dependency-watch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test the report
+        run: python3 -m unittest discover -s scripts/ci -p 'test_dependency_watch.py' -v
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked --version "$CARGO_DENY_VERSION"
+      - name: Check the allowlist, banned I/O crates, licenses, sources and advisories (A1, A2)
+        id: deny
+        continue-on-error: true
+        shell: bash
+        run: |
+          if cargo deny --locked --format json check 2> "$RUNNER_TEMP/cargo-deny.jsonl"; then
+            status=0
+          else
+            status=$?
+          fi
+          cat "$RUNNER_TEMP/cargo-deny.jsonl" >&2
+          exit "$status"
+      - name: Open or comment on the "Dependency check fails on main" issue
+        if: steps.deny.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -I scripts/ci/dependency_watch.py "$RUNNER_TEMP/cargo-deny.jsonl"
+      - name: Fail the run when the check failed
+        if: steps.deny.outcome == 'failure'
+        run: exit 1
