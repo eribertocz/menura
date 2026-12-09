@@ -67,8 +67,7 @@ spec/contracts/compiled-plan.md PLN-5.4 PLN-5.4a PLN-6.8 PLN-8.2 PLN-8.3
 # 0.9.0 gate (no new rule of the case format: MIG-*, ARC-5.7 to ARC-5.10 and ARC-6.* are covered by the core, cli, mcp and python tests named after them, and by the conformance-wrappers job)
 # 1.0.0 gate (CS-2.6: every file of the specification as a whole)
 spec/02-principles.md
-# OSS-5.3 and OSS-5.4 join at the release gate of the Apache Ossie d4a0393 update.
-spec/04-ossie-conformance.md OSS-1.1 OSS-1.2 OSS-2.1 OSS-2.2 OSS-2.3 OSS-2.4 OSS-2.4a OSS-2.4b OSS-2.5 OSS-2.6 OSS-3.1 OSS-4.1 OSS-4.2 OSS-4.3 OSS-4.4 OSS-4.5 OSS-4.6 OSS-5.1 OSS-5.2 DEV-1 DEV-2 DEV-3 DEV-4 DEV-5 DEV-6 DEV-7 DEV-8 DEV-9 DEV-10
+spec/04-ossie-conformance.md
 spec/07-roadmap.md
 spec/architecture/README.md
 spec/contracts/README.md
