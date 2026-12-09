@@ -160,7 +160,7 @@ query/dayofweek_iso#3:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
 query/join_without_measures#1:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
 query/join_without_measures#3:
