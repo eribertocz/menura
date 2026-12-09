@@ -1,6 +1,8 @@
 //! Reads the command of an `ost` script as one of the function calls the runner supports
 //! (CS-4.4), with its arguments as the `ost` manual (`ost/docs/ost.md`, "Arguments") writes them.
 
+use crate::ossie::script_text::{raw_closing, raw_opening};
+
 /// A supported command of a script.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ScriptCall {
@@ -19,6 +21,13 @@ pub(crate) enum ScriptCall {
         name: String,
         /// The path of the model document, relative to the suite's folder.
         path: String,
+    },
+    /// `modelInline("<name>", {_| <document> |_})`.
+    ModelInline {
+        /// The name the scripts refer to the model by.
+        name: String,
+        /// The model document, the text between the fences of the raw string.
+        document: String,
     },
     /// `executeLower("<name>", <query>)`: a Layer 3 case.
     ExecuteLower {
@@ -42,6 +51,7 @@ enum Kind {
     Text,
     Literal,
     Query,
+    Raw,
 }
 
 /// The command `body` as a supported call, or as a SQL command when it is not a function call:
@@ -68,6 +78,7 @@ pub(crate) fn parse_call(body: &str) -> Result<ScriptCall, String> {
         "connect" | "skip" => &[Kind::Text],
         "set" => &[Kind::Text, Kind::Literal],
         "modelFile" => &[Kind::Text, Kind::Text],
+        "modelInline" => &[Kind::Text, Kind::Raw],
         "executeLower" => &[Kind::Text, Kind::Query],
         "executeExpand" => &[Kind::Query],
         _ => return Err(format!("the runner does not support the command `{name}`")),
@@ -90,6 +101,10 @@ fn call_of(name: &str, values: Vec<String>) -> ScriptCall {
             name: next(),
             path: next(),
         },
+        "modelInline" => ScriptCall::ModelInline {
+            name: next(),
+            document: next(),
+        },
         "executeLower" => ScriptCall::ExecuteLower {
             model: next(),
             query: next(),
@@ -110,6 +125,7 @@ fn split_arguments(text: &str, kinds: &[Kind]) -> Result<Vec<String>, String> {
             Kind::Query => (rest.trim_end_matches([' ', '\n']).to_owned(), ""),
             Kind::Text => text_argument(rest)?,
             Kind::Literal => literal_argument(rest),
+            Kind::Raw => raw_argument(rest)?,
         };
         if value.is_empty() && *kind != Kind::Text {
             return Err(format!("argument {} is empty", index + 1));
@@ -150,6 +166,18 @@ fn text_argument(text: &str) -> Result<(String, &str), String> {
     Err("a string argument is not closed".to_owned())
 }
 
+/// A raw-string argument `{tag| … |tag}` (`ost/docs/ost.md`, "Raw strings"): the text between
+/// its fences, unchanged, and the text after it.
+fn raw_argument(text: &str) -> Result<(String, &str), String> {
+    let tag =
+        raw_opening(text).ok_or_else(|| "a raw-string argument must start with `{`".to_owned())?;
+    let inner = &text[tag.len() + 2..];
+    let end = inner
+        .find(&raw_closing(&tag))
+        .ok_or_else(|| "a raw-string argument is not closed".to_owned())?;
+    Ok((inner[..end].to_owned(), &inner[end + tag.len() + 2..]))
+}
+
 /// A literal argument: the text up to the next `,`.
 fn literal_argument(text: &str) -> (String, &str) {
     let end = text.find(',').unwrap_or(text.len());
@@ -187,6 +215,20 @@ mod tests {
             parse_call("skip(\"say \"\"why\"\"\")"),
             Ok(ScriptCall::Skip("say \"why\"".to_owned()))
         );
+    }
+
+    #[test]
+    fn cs_4_4_reads_model_inline_with_the_document_between_its_fences() {
+        assert_eq!(
+            parse_call("modelInline(\"m\", {_|\nname: m\ndatasets: []\n|_})"),
+            Ok(ScriptCall::ModelInline {
+                name: "m".to_owned(),
+                document: "\nname: m\ndatasets: []\n".to_owned()
+            })
+        );
+        assert!(parse_call("modelInline(\"m\", \"name: m\")").is_err());
+        assert!(parse_call("modelInline(\"m\", {_|name: m)").is_err());
+        assert!(parse_call("modelInline(\"m\", {_|name: m|_}, 1)").is_err());
     }
 
     #[test]

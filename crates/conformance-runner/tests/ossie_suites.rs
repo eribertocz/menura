@@ -50,9 +50,10 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
         .count()
 }
 
-/// The Layer 2 cases the 0.5.0 slice compiles (issue #382), and `a15`, which arrived at 4d70c2a
-/// and is in the same subset, which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 8] = [
+/// The Layer 2 cases the 0.5.0 slice compiles (issue #382), `a15`, which arrived at 4d70c2a
+/// and is in the same subset, and the error cases that pass on any rejection (CS-4.4, "Errors"),
+/// which must pass (CS-4.6).
+const PASSING_QUERY_CASES: [&str; 12] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -61,6 +62,10 @@ const PASSING_QUERY_CASES: [&str; 8] = [
     "query/a07_empty_input_set",
     "query/a08_group_by_all_skips_measures",
     "query/a15_null_measure_propagates",
+    "query/e01_semantic_model_not_a_relation",
+    "query/join_without_measures#2",
+    "query/join_without_measures#4",
+    "query/join_without_measures#8",
 ];
 
 #[test]
@@ -90,6 +95,25 @@ fn cs_4_4_each_case_of_a_script_with_several_cases_has_its_case_id() {
             "query/b08_many_to_many_chasm_trap#B8",
             "query/b08_many_to_many_chasm_trap#B8a",
             "query/b08_many_to_many_chasm_trap#B8b",
+        ]
+    );
+}
+
+#[test]
+fn cs_4_4_the_cases_of_a_script_without_case_ids_are_keyed_by_position() {
+    let report = ossie_report().unwrap();
+    let ids: Vec<&str> = report
+        .cases
+        .iter()
+        .map(|case| case.id.as_str())
+        .filter(|id| id.starts_with("query/dayofweek_iso"))
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "query/dayofweek_iso#1",
+            "query/dayofweek_iso#2",
+            "query/dayofweek_iso#3",
         ]
     );
 }
