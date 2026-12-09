@@ -333,11 +333,11 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L131) | 131 | rule | PLN-7.1 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L132) | 132 | rule | PLN-7.2 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L133) | 133 | rule | PLN-7.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L150) | 150 | rule | PLN-7.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L152) | 152 | section | PLN-8 Explain |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L154) | 154 | rule | PLN-8.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L155) | 155 | rule | PLN-8.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L156) | 156 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L151) | 151 | rule | PLN-7.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L153) | 153 | section | PLN-8 Explain |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L155) | 155 | rule | PLN-8.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L156) | 156 | rule | PLN-8.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-8.3 |
 | [contracts/executor.md](contracts/executor.md#L1) | 1 | section | Executor: running a compiled plan |
 | [contracts/executor.md](contracts/executor.md#L12) | 12 | section | EXE-1 Engine and connection |
 | [contracts/executor.md](contracts/executor.md#L16) | 16 | rule | EXE-1.1 |
@@ -470,8 +470,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/model.md](contracts/model.md#L24) | 24 | rule | MDL-2.3 |
 | [contracts/model.md](contracts/model.md#L25) | 25 | rule | MDL-2.4 |
 | [contracts/model.md](contracts/model.md#L26) | 26 | rule | MDL-2.5 |
-| [contracts/model.md](contracts/model.md#L39) | 39 | section | MDL-3 Hash |
-| [contracts/model.md](contracts/model.md#L41) | 41 | rule | MDL-3.1 |
+| [contracts/model.md](contracts/model.md#L40) | 40 | section | MDL-3 Hash |
+| [contracts/model.md](contracts/model.md#L42) | 42 | rule | MDL-3.1 |
 | [contracts/query.md](contracts/query.md#L1) | 1 | section | Contract: query |
 | [contracts/query.md](contracts/query.md#L5) | 5 | section | QRY-1 Purpose and Apache Ossie status |
 | [contracts/query.md](contracts/query.md#L14) | 14 | rule | QRY-1.1 |
@@ -548,7 +548,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L21) | 21 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
-| [extensions/README.md](extensions/README.md#L19) | 19 | section | EXT-1 Runtime failure policies |
+| [extensions/README.md](extensions/README.md#L20) | 20 | section | EXT-1 Runtime failure policies |
 | [extensions/additivity.md](extensions/additivity.md#L1) | 1 | section | Extension: additivity |
 | [extensions/additivity.md](extensions/additivity.md#L5) | 5 | section | ADD-1 Purpose |
 | [extensions/additivity.md](extensions/additivity.md#L10) | 10 | section | ADD-2 Default and conflicts |
@@ -733,6 +733,52 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/validity.md](extensions/validity.md#L56) | 56 | rule | VAL-2.23 |
 | [extensions/validity.md](extensions/validity.md#L57) | 57 | rule | VAL-2.24 |
 | [extensions/validity.md](extensions/validity.md#L59) | 59 | section | VAL-3 Diagnostics |
+| [extensions/window.md](extensions/window.md#L1) | 1 | section | Extension: window metrics |
+| [extensions/window.md](extensions/window.md#L5) | 5 | section | WIN-1 Purpose |
+| [extensions/window.md](extensions/window.md#L15) | 15 | section | WIN-2 Schema |
+| [extensions/window.md](extensions/window.md#L24) | 24 | rule | WIN-2.1 |
+| [extensions/window.md](extensions/window.md#L25) | 25 | rule | WIN-2.2 |
+| [extensions/window.md](extensions/window.md#L26) | 26 | rule | WIN-2.3 |
+| [extensions/window.md](extensions/window.md#L27) | 27 | rule | WIN-2.4 |
+| [extensions/window.md](extensions/window.md#L28) | 28 | rule | WIN-2.5 |
+| [extensions/window.md](extensions/window.md#L30) | 30 | section | WIN-3 Bases |
+| [extensions/window.md](extensions/window.md#L34) | 34 | rule | WIN-3.1 |
+| [extensions/window.md](extensions/window.md#L35) | 35 | rule | WIN-3.2 |
+| [extensions/window.md](extensions/window.md#L36) | 36 | rule | WIN-3.3 |
+| [extensions/window.md](extensions/window.md#L37) | 37 | rule | WIN-3.4 |
+| [extensions/window.md](extensions/window.md#L38) | 38 | rule | WIN-3.5 |
+| [extensions/window.md](extensions/window.md#L40) | 40 | section | WIN-4 Meaning |
+| [extensions/window.md](extensions/window.md#L47) | 47 | rule | WIN-4.1 |
+| [extensions/window.md](extensions/window.md#L48) | 48 | rule | WIN-4.2 |
+| [extensions/window.md](extensions/window.md#L49) | 49 | rule | WIN-4.3 |
+| [extensions/window.md](extensions/window.md#L50) | 50 | rule | WIN-4.4 |
+| [extensions/window.md](extensions/window.md#L51) | 51 | rule | WIN-4.5 |
+| [extensions/window.md](extensions/window.md#L52) | 52 | rule | WIN-4.6 |
+| [extensions/window.md](extensions/window.md#L53) | 53 | rule | WIN-4.7 |
+| [extensions/window.md](extensions/window.md#L54) | 54 | rule | WIN-4.8 |
+| [extensions/window.md](extensions/window.md#L55) | 55 | rule | WIN-4.9 |
+| [extensions/window.md](extensions/window.md#L57) | 57 | section | WIN-5 Query grain |
+| [extensions/window.md](extensions/window.md#L61) | 61 | rule | WIN-5.1 |
+| [extensions/window.md](extensions/window.md#L62) | 62 | rule | WIN-5.2 |
+| [extensions/window.md](extensions/window.md#L63) | 63 | rule | WIN-5.3 |
+| [extensions/window.md](extensions/window.md#L64) | 64 | rule | WIN-5.4 |
+| [extensions/window.md](extensions/window.md#L66) | 66 | section | WIN-6 Planning |
+| [extensions/window.md](extensions/window.md#L70) | 70 | rule | WIN-6.1 |
+| [extensions/window.md](extensions/window.md#L71) | 71 | rule | WIN-6.2 |
+| [extensions/window.md](extensions/window.md#L72) | 72 | rule | WIN-6.3 |
+| [extensions/window.md](extensions/window.md#L73) | 73 | rule | WIN-6.4 |
+| [extensions/window.md](extensions/window.md#L74) | 74 | rule | WIN-6.5 |
+| [extensions/window.md](extensions/window.md#L76) | 76 | section | WIN-7 Generation |
+| [extensions/window.md](extensions/window.md#L80) | 80 | rule | WIN-7.1 |
+| [extensions/window.md](extensions/window.md#L81) | 81 | rule | WIN-7.2 |
+| [extensions/window.md](extensions/window.md#L82) | 82 | rule | WIN-7.3 |
+| [extensions/window.md](extensions/window.md#L84) | 84 | section | WIN-8 Diagnostics |
+| [extensions/window.md](extensions/window.md#L95) | 95 | section | WIN-8.1 Validation details |
+| [extensions/window.md](extensions/window.md#L99) | 99 | rule | WIN-8.1.1 |
+| [extensions/window.md](extensions/window.md#L100) | 100 | rule | WIN-8.1.2 |
+| [extensions/window.md](extensions/window.md#L101) | 101 | rule | WIN-8.1.3 |
+| [extensions/window.md](extensions/window.md#L102) | 102 | rule | WIN-8.1.4 |
+| [extensions/window.md](extensions/window.md#L103) | 103 | rule | WIN-8.1.5 |
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
@@ -1007,63 +1053,64 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E4-plan.md](stages/E4-plan.md#L31) | 31 | rule | E4-3.14 |
 | [stages/E4-plan.md](stages/E4-plan.md#L32) | 32 | rule | E4-3.15 |
 | [stages/E4-plan.md](stages/E4-plan.md#L33) | 33 | rule | E4-3.16 |
-| [stages/E4-plan.md](stages/E4-plan.md#L35) | 35 | rule | E4-3.11 |
-| [stages/E4-plan.md](stages/E4-plan.md#L37) | 37 | section | E4-4 Branch plan |
-| [stages/E4-plan.md](stages/E4-plan.md#L41) | 41 | rule | E4-4.0a |
-| [stages/E4-plan.md](stages/E4-plan.md#L42) | 42 | rule | E4-4.0b |
-| [stages/E4-plan.md](stages/E4-plan.md#L43) | 43 | rule | E4-4.0c |
-| [stages/E4-plan.md](stages/E4-plan.md#L44) | 44 | rule | E4-4.0d |
-| [stages/E4-plan.md](stages/E4-plan.md#L45) | 45 | rule | E4-4.0e |
-| [stages/E4-plan.md](stages/E4-plan.md#L46) | 46 | rule | E4-4.0f |
-| [stages/E4-plan.md](stages/E4-plan.md#L47) | 47 | rule | E4-4.0g |
-| [stages/E4-plan.md](stages/E4-plan.md#L49) | 49 | rule | E4-4.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L50) | 50 | rule | E4-4.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L52) | 52 | section | E4-5 Stitching branches |
-| [stages/E4-plan.md](stages/E4-plan.md#L56) | 56 | rule | E4-5.0a |
-| [stages/E4-plan.md](stages/E4-plan.md#L57) | 57 | rule | E4-5.0b |
-| [stages/E4-plan.md](stages/E4-plan.md#L58) | 58 | rule | E4-5.0c |
-| [stages/E4-plan.md](stages/E4-plan.md#L60) | 60 | rule | E4-5.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L61) | 61 | rule | E4-5.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L63) | 63 | section | E4-6 Row policies |
-| [stages/E4-plan.md](stages/E4-plan.md#L67) | 67 | rule | E4-6.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L68) | 68 | rule | E4-6.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L69) | 69 | rule | E4-6.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L70) | 70 | rule | E4-6.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L71) | 71 | rule | E4-6.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L72) | 72 | rule | E4-6.5a |
-| [stages/E4-plan.md](stages/E4-plan.md#L73) | 73 | rule | E4-6.5b |
-| [stages/E4-plan.md](stages/E4-plan.md#L74) | 74 | rule | E4-6.5c |
-| [stages/E4-plan.md](stages/E4-plan.md#L75) | 75 | rule | E4-6.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L76) | 76 | rule | E4-6.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L77) | 77 | rule | E4-6.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L78) | 78 | rule | E4-6.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L79) | 79 | rule | E4-6.9a |
-| [stages/E4-plan.md](stages/E4-plan.md#L80) | 80 | rule | E4-6.9b |
-| [stages/E4-plan.md](stages/E4-plan.md#L81) | 81 | rule | E4-6.10 |
-| [stages/E4-plan.md](stages/E4-plan.md#L83) | 83 | section | E4-7 Additivity |
-| [stages/E4-plan.md](stages/E4-plan.md#L91) | 91 | rule | E4-7.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L92) | 92 | rule | E4-7.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L93) | 93 | rule | E4-7.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L94) | 94 | rule | E4-7.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L95) | 95 | rule | E4-7.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L96) | 96 | rule | E4-7.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L97) | 97 | rule | E4-7.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L98) | 98 | rule | E4-7.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L99) | 99 | rule | E4-7.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L101) | 101 | section | E4-8 Context modifiers |
-| [stages/E4-plan.md](stages/E4-plan.md#L109) | 109 | rule | E4-8.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L110) | 110 | rule | E4-8.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L111) | 111 | rule | E4-8.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L112) | 112 | rule | E4-8.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L113) | 113 | rule | E4-8.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L114) | 114 | rule | E4-8.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L115) | 115 | rule | E4-8.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L116) | 116 | rule | E4-8.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L117) | 117 | rule | E4-8.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L119) | 119 | section | E4-9 Order and limit |
-| [stages/E4-plan.md](stages/E4-plan.md#L121) | 121 | rule | E4-9.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-9.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L124) | 124 | section | E4-10 Diagnostics |
+| [stages/E4-plan.md](stages/E4-plan.md#L34) | 34 | rule | E4-3.17 |
+| [stages/E4-plan.md](stages/E4-plan.md#L36) | 36 | rule | E4-3.11 |
+| [stages/E4-plan.md](stages/E4-plan.md#L38) | 38 | section | E4-4 Branch plan |
+| [stages/E4-plan.md](stages/E4-plan.md#L42) | 42 | rule | E4-4.0a |
+| [stages/E4-plan.md](stages/E4-plan.md#L43) | 43 | rule | E4-4.0b |
+| [stages/E4-plan.md](stages/E4-plan.md#L44) | 44 | rule | E4-4.0c |
+| [stages/E4-plan.md](stages/E4-plan.md#L45) | 45 | rule | E4-4.0d |
+| [stages/E4-plan.md](stages/E4-plan.md#L46) | 46 | rule | E4-4.0e |
+| [stages/E4-plan.md](stages/E4-plan.md#L47) | 47 | rule | E4-4.0f |
+| [stages/E4-plan.md](stages/E4-plan.md#L48) | 48 | rule | E4-4.0g |
+| [stages/E4-plan.md](stages/E4-plan.md#L50) | 50 | rule | E4-4.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L51) | 51 | rule | E4-4.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L53) | 53 | section | E4-5 Stitching branches |
+| [stages/E4-plan.md](stages/E4-plan.md#L57) | 57 | rule | E4-5.0a |
+| [stages/E4-plan.md](stages/E4-plan.md#L58) | 58 | rule | E4-5.0b |
+| [stages/E4-plan.md](stages/E4-plan.md#L59) | 59 | rule | E4-5.0c |
+| [stages/E4-plan.md](stages/E4-plan.md#L61) | 61 | rule | E4-5.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L62) | 62 | rule | E4-5.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L64) | 64 | section | E4-6 Row policies |
+| [stages/E4-plan.md](stages/E4-plan.md#L68) | 68 | rule | E4-6.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L69) | 69 | rule | E4-6.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L70) | 70 | rule | E4-6.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L71) | 71 | rule | E4-6.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L72) | 72 | rule | E4-6.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L73) | 73 | rule | E4-6.5a |
+| [stages/E4-plan.md](stages/E4-plan.md#L74) | 74 | rule | E4-6.5b |
+| [stages/E4-plan.md](stages/E4-plan.md#L75) | 75 | rule | E4-6.5c |
+| [stages/E4-plan.md](stages/E4-plan.md#L76) | 76 | rule | E4-6.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L77) | 77 | rule | E4-6.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L78) | 78 | rule | E4-6.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L79) | 79 | rule | E4-6.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L80) | 80 | rule | E4-6.9a |
+| [stages/E4-plan.md](stages/E4-plan.md#L81) | 81 | rule | E4-6.9b |
+| [stages/E4-plan.md](stages/E4-plan.md#L82) | 82 | rule | E4-6.10 |
+| [stages/E4-plan.md](stages/E4-plan.md#L84) | 84 | section | E4-7 Additivity |
+| [stages/E4-plan.md](stages/E4-plan.md#L92) | 92 | rule | E4-7.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L93) | 93 | rule | E4-7.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L94) | 94 | rule | E4-7.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L95) | 95 | rule | E4-7.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L96) | 96 | rule | E4-7.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L97) | 97 | rule | E4-7.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L98) | 98 | rule | E4-7.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L99) | 99 | rule | E4-7.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L100) | 100 | rule | E4-7.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L102) | 102 | section | E4-8 Context modifiers |
+| [stages/E4-plan.md](stages/E4-plan.md#L110) | 110 | rule | E4-8.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L111) | 111 | rule | E4-8.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L112) | 112 | rule | E4-8.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L113) | 113 | rule | E4-8.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L114) | 114 | rule | E4-8.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L115) | 115 | rule | E4-8.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L116) | 116 | rule | E4-8.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L117) | 117 | rule | E4-8.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L118) | 118 | rule | E4-8.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L120) | 120 | section | E4-9 Order and limit |
+| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-9.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-9.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L125) | 125 | section | E4-10 Diagnostics |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L1) | 1 | section | E5 Optimize |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L3) | 3 | section | E5-1 Purpose |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L9) | 9 | section | E5-2 Input and output |

@@ -87,7 +87,8 @@ spec/extensions/summaries.md
 spec/stages/E1-parse.md
 spec/stages/E2-bind.md
 spec/stages/E3-paths.md
-spec/stages/E4-plan.md
+# E4-3.17 joins at the 1.5.0 gate (window metrics, WIN).
+spec/stages/E4-plan.md E4-3.1 E4-3.2 E4-3.3 E4-3.4 E4-3.5 E4-3.6 E4-3.7 E4-3.8 E4-3.9 E4-3.10 E4-3.12 E4-3.13 E4-3.14 E4-3.15 E4-3.16 E4-3.11 E4-4.0a E4-4.0b E4-4.0c E4-4.0d E4-4.0e E4-4.0f E4-4.0g E4-4.1 E4-4.2 E4-5.0a E4-5.0b E4-5.0c E4-5.1 E4-5.2 E4-6.1 E4-6.2 E4-6.3 E4-6.4 E4-6.5 E4-6.5a E4-6.5b E4-6.5c E4-6.6 E4-6.7 E4-6.8 E4-6.9 E4-6.9a E4-6.9b E4-6.10 E4-7.1 E4-7.2 E4-7.3 E4-7.4 E4-7.5 E4-7.6 E4-7.7 E4-7.8 E4-7.9 E4-8.1 E4-8.2 E4-8.3 E4-8.4 E4-8.5 E4-8.6 E4-8.7 E4-8.8 E4-8.9 E4-9.1 E4-9.2
 spec/stages/E5-optimize.md
 spec/stages/E6-generate.md
 spec/stages/README.md
