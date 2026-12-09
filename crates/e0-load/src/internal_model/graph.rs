@@ -12,11 +12,14 @@ use menura_model::internal_model::{
 use super::assembly::Assembly;
 use super::datasets::by_name;
 use super::located::{declared, descriptions, location_of, normalized, written};
+use crate::cardinality::Cardinality;
 use crate::outline::RelationshipOutline;
 use crate::relationships::paths::reachability;
 use crate::relationships::{self, PathCount as Paths};
 
-/// The relationship `outline`, usable or not.
+/// The relationship `outline`, usable or not. A `OneToMany` relationship is recorded with its
+/// sides and their columns exchanged, so that `from` is its many side (OSS-5.3); a `OneToOne`
+/// relationship is recorded as written, and its graph has an edge in each direction.
 pub(super) fn relationship(
     assembly: &Assembly<'_, '_>,
     outline: &RelationshipOutline<'_>,
@@ -27,12 +30,27 @@ pub(super) fn relationship(
             .map(|column| normalized(&column.name))
             .collect()
     };
+    let (from, to, from_columns, to_columns) = if outline.cardinality == Cardinality::OneToMany {
+        (
+            &outline.to,
+            &outline.from,
+            &outline.to_columns,
+            &outline.from_columns,
+        )
+    } else {
+        (
+            &outline.from,
+            &outline.to,
+            &outline.from_columns,
+            &outline.to_columns,
+        )
+    };
     Relationship {
         name: declared(outline.name.as_ref()),
-        from: declared(outline.from.as_ref()),
-        to: declared(outline.to.as_ref()),
-        from_columns: names(&outline.from_columns),
-        to_columns: names(&outline.to_columns),
+        from: declared(from.as_ref()),
+        to: declared(to.as_ref()),
+        from_columns: names(from_columns),
+        to_columns: names(to_columns),
         temporal: assembly
             .input
             .extensions

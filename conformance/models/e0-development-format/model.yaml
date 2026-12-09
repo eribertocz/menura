@@ -1,6 +1,6 @@
 version: "0.3.0.dev0"
 name: e0_development_format
-description: Development-line model with sql and dialects expressions, datatypes, a dataset-scoped metric and nonportable extensions with object data
+description: Development-line model with sql and nonportable_dialects expressions, datatypes, a dataset-scoped metric and nonportable extensions with object data
 nonportable_extensions:
   - vendor_name: COMMON
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
@@ -14,7 +14,7 @@ datasets:
         datatype: Integer
       - name: status
         expression:
-          dialects:
+          nonportable_dialects:
             - {dialect: ANSI_SQL, expression: status}
             - {dialect: SNOWFLAKE, expression: status}
         datatype: String

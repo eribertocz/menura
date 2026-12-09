@@ -1,0 +1,16 @@
+id: oss-cardinality-one-to-many-002
+rules: [OSS-5.3, E3-3.1, E0E-2.3]
+model: oss-cardinality
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: [visits.visit_id]
+    metrics:
+      - {metric: customers.customer_count, alias: customer_count}
+load_options: {ossie_format: development}
+expect:
+  outcome: error
+  error: E_NO_PATH

@@ -1,9 +1,14 @@
 //! Relationships and the graph of the usable ones (E0H-2 "Graph", E0H-2.3).
 
+use std::borrow::Cow;
+
 use super::common::{Descriptions, DiagnosticCode, NormalizedName, SourceLocation};
 use super::validity::{OpenEnd, ValidToBound};
 
-/// One relationship of the model, usable or not.
+/// One relationship of the model, usable or not. A development-line `OneToMany` relationship is
+/// recorded with its sides and their columns exchanged, so that `from` is always its many side;
+/// a `OneToOne` relationship is recorded as written, and the graph has an edge for each
+/// direction (OSS-5.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relationship {
     /// Its name.
@@ -26,6 +31,36 @@ pub struct Relationship {
     pub query_errors: Vec<DiagnosticCode>,
     /// Where it is written.
     pub location: SourceLocation,
+}
+
+impl Relationship {
+    /// This relationship as a step that leaves `from` crosses it: itself when `from` is its
+    /// `from` dataset, and otherwise itself with its sides and their columns exchanged, as the
+    /// edge of a `OneToOne` relationship from its `to` side reads it (OSS-5.3).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use menura_model::internal_model::{NormalizedName, Relationship};
+    /// # fn check(relationship: &Relationship) {
+    /// let reversed = relationship.leaving(&relationship.to);
+    /// assert_eq!(reversed.from, relationship.to);
+    /// assert_eq!(reversed.from_columns, relationship.to_columns);
+    /// # }
+    /// ```
+    #[must_use]
+    pub fn leaving(&self, from: &NormalizedName) -> Cow<'_, Self> {
+        if &self.from == from || &self.to != from {
+            return Cow::Borrowed(self);
+        }
+        Cow::Owned(Self {
+            from: self.to.clone(),
+            to: self.from.clone(),
+            from_columns: self.to_columns.clone(),
+            to_columns: self.from_columns.clone(),
+            ..self.clone()
+        })
+    }
 }
 
 /// The `temporal` entry of a temporal relationship (VAL-2.1): each row of `from` joins the
@@ -60,8 +95,8 @@ pub struct TemporalRange<'model> {
 /// The directed graph of the usable relationships, with what each dataset reaches (E0H-2.3).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RelationshipGraph {
-    /// One edge per usable relationship between two different datasets, ordered by
-    /// relationship name.
+    /// One edge per usable relationship between two different datasets, and two for a
+    /// `OneToOne` relationship, one in each direction (OSS-5.3), ordered by relationship name.
     pub edges: Vec<GraphEdge>,
     /// For each dataset of the graph, ordered by name, the datasets it reaches.
     pub reachability: Vec<DatasetReach>,
@@ -69,7 +104,8 @@ pub struct RelationshipGraph {
     pub several_paths: Vec<DatasetPair>,
 }
 
-/// An edge of the graph: one relationship, from the many side to the one side.
+/// An edge of the graph: one relationship, from the many side to the one side. The two edges
+/// of a `OneToOne` relationship share its name (OSS-5.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GraphEdge {
     /// The relationship, which names the edge.

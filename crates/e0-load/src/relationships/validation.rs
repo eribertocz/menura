@@ -82,7 +82,9 @@ pub(crate) enum Verdict<'model, 'document> {
 
 /// Checks `relationship`, adds its diagnostics to `diagnostics` and tells what it is for the
 /// graph. A temporal relationship is an edge like any other, but never gets `W0E-02`: its
-/// many-to-one cardinality rests on its population, not on a key (VAL-2.12).
+/// many-to-one cardinality rests on its population, not on a key (VAL-2.12). Each edge of a
+/// `OneToOne` relationship gets its own `W0E-02`; the diagnostics about the whole relationship
+/// are reported by its first edge only (OSS-5.3).
 pub(crate) fn check<'model, 'document>(
     lookup: &Lookup<'model, 'document>,
     relationship: &RelationshipDeclaration<'_>,
@@ -90,7 +92,9 @@ pub(crate) fn check<'model, 'document>(
 ) -> Verdict<'model, 'document> {
     let invalid = invalid_diagnostics(lookup, relationship);
     if !invalid.is_empty() {
-        diagnostics.extend(invalid);
+        if !relationship.mirror {
+            diagnostics.extend(invalid);
+        }
         return Verdict::Invalid;
     }
     let (Some(from), Some(to)) = (
@@ -115,7 +119,9 @@ pub(crate) fn check<'model, 'document>(
         diagnostics.push(undeclared_key(relationship));
     }
     if from.place.pointer == to.place.pointer {
-        diagnostics.push(self_relationship(relationship));
+        if !relationship.mirror {
+            diagnostics.push(self_relationship(relationship));
+        }
         return Verdict::SelfRelationship;
     }
     Verdict::Edge {
@@ -131,10 +137,13 @@ fn invalid_diagnostics(
     relationship: &RelationshipDeclaration<'_>,
 ) -> Vec<RelationshipDiagnostic> {
     let mut diagnostics = Vec::new();
-    let (from_count, to_count) = (
+    let (mut from_count, mut to_count) = (
         relationship.from_columns.len(),
         relationship.to_columns.len(),
     );
+    if relationship.exchanged {
+        (from_count, to_count) = (to_count, from_count);
+    }
     if from_count != to_count {
         diagnostics.push(diagnostic(
             RelationshipCode::ColumnCountMismatch,
@@ -170,12 +179,18 @@ pub(crate) fn is_key(dataset: &DatasetDeclaration<'_>, columns: &[Name]) -> bool
         .any(|key| key.len() == columns.len() && columns.iter().all(|column| key.contains(*column)))
 }
 
+/// The `W0E-02` diagnostic of `relationship`, located at the columns of its one side.
 fn undeclared_key(relationship: &RelationshipDeclaration<'_>) -> RelationshipDiagnostic {
+    let (columns, cardinality) = if relationship.exchanged {
+        ("from_columns", "declared cardinality")
+    } else {
+        ("to_columns", "many-to-one cardinality")
+    };
     diagnostic(
         RelationshipCode::UndeclaredKey,
         &relationship.to_columns_place,
         format!(
-            "the `to_columns` of relationship `{}` are not a declared key of `{}`, so the data could violate its many-to-one cardinality",
+            "the `{columns}` of relationship `{}` are not a declared key of `{}`, so the data could violate its {cardinality}",
             relationship.name.text, relationship.to.text
         ),
     )

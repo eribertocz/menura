@@ -112,3 +112,55 @@ fn val_2_1_e0c_05_temporal_is_valid_on_relationships_only() {
         .collect();
     assert_eq!(codes, ["E0C-05"]);
 }
+
+/// The development-line model of the `val-temporal-cardinality-001` conformance case: its
+/// temporal relationship is `OneToMany`.
+const DEVELOPMENT_MODEL: &str =
+    include_str!("../../../../../conformance/models/val-temporal-cardinality-001/model.yaml");
+
+/// The `data` member of the entry of the relationship of [`DEVELOPMENT_MODEL`].
+const DEVELOPMENT_DATA: &str = "/relationships/0/nonportable_extensions/0/data";
+
+fn validate_development(model: &str) -> Result<Extensions, ExtensionsFailure> {
+    let document = read_document(model.as_bytes()).expect("the document is read");
+    let structure = validate_structure(&document, OssieFormat::Development, None)
+        .expect("the structure is valid");
+    validate_extensions(&document, &structure.semantic_model, DEFAULT_NAMESPACE)
+}
+
+fn rejected_development(model: &str) -> Vec<(&'static str, String)> {
+    validate_development(model)
+        .expect_err("the extensions are rejected")
+        .errors
+        .iter()
+        .map(|diagnostic| (diagnostic.code.as_str(), diagnostic.pointer.to_string()))
+        .collect()
+}
+
+#[test]
+fn e0c_73_val_2_1_a_temporal_relationship_that_is_one_to_many() {
+    assert_eq!(
+        rejected_development(DEVELOPMENT_MODEL),
+        [("E0C-73", DEVELOPMENT_DATA.to_owned())]
+    );
+}
+
+#[test]
+fn e0c_73_val_2_1_a_temporal_relationship_that_is_one_to_one() {
+    let model = DEVELOPMENT_MODEL.replacen("cardinality: OneToMany", "cardinality: OneToOne", 1);
+    assert_eq!(
+        rejected_development(&model),
+        [("E0C-73", DEVELOPMENT_DATA.to_owned())]
+    );
+}
+
+#[test]
+fn e0c_73_val_2_1_a_temporal_relationship_that_is_many_to_one_or_has_no_cardinality() {
+    let many_to_one =
+        DEVELOPMENT_MODEL.replacen("cardinality: OneToMany", "cardinality: ManyToOne", 1);
+    let without = DEVELOPMENT_MODEL.replacen("    cardinality: OneToMany\n", "", 1);
+    for model in [many_to_one, without] {
+        let extensions = validate_development(&model).expect("the extensions are accepted");
+        assert_eq!(extensions.temporal.len(), 1);
+    }
+}

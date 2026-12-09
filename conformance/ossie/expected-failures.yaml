@@ -150,3 +150,12 @@ query/b20_having_on_one_side_measure:
   reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.x"
   issue: "#691"
+query/dayofweek_iso:
+  reason: the script has three cases and no case ids, so the runner cannot read it (CS-4.4, case identity)
+  fixed_in: "1.x"
+query/e01_semantic_model_not_a_relation:
+  reason: the query is rejected with EQRY-05, but CS-4.4 compares the expected error by its code, and the script expects the text `cannot evaluate AGG(sum_sal)`
+  fixed_in: "1.x"
+query/join_without_measures:
+  reason: the script uses the command `modelInline`, which the runner does not support (CS-4.4), and JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.x"

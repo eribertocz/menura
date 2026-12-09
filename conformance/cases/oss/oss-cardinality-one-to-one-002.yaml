@@ -1,0 +1,27 @@
+id: oss-cardinality-one-to-one-002
+rules: [OSS-5.3, E3-3.1, QRY-4.3]
+model: oss-cardinality
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: [profiles.tier]
+    metrics:
+      - {metric: customers.customer_count, alias: customer_count}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data:
+          namespace: menura
+          version: 1
+          paths:
+            - {from: customers, to: profiles, relationships: [customer_profile]}
+load_options: {ossie_format: development}
+expect:
+  outcome: plan
+  warnings: [W0E-02]
+  sql: oss-cardinality-one-to-one-002.sql
+  sql_clickhouse: oss-cardinality-one-to-one-002.clickhouse.sql
+  row_order: any
+  rows: oss-cardinality-one-to-one-002.csv

@@ -13,7 +13,7 @@ use support::{
 };
 
 /// The commit `conformance/ossie/upstream.json` tracks.
-const TRACKED_COMMIT: &str = "4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1";
+const TRACKED_COMMIT: &str = "d4a03935ed6a42d964ec9d0c1733201a180030b3";
 
 fn compiled() -> menura_core::CompiledPlanDocument {
     plan(compile_default(&handle(), &amount_by_region(), &analyst()))

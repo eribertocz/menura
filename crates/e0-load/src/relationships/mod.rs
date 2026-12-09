@@ -86,7 +86,7 @@ pub(crate) fn analyze_relationships(
     let warnings = sorted(document, warnings, &sequence);
     let unusable = judged
         .iter()
-        .filter(|(_, verdict)| *verdict == Verdict::Invalid)
+        .filter(|(relationship, verdict)| *verdict == Verdict::Invalid && !relationship.mirror)
         .map(|(relationship, _)| relationship.place.pointer.clone())
         .collect();
     Relationships {
