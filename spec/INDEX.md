@@ -129,8 +129,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L56) | 56 | rule | VS-5 |
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
-| [07-roadmap.md](07-roadmap.md#L86) | 86 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L108) | 108 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L87) | 87 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L109) | 109 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
