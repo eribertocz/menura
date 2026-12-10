@@ -15,6 +15,7 @@ use menura_model::expression::{
 };
 use menura_model::internal_model::{
     ContextMetric, ContextModifier, DeclaredAdditivity, DivisionByZero, FieldPath, InternalModel,
+    WindowFrame, WindowMetric,
 };
 use menura_representations::logical_plan::{DerivedFormula, NamedExpression, Operation, PlanNode};
 use support::derived::{changed_model, derived_model, derived_plan, float, plan_over};
@@ -403,6 +404,25 @@ fn vs_1_a_context_metric_read_as_an_input_is_an_internal_error() {
     assert_eq!(
         violation(percent_plan_result(&model)),
         InvariantViolation::ContextMetric
+    );
+}
+
+#[test]
+fn vs_1_a_window_metric_read_as_an_input_is_an_internal_error_never_its_base() {
+    let model = changed_model("SALES_TO_BUDGET", |metric| {
+        metric.window = Some(WindowMetric {
+            base: name("SALES_TOTAL"),
+            time_dimension: FieldPath {
+                dataset: name("ORDERS"),
+                field: name("ORDER_DATE"),
+            },
+            frame: WindowFrame::Cumulative,
+        });
+    });
+
+    assert_eq!(
+        violation(percent_plan_result(&model)),
+        InvariantViolation::WindowMetric
     );
 }
 

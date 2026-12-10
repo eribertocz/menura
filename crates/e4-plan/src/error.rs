@@ -141,6 +141,8 @@ pub enum InvariantViolation {
     /// A context metric that the base of another context metric reads (`E0C-64`), or a
     /// semi-additive branch in a `period_to_date` context query (`E0C-65`).
     ContextMetric,
+    /// A window metric (WIN-2), which E4 does not plan yet: it is never planned as its base.
+    WindowMetric,
     /// Context queries other than those the query's context metrics need, in the order of
     /// E4-8.8 (E4-8.2).
     UnplannedContextQuery,
