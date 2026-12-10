@@ -1,0 +1,19 @@
+id: win-plan-finer-grain-001
+rules: [E4-04, WIN-5.4]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_two_quarters", "alias": "billed_two_quarters"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
+expect:
+  outcome: "error"
+  error: "E4-04"
+  location: {document: "query", pointer: "/query/metrics/1"}

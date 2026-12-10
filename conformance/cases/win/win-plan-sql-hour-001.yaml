@@ -1,0 +1,13 @@
+id: win-plan-sql-hour-001
+rules: [E4-04, WIN-5.1, WIN-5.2]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT DATE_TRUNC('hour', v.visited_at) AS visit_hour, AGG(visits_running) AS visits_running FROM win_plan.visits AS v GROUP BY 1"
+expect:
+  outcome: "error"
+  error: "E4-04"
+  location: {document: "query", pointer: "/sql", line: 1, column: 56}

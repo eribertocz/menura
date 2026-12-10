@@ -1,0 +1,16 @@
+id: win-plan-timestamp-no-grain-001
+rules: [E4-04, WIN-5.2]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["visits.visited_at"]
+    metrics:
+      - {"metric": "visits_running", "alias": "visits_running"}
+expect:
+  outcome: "error"
+  error: "E4-04"
+  location: {document: "query", pointer: "/query/metrics/0"}

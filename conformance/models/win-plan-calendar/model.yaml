@@ -1,0 +1,72 @@
+version: "0.1.1"
+semantic_model:
+  - name: win_plan_calendar
+    description: 'A trailing window whose result rows come from another metric (WIN-4.5, WIN-4.6): invoices and refunds share a calendar of days, and a refund dated outside the calendar falls into the NULL group'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
+    datasets:
+      - name: days
+        source: shop.days
+        primary_key: [day]
+        fields:
+          - name: day
+            expression: {dialects: [{dialect: ANSI_SQL, expression: day}]}
+            dimension: {is_time: true}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: invoices
+        source: shop.invoices
+        primary_key: [invoice_id]
+        fields:
+          - name: invoice_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: invoice_id}]}
+          - name: invoice_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: invoice_date}]}
+          - name: billed
+            expression: {dialects: [{dialect: ANSI_SQL, expression: billed}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: refunds
+        source: shop.refunds
+        primary_key: [refund_id]
+        fields:
+          - name: refund_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: refund_id}]}
+          - name: refund_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: refund_date}]}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+    relationships:
+      - name: invoices_days
+        from: invoices
+        to: days
+        from_columns: [invoice_date]
+        to_columns: [day]
+      - name: refunds_days
+        from: refunds
+        to: days
+        from_columns: [refund_date]
+        to_columns: [day]
+    metrics:
+      - name: billed
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(invoices.billed)'}]}
+      - name: invoice_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(invoices.invoice_id)'}]}
+      - name: refunded
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(refunds.amount)'}]}
+      - name: billed_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "billed", "time_dimension": "days.day", "type": "trailing", "periods": 2, "grain": "month"}}'
+      - name: invoices_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(invoice_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "invoice_count", "time_dimension": "days.day", "type": "trailing", "periods": 2, "grain": "month"}}'

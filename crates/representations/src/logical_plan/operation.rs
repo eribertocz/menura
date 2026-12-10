@@ -14,6 +14,7 @@ use super::population::PopulationRule;
 use super::shift::{PeriodShift, ShiftedRange};
 use super::snapshot::SnapshotRule;
 use super::to_date::{ToDateGrains, ToDateRange};
+use super::window::WindowPeriods;
 use crate::names::{ColumnName, ColumnPrefix};
 
 /// What a plan node does (E4-3). Every node of the table is defined.
@@ -115,6 +116,26 @@ pub enum Operation {
         /// The query `date_range` on the time dimension, when the query has one: only the
         /// periods t that overlap it are kept.
         range: Option<ToDateRange>,
+        /// The column that holds t.
+        period: ColumnName,
+    },
+    /// `Window(input, dimension, window, keys)`: repeat each row of `input` whose period p of
+    /// `dimension` at the query grain is not NULL once for each period t of `keys` whose window
+    /// W(t) holds p, with t as its time key (WIN-6.2, WIN-4.2); a row whose time value is NULL
+    /// is removed. Its output is the columns of `input`, then `period`, which holds t, of the
+    /// type of `key`.
+    Window {
+        /// The input: the rows of a branch after its query filters (E4-4.0d).
+        input: Box<PlanNode>,
+        /// The column of `input` that holds the time value.
+        dimension: ColumnName,
+        /// The query grain and the periods each window holds.
+        periods: WindowPeriods,
+        /// The result rows the periods t are read from: the query's `Stitch` or its single
+        /// branch, before `Sort` and `Limit` (WIN-6.3).
+        keys: Box<PlanNode>,
+        /// The column of `keys` that holds the time key; its NULL values are not periods.
+        key: ColumnName,
         /// The column that holds t.
         period: ColumnName,
     },

@@ -1,0 +1,15 @@
+id: win-plan-sql-date-trunc-001
+rules: [WIN-5.1, WIN-4.3, WIN-6.1]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT DATE_TRUNC('month', i.invoice_date) AS invoice_month, AGG(billed) AS billed, AGG(billed_trailing) AS billed_trailing FROM win_plan.invoices AS i WHERE i.invoice_date >= DATE '2025-02-01' GROUP BY 1"
+expect:
+  outcome: "plan"
+  sql: win-plan-sql-date-trunc-001.sql
+  sql_clickhouse: win-plan-sql-date-trunc-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-sql-date-trunc-001.csv

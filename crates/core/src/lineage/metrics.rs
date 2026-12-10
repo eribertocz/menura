@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use menura_model::expression::Expression;
-use menura_model::internal_model::{InternalModel, Metric, NormalizedName};
+use menura_model::internal_model::{FieldPath, InternalModel, Metric, NormalizedName};
 use menura_representations::bound_query::{BoundMetric, BoundMetricKind, MetricPath};
 
 use super::references::{aggregated_references, normalized_name};
@@ -35,6 +35,19 @@ pub(super) fn metrics_read(
         .into_iter()
         .map(|path| name(&path).clone())
         .collect())
+}
+
+/// The `time_dimension` of each window metric of `metrics`, which the window metric reads
+/// (WIN-4.8, PLN-4.4). A window metric is a metric of the semantic model (WIN-8.1.1).
+pub(super) fn window_time_dimensions(
+    metrics: &BTreeSet<NormalizedName>,
+    model: &InternalModel,
+) -> BTreeSet<FieldPath> {
+    metrics
+        .iter()
+        .filter_map(|name| model.metric(name)?.window.as_ref())
+        .map(|window| window.time_dimension.clone())
+        .collect()
 }
 
 /// Adds the metric `path` and every metric it reads to `visited`, once each.

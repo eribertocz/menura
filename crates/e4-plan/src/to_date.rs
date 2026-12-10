@@ -178,7 +178,7 @@ impl ToDateStep {
 
 /// How a query dimension reads the time field (E4-8.6).
 #[derive(Debug, Clone, Copy)]
-enum KeyGrain {
+pub(crate) enum KeyGrain {
     /// The field without a time grain.
     Plain,
     /// The field truncated to a grain.
@@ -188,7 +188,10 @@ enum KeyGrain {
 /// The time grain of a query dimension of kind `kind` that reads `time_dimension`: the field
 /// at its `time_grains` grain or, in the SQL form, `DATE_TRUNC('<grain>', field)` (E4-8.6, as
 /// E4-7.8 counts it); `None` for any other dimension.
-fn dimension_grain(kind: &BoundDimensionKind, time_dimension: &FieldPath) -> Option<KeyGrain> {
+pub(crate) fn dimension_grain(
+    kind: &BoundDimensionKind,
+    time_dimension: &FieldPath,
+) -> Option<KeyGrain> {
     match kind {
         BoundDimensionKind::Field {
             field, time_grain, ..
@@ -232,7 +235,7 @@ fn unit_grain(unit: DateUnit) -> Option<Grain> {
 }
 
 /// The logical type of `field`, when E0.f typed it.
-fn field_type(model: &InternalModel, field: &FieldPath) -> Option<LogicalType> {
+pub(crate) fn field_type(model: &InternalModel, field: &FieldPath) -> Option<LogicalType> {
     let typed = model
         .dataset(&field.dataset)?
         .field(&field.field)?

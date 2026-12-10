@@ -1,0 +1,211 @@
+{
+  "contract": "menura.catalog_state",
+  "contract_version": "1.1.0",
+  "document_id": {
+    "origin": "conformance:catalog",
+    "snapshot": "state-1"
+  },
+  "schema_document_id": {
+    "origin": "conformance:catalog",
+    "snapshot": "1"
+  },
+  "relations": [
+    {
+      "source": "shop.orders",
+      "row_count_estimate": 6,
+      "partitions": {
+        "column": "order_date",
+        "grain": "day",
+        "versions": [
+          {
+            "period": "2026-09-15",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-09-15"
+            }
+          },
+          {
+            "period": "2026-10-05",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-10-05"
+            }
+          },
+          {
+            "period": "2026-10-20",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-10-20"
+            }
+          },
+          {
+            "period": "2026-11-01",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-11-01"
+            }
+          },
+          {
+            "period": "2026-11-02",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-11-02"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "shop.orders_by_region_month",
+      "row_count_estimate": 4,
+      "aggregate_build": {
+        "definition_hash": "674bdad4b7c7d04b2f7cd92fa3607c217e5a00f6e6b313807645f85ddccf2844",
+        "coverage": {
+          "from": "2026-10",
+          "to": "2026-11"
+        },
+        "built_from": [
+          {
+            "period": "2026-10-05",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-10-05"
+            }
+          },
+          {
+            "period": "2026-10-20",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-10-20"
+            }
+          },
+          {
+            "period": "2026-11-01",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-11-01"
+            }
+          },
+          {
+            "period": "2026-11-02",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-11-02"
+            }
+          }
+        ],
+        "integrity_check": {
+          "status": "passed",
+          "definition_hash": "674bdad4b7c7d04b2f7cd92fa3607c217e5a00f6e6b313807645f85ddccf2844",
+          "verified": [
+            {
+              "period": "2026-10-05",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-10-05"
+              }
+            },
+            {
+              "period": "2026-10-20",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-10-20"
+              }
+            },
+            {
+              "period": "2026-11-01",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-11-01"
+              }
+            },
+            {
+              "period": "2026-11-02",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-11-02"
+              }
+            }
+          ]
+        },
+        "time_zone": "UTC"
+      }
+    },
+    {
+      "source": "shop.orders_by_month",
+      "row_count_estimate": 5,
+      "aggregate_build": {
+        "definition_hash": "2dadf3ea3d22ffefe38377502f14114a71b0775b9c13da39023fff734e5ee61a",
+        "coverage": {
+          "from": "2026-10",
+          "to": "2026-11"
+        },
+        "built_from": [
+          {
+            "period": "2026-10-05",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-10-05"
+            }
+          },
+          {
+            "period": "2026-10-20",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-10-20"
+            }
+          },
+          {
+            "period": "2026-11-01",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-11-01"
+            }
+          },
+          {
+            "period": "2026-11-02",
+            "version": {
+              "origin": "conformance:catalog",
+              "snapshot": "orders-2026-11-02"
+            }
+          }
+        ],
+        "integrity_check": {
+          "status": "passed",
+          "definition_hash": "2dadf3ea3d22ffefe38377502f14114a71b0775b9c13da39023fff734e5ee61a",
+          "verified": [
+            {
+              "period": "2026-10-05",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-10-05"
+              }
+            },
+            {
+              "period": "2026-10-20",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-10-20"
+              }
+            },
+            {
+              "period": "2026-11-01",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-11-01"
+              }
+            },
+            {
+              "period": "2026-11-02",
+              "version": {
+                "origin": "conformance:catalog",
+                "snapshot": "orders-2026-11-02"
+              }
+            }
+          ]
+        },
+        "time_zone": "UTC"
+      }
+    }
+  ]
+}

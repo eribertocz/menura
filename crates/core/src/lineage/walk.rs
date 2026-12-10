@@ -38,7 +38,9 @@ impl Sources<'_> {
                 Ok(lineage)
             }
             Operation::SemiJoin { .. } => self.semi_join(node, prefix),
-            Operation::ToDate { .. } => self.repeated_to_date(node, prefix),
+            Operation::ToDate { .. } | Operation::Window { .. } => {
+                self.repeated_to_date(node, prefix)
+            }
             Operation::Deduplicate { input, .. }
             | Operation::Sort { input, .. }
             | Operation::Limit { input, .. } => self.node(input, None),
@@ -71,19 +73,26 @@ impl Sources<'_> {
         }
     }
 
-    /// The lineage of the `ToDate` `node`: its period comes from the time value it reads
-    /// (E4-3.15).
+    /// The lineage of the `ToDate` or `Window` `node`: its period comes from the time value it
+    /// reads (E4-3.15, WIN-6.2). The result rows a `Window` reads its periods from select
+    /// periods of that same time dimension and bring no other value.
     fn repeated_to_date(
         &self,
         node: &PlanNode,
         prefix: Option<&ColumnPrefix>,
     ) -> Result<NodeLineage, InternalError> {
-        let Operation::ToDate {
+        let (Operation::ToDate {
             input,
             dimension,
             period,
             ..
-        } = node.operation()
+        }
+        | Operation::Window {
+            input,
+            dimension,
+            period,
+            ..
+        }) = node.operation()
         else {
             return Err(InternalError::new(
                 "core",

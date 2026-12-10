@@ -1,0 +1,56 @@
+[
+  {
+    "model_inputs": [
+      "field:INVOICES.INVOICE_DATE"
+    ],
+    "output": "invoice_date",
+    "physical_inputs": [
+      {
+        "column": "invoice_date",
+        "source": "shop.invoices"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:INVOICES.BILLED",
+      "metric:BILLED"
+    ],
+    "output": "billed",
+    "physical_inputs": [
+      {
+        "column": "billed",
+        "source": "shop.invoices"
+      },
+      {
+        "column": "invoice_date",
+        "source": "shop.invoices"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:INVOICES.BILLED",
+      "field:INVOICES.INVOICE_DATE",
+      "metric:BILLED",
+      "metric:BILLED_TRAILING"
+    ],
+    "output": "billed_trailing",
+    "physical_inputs": [
+      {
+        "column": "billed",
+        "source": "shop.invoices"
+      },
+      {
+        "column": "invoice_date",
+        "source": "shop.invoices"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  }
+]

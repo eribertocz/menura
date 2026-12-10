@@ -1,6 +1,7 @@
 //! The decisions E4 records in the explanation (PLN-7.3), in the order of that table: each
 //! `Deduplicate` (E4-4.0e), each `left` join that can produce a NULL group (E4-4.1), each
-//! `Join` along a temporal relationship (VAL-2.8, VAL-2.24), each context query (E4-8.2), then
+//! `Join` along a temporal relationship (VAL-2.8, VAL-2.24), each context query (E4-8.2), each
+//! window query (WIN-6.1, WIN-6.5), then
 //! each propagated row policy (E4-6.5, E4-6.10). The branches of
 //! the context queries follow those of the query (E4-8.8).
 
@@ -78,7 +79,15 @@ pub fn explanation_with_contexts(
         inputs
             .contexts
             .iter()
+            .filter(|context| !context.context.is_window())
             .map(|context| context_query(context.context)),
+    );
+    entries.extend(
+        inputs
+            .contexts
+            .iter()
+            .filter(|context| context.context.is_window())
+            .map(|context| window_query(context.context)),
     );
     entries.extend(propagated_policies(
         inputs.branches,
@@ -102,6 +111,28 @@ fn context_query(context: &ContextQuery) -> ExplanationEntry {
              rows by a Lookup",
             context.modifier_type(),
             context.base().as_str()
+        ),
+    }
+}
+
+/// The `WIN-6.1` entry of the window query `window`, at the first window metric that needs
+/// it; its reason names the window type, the base and, for `trailing`, `periods` and `grain`,
+/// never a value (WIN-6.5, PLN-7.3).
+fn window_query(window: &ContextQuery) -> ExplanationEntry {
+    ExplanationEntry {
+        code: "WIN-6.1",
+        step: Step::E4,
+        subject: Subject::Metric(window.metric().clone()),
+        decision: "window query".to_owned(),
+        reason: format!(
+            "{} window of {}{}: the base is evaluated in its own window query, each source row \
+             repeated for every result period whose window holds it, attached to the result \
+             rows by a Lookup",
+            window.modifier_type(),
+            window.base().as_str(),
+            window
+                .trailing_extent()
+                .map_or_else(String::new, |extent| format!(" over {extent}"))
         ),
     }
 }

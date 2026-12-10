@@ -59,13 +59,8 @@ fn visit(
                 .collect();
             with_branches(node, branches)
         }
-        Operation::Lookup { .. } => {
-            let value_reads = lookup_value_reads(node, &reads);
-            map_inputs(node, |position, input| {
-                let input_reads = if position == 0 { &reads } else { &value_reads };
-                visit(input, &child(path, position), input_reads, records)
-            })
-        }
+        Operation::Lookup { .. } => visit_lookup(node, path, &reads, records),
+        Operation::Window { .. } => visit_window(node, path, &reads, records),
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
         | Operation::SemiJoin { input, .. }
@@ -85,6 +80,43 @@ fn visit(
         | Operation::PeriodRange { .. }
         | Operation::FullJoin { .. } => node.clone(),
     }
+}
+
+/// The rewrite of the `Lookup` `node`: its result rows read `reads`, and its context query
+/// also the columns the `Lookup` reads from it.
+fn visit_lookup(
+    node: &PlanNode,
+    path: &[usize],
+    reads: &ColumnNames,
+    records: &mut Vec<RewriteRecord>,
+) -> PlanNode {
+    let value_reads = lookup_value_reads(node, reads);
+    map_inputs(node, |position, input| {
+        let input_reads = if position == 0 { reads } else { &value_reads };
+        visit(input, &child(path, position), input_reads, records)
+    })
+}
+
+/// The rewrite of the `Window` `node`: its input and the result rows it reads its periods
+/// from are each rewritten, and its output keeps the columns still available (WIN-6.2).
+fn visit_window(
+    node: &PlanNode,
+    path: &[usize],
+    reads: &ColumnNames,
+    records: &mut Vec<RewriteRecord>,
+) -> PlanNode {
+    let Operation::Window { input, keys, .. } = node.operation() else {
+        return node.clone();
+    };
+    let input = visit(input, &child(path, 0), reads, records);
+    let keys = visit(keys, &child(path, 1), reads, records);
+    map_inputs(&rebuild(node, input), |position, current| {
+        if position == 1 {
+            keys.clone()
+        } else {
+            current.clone()
+        }
+    })
 }
 
 /// The rewrite of the `Join` `node` of inputs `left` and `right`: removed when no later node
@@ -155,7 +187,7 @@ fn has_join(node: &PlanNode) -> bool {
 }
 
 /// `node` without the columns `removed`: in its schema and in the schemas of its chain of
-/// `Filter`, `SemiJoin`, `ToDate` and `Join` inputs down to the home `Scan`, whose `row_identity` goes
+/// `Filter`, `SemiJoin`, `ToDate`, `Window` and `Join` inputs down to the home `Scan`, whose `row_identity` goes
 /// when it is removed (E4-4.0f).
 fn without_columns(node: &PlanNode, removed: &ColumnNames) -> PlanNode {
     let schema = OutputSchema::new(
@@ -179,6 +211,7 @@ fn without_columns(node: &PlanNode, removed: &ColumnNames) -> PlanNode {
         Operation::Filter { input, .. }
         | Operation::SemiJoin { input, .. }
         | Operation::ToDate { input, .. }
+        | Operation::Window { input, .. }
         | Operation::Join { left: input, .. } => {
             replace_input(node.operation(), without_columns(input, removed))
         }
@@ -196,7 +229,7 @@ fn rebuild(node: &PlanNode, input: PlanNode) -> PlanNode {
         | Operation::SemiJoin { input, .. }
         | Operation::Deduplicate { input, .. } => Some(column_names(&[input])),
         Operation::Join { left, right, .. } => Some(column_names(&[left, right])),
-        Operation::ToDate { input, period, .. } => {
+        Operation::ToDate { input, period, .. } | Operation::Window { input, period, .. } => {
             let mut available = column_names(&[input]);
             available.insert(period.as_str().to_owned());
             Some(available)
@@ -277,7 +310,7 @@ fn replace_input(operation: &Operation, input: PlanNode) -> Operation {
             items: items.clone(),
         },
         Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
-        Operation::ToDate { .. } => {
+        Operation::ToDate { .. } | Operation::Window { .. } => {
             let mut operation = operation.clone();
             if let Some(slot) = input_mut(&mut operation, 0) {
                 *slot = *input;

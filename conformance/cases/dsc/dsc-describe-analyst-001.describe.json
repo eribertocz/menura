@@ -126,6 +126,12 @@
         "versions": [
           1
         ]
+      },
+      {
+        "key": "window",
+        "versions": [
+          1
+        ]
       }
     ],
     "functions": [

@@ -1,0 +1,21 @@
+id: win-plan-order-limit-001
+rules: [WIN-6.1, WIN-6.3, E4-9.1]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_running", "alias": "billed_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "order_by": [{"output": "invoice_date", "direction": "desc", "nulls": "last"}], "limit": 2}}
+expect:
+  outcome: "plan"
+  sql: win-plan-order-limit-001.sql
+  sql_clickhouse: win-plan-order-limit-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-order-limit-001.csv

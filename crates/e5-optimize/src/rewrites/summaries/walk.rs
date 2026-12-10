@@ -10,7 +10,7 @@ use crate::record::RewriteRecord;
 
 /// `node` with each branch `Aggregate` below its `Limit`, `Sort`, `Project` and `Stitch` nodes
 /// replaced by the branch that reads its selected summary; `None` when no branch reads one.
-/// A branch with a `ToDate` is not considered (E4-8.9).
+/// A branch with a `ToDate` or a `Window` is not considered (E4-8.9, WIN-6.4).
 pub(super) fn select_in_branches(
     node: &PlanNode,
     context: &RewriteContext<'_>,
@@ -74,10 +74,13 @@ fn selected_lookup(
     }))
 }
 
-/// Whether the rows of a branch, `node`, are repeated by a `ToDate` (E4-8.5).
+/// Whether the rows of a branch, `node`, are repeated by a `ToDate` (E4-8.5) or a `Window`
+/// (WIN-6.2).
 fn has_to_date(node: &PlanNode) -> bool {
-    matches!(node.operation(), Operation::ToDate { .. })
-        || node.inputs().into_iter().any(has_to_date)
+    matches!(
+        node.operation(),
+        Operation::ToDate { .. } | Operation::Window { .. }
+    ) || node.inputs().into_iter().any(has_to_date)
 }
 
 /// `branches` with each one rewritten by [`select_in_branches`]; `None` when none is.

@@ -1,5 +1,5 @@
 id: win-window-describe-001
-rules: [WIN-2.1, WIN-2.2, WIN-2.3, WIN-2.4, WIN-2.5, WIN-3.1, WIN-3.2, WIN-3.4, WIN-8.1.2, WIN-8.1.4, DER-2.2, DER-5.1.2, DER-5.1.4]
+rules: [WIN-2.1, WIN-2.2, WIN-2.3, WIN-2.4, WIN-2.5, WIN-3.1, WIN-3.2, WIN-3.4, WIN-8.1.2, WIN-8.1.4, DER-2.2, DER-5.1.2, DER-5.1.4, DSC-4.2]
 model: win-window
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

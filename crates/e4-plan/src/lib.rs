@@ -13,7 +13,9 @@
 //! gives the context queries, and [`build_plan_with_contexts`] plans them with their branches.
 //! The branches of a `period_to_date` context query repeat their rows with a `ToDate`
 //! (E4-8.5); those of a `prior_period` one read the shifted `date_range`, and their `Lookup`
-//! matches the shifted time key (E4-8.4).
+//! matches the shifted time key (E4-8.4). A window metric is planned the same way, with a
+//! window query whose branches repeat their rows with a `Window` over the periods of the
+//! result rows (WIN-6.1 to WIN-6.3).
 //!
 //! The plan follows the conventions shared with E6 (issue #251, E6-4.12): the home `Scan`
 //! projects fields of its dataset by normalized name, and the source columns a dataset
@@ -58,6 +60,7 @@ mod stitch;
 mod to_date;
 mod typing;
 mod visibility;
+mod window;
 
 pub use context::{ContextBranches, ContextQuery};
 pub use error::{InvariantViolation, PlanError};
@@ -76,6 +79,7 @@ use crate::layout::Layout;
 use crate::nodes::aggregate;
 use crate::query_filter::RangeShift;
 use crate::to_date::{ToDatePlan, ToDateStep};
+use crate::window::{WindowKeys, WindowStep, window_step};
 
 /// Builds the logical plan of `query` from its `branches`, for the user of `security`, over
 /// `model` and the admitted `catalog` schema, which gives the type of every source column a
@@ -141,9 +145,11 @@ pub struct PlanInputs<'input> {
 /// needs an attribute `security` does not provide; then [`PlanError::MissingReferenceTime`]
 /// (`EQRY-03`, E4-6.9b) when an applicable row policy reads the current date or time and the
 /// query has no `reference_time`; then [`PlanError::MissingTimeKey`] (`E4-02`, E4-8.6) when a
-/// `period_to_date` needs a time key the query does not have; [`PlanError::Invariant`] for an input that the stages
-/// before E4 never produce, context queries other than those of [`context_queries`], or an
-/// input that needs a later part of E4.
+/// `period_to_date` needs a time key the query does not have; then
+/// [`PlanError::MissingWindowKey`] (`E4-04`, WIN-5.2, WIN-5.4) when a window metric needs a
+/// time key the query does not have, after every other check of E2-5 rows 18 and 19;
+/// [`PlanError::Invariant`] for an input that the stages before E4 never produce, context
+/// queries other than those of [`context_queries`], or an input that needs a later part of E4.
 pub fn build_plan_with_contexts(
     inputs: &PlanInputs<'_>,
     security: &AdmittedSecurityContext,
@@ -167,7 +173,7 @@ pub fn build_plan_with_contexts(
         model,
         catalog,
     };
-    let mut rows = query_rows(
+    let rows = query_rows(
         branches,
         query,
         &metrics,
@@ -175,9 +181,7 @@ pub fn build_plan_with_contexts(
         &project_origin,
         ContextShape::default(),
     )?;
-    for (position, context) in contexts.iter().enumerate() {
-        rows = context_lookup(rows, position, context, &sources)?;
-    }
+    let rows = attach_contexts(rows, contexts, &sources)?;
     let with_inputs =
         derived_inputs::compute_inputs(rows, &metrics::input_columns(&metrics), &project_origin)?;
     let projected = match inline_output::first_inline_metric(query) {
@@ -249,6 +253,7 @@ fn query_rows(
                 metrics,
                 to_date: shape.to_date,
                 range_shift: shape.range_shift,
+                window: shape.window,
             };
             branch_plan(&source, security, model, catalog)
         })
@@ -261,31 +266,74 @@ fn query_rows(
     }
 }
 
+/// `rows`, the result rows, with the components of each of `contexts` attached by its `Lookup`,
+/// in order (E4-8.7). A window query without its time key is `E4-04` at the first query metric
+/// that needs one, reported only after every other context query is planned, so that the
+/// errors of E2-5 rows 18 and 19 that come before it are reported first (WIN-5.2, WIN-5.4).
+fn attach_contexts(
+    rows: PlanNode,
+    contexts: &[ContextBranches<'_>],
+    sources: &RowSources<'_>,
+) -> Result<PlanNode, PlanError> {
+    let result = rows.clone();
+    let mut attached = rows;
+    let mut missing_window = None;
+    for (position, context) in contexts.iter().enumerate() {
+        if let Err(location) = context.context.window() {
+            check_context_policies(context, sources)?;
+            missing_window.get_or_insert_with(|| location.clone());
+            continue;
+        }
+        attached = context_lookup(attached, position, context, sources, &result)?;
+    }
+    match missing_window {
+        Some(location) => Err(PlanError::MissingWindowKey(location)),
+        None => Ok(attached),
+    }
+}
+
+/// Checks the row policies of the context query of `context` (E2-5 row 18), which a missing
+/// time key does not skip.
+fn check_context_policies(
+    context: &ContextBranches<'_>,
+    sources: &RowSources<'_>,
+) -> Result<(), PlanError> {
+    let query = context.context.query();
+    let metrics = metrics::planned_metrics(query, sources.model)?;
+    let has_reference_time = query.time().reference_time.is_some();
+    query_policies::check_query_policies(
+        context.branches,
+        &metrics,
+        sources.model,
+        sources.security,
+        has_reference_time,
+    )
+}
+
 /// `rows` with the components of the context query at `position` attached by its `Lookup`
 /// (E4-8.2, E4-8.7): the context query is planned like a query, with its own branches. A
 /// `period_to_date` without its time key is `E4-02`, after the row policies of the context
-/// query are checked (E2-5 rows 18 and 19).
+/// query are checked (E2-5 rows 18 and 19). The branches of a window query read their periods
+/// from `result`, the result rows before any `Lookup` (WIN-6.3).
 fn context_lookup(
     rows: PlanNode,
     position: usize,
     context: &ContextBranches<'_>,
     sources: &RowSources<'_>,
+    result: &PlanNode,
 ) -> Result<PlanNode, PlanError> {
     let query = context.context.query();
     let metrics = metrics::planned_metrics(query, sources.model)?;
     let to_date = match context.context.to_date() {
         Ok(to_date) => to_date,
         Err(location) => {
-            let has_reference_time = query.time().reference_time.is_some();
-            query_policies::check_query_policies(
-                context.branches,
-                &metrics,
-                sources.model,
-                sources.security,
-                has_reference_time,
-            )?;
+            check_context_policies(context, sources)?;
             return Err(PlanError::MissingTimeKey(location.clone()));
         }
+    };
+    let window = match context.context.window() {
+        Ok(window) => window.map(|plan| WindowKeys { plan, result }),
+        Err(location) => return Err(PlanError::MissingWindowKey(location.clone())),
     };
     let first = slice::first_branch(context.branches)?;
     let home_origin = Origin::Model(slice::home_dataset(first, sources.model)?.location.clone());
@@ -293,6 +341,7 @@ fn context_lookup(
     let shape = ContextShape {
         to_date,
         range_shift: context.context.range_shift(),
+        window,
     };
     let value = query_rows(
         context.branches,
@@ -306,25 +355,29 @@ fn context_lookup(
 }
 
 /// How the branches of a context query differ from those of a query: the `ToDate` of a
-/// `period_to_date` (E4-8.5) and the shifted `date_range` of a `prior_period` (E4-8.4).
+/// `period_to_date` (E4-8.5), the shifted `date_range` of a `prior_period` (E4-8.4), and the
+/// `Window` of a window query (WIN-6.2).
 #[derive(Debug, Clone, Copy, Default)]
 struct ContextShape<'input> {
     to_date: Option<&'input ToDatePlan>,
     range_shift: Option<RangeShift<'input>>,
+    window: Option<WindowKeys<'input>>,
 }
 
 /// One branch to plan: the branch, its query and metrics, its `ToDate` in a `period_to_date`
-/// context query, and its shifted `date_range` in a `prior_period` one.
+/// context query, its shifted `date_range` in a `prior_period` one, and its `Window` in a
+/// window query.
 struct BranchInputs<'input> {
     branch: &'input Branch,
     query: &'input BoundQuery,
     metrics: &'input [metrics::PlannedMetric<'input>],
     to_date: Option<&'input ToDatePlan>,
     range_shift: Option<RangeShift<'input>>,
+    window: Option<WindowKeys<'input>>,
 }
 
-/// The plan of a branch, up to its `Aggregate` (E4-4); with a `ToDate`, its keys read the
-/// period t (E4-8.5).
+/// The plan of a branch, up to its `Aggregate` (E4-4); with a `ToDate` or a `Window`, its
+/// keys read the period t (E4-8.5, WIN-6.2).
 fn branch_plan(
     inputs: &BranchInputs<'_>,
     security: &AdmittedSecurityContext,
@@ -337,12 +390,14 @@ fn branch_plan(
         metrics,
         to_date,
         range_shift,
+        window,
     } = *inputs;
     let home = slice::home_dataset(branch, model)?;
     let home_origin = Origin::Model(home.location.clone());
     let layout = Layout::new(branch, home, model)?;
     let dimensions::BranchKeys { keys, computed } = dimensions::dimension_keys(query, &layout)?;
     let step = to_date_step(to_date, branch, &layout, &keys, &home_origin)?;
+    let window_step = window_step(window, branch, &layout, &keys, &home_origin)?;
     let components = metrics::branch_components(branch, metrics, home)?;
     let source = rows::BranchSource {
         branch,
@@ -374,9 +429,10 @@ fn branch_plan(
         predicate: query_filter::query_predicate(query, &layout, range_shift)?,
         replaced_home: None,
         to_date: step.as_ref(),
+        window: window_step.as_ref(),
     };
     let node = rows::branch_rows(&source, request)?;
-    let keys = step.map_or(keys, |step| step.keys);
+    let keys = repeated_keys(keys, step, window_step);
     aggregate(node, keys, components, &home_origin)
 }
 
@@ -401,6 +457,20 @@ fn to_date_step(
         },
     };
     Err(PlanError::invariant(violation, origin))
+}
+
+/// The branch keys after the `ToDate` or the `Window` of a branch, whose time key reads the
+/// period t; `keys` without either (E4-8.5, WIN-6.2).
+fn repeated_keys(
+    keys: Vec<NamedExpression>,
+    to_date: Option<ToDateStep>,
+    window: Option<WindowStep>,
+) -> Vec<NamedExpression> {
+    match (to_date, window) {
+        (_, Some(window)) => window.keys,
+        (Some(to_date), None) => to_date.keys,
+        (None, None) => keys,
+    }
 }
 
 /// The time `over` of each semi-additive branch of `branches`, in branch order, for the check

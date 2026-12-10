@@ -1,0 +1,5 @@
+segment,sold_on,sale_count,sale_count_running
+RETAIL,2026-01-01,1,1
+RETAIL,2026-03-01,1,2
+CORPORATE,2026-02-01,1,1
+CORPORATE,2026-03-01,1,2

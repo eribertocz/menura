@@ -7,7 +7,8 @@ use menura_model::expression::{
 use menura_model::internal_model::{NormalizedName, SourceLocation};
 use menura_representations::logical_plan::{
     AggregateComponent, JoinCondition, JoinKind, Membership, NamedExpression, Operation,
-    OutputSchema, PlanNode, PopulationRule, SchemaColumn, StitchColumn,
+    OutputSchema, PlanNode, PopulationRule, SchemaColumn, StitchColumn, WindowExtent,
+    WindowPeriods,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
@@ -109,6 +110,22 @@ fn population() -> PlanNode {
         },
     };
     node(operation, &["CUSTOMER_ID", "PERIOD"])
+}
+
+/// The rows of `ORDERS` repeated by a cumulative `Window` over the periods of a result.
+fn window() -> PlanNode {
+    let operation = Operation::Window {
+        input: Box::new(filter(scan("ORDERS"), true)),
+        dimension: ColumnName::new("REGION"),
+        periods: WindowPeriods {
+            grain: Grain::Month,
+            extent: WindowExtent::Cumulative,
+        },
+        keys: Box::new(scan("RESULT")),
+        key: ColumnName::new("REGION"),
+        period: ColumnName::new("menura.period"),
+    };
+    node(operation, &["CUSTOMER_ID", "REGION", "menura.period"])
 }
 
 /// The `Aggregate` of `input` by `key` (a column of `input`) with one `COUNT(*)` per name of
@@ -234,7 +251,8 @@ fn rejected(branch: usize, failed_condition: &str) -> RewriteRecord {
 }
 
 const NOT_IDENTICAL: &str = "no earlier branch is identical except for its components (E5-3.4a)";
-const SEMI_ADDITIVE: &str = "the branch has a Population, Snapshot or Periods node (E5-3.4a)";
+const SEMI_ADDITIVE: &str =
+    "the branch has a Population, Snapshot, Periods or Window node (E5-3.4a)";
 
 #[test]
 fn e5_3_4_two_identical_branches_become_one_aggregate_without_stitch() {
@@ -388,6 +406,19 @@ fn e5_3_4a_a_branch_with_a_population_or_periods_node_is_never_merged() {
     let plan = stitched(vec![
         branch(population(), &["metric_1_component_1"]),
         branch(population(), &["metric_2_component_1"]),
+    ]);
+
+    let (rewritten, records) = merged(plan.clone());
+
+    assert_eq!(rewritten, plan);
+    assert_eq!(records, [rejected(1, SEMI_ADDITIVE)]);
+}
+
+#[test]
+fn e5_3_4a_a_branch_with_a_window_node_is_never_merged() {
+    let plan = stitched(vec![
+        branch(window(), &["metric_1_component_1"]),
+        branch(window(), &["metric_2_component_1"]),
     ]);
 
     let (rewritten, records) = merged(plan.clone());

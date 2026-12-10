@@ -1,0 +1,21 @@
+id: win-plan-empty-month-001
+rules: [WIN-4.4, WIN-4.2, WIN-7.2]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_trailing", "alias": "billed_trailing"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "date_range": {"dimension": "invoices.invoice_date", "from": "2025-04-01", "to": "2025-04-30"}}}
+expect:
+  outcome: "plan"
+  sql: win-plan-empty-month-001.sql
+  sql_clickhouse: win-plan-empty-month-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-empty-month-001.csv
