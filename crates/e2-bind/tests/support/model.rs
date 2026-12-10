@@ -76,6 +76,7 @@ fn metric(metric_name: &str, expression: Expression, home: &str) -> Metric {
         declared_additivity: None,
         derived: None,
         context: None,
+        window: None,
         descriptions: Descriptions::default(),
         query_errors: Vec::new(),
         location: location(),

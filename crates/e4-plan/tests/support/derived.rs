@@ -50,6 +50,7 @@ fn derived(
             on_division_by_zero: Some(DivisionByZero::Null),
         }),
         context: None,
+        window: None,
         descriptions: menura_model::internal_model::Descriptions::default(),
         query_errors: Vec::new(),
         location: located(&format!("/semantic_model/0/metrics/{metric_name}")),

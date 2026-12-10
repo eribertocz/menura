@@ -64,6 +64,7 @@ pub(crate) fn metric(metric_name: &str, home_datasets: &[&str]) -> Metric {
         declared_additivity: None,
         derived: None,
         context: None,
+        window: None,
         descriptions: Descriptions::default(),
         query_errors: Vec::new(),
         location: location("/semantic_model/0/metrics/0"),

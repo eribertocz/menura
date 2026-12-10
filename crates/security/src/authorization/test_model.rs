@@ -61,6 +61,7 @@ pub(super) fn metric(metric_name: &str, expression: Expression) -> Metric {
         declared_additivity: None,
         derived: None,
         context: None,
+        window: None,
         descriptions: Descriptions::default(),
         query_errors: Vec::new(),
         location: location(),
@@ -181,6 +182,14 @@ fn metrics() -> Vec<Metric> {
 /// `SECRETS` (admin), `CLOSED` (no `access`), `SUMMARY` (internal); metrics `REVENUE`, `COST`,
 /// `SECRET_TOTAL` and the derived `MARGIN`.
 pub(super) fn model() -> InternalModel {
+    model_with(Vec::new())
+}
+
+/// [`model`] with the model metrics `extra` too, every metric ordered by name.
+pub(super) fn model_with(extra: Vec<Metric>) -> InternalModel {
+    let mut metrics = metrics();
+    metrics.extend(extra);
+    metrics.sort_by(|left, right| left.name.cmp(&right.name));
     let parts = ModelParts {
         name: name("SALES"),
         descriptions: Descriptions::default(),
@@ -191,7 +200,7 @@ pub(super) fn model() -> InternalModel {
             relationship("ORDERS_TO_SECRETS", "ORDERS", "SECRETS"),
         ],
         graph: RelationshipGraph::default(),
-        metrics: metrics(),
+        metrics,
         security_context: Some(declarations()),
         summaries: Vec::new(),
         checks: Vec::new(),
