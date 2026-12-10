@@ -111,7 +111,7 @@ their own roadmaps in their own repositories.
 
 | ID | Item |
 |---|---|
-| F1 | Moving windows and ranking (planned for 1.5.0) |
+| F1 | Moving windows and running totals (window extension, 1.5.0); ranking and top N per group (planned for 1.5.0) |
 | F2 | Predicates on metric values (`HAVING`) |
 | F3 | Subtotals (`ROLLUP`, `CUBE`, `GROUPING SETS`) |
 | F4 | Row listings without aggregation |

@@ -10,6 +10,7 @@ deprecated and migrated.
 | Population | `populations` | Dataset | [population.md](population.md) |
 | Derived metrics | `derived` | Metric | [derived.md](derived.md) |
 | Context modifiers | `context` | Metric | [context.md](context.md) |
+| Window metrics | `window` | Metric | [window.md](window.md) |
 | Security | `security_context`; `access`, `row_access` | Model; Dataset | [security.md](security.md) |
 | Summaries | `aggregate` | Dataset | [summaries.md](summaries.md) |
 | Validity | `valid_to_bound`, `open_end` of `populations`; `temporal` | Dataset; Relationship | [validity.md](validity.md) |

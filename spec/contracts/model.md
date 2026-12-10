@@ -31,6 +31,7 @@ custom_extensions:
 | `populations` | Dataset | [population](../extensions/population.md) |
 | `derived` | Metric | [derived](../extensions/derived.md) |
 | `context` | Metric | [context](../extensions/context.md) |
+| `window` | Metric | [window](../extensions/window.md) |
 | `security_context` | Model | [security](../extensions/security.md) |
 | `access` (with optional `fields`), `row_access` | Dataset | [security](../extensions/security.md) |
 | `aggregate` | Dataset | [summaries](../extensions/summaries.md) |
