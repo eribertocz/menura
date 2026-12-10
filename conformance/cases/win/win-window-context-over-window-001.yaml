@@ -1,0 +1,6 @@
+id: win-window-context-over-window-001
+rules: [WIN-3.4, CTX-5.1.3, E0C-64]
+model: win-window-context-over-window
+expect:
+  outcome: load_error
+  error: E0C-64

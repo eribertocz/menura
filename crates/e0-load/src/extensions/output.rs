@@ -10,6 +10,7 @@ use super::populations::Population;
 use super::security::Security;
 use super::summaries::{AGGREGATE, SummaryDeclaration};
 use super::temporal::TemporalDeclaration;
+use super::window::WINDOW;
 use crate::pointer::JsonPointer;
 use crate::read::Location;
 
@@ -58,6 +59,9 @@ pub struct Extensions {
     pub derived: Vec<DerivedDeclaration>,
     /// Every context declaration of the model, in document order (CTX-2).
     pub context: Vec<ContextDeclaration>,
+    /// Every window declaration of the model, in document order (WIN-2), each with a
+    /// [`super::context::Modifier::Window`] modifier.
+    pub window: Vec<ContextDeclaration>,
     /// The declarations of the security extension (SCY-2 to SCY-4).
     pub security: Security,
     /// Every summary declaration of the model, in document order (SUM-2).
@@ -74,10 +78,29 @@ impl Extensions {
     /// context metric, which the context extension validates (DER-2.2, CTX-5.1.7).
     #[must_use]
     pub fn is_context_metric(&self, metric: &JsonPointer) -> bool {
+        self.has_metric_key(metric, CONTEXT)
+    }
+
+    /// Whether the metric at `metric` is marked `window`, whatever the value of the key: a
+    /// window metric, which the window extension validates (DER-2.2, WIN-8.1.4).
+    #[must_use]
+    pub fn is_window_metric(&self, metric: &JsonPointer) -> bool {
+        self.has_metric_key(metric, WINDOW)
+    }
+
+    /// Whether the metric at `metric` is a modified metric: marked `context` or `window`. Such
+    /// a metric is never derived, and it is not a base metric (DER-2.2, CTX-5.1.7, WIN-8.1.4).
+    #[must_use]
+    pub fn is_modified_metric(&self, metric: &JsonPointer) -> bool {
+        self.is_context_metric(metric) || self.is_window_metric(metric)
+    }
+
+    /// Whether the entry of ours of the metric at `metric` has the extension key `key`.
+    fn has_metric_key(&self, metric: &JsonPointer, key: &str) -> bool {
         self.entries.iter().any(|entry| {
             entry.object == ObjectKind::Metric
                 && entry.object_pointer == *metric
-                && entry.extensions.contains_key(CONTEXT)
+                && entry.extensions.contains_key(key)
         })
     }
 
@@ -130,7 +153,7 @@ impl Extensions {
 pub struct ExtensionsFailure {
     /// The rejecting diagnostics, `E0C-01` to `E0C-06`, `E0C-10`, `E0C-11`, `E0C-13` to
     /// `E0C-15`, `E0C-20`, `E0C-21`, `E0C-36`, `E0C-41` to `E0C-45`, `E0C-47`, `E0C-50`,
-    /// `E0C-55`, `E0C-56` and `E0C-62`, in document order then by code; never empty.
+    /// `E0C-55`, `E0C-56`, `E0C-62` and `E0C-76`, in document order then by code; never empty.
     pub errors: Vec<ExtensionDiagnostic>,
     /// `W0C-01` warnings, in document order, reported with the errors (E0-2).
     pub warnings: Vec<ExtensionDiagnostic>,

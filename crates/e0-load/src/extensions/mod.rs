@@ -6,7 +6,8 @@
 //! to the validation of each extension (E0C-2.5): the shape and keys of populations are checked
 //! here (POP-4.1 to POP-4.3), those of additivity declarations (ADD-5.1.1 to ADD-5.1.4) and
 //! those of derived-metric declarations (DER-5.1.1), those of context declarations
-//! (CTX-5.1.1, CTX-5.1.2), those of the security extension (SCY-5.1.2, SCY-5.1.3,
+//! (CTX-5.1.1, CTX-5.1.2), those of window declarations (WIN-8.1.1), those of the security
+//! extension (SCY-5.1.2, SCY-5.1.3,
 //! SCY-5.1.5), those of summaries (SUM-6.1.1, SUM-6.1.6) and those of temporal relationships
 //! (VAL-2.1, `E0C-73`). Which datasets are summaries,
 //! whatever E0.c reports, comes from [`summaries::datasets::summary_datasets`] (SUM-6.1.7).
@@ -32,6 +33,7 @@ mod problems;
 pub(crate) mod security;
 pub(crate) mod summaries;
 pub(crate) mod temporal;
+pub(crate) mod window;
 
 pub(crate) use diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use entry::{EntryKind, classify};
@@ -72,7 +74,8 @@ pub(crate) const DEFAULT_NAMESPACE: &str = "menura";
 /// the E0.c codes of populations (`E0C-02`, `E0C-03`, `E0C-20`, `E0C-21`) and of additivity
 /// (`E0C-02`, `E0C-03`, `E0C-10`, `E0C-11`, `E0C-13` to `E0C-15`), of derived metrics
 /// (`E0C-02`, `E0C-03`, `E0C-36`) and of context metrics (`E0C-02`, `E0C-03`, `E0C-36`,
-/// `E0C-62`), of the security extension (`E0C-02`, `E0C-03`, `E0C-41` to `E0C-45`,
+/// `E0C-62`), of window metrics (`E0C-02`, `E0C-03`, `E0C-36`, `E0C-76`), of the security
+/// extension (`E0C-02`, `E0C-03`, `E0C-41` to `E0C-45`,
 /// `E0C-47`), of summaries (`E0C-02`, `E0C-03`, `E0C-50`, `E0C-55`, `E0C-56`), of temporal
 /// relationships (`E0C-02`, `E0C-03`, `E0C-73`), and the
 /// `W0C-01` and `W0C-02` warnings.
@@ -95,6 +98,8 @@ pub fn validate_extensions(
     errors.extend(derived.errors);
     let context = context::validate_context(&entries);
     errors.extend(context.errors);
+    let window = window::validate_window(&entries);
+    errors.extend(window.errors);
     let security = security::validate_security(&model.pointer, &entries);
     errors.extend(security.errors);
     let summaries = summaries::validate_summaries(model, &entries);
@@ -114,6 +119,7 @@ pub fn validate_extensions(
         additivity: additivity.declarations,
         derived: derived.declarations,
         context: context.declarations,
+        window: window.declarations,
         security: security.security,
         summaries: summaries.declarations,
         temporal: temporal.declarations,

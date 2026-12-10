@@ -1,0 +1,6 @@
+id: win-window-type-001
+rules: [WIN-2.3, WIN-8.1.1, E0C-2.4, E0C-02, E0C-03]
+model: win-window-type
+expect:
+  outcome: load_error
+  error: E0C-02

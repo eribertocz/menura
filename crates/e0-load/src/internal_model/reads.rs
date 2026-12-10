@@ -211,7 +211,7 @@ fn metric_reads(
     let mut fields: Vec<&FieldReference> = Vec::new();
     if let Some(context) = input.context.metric(pointer) {
         read.push(context.base.clone());
-        fields.extend(context.modifier.time().map(|time| &time.time_dimension));
+        fields.extend(context.modifier.time_dimension());
         fields.extend(context.modifier.removed_fields());
     }
     if let Some(semi) = input

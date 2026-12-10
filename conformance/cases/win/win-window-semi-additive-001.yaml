@@ -1,0 +1,6 @@
+id: win-window-semi-additive-001
+rules: [WIN-3.3, WIN-8, E0C-78]
+model: win-window-semi-additive
+expect:
+  outcome: load_error
+  error: E0C-78

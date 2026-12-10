@@ -1,0 +1,6 @@
+id: win-window-cycle-001
+rules: [WIN-8.1.2, DER-5.1.4, E0C-34]
+model: win-window-cycle
+expect:
+  outcome: load_error
+  error: E0C-34

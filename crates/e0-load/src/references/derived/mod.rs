@@ -3,12 +3,13 @@
 //! `AGG(name)` names a model metric and `AGG(dataset.metric)` a dataset metric of the
 //! development format, both compared under E0D-1.1 and E0D-1.3. A derived formula with a name
 //! that names no metric is `E0C-32`, and one without `AGG(…)` is `E0C-33`; both reject the
-//! model. `AGG(…)` in a model metric that is neither derived nor a context metric is `E0C-37`:
+//! model. `AGG(…)` in a model metric that is neither derived, a context nor a window metric is
+//! `E0C-37`:
 //! the metric is unusable (E0-4 table). In the development format, a model metric whose
 //! `AGG(…)` terms all name dataset metrics is read as a derived metric (DER-2.2).
 //!
-//! Context metrics are left to the context extension, which resolves their base
-//! ([`super::context`]). `AGG(…)` in a field or a dataset metric is `E0F-02`, reported by
+//! Context and window metrics are left to their extensions, whose bases
+//! [`super::context`] resolves. `AGG(…)` in a field or a dataset metric is `E0F-02`, reported by
 //! E0.f.
 
 mod output;
@@ -56,7 +57,7 @@ pub fn resolve_derived_references(
         let Some(tree) = trees.get(&metric.pointer) else {
             continue;
         };
-        if extensions.is_context_metric(&metric.pointer) {
+        if extensions.is_modified_metric(&metric.pointer) {
             continue;
         }
         let terms = metric_aggregates(tree);
@@ -113,14 +114,14 @@ fn derivation(
 
 /// Whether the model metric at `metric`, whose formula has the `AGG(…)` terms `terms`, is a
 /// derived metric: declared `derived`, or, in the `development` format, with terms that all
-/// name dataset metrics (DER-2.2). A context metric is never derived.
+/// name dataset metrics (DER-2.2). A context or window metric is never derived.
 pub(super) fn is_derived(
     extensions: &Extensions,
     metric: &JsonPointer,
     terms: &[&Reference],
     development: bool,
 ) -> bool {
-    !extensions.is_context_metric(metric)
+    !extensions.is_modified_metric(metric)
         && (extensions.derived_declaration(metric).is_some()
             || (development && reads_dataset_metrics_only(terms)))
 }
@@ -237,7 +238,7 @@ fn outside_derived(document: &Node, metric: &ElementOutline<'_>) -> ExtensionDia
         pointer: metric.pointer.clone(),
         location: resolve(document, &metric.pointer)
             .map_or(metric.expression_location, |node| node.location),
-        message: "the metric reads another metric with AGG(…), but it is marked neither `derived` nor `context`".to_owned(),
+        message: "the metric reads another metric with AGG(…), but it is marked neither `derived`, `context` nor `window`".to_owned(),
     }
 }
 

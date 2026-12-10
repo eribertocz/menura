@@ -1,0 +1,6 @@
+id: win-window-expression-001
+rules: [WIN-2.1, WIN-8, E0C-74]
+model: win-window-expression
+expect:
+  outcome: load_error
+  error: E0C-74

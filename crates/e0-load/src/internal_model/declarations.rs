@@ -1,10 +1,10 @@
 //! The interpreted extension declarations of E0.c, in the form of the internal model
-//! (E0H-1.2): additivity, derived and context metrics, and populations.
+//! (E0H-1.2): additivity, derived, context and window metrics, and populations.
 
 use menura_model::internal_model::{
     ContextModifier, DeclaredAdditivity, DivisionByZero, Field, FieldPath, MissingHandling,
     NullHandling, OpenEnd, PartialPeriod, Population, PopulationMode, RemovedDimensions, Selection,
-    SemiAdditive, SnapshotAggregation, StaleHandling, UnexpectedHandling, ValueType,
+    SemiAdditive, SnapshotAggregation, StaleHandling, UnexpectedHandling, ValueType, WindowFrame,
 };
 
 use super::located::{located, normalized, written};
@@ -15,7 +15,7 @@ use crate::extensions::additivity::{
     NullHandling as Nulls, Selection as Selected, SnapshotAggregation as Aggregation,
     StaleHandling as Stale, UnexpectedHandling as Unexpected,
 };
-use crate::extensions::context::{Modifier, Removed};
+use crate::extensions::context::{Frame, Modifier, Removed};
 use crate::extensions::derived::DivisionByZero as Division;
 use crate::extensions::populations::{
     PartialPeriod as Partial, PopulationMode as Mode, parse_open_end,
@@ -99,9 +99,9 @@ pub(super) fn division_by_zero(division: Division) -> DivisionByZero {
     }
 }
 
-/// The model's form of a context modifier.
-pub(super) fn context_modifier(modifier: &Modifier) -> ContextModifier {
-    match modifier {
+/// The model's form of a context modifier; `None` for a window, which is not one.
+pub(super) fn context_modifier(modifier: &Modifier) -> Option<ContextModifier> {
+    Some(match modifier {
         Modifier::PeriodToDate(time) => ContextModifier::PeriodToDate {
             time_dimension: field_path(&time.time_dimension),
             grain: time.grain,
@@ -117,7 +117,21 @@ pub(super) fn context_modifier(modifier: &Modifier) -> ContextModifier {
         Modifier::ShareOfTotal(Removed::Fields(fields)) => ContextModifier::ShareOfTotal(
             RemovedDimensions::Fields(fields.iter().map(field_path).collect()),
         ),
-    }
+        Modifier::Window(_) => return None,
+    })
+}
+
+/// The model's form of the time dimension and frame of a window; `None` for a context
+/// modifier.
+pub(super) fn window(modifier: &Modifier) -> Option<(FieldPath, WindowFrame)> {
+    let Modifier::Window(window) = modifier else {
+        return None;
+    };
+    let frame = match window.frame {
+        Frame::Cumulative => WindowFrame::Cumulative,
+        Frame::Trailing { periods, grain } => WindowFrame::Trailing { periods, grain },
+    };
+    Some((field_path(&window.time_dimension), frame))
 }
 
 /// The model's form of a population, with its `required_when` parsed and its `open_end` read

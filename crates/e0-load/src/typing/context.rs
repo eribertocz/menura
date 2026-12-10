@@ -1,13 +1,14 @@
-//! `E0C-61`, in E0.f: the `time_dimension` of a context metric has kind `date` or
-//! `timestamp` (CTX-5.1.4). It is checked only when E0.f typed the field: a field without a
-//! type already has its own diagnostic, and one that does not exist is `E0C-61` in E0.e.
+//! `E0C-61` and `E0C-75`, in E0.f: the `time_dimension` of a context or window metric has kind
+//! `date` or `timestamp` (CTX-5.1.4, WIN-2.2). It is checked only when E0.f typed the field: a
+//! field without a type already has its own diagnostic, and one that does not exist is
+//! reported in E0.e.
 
 use std::collections::HashMap;
 
 use menura_contracts::types::common::LogicalType;
 
 use super::output::{ElementKind, Typing};
-use crate::extensions::{ExtensionCode, ExtensionDiagnostic};
+use crate::extensions::ExtensionDiagnostic;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;
@@ -20,9 +21,9 @@ use menura_expressions::typing::{Typed, describe};
 ///
 /// # Errors
 ///
-/// Returns one `E0C-61` diagnostic per context metric whose time dimension E0.f typed with a
-/// kind other than `date` or `timestamp`, at the entry's `data` member (E0C-2.6), in document
-/// order. `E0C-61` rejects the model (E0-4).
+/// Returns one `E0C-61` diagnostic per context metric, and one `E0C-75` diagnostic per window
+/// metric, whose time dimension E0.f typed with a kind other than `date` or `timestamp`, at the
+/// entry's `data` member (E0C-2.6), in document order. Both reject the model (E0-4).
 pub fn check_context_time_kinds(
     structure: &Structure<'_>,
     typing: &Typing,
@@ -47,7 +48,7 @@ pub fn check_context_time_kinds(
         .metrics
         .iter()
         .filter_map(|metric| {
-            let time = &metric.modifier.time()?.time_dimension;
+            let time = metric.modifier.time_dimension()?;
             let field = datasets.get(&time.dataset)?.field(&time.field)?;
             let typed = field_types.get(&field.pointer)?;
             let is_time = matches!(
@@ -71,11 +72,12 @@ fn time_kind_diagnostic(
     typed: &Typed,
 ) -> ExtensionDiagnostic {
     ExtensionDiagnostic {
-        code: ExtensionCode::ContextTimeDimension,
+        code: metric.time_dimension_code(),
         pointer: metric.diagnostic_pointer.clone(),
         location: metric.diagnostic_location,
         message: format!(
-            "the `time_dimension` `{written}` of the context metric `{}` is {}, not a `date` or `timestamp` field",
+            "the `time_dimension` `{written}` of the {} metric `{}` is {}, not a `date` or `timestamp` field",
+            metric.modifier.kind_name(),
             metric.name,
             describe(&typed.value_type)
         ),

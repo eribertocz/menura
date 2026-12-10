@@ -71,10 +71,11 @@ pub enum ExtensionCode {
     DependencyCycle,
     /// `E0C-35`: a derived formula that divides without `on_division_by_zero` (DER-5.1.3).
     MissingDivisionRule,
-    /// `E0C-36`: a derived or context metric with an `additivity` extension (DER-5.1.1,
-    /// CTX-5.1.1).
+    /// `E0C-36`: a derived, context or window metric with an `additivity` extension
+    /// (DER-5.1.1, CTX-5.1.1, WIN-8.1.1).
     DerivedAdditivity,
-    /// `E0C-37`: `AGG(…)` in a metric marked neither `derived` nor `context` (DER-5.1.2). The
+    /// `E0C-37`: `AGG(…)` in a metric marked neither `derived`, `context` nor `window`
+    /// (DER-5.1.2). The
     /// metric is unusable, reported as `W0G-01` (E0-4 table).
     AggregateOutsideDerived,
     /// `E0C-41`: `access` without `mode`, or with a `mode` outside SCY-3 (SCY-5.1.3).
@@ -162,6 +163,21 @@ pub enum ExtensionCode {
     /// `E0C-73`: a temporal relationship whose `cardinality` is not `ManyToOne` (VAL-2.1,
     /// OSS-5.3; development-line format only).
     TemporalCardinality,
+    /// `E0C-74`: a window `base` that names no model metric, an expression that is not
+    /// `AGG(<base>)`, or a window metric that also has `derived` or `context` (WIN-8).
+    WindowBase,
+    /// `E0C-75`: a window `time_dimension` that is not a time field reachable from the base
+    /// (WIN-2.2, WIN-8).
+    WindowTimeDimension,
+    /// `E0C-76`: a window `periods` given as a number that is not a positive integer
+    /// (WIN-2.4, WIN-8.1.1).
+    WindowPeriods,
+    /// `E0C-77`: a window `base` that is a window or context metric, or reads one through
+    /// derived metrics (WIN-3.4).
+    NestedWindow,
+    /// `E0C-78`: a window `base` that is semi-additive, or reads a semi-additive metric
+    /// through derived metrics (WIN-3.3).
+    SemiAdditiveWindow,
     /// `W0C-01`: a `COMMON` entry whose `data` is not valid JSON; kept, not interpreted.
     NotJson,
     /// `W0C-02`: an entry under the former namespace `semantic_compiler`, read as ours until
@@ -241,6 +257,11 @@ impl ExtensionCode {
             Self::TemporalClock => "E0C-71",
             Self::ExclusiveRangeKinds => "E0C-72",
             Self::TemporalCardinality => "E0C-73",
+            Self::WindowBase => "E0C-74",
+            Self::WindowTimeDimension => "E0C-75",
+            Self::WindowPeriods => "E0C-76",
+            Self::NestedWindow => "E0C-77",
+            Self::SemiAdditiveWindow => "E0C-78",
             Self::NotJson => "W0C-01",
             Self::FormerNamespace => "W0C-02",
             Self::NoSecurityContext => "W0C-40",

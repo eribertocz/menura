@@ -2,11 +2,11 @@
 
 use menura_model::internal_model::{
     Additivity, Component, ContextMetric, DecomposabilityClass, DerivedMetric, Metric,
-    MetricClassification,
+    MetricClassification, WindowMetric,
 };
 
 use super::assembly::Assembly;
-use super::declarations::{context_modifier, declared_additivity, division_by_zero};
+use super::declarations::{context_modifier, declared_additivity, division_by_zero, window};
 use super::located::{declared, descriptions, location_of, normalized};
 use super::trees::{normalized as normalized_tree, normalized_call};
 use crate::classification::{self, ClassifiedMetric};
@@ -35,9 +35,19 @@ pub(super) fn metric(assembly: &Assembly<'_, '_>, element: &ElementOutline<'_>) 
             .find(|declaration| declaration.metric == *pointer)
             .map(|declaration| declared_additivity(&declaration.additivity)),
         derived: derived(assembly, pointer),
-        context: input.context.metric(pointer).map(|context| ContextMetric {
-            base: metric_name(assembly, &context.base),
-            modifier: context_modifier(&context.modifier),
+        context: input.context.metric(pointer).and_then(|context| {
+            Some(ContextMetric {
+                base: metric_name(assembly, &context.base),
+                modifier: context_modifier(&context.modifier)?,
+            })
+        }),
+        window: input.context.metric(pointer).and_then(|modified| {
+            let (time_dimension, frame) = window(&modified.modifier)?;
+            Some(WindowMetric {
+                base: metric_name(assembly, &modified.base),
+                time_dimension,
+                frame,
+            })
         }),
         descriptions: descriptions(assembly.document, pointer),
         query_errors: assembly.usability.codes(pointer),

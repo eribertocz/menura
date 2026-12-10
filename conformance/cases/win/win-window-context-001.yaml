@@ -1,0 +1,6 @@
+id: win-window-context-001
+rules: [WIN-8, E0C-74]
+model: win-window-context
+expect:
+  outcome: load_error
+  error: E0C-74

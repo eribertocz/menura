@@ -1,0 +1,6 @@
+id: win-window-nested-context-001
+rules: [WIN-3.4, WIN-8, E0C-77]
+model: win-window-nested-context
+expect:
+  outcome: load_error
+  error: E0C-77

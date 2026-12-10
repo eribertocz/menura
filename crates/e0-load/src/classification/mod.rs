@@ -117,7 +117,7 @@ pub fn classify_metrics(
 /// Every base metric of `model`, with its kind and scope: the dataset metrics of each dataset,
 /// then the model metrics. A dataset metric of a dataset without a name is not a metric of any
 /// dataset, and is left out; so are the derived metrics, the metrics `E0C-37` makes unusable,
-/// and the context metrics (DER-5.1.6, CTX-5.1.7).
+/// and the context and window metrics (DER-5.1.6, CTX-5.1.7, WIN-8.1.4).
 fn base_metrics<'model, 'document>(
     model: &'model ModelOutline<'document>,
     input: &ClassificationInput<'_>,
@@ -143,7 +143,7 @@ fn base_metrics<'model, 'document>(
         let pointer = &metric.pointer;
         let other = input.derived.metric(pointer).is_some()
             || input.derived.unusable.contains(pointer)
-            || input.extensions.is_context_metric(pointer);
+            || input.extensions.is_modified_metric(pointer);
         if !other {
             metrics.push((metric, MetricKind::Metric, MetricScope::Model));
         }
