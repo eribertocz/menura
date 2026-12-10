@@ -28,6 +28,9 @@ const SUMMARY_STATE: &str =
 const CONTEXT_MODEL: &str = include_str!("../../../conformance/models/e0-context/model.yaml");
 const CONTEXT_SCHEMA: &str =
     include_str!("../../../conformance/models/e0-context/catalog-schema.json");
+const WINDOW_MODEL: &str = include_str!("../../../conformance/models/win-window/model.yaml");
+const WINDOW_SCHEMA: &str =
+    include_str!("../../../conformance/models/win-window/catalog-schema.json");
 const SEMI_ADDITIVE_MODEL: &str =
     include_str!("../../../conformance/models/next-semi-additive/model.yaml");
 const SEMI_ADDITIVE_SCHEMA: &str =
@@ -322,6 +325,29 @@ fn dep_3_7_a_context_metric_depends_on_its_base_and_its_modifier_fields() {
             .model_inputs
             .contains(&"field:CUSTOMERS.REGION".to_owned())
     );
+}
+
+#[test]
+fn dep_3_7_win_8_1_4_a_window_metric_is_context_and_depends_on_its_base_and_time_dimension() {
+    let document = document_of(WINDOW_MODEL, WINDOW_SCHEMA);
+    let running = metric(&document, "metric:BILLED_RUNNING");
+    assert_eq!(running.kind, MetricKind::Context);
+    assert_eq!(
+        running.model_inputs,
+        [
+            "dataset:INVOICES",
+            "field:INVOICES.BILLED",
+            "field:INVOICES.INVOICE_DATE",
+            "metric:BILLED"
+        ]
+    );
+    let reader = metric(&document, "metric:BILLED_BEFORE_PERIOD");
+    assert_eq!(reader.kind, MetricKind::Derived);
+    for input in ["field:INVOICES.INVOICE_DATE", "metric:BILLED_RUNNING"] {
+        assert!(reader.model_inputs.contains(&input.to_owned()), "{input}");
+    }
+    let trailing = metric(&document, "metric:BILLED_TRAILING");
+    assert_ne!(trailing.definition_hash, running.definition_hash);
 }
 
 #[test]

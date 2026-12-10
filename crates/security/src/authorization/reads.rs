@@ -260,7 +260,8 @@ fn input_path(reference: &Reference) -> MetricPath {
 }
 
 /// The fields and metrics the metric extensions read: the inputs of a derived metric, the base
-/// and time field of a context metric, and the fields of a semi-additive declaration.
+/// and time field of a context metric, the base and time field of a window metric (SCY-5.1.8),
+/// and the fields of a semi-additive declaration.
 fn add_declared_reads(
     metric: &Metric,
     scope: Option<&Dataset>,
@@ -285,6 +286,10 @@ fn add_declared_reads(
             }
             ContextModifier::ShareOfTotal(_) => {}
         }
+    }
+    if let Some(window) = &metric.window {
+        inputs.insert(MetricPath::SemanticModel(window.base.clone()));
+        fields.insert(window.time_dimension.clone());
     }
     if let Some(DeclaredAdditivity::SemiAdditive(semi)) = &metric.declared_additivity {
         fields.insert(semi.over.clone());

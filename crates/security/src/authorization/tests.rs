@@ -1,11 +1,14 @@
 //! E2-4.1, E2-4.2, E2-4.3, E2-4.6 and E2-4.8, as the `security` crate decides them.
 
 use menura_contracts::types::audit_record::Access;
-use menura_model::internal_model::{AccessMode, FieldPath, RoleName};
+use menura_model::expression::{Expression, Identifier, Reference};
+use menura_model::internal_model::{
+    AccessMode, FieldPath, Metric, RoleName, WindowFrame, WindowMetric,
+};
 use menura_representations::bound_query::{AuthorizationRule, AuthorizedObject, MetricPath};
 
 use super::Authorization;
-use super::test_model::{model, name, user};
+use super::test_model::{metric, model, model_with, name, user};
 
 fn field(dataset: &str, field: &str) -> FieldPath {
     FieldPath {
@@ -238,5 +241,49 @@ fn e2_4_1_a_metric_uses_every_dataset_it_and_its_inputs_read() {
     assert_eq!(
         authorization.metric_datasets(&semantic("SECRET_TOTAL")),
         vec![name("SECRETS")]
+    );
+}
+
+/// A cumulative window metric `name` over the model metric `base`, along `time_dimension`.
+fn window_metric(metric_name: &str, base: &str, time_dimension: FieldPath) -> Metric {
+    let mut window = metric(
+        metric_name,
+        Expression::MetricAggregate(Reference {
+            qualifier: None,
+            name: Identifier::regular(base).expect("an identifier"),
+        }),
+    );
+    window.window = Some(WindowMetric {
+        base: name(base),
+        time_dimension,
+        frame: WindowFrame::Cumulative,
+    });
+    window
+}
+
+#[test]
+fn scy_5_1_8_a_window_metric_is_restricted_by_its_base_and_its_time_dimension() {
+    let model = model_with(vec![
+        window_metric("COST_RUNNING", "COST", field("ORDERS", "AMOUNT")),
+        window_metric("REVENUE_BY_COST", "REVENUE", field("ORDERS", "UNIT_COST")),
+        window_metric("REVENUE_RUNNING", "REVENUE", field("ORDERS", "AMOUNT")),
+    ]);
+    let analyst = Authorization::new(&model, &user(&["analyst"]));
+    let admin = Authorization::new(&model, &user(&["admin"]));
+    for denied in ["COST_RUNNING", "REVENUE_BY_COST"] {
+        assert_eq!(
+            analyst.metric(&semantic(denied)).access,
+            Access::Denied,
+            "{denied}"
+        );
+        assert_eq!(
+            admin.metric(&semantic(denied)).access,
+            Access::Granted,
+            "{denied}"
+        );
+    }
+    assert_eq!(
+        analyst.metric(&semantic("REVENUE_RUNNING")).access,
+        Access::Granted
     );
 }
