@@ -65,6 +65,7 @@ mod temporal_semi_join;
 mod to_date;
 mod types;
 mod values;
+mod window;
 
 pub use check::{
     CheckInputs, GeneratedCheckSql, PeriodicCheck, SnapshotCheck, SnapshotTime,

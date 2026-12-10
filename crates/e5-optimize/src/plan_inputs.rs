@@ -58,6 +58,11 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
             1 => Some(value.as_mut()),
             _ => None,
         },
+        Operation::Window { input, keys, .. } => match index {
+            0 => Some(input.as_mut()),
+            1 => Some(keys.as_mut()),
+            _ => None,
+        },
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
         | Operation::Deduplicate { input, .. }

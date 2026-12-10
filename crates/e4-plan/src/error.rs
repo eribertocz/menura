@@ -1,5 +1,5 @@
-//! The errors of E4: `ESEC-02`, `EQRY-03`, `E4-02`, `E4-03`, and the internal errors of an input the stages
-//! before E4 never produce.
+//! The errors of E4: `ESEC-02`, `EQRY-03`, `E4-02`, `E4-03`, `E4-04`, and the internal errors
+//! of an input the stages before E4 never produce.
 
 use std::fmt;
 
@@ -15,6 +15,11 @@ const MISSING_REFERENCE_TIME: &str =
 const MISSING_TIME_KEY: &str = "this metric is evaluated over a period of its time dimension; \
     group by that time dimension once, at a grain equal to or finer than the period's, with a \
     time grain for a timestamp, and not by week for a month or a quarter";
+
+/// The message of `E4-04` (WIN-5.2, WIN-5.4).
+const MISSING_WINDOW_KEY: &str = "this metric is a running total or a moving window over the \
+    periods of its time dimension; group by that time dimension once, with a time grain for a \
+    timestamp, and for a trailing window at the grain of its periods";
 
 /// The message of `E4-03` (ADD-4.9).
 const SPLIT_SNAPSHOT: &str = "this grain is finer than the `snapshot_grain` of a semi-additive \
@@ -37,6 +42,11 @@ pub enum PlanError {
     /// finer than its `snapshot_grain` (ADD-4.9, E4-7.8, E2-5 row 19), located at the
     /// `time_grains` entry, else the dimension, else the SQL `SELECT` item.
     SplitSnapshot(QueryLocation),
+    /// `E4-04`: a window metric needs a time key the query does not have, has twice or as a
+    /// `timestamp` without a time grain, or, for a `trailing` window, has at another grain
+    /// (WIN-5.2, WIN-5.4, E2-5 row 19), located at the query metric that reads the window
+    /// metric.
+    MissingWindowKey(QueryLocation),
     /// The input breaks the contract of the stages before E4. This is a defect of the
     /// compiler, not a query error, so it has no specification code.
     Invariant {
@@ -70,6 +80,9 @@ impl PlanError {
             }
             Self::SplitSnapshot(location) => {
                 Some(query_diagnostic("E4-03", SPLIT_SNAPSHOT, location))
+            }
+            Self::MissingWindowKey(location) => {
+                Some(query_diagnostic("E4-04", MISSING_WINDOW_KEY, location))
             }
             Self::Invariant { .. } => None,
         }
@@ -141,8 +154,6 @@ pub enum InvariantViolation {
     /// A context metric that the base of another context metric reads (`E0C-64`), or a
     /// semi-additive branch in a `period_to_date` context query (`E0C-65`).
     ContextMetric,
-    /// A window metric (WIN-2), which E4 does not plan yet: it is never planned as its base.
-    WindowMetric,
     /// Context queries other than those the query's context metrics need, in the order of
     /// E4-8.8 (E4-8.2).
     UnplannedContextQuery,
@@ -170,6 +181,13 @@ impl fmt::Display for PlanError {
                 write!(
                     formatter,
                     "E4-02: {MISSING_TIME_KEY} at {}",
+                    location.pointer()
+                )
+            }
+            Self::MissingWindowKey(location) => {
+                write!(
+                    formatter,
+                    "E4-04: {MISSING_WINDOW_KEY} at {}",
                     location.pointer()
                 )
             }

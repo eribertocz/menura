@@ -20,7 +20,7 @@ const SLICE_VERSION: ContractVersion = ContractVersion {
 };
 
 /// The extension keys whose elements the slice compiles, each in data version 1 (DSC-4.2).
-const EXTENSIONS: [&str; 8] = [
+const EXTENSIONS: [&str; 9] = [
     "access",
     "additivity",
     "aggregate",
@@ -29,6 +29,7 @@ const EXTENSIONS: [&str; 8] = [
     "populations",
     "row_access",
     "security_context",
+    "window",
 ];
 
 /// The longest identifier (E0D-1.2).
@@ -118,6 +119,17 @@ mod tests {
         assert_eq!(contracts.len(), 14);
         assert!(contracts.contains(&"menura.migration_report"));
         assert!(EXTENSIONS.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    #[test]
+    fn dsc_4_2_the_window_extension_is_listed_once_window_queries_compile() {
+        let profile = capabilities().unwrap();
+        let window = profile
+            .extensions
+            .iter()
+            .find(|entry| entry.key == "window")
+            .expect("the window extension");
+        assert_eq!(window.versions, [1]);
     }
 
     #[test]

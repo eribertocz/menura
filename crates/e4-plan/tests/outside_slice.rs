@@ -94,7 +94,7 @@ fn vs_1_a_context_metric_is_an_internal_error() {
 }
 
 #[test]
-fn vs_1_a_window_metric_is_an_internal_error_never_planned_as_its_base() {
+fn win_6_1_a_window_metric_is_planned_by_its_window_query_never_as_its_base() {
     let mut window = order_count();
     window.window = Some(WindowMetric {
         base: name("TOTAL_AMOUNT"),
@@ -104,7 +104,7 @@ fn vs_1_a_window_metric_is_an_internal_error_never_planned_as_its_base() {
             grain: Grain::Month,
         },
     });
-    assert_eq!(plan_with_metric(window), InvariantViolation::WindowMetric);
+    assert_eq!(plan_with_metric(window), InvariantViolation::ContextMetric);
 }
 
 #[test]

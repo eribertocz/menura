@@ -142,9 +142,8 @@ pub(crate) struct ExpandedMetric<'model> {
 /// derived metric; [`InvariantViolation::ComponentMismatch`] for a metric without an
 /// expression or whose aggregates do not match its components;
 /// [`InvariantViolation::UntypedExpression`] for an input without a type; and
-/// [`InvariantViolation::ContextMetric`] for a context metric E4 does not plan yet, or one
-/// read by the base of another; and [`InvariantViolation::WindowMetric`] for a window metric,
-/// read by the query or through derived metrics.
+/// [`InvariantViolation::ContextMetric`] for a context or window metric read by the base of
+/// another.
 pub(crate) fn expand<'model>(
     path: &MetricPath,
     position: usize,
@@ -237,10 +236,7 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
             .expression
             .as_ref()
             .ok_or(InvariantViolation::ComponentMismatch)?;
-        if metric.window.is_some() {
-            return Err(InvariantViolation::WindowMetric);
-        }
-        if metric.context.is_some() {
+        if metric.context.is_some() || metric.window.is_some() {
             return self.context(metric, expression);
         }
         if !is_derived(expression) {
@@ -260,8 +256,8 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
     /// `expression`, from the base at the result rows (E4-8.1) and the base in its context
     /// query, whose components a `Lookup` attaches (E4-8.7). A `share_of_total` divides the
     /// first by the second, a 64-bit float that is NULL when either is NULL or the divisor is
-    /// zero (E4-8.3, CTX-3.4, E6-4.6); a `period_to_date` and a `prior_period` are the second
-    /// (E4-8.4, E4-8.5).
+    /// zero (E4-8.3, CTX-3.4, E6-4.6); a `period_to_date`, a `prior_period` and a window
+    /// metric are the second (E4-8.4, E4-8.5, WIN-6.1).
     fn context(
         &mut self,
         metric: &Metric,

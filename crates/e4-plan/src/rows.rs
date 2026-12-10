@@ -17,6 +17,7 @@ use crate::layout::Layout;
 use crate::nodes::{component_expression, compute_dimensions, deduplicate};
 use crate::query_filter::QueryPredicate;
 use crate::to_date::ToDateStep;
+use crate::window::WindowStep;
 use crate::{followed, joins, policy_visits, scan, visibility};
 
 /// Where the rows of a branch are read from.
@@ -56,6 +57,9 @@ pub(crate) struct RowsRequest<'request> {
     /// The `ToDate` of a branch of a `period_to_date` context query, which follows the query
     /// filters and precedes the `Deduplicate`, whose group then reads its period (E4-8.5).
     pub(crate) to_date: Option<&'request ToDateStep>,
+    /// The `Window` of a branch of a window query, which follows the query filters and
+    /// precedes the `Deduplicate`, whose group then reads its period (WIN-6.2).
+    pub(crate) window: Option<&'request WindowStep>,
 }
 
 /// Builds the rows that take the place of the home rows, with the given home columns.
@@ -64,7 +68,7 @@ pub(crate) type ReplacedHome<'build> =
 
 /// The rows of the branch of `source` for `request`: its visible home rows, joined along its
 /// join tree, filtered by the predicate, with its expression dimensions computed, repeated by
-/// its `ToDate` when it has one, then
+/// its `ToDate` or its `Window` when it has one, then
 /// deduplicated per (key values, home row) when the
 /// branch joins and has components (E4-4.0a to E4-4.0f). Replaced home rows are joined and
 /// filtered the same way, and never deduplicated: they have no home row identity.
@@ -112,19 +116,31 @@ pub(crate) fn branch_rows(
     if let Some(computed) = request.computed {
         node = compute_dimensions(node, computed)?;
     }
-    let mut group = request.keys;
-    if let Some(step) = request.to_date {
-        let origin = Origin::Model(home.location.clone());
-        node = step
-            .node(node, origin.clone())
-            .map_err(|violation| PlanError::invariant(violation, &origin))?;
-        group = &step.keys;
-    }
+    let steps = (request.to_date, request.window);
+    let (mut node, group) = repeated(node, request.keys, steps, home)?;
     if let Some(identity) = identity {
         let origin = Origin::Model(home.location.clone());
         node = deduplicate(node, group, identity.clone(), origin);
     }
     Ok(node)
+}
+
+/// `node` repeated by the `ToDate` or the `Window` of `steps`, when there is one, and the
+/// group of its `Deduplicate`: `keys`, or the keys of the step, whose time key reads the period
+/// (E4-8.5, WIN-6.2).
+fn repeated<'request>(
+    node: PlanNode,
+    keys: &'request [NamedExpression],
+    steps: (Option<&'request ToDateStep>, Option<&'request WindowStep>),
+    home: &Dataset,
+) -> Result<(PlanNode, &'request [NamedExpression]), PlanError> {
+    let origin = Origin::Model(home.location.clone());
+    let fail = |violation| PlanError::invariant(violation, &origin);
+    match steps {
+        (Some(step), _) => Ok((step.node(node, origin.clone()).map_err(fail)?, &step.keys)),
+        (None, Some(step)) => Ok((step.node(node, origin.clone()).map_err(fail)?, &step.keys)),
+        (None, None) => Ok((node, keys)),
+    }
 }
 
 /// Every column the rows read: the fields of `request`, those of its expression dimensions

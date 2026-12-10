@@ -11,7 +11,7 @@ use std::num::NonZeroU64;
 use menura_contracts::types::common::Grain;
 use menura_model::internal_model::{
     ContextModifier, FieldPath, InternalModel, Metric, NormalizedName, RemovedDimensions,
-    SourceLocation,
+    SourceLocation, WindowFrame,
 };
 use menura_representations::bound_query::{
     BoundDimension, BoundDimensionKind, BoundMetric, BoundMetricKind, BoundQuery, BoundQueryParts,
@@ -27,8 +27,10 @@ use crate::context_time::{QueryTime, query_time};
 use crate::error::InvariantViolation;
 use crate::query_filter::RangeShift;
 use crate::to_date::{ToDatePlan, to_date_plan};
+use crate::window::{WindowPlan, window_plan};
 
-/// One context query of a query (E4-8.2).
+/// One context query of a query (E4-8.2), or one window query (WIN-6.1), which is planned the
+/// same way.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContextQuery {
     /// The bound query Q<sub>C</sub>: the query with the base as its only metric, without
@@ -43,8 +45,8 @@ pub struct ContextQuery {
     /// The positions, among the query's dimensions, of the dimensions it keeps, in order:
     /// its dimension `i` is the query dimension `kept[i]` (E4-8.3).
     kept: Vec<usize>,
-    /// For `period_to_date` and `prior_period`, the time key of its branches (E4-8.4 to
-    /// E4-8.6).
+    /// For `period_to_date`, `prior_period` and a window, the time key of its branches (E4-8.4
+    /// to E4-8.6, WIN-5).
     time: Option<TimeKey>,
     /// Where the query metric that reads the first context metric is written.
     reader: QueryLocation,
@@ -104,13 +106,39 @@ impl ContextQuery {
         &self.kept
     }
 
-    /// The modifier type, as `reason` names it (PLN-7.3).
+    /// The modifier type, as `reason` names it (PLN-7.3), or the window type of a window
+    /// query (WIN-6.5).
     pub(crate) fn modifier_type(&self) -> &'static str {
-        match self.key.modifier {
+        match &self.key.modifier {
             NormalizedModifier::ShareOfTotal(_) => "share_of_total",
             NormalizedModifier::PeriodToDate { .. } => "period_to_date",
             NormalizedModifier::PriorPeriod { .. } => "prior_period",
+            NormalizedModifier::Window {
+                frame: WindowFrame::Cumulative,
+                ..
+            } => "cumulative",
+            NormalizedModifier::Window {
+                frame: WindowFrame::Trailing { .. },
+                ..
+            } => "trailing",
         }
+    }
+
+    /// For a `trailing` window query, its `periods` and `grain`, as `reason` names them
+    /// (WIN-6.5); `None` otherwise.
+    pub(crate) fn trailing_extent(&self) -> Option<String> {
+        match &self.key.modifier {
+            NormalizedModifier::Window {
+                frame: WindowFrame::Trailing { periods, grain },
+                ..
+            } => Some(format!("{periods} periods of grain {}", grain_name(*grain))),
+            _ => None,
+        }
+    }
+
+    /// Whether it is a window query (WIN-6.1) rather than a context query.
+    pub(crate) fn is_window(&self) -> bool {
+        matches!(self.key.modifier, NormalizedModifier::Window { .. })
     }
 
     /// For `period_to_date`, the `ToDate` of its branches, or `Err` with the location of
@@ -119,9 +147,21 @@ impl ContextQuery {
     /// `E4-02` at the same point.
     pub(crate) fn to_date(&self) -> Result<Option<&ToDatePlan>, &QueryLocation> {
         match &self.time {
-            None | Some(TimeKey::Shifted(_)) => Ok(None),
+            None | Some(TimeKey::Shifted(_) | TimeKey::Windowed(_) | TimeKey::NoWindowKey) => {
+                Ok(None)
+            }
             Some(TimeKey::Found(plan)) => Ok(Some(plan)),
             Some(TimeKey::Missing) => Err(&self.reader),
+        }
+    }
+
+    /// For a window query, the `Window` of its branches, or `Err` with the location of
+    /// `E4-04` (WIN-5.2, WIN-5.4); `Ok(None)` for a context query.
+    pub(crate) fn window(&self) -> Result<Option<&WindowPlan>, &QueryLocation> {
+        match &self.time {
+            Some(TimeKey::Windowed(plan)) => Ok(Some(plan)),
+            Some(TimeKey::NoWindowKey) => Err(&self.reader),
+            _ => Ok(None),
         }
     }
 
@@ -171,6 +211,11 @@ enum TimeKey {
     Shifted(ShiftedTime),
     /// The query lacks it: `E4-02` at the query metric that reads the context metric.
     Missing,
+    /// A window: the branches repeat their rows by this `Window` (WIN-6.2).
+    Windowed(WindowPlan),
+    /// A window whose time key the query lacks: `E4-04` at the query metric that reads the
+    /// window metric (WIN-5.2, WIN-5.4).
+    NoWindowKey,
 }
 
 /// A context query with the branches E3 resolved for it.
@@ -213,6 +258,14 @@ enum NormalizedModifier {
         /// The number of units shifted back.
         offset: NonZeroU64,
     },
+    /// A window: its `time_dimension`, `type`, `periods` and `grain` (WIN-6.1). A window query
+    /// is never shared with a context query.
+    Window {
+        /// The time dimension.
+        time_dimension: FieldPath,
+        /// The type, with `periods` and `grain` for `trailing`.
+        frame: WindowFrame,
+    },
 }
 
 /// The context queries of one query, in the order of E4-8.8, as the expansion of its metrics
@@ -244,25 +297,49 @@ impl<'query> ContextRegistry<'query> {
     ///
     /// # Errors
     ///
-    /// [`InvariantViolation::ContextMetric`] for a metric without the context extension, or
-    /// with a modifier E4 does not plan yet.
+    /// [`InvariantViolation::ContextMetric`] for a metric with neither the context nor the
+    /// window extension.
     pub(crate) fn register(
         &mut self,
         metric: &Metric,
         base: MetricPath,
         origin: &QueryLocation,
     ) -> Result<usize, InvariantViolation> {
-        let context = metric
-            .context
-            .as_ref()
-            .ok_or(InvariantViolation::ContextMetric)?;
-        let modifier = self.normalized(&context.modifier);
+        let modifier = match (&metric.context, &metric.window) {
+            (Some(context), _) => self.normalized(&context.modifier),
+            (None, Some(window)) => NormalizedModifier::Window {
+                time_dimension: window.time_dimension.clone(),
+                frame: window.frame,
+            },
+            (None, None) => return Err(InvariantViolation::ContextMetric),
+        };
         let key = ContextKey { base, modifier };
         if let Some(position) = self.found.iter().position(|found| found.key == key) {
             return Ok(position);
         }
+        let (kept, time, without_range) = self.shape(&key.modifier);
+        let query = self.context_query(&key.base, &kept, without_range, origin);
+        self.found.push(ContextQuery {
+            query,
+            metric: metric.name.clone(),
+            location: metric.location.clone(),
+            kept,
+            time,
+            reader: origin.clone(),
+            key,
+        });
+        Ok(self.found.len() - 1)
+    }
+
+    /// What the context or window query of `modifier` keeps: the positions of the query
+    /// dimensions it keeps, the time key of its branches, and the time dimension whose
+    /// `date_range` it drops (E4-8.3 to E4-8.5, WIN-6.1).
+    fn shape<'modifier>(
+        &self,
+        modifier: &'modifier NormalizedModifier,
+    ) -> (Vec<usize>, Option<TimeKey>, Option<&'modifier FieldPath>) {
         let all: Vec<usize> = (0..self.query.columns().dimensions().count()).collect();
-        let (kept, time, without_range) = match &key.modifier {
+        match modifier {
             NormalizedModifier::ShareOfTotal(kept) => (kept.clone(), None, None),
             NormalizedModifier::PeriodToDate {
                 time_dimension,
@@ -284,18 +361,18 @@ impl<'query> ContextRegistry<'query> {
                 Some(self.shifted_time(time_dimension, *grain, *offset)),
                 None,
             ),
-        };
-        let query = self.context_query(&key.base, &kept, without_range, origin);
-        self.found.push(ContextQuery {
-            query,
-            metric: metric.name.clone(),
-            location: metric.location.clone(),
-            kept,
-            time,
-            reader: origin.clone(),
-            key,
-        });
-        Ok(self.found.len() - 1)
+            NormalizedModifier::Window {
+                time_dimension,
+                frame,
+            } => (
+                all,
+                Some(
+                    window_plan(self.query, self.model, time_dimension, *frame)
+                        .map_or(TimeKey::NoWindowKey, TimeKey::Windowed),
+                ),
+                Some(time_dimension),
+            ),
+        }
     }
 
     /// `modifier` normalized as E4-8.2 compares it.
@@ -419,6 +496,17 @@ fn dimension_field(dimension: &BoundDimension) -> Option<&FieldPath> {
     match &dimension.kind {
         BoundDimensionKind::Field { field, .. } => Some(field),
         BoundDimensionKind::Expression { .. } => None,
+    }
+}
+
+/// The name of `grain`, as the model writes it.
+fn grain_name(grain: Grain) -> &'static str {
+    match grain {
+        Grain::Day => "day",
+        Grain::Week => "week",
+        Grain::Month => "month",
+        Grain::Quarter => "quarter",
+        Grain::Year => "year",
     }
 }
 

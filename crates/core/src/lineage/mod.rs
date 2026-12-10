@@ -21,7 +21,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use crate::compile::InternalError;
-use metrics::metrics_read;
+use metrics::{metrics_read, window_time_dimensions};
 use names::{model_inputs, written_name};
 use policies::applied_policies;
 use provenance::{NodeLineage, Provenance};
@@ -141,9 +141,11 @@ fn entry(
             column: read.column.clone(),
         })
         .collect();
+    let mut fields = provenance.fields.clone();
+    fields.extend(window_time_dimensions(&metrics, inputs.model));
     Ok(Lineage {
         output: name.to_owned(),
-        model_inputs: model_inputs(&provenance.fields, &metrics, &provenance.relationships),
+        model_inputs: model_inputs(&fields, &metrics, &provenance.relationships),
         physical_inputs,
         summary: reads
             .summary

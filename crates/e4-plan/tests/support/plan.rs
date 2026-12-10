@@ -21,6 +21,7 @@ pub fn kind(node: &PlanNode) -> &'static str {
         Operation::Stitch { .. } => "Stitch",
         Operation::Lookup { .. } => "Lookup",
         Operation::ToDate { .. } => "ToDate",
+        Operation::Window { .. } => "Window",
         Operation::Project { .. } => "Project",
         Operation::Sort { .. } => "Sort",
         Operation::Limit { .. } => "Limit",

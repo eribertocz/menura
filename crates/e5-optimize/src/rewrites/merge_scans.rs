@@ -14,7 +14,8 @@ use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, Rewrit
 mod rows;
 
 /// The failed condition of a branch that holds a semi-additive plan (E5-3.4a).
-const SEMI_ADDITIVE: &str = "the branch has a Population, Snapshot or Periods node (E5-3.4a)";
+const SEMI_ADDITIVE: &str =
+    "the branch has a Population, Snapshot, Periods or Window node (E5-3.4a)";
 /// The failed condition of a branch no earlier branch matches (E5-3.4a).
 const NOT_IDENTICAL: &str = "no earlier branch is identical except for its components (E5-3.4a)";
 
@@ -178,11 +179,15 @@ fn rejected(failed_condition: &str) -> RewriteOutcome {
     }
 }
 
-/// Whether the plan rooted at `node` has a `Population`, `Snapshot` or `Periods` node.
+/// Whether the plan rooted at `node` has a `Population`, `Snapshot`, `Periods` or `Window`
+/// node, which E5-3.4a never merges.
 fn has_semi_additive_node(node: &PlanNode) -> bool {
     matches!(
         node.operation(),
-        Operation::Population { .. } | Operation::Snapshot { .. } | Operation::Periods { .. }
+        Operation::Population { .. }
+            | Operation::Snapshot { .. }
+            | Operation::Periods { .. }
+            | Operation::Window { .. }
     ) || node.inputs().into_iter().any(has_semi_additive_node)
 }
 

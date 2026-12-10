@@ -24,13 +24,8 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         Operation::Filter { .. } | Operation::ShiftedFilter { .. } => {
             add_filter_reads(operation, columns);
         }
-        Operation::PeriodRange {
-            coverage: column, ..
-        }
-        | Operation::ToDate {
-            dimension: column, ..
-        } => {
-            columns.insert(column.as_str().to_owned());
+        Operation::PeriodRange { .. } | Operation::ToDate { .. } | Operation::Window { .. } => {
+            columns.extend(time_column(operation));
         }
         Operation::Deduplicate {
             group, identity, ..
@@ -64,6 +59,22 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         | Operation::Periods { .. }
         | Operation::Snapshot { .. }
         | Operation::Limit { .. } => {}
+    }
+}
+
+/// The one column a `PeriodRange`, `ToDate` or `Window` reads: its coverage or time value.
+fn time_column(operation: &Operation) -> Option<String> {
+    match operation {
+        Operation::PeriodRange {
+            coverage: column, ..
+        }
+        | Operation::ToDate {
+            dimension: column, ..
+        }
+        | Operation::Window {
+            dimension: column, ..
+        } => Some(column.as_str().to_owned()),
+        _ => None,
     }
 }
 
