@@ -408,7 +408,7 @@ fn vs_1_a_context_metric_read_as_an_input_is_an_internal_error() {
 }
 
 #[test]
-fn win_6_1_a_window_metric_read_as_an_input_is_planned_by_its_window_query_never_as_its_base() {
+fn win_6_1_a_window_metric_read_as_an_input_whose_expression_is_not_agg_of_its_base_is_internal() {
     let model = changed_model("SALES_TO_BUDGET", |metric| {
         metric.window = Some(WindowMetric {
             base: name("SALES_TOTAL"),

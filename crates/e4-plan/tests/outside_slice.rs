@@ -94,7 +94,7 @@ fn vs_1_a_context_metric_is_an_internal_error() {
 }
 
 #[test]
-fn win_6_1_a_window_metric_is_planned_by_its_window_query_never_as_its_base() {
+fn win_6_1_a_window_metric_whose_expression_is_not_agg_of_its_base_is_internal() {
     let mut window = order_count();
     window.window = Some(WindowMetric {
         base: name("TOTAL_AMOUNT"),
