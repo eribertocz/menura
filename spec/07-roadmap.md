@@ -100,7 +100,7 @@ their own roadmaps in their own repositories.
 | Standard calendar | Time fields of the model | MVP |
 | Fiscal and custom calendars | Calendar extension: explicit field mapping | After |
 | Moving windows, running totals | Window extension (deferred by Apache Ossie) | After |
-| Ranking and top N per group | Query extension | After |
+| Ranking and top N per group | Query extension (`rankings`, ranking extension) | After |
 | Metric templates applied to many metrics | Template extension | After |
 | Query parameters | Query extension | After |
 | Display formats | Metadata passed through to hosts | After |
@@ -111,7 +111,7 @@ their own roadmaps in their own repositories.
 
 | ID | Item |
 |---|---|
-| F1 | Moving windows and running totals (window extension, 1.5.0); ranking and top N per group (planned for 1.5.0) |
+| F1 | Moving windows and running totals (window extension, 1.5.0); ranking and top N per group (ranking extension, 1.5.0); in the SQL form, with F28 |
 | F2 | Predicates on metric values (`HAVING`) |
 | F3 | Subtotals (`ROLLUP`, `CUBE`, `GROUPING SETS`) |
 | F4 | Row listings without aggregation |
@@ -137,7 +137,7 @@ their own roadmaps in their own repositories.
 | F24 | Done: the project is named Menura (`menura`); the former name is accepted through major version 1 of the contracts (CON-0.5) |
 | F26 | Natural-language translator module (separate repository) |
 | F27 | Filling time gaps with an explicit time spine |
-| F28 | Layer 2 SQL growth, one construct per release with its suite cases: many-to-one `JOIN`, `HAVING`, CTEs and subqueries, other join types, set operators, until full Layer 2 conformance |
+| F28 | Layer 2 SQL growth, one construct per release with its suite cases: many-to-one `JOIN`, `HAVING`, CTEs and subqueries, other join types, set operators, ranking window functions over `AGG` terms lowered to `Rank` (RNK-1.3), until full Layer 2 conformance |
 | F29 | Scheduled for 0.9.0: `menura-mcp` (ARC-6.1, ARC-6.2, decision 0007) |
 | F30 | An in-toto Statement v1 export of the audit record (PLN-6) and the plan, built by an external adapter, never by the core (after 0.7.0) |
 | F31 | A limited Kani pilot on small pure functions, with stated properties and limits; never presented as a global proof |

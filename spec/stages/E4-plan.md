@@ -34,6 +34,8 @@ lowering, with row policies, additivity rules and context modifiers applied.
 
 The window extension adds the node `Window(input, dimension, window, keys)`, defined by WIN-6.2.
 
+The ranking extension adds the node `Rank(input, rankings)`, defined by RNK-6.2.
+
 - **E4-3.11** Every node carries its output schema (names, logical types, nullability) and its origin. Column names and the order of the inputs of a multi-node plan follow E6-4.12.
 
 ## E4-4 Branch plan
@@ -49,7 +51,7 @@ For each branch, in order:
 6. **E4-4.0g** `Aggregate` by the dimension keys with the branch's components.
 
 - **E4-4.1** Unmatched home rows fall into the NULL group of a dimension, including, along a temporal relationship, a row whose `from_time` no version covers (VAL-2.10). That group is kept, never dropped, so totals always add up; the explanation states when the plan can produce a NULL group and which relationship causes it.
-- **E4-4.2** A branch plan with no `Stitch`, no `Lookup` and no remaining `Deduplicate` after E5 is a **simple plan**; E6 generates it as one aggregate query over the joins.
+- **E4-4.2** A branch plan with no `Stitch`, no `Lookup` and no remaining `Deduplicate` after E5 is a **simple plan**; E6 generates it as one aggregate query over the joins, followed by the `Rank` and `Filter` of RNK-6.1 when the query has `rankings`.
 
 ## E4-5 Stitching branches
 
@@ -109,7 +111,7 @@ at the result rows, and once more in a modified context, the **context query** o
 | ID | Rule |
 |---|---|
 | E4-8.1 | **Result rows.** The query is planned as if it also selected B: B's components join the query's branches (E3) like those of any query metric. They supply B's value at each result row and their keys take part in stitching (E4-5.0a). B is an output column only if the query selects it. So the result rows of a context metric are those of its base without the modifier (CTX-3a.1, CTX-3a.4). |
-| E4-8.2 | **Context query.** The context query Q<sub>C</sub> of C is the bound query with B as its only metric, without `order_by` or `limit`, changed as E4-8.3 to E4-8.5 state for C's modifier, and keeping only the query's `paths` entries that its own branches use, so a context query never fails on an entry the query needs only for a removed dimension. It is planned by E3, E4 and E5 like a query, with its own branches, and is never stitched with the query's branches: it is read only through a `Lookup` (E4-8.7). A window query also reads the query's result keys (WIN-6.3). Every branch of Q<sub>C</sub> reads the visible rows of its datasets (E4-6.5, E4-6.8). Two context metrics share one context query when they have the same base and the same normalized modifier: the same `type`; for `share_of_total`, the same set of removed query dimensions (`all` removes every one); otherwise the same `time_dimension`, `grain` and `offset`, names compared under E0D-1.1. |
+| E4-8.2 | **Context query.** The context query Q<sub>C</sub> of C is the bound query with B as its only metric, without `order_by`, `limit` or `rankings`, changed as E4-8.3 to E4-8.5 state for C's modifier, and keeping only the query's `paths` entries that its own branches use, so a context query never fails on an entry the query needs only for a removed dimension. It is planned by E3, E4 and E5 like a query, with its own branches, and is never stitched with the query's branches: it is read only through a `Lookup` (E4-8.7). A window query also reads the query's result keys (WIN-6.3). Every branch of Q<sub>C</sub> reads the visible rows of its datasets (E4-6.5, E4-6.8). Two context metrics share one context query when they have the same base and the same normalized modifier: the same `type`; for `share_of_total`, the same set of removed query dimensions (`all` removes every one); otherwise the same `time_dimension`, `grain` and `offset`, names compared under E0D-1.1. |
 | E4-8.3 | **`share_of_total`.** Q<sub>C</sub> has the query's dimensions without the `remove` fields (none with `remove: "all"`), and the `time_grains` of the dimensions it keeps. Filters and the `date_range` are unchanged (CTX-3.3). The mapping matches each kept dimension. C's value is B at the result row divided by B in Q<sub>C</sub>, as a 64-bit float; it is NULL when either is NULL or the divisor is zero (CTX-3.4). |
 | E4-8.4 | **`prior_period`.** Q<sub>C</sub> has the query's dimensions and `time_grains`. A `date_range` on `time_dimension` is replaced by its shift: the range from the first day of the shifted query-grain period that contains `from` to the last day of the shifted query-grain period that contains `to`, each period shifted as CTX-3a.2 states. Every other filter, and a `date_range` on another dimension, is unchanged (CTX-3.2). The mapping matches every dimension other than `time_dimension`, and matches the time key of Q<sub>C</sub> with the result row's time key shifted as CTX-3a.2 states. C's value is B evaluated from the matched components. |
 | E4-8.5 | **`period_to_date`.** Q<sub>C</sub> has the query's dimensions and `time_grains`, and no `date_range` when the query's `date_range` is on `time_dimension`; every other filter is unchanged (CTX-3a.1). In each branch of Q<sub>C</sub>, a `ToDate` follows the query filters (E4-4.0d) and precedes the `Deduplicate` and the `Aggregate`. A row whose time value x lies in the query-grain period p is repeated once for each query-grain period t from p onwards that lies in the same `grain` period as p, with t as its time key (for week periods and `grain: year`, the ISO week-numbering year); a row with a NULL time value is removed. When the query's `date_range` is on `time_dimension`, only the periods t that overlap it are kept. The `Deduplicate` group includes t, so a home row counts once for each t (E4-4.0f). The mapping matches every dimension. C's value is B evaluated from the matched components. |
@@ -119,6 +121,8 @@ at the result rows, and once more in a modified context, the **context query** o
 | E4-8.9 | **Summaries.** E5-3.5 is not considered for a branch of Q<sub>C</sub> with a `ToDate`, nor for a branch with a `Window` (WIN-6.4). Every other branch of a context query uses a summary under the same conditions as a query branch, its own range being the one E4-8.3 to E4-8.5 give it (CTX-3.6). |
 
 ## E4-9 Order and limit
+
+With `rankings`, `Rank` and its `Filter` precede `Sort` and `Limit` (RNK-6.1), and `Sort` may read rank outputs.
 
 - **E4-9.1** `Sort` uses the query's explicit items only; ties are impossible because a limit requires a total order (QRY-4.6).
 - **E4-9.2** Without `order_by`, the row order is undefined, as in Apache Ossie.

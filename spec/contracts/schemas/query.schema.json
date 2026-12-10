@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eribertocz.github.io/menura/spec/contracts/query/1.1.0",
+  "$id": "https://eribertocz.github.io/menura/spec/contracts/query/1.2.0",
   "title": "Query document",
   "type": "object",
   "required": [
@@ -328,6 +328,71 @@
         "limit": {
           "type": "integer",
           "minimum": 1
+        },
+        "rankings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "output",
+              "order_by",
+              "method"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "output": {
+                "$ref": "#/$defs/reference"
+              },
+              "partition_by": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              },
+              "order_by": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "output",
+                    "direction",
+                    "nulls"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "output": {
+                      "$ref": "#/$defs/reference"
+                    },
+                    "direction": {
+                      "enum": [
+                        "asc",
+                        "desc"
+                      ]
+                    },
+                    "nulls": {
+                      "enum": [
+                        "first",
+                        "last"
+                      ]
+                    }
+                  }
+                }
+              },
+              "method": {
+                "enum": [
+                  "rank",
+                  "dense_rank"
+                ]
+              },
+              "keep": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
         },
         "namespace": {
           "enum": ["menura", "semantic_compiler"]

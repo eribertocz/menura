@@ -203,6 +203,17 @@
       ]
     },
     {
+      "name": "rank role (RNK-6.7)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/result_schema/0/role",
+          "value": "rank"
+        }
+      ]
+    },
+    {
       "name": "unknown role",
       "valid": false,
       "keywords": [
