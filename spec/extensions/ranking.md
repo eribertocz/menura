@@ -34,8 +34,8 @@ is deprecated when Apache Ossie defines ranking natively (section 4.3).
 | ID | Key | Required | Meaning |
 |---|---|---|---|
 | RNK-2.1 | `output` | Yes | Output name of the rank column, read as an alias (E1-5.1). |
-| RNK-2.2 | `partition_by` | No | Non-empty list of output names of query **dimensions**. Absent: the whole result is one partition. |
-| RNK-2.3 | `order_by` | Yes | Non-empty list of `{output, direction, nulls}`, in the shape of QRY-4.5: `output` names a dimension or metric output, `direction` is `asc` or `desc`, `nulls` is `first` or `last`. There are no defaults. |
+| RNK-2.2 | `partition_by` | No | Non-empty list of output names of query **dimensions**. Absent: the whole result is one partition. An item named twice partitions as if named once. |
+| RNK-2.3 | `order_by` | Yes | Non-empty list of `{output, direction, nulls}`, in the shape of QRY-4.5: `output` names a dimension or metric output, `direction` is `asc` or `desc`, `nulls` is `first` or `last`. There are no defaults. An output named again after its first item changes no rank. |
 | RNK-2.4 | `method` | Yes | `rank` (ties share a rank and leave gaps: 1, 1, 3) or `dense_rank` (no gaps: 1, 1, 2). |
 | RNK-2.5 | `keep` | No | A positive integer N, read as `limit` is (QRY-4.6): keep only the rows whose rank is at most N. |
 | RNK-2.6 | — | — | Any other key, a missing required key, an empty list, a value outside its set or a `keep` that is not a positive integer is `E_INVALID_QUERY`, checked with the JSON Schema (E1-2.1). `row_number` is outside the set (RNK-4.6). |
@@ -88,18 +88,18 @@ let P be its `partition_by` outputs and O = (o<sub>1</sub>, …, o<sub>m</sub>) 
 | RNK-6.2 | **`Rank` node.** `Rank(input, rankings)` adds to each row of `input` one column per entry, whose value is RNK-4.4 computed over every row of `input`. It never adds or removes a row. |
 | RNK-6.3 | **Context and window queries.** Q<sub>C</sub> (E4-8.2) and Q<sub>W</sub> (WIN-6.1) never have `rankings`. |
 | RNK-6.4 | **Optimization.** No rewrite of E5 removes, moves or changes a `Rank` or its `Filter`; E5-3.1a never counts a rank output as a column read by a branch. |
-| RNK-6.5 | **Explanation.** E4 records one `RNK-6.5` entry per `rankings` entry, in index order, subject `output:<name>` of its rank output (PLN-7.2). `decision` names the method and states whether the entry removes rows (`keep`); `reason` names the `partition_by` outputs and each `order_by` output with its direction and NULL placement, never the `keep` value (PLN-4.2). |
-| RNK-6.6 | **Lineage.** The branches behind a rank column (PLN-4.8) are those behind its `partition_by` and `order_by` outputs, so its `model_inputs`, `physical_inputs`, `summary` and `security_policies` follow PLN-4.4 to PLN-4.7 over them. `keep` changes no other column's lineage. |
+| RNK-6.5 | **Explanation.** E4 records one `RNK-6.5` entry per `rankings` entry, in index order, subject `output:<name>` of its rank output (PLN-7.2). `decision` is `rank, keeps the first rows` or `rank, removes no rows` with `dense_rank` in place of `rank` for that method, the first when the entry has `keep`; `reason` names the `partition_by` outputs and each `order_by` output with its direction and NULL placement, never the `keep` value (PLN-4.2). |
+| RNK-6.6 | **Lineage.** A rank column's `model_inputs`, `physical_inputs` and `security_policies` are the union, without duplicates and ordered as PLN-4.4, PLN-4.5 and PLN-4.7 state, of the same members of the lineage entries of its `partition_by` and `order_by` outputs. Its `summary` follows PLN-4.6 over the branches behind those outputs (PLN-4.8). `keep` changes no other column's lineage. |
 | RNK-6.7 | **Result schema.** Each rank output is a `result_schema` column with `role: rank` (PLN-1), a 64-bit signed integer, never nullable (RNK-4.4). `role: rank` appears only in the plan of a query that has `rankings`, so a consumer that never sends `rankings` never meets the value; that is why widening the `role` set is a minor change of the compiled plan contract (architecture section 3.3). |
 
 ## RNK-7 Generation
 
 | ID | Rule |
 |---|---|
-| RNK-7.1 | **Window functions.** `Rank` is generated as one common table expression (E6-4.4) over its input, with the standard `RANK()` or `DENSE_RANK()` window function per entry, `PARTITION BY` its `partition_by` outputs and `ORDER BY` its `order_by` outputs, each with `ASC`/`DESC` and an explicit `NULLS FIRST`/`NULLS LAST` (E6-4.8), cast to the 64-bit signed integer type of the dialect (E6-4.5). It reads the outputs after their cast (RNK-4), never the components. |
+| RNK-7.1 | **Window functions.** `Rank` is generated as one common table expression (E6-4.4) over its input, with the standard `RANK()` or `DENSE_RANK()` window function per entry, `PARTITION BY` its `partition_by` outputs and `ORDER BY` its `order_by` outputs, each with `ASC`/`DESC` and an explicit `NULLS FIRST`/`NULLS LAST`, as E6-4.8 requires of a query `ORDER BY`, cast to the 64-bit signed integer type of the dialect (E6-4.5). It reads the outputs after their cast (RNK-4), never the components. |
 | RNK-7.2 | **Keep.** The `Filter` of RNK-6.1 is a separate common table expression with a `WHERE` over the rank columns; `QUALIFY` is never generated. `keep` integers are literals (E6-4.11). |
 | RNK-7.3 | **Origin and order.** `Rank` has query origin and holds no value. Its input is emitted before it (E6-4.12). The SQL shape is fixed by golden files (E6-4.14); its meaning is RNK-4. |
-| RNK-7.4 | **ClickHouse.** `rank()` and `dense_rank()` return an unsigned integer and are cast to `Int64` (E6-7.9). Partition keys compare NULL equal to NULL (E6-7.4); order keys follow E6-7.14 (NaN after every number, `uuid` as text) and E6-7.15; text compares by bytes of UTF-8, which is code-point order. No setting that is experimental or absent from E6-7.8 is needed. |
+| RNK-7.4 | **ClickHouse.** `rank()` and `dense_rank()` return an unsigned integer and are cast to `Int64` (E6-7.9). Partition keys compare NULL equal to NULL (E6-7.4) and NaN equal to NaN (E6-7.14); order keys follow E6-7.14 (NaN after every number, `uuid` as text) and E6-7.15; text compares by bytes of UTF-8, which is code-point order. No setting that is experimental or absent from E6-7.8 is needed. |
 
 ## RNK-8 Diagnostics
 
