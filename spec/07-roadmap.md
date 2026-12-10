@@ -76,9 +76,10 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.3.0 | Coverage grain and base relation of summary checks: integrity-checks contract 1.5.0 (Mergus #700) |
 | 1.4.0 | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
 | 1.5.0 | Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter) |
-| 1.x | Layer 2 SQL growth (F28) |
-| 1.6.0 | Fiscal and custom calendars |
-| 1.7.0 | Metric templates and query parameters |
+| 1.6.0 | Layer 2 SQL growth, first construct (F28): `JOIN` along `ManyToOne` relationships, the Apache Ossie Layer 2 cases without fan-out |
+| 1.x | Layer 2 SQL growth, later constructs (F28): fan-out and chasm traps, other join types, CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals |
+| 1.7.0 | Fiscal and custom calendars |
+| 1.8.0 | Metric templates and query parameters |
 | 1.x | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
 
 Modules outside the compiler (executor, natural-language translator, gateway, pipelines) have
