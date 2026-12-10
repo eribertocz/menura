@@ -59,13 +59,7 @@ fn visit(
                 .collect();
             with_branches(node, branches)
         }
-        Operation::Lookup { .. } => {
-            let value_reads = lookup_value_reads(node, &reads);
-            map_inputs(node, |position, input| {
-                let input_reads = if position == 0 { &reads } else { &value_reads };
-                visit(input, &child(path, position), input_reads, records)
-            })
-        }
+        Operation::Lookup { .. } => visit_lookup(node, path, &reads, records),
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
         | Operation::SemiJoin { input, .. }
@@ -85,6 +79,21 @@ fn visit(
         | Operation::PeriodRange { .. }
         | Operation::FullJoin { .. } => node.clone(),
     }
+}
+
+/// The rewrite of the `Lookup` `node`: its result rows read `reads`, and its context query
+/// also the columns the `Lookup` reads from it.
+fn visit_lookup(
+    node: &PlanNode,
+    path: &[usize],
+    reads: &ColumnNames,
+    records: &mut Vec<RewriteRecord>,
+) -> PlanNode {
+    let value_reads = lookup_value_reads(node, reads);
+    map_inputs(node, |position, input| {
+        let input_reads = if position == 0 { reads } else { &value_reads };
+        visit(input, &child(path, position), input_reads, records)
+    })
 }
 
 /// The rewrite of the `Join` `node` of inputs `left` and `right`: removed when no later node
