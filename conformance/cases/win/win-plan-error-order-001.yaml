@@ -1,0 +1,17 @@
+id: win-plan-error-order-001
+rules: [E2-5.4, E4-04, E4-02]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics:
+      - {"metric": "billed_running", "alias": "billed_running"}
+      - {"metric": "billed_year_to_date", "alias": "billed_year_to_date"}
+expect:
+  outcome: "error"
+  error: "E4-02"
+  location: {document: "query", pointer: "/query/metrics/1"}

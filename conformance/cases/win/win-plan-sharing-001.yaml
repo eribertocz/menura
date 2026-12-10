@@ -1,0 +1,25 @@
+id: win-plan-sharing-001
+rules: [WIN-6.1, WIN-6.5, E4-8.2, E4-8.8, PLN-7.3]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed_trailing", "alias": "billed_trailing"}
+      - {"metric": "billed_share", "alias": "billed_share"}
+      - {"metric": "billed_trailing_again", "alias": "billed_trailing_again"}
+      - {"metric": "billed_running", "alias": "billed_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "date_range": {"dimension": "invoices.invoice_date", "from": "2025-01-01", "to": "2025-12-31"}}}
+expect:
+  outcome: "plan"
+  sql: win-plan-sharing-001.sql
+  sql_clickhouse: win-plan-sharing-001.clickhouse.sql
+  explanation: [DEV-4, E4-8.2, WIN-6.1, WIN-6.1]
+  tolerance: 1.0e-9
+  row_order: "any"
+  rows: win-plan-sharing-001.csv

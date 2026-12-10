@@ -1,0 +1,22 @@
+id: win-plan-time-filter-001
+rules: [WIN-4.3, WIN-4.2, WIN-6.1]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_running", "alias": "billed_running"}
+    filter: "invoices.invoice_date >= DATE '2025-04-01'"
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
+expect:
+  outcome: "plan"
+  sql: win-plan-time-filter-001.sql
+  sql_clickhouse: win-plan-time-filter-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-time-filter-001.csv

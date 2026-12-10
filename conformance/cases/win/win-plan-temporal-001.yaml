@@ -1,0 +1,21 @@
+id: win-plan-temporal-001
+rules: [WIN-4.7, VAL-2.8, VAL-2.11]
+model: win-plan-temporal
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customer_versions.segment", "sales.sold_on"]
+    metrics:
+      - {"metric": "sale_count", "alias": "sale_count"}
+      - {"metric": "sale_count_running", "alias": "sale_count_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}]}}
+expect:
+  outcome: "plan"
+  sql: win-plan-temporal-001.sql
+  sql_clickhouse: win-plan-temporal-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-temporal-001.csv

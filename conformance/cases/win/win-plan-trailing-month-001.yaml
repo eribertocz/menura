@@ -1,0 +1,23 @@
+id: win-plan-trailing-month-001
+rules: [WIN-4.1, WIN-4.2, WIN-4.9, PLN-4.4, WIN-5.1, WIN-5.4, WIN-6.1, WIN-6.2, WIN-6.3, WIN-7.1, WIN-7.2, WIN-7.3, E4-8.7, E6-4.11, E6-4.12, E6-4.14]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_trailing", "alias": "billed_trailing"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "date_range": {"dimension": "invoices.invoice_date", "from": "2025-01-01", "to": "2025-12-31"}}}
+expect:
+  outcome: "plan"
+  sql: win-plan-trailing-month-001.sql
+  sql_clickhouse: win-plan-trailing-month-001.clickhouse.sql
+  explanation: [DEV-4, WIN-6.1]
+  lineage: win-plan-trailing-month-001.lineage.json
+  row_order: "any"
+  rows: win-plan-trailing-month-001.csv

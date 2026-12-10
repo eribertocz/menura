@@ -1,0 +1,21 @@
+id: win-plan-fan-out-001
+rules: [WIN-4.2, WIN-6.2, E4-4.0e, E4-4.0f]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["segments.segment", "invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_running", "alias": "billed_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
+expect:
+  outcome: "plan"
+  sql: win-plan-fan-out-001.sql
+  sql_clickhouse: win-plan-fan-out-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-fan-out-001.csv

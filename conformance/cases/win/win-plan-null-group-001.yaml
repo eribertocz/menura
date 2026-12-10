@@ -1,0 +1,21 @@
+id: win-plan-null-group-001
+rules: [WIN-4.7, WIN-4.2, E4-4.1, E4-5.0a]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region", "invoices.invoice_date"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_running", "alias": "billed_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
+expect:
+  outcome: "plan"
+  sql: win-plan-null-group-001.sql
+  sql_clickhouse: win-plan-null-group-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-null-group-001.csv

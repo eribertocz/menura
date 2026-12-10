@@ -1,0 +1,21 @@
+id: win-plan-distinct-001
+rules: [WIN-3.1, WIN-4.2]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.invoice_date"]
+    metrics:
+      - {"metric": "buyer_count", "alias": "buyer_count"}
+      - {"metric": "buyers_trailing", "alias": "buyers_trailing"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "date_range": {"dimension": "invoices.invoice_date", "from": "2025-01-01", "to": "2026-12-31"}}}
+expect:
+  outcome: "plan"
+  sql: win-plan-distinct-001.sql
+  sql_clickhouse: win-plan-distinct-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-distinct-001.csv

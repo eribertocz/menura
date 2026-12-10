@@ -1,0 +1,22 @@
+id: win-plan-iso-week-001
+rules: [WIN-4.1, WIN-5.1, WIN-5.4, WIN-7.3, E6-4.10]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "Asia/Tokyo"
+  query:
+    dimensions: ["visits.visited_at"]
+    metrics:
+      - {"metric": "visit_count", "alias": "visit_count"}
+      - {"metric": "visits_trailing", "alias": "visits_trailing"}
+      - {"metric": "visits_running", "alias": "visits_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "visits.visited_at", "grain": "week"}]}}
+expect:
+  outcome: "plan"
+  sql: win-plan-iso-week-001.sql
+  sql_clickhouse: win-plan-iso-week-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-iso-week-001.csv

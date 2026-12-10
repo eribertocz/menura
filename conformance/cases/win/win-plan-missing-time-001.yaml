@@ -1,0 +1,17 @@
+id: win-plan-missing-time-001
+rules: [E4-04, WIN-5.2, WIN-8]
+model: win-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics:
+      - {"metric": "billed", "alias": "billed"}
+      - {"metric": "billed_running", "alias": "billed_running"}
+expect:
+  outcome: "error"
+  error: "E4-04"
+  location: {document: "query", pointer: "/query/metrics/1"}

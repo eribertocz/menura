@@ -1,0 +1,114 @@
+WITH
+  "menura_1_scan" AS (
+    SELECT
+      "amount_sum" AS "AMOUNT_SUM",
+      "order_month" AS "ORDER_MONTH"
+    FROM "shop"."orders_by_region_month"
+  ),
+  "menura_2_filter" AS (
+    SELECT
+      "AMOUNT_SUM",
+      "ORDER_MONTH"
+    FROM "menura_1_scan"
+    WHERE TRUE AND TRUE
+  ),
+  "menura_3_filter" AS (
+    SELECT
+      "AMOUNT_SUM",
+      "ORDER_MONTH"
+    FROM "menura_2_filter"
+    WHERE ("ORDER_MONTH" >= CAST($1 AS DATE)) AND ("ORDER_MONTH" <= CAST($2 AS DATE))
+  ),
+  "menura_4_aggregate" AS (
+    SELECT
+      CAST(date_trunc('month', "ORDER_MONTH") AS DATE) AS "dimension_1",
+      CAST(SUM("AMOUNT_SUM") AS HUGEINT) AS "metric_1_component_1",
+      CAST(SUM("AMOUNT_SUM") AS HUGEINT) AS "metric_2_component_1"
+    FROM "menura_3_filter"
+    GROUP BY 1
+  ),
+  "menura_5_scan" AS (
+    SELECT
+      "amount" AS "AMOUNT",
+      "order_date" AS "ORDER_DATE"
+    FROM "shop"."orders"
+  ),
+  "menura_6_filter" AS (
+    SELECT
+      "AMOUNT",
+      "ORDER_DATE"
+    FROM "menura_5_scan"
+    WHERE TRUE AND TRUE
+  ),
+  "menura_7_scan" AS (
+    SELECT
+      "amount" AS "AMOUNT",
+      "order_date" AS "ORDER_DATE"
+    FROM "shop"."orders"
+  ),
+  "menura_8_filter" AS (
+    SELECT
+      "AMOUNT",
+      "ORDER_DATE"
+    FROM "menura_7_scan"
+    WHERE TRUE AND TRUE
+  ),
+  "menura_9_filter" AS (
+    SELECT
+      "AMOUNT",
+      "ORDER_DATE"
+    FROM "menura_8_filter"
+    WHERE ("ORDER_DATE" >= CAST($1 AS DATE)) AND ("ORDER_DATE" <= CAST($2 AS DATE))
+  ),
+  "menura_10_aggregate" AS (
+    SELECT
+      CAST(date_trunc('month', "ORDER_DATE") AS DATE) AS "dimension_1",
+      CAST(SUM("AMOUNT") AS HUGEINT) AS "metric_1_component_1",
+      CAST(SUM("AMOUNT") AS HUGEINT) AS "metric_2_component_1"
+    FROM "menura_9_filter"
+    GROUP BY 1
+  ),
+  "menura_11_window" AS (
+    SELECT
+      "menura_rows"."AMOUNT" AS "AMOUNT",
+      "menura_rows"."ORDER_DATE" AS "ORDER_DATE",
+      "menura_keys"."menura.key" AS "menura.period"
+    FROM "menura_6_filter" AS "menura_rows"
+    CROSS JOIN (SELECT DISTINCT "dimension_1" AS "menura.key", CAST(date_trunc('month', "dimension_1") AS DATE) AS "menura.key_start" FROM "menura_10_aggregate" WHERE "dimension_1" IS NOT NULL) AS "menura_keys"
+    WHERE "menura_rows"."ORDER_DATE" IS NOT NULL AND ((date_part('year', "menura_keys"."menura.key_start") * 12 + date_part('month', "menura_keys"."menura.key_start")) - (date_part('year', CAST(date_trunc('month', "menura_rows"."ORDER_DATE") AS DATE)) * 12 + date_part('month', CAST(date_trunc('month', "menura_rows"."ORDER_DATE") AS DATE)))) >= 0
+  ),
+  "menura_12_aggregate" AS (
+    SELECT
+      CAST(date_trunc('month', "menura.period") AS DATE) AS "dimension_1",
+      CAST(SUM("AMOUNT") AS HUGEINT) AS "metric_1_component_1"
+    FROM "menura_11_window"
+    GROUP BY 1
+  ),
+  "menura_13_present" AS (
+    SELECT
+      "dimension_1",
+      "metric_1_component_1",
+      TRUE AS "menura.present"
+    FROM "menura_12_aggregate"
+  ),
+  "menura_14_lookup" AS (
+    SELECT
+      "menura_result"."dimension_1" AS "dimension_1",
+      "menura_result"."metric_1_component_1" AS "metric_1_component_1",
+      "menura_result"."metric_2_component_1" AS "metric_2_component_1",
+      CASE WHEN "menura_context"."menura.present" THEN "menura_context"."metric_1_component_1" ELSE NULL END AS "context_1_component_1"
+    FROM "menura_4_aggregate" AS "menura_result"
+    LEFT JOIN "menura_13_present" AS "menura_context" ON "menura_result"."dimension_1" IS NOT DISTINCT FROM "menura_context"."dimension_1"
+  ),
+  "menura_15_project" AS (
+    SELECT
+      "dimension_1" AS "order_date",
+      "metric_1_component_1" AS "total_amount",
+      "context_1_component_1" AS "total_amount_running"
+    FROM "menura_14_lookup"
+  )
+SELECT
+  "order_date",
+  "total_amount",
+  "total_amount_running"
+FROM "menura_15_project"

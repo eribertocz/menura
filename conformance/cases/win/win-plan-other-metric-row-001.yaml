@@ -1,0 +1,21 @@
+id: win-plan-other-metric-row-001
+rules: [WIN-4.5, WIN-4.3, WIN-6.3, E4-8.7]
+model: win-plan-calendar
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["days.day"]
+    metrics:
+      - {"metric": "refunded", "alias": "refunded"}
+      - {"metric": "billed_trailing", "alias": "billed_trailing"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "days.day", "grain": "month"}], "date_range": {"dimension": "days.day", "from": "2026-03-01", "to": "2026-03-31"}}}
+expect:
+  outcome: "plan"
+  sql: win-plan-other-metric-row-001.sql
+  sql_clickhouse: win-plan-other-metric-row-001.clickhouse.sql
+  row_order: "any"
+  rows: win-plan-other-metric-row-001.csv
