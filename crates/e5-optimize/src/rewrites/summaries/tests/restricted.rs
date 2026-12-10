@@ -46,6 +46,7 @@ fn metric(name: &str, summed: bool, inputs: &[&str], non_additive: bool) -> Metr
         declared_additivity: non_additive.then_some(DeclaredAdditivity::NonAdditive),
         derived: None,
         context: None,
+        window: None,
         descriptions: Descriptions::default(),
         query_errors: Vec::new(),
         location: location(),

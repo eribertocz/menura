@@ -1,0 +1,6 @@
+id: win-window-additivity-001
+rules: [WIN-8.1.1, WIN-8.1.4, E0C-36]
+model: win-window-additivity
+expect:
+  outcome: load_error
+  error: E0C-36

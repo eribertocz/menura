@@ -10,7 +10,7 @@ use menura_model::internal_model::{
     DivisionByZero, Field, FieldPath, Metric, MissingHandling, NormalizedName, NullHandling,
     Population, PopulationMode, Relationship, RemovedDimensions, RoleName, RowPolicy, Selection,
     SemiAdditive, SnapshotAggregation, StaleHandling, Summary, TypedValue, UnexpectedHandling,
-    ValidToBound, ValueType,
+    ValidToBound, ValueType, WindowFrame, WindowMetric,
 };
 use serde_json::{Value, json};
 
@@ -49,7 +49,8 @@ pub(super) fn field_hash(field: &Field, own: &[&DiagnosticCode]) -> Sha256Hash {
 }
 
 /// The definition hash of `metric`: its expression and extensions, with its own query error
-/// codes `own`.
+/// codes `own`. The member `window` is hashed only for a window metric, so the hash of every
+/// other metric is that of a model without the window extension.
 pub(super) fn metric_hash(metric: &Metric, own: &[&DiagnosticCode]) -> Sha256Hash {
     let derived = metric.derived.as_ref().map_or(Value::Null, |derived| {
         json!({
@@ -64,14 +65,18 @@ pub(super) fn metric_hash(metric: &Metric, own: &[&DiagnosticCode]) -> Sha256Has
         Value::Null,
         |context| json!({"base": context.base.as_str(), "modifier": modifier(&context.modifier)}),
     );
-    hash_value(&json!({
+    let mut definition = json!({
         "name": metric.name.as_str(),
         "expression": tree(metric.expression.as_ref()),
         "additivity": metric.declared_additivity.as_ref().map_or(Value::Null, additivity),
         "derived": derived,
         "context": context,
         "query_errors": codes(own),
-    }))
+    });
+    if let (Some(found), Value::Object(members)) = (&metric.window, &mut definition) {
+        members.insert("window".to_owned(), window(found));
+    }
+    hash_value(&definition)
 }
 
 /// The definition hash of `relationship`: its datasets and keys, with its own query error
@@ -296,6 +301,21 @@ fn missing(missing: MissingHandling) -> Value {
         MissingHandling::Zero => json!({"handling": "zero"}),
         MissingHandling::Error => json!({"handling": "error"}),
     }
+}
+
+/// The window extension of a metric (WIN-2), as its definition hash covers it.
+fn window(window: &WindowMetric) -> Value {
+    let frame = match window.frame {
+        WindowFrame::Cumulative => json!({"type": "cumulative"}),
+        WindowFrame::Trailing { periods, grain } => {
+            json!({"type": "trailing", "periods": count(periods), "grain": grain_value(grain)})
+        }
+    };
+    json!({
+        "base": window.base.as_str(),
+        "time_dimension": field_path(&window.time_dimension),
+        "frame": frame,
+    })
 }
 
 fn modifier(modifier: &ContextModifier) -> Value {

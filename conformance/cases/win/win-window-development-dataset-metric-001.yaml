@@ -1,0 +1,7 @@
+id: win-window-development-dataset-metric-001
+rules: [WIN-8.1.1, MDL-2.4, E0C-2.3, E0C-05]
+model: win-window-development-dataset-metric
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0C-05

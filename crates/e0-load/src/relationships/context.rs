@@ -1,5 +1,6 @@
-//! `E0C-61`, in E0.e: the `time_dimension` of a context metric exists, and its dataset is each
-//! home dataset of the base or is reached from each by a path (CTX-5.1.4, E0E-2.3, E0E-2.4).
+//! `E0C-61` and `E0C-75`, in E0.e: the `time_dimension` of a context or window metric exists,
+//! and its dataset is each home dataset of the base or is reached from each by a path
+//! (CTX-5.1.4, WIN-2.2, E0E-2.3, E0E-2.4).
 //!
 //! The home datasets of the base are those E0.g gives it: the datasets its aggregate arguments
 //! read (E0G-1.1), the own dataset of a dataset metric (E0G-1.4), the union of those of the
@@ -12,8 +13,8 @@ use std::collections::BTreeSet;
 use super::home_datasets::home_datasets;
 use super::output::Relationships;
 use super::reach::Model;
+use crate::extensions::ExtensionDiagnostic;
 use crate::extensions::additivity::FieldReference;
-use crate::extensions::{ExtensionCode, ExtensionDiagnostic};
 use crate::names::Name;
 use crate::outline::outline;
 use crate::pointer::JsonPointer;
@@ -37,9 +38,9 @@ pub(crate) struct ResolvedMetrics<'earlier> {
 ///
 /// # Errors
 ///
-/// Returns one `E0C-61` diagnostic per context metric whose time dimension does not exist or
-/// is not reachable, at the entry's `data` member (E0C-2.6), in document order. `E0C-61`
-/// rejects the model (E0-4).
+/// Returns one `E0C-61` diagnostic per context metric, and one `E0C-75` diagnostic per window
+/// metric, whose time dimension does not exist or is not reachable, at the entry's `data`
+/// member (E0C-2.6), in document order. Both reject the model (E0-4).
 pub(crate) fn check_context_reachability(
     structure: &Structure<'_>,
     references: &References,
@@ -71,16 +72,17 @@ fn unreachable_time_dimension(
     resolved: ResolvedMetrics<'_>,
     metric: &ContextMetric,
 ) -> Option<ExtensionDiagnostic> {
-    let time_dimension = &metric.modifier.time()?.time_dimension;
+    let time_dimension = metric.modifier.time_dimension()?;
     let homes = Homes { model, resolved }.of(&metric.base, &mut Vec::new())?;
     let problem = field_problem(model, time_dimension)
         .or_else(|| path_problem(model, &homes, time_dimension))?;
     Some(ExtensionDiagnostic {
-        code: ExtensionCode::ContextTimeDimension,
+        code: metric.time_dimension_code(),
         pointer: metric.diagnostic_pointer.clone(),
         location: metric.diagnostic_location,
         message: format!(
-            "the `time_dimension` of the context metric `{}` is not reachable from its base: {problem}",
+            "the `time_dimension` of the {} metric `{}` is not reachable from its base: {problem}",
+            metric.modifier.kind_name(),
             metric.name
         ),
     })

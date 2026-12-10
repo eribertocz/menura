@@ -1,0 +1,6 @@
+id: win-window-missing-time-001
+rules: [WIN-2.2, WIN-8, E0C-75]
+model: win-window-missing-time
+expect:
+  outcome: load_error
+  error: E0C-75

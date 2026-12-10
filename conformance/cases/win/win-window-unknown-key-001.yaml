@@ -1,0 +1,6 @@
+id: win-window-unknown-key-001
+rules: [WIN-2.3, WIN-8.1.1, E0C-2.4, E0C-02]
+model: win-window-unknown-key
+expect:
+  outcome: load_error
+  error: E0C-02

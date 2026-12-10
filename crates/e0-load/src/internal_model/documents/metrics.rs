@@ -3,16 +3,19 @@
 use menura_model::internal_model::{
     Additivity, ContextModifier, DeclaredAdditivity, DecomposabilityClass, DivisionByZero,
     FieldPath, Metric, MetricClassification, MissingHandling, NullHandling, RemovedDimensions,
-    Selection, SemiAdditive, SnapshotAggregation, StaleHandling, UnexpectedHandling,
+    Selection, SemiAdditive, SnapshotAggregation, StaleHandling, UnexpectedHandling, WindowFrame,
+    WindowMetric,
 };
 use serde_json::Value as Json;
 
 use super::super::located::normalized_number;
 use super::{codes, descriptions, json, name, names, object, serialized, text, tree, typed};
 
-/// The whole meaning of a metric.
+/// The whole meaning of a metric. The member `window` is written only for a window metric, so
+/// the document of every other metric, and the hashes over it, are those of a model without the
+/// window extension.
 pub(in super::super) fn metric(metric: &Metric) -> Json {
-    object([
+    let mut document = object([
         ("definition", metric_definition(metric)),
         ("type", typed(metric.typed.as_ref())),
         (
@@ -50,6 +53,27 @@ pub(in super::super) fn metric(metric: &Metric) -> Json {
         ),
         ("descriptions", descriptions(&metric.descriptions)),
         ("query_errors", codes(&metric.query_errors)),
+    ]);
+    if let (Some(found), Json::Object(members)) = (&metric.window, &mut document) {
+        members.insert("window".to_owned(), window(found));
+    }
+    document
+}
+
+/// The window extension of a metric (WIN-2).
+fn window(window: &WindowMetric) -> Json {
+    let frame = match window.frame {
+        WindowFrame::Cumulative => object([("type", text("cumulative"))]),
+        WindowFrame::Trailing { periods, grain } => object([
+            ("type", text("trailing")),
+            ("periods", normalized_number(periods.get())),
+            ("grain", serialized(&grain)),
+        ]),
+    };
+    object([
+        ("base", name(&window.base)),
+        ("time_dimension", field_path(&window.time_dimension)),
+        ("frame", frame),
     ])
 }
 

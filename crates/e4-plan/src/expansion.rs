@@ -143,7 +143,8 @@ pub(crate) struct ExpandedMetric<'model> {
 /// expression or whose aggregates do not match its components;
 /// [`InvariantViolation::UntypedExpression`] for an input without a type; and
 /// [`InvariantViolation::ContextMetric`] for a context metric E4 does not plan yet, or one
-/// read by the base of another.
+/// read by the base of another; and [`InvariantViolation::WindowMetric`] for a window metric,
+/// read by the query or through derived metrics.
 pub(crate) fn expand<'model>(
     path: &MetricPath,
     position: usize,
@@ -236,6 +237,9 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
             .expression
             .as_ref()
             .ok_or(InvariantViolation::ComponentMismatch)?;
+        if metric.window.is_some() {
+            return Err(InvariantViolation::WindowMetric);
+        }
         if metric.context.is_some() {
             return self.context(metric, expression);
         }

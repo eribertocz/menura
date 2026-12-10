@@ -1,4 +1,6 @@
-//! A context declaration of the `context` extension (CTX-2), as data types only.
+//! A declaration of a modified metric, as data types only: the `context` extension (CTX-2) and
+//! the `window` extension (WIN-2), whose metrics E0.d to E0.g check together, each with the
+//! codes of its own chapter.
 
 use std::num::NonZeroU64;
 
@@ -8,7 +10,8 @@ use crate::extensions::additivity::FieldReference;
 use crate::pointer::JsonPointer;
 use crate::read::Location;
 
-/// The `context` of one metric whose keys and values hold in E0.c (CTX-5.1.1, CTX-5.1.2).
+/// The `context` (CTX-5.1.1, CTX-5.1.2) or `window` (WIN-8.1.1) of one metric whose keys and
+/// values hold in E0.c.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContextDeclaration {
     /// The JSON Pointer of the metric that declares it.
@@ -19,13 +22,13 @@ pub struct ContextDeclaration {
     /// Where that `data` member starts in the document text.
     pub location: Location,
     /// The value of `base` as written: the name of the metric evaluated in the modified
-    /// context, which E0.d resolves (CTX-5.1.3).
+    /// context or in the window, which E0.d resolves (CTX-5.1.3, WIN-2.1).
     pub base: String,
     /// The modifier.
     pub modifier: Modifier,
 }
 
-/// The value of `modifier.type`, with the keys of that type (CTX-2).
+/// The value of `modifier.type`, with the keys of that type (CTX-2), or a window (WIN-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Modifier {
     /// `period_to_date`: the base from the start of the `grain` period (CTX-3a.1).
@@ -41,15 +44,35 @@ pub enum Modifier {
     /// `share_of_total`: the base divided by the base with `remove` taken out of the grouping
     /// (CTX-3a.3).
     ShareOfTotal(Removed),
+    /// A window of the `window` extension (WIN-2).
+    Window(Window),
 }
 
 impl Modifier {
-    /// The time dimension and grain of a `period_to_date` or `prior_period` modifier.
+    /// The time dimension of a `period_to_date` or `prior_period` modifier, or of a window.
     #[must_use]
-    pub fn time(&self) -> Option<&TimeModifier> {
+    pub fn time_dimension(&self) -> Option<&FieldReference> {
         match self {
-            Self::PeriodToDate(time) | Self::PriorPeriod { time, .. } => Some(time),
+            Self::PeriodToDate(time) | Self::PriorPeriod { time, .. } => Some(&time.time_dimension),
+            Self::Window(window) => Some(&window.time_dimension),
             Self::ShareOfTotal(_) => None,
+        }
+    }
+
+    /// Whether it is a window of the `window` extension, whose diagnostics take the codes of
+    /// WIN-8 rather than those of CTX-5.
+    #[must_use]
+    pub fn is_window(&self) -> bool {
+        matches!(self, Self::Window(_))
+    }
+
+    /// The metric kind in diagnostic messages: `window` or `context`.
+    #[must_use]
+    pub fn kind_name(&self) -> &'static str {
+        if self.is_window() {
+            "window"
+        } else {
+            "context"
         }
     }
 
@@ -79,4 +102,27 @@ pub enum Removed {
     All,
     /// A non-empty list of fields without repeats (E0D-1.3).
     Fields(Vec<FieldReference>),
+}
+
+/// The `window` of one metric, without its `base` (WIN-2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Window {
+    /// The time field, a reference `dataset.field` (WIN-2.2, CTX-5.1.2).
+    pub time_dimension: FieldReference,
+    /// The periods the window holds.
+    pub frame: Frame,
+}
+
+/// The value of `type` of a window, with the keys of `trailing` (WIN-2.3 to WIN-2.5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Frame {
+    /// `cumulative`: every period up to the row's period.
+    Cumulative,
+    /// `trailing`: the row's period and the `periods` − 1 periods before it.
+    Trailing {
+        /// The number of periods; always positive (`E0C-76`).
+        periods: NonZeroU64,
+        /// The unit of `periods`.
+        grain: Grain,
+    },
 }

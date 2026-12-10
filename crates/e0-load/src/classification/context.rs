@@ -1,14 +1,15 @@
-//! The classification of context metrics (CTX-5.1.6, CTX-5.1.7): a context metric is not a
-//! base metric, so E0G-2 does not apply. It is unusable when its base is, with the base's
-//! query error; otherwise its home datasets are those of its base, it is recomposable only if
-//! its base is (CTX-3.6), and its recorded additivity is non-additive.
+//! The classification of context and window metrics (CTX-5.1.6, CTX-5.1.7, WIN-8.1.3,
+//! WIN-8.1.4): such a metric is not a base metric, so E0G-2 does not apply. It is unusable when
+//! its base is, with the base's query error; otherwise its home datasets are those of its base,
+//! and its recorded additivity is non-additive. A context metric is recomposable only if its
+//! base is (CTX-3.6); a window metric never is (WIN-6.4).
 
 use super::derived::{Classifier, Reading, Status};
 use super::output::{Additivity, Classification, ClassifiedMetric, MetricKind};
 use crate::references::context::ContextMetric;
 
 impl Classifier<'_, '_> {
-    /// Classifies the context metric `metric` once its base is.
+    /// Classifies the context or window metric `metric` once its base is.
     pub(super) fn classify_context(
         &mut self,
         metric: &ContextMetric,
@@ -18,7 +19,11 @@ impl Classifier<'_, '_> {
             Status::Unusable(error) => {
                 let reading = Reading {
                     pointer: &metric.pointer,
-                    description: format!("the context metric `{}`", metric.name),
+                    description: format!(
+                        "the {} metric `{}`",
+                        metric.modifier.kind_name(),
+                        metric.name
+                    ),
                     location: metric.diagnostic_location,
                 };
                 self.record_unusable(&reading, &metric.base, error, classification);
@@ -50,7 +55,7 @@ impl Classifier<'_, '_> {
             home_datasets: base.home_datasets.clone(),
             additivity: Additivity::NonAdditive,
             declaration: None,
-            recomposable: base.recomposable,
+            recomposable: base.recomposable && !metric.modifier.is_window(),
             result_type,
             nullable: typed.typed.nullable,
         };

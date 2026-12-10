@@ -101,6 +101,7 @@ fn metric(
         declared_additivity: None,
         derived: None,
         context: None,
+        window: None,
         descriptions: Descriptions::default(),
         query_errors: Vec::new(),
         location: located(&format!("/semantic_model/0/metrics/{metric_name}")),

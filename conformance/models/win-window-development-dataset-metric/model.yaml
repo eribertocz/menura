@@ -1,0 +1,25 @@
+version: "0.3.0.dev0"
+name: win_window_development_dataset_metric
+description: Development-line model whose dataset metric total_billed is marked window
+datasets:
+  - name: invoices
+    source: shop.invoices
+    primary_key: [invoice_id]
+    fields:
+      - name: invoice_id
+        expression: {sql: invoice_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: invoice_date
+        expression: {sql: invoice_date}
+      - name: billed
+        expression: {sql: billed}
+    metrics:
+      - name: total_billed
+        expression: {sql: SUM(billed)}
+        nonportable_extensions:
+          - vendor_name: COMMON
+            data: {namespace: menura, version: 1, window: {base: billed, time_dimension: invoices.invoice_date, type: cumulative}}
+metrics:
+  - name: billed
+    expression: {sql: AGG(invoices.total_billed)}

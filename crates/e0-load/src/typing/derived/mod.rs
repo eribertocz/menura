@@ -209,14 +209,16 @@ fn input_type(
         .ok_or(Stop::ReportedElsewhere)
 }
 
-/// The result type of the context metric `metric`, with the types `known` of the metrics typed
-/// so far: that of its base, a 64-bit float for `share_of_total` (CTX-3a.3), and always
-/// nullable (CTX-5.1.7). `None` when the base is untyped.
+/// The result type of the context or window metric `metric`, with the types `known` of the
+/// metrics typed so far: that of its base, a 64-bit float for `share_of_total` (CTX-3a.3), and
+/// always nullable (CTX-5.1.7, WIN-8.1.4). `None` when the base is untyped.
 fn context_type(known: &HashMap<JsonPointer, Typed>, metric: &ContextMetric) -> Option<Typed> {
     let base = known.get(&metric.base)?;
     let mut typed = match metric.modifier {
         Modifier::ShareOfTotal(_) => Typed::value(double(), true),
-        Modifier::PeriodToDate(_) | Modifier::PriorPeriod { .. } => base.clone(),
+        Modifier::PeriodToDate(_) | Modifier::PriorPeriod { .. } | Modifier::Window(_) => {
+            base.clone()
+        }
     };
     typed.nullable = true;
     Some(typed)
@@ -242,7 +244,7 @@ fn cycle_diagnostic(cycle: &[Dependent<'_>]) -> Option<ExtensionDiagnostic> {
     {
         "derived metrics"
     } else {
-        "derived and context metrics"
+        "derived, context and window metrics"
     };
     Some(ExtensionDiagnostic {
         code: ExtensionCode::DependencyCycle,

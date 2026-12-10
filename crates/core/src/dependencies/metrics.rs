@@ -72,8 +72,9 @@ struct Reads {
     metrics: Vec<MetricName>,
 }
 
-/// What `metric` reads directly: in its expression and `FILTER` conditions, its derived inputs
-/// and context base, and the fields of its extensions. `dataset` is the dataset of a dataset
+/// What `metric` reads directly: in its expression and `FILTER` conditions, its derived inputs,
+/// its context or window base, and the fields of its extensions, a window's `time_dimension`
+/// among them (DEP-3.7). `dataset` is the dataset of a dataset
 /// metric, whose bare references are fields of that dataset (E0D-3).
 fn reads(metric: &Metric, dataset: Option<&NormalizedName>) -> Reads {
     let mut found = Reads::default();
@@ -88,6 +89,10 @@ fn reads(metric: &Metric, dataset: Option<&NormalizedName>) -> Reads {
     if let Some(context) = &metric.context {
         found.metrics.push(MetricName::of_model(&context.base));
         found.fields.extend(modifier_fields(&context.modifier));
+    }
+    if let Some(window) = &metric.window {
+        found.metrics.push(MetricName::of_model(&window.base));
+        found.fields.push(window.time_dimension.clone());
     }
     if let Some(DeclaredAdditivity::SemiAdditive(keys)) = &metric.declared_additivity {
         found.fields.extend(semi_additive_fields(keys));

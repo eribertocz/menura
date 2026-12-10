@@ -94,6 +94,7 @@ pub(super) fn summaries_only(document: &Node, summaries: &SummaryDatasets) -> Ex
         additivity: Vec::new(),
         derived: Vec::new(),
         context: Vec::new(),
+        window: Vec::new(),
         security: Security::default(),
         summaries: Vec::new(),
         temporal: Vec::new(),

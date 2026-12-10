@@ -47,12 +47,12 @@ fn described_metric(
     }
 }
 
-/// `derived` for a metric of the derived-metric extension, `context` for one of the context
-/// extension, `base` otherwise.
+/// `derived` for a metric of the derived-metric extension, `context` for one of the context or
+/// window extension, the kind of every modified metric (WIN-8.1.4), `base` otherwise.
 pub(crate) fn kind(metric: &Metric) -> MetricKind {
     if metric.derived.is_some() {
         MetricKind::Derived
-    } else if metric.context.is_some() {
+    } else if metric.context.is_some() || metric.window.is_some() {
         MetricKind::Context
     } else {
         MetricKind::Base

@@ -10,7 +10,9 @@ use std::num::NonZeroU64;
 
 use menura_contracts::types::common::Grain;
 use menura_e4_plan::{InvariantViolation, PlanError};
-use menura_model::internal_model::{ContextMetric, ContextModifier, DeclaredAdditivity, Metric};
+use menura_model::internal_model::{
+    ContextMetric, ContextModifier, DeclaredAdditivity, Metric, WindowFrame, WindowMetric,
+};
 use menura_representations::bound_query::{BoundDimensionKind, BoundQuery, BoundQueryParts};
 use menura_representations::paths::{Branch, BranchKind, Branches, ComponentKey, JoinTree};
 use support::{
@@ -89,6 +91,20 @@ fn vs_1_a_context_metric_is_an_internal_error() {
         },
     });
     assert_eq!(plan_with_metric(context), InvariantViolation::ContextMetric);
+}
+
+#[test]
+fn vs_1_a_window_metric_is_an_internal_error_never_planned_as_its_base() {
+    let mut window = order_count();
+    window.window = Some(WindowMetric {
+        base: name("TOTAL_AMOUNT"),
+        time_dimension: field_path("ORDER_DATE"),
+        frame: WindowFrame::Trailing {
+            periods: NonZeroU64::MIN,
+            grain: Grain::Month,
+        },
+    });
+    assert_eq!(plan_with_metric(window), InvariantViolation::WindowMetric);
 }
 
 #[test]

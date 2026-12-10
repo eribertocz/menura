@@ -1,13 +1,15 @@
-//! The context metrics of a model and their bases, as E0.d resolves them, as data types only.
+//! The context and window metrics of a model and their bases, as E0.d resolves them, as data
+//! types only.
 
+use crate::extensions::ExtensionCode;
 use crate::extensions::context::Modifier;
 use crate::pointer::JsonPointer;
 use crate::read::Location;
 
-/// The context metrics of a model whose base and removed fields resolve.
+/// The context and window metrics of a model whose base and removed fields resolve.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ContextMetrics {
-    /// Every context metric, in document order.
+    /// Every context and window metric, in document order.
     pub metrics: Vec<ContextMetric>,
 }
 
@@ -21,15 +23,15 @@ impl ContextMetrics {
     }
 }
 
-/// One context metric (CTX-2).
+/// One context metric (CTX-2), or one window metric (WIN-2), whose modifier is a window.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContextMetric {
     /// The JSON Pointer of the metric.
     pub pointer: JsonPointer,
     /// Its name as written, for messages.
     pub name: String,
-    /// The JSON Pointer of its base: a model metric that is not a context metric, which may be
-    /// derived (CTX-3.7, CTX-5.1.3).
+    /// The JSON Pointer of its base: a model metric that is not a context or window metric,
+    /// which may be derived (CTX-3.7, CTX-5.1.3, WIN-3.4).
     pub base: JsonPointer,
     /// Its modifier, as E0.c read it.
     pub modifier: Modifier,
@@ -38,4 +40,17 @@ pub struct ContextMetric {
     pub diagnostic_pointer: JsonPointer,
     /// Where that node starts in the document text.
     pub diagnostic_location: Location,
+}
+
+impl ContextMetric {
+    /// The code of a problem of its time dimension: `E0C-75` for a window metric (WIN-8),
+    /// `E0C-61` for a context metric (CTX-5.1.4).
+    #[must_use]
+    pub fn time_dimension_code(&self) -> ExtensionCode {
+        if self.modifier.is_window() {
+            ExtensionCode::WindowTimeDimension
+        } else {
+            ExtensionCode::ContextTimeDimension
+        }
+    }
 }

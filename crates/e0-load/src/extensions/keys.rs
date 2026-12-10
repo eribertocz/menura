@@ -13,9 +13,10 @@ pub(crate) const SUPPORTED_VERSION: u64 = 1;
 
 /// Every extension key with the object types it is valid on, as the model contract lists them.
 /// `additivity` is valid on a dataset metric of the development format too (ADD-5.1.6);
-/// `derived` and `context` are valid on model metrics only (DER-5.1.1, CTX-5.1.1), and
+/// `derived`, `context` and `window` are valid on model metrics only (DER-5.1.1, CTX-5.1.1,
+/// WIN-8.1.1), and
 /// `temporal` on relationships only (VAL-2.1).
-const EXTENSION_KEYS: [(&str, &[ObjectKind]); 9] = [
+const EXTENSION_KEYS: [(&str, &[ObjectKind]); 10] = [
     (
         "additivity",
         &[ObjectKind::Metric, ObjectKind::DatasetMetric],
@@ -23,6 +24,7 @@ const EXTENSION_KEYS: [(&str, &[ObjectKind]); 9] = [
     ("populations", &[ObjectKind::Dataset]),
     ("derived", &[ObjectKind::Metric]),
     ("context", &[ObjectKind::Metric]),
+    ("window", &[ObjectKind::Metric]),
     ("security_context", &[ObjectKind::Model]),
     ("access", &[ObjectKind::Dataset]),
     ("row_access", &[ObjectKind::Dataset]),

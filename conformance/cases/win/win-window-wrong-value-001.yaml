@@ -1,0 +1,6 @@
+id: win-window-wrong-value-001
+rules: [WIN-2.4, WIN-8.1.1, E0C-03]
+model: win-window-wrong-value
+expect:
+  outcome: load_error
+  error: E0C-03

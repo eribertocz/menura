@@ -25,7 +25,7 @@ pub use metric::{
     Additivity, Component, ContextMetric, ContextModifier, DeclaredAdditivity,
     DecomposabilityClass, DerivedMetric, DivisionByZero, Metric, MetricClassification,
     MissingHandling, NullHandling, RemovedDimensions, Selection, SemiAdditive, SnapshotAggregation,
-    StaleHandling, UnexpectedHandling,
+    StaleHandling, UnexpectedHandling, WindowFrame, WindowMetric,
 };
 pub use relationship::{
     DatasetPair, DatasetReach, GraphEdge, PathCount, ReachedDataset, Relationship,

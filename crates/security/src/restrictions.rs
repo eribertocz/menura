@@ -21,7 +21,7 @@ pub struct RestrictionInput<Field, Column, Metric> {
     pub declared: Vec<(Field, BTreeSet<Role>)>,
     /// The fields the components of each metric read.
     pub metric_fields: BTreeMap<Metric, BTreeSet<Field>>,
-    /// The input metrics of each derived or context metric.
+    /// The input metrics of each derived, context or window metric.
     pub metric_inputs: BTreeMap<Metric, BTreeSet<Metric>>,
 }
 
@@ -42,8 +42,8 @@ pub struct Restrictions<Field, Metric> {
 ///   reading a source column it reads, to the intersection of their roles.
 /// - A metric is restricted to the intersection of the restrictions of the fields its
 ///   components read.
-/// - A derived or context metric is restricted to the intersection of the restrictions of its
-///   inputs. Metric cycles are rejected before restrictions are computed (`E0C-34`); an input
+/// - A derived, context or window metric is restricted to the intersection of the restrictions
+///   of its inputs; the time dimension of a window metric is one of them. Metric cycles are rejected before restrictions are computed (`E0C-34`); an input
 ///   met again while its own restriction is being computed adds nothing.
 ///
 /// ```

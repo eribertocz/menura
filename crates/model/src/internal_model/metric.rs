@@ -27,6 +27,8 @@ pub struct Metric {
     pub derived: Option<DerivedMetric>,
     /// Its context extension (CTX-2), when it is a context metric.
     pub context: Option<ContextMetric>,
+    /// Its window extension (WIN-2), when it is a window metric.
+    pub window: Option<WindowMetric>,
     /// Its `description`, `label` and `ai_context`.
     pub descriptions: Descriptions,
     /// The query error codes of a query that names it, ordered by code; empty when it is
@@ -248,4 +250,29 @@ pub enum RemovedDimensions {
     All,
     /// The fields taken out of the grouping, in the order written.
     Fields(Vec<FieldPath>),
+}
+
+/// The window extension of a metric (WIN-2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WindowMetric {
+    /// The metric evaluated in the window (WIN-2.1).
+    pub base: NormalizedName,
+    /// The time field the window runs along (WIN-2.2).
+    pub time_dimension: FieldPath,
+    /// The periods the window holds (WIN-2.3).
+    pub frame: WindowFrame,
+}
+
+/// The value of `type` of a window, with the keys of `trailing` (WIN-2.3 to WIN-2.5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum WindowFrame {
+    /// `cumulative`: every period up to the row's period.
+    Cumulative,
+    /// `trailing`: the row's period and the `periods` − 1 periods before it.
+    Trailing {
+        /// The number of periods, N.
+        periods: NonZeroU64,
+        /// The unit of `periods`.
+        grain: Grain,
+    },
 }
