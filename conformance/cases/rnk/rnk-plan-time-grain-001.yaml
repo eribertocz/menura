@@ -1,5 +1,5 @@
 id: rnk-plan-time-grain-001
-rules: [RNK-4.2, RNK-2.2]
+rules: [RNK-4.2, RNK-2.2, RNK-2.3, E2-5.5]
 model: rnk-plan
 security_context: admin.json
 query:
