@@ -1,0 +1,10 @@
+region,product,revenue,rank_with_gaps,rank_without_gaps
+EAST,A,100.00,1,1
+EAST,B,80.00,2,2
+EAST,C,80.00,2,2
+EAST,D,50.40,4,3
+WEST,E,89.60,1,1
+WEST,B,60.00,2,2
+WEST,A,30.00,3,3
+,C,40.00,1,1
+,D,40.00,1,1

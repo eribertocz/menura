@@ -1,0 +1,18 @@
+id: rnk-plan-nan-001
+rules: [RNK-4.3, RNK-4.1, RNK-5.7, RNK-7.4]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.rating"]
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "lowest", "order_by": [{"output": "rating", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-nan-001.sql
+  sql_clickhouse: rnk-plan-nan-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-nan-001.csv

@@ -1,0 +1,3 @@
+CREATE SCHEMA shop;
+CREATE TABLE shop.sales (sale_id INTEGER NOT NULL, region VARCHAR, product VARCHAR NOT NULL, sold_on DATE NOT NULL, amount DECIMAL(10,2) NOT NULL, units INTEGER NOT NULL, rating DOUBLE);
+INSERT INTO shop.sales VALUES (1, 'EAST', 'A', DATE '2025-01-10', 60.00, 2, 4.5), (2, 'EAST', 'A', DATE '2025-02-10', 40.00, 1, 4.5), (3, 'EAST', 'B', DATE '2025-01-15', 80.00, 4, 3.0), (4, 'EAST', 'C', DATE '2025-02-20', 80.00, 2, NULL), (5, 'EAST', 'D', DATE '2025-03-05', 50.40, 5, 'NaN'), (6, 'WEST', 'A', DATE '2025-01-20', 30.00, 1, 3.0), (7, 'WEST', 'B', DATE '2025-02-25', 60.00, 3, 4.5), (8, 'WEST', 'E', DATE '2025-03-15', 89.60, 3, 3.0), (9, NULL, 'C', DATE '2025-01-30', 40.00, 0, NULL), (10, NULL, 'D', DATE '2025-03-30', 40.00, 0, 'NaN');

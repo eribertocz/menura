@@ -1,0 +1,22 @@
+id: rnk-plan-share-001
+rules: [RNK-5.2, RNK-6.3, E4-8.2]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+      - {"metric": "revenue_share", "alias": "revenue_share"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 3}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-share-001.sql
+  sql_clickhouse: rnk-plan-share-001.clickhouse.sql
+  row_order: "any"
+  tolerance: 1.0e-9
+  rows: rnk-plan-share-001.csv

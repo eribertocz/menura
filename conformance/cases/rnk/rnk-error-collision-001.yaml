@@ -1,0 +1,18 @@
+id: rnk-error-collision-001
+rules: [RNK-3.4, RNK-8, RNK-8.1.1, E2-5.5]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "Region", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
+expect:
+  outcome: "error"
+  error: "E_NAME_COLLISION"
+  location: {document: "query", pointer: "/query/nonportable_extensions/0/data/rankings/0/output"}

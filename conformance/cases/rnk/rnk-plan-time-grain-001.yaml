@@ -1,0 +1,20 @@
+id: rnk-plan-time-grain-001
+rules: [RNK-4.2, RNK-2.2]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.sold_on", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}], "rankings": [{"output": "best", "partition_by": ["sold_on", "SOLD_ON"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}, {"output": "revenue", "direction": "asc", "nulls": "first"}], "method": "rank", "keep": 1}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-time-grain-001.sql
+  sql_clickhouse: rnk-plan-time-grain-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-time-grain-001.csv

@@ -1,0 +1,18 @@
+id: rnk-error-order-other-rank-001
+rules: [RNK-3.3, RNK-8]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "first", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}, {"output": "second", "order_by": [{"output": "FIRST", "direction": "asc", "nulls": "last"}], "method": "rank"}]}}
+expect:
+  outcome: "error"
+  error: "EQRY-14"
+  location: {document: "query", pointer: "/query/nonportable_extensions/0/data/rankings/1/order_by/0"}

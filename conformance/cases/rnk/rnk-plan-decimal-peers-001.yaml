@@ -1,0 +1,20 @@
+id: rnk-plan-decimal-peers-001
+rules: [RNK-4, RNK-4.1, RNK-4.3, RNK-7.1]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.product"]
+    metrics:
+      - {"metric": "revenue_rounded", "alias": "revenue_rounded"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue_rounded", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-decimal-peers-001.sql
+  sql_clickhouse: rnk-plan-decimal-peers-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-decimal-peers-001.csv

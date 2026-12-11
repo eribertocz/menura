@@ -1,0 +1,18 @@
+id: rnk-error-partition-metric-001
+rules: [RNK-3.2, RNK-8, RNK-8.1.1, RNK-8.1.3, QRY-7, E2-6]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "partition_by": ["region", "revenue"]}]}}
+expect:
+  outcome: "error"
+  error: "EQRY-14"
+  location: {document: "query", pointer: "/query/nonportable_extensions/0/data/rankings/0/partition_by/1"}

@@ -1,0 +1,21 @@
+id: rnk-plan-null-metric-001
+rules: [RNK-2.3, RNK-4.3, RNK-5.3, RNK-4.1]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region"]
+    metrics:
+      - {"metric": "revenue_per_unit", "alias": "revenue_per_unit"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "asc_first", "order_by": [{"output": "revenue_per_unit", "direction": "asc", "nulls": "first"}], "method": "rank"}, {"output": "asc_last", "order_by": [{"output": "revenue_per_unit", "direction": "asc", "nulls": "last"}], "method": "rank"}, {"output": "desc_first", "order_by": [{"output": "revenue_per_unit", "direction": "desc", "nulls": "first"}], "method": "rank"}, {"output": "desc_last", "order_by": [{"output": "revenue_per_unit", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-null-metric-001.sql
+  sql_clickhouse: rnk-plan-null-metric-001.clickhouse.sql
+  row_order: "any"
+  tolerance: 1.0e-9
+  rows: rnk-plan-null-metric-001.csv

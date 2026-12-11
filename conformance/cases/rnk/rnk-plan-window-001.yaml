@@ -1,0 +1,21 @@
+id: rnk-plan-window-001
+rules: [RNK-5.2, RNK-6.3]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.sold_on"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+      - {"metric": "revenue_running", "alias": "revenue_running"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}], "rankings": [{"output": "lowest", "order_by": [{"output": "revenue", "direction": "asc", "nulls": "last"}, {"output": "sold_on", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-window-001.sql
+  sql_clickhouse: rnk-plan-window-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-window-001.csv

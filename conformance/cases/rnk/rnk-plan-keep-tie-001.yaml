@@ -1,0 +1,20 @@
+id: rnk-plan-keep-tie-001
+rules: [RNK-2.5, RNK-4.7, RNK-4.4]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top_two", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 2}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-keep-tie-001.sql
+  sql_clickhouse: rnk-plan-keep-tie-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-keep-tie-001.csv
