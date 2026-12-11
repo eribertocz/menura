@@ -26,11 +26,7 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
     match operation {
         Operation::Scan { .. } | Operation::Periods { .. } => None,
         Operation::Join { left, right, .. } | Operation::FullJoin { left, right, .. } => {
-            match index {
-                0 => Some(left.as_mut()),
-                1 => Some(right.as_mut()),
-                _ => None,
-            }
+            pair(left, right, index)
         }
         Operation::SemiJoin {
             input,
@@ -43,26 +39,14 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
             2 => Some(related_visible.as_mut()),
             _ => None,
         },
-        Operation::Population { input, periods, .. } => match index {
-            0 => Some(input.as_mut()),
-            1 => Some(periods.as_mut()),
-            _ => None,
-        },
+        Operation::Population { input, periods, .. } => pair(input, periods, index),
         Operation::Snapshot { input, rule } => match index {
             0 => Some(input.as_mut()),
             _ => snapshot_input_mut(&mut rule.over, index - 1),
         },
         Operation::Stitch { branches, .. } => branches.get_mut(index),
-        Operation::Lookup { result, value, .. } => match index {
-            0 => Some(result.as_mut()),
-            1 => Some(value.as_mut()),
-            _ => None,
-        },
-        Operation::Window { input, keys, .. } => match index {
-            0 => Some(input.as_mut()),
-            1 => Some(keys.as_mut()),
-            _ => None,
-        },
+        Operation::Lookup { result, value, .. } => pair(result, value, index),
+        Operation::Window { input, keys, .. } => pair(input, keys, index),
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
         | Operation::Deduplicate { input, .. }
@@ -72,6 +56,19 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         | Operation::PeriodRange { input, .. }
         | Operation::Sort { input, .. }
         | Operation::Limit { input, .. } => (index == 0).then_some(input.as_mut()),
+    }
+}
+
+/// `first` at `index` 0 and `second` at `index` 1, the inputs of an operation with two.
+fn pair<'node>(
+    first: &'node mut PlanNode,
+    second: &'node mut PlanNode,
+    index: usize,
+) -> Option<&'node mut PlanNode> {
+    match index {
+        0 => Some(first),
+        1 => Some(second),
+        _ => None,
     }
 }
 
