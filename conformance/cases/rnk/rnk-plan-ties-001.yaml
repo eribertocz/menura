@@ -1,0 +1,20 @@
+id: rnk-plan-ties-001
+rules: [RNK-2.4, RNK-4.3, RNK-4.4, RNK-4.5, RNK-5.6, RNK-4.2]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_with_gaps", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}, {"output": "rank_without_gaps", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank"}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-ties-001.sql
+  sql_clickhouse: rnk-plan-ties-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-ties-001.csv

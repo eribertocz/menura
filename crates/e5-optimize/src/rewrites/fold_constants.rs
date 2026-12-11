@@ -27,9 +27,9 @@ pub(super) fn rewrite(
     fold_branches(&plan, &mut Vec::new(), records).unwrap_or(plan)
 }
 
-/// `node` with every branch `Aggregate` below its `Limit`, `Sort`, `Project` and `Stitch`
-/// nodes folded when its home row-policy filter is `FALSE`; `None` when no branch is folded.
-/// `steps` is the path of `node`.
+/// `node` with every branch `Aggregate` below its `Limit`, `Sort`, `Filter`, `Rank`, `Project`
+/// and `Stitch` nodes folded when its home row-policy filter is `FALSE`; `None` when no branch
+/// is folded. `steps` is the path of `node`.
 fn fold_branches(
     node: &PlanNode,
     steps: &mut Vec<usize>,
@@ -43,8 +43,12 @@ fn fold_branches(
             records.push(applied(path));
             Some(with_input(node, folded))
         }
+        // The `Rank` of a query with `rankings` and its `Filter` sit above the result rows
+        // (RNK-6.1); no rewrite changes them (RNK-6.4).
         Operation::Limit { input, .. }
         | Operation::Sort { input, .. }
+        | Operation::Rank { input, .. }
+        | Operation::Filter { input, .. }
         | Operation::Project { input, .. } => {
             steps.push(0);
             let folded = fold_branches(input, steps, records);
@@ -166,7 +170,7 @@ fn is_constant_false(predicate: &Expression) -> bool {
 }
 
 /// `node` with its first input replaced by `input`: the `input` of a `Filter`, `Aggregate`,
-/// `Project`, `Sort` or `Limit`, and the `left` input of a `Join`. Any other node is returned
+/// `Project`, `Rank`, `Sort` or `Limit`, and the `left` input of a `Join`. Any other node is returned
 /// unchanged, which `fold_branches` and `fold_rows` never ask for.
 fn with_input(node: &PlanNode, input: PlanNode) -> PlanNode {
     let input = Box::new(input);
@@ -191,6 +195,10 @@ fn with_input(node: &PlanNode, input: PlanNode) -> PlanNode {
             items: items.clone(),
         },
         Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
+        Operation::Rank { rankings, .. } => Operation::Rank {
+            input,
+            rankings: rankings.clone(),
+        },
         Operation::Join {
             right,
             relationship,

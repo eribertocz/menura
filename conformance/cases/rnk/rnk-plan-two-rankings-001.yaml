@@ -1,0 +1,20 @@
+id: rnk-plan-two-rankings-001
+rules: [RNK-4.5, RNK-4.7, RNK-5.6, RNK-6.1, RNK-7.2, RNK-4.6]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}, {"output": "overall_rank", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "dense_rank", "keep": 5}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-two-rankings-001.sql
+  sql_clickhouse: rnk-plan-two-rankings-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-two-rankings-001.csv

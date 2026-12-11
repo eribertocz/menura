@@ -1,0 +1,20 @@
+id: rnk-plan-keep-order-limit-001
+rules: [RNK-4.8, RNK-6.1, E4-9.1]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "limit": 3}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-keep-order-limit-001.sql
+  sql_clickhouse: rnk-plan-keep-order-limit-001.clickhouse.sql
+  row_order: "exact"
+  rows: rnk-plan-keep-order-limit-001.csv

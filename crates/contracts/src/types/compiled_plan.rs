@@ -65,6 +65,8 @@ pub enum ColumnRole {
     Dimension,
     /// An aggregated column.
     Metric,
+    /// The rank of a `rankings` entry (RNK-6.7).
+    Rank,
 }
 
 /// One output column.
@@ -73,7 +75,7 @@ pub enum ColumnRole {
 pub struct ResultColumn {
     /// Output name.
     pub name: String,
-    /// Dimension or metric.
+    /// Dimension, metric or rank.
     pub role: ColumnRole,
     /// Logical type.
     pub logical_type: LogicalType,

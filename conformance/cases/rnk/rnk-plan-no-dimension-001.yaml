@@ -1,0 +1,19 @@
+id: rnk-plan-no-dimension-001
+rules: [RNK-5.7]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-no-dimension-001.sql
+  sql_clickhouse: rnk-plan-no-dimension-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-no-dimension-001.csv

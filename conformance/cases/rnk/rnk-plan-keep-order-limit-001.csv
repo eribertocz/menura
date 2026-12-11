@@ -1,0 +1,4 @@
+region,product,revenue,rank_in_region
+EAST,A,100.00,1
+WEST,E,89.60,1
+EAST,B,80.00,2

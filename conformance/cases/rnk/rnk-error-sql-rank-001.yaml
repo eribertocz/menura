@@ -1,0 +1,13 @@
+id: rnk-error-sql-rank-001
+rules: [RNK-1.3]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  sql: "SELECT s.product, AGG(s.revenue) AS revenue, RANK() OVER (ORDER BY AGG(s.revenue) DESC) AS position FROM rnk_plan.sales AS s GROUP BY 1"
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location: {document: "query", pointer: "/sql"}

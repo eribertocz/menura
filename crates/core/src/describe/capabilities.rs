@@ -20,13 +20,14 @@ const SLICE_VERSION: ContractVersion = ContractVersion {
 };
 
 /// The extension keys whose elements the slice compiles, each in data version 1 (DSC-4.2).
-const EXTENSIONS: [&str; 9] = [
+const EXTENSIONS: [&str; 10] = [
     "access",
     "additivity",
     "aggregate",
     "context",
     "derived",
     "populations",
+    "rankings",
     "row_access",
     "security_context",
     "window",
@@ -130,6 +131,17 @@ mod tests {
             .find(|entry| entry.key == "window")
             .expect("the window extension");
         assert_eq!(window.versions, [1]);
+    }
+
+    #[test]
+    fn dsc_4_2_the_rankings_query_extension_is_listed_once_ranked_queries_compile() {
+        let profile = capabilities().unwrap();
+        let rankings = profile
+            .extensions
+            .iter()
+            .find(|entry| entry.key == "rankings")
+            .expect("the rankings extension");
+        assert_eq!(rankings.versions, [1]);
     }
 
     #[test]

@@ -1,0 +1,17 @@
+id: rnk-error-empty-partition-001
+rules: [RNK-2.6, RNK-2.2, RNK-8]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "partition_by": []}]}}
+expect:
+  outcome: "error"
+  error: "E_INVALID_QUERY"

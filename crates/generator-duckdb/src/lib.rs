@@ -28,6 +28,7 @@ mod parameters;
 mod period_range;
 mod periods;
 mod population;
+mod rank;
 mod result_schema;
 mod scan;
 mod semi_join;

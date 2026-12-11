@@ -116,6 +116,12 @@
         ]
       },
       {
+        "key": "rankings",
+        "versions": [
+          1
+        ]
+      },
+      {
         "key": "row_access",
         "versions": [
           1

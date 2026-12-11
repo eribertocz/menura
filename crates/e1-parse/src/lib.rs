@@ -10,6 +10,7 @@ mod envelope;
 mod error;
 mod filters;
 mod pointer;
+mod rankings;
 mod reference_time;
 mod references;
 mod sql;

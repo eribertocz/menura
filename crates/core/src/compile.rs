@@ -4,6 +4,7 @@
 
 use menura_contracts::ContractKind;
 use menura_contracts::types::audit_record::AuditRecordDocument;
+use menura_contracts::types::common::Decision;
 use menura_contracts::types::compiled_plan::{
     CompileErrorContract, CompileErrorDocument, CompiledPlanDocument, Diagnostic,
 };
@@ -12,6 +13,7 @@ use menura_e2_bind::{authorization_decisions, bind};
 use menura_e3_paths::{PathCode, PathError, resolve_paths};
 use menura_e4_plan::{
     ContextBranches, ContextQuery, PlanInputs, build_plan_with_contexts, context_queries,
+    ranking_explanation,
 };
 use menura_e5_optimize::optimize;
 use menura_model::explanation::ExplanationEntry;
@@ -78,6 +80,8 @@ struct Trace {
     authorization: Vec<AuthorizationDecision>,
     /// The explanation entries of every stage that completed, E0's first.
     entries: Vec<ExplanationEntry>,
+    /// The `RNK-6.5` decisions of E4, once it completed (PLN-7.3).
+    rankings: Vec<Decision>,
     /// Every row policy applied to the final plan.
     row_policies: Vec<String>,
 }
@@ -136,6 +140,7 @@ pub fn compile(
     let mut trace = Trace {
         authorization: Vec::new(),
         entries: handle.explanation().to_vec(),
+        rankings: Vec::new(),
         row_policies: Vec::new(),
     };
     let context = admit_context(handle, security_context);
@@ -203,7 +208,7 @@ fn with_audit(
         outcome,
         authorization: &trace.authorization,
         row_policies: trace.row_policies,
-        decisions: assemble(&trace.entries),
+        decisions: assemble(&trace.entries, &trace.rankings),
     };
     match audit_record(handle, options, facts) {
         Ok(record) => Compilation {
@@ -282,7 +287,7 @@ fn compile_stages(
         context,
         options,
         PlanOutputs {
-            explanation: assemble(&trace.entries),
+            explanation: assemble(&trace.entries, &trace.rankings),
             warnings: std::mem::take(warnings),
         },
     )?)
@@ -322,6 +327,7 @@ fn logical_plan(
         menura_e4_plan::explanation_with_contexts(&plan, &inputs, context, model)
             .map_err(|error| plan_stop(&error))?,
     );
+    trace.rankings = ranking_explanation(bound);
     Ok(plan)
 }
 

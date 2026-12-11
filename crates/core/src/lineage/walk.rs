@@ -4,7 +4,7 @@ use menura_model::expression::Expression;
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{
     AggregateComponent, JoinCondition, LookupColumn, NamedExpression, Operation, PlanNode,
-    StitchColumn, TemporalCoverage,
+    RankColumn, StitchColumn, TemporalCoverage,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
@@ -31,6 +31,7 @@ impl Sources<'_> {
                 row_identity,
             } => self.scan(node, dataset, row_identity.as_ref(), prefix),
             Operation::Join { .. } => self.join(node, prefix),
+            Operation::Rank { input, rankings } => Ok(ranked(self.node(input, None)?, rankings)),
             Operation::Filter { input, .. } | Operation::ShiftedFilter { input, .. } => {
                 let mut lineage = self.node(input, prefix)?;
                 let read = lineage.provenance_of(filter_columns(node.operation()));
@@ -283,6 +284,18 @@ fn aggregate(
         );
     }
     input.columns = columns;
+    input
+}
+
+/// `Rank`: the columns of `input`, then the rank columns. A rank column's lineage is that of
+/// the outputs it reads (RNK-6.6), which the lineage entries compute; here it derives from
+/// nothing, so the `Filter` of the `keep` values changes no other column's lineage.
+fn ranked(mut input: NodeLineage, rankings: &[RankColumn]) -> NodeLineage {
+    for ranking in rankings {
+        input
+            .columns
+            .insert(ranking.name.as_str().to_owned(), Provenance::default());
+    }
     input
 }
 

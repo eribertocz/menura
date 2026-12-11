@@ -1,0 +1,20 @@
+id: rnk-plan-row-policy-001
+rules: [RNK-5.4, E4-6.5]
+model: rnk-plan
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-row-policy-001.sql
+  sql_clickhouse: rnk-plan-row-policy-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-row-policy-001.csv

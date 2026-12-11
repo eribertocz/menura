@@ -1,0 +1,22 @@
+id: rnk-plan-summary-001
+rules: [RNK-5.5, RNK-6.4, RNK-6.6, PLN-4.8, E5-3.1a]
+model: win-plan-summary
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["orders.order_date", "orders.region"]
+    metrics:
+      - {"metric": "total_amount", "alias": "total_amount"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}], "date_range": {"dimension": "orders.order_date", "from": "2026-10-01", "to": "2026-11-30"}, "rankings": [{"output": "best_region", "partition_by": ["order_date"], "order_by": [{"output": "total_amount", "direction": "desc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-summary-001.sql
+  sql_clickhouse: rnk-plan-summary-001.clickhouse.sql
+  explanation: [DEV-4, RNK-6.5, E5-3.5, E5-3.5, E5-4]
+  lineage: rnk-plan-summary-001.lineage.json
+  row_order: "any"
+  rows: rnk-plan-summary-001.csv

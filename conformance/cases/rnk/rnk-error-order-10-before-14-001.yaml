@@ -1,0 +1,18 @@
+id: rnk-error-order-10-before-14-001
+rules: [RNK-8.1.2, E2-5, E2-5.3]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "first", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "partition_by": ["revenue"]}, {"output": "second", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "partition_by": ["country"]}]}}
+expect:
+  outcome: "error"
+  error: "EQRY-10"
+  location: {document: "query", pointer: "/query/nonportable_extensions/0/data/rankings/1/partition_by/0"}

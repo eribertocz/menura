@@ -8,9 +8,9 @@ use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
 use crate::record::RewriteRecord;
 
-/// `node` with each branch `Aggregate` below its `Limit`, `Sort`, `Project` and `Stitch` nodes
-/// replaced by the branch that reads its selected summary; `None` when no branch reads one.
-/// A branch with a `ToDate` or a `Window` is not considered (E4-8.9, WIN-6.4).
+/// `node` with each branch `Aggregate` below its `Limit`, `Sort`, `Filter`, `Rank`, `Project`
+/// and `Stitch` nodes replaced by the branch that reads its selected summary; `None` when no
+/// branch reads one. A branch with a `ToDate` or a `Window` is not considered (E4-8.9, WIN-6.4).
 pub(super) fn select_in_branches(
     node: &PlanNode,
     context: &RewriteContext<'_>,
@@ -30,6 +30,16 @@ pub(super) fn select_in_branches(
         Operation::Project { input, expressions } => Operation::Project {
             input: Box::new(select_in_branches(input, context, records)?),
             expressions: expressions.clone(),
+        },
+        // The `Rank` of a query with `rankings` and its `Filter` sit above the result rows
+        // (RNK-6.1); a branch uses a summary as without them (RNK-5.5, RNK-6.4).
+        Operation::Rank { input, rankings } => Operation::Rank {
+            input: Box::new(select_in_branches(input, context, records)?),
+            rankings: rankings.clone(),
+        },
+        Operation::Filter { input, predicate } => Operation::Filter {
+            input: Box::new(select_in_branches(input, context, records)?),
+            predicate: predicate.clone(),
         },
         Operation::Stitch {
             branches,

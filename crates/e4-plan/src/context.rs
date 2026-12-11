@@ -74,6 +74,7 @@ impl ContextQuery {
             paths: kept,
             order: Vec::new(),
             limit: None,
+            rankings: Vec::new(),
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
         };
@@ -480,6 +481,7 @@ impl<'query> ContextRegistry<'query> {
             paths: self.query.paths().to_vec(),
             order: Vec::new(),
             limit: None,
+            rankings: Vec::new(),
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
         };

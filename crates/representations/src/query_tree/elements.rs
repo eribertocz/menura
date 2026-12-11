@@ -1,7 +1,7 @@
 //! The elements of a query tree (E1-5), each as written with its origin.
 
 use menura_contracts::types::common::Grain;
-use menura_contracts::types::query::{DateBounds, Direction, NullsOrder};
+use menura_contracts::types::query::{DateBounds, Direction, NullsOrder, RankMethod};
 use menura_model::expression::{Expression, Identifier};
 
 use super::reference::QueryReference;
@@ -179,6 +179,34 @@ pub struct QueryOrderItem {
 pub struct QueryLimit {
     /// The maximum number of rows.
     pub rows: u64,
+    /// Where it is written.
+    pub origin: QueryLocation,
+}
+
+/// A `rankings` entry, as written (RNK-2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryRanking {
+    /// The output name of the rank column, read as an alias (RNK-2.1, E1-5.1).
+    pub output: OutputName,
+    /// Where `output` is written.
+    pub output_origin: QueryLocation,
+    /// The `partition_by` items, in the order written; empty when absent (RNK-2.2).
+    pub partition_by: Vec<QueryPartitionItem>,
+    /// The `order_by` items, in the order written: at least one (RNK-2.3).
+    pub order: Vec<QueryOrderItem>,
+    /// How peers are numbered (RNK-2.4).
+    pub method: RankMethod,
+    /// The `keep` value, when written (RNK-2.5).
+    pub keep: Option<u64>,
+    /// Where the entry is written.
+    pub origin: QueryLocation,
+}
+
+/// A `partition_by` item of a `rankings` entry, as written (RNK-2.2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryPartitionItem {
+    /// The output name it names, as written.
+    pub output: OutputName,
     /// Where it is written.
     pub origin: QueryLocation,
 }

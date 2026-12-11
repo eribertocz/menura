@@ -1,0 +1,10 @@
+region,product,revenue,overall
+EAST,A,100.00,1
+WEST,E,89.60,2
+EAST,B,80.00,3
+EAST,C,80.00,3
+WEST,B,60.00,4
+EAST,D,50.40,5
+,C,40.00,6
+,D,40.00,6
+WEST,A,30.00,7

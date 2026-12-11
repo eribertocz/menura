@@ -11,7 +11,7 @@ pub use authorization::{
 };
 pub use elements::{
     BoundDateRange, BoundDimension, BoundDimensionKind, BoundFilter, BoundMetric, BoundMetricKind,
-    BoundOrderItem, BoundPath, MetricPath,
+    BoundOrderItem, BoundPath, BoundRanking, MetricPath,
 };
 
 use crate::columns::Columns;
@@ -31,6 +31,8 @@ pub struct BoundQueryParts {
     pub order: Vec<BoundOrderItem>,
     /// The row limit, when the query has one.
     pub limit: Option<QueryLimit>,
+    /// The `rankings` entries, in the order of the query tree; empty without (RNK-2).
+    pub rankings: Vec<BoundRanking>,
     /// Every authorization decision, in the order taken (E2-4.7).
     pub authorization: Vec<AuthorizationDecision>,
     /// The authorized subgraph (E2-4.8).
@@ -102,6 +104,13 @@ impl BoundQuery {
     #[must_use]
     pub fn limit(&self) -> Option<&QueryLimit> {
         self.parts.limit.as_ref()
+    }
+
+    /// The `rankings` entries, in the order of the query tree (RNK-2). The rank output of the
+    /// entry at index i is output position `columns().iter().count() + i` (RNK-3.5).
+    #[must_use]
+    pub fn rankings(&self) -> &[BoundRanking] {
+        &self.parts.rankings
     }
 
     /// Every authorization decision, in the order taken (E2-4.7).

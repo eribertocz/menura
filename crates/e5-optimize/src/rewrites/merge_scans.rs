@@ -66,7 +66,9 @@ fn rewrite_at(
                 rows,
             }
         }
-        Operation::Lookup { .. } => {
+        // The `Rank` of a query with `rankings` and its `Filter` sit above the result rows
+        // (RNK-6.1); no rewrite changes them (RNK-6.4).
+        Operation::Lookup { .. } | Operation::Rank { .. } | Operation::Filter { .. } => {
             return map_inputs(&plan, |position, input| {
                 rewrite_at(input.clone(), child(&path, position), model, records)
             });

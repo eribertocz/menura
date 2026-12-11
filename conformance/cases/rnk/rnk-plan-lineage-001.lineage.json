@@ -1,0 +1,122 @@
+[
+  {
+    "model_inputs": [
+      "field:SALES.REGION"
+    ],
+    "output": "region",
+    "physical_inputs": [
+      {
+        "column": "region",
+        "source": "shop.sales"
+      }
+    ],
+    "security_policies": [
+      "SALES.NOT_EAST"
+    ],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:SALES.PRODUCT"
+    ],
+    "output": "product",
+    "physical_inputs": [
+      {
+        "column": "product",
+        "source": "shop.sales"
+      },
+      {
+        "column": "region",
+        "source": "shop.sales"
+      }
+    ],
+    "security_policies": [
+      "SALES.NOT_EAST"
+    ],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:SALES.AMOUNT",
+      "metric:REVENUE"
+    ],
+    "output": "revenue",
+    "physical_inputs": [
+      {
+        "column": "amount",
+        "source": "shop.sales"
+      },
+      {
+        "column": "region",
+        "source": "shop.sales"
+      }
+    ],
+    "security_policies": [
+      "SALES.NOT_EAST"
+    ],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:SALES.UNITS",
+      "metric:UNITS"
+    ],
+    "output": "units",
+    "physical_inputs": [
+      {
+        "column": "region",
+        "source": "shop.sales"
+      },
+      {
+        "column": "units",
+        "source": "shop.sales"
+      }
+    ],
+    "security_policies": [
+      "SALES.NOT_EAST"
+    ],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:SALES.AMOUNT",
+      "field:SALES.REGION",
+      "metric:REVENUE"
+    ],
+    "output": "rank_in_region",
+    "physical_inputs": [
+      {
+        "column": "amount",
+        "source": "shop.sales"
+      },
+      {
+        "column": "region",
+        "source": "shop.sales"
+      }
+    ],
+    "security_policies": [
+      "SALES.NOT_EAST"
+    ],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:SALES.PRODUCT"
+    ],
+    "output": "product_position",
+    "physical_inputs": [
+      {
+        "column": "product",
+        "source": "shop.sales"
+      },
+      {
+        "column": "region",
+        "source": "shop.sales"
+      }
+    ],
+    "security_policies": [
+      "SALES.NOT_EAST"
+    ],
+    "summary": null
+  }
+]

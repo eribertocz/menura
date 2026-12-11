@@ -5,45 +5,79 @@ use std::collections::BTreeSet;
 use menura_representations::bound_query::{BoundDimension, BoundMetric, BoundOrderItem};
 use menura_representations::columns::{Columns, OutputColumn};
 use menura_representations::names::OutputName;
-use menura_representations::query_tree::{QueryLimit, QueryOrderItem};
+use menura_representations::origin::QueryLocation;
+use menura_representations::query_tree::{QueryLimit, QueryOrderItem, QueryRanking};
 
 use crate::error::{BindCode, BindDiagnostic};
 use crate::names::output_key;
 
-/// `EQRY-10`: each ordering term resolved to the column whose output name it matches after
-/// the upper-case mapping (E2-5.5); the first term that matches none is reported.
-pub(crate) fn bind_order(
+/// The keys of every output name of the query, in output order: the output columns, then the
+/// rank outputs of `rankings` (RNK-3.4, RNK-3.5), each after the upper-case mapping (E2-5.5).
+pub(crate) fn output_keys(
     columns: &Columns<BoundDimension, BoundMetric>,
-    order: &[QueryOrderItem],
-) -> Result<Vec<BoundOrderItem>, BindDiagnostic> {
-    let keys: Vec<String> = columns
+    rankings: &[QueryRanking],
+) -> Vec<String> {
+    columns
         .iter()
         .map(|column| output_key(output_name(column)))
-        .collect();
+        .chain(rankings.iter().map(|ranking| output_key(&ranking.output)))
+        .collect()
+}
+
+/// The position of the output whose key, among `keys`, is the key of `name` (E2-5.5).
+pub(crate) fn output_position(keys: &[String], name: &OutputName) -> Option<usize> {
+    let key = output_key(name);
+    keys.iter().position(|candidate| *candidate == key)
+}
+
+/// `EQRY-10`: each ordering term resolved to the output whose name it matches after the
+/// upper-case mapping (E2-5.5), a rank output included (QRY-4.5); the first term that matches
+/// none is reported. `keys` are those of [`output_keys`].
+pub(crate) fn bind_order(
+    keys: &[String],
+    order: &[QueryOrderItem],
+) -> Result<Vec<BoundOrderItem>, BindDiagnostic> {
     order
         .iter()
         .map(|item| {
-            let key = output_key(&item.output);
-            let position = keys.iter().position(|candidate| *candidate == key);
+            let position = output_position(keys, &item.output);
             match position {
-                Some(column) => Ok(BoundOrderItem {
-                    column,
-                    direction: item.direction,
-                    nulls: item.nulls,
-                    origin: item.origin.clone(),
-                }),
-                None => Err(BindDiagnostic::new(
-                    BindCode::UnknownOrderOutput,
-                    format!(
-                        "`{}` is not an output name of the query; order by a dimension or a \
-                         metric of the query",
-                        item.output.as_str()
-                    ),
+                Some(column) => Ok(bound_item(column, item)),
+                None => Err(unknown_output(
+                    &item.output,
                     &item.origin,
+                    "order by a dimension or a metric of the query",
                 )),
             }
         })
         .collect()
+}
+
+/// `item` resolved to the output at position `column`.
+pub(crate) fn bound_item(column: usize, item: &QueryOrderItem) -> BoundOrderItem {
+    BoundOrderItem {
+        column,
+        direction: item.direction,
+        nulls: item.nulls,
+        origin: item.origin.clone(),
+    }
+}
+
+/// `EQRY-10` for `name`, written at `origin`, which names no output of the query; `fix` says
+/// what to name instead.
+pub(crate) fn unknown_output(
+    name: &OutputName,
+    origin: &QueryLocation,
+    fix: &str,
+) -> BindDiagnostic {
+    BindDiagnostic::new(
+        BindCode::UnknownOrderOutput,
+        format!(
+            "`{}` is not an output name of the query; {fix}",
+            name.as_str()
+        ),
+        origin,
+    )
 }
 
 /// `EQRY-04`: a limit needs an ordering that includes every dimension output.

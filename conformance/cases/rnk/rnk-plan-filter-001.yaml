@@ -1,0 +1,21 @@
+id: rnk-plan-filter-001
+rules: [RNK-1.2, RNK-5.1]
+model: rnk-plan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+    filter: "sales.product <> 'A'"
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-filter-001.sql
+  sql_clickhouse: rnk-plan-filter-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-filter-001.csv

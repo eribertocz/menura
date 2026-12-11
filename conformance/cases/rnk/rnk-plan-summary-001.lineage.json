@@ -1,0 +1,86 @@
+[
+  {
+    "model_inputs": [
+      "field:ORDERS.ORDER_DATE"
+    ],
+    "output": "order_date",
+    "physical_inputs": [
+      {
+        "column": "order_month",
+        "source": "shop.orders_by_region_month"
+      }
+    ],
+    "security_policies": [
+      "ORDERS.EVERY_REGION"
+    ],
+    "summary": "ORDERS_BY_REGION_MONTH"
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.REGION"
+    ],
+    "output": "region",
+    "physical_inputs": [
+      {
+        "column": "order_month",
+        "source": "shop.orders_by_region_month"
+      },
+      {
+        "column": "region",
+        "source": "shop.orders_by_region_month"
+      }
+    ],
+    "security_policies": [
+      "ORDERS.EVERY_REGION"
+    ],
+    "summary": "ORDERS_BY_REGION_MONTH"
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.AMOUNT",
+      "metric:TOTAL_AMOUNT"
+    ],
+    "output": "total_amount",
+    "physical_inputs": [
+      {
+        "column": "amount_sum",
+        "source": "shop.orders_by_region_month"
+      },
+      {
+        "column": "order_month",
+        "source": "shop.orders_by_region_month"
+      }
+    ],
+    "security_policies": [
+      "ORDERS.EVERY_REGION"
+    ],
+    "summary": "ORDERS_BY_REGION_MONTH"
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.AMOUNT",
+      "field:ORDERS.ORDER_DATE",
+      "field:ORDERS.REGION",
+      "metric:TOTAL_AMOUNT"
+    ],
+    "output": "best_region",
+    "physical_inputs": [
+      {
+        "column": "amount_sum",
+        "source": "shop.orders_by_region_month"
+      },
+      {
+        "column": "order_month",
+        "source": "shop.orders_by_region_month"
+      },
+      {
+        "column": "region",
+        "source": "shop.orders_by_region_month"
+      }
+    ],
+    "security_policies": [
+      "ORDERS.EVERY_REGION"
+    ],
+    "summary": "ORDERS_BY_REGION_MONTH"
+  }
+]

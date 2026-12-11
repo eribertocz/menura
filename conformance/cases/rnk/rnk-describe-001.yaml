@@ -1,0 +1,7 @@
+id: rnk-describe-001
+rules: [DSC-4.2, RNK-1.1]
+model: rnk-plan
+security_context: admin.json
+expect:
+  outcome: describe
+  document: rnk-describe-001.describe.json

@@ -1,0 +1,23 @@
+id: rnk-plan-lineage-001
+rules: [RNK-6.5, RNK-6.6, PLN-4.8, PLN-7.2, PLN-7.3, PLN-1, RNK-5.4]
+model: rnk-plan
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region", "sales.product"]
+    metrics:
+      - {"metric": "revenue", "alias": "revenue"}
+      - {"metric": "units", "alias": "units"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}, {"output": "product_position", "order_by": [{"output": "product", "direction": "asc", "nulls": "last"}], "method": "dense_rank"}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-lineage-001.sql
+  sql_clickhouse: rnk-plan-lineage-001.clickhouse.sql
+  explanation: [DEV-4, RNK-6.5, RNK-6.5]
+  lineage: rnk-plan-lineage-001.lineage.json
+  row_order: "any"
+  rows: rnk-plan-lineage-001.csv

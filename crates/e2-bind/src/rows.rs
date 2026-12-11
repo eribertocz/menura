@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use menura_model::expression::Expression;
 use menura_model::internal_model::NormalizedName;
+use menura_representations::query_tree::QueryRanking;
 
 use crate::authorized_query::ResolvedName;
 use crate::elements::{ColumnRole, ResolvedColumn, ResolvedElements, ResolvedFilter};
@@ -12,15 +13,19 @@ use crate::error::{BindCode, BindDiagnostic};
 use crate::names::output_key;
 use crate::walk::nodes;
 
-/// Rows 4 to 9, in order, over the elements row 3 resolved.
-pub(crate) fn check_rows_4_to_9(elements: &ResolvedElements<'_>) -> Result<(), BindDiagnostic> {
+/// Rows 4 to 9, in order, over the elements row 3 resolved and the `rankings` entries, whose
+/// rank outputs follow the output columns (RNK-3.4, RNK-3.5).
+pub(crate) fn check_rows_4_to_9(
+    elements: &ResolvedElements<'_>,
+    rankings: &[QueryRanking],
+) -> Result<(), BindDiagnostic> {
     let sql_form = elements.relation.is_some();
     metric_in_dimensions(&elements.columns, sql_form)?;
     field_in_metrics(&elements.columns, sql_form)?;
     aggregate_in_where(&elements.filters)?;
     window_in_where(&elements.filters)?;
     cross_dataset_filter(&elements.filters)?;
-    name_collision(&elements.columns)
+    name_collision(&elements.columns, rankings)
 }
 
 /// The datasets whose fields `filter` reads, ordered by name without repeats.
@@ -169,20 +174,32 @@ fn cross_dataset_filter(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagno
     }
 }
 
-/// Row 9: output names are distinct after the upper-case mapping (E2-5.5). The first column
-/// whose name equals the name of an earlier column is reported.
-fn name_collision(columns: &[ResolvedColumn<'_>]) -> Result<(), BindDiagnostic> {
+/// Row 9: output names are distinct after the upper-case mapping (E2-5.5), the rank outputs
+/// included, which follow the columns (RNK-3.4). The first output whose name equals the name
+/// of an earlier output is reported, a rank output at its entry's `output` (RNK-8.1.1).
+fn name_collision(
+    columns: &[ResolvedColumn<'_>],
+    rankings: &[QueryRanking],
+) -> Result<(), BindDiagnostic> {
+    let outputs = columns
+        .iter()
+        .map(|column| (column.output_name, column.origin))
+        .chain(
+            rankings
+                .iter()
+                .map(|ranking| (&ranking.output, &ranking.output_origin)),
+        );
     let mut seen = BTreeSet::new();
-    for column in columns {
-        if !seen.insert(output_key(column.output_name)) {
+    for (name, origin) in outputs {
+        if !seen.insert(output_key(name)) {
             return Err(BindDiagnostic::new(
                 BindCode::NameCollision,
                 format!(
                     "output name `{}` is already the name of an earlier column, ignoring case; \
                      give one of them another alias",
-                    column.output_name.as_str()
+                    name.as_str()
                 ),
-                column.origin,
+                origin,
             ));
         }
     }

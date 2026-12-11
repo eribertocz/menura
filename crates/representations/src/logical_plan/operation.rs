@@ -11,6 +11,7 @@ use super::items::{
 };
 use super::lookup::{LookupColumn, LookupKey};
 use super::population::PopulationRule;
+use super::rank::RankColumn;
 use super::shift::{PeriodShift, ShiftedRange};
 use super::snapshot::SnapshotRule;
 use super::to_date::{ToDateGrains, ToDateRange};
@@ -257,6 +258,15 @@ pub enum Operation {
         on: Vec<JoinCondition>,
         /// The prefix of every column of `right` (E6-4.12).
         right_prefix: ColumnPrefix,
+    },
+    /// `Rank(input, rankings)`: add to each row of `input` one column per entry of `rankings`,
+    /// its rank among every row of `input` in its partition (RNK-6.2). It never adds or removes
+    /// a row. Its output is the columns of `input`, then the rank columns, in order.
+    Rank {
+        /// The input: the result rows with their output columns (RNK-6.1).
+        input: Box<PlanNode>,
+        /// The rank columns, in the order of the `rankings` entries.
+        rankings: Vec<RankColumn>,
     },
     /// `Sort(input, items)`: order the rows.
     Sort {

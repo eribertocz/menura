@@ -43,7 +43,8 @@ pub enum BindCode {
     /// `EQRY-09`: a time grain on a field that is not a dimension, or a second grain for one
     /// dimension (QRY-4.1).
     TimeGrainNotDimension,
-    /// `EQRY-10`: an `order_by` output that names no output (QRY-4.5).
+    /// `EQRY-10`: an `order_by` output, or a `partition_by` item or `order_by` output of a
+    /// `rankings` entry, that names no output (QRY-4.5, RNK-3.1).
     UnknownOrderOutput,
     /// `EQRY-11`: a date range whose `from` is after its `to` (QRY-4.2).
     ReversedDateRange,
@@ -58,6 +59,9 @@ pub enum BindCode {
     InvalidQuery,
     /// `EQRY-04`: a `limit` without an `order_by` over every dimension (QRY-4.6).
     LimitWithoutTotalOrder,
+    /// `EQRY-14`: a `rankings` entry that partitions by a metric or rank output, or orders by
+    /// a rank output (RNK-3.2, RNK-3.3).
+    InvalidRankReference,
 }
 
 impl BindCode {
@@ -90,6 +94,7 @@ impl BindCode {
             Self::MissingReferenceTime => "EQRY-03",
             Self::InvalidQuery => "E_INVALID_QUERY",
             Self::LimitWithoutTotalOrder => "EQRY-04",
+            Self::InvalidRankReference => "EQRY-14",
         }
     }
 }
