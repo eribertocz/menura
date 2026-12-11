@@ -78,6 +78,9 @@ impl<'input> StepWriter<'input> {
             Operation::Project { input, expressions } => {
                 (self.project(node, input, expressions)?, None, "project")
             }
+            Operation::Rank { input, rankings } => {
+                (self.rank(node, input, rankings)?, None, "rank")
+            }
             Operation::Sort { input, items } => {
                 let (body, ordering) = self.sort(node, input, items)?;
                 (body, Some(ordering), "sort")
@@ -156,7 +159,14 @@ impl<'input> StepWriter<'input> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
         let items = pass_through(node, input.schema())?;
-        let condition = self.expression(node, Columns::Input(input.schema()), predicate)?;
+        let writer = self.writer(node, Columns::Input(input.schema()));
+        // The `Filter` over a `Rank` compares rank columns with `keep` integers, which are
+        // literals (E6-4.11, RNK-7.2).
+        let mut writer = match input.operation() {
+            Operation::Rank { .. } => writer.writing_literals(),
+            _ => writer,
+        };
+        let condition = writer.write(predicate)?;
         Ok(SelectBody {
             items,
             from: written.name,

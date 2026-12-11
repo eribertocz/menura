@@ -15,7 +15,8 @@
 //! (E4-8.5); those of a `prior_period` one read the shifted `date_range`, and their `Lookup`
 //! matches the shifted time key (E4-8.4). A window metric is planned the same way, with a
 //! window query whose branches repeat their rows with a `Window` over the periods of the
-//! result rows (WIN-6.1 to WIN-6.3).
+//! result rows (WIN-6.1 to WIN-6.3). A query with `rankings` gets a `Rank` node after its
+//! `Project`, and a `Filter` of its `keep` values, before `Sort` and `Limit` (RNK-6.1).
 //!
 //! The plan follows the conventions shared with E6 (issue #251, E6-4.12): the home `Scan`
 //! projects fields of its dataset by normalized name, and the source columns a dataset
@@ -50,6 +51,8 @@ mod policy_visits;
 mod population;
 mod query_filter;
 mod query_policies;
+mod rank;
+mod rank_explanation;
 mod rewrite;
 mod rows;
 mod scan;
@@ -66,6 +69,7 @@ pub use context::{ContextBranches, ContextQuery};
 pub use error::{InvariantViolation, PlanError};
 pub use explanation::{explanation, explanation_with_contexts};
 pub use population::{PopulationRequest, plan_population};
+pub use rank_explanation::ranking_explanation;
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::InternalModel;
@@ -194,7 +198,8 @@ pub fn build_plan_with_contexts(
         )?,
         None => output::project(query, with_inputs, outputs, project_origin)?,
     };
-    output::order_and_limit(query, projected)
+    let ranked = rank::rank(query, projected)?;
+    output::order_and_limit(query, ranked)
 }
 
 /// What the rows of a query are read with: the user, the model and the catalog schema.

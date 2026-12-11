@@ -156,6 +156,37 @@ pub struct CompilerExtension {
     /// QRY-4.6.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
+    /// The `rankings` entries (RNK-2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rankings: Option<Vec<RankingEntry>>,
+}
+
+/// How a `rankings` entry numbers its rows (RNK-2.4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RankMethod {
+    /// Peers share a rank and leave gaps: 1, 1, 3.
+    Rank,
+    /// Peers share a rank without gaps: 1, 1, 2.
+    DenseRank,
+}
+
+/// One `rankings` entry (RNK-2).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RankingEntry {
+    /// The output name of the rank column (RNK-2.1).
+    pub output: String,
+    /// The dimension outputs that group the rows; absent for one group (RNK-2.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub partition_by: Option<Vec<String>>,
+    /// The outputs the rows are ranked by, at least one (RNK-2.3).
+    pub order_by: Vec<OrderItem>,
+    /// How peers are numbered (RNK-2.4).
+    pub method: RankMethod,
+    /// Keep only the rows whose rank is at most this number (RNK-2.5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep: Option<u64>,
 }
 
 /// A time grain applied to a dimension (QRY-4.1).

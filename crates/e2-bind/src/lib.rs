@@ -68,7 +68,7 @@ pub fn resolve_and_authorize(
 ) -> Result<AuthorizedQuery, BindError> {
     let mut resolver = Resolver::new(model, context);
     let elements = resolve_elements(tree, &mut resolver)?;
-    check_rows_4_to_9(&elements)?;
+    check_rows_4_to_9(&elements, tree.rankings())?;
     let named = named_elements(tree, &elements);
     let (authorization, subgraph) = resolver.finish();
     assemble(elements, named, authorization, subgraph)

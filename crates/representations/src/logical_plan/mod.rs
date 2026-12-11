@@ -6,6 +6,7 @@ mod items;
 mod lookup;
 mod operation;
 mod population;
+mod rank;
 mod schema;
 mod shift;
 mod shift_calendar;
@@ -25,6 +26,7 @@ pub use items::{
 pub use lookup::{LookupColumn, LookupKey};
 pub use operation::Operation;
 pub use population::{Membership, PopulationRule};
+pub use rank::RankColumn;
 pub use schema::{OutputSchema, SchemaColumn};
 pub use shift::{PeriodShift, ShiftedRange};
 pub use snapshot::{SnapshotMissing, SnapshotOver, SnapshotRule, TimeSnapshot, UnitKey};
@@ -115,6 +117,7 @@ impl PlanNode {
             | Operation::Aggregate { input, .. }
             | Operation::Project { input, .. }
             | Operation::PeriodRange { input, .. }
+            | Operation::Rank { input, .. }
             | Operation::Sort { input, .. }
             | Operation::Limit { input, .. } => vec![input],
         }

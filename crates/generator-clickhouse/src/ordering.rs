@@ -73,6 +73,40 @@ pub(crate) fn sort_terms(
     }
 }
 
+/// The keys of `column`, of `logical_type`, in the `PARTITION BY` of a window function: a
+/// float as the pair of [`float_key`], so that two NaN are one partition; any other value as it
+/// is. NULL keys are one partition (E6-7.4).
+pub(crate) fn partition_terms(column: &str, logical_type: &LogicalType) -> String {
+    match logical_type {
+        LogicalType::Float { .. } => {
+            format!("isNaN({column}), if(isNaN({column}), 0, {column})")
+        }
+        _ => column.to_owned(),
+    }
+}
+
+/// The ordering terms of `column` in the `ORDER BY` of a window function, as [`sort_terms`]
+/// gives them, except that a float is ordered by its value with NaN read as 0 after the NaN
+/// term, so that two NaN are peers (E6-7.14).
+pub(crate) fn window_sort_terms(
+    column: &str,
+    logical_type: &LogicalType,
+    direction: &str,
+    nulls: &str,
+) -> String {
+    match logical_type {
+        LogicalType::Float { .. } => {
+            let value = format!("if(isNaN({column}), 0, {column})");
+            sort_terms(column, logical_type, direction, nulls).replacen(
+                &format!(", {column} {direction} {nulls}"),
+                &format!(", {value} {direction} {nulls}"),
+                1,
+            )
+        }
+        _ => sort_terms(column, logical_type, direction, nulls),
+    }
+}
+
 /// The pair a float compares as: `(isNaN(x), if(isNaN(x), 0, x))`.
 fn float_key(value: &str) -> String {
     format!("(isNaN({value}), if(isNaN({value}), 0, {value}))")
@@ -82,7 +116,7 @@ fn float_key(value: &str) -> String {
 mod tests {
     use menura_contracts::types::common::{FloatBits, LogicalType};
 
-    use super::{Comparison, compared, sort_terms};
+    use super::{Comparison, compared, partition_terms, sort_terms, window_sort_terms};
 
     #[test]
     fn e6_7_14_nan_equals_nan_and_sorts_last() {
@@ -97,6 +131,27 @@ mod tests {
         assert_eq!(
             sort_terms("\"a\"", &float, "ASC", "NULLS FIRST"),
             "\"a\" IS NULL DESC NULLS LAST, isNaN(\"a\") ASC NULLS LAST, \"a\" ASC NULLS FIRST"
+        );
+    }
+
+    #[test]
+    fn rnk_7_4_nan_is_one_partition_and_nan_rows_are_peers() {
+        let float = LogicalType::Float {
+            bits: FloatBits::SixtyFour,
+        };
+        assert_eq!(
+            partition_terms("\"a\"", &float),
+            "isNaN(\"a\"), if(isNaN(\"a\"), 0, \"a\")"
+        );
+        assert_eq!(partition_terms("\"a\"", &LogicalType::Uuid), "\"a\"");
+        assert_eq!(
+            window_sort_terms("\"a\"", &float, "DESC", "NULLS LAST"),
+            "\"a\" IS NULL ASC NULLS LAST, isNaN(\"a\") DESC NULLS LAST, \
+             if(isNaN(\"a\"), 0, \"a\") DESC NULLS LAST"
+        );
+        assert_eq!(
+            window_sort_terms("\"a\"", &LogicalType::Uuid, "ASC", "NULLS FIRST"),
+            "toString(\"a\") ASC NULLS FIRST"
         );
     }
 

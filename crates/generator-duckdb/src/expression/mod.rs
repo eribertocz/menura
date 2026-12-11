@@ -117,6 +117,13 @@ impl<'input, 'statement> ExpressionWriter<'input, 'statement> {
         self
     }
 
+    /// The writer that writes every literal in the SQL ([`Literals::Written`]): for the `keep`
+    /// integers of the `Filter` over a `Rank`, which are already validated (E6-4.11, RNK-7.2).
+    pub(crate) fn writing_literals(mut self) -> Self {
+        self.literals = Literals::Written;
+        self
+    }
+
     /// The SQL of `expression`, binding its parameters in the order they appear in it.
     pub(crate) fn write(&mut self, expression: &Expression) -> Result<String, GenerateError> {
         match expression {

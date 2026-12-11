@@ -51,6 +51,7 @@ mod period_range;
 mod periods;
 mod population;
 mod raise;
+mod rank;
 mod result_schema;
 mod scan;
 mod semi_join;

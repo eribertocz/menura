@@ -76,6 +76,7 @@ fn kind_of(operation: &Operation) -> &'static str {
         Operation::ToDate { .. } => "ToDate",
         Operation::Window { .. } => "Window",
         Operation::Project { .. } => "Project",
+        Operation::Rank { .. } => "Rank",
         Operation::Sort { .. } => "Sort",
         Operation::Limit { .. } => "Limit",
         Operation::PeriodRange { .. } => "PeriodRange",

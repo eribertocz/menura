@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use menura_model::expression::{AggregateCall, Expression};
 use menura_representations::logical_plan::{
-    AggregateComponent, JoinCondition, LookupKey, Operation, TemporalCoverage,
+    AggregateComponent, JoinCondition, LookupKey, Operation, RankColumn, TemporalCoverage,
 };
 use menura_representations::names::ColumnName;
 
@@ -54,11 +54,31 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         Operation::Sort { items, .. } => {
             columns.extend(items.iter().map(|item| item.column.as_str().to_owned()));
         }
+        Operation::Rank { rankings, .. } => add_rank_reads(rankings, columns),
         Operation::Scan { .. }
         | Operation::Population { .. }
         | Operation::Periods { .. }
         | Operation::Snapshot { .. }
         | Operation::Limit { .. } => {}
+    }
+}
+
+/// Adds the columns the rank columns `rankings` read, their partition and order columns, to
+/// `columns`: rank inputs (E5-3.1a, RNK-6.4).
+fn add_rank_reads(rankings: &[RankColumn], columns: &mut ColumnNames) {
+    for ranking in rankings {
+        columns.extend(
+            ranking
+                .partition_by
+                .iter()
+                .map(|name| name.as_str().to_owned()),
+        );
+        columns.extend(
+            ranking
+                .order_by
+                .iter()
+                .map(|item| item.column.as_str().to_owned()),
+        );
     }
 }
 

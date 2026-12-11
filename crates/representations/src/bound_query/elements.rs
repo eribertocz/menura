@@ -1,7 +1,7 @@
 //! The elements of a bound query, each resolved to model elements by normalized name.
 
 use menura_contracts::types::common::Grain;
-use menura_contracts::types::query::{Direction, NullsOrder};
+use menura_contracts::types::query::{Direction, NullsOrder, RankMethod};
 use menura_model::expression::{DateValue, Expression};
 use menura_model::internal_model::{FieldPath, NormalizedName};
 
@@ -154,12 +154,32 @@ impl BoundPath {
 /// An ordering term resolved to an output column.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BoundOrderItem {
-    /// The position of the output column it orders by, from 0.
+    /// The position of the output column it orders by, from 0, among the output columns
+    /// followed by the rank outputs (RNK-3.5).
     pub column: usize,
     /// The direction.
     pub direction: Direction,
     /// Where NULLs go.
     pub nulls: NullsOrder,
     /// Where it is written.
+    pub origin: QueryLocation,
+}
+
+/// A `rankings` entry resolved to output columns (RNK-2, RNK-3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BoundRanking {
+    /// The output name of its rank column (RNK-2.1).
+    pub output_name: OutputName,
+    /// The positions of the dimension outputs that group its rows, in the order first written,
+    /// each once (RNK-2.2); empty for one group.
+    pub partition_by: Vec<usize>,
+    /// Its ordering terms over output columns, in the order written, without the terms that
+    /// name an output again after its first term (RNK-2.3): at least one.
+    pub order: Vec<BoundOrderItem>,
+    /// How peers are numbered (RNK-2.4).
+    pub method: RankMethod,
+    /// Keep only the rows whose rank is at most this number (RNK-2.5).
+    pub keep: Option<u64>,
+    /// Where the entry is written.
     pub origin: QueryLocation,
 }

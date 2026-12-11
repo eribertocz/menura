@@ -54,6 +54,7 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         | Operation::Aggregate { input, .. }
         | Operation::Project { input, .. }
         | Operation::PeriodRange { input, .. }
+        | Operation::Rank { input, .. }
         | Operation::Sort { input, .. }
         | Operation::Limit { input, .. } => (index == 0).then_some(input.as_mut()),
     }

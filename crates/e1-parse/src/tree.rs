@@ -15,10 +15,12 @@ use menura_representations::time::QueryTime;
 
 use crate::error::{ParseError, ParseErrorCode};
 use crate::pointer::{self, DIMENSIONS, METRICS};
+use crate::rankings::rankings;
 use crate::references::split_reference;
 
 /// Builds the tree of a wide-table query whose filters are already parsed. Dimensions come
-/// before metrics (E1-5 "Column order").
+/// before metrics, and the rank outputs of `rankings` follow them (E1-5 "Column order",
+/// RNK-3.5).
 pub(crate) fn wide_table_tree(
     query: &WideTableQuery,
     time: QueryTime,
@@ -114,6 +116,7 @@ fn extension_parts(data: &CompilerExtension) -> Result<QueryTreeParts, ParseErro
             rows,
             origin: at(&pointer::extension_member(0, "limit")),
         }),
+        rankings: data.rankings.as_deref().map(rankings).unwrap_or_default(),
     })
 }
 

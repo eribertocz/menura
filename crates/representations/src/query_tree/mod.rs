@@ -7,7 +7,8 @@ mod tests;
 
 pub use elements::{
     QueryDateRange, QueryDimension, QueryDimensionKind, QueryFilter, QueryLimit, QueryMetric,
-    QueryMetricKind, QueryOrderItem, QueryPath, QueryRelation, QueryWindowedCall, TimeGrainChoice,
+    QueryMetricKind, QueryOrderItem, QueryPartitionItem, QueryPath, QueryRanking, QueryRelation,
+    QueryWindowedCall, TimeGrainChoice,
 };
 pub use reference::{QueryReference, ReferencePart};
 
@@ -29,6 +30,8 @@ pub struct QueryTreeParts {
     pub order: Vec<QueryOrderItem>,
     /// The row limit, when written.
     pub limit: Option<QueryLimit>,
+    /// The `rankings` entries, in the order written; empty when the query has none (RNK-2).
+    pub rankings: Vec<QueryRanking>,
 }
 
 /// A parsed query (E1-5): its output columns in output order, and its other elements.
@@ -127,5 +130,12 @@ impl QueryTree {
     #[must_use]
     pub fn limit(&self) -> Option<&QueryLimit> {
         self.parts.limit.as_ref()
+    }
+
+    /// The `rankings` entries, in the order written (RNK-2). Their rank outputs follow the
+    /// output columns (RNK-3.5).
+    #[must_use]
+    pub fn rankings(&self) -> &[QueryRanking] {
+        &self.parts.rankings
     }
 }

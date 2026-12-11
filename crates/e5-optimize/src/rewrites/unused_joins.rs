@@ -61,6 +61,7 @@ fn visit(
         }
         Operation::Lookup { .. } => visit_lookup(node, path, &reads, records),
         Operation::Window { .. } => visit_window(node, path, &reads, records),
+        Operation::Rank { .. } => visit_rank(node, path, &reads, records),
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
         | Operation::SemiJoin { input, .. }
@@ -95,6 +96,25 @@ fn visit_lookup(
         let input_reads = if position == 0 { reads } else { &value_reads };
         visit(input, &child(path, position), input_reads, records)
     })
+}
+
+/// The rewrite of the `Rank` `node`: its input is rewritten with the columns its ancestors and
+/// the `Rank` read, without its rank outputs, which no branch reads (RNK-6.4, E5-3.1a).
+fn visit_rank(
+    node: &PlanNode,
+    path: &[usize],
+    reads: &ColumnNames,
+    records: &mut Vec<RewriteRecord>,
+) -> PlanNode {
+    let Operation::Rank { input, rankings } = node.operation() else {
+        return node.clone();
+    };
+    let mut reads = reads.clone();
+    for ranking in rankings {
+        reads.remove(ranking.name.as_str());
+    }
+    let input = visit(input, &child(path, 0), &reads, records);
+    rebuild(node, input)
 }
 
 /// The rewrite of the `Window` `node`: its input and the result rows it reads its periods
@@ -310,6 +330,10 @@ fn replace_input(operation: &Operation, input: PlanNode) -> Operation {
             items: items.clone(),
         },
         Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
+        Operation::Rank { rankings, .. } => Operation::Rank {
+            input,
+            rankings: rankings.clone(),
+        },
         Operation::ToDate { .. } | Operation::Window { .. } => {
             let mut operation = operation.clone();
             if let Some(slot) = input_mut(&mut operation, 0) {
