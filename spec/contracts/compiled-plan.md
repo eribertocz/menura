@@ -1,6 +1,6 @@
 # Contract: compiled plan and compile error
 
-**Contract version:** 1.3.0 · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
+**Contract version:** 1.4.0 · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
 
 `compile` returns exactly one document: a compiled plan, or a compile error.
 
@@ -13,7 +13,7 @@
 | `data_source` | Logical source name. The executor maps it to a connection with its own credentials. |
 | `sql` | One SQL statement in the target dialect. |
 | `parameters` | Bound parameter values, by position, each with its logical type, encoded as CON-4 requires. The SQL names position n as its dialect states (`$n` in DuckDB, E6-4.2; `{pn:T}` in ClickHouse, E6-7.3). An executor binds them as EXE-2 states. |
-| `result_schema` | Output columns in the query tree's column order (E1-5): dimensions then metrics for the wide-table form, `SELECT` order for the SQL form. Name, role, logical and physical type, nullability. `nullable` is true for every column that comes from the right side of a left `Join`, and for a stitched component unless both its values and its empty-input value are non-NULL. Every other column keeps the nullability of its expression. |
+| `result_schema` | Output columns in the query tree's column order (E1-5): dimensions, then metrics, then rank outputs for the wide-table form, `SELECT` order for the SQL form. Name, role (`dimension`, `metric` or `rank`), logical and physical type, nullability. `nullable` is true for every column that comes from the right side of a left `Join`, and for a stitched component unless both its values and its empty-input value are non-NULL. Every other column keeps the nullability of its expression. A rank column is a 64-bit signed integer, never nullable (RNK-4.4, RNK-6.7). |
 | `cache_key` | See PLN-3. |
 | `limits` | `timeout_ms` and `max_rows` (`null` means no limit beyond the query's own), which the executor enforces (EXE-4). |
 | `lineage` | See PLN-4. |
@@ -60,7 +60,7 @@ One entry per output column:
 - **PLN-4.5** `physical_inputs` lists every catalog column read to compute the column: the columns its value reads (population and carry-forward reads included, E2-4.9), and the columns read by the query filter, the `date_range` predicate, the `Join` conditions and the row-policy `Filter` and `SemiJoin` nodes of every branch behind the column. `source` is the relation's catalog `source` and `column` the column as the catalog spells it. A branch served by a summary (E5-3.5) lists the columns of the summary relation it reads, not those of the base relation it replaces. Entries have no duplicates and are ordered by `source`, then by `column`, comparing code points.
 - **PLN-4.6** `summary` is the summary dataset that serves a branch behind the column, or `null` when none does. When several such branches use summaries, it names the summary of the first of them in branch order (E3-4.3).
 - **PLN-4.7** `security_policies` lists every row policy applied to the rows behind the column, propagated policies included (E4-6.5), each written `<dataset>.<policy>`, where `<dataset>` is the dataset that declares it. Entries have no duplicates and are ordered in CON-5 order of the normalized dataset name, then of the normalized policy name.
-- **PLN-4.8** The branches behind a column are, for a dimension, every branch of the plan and, for a metric, every branch that computes one of its components.
+- **PLN-4.8** The branches behind a column are, for a dimension, every branch of the plan, for a metric, every branch that computes one of its components, and, for a rank column, the branches behind the outputs it reads (RNK-6.6).
 - **PLN-4.9** Why a summary was valid is not part of lineage: the explanation records it (PLN-7.3).
 
 ## PLN-5 Compile error
@@ -129,7 +129,7 @@ Each entry of `explanation` records one decision:
 | `reason` | An English statement of why, naming the condition that held or failed. Its wording may change between releases; hosts rely on `code`, `step`, `subject` and `decision`. |
 
 - **PLN-7.1** Entries are ordered by `step` (`E0` first), then in emission order (PLN-7.3). An entry with the same `code` and `subject` as an earlier one is not written again.
-- **PLN-7.2** `subject` kinds: `dataset:<name>`, `field:<dataset>.<field>`, `metric:<name>`, `relationship:<name>`, `policy:<dataset>.<policy>`, `summary:<name>`, `path:<from>-><to>`, `role:<role>`, `attribute:<name>` and `load_option:<name>`. Model names are normalized names (E0H-1.1); roles and attribute names as the security context spells them. Values never appear (PLN-4.2).
+- **PLN-7.2** `subject` kinds: `dataset:<name>`, `field:<dataset>.<field>`, `metric:<name>`, `relationship:<name>`, `policy:<dataset>.<policy>`, `summary:<name>`, `path:<from>-><to>`, `role:<role>`, `attribute:<name>`, `load_option:<name>` and `output:<name>` (a rank output, as the query writes it). Model names are normalized names (E0H-1.1); roles and attribute names as the security context spells them. Values never appear (PLN-4.2).
 - **PLN-7.3** These decisions, and only these, are recorded. Within a step, they are emitted in the order of this table, and each row in the order it states:
 
 | Step | Code | Subject | Recorded when |
@@ -145,6 +145,7 @@ Each entry of `explanation` records one decision:
 | `E4` | `E4-8.2` | `metric:<name>` | For each context query, in the order of E4-8.8, at the first context metric that needs it; `reason` names the modifier type and the base, never a value. |
 | `E4` | `WIN-6.1` | `metric:<name>` | For each window query, in the order of E4-8.8, at the first window metric that needs it; `reason` names the window type, the base and, for `trailing`, `periods` and `grain`, never a value. |
 | `E4` | `E4-6.10` | `policy:<dataset>.<policy>` | A policy is propagated (E4-6.5), in the visit order of E4-6.9; `reason` names the datasets it reaches and the temporal relationships it follows (VAL-2.17). |
+| `E4` | `RNK-6.5` | `output:<name>` | For each `rankings` entry, in index order; `decision` names the method and whether rows are removed; `reason` names the partition and order outputs, never the `keep` value. |
 | `E5` | `E5-3.1` to `E5-3.6` | As E5-3.8 states | A rewrite is applied, or considered and rejected (E5-3.8), in the order E5 runs the rewrites (E5-4 item 4), then branch order, then path order. |
 | `E5` | `E5-4` | `summary:<name>` | A branch uses the summary; `decision` is `requires authorized executor` (E5-4 item 5, SUM-4.2). |
 

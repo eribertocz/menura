@@ -60,7 +60,8 @@ covered by the Layer 2 suite cases that test it.
 | Time zone, reference time | `time_zone` (a known name, E1-2.3) and `reference_time` when present (an RFC 3339 instant); E2 uses them to resolve relative ranges (QRY-4.2), and E4 and E6 to truncate time grains (E6-5.2) |
 | Paths | Relationships chosen by the query |
 | Order, limit | If present |
-| Column order | Wide-table form: dimensions, then metrics (Layer 3 section 3.6). SQL form: `SELECT` order. |
+| Rankings | The `rankings` entries as written (RNK-2) |
+| Column order | Wide-table form: dimensions, then metrics (Layer 3 section 3.6), then the rank outputs in `rankings` order (RNK-3.5). SQL form: `SELECT` order. |
 | Origin | Location of each element in the input |
 
 - **E1-5.1** Output names are the alias as written, or else the last part of the reference as written: never normalized, and without the quotes of a delimited part (`orders."Net Amount"` gives `Net Amount`). Collisions are checked in E2.

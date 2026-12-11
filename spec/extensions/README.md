@@ -11,11 +11,13 @@ deprecated and migrated.
 | Derived metrics | `derived` | Metric | [derived.md](derived.md) |
 | Context modifiers | `context` | Metric | [context.md](context.md) |
 | Window metrics | `window` | Metric | [window.md](window.md) |
+| Ranking | `rankings` | Query | [ranking.md](ranking.md) |
 | Security | `security_context`; `access`, `row_access` | Model; Dataset | [security.md](security.md) |
 | Summaries | `aggregate` | Dataset | [summaries.md](summaries.md) |
 | Validity | `valid_to_bound`, `open_end` of `populations`; `temporal` | Dataset; Relationship | [validity.md](validity.md) |
 
-All entries use the shape of MDL-2 and the common rules of E0.c.
+Model entries use the shape of MDL-2 and the common rules of E0.c; the query entry is a key of
+the query's compiler extension (QRY-4).
 
 ## EXT-1 Runtime failure policies
 

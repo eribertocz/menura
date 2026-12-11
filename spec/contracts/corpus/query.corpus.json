@@ -497,6 +497,282 @@
           }
         }
       ]
+    },
+    {
+      "name": "ranking with partition and keep (RNK-2)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "method": "rank",
+              "keep": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dense ranking without partition or keep (RNK-2.2, RNK-2.5)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "method": "dense_rank"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty rankings list (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": []
+        }
+      ]
+    },
+    {
+      "name": "ranking method row_number (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "method": "row_number",
+              "keep": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ranking without method (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "keep": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ranking keep 0 (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "method": "rank",
+              "keep": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ranking with empty order_by (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [],
+              "method": "rank",
+              "keep": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ranking with empty partition_by (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "method": "rank",
+              "keep": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ranking order item without nulls (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc"
+                }
+              ],
+              "method": "rank",
+              "keep": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ranking with unknown member (RNK-2.6)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/query/nonportable_extensions/0/data/rankings",
+          "value": [
+            {
+              "output": "rank_in_region",
+              "partition_by": [
+                "region"
+              ],
+              "order_by": [
+                {
+                  "output": "billed",
+                  "direction": "desc",
+                  "nulls": "last"
+                },
+                {
+                  "output": "invoice_date",
+                  "direction": "asc",
+                  "nulls": "last"
+                }
+              ],
+              "method": "rank",
+              "keep": 3,
+              "extra": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -12,6 +12,7 @@
 | Evidence | A passing check recorded in the catalog state for the current data versions (CAT-7) |
 | Home dataset | The single dataset a component's arguments read (E0G-1.1) |
 | Population | The entities that should have a row in each period (POP) |
+| Rank | The position of a result row within its partition under an explicit order (RNK-4.4); not a metric |
 | Recomposable | A metric whose value can be rebuilt exactly from partial results (E0G-3) |
 | Row identity | An identity of each home row, synthesized in the generated SQL, used to count each row once per group (E4-4) |
 | Row policy | A rule that restricts which rows of a dataset a user sees (SCY-4, E4-6) |
