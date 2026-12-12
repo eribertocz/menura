@@ -81,7 +81,7 @@ def catalog_schema():
         "contract": "menura.catalog_schema",
         "contract_version": "1.1.0",
         "document_id": {"origin": ORIGIN, "snapshot": "schema-1"},
-        "engine": {"name": "duckdb", "version": "2.0.0"},
+        "engine": {"name": "duckdb", "version": "2.0.1"},
         "relations": [
             {
                 "source": source,

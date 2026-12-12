@@ -42,7 +42,7 @@ allow-wildcard-paths = true
 # DuckDB brings its own versions of crates the compiler also uses (sha2, syn, getrandom, ...).
 # Duplicates are tolerated below DuckDB only, which only the conformance runner uses (ARC-5.3).
 skip-tree = [
-    { crate = "duckdb@1.20000.2", reason = "test tooling only (ARC-5.3); its dependency tree is not part of the compiler" },
+    { crate = "duckdb@1.20001.0", reason = "test tooling only (ARC-5.3); its dependency tree is not part of the compiler" },
 ]
 # A1: dependency allowlist. Only the crates listed here may appear in the dependency graph.
 # A new dependency is added here only with the maintainer's approval (AGENTS.md section 4).
@@ -113,8 +113,8 @@ allow = [
     # `chrono` are banned below with the runner (and DuckDB's own crates) as their only wrappers;
     # here they are allowed at their exact version only (cargo-deny rejects the same entry in both).
     "chrono@=0.4.45",
-    "duckdb@=1.20000.2",
-    "libduckdb-sys@=1.20000.2",
+    "duckdb@=1.20001.0",
+    "libduckdb-sys@=1.20001.0",
     # The `arrow` crates are banned below with their parents inside DuckDB's tree as their only
     # wrappers, so `chrono` (A2) is never reachable outside it; allowed here at their exact version.
     "arrow@=60.1.0",
