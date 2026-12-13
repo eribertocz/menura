@@ -1,6 +1,6 @@
 # Contract: compiled plan and compile error
 
-**Contract version:** 1.4.0 · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
+**Contract version:** 1.5.0 · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
 
 `compile` returns exactly one document: a compiled plan, or a compile error.
 
@@ -13,7 +13,7 @@
 | `data_source` | Logical source name. The executor maps it to a connection with its own credentials. |
 | `sql` | One SQL statement in the target dialect. |
 | `parameters` | Bound parameter values, by position, each with its logical type, encoded as CON-4 requires. The SQL names position n as its dialect states (`$n` in DuckDB, E6-4.2; `{pn:T}` in ClickHouse, E6-7.3). An executor binds them as EXE-2 states. |
-| `result_schema` | Output columns in the query tree's column order (E1-5): dimensions, then metrics, then rank outputs for the wide-table form, `SELECT` order for the SQL form. Name, role (`dimension`, `metric` or `rank`), logical and physical type, nullability. `nullable` is true for every column that comes from the right side of a left `Join` or, in a SQL-form query with a join, from a padded instance (SQJ-6.3), and for a stitched component unless both its values and its empty-input value are non-NULL. Every other column keeps the nullability of its expression. A rank column is a 64-bit signed integer, never nullable (RNK-4.4, RNK-6.7). |
+| `result_schema` | Output columns in the query tree's column order (E1-5): dimensions, then metrics, then rank outputs for the wide-table form, `SELECT` order for the SQL form. Name, role (`dimension`, `metric` or `rank`), logical and physical type, nullability. `nullable` is true for every column that comes from the right side of a left `Join` or, in a SQL-form query with a join, from a paddable instance (SQJ-6.3), and for a stitched component unless both its values and its empty-input value are non-NULL. Every other column keeps the nullability of its expression. A rank column is a 64-bit signed integer, never nullable (RNK-4.4, RNK-6.7). |
 | `cache_key` | See PLN-3. |
 | `limits` | `timeout_ms` and `max_rows` (`null` means no limit beyond the query's own), which the executor enforces (EXE-4). |
 | `lineage` | See PLN-4. |
@@ -141,7 +141,7 @@ Each entry of `explanation` records one decision:
 | `E3` | `E3-3.3` | `path:<from>-><to>` | For each `paths` entry the query names and E3 accepts, in query order. |
 | `E3` | `SQJ-4.2` | `relation:<name>` | For each join of a SQL-form query, in text order; `decision` names the join kind; `reason` names the relationships it follows or states that it follows none, and the relations it pads, never the `ON` condition (SQJ-6.1). |
 | `E4` | `E4-4.0e` | `dataset:<home>`; in a SQL-form query with a join, `relation:<name>` of the measured instance (SQJ-6.1) | A branch gets a `Deduplicate`, in branch order (E3-4.3, SQJ-4.5). |
-| `E4` | `E4-4.1` | `relationship:<name>`; in a SQL-form query with a join, `relation:<name>` of the padded instance (SQJ-6.1) | A `left` join can produce a NULL group, in branch order, then path order; in a SQL-form query with a join, a padded instance that a dimension reads, in text order. |
+| `E4` | `E4-4.1` | `relationship:<name>`; in a SQL-form query with a join, `relation:<name>` of the paddable instance (SQJ-6.1) | A `left` join can produce a NULL group, in branch order, then path order; in a SQL-form query with a join, once per query for each paddable instance that a dimension reads, in text order. |
 | `E4` | `SQJ-4.7` | `relation:<name>` of the `FROM` relation | A key branch is added (SQJ-4.7); `decision` is `adds group keys`. |
 | `E4` | `VAL-2.8` | `relationship:<name>` | A `Join` follows a temporal relationship, in branch order, then path order; `reason` names the `from_time` field and the population, never a value (VAL-2.24). |
 | `E4` | `E4-8.2` | `metric:<name>` | For each context query, in the order of E4-8.8, at the first context metric that needs it; `reason` names the modifier type and the base, never a value. |

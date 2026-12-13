@@ -1299,7 +1299,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-joins.md](stages/sql-joins.md#L90) | 90 | rule | SQJ-7.3 |
 | [stages/sql-joins.md](stages/sql-joins.md#L91) | 91 | rule | SQJ-7.4 |
 | [stages/sql-joins.md](stages/sql-joins.md#L92) | 92 | rule | SQJ-7.5 |
-| [stages/sql-joins.md](stages/sql-joins.md#L94) | 94 | section | SQJ-8 Generation |
-| [stages/sql-joins.md](stages/sql-joins.md#L98) | 98 | rule | SQJ-8.1 |
-| [stages/sql-joins.md](stages/sql-joins.md#L99) | 99 | rule | SQJ-8.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L101) | 101 | section | SQJ-9 Diagnostics |
+| [stages/sql-joins.md](stages/sql-joins.md#L93) | 93 | rule | SQJ-7.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L95) | 95 | section | SQJ-8 Generation |
+| [stages/sql-joins.md](stages/sql-joins.md#L99) | 99 | rule | SQJ-8.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L100) | 100 | rule | SQJ-8.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L102) | 102 | section | SQJ-9 Diagnostics |

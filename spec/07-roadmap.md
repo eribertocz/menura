@@ -76,9 +76,9 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.3.0 | Released | Coverage grain and base relation of summary checks: integrity-checks contract 1.5.0 (Mergus #700) |
 | 1.4.0 | Released | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
 | 1.5.0 | 2026-12-31 | **Analytics and metadata.** Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter); DuckDB 2.0.1 (#746) |
-| 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): joins in the SQL form (SQJ) with any `ON` condition over fields, fan-out and chasm traps evaluated without duplication, and the other join types (inner, left, right, full and cross), with their Apache Ossie Layer 2 cases; the Layer 2 suites block the build (OSS-2.3) |
+| 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): joins in the SQL form (SQJ) with any `ON` condition over fields, fan-out and chasm traps evaluated without duplication, and the other join types (inner, left, right, full and cross), with the Apache Ossie Layer 2 cases they cover; the Layer 2 suites block the build (OSS-2.3), and the cases that need a construct of 1.8.0 stay expected failures until then (OSS-2.4b) |
 | 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters |
-| 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals; semi-additive, context and window metrics in queries with joins (`EQRY-15` until then, SQJ-3.4) |
+| 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals; `USING` and `NATURAL` joins, relations separated by commas, parenthesized joins and `LATERAL` (`EQRY-05` until then, SQJ-2.2); semi-additive, context and window metrics in queries with joins (`EQRY-15` until then, SQJ-3.4) |
 | 1.x | — | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
 
 Modules outside the compiler (executor, natural-language translator, gateway, pipelines) have
@@ -171,7 +171,7 @@ session plans, the maintainer tags.
 | F24 | Done: the project is named Menura (`menura`); the former name is accepted through major version 1 of the contracts (CON-0.5) |
 | F26 | Natural-language translator module (separate repository) |
 | F27 | Filling time gaps with an explicit time spine |
-| F28 | Layer 2 SQL growth, grouped by theme (1.6.0 joins, SQJ; 1.8.0 completion, 7.2), each construct with its suite cases: `HAVING`, CTEs and subqueries, `USING` and `NATURAL` joins, set operators, ranking window functions over `AGG` terms lowered to `Rank` (RNK-1.3), until full Layer 2 conformance |
+| F28 | Layer 2 SQL growth, grouped by theme (1.6.0 joins, SQJ; 1.8.0 completion, 7.2), each construct with its suite cases: `HAVING`, CTEs and subqueries, `USING` and `NATURAL` joins, relations separated by commas, parenthesized joins, `LATERAL`, set operators, ranking window functions over `AGG` terms lowered to `Rank` (RNK-1.3), until full Layer 2 conformance |
 | F29 | Scheduled for 0.9.0: `menura-mcp` (ARC-6.1, ARC-6.2, decision 0007) |
 | F30 | An in-toto Statement v1 export of the audit record (PLN-6) and the plan, built by an external adapter, never by the core (after 0.7.0) |
 | F31 | A limited Kani pilot on small pure functions, with stated properties and limits; never presented as a global proof |

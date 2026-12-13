@@ -1,6 +1,6 @@
 # Contract: query
 
-**Contract version:** 1.2.0 · **Owner:** `menura` · **Producers:** hosts, gateways, translators · **Consumer:** compiler
+**Contract version:** 1.3.0 · **Owner:** `menura` · **Producers:** hosts, gateways, translators · **Consumer:** compiler
 
 ## QRY-1 Purpose and Apache Ossie status
 
