@@ -20,7 +20,7 @@
 | Security | Roles, attributes, parsed policies |
 | Summaries | Mapping to their base and definition hash |
 | Integrity checks | See E0H-4 |
-| Descriptions | The `description`, `label` and `ai_context` of the semantic model, datasets, fields, relationships and metrics, as written (DSC needs them) |
+| Descriptions | The `description`, `label` and `ai_context` of the semantic model, datasets, fields, relationships and metrics, as written, and their `id` and `business` extensions (DSC and the model dependencies need them, SID-3.4, BIZ-5.1) |
 | Unusable elements | Each with its load warning and every query error code of E0-4 and E0-4.2a |
 | Warnings | Every warning emitted by E0 |
 | Model hash | See E0H-3 |
@@ -34,7 +34,7 @@
 - **E0H-3.1** A hash is the SHA-256 of the RFC 8785 canonical JSON of normalized trees, as 64 lowercase hex digits (CON-2).
 - **E0H-3.2** The **model hash** covers the whole internal model except source locations and the warnings (their codes and messages), but including each unusable element and its query error codes, so reformatting a document without changing its meaning does not change the hash. It is the only model hash (MDL-3.1 refers to it).
 - **E0H-3.3** The **summary definition hash** covers the normalized summary extension, the base dataset `source`, and the normalized tree and logical type of every field it refers to (dimension `base` fields and the fields read by each `base_aggregate`).
-- **E0H-3.4** Hashes cover meaning only: never source locations, warnings or diagnostic messages. The JSON form of normalized trees is defined by the `model` crate. A release that changes any hash for the same input (model hash, summary definition hash or check `definition_hash`) says so in its release notes, because pipelines must then rebuild summaries and rerun checks.
+- **E0H-3.4** Hashes cover meaning only: never source locations, warnings or diagnostic messages. The JSON form of normalized trees is defined by the `model` crate. A release that changes any hash for the same input (model hash, summary definition hash or check `definition_hash`) says so in its release notes, because pipelines must then rebuild summaries and rerun checks. Stable ids (SID-3.4) and business metadata (BIZ-5.2) are covered by the model hash only.
 
 ## E0H-4 Integrity checks
 
