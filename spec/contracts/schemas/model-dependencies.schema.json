@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eribertocz.github.io/menura/spec/contracts/model-dependencies/1.1.0",
+  "$id": "https://eribertocz.github.io/menura/spec/contracts/model-dependencies/1.2.0",
   "title": "Model dependencies",
   "type": "object",
   "additionalProperties": false,
@@ -122,6 +122,11 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
         },
         "if": {
@@ -206,6 +211,11 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
         },
         "if": {
@@ -290,6 +300,11 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
         },
         "if": {
@@ -382,6 +397,11 @@
               "derived",
               "context"
             ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
         },
         "if": {
@@ -466,6 +486,11 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
         },
         "if": {
