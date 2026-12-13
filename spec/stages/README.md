@@ -19,6 +19,9 @@ The compiler has two moments: **load** a model once, and **compile** queries man
 | [E5 Optimize](E5-optimize.md) | Logical plan + catalog state + security context | Equivalent, cheaper logical plan (summary selection) |
 | [E6 Generate](E6-generate.md) | Logical plan + dialect | Compiled plan |
 
+The SQL form's joins are specified across E1 to E6 in the [SQL joins chapter](sql-joins.md)
+(SQJ, from 1.6.0).
+
 Every output in these tables is a data type of a shared crate (S9): the E0 output in `model`, the E1–E5 outputs in `representations`.
 
 ## STG-3 Rules
