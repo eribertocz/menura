@@ -98,3 +98,6 @@ spec/architecture/platforms.md
 # 1.2.0 gate
 spec/extensions/validity.md
 spec/contracts/executor.md
+# 1.5.0 gate
+spec/extensions/window.md
+spec/extensions/ranking.md
