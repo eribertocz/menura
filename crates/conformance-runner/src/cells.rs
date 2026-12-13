@@ -1,6 +1,8 @@
 //! The values CS-2.4 compares: a value the plan returns or a field of the `rows` file, reduced
 //! by the logical type of its column to NULL, an exact number, a float or its CON-4 text.
 
+use std::cmp::Ordering;
+
 use duckdb::types::Value;
 use menura_contracts::types::common::LogicalType;
 
@@ -72,11 +74,36 @@ pub(crate) fn expected_cell(
         LogicalType::Integer { .. } | LogicalType::Decimal { .. } => {
             exact_of_text(text).ok_or_else(|| format!("`{text}` is not an exact number"))
         }
-        LogicalType::Float { .. } => text
-            .parse()
+        LogicalType::Float { .. } => float_of_text(text)
             .map(Cell::Float)
-            .map_err(|_| format!("`{text}` is not a float")),
+            .ok_or_else(|| format!("`{text}` is not a float")),
         _ => Ok(Cell::Text(text.to_owned())),
+    }
+}
+
+/// A float written as a decimal number, or as `NaN`, `Infinity` or `-Infinity` (CS-2.4a). Any
+/// other spelling of a value that is not finite, such as `nan` or `inf`, is not a float.
+fn float_of_text(text: &str) -> Option<f64> {
+    match text {
+        "NaN" => Some(f64::NAN),
+        "Infinity" => Some(f64::INFINITY),
+        "-Infinity" => Some(f64::NEG_INFINITY),
+        _ => text.parse::<f64>().ok().filter(|float| float.is_finite()),
+    }
+}
+
+/// Whether two floats are equal under CS-2.4a: a NaN equals a NaN and no other value, an
+/// infinity equals only the same infinity, and two finite floats are equal within the relative
+/// `tolerance` when there is one, exactly otherwise.
+pub(crate) fn floats_equal(actual: f64, expected: f64, tolerance: Option<f64>) -> bool {
+    if actual.is_nan() || expected.is_nan() {
+        return actual.is_nan() && expected.is_nan();
+    }
+    match tolerance {
+        Some(tolerance) if actual.is_finite() && expected.is_finite() => {
+            (actual - expected).abs() <= tolerance * actual.abs().max(expected.abs())
+        }
+        _ => actual.partial_cmp(&expected) == Some(Ordering::Equal),
     }
 }
 
@@ -156,5 +183,61 @@ mod tests {
         assert_eq!(exact_of_text("-0.50"), Some(exact_cell(-5, 1)));
         assert_eq!(exact_of_text("1e3"), None);
         assert_eq!(exact_of_text(".5"), None);
+    }
+
+    fn float_of(text: &str) -> Option<f64> {
+        let float = LogicalType::Float {
+            bits: menura_contracts::types::common::FloatBits::SixtyFour,
+        };
+        match expected_cell(Some(text), &float) {
+            Ok(Cell::Float(value)) => Some(value),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn cs_2_4a_nan_and_infinities_are_read_in_their_spelling_only() {
+        assert!(float_of("NaN").is_some_and(f64::is_nan));
+        assert_eq!(float_of("Infinity"), Some(f64::INFINITY));
+        assert_eq!(float_of("-Infinity"), Some(f64::NEG_INFINITY));
+        assert_eq!(float_of("2.5"), Some(2.5));
+        for other in [
+            "nan",
+            "-NaN",
+            "inf",
+            "-inf",
+            "infinity",
+            "+Infinity",
+            "1e999",
+        ] {
+            assert_eq!(float_of(other), None, "{other}");
+        }
+    }
+
+    #[test]
+    fn cs_2_4a_a_nan_equals_a_nan_only() {
+        assert!(floats_equal(f64::NAN, f64::NAN, None));
+        assert!(floats_equal(f64::NAN, -f64::NAN, Some(0.1)));
+        assert!(!floats_equal(f64::NAN, 1.0, None));
+        assert!(!floats_equal(f64::INFINITY, f64::NAN, Some(0.1)));
+    }
+
+    #[test]
+    fn cs_2_4a_an_infinity_equals_only_the_same_infinity() {
+        assert!(floats_equal(f64::INFINITY, f64::INFINITY, None));
+        assert!(floats_equal(
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+            Some(0.1)
+        ));
+        assert!(!floats_equal(f64::INFINITY, f64::NEG_INFINITY, Some(0.1)));
+        assert!(!floats_equal(f64::INFINITY, f64::MAX, Some(0.1)));
+    }
+
+    #[test]
+    fn cs_2_4_finite_floats_are_equal_within_the_tolerance_or_exactly() {
+        assert!(floats_equal(1.0, 1.05, Some(0.1)));
+        assert!(!floats_equal(1.0, 1.05, None));
+        assert!(floats_equal(0.5, 0.5, None));
     }
 }
