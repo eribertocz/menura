@@ -93,7 +93,8 @@ session plans, the maintainer tags.
    starts: a coherent set of features that a user adopts together.
 2. **Target date.** Each minor version has a target date in 7.2. On that date the version
    ships with what is complete; any unfinished item moves to the next version. The date moves
-   only for a defect that would make the release unsafe.
+   only for a defect that would make the release unsafe. When every item planned for the
+   version is complete and tested before the target date, the version may ship early.
 3. **Release only complete items.** An item ships only when it is merged, tested and
    documented. A single feature never justifies a release by itself.
 4. **Accumulate on `main`.** Between releases, finished work stays on `main` unreleased.
