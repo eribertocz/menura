@@ -421,22 +421,22 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/model-dependencies.md](contracts/model-dependencies.md#L1) | 1 | section | Contract: model dependencies and model diff |
 | [contracts/model-dependencies.md](contracts/model-dependencies.md#L5) | 5 | section | DEP-1 Purpose |
 | [contracts/model-dependencies.md](contracts/model-dependencies.md#L14) | 14 | section | DEP-2 Content |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L46) | 46 | section | DEP-3 Rules |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L48) | 48 | rule | DEP-3.1 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L49) | 49 | rule | DEP-3.2 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L50) | 50 | rule | DEP-3.3 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L51) | 51 | rule | DEP-3.4 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L52) | 52 | rule | DEP-3.5 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L53) | 53 | rule | DEP-3.6 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L54) | 54 | rule | DEP-3.7 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L55) | 55 | rule | DEP-3.8 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L56) | 56 | rule | DEP-3.9 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L57) | 57 | rule | DEP-3.10 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L59) | 59 | section | DEP-4 Diff |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L61) | 61 | rule | DEP-4.1 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L62) | 62 | rule | DEP-4.2 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L63) | 63 | rule | DEP-4.3 |
-| [contracts/model-dependencies.md](contracts/model-dependencies.md#L64) | 64 | rule | DEP-4.4 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L47) | 47 | section | DEP-3 Rules |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L49) | 49 | rule | DEP-3.1 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L50) | 50 | rule | DEP-3.2 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L51) | 51 | rule | DEP-3.3 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L52) | 52 | rule | DEP-3.4 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L53) | 53 | rule | DEP-3.5 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L54) | 54 | rule | DEP-3.6 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L55) | 55 | rule | DEP-3.7 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L56) | 56 | rule | DEP-3.8 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L57) | 57 | rule | DEP-3.9 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L58) | 58 | rule | DEP-3.10 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L60) | 60 | section | DEP-4 Diff |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L62) | 62 | rule | DEP-4.1 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L63) | 63 | rule | DEP-4.2 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L64) | 64 | rule | DEP-4.3 |
+| [contracts/model-dependencies.md](contracts/model-dependencies.md#L65) | 65 | rule | DEP-4.4 |
 | [contracts/model-description.md](contracts/model-description.md#L1) | 1 | section | Contract: model description |
 | [contracts/model-description.md](contracts/model-description.md#L5) | 5 | section | DSC-1 Purpose |
 | [contracts/model-description.md](contracts/model-description.md#L11) | 11 | section | DSC-2 Content |
@@ -470,8 +470,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/model.md](contracts/model.md#L24) | 24 | rule | MDL-2.3 |
 | [contracts/model.md](contracts/model.md#L25) | 25 | rule | MDL-2.4 |
 | [contracts/model.md](contracts/model.md#L26) | 26 | rule | MDL-2.5 |
-| [contracts/model.md](contracts/model.md#L40) | 40 | section | MDL-3 Hash |
-| [contracts/model.md](contracts/model.md#L42) | 42 | rule | MDL-3.1 |
+| [contracts/model.md](contracts/model.md#L42) | 42 | section | MDL-3 Hash |
+| [contracts/model.md](contracts/model.md#L44) | 44 | rule | MDL-3.1 |
 | [contracts/query.md](contracts/query.md#L1) | 1 | section | Contract: query |
 | [contracts/query.md](contracts/query.md#L5) | 5 | section | QRY-1 Purpose and Apache Ossie status |
 | [contracts/query.md](contracts/query.md#L14) | 14 | rule | QRY-1.1 |
@@ -548,7 +548,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L21) | 21 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
-| [extensions/README.md](extensions/README.md#L22) | 22 | section | EXT-1 Runtime failure policies |
+| [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |
 | [extensions/additivity.md](extensions/additivity.md#L1) | 1 | section | Extension: additivity |
 | [extensions/additivity.md](extensions/additivity.md#L5) | 5 | section | ADD-1 Purpose |
 | [extensions/additivity.md](extensions/additivity.md#L10) | 10 | section | ADD-2 Default and conflicts |
@@ -581,6 +581,38 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/additivity.md](extensions/additivity.md#L80) | 80 | section | ADD-6 Integrity checks |
 | [extensions/additivity.md](extensions/additivity.md#L86) | 86 | section | ADD-7 Runtime codes |
 | [extensions/additivity.md](extensions/additivity.md#L95) | 95 | section | ADD-8 Example |
+| [extensions/business.md](extensions/business.md#L1) | 1 | section | Extension: business metadata |
+| [extensions/business.md](extensions/business.md#L5) | 5 | section | BIZ-1 Purpose |
+| [extensions/business.md](extensions/business.md#L16) | 16 | rule | BIZ-1.1 |
+| [extensions/business.md](extensions/business.md#L17) | 17 | rule | BIZ-1.2 |
+| [extensions/business.md](extensions/business.md#L18) | 18 | rule | BIZ-1.3 |
+| [extensions/business.md](extensions/business.md#L20) | 20 | section | BIZ-2 Schema |
+| [extensions/business.md](extensions/business.md#L37) | 37 | rule | BIZ-2.1 |
+| [extensions/business.md](extensions/business.md#L38) | 38 | rule | BIZ-2.2 |
+| [extensions/business.md](extensions/business.md#L39) | 39 | rule | BIZ-2.3 |
+| [extensions/business.md](extensions/business.md#L40) | 40 | rule | BIZ-2.4 |
+| [extensions/business.md](extensions/business.md#L42) | 42 | section | BIZ-3 Values |
+| [extensions/business.md](extensions/business.md#L46) | 46 | rule | BIZ-3.1 |
+| [extensions/business.md](extensions/business.md#L47) | 47 | rule | BIZ-3.2 |
+| [extensions/business.md](extensions/business.md#L48) | 48 | rule | BIZ-3.3 |
+| [extensions/business.md](extensions/business.md#L49) | 49 | rule | BIZ-3.4 |
+| [extensions/business.md](extensions/business.md#L50) | 50 | rule | BIZ-3.5 |
+| [extensions/business.md](extensions/business.md#L51) | 51 | rule | BIZ-3.6 |
+| [extensions/business.md](extensions/business.md#L52) | 52 | rule | BIZ-3.7 |
+| [extensions/business.md](extensions/business.md#L54) | 54 | section | BIZ-4 Description |
+| [extensions/business.md](extensions/business.md#L58) | 58 | rule | BIZ-4.1 |
+| [extensions/business.md](extensions/business.md#L59) | 59 | rule | BIZ-4.2 |
+| [extensions/business.md](extensions/business.md#L60) | 60 | rule | BIZ-4.3 |
+| [extensions/business.md](extensions/business.md#L61) | 61 | rule | BIZ-4.4 |
+| [extensions/business.md](extensions/business.md#L63) | 63 | section | BIZ-5 Hashes |
+| [extensions/business.md](extensions/business.md#L67) | 67 | rule | BIZ-5.1 |
+| [extensions/business.md](extensions/business.md#L68) | 68 | rule | BIZ-5.2 |
+| [extensions/business.md](extensions/business.md#L70) | 70 | section | BIZ-6 Diagnostics |
+| [extensions/business.md](extensions/business.md#L80) | 80 | section | BIZ-6.1 Validation details |
+| [extensions/business.md](extensions/business.md#L84) | 84 | rule | BIZ-6.1.1 |
+| [extensions/business.md](extensions/business.md#L85) | 85 | rule | BIZ-6.1.2 |
+| [extensions/business.md](extensions/business.md#L86) | 86 | rule | BIZ-6.1.3 |
+| [extensions/business.md](extensions/business.md#L87) | 87 | rule | BIZ-6.1.4 |
 | [extensions/context.md](extensions/context.md#L1) | 1 | section | Extension: context modifiers |
 | [extensions/context.md](extensions/context.md#L5) | 5 | section | CTX-1 Purpose |
 | [extensions/context.md](extensions/context.md#L11) | 11 | section | CTX-2 Schema |
@@ -626,6 +658,40 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/derived.md](extensions/derived.md#L63) | 63 | rule | DER-5.1.4 |
 | [extensions/derived.md](extensions/derived.md#L64) | 64 | rule | DER-5.1.5 |
 | [extensions/derived.md](extensions/derived.md#L65) | 65 | rule | DER-5.1.6 |
+| [extensions/id.md](extensions/id.md#L1) | 1 | section | Extension: stable element identifiers |
+| [extensions/id.md](extensions/id.md#L5) | 5 | section | SID-1 Purpose |
+| [extensions/id.md](extensions/id.md#L16) | 16 | rule | SID-1.1 |
+| [extensions/id.md](extensions/id.md#L17) | 17 | rule | SID-1.2 |
+| [extensions/id.md](extensions/id.md#L19) | 19 | section | SID-2 Schema |
+| [extensions/id.md](extensions/id.md#L44) | 44 | rule | SID-2.1 |
+| [extensions/id.md](extensions/id.md#L45) | 45 | rule | SID-2.2 |
+| [extensions/id.md](extensions/id.md#L46) | 46 | rule | SID-2.3 |
+| [extensions/id.md](extensions/id.md#L47) | 47 | rule | SID-2.4 |
+| [extensions/id.md](extensions/id.md#L48) | 48 | rule | SID-2.5 |
+| [extensions/id.md](extensions/id.md#L50) | 50 | section | SID-3 Meaning |
+| [extensions/id.md](extensions/id.md#L54) | 54 | rule | SID-3.1 |
+| [extensions/id.md](extensions/id.md#L55) | 55 | rule | SID-3.2 |
+| [extensions/id.md](extensions/id.md#L56) | 56 | rule | SID-3.3 |
+| [extensions/id.md](extensions/id.md#L57) | 57 | rule | SID-3.4 |
+| [extensions/id.md](extensions/id.md#L59) | 59 | section | SID-4 Outputs |
+| [extensions/id.md](extensions/id.md#L63) | 63 | rule | SID-4.1 |
+| [extensions/id.md](extensions/id.md#L64) | 64 | rule | SID-4.2 |
+| [extensions/id.md](extensions/id.md#L65) | 65 | rule | SID-4.3 |
+| [extensions/id.md](extensions/id.md#L67) | 67 | section | SID-5 Diff |
+| [extensions/id.md](extensions/id.md#L74) | 74 | rule | SID-5.1 |
+| [extensions/id.md](extensions/id.md#L75) | 75 | rule | SID-5.2 |
+| [extensions/id.md](extensions/id.md#L76) | 76 | rule | SID-5.3 |
+| [extensions/id.md](extensions/id.md#L77) | 77 | rule | SID-5.4 |
+| [extensions/id.md](extensions/id.md#L78) | 78 | rule | SID-5.5 |
+| [extensions/id.md](extensions/id.md#L79) | 79 | rule | SID-5.6 |
+| [extensions/id.md](extensions/id.md#L80) | 80 | rule | SID-5.7 |
+| [extensions/id.md](extensions/id.md#L82) | 82 | section | SID-6 Diagnostics |
+| [extensions/id.md](extensions/id.md#L89) | 89 | section | SID-6.1 Validation details |
+| [extensions/id.md](extensions/id.md#L93) | 93 | rule | SID-6.1.1 |
+| [extensions/id.md](extensions/id.md#L94) | 94 | rule | SID-6.1.2 |
+| [extensions/id.md](extensions/id.md#L95) | 95 | rule | SID-6.1.3 |
+| [extensions/id.md](extensions/id.md#L96) | 96 | rule | SID-6.1.4 |
+| [extensions/id.md](extensions/id.md#L97) | 97 | rule | SID-6.1.5 |
 | [extensions/population.md](extensions/population.md#L1) | 1 | section | Extension: population |
 | [extensions/population.md](extensions/population.md#L5) | 5 | section | POP-1 Purpose |
 | [extensions/population.md](extensions/population.md#L10) | 10 | section | POP-2 Schema |
@@ -709,20 +775,20 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/security.md](extensions/security.md#L38) | 38 | rule | SCY-3.1a |
 | [extensions/security.md](extensions/security.md#L39) | 39 | rule | SCY-3.2 |
 | [extensions/security.md](extensions/security.md#L41) | 41 | section | SCY-4 `row_access` (dataset, optional) |
-| [extensions/security.md](extensions/security.md#L55) | 55 | rule | SCY-4.1 |
-| [extensions/security.md](extensions/security.md#L56) | 56 | rule | SCY-4.2 |
-| [extensions/security.md](extensions/security.md#L57) | 57 | rule | SCY-4.3 |
-| [extensions/security.md](extensions/security.md#L59) | 59 | section | SCY-4a Confidentiality of the compiled plan |
-| [extensions/security.md](extensions/security.md#L63) | 63 | section | SCY-5 Validation |
-| [extensions/security.md](extensions/security.md#L79) | 79 | section | SCY-5.1 Validation details |
-| [extensions/security.md](extensions/security.md#L83) | 83 | rule | SCY-5.1.1 |
-| [extensions/security.md](extensions/security.md#L84) | 84 | rule | SCY-5.1.2 |
-| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.3 |
-| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.4 |
-| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.5 |
-| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.6 |
-| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.7 |
-| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.8 |
+| [extensions/security.md](extensions/security.md#L56) | 56 | rule | SCY-4.1 |
+| [extensions/security.md](extensions/security.md#L57) | 57 | rule | SCY-4.2 |
+| [extensions/security.md](extensions/security.md#L58) | 58 | rule | SCY-4.3 |
+| [extensions/security.md](extensions/security.md#L60) | 60 | section | SCY-4a Confidentiality of the compiled plan |
+| [extensions/security.md](extensions/security.md#L64) | 64 | section | SCY-5 Validation |
+| [extensions/security.md](extensions/security.md#L80) | 80 | section | SCY-5.1 Validation details |
+| [extensions/security.md](extensions/security.md#L84) | 84 | rule | SCY-5.1.1 |
+| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.2 |
+| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.3 |
+| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.4 |
+| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.5 |
+| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.6 |
+| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.7 |
+| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.8 |
 | [extensions/summaries.md](extensions/summaries.md#L1) | 1 | section | Extension: summaries |
 | [extensions/summaries.md](extensions/summaries.md#L5) | 5 | section | SUM-1 Principle |
 | [extensions/summaries.md](extensions/summaries.md#L11) | 11 | section | SUM-2 Declaration |

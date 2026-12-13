@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eribertocz.github.io/menura/spec/contracts/model-diff/1.0.0",
+  "$id": "https://eribertocz.github.io/menura/spec/contracts/model-diff/1.1.0",
   "title": "Model diff",
   "type": "object",
   "additionalProperties": false,
@@ -75,8 +75,79 @@
               "removed",
               "changed"
             ]
+          },
+          "renamed_from": {
+            "type": "string",
+            "pattern": "^(dataset|relationship|field|metric|policy):.+$"
+          },
+          "renamed_to": {
+            "type": "string",
+            "pattern": "^(dataset|relationship|field|metric|policy):.+$"
+          },
+          "definition_changed": {
+            "type": "boolean"
           }
-        }
+        },
+        "allOf": [
+          {
+            "$comment": "The added entry of a rename names the old object (SID-5.3).",
+            "if": {
+              "required": [
+                "renamed_from"
+              ]
+            },
+            "then": {
+              "properties": {
+                "change": {
+                  "const": "added"
+                }
+              },
+              "required": [
+                "definition_changed"
+              ]
+            }
+          },
+          {
+            "$comment": "The removed entry of a rename names the new object (SID-5.3).",
+            "if": {
+              "required": [
+                "renamed_to"
+              ]
+            },
+            "then": {
+              "properties": {
+                "change": {
+                  "const": "removed"
+                }
+              },
+              "required": [
+                "definition_changed"
+              ]
+            }
+          },
+          {
+            "$comment": "definition_changed only on the entries of a rename (SID-5.3).",
+            "if": {
+              "required": [
+                "definition_changed"
+              ]
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "renamed_from"
+                  ]
+                },
+                {
+                  "required": [
+                    "renamed_to"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   },
