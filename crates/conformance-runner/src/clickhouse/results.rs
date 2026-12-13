@@ -5,7 +5,7 @@ use menura_contracts::types::common::LogicalType;
 use menura_contracts::types::compiled_plan::ResultColumn;
 
 use crate::calendar::{format_timestamp, parse_timestamp};
-use crate::cells::{Cell, expected_cell};
+use crate::cells::{Cell, unquoted_cell};
 
 /// The cells of the `TabSeparated` text `output`, one row per line, read by `schema`.
 ///
@@ -53,8 +53,8 @@ fn cell(field: &str, logical_type: &LogicalType) -> Result<Cell, String> {
                 .map(|micros| Cell::Text(format_timestamp(micros, *with_time_zone)))
                 .ok_or_else(|| format!("`{text}` is not a ClickHouse timestamp"))
         }
-        LogicalType::Float { .. } => expected_cell(Some(float_spelling(&text)), logical_type),
-        _ => expected_cell(Some(&text), logical_type),
+        LogicalType::Float { .. } => unquoted_cell(float_spelling(&text), logical_type),
+        _ => unquoted_cell(&text, logical_type),
     }
 }
 
@@ -122,7 +122,7 @@ mod tests {
         assert_eq!(cells.len(), 2);
         assert_eq!(
             cells[0][0],
-            expected_cell(Some("45.00"), &schema[0].logical_type).unwrap()
+            unquoted_cell("45.00", &schema[0].logical_type).unwrap()
         );
         assert_eq!(cells[0][1], Cell::Text("a\tb".to_owned()));
         assert_eq!(cells[1], vec![Cell::Null, Cell::Null]);

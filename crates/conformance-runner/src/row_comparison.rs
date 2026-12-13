@@ -200,7 +200,7 @@ fn cells_of_expected(
             row.iter()
                 .zip(schema)
                 .map(|(field, column)| {
-                    expected_cell(field.as_deref(), &column.logical_type)
+                    expected_cell(field, &column.logical_type)
                         .map_err(|reason| format!("line {line} of the rows file: {reason}"))
                 })
                 .collect()

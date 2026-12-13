@@ -7,6 +7,7 @@ use duckdb::types::Value;
 use menura_contracts::types::common::LogicalType;
 
 use crate::calendar::{format_date, format_time, format_timestamp};
+use crate::csv_rows::CsvField;
 
 /// A value reduced to what CS-2.4 compares.
 #[derive(Debug, Clone, PartialEq)]
@@ -62,14 +63,26 @@ pub(crate) fn actual_cell(value: &Value, logical_type: &LogicalType) -> Result<C
     }
 }
 
-/// The cell of an expected field in a column of type `logical_type`.
-pub(crate) fn expected_cell(
-    field: Option<&str>,
-    logical_type: &LogicalType,
-) -> Result<Cell, String> {
-    let Some(text) = field else {
-        return Ok(Cell::Null);
-    };
+/// The cell of an expected field of a `rows` file in a column of type `logical_type`: an
+/// unquoted field as [`unquoted_cell`] reads it; a quoted one the same way, except that a float
+/// must be written as a decimal number (CS-2.4a).
+pub(crate) fn expected_cell(field: &CsvField, logical_type: &LogicalType) -> Result<Cell, String> {
+    match field {
+        CsvField::Null => Ok(Cell::Null),
+        CsvField::Unquoted(text) => unquoted_cell(text, logical_type),
+        CsvField::Quoted(text) => match logical_type {
+            LogicalType::Float { .. } => finite_float_of_text(text)
+                .map(Cell::Float)
+                .ok_or_else(|| format!("`\"{text}\"` is not a float")),
+            _ => unquoted_cell(text, logical_type),
+        },
+    }
+}
+
+/// The cell of the unquoted, non-NULL text `text` in a column of type `logical_type`: an exact
+/// number, a float written as a decimal number or as `NaN`, `Infinity` or `-Infinity`
+/// (CS-2.4a), or any other value as its text.
+pub(crate) fn unquoted_cell(text: &str, logical_type: &LogicalType) -> Result<Cell, String> {
     match logical_type {
         LogicalType::Integer { .. } | LogicalType::Decimal { .. } => {
             exact_of_text(text).ok_or_else(|| format!("`{text}` is not an exact number"))
@@ -88,8 +101,13 @@ fn float_of_text(text: &str) -> Option<f64> {
         "NaN" => Some(f64::NAN),
         "Infinity" => Some(f64::INFINITY),
         "-Infinity" => Some(f64::NEG_INFINITY),
-        _ => text.parse::<f64>().ok().filter(|float| float.is_finite()),
+        _ => finite_float_of_text(text),
     }
+}
+
+/// A finite float written as a decimal number.
+fn finite_float_of_text(text: &str) -> Option<f64> {
+    text.parse::<f64>().ok().filter(|float| float.is_finite())
 }
 
 /// Whether two floats are equal under CS-2.4a: a NaN equals a NaN and no other value, an
@@ -185,14 +203,34 @@ mod tests {
         assert_eq!(exact_of_text(".5"), None);
     }
 
-    fn float_of(text: &str) -> Option<f64> {
-        let float = LogicalType::Float {
+    fn float_type() -> LogicalType {
+        LogicalType::Float {
             bits: menura_contracts::types::common::FloatBits::SixtyFour,
-        };
-        match expected_cell(Some(text), &float) {
+        }
+    }
+
+    fn float_of(text: &str) -> Option<f64> {
+        match expected_cell(&CsvField::Unquoted(text.to_owned()), &float_type()) {
             Ok(Cell::Float(value)) => Some(value),
             _ => None,
         }
+    }
+
+    fn quoted_float(text: &str) -> Result<Cell, String> {
+        expected_cell(&CsvField::Quoted(text.to_owned()), &float_type())
+    }
+
+    #[test]
+    fn cs_2_4a_a_quoted_nan_is_not_a_float() {
+        let reason = quoted_float("NaN").unwrap_err();
+        assert!(reason.contains("is not a float"), "{reason}");
+    }
+
+    #[test]
+    fn cs_2_4a_a_quoted_infinity_is_not_a_float() {
+        assert!(quoted_float("Infinity").is_err());
+        assert!(quoted_float("-Infinity").is_err());
+        assert_eq!(quoted_float("2.5"), Ok(Cell::Float(2.5)));
     }
 
     #[test]
