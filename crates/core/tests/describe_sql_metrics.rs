@@ -150,7 +150,10 @@ fn dsc_3_1_dataset_metrics_are_exposed_on_their_dataset_in_the_order_of_metrics(
 #[test]
 fn dsc_3_1_sql_metrics_is_always_written_and_follows_the_schema() {
     let document = dsc_description(ANALYST);
-    assert_eq!(document.contract_version.to_string(), "1.3.0");
+    assert_eq!(
+        document.contract_version,
+        ContractKind::ModelDescription.latest_version()
+    );
     let value = serde_json::to_value(&document).unwrap();
     assert_eq!(
         validate_structure(ContractKind::ModelDescription, &value),
