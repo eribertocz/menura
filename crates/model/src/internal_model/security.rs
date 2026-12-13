@@ -109,6 +109,9 @@ pub struct RowPolicy {
     pub roles: Option<Vec<RoleName>>,
     /// The roles the policy does not apply to, ordered by name; `None` when absent.
     pub exempt_roles: Option<Vec<RoleName>>,
+    /// The stable id of its `row_access` entry, exactly as declared; `None` when absent
+    /// (SID-2). It changes no compilation result (SID-1.1).
+    pub id: Option<String>,
     /// Where the entry of ours that declares it is written.
     pub location: SourceLocation,
 }

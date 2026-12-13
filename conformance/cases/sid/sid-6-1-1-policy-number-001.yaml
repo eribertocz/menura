@@ -1,0 +1,7 @@
+id: sid-6-1-1-policy-number-001
+rules: [SCY-5.1.5, SID-6.1.1, E0C-03]
+model: sid-6-1-1-policy-number-001
+expect:
+  outcome: load_error
+  error: E0C-03
+  location: {document: model, pointer: /semantic_model/0/datasets/1/custom_extensions/0/data}

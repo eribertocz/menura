@@ -6,7 +6,7 @@ use menura_model::internal_model::{
 
 use super::assembly::Assembly;
 use super::declarations::population;
-use super::located::{declared, descriptions, location_of, written};
+use super::located::{declared, location_of, written};
 use super::metrics::metric;
 use super::security::{dataset_access, row_policy};
 use crate::expressions::ExpressionPlace;
@@ -49,7 +49,7 @@ pub(super) fn dataset(assembly: &Assembly<'_, '_>, outline: &DatasetOutline<'_>)
         row_policies: row_policies(assembly, pointer),
         populations,
         summary: assembly.input.extensions.is_summary(pointer),
-        descriptions: descriptions(assembly.document, pointer),
+        descriptions: assembly.descriptions(pointer),
         query_errors: assembly.usability.codes(pointer),
         location: location_of(assembly.document, pointer),
     }
@@ -124,7 +124,7 @@ fn field(assembly: &Assembly<'_, '_>, element: &ElementOutline<'_>) -> Field {
         expression: assembly.tree(pointer, ExpressionPlace::Field),
         typed: assembly.typed(pointer),
         is_time,
-        descriptions: descriptions(assembly.document, pointer),
+        descriptions: assembly.descriptions(pointer),
         query_errors: assembly.usability.codes(pointer),
         location: location_of(assembly.document, pointer),
     }

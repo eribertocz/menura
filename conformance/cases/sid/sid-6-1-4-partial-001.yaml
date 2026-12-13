@@ -1,0 +1,6 @@
+id: sid-6-1-4-partial-001
+rules: [SID-6.1.4, SID-1.2]
+model: sid-6-1-4-partial-001
+expect:
+  outcome: integrity_checks
+  document: sid-6-1-4-partial-001.document.json

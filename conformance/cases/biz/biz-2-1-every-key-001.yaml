@@ -1,0 +1,6 @@
+id: biz-2-1-every-key-001
+rules: [BIZ-2.1, BIZ-2.2, BIZ-2.3, BIZ-2.4, BIZ-3.1, BIZ-3.2, BIZ-3.5, BIZ-3.6, BIZ-1.3]
+model: sid-biz-full
+expect:
+  outcome: integrity_checks
+  document: biz-2-1-every-key-001.document.json

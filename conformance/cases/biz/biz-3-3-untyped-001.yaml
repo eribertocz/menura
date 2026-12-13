@@ -1,0 +1,7 @@
+id: biz-3-3-untyped-001
+rules: [BIZ-3.3, BIZ-6.1.3]
+model: biz-3-3-untyped-001
+expect:
+  outcome: integrity_checks
+  document: biz-3-3-untyped-001.document.json
+  warnings: [W0F-01]

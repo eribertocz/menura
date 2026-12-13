@@ -1,0 +1,7 @@
+id: biz-6-1-1-dataset-unit-001
+rules: [BIZ-6.1.1, BIZ-2.1, E0C-02]
+model: biz-6-1-1-dataset-unit-001
+expect:
+  outcome: load_error
+  error: E0C-02
+  location: {document: model, pointer: /semantic_model/0/datasets/1/custom_extensions/0/data}
