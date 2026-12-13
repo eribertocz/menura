@@ -75,7 +75,7 @@ semantic_model:
                 data: '{"namespace": "menura", "version": 1, "id": "fld-monthly-total", "business": {"unit": {"currency": "EUR"}}}'
         custom_extensions:
           - vendor_name: COMMON
-            data: '{"namespace": "menura", "version": 1, "access": {"mode": "internal"}, "aggregate": {"of": "orders", "dimensions": [{"field": "month", "base": "order_date", "grain": "month"}], "measures": [{"field": "total_amount", "base_aggregate": "SUM(orders.amount)"}], "coverage_field": "month"}, "id": "ds-orders-monthly", "business": {"owner": "Data platform"}}'
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "internal"}, "aggregate": {"of": "orders", "dimensions": [{"field": "month", "base": "order_date", "grain": "month"}], "measures": [{"field": "total_amount", "base_aggregate": "SUM(orders.amount)"}], "coverage_field": "month"}, "id": "-dup", "business": {"owner": "Data platform"}}'
     relationships:
       - name: orders_customer
         from: orders
@@ -91,7 +91,7 @@ semantic_model:
         ai_context: {synonyms: [revenue]}
         custom_extensions:
           - vendor_name: COMMON
-            data: '{"namespace": "menura", "version": 1, "id": "-dup", "business": {"unit": {"currency": "EUR"}, "owner": "Finance analytics", "certification": {"status": "certified", "date": "2026-11-02"}, "translations": {"de-DE": {"display_name": "Umsatz", "description": "Fakturierter Nettoumsatz", "synonyms": ["Erlös", "Erlöse"]}, "fr": {"display_name": "Chiffre d''affaires"}, "en-GB": {"synonyms": ["revenue"]}}}}'
+            data: '{"namespace": "menura", "version": 1, "id": "met-total-amount", "business": {"unit": {"currency": "EUR"}, "owner": "Finance analytics", "certification": {"status": "certified", "date": "2026-11-02"}, "translations": {"de-DE": {"display_name": "Umsatz", "description": "Fakturierter Nettoumsatz", "synonyms": ["Erlös", "Erlöse"]}, "fr": {"display_name": "Chiffre d''affaires"}, "en-GB": {"synonyms": ["revenue"]}}}}'
       - name: order_count
         expression: {dialects: [{dialect: ANSI_SQL, expression: COUNT(orders.order_id)}]}
         custom_extensions:

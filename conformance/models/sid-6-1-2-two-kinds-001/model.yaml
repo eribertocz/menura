@@ -1,7 +1,7 @@
 version: "0.1.1"
 semantic_model:
   - name: sid_6_1_2_two_kinds_001
-    description: 'A metric id equal to a field id (SID-2.4, E0C-80)'
+    description: 'A field id equal to the id of an earlier dataset (SID-2.4, E0C-80)'
     custom_extensions:
       - vendor_name: COMMON
         data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
@@ -36,7 +36,7 @@ semantic_model:
             expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
             custom_extensions:
               - vendor_name: COMMON
-                data: '{"namespace": "menura", "version": 1, "id": "fld-order-id"}'
+                data: '{"namespace": "menura", "version": 1, "id": "ds-customers"}'
           - name: customer_id
             expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
             custom_extensions:
@@ -91,7 +91,7 @@ semantic_model:
         ai_context: {synonyms: [revenue]}
         custom_extensions:
           - vendor_name: COMMON
-            data: '{"namespace": "menura", "version": 1, "id": "fld-order-id", "business": {"unit": {"currency": "EUR"}, "owner": "Finance analytics", "certification": {"status": "certified", "date": "2026-11-02"}, "translations": {"de-DE": {"display_name": "Umsatz", "description": "Fakturierter Nettoumsatz", "synonyms": ["Erlös", "Erlöse"]}, "fr": {"display_name": "Chiffre d''affaires"}, "en-GB": {"synonyms": ["revenue"]}}}}'
+            data: '{"namespace": "menura", "version": 1, "id": "met-total-amount", "business": {"unit": {"currency": "EUR"}, "owner": "Finance analytics", "certification": {"status": "certified", "date": "2026-11-02"}, "translations": {"de-DE": {"display_name": "Umsatz", "description": "Fakturierter Nettoumsatz", "synonyms": ["Erlös", "Erlöse"]}, "fr": {"display_name": "Chiffre d''affaires"}, "en-GB": {"synonyms": ["revenue"]}}}}'
       - name: order_count
         expression: {dialects: [{dialect: ANSI_SQL, expression: COUNT(orders.order_id)}]}
         custom_extensions:

@@ -104,7 +104,7 @@ fn sid_6_1_2_three_equal_ids_give_two_diagnostics_in_document_order() {
         .collect();
     assert_eq!(
         located,
-        [("E0C-80", ORDER_ID_DATA), ("E0C-80", TOTAL_AMOUNT_DATA)]
+        [("E0C-80", ORDER_ID_DATA), ("E0C-80", MONTHLY_DATA)]
     );
     for (_, _, message) in &found {
         assert!(message.contains("`dataset:CUSTOMERS`"), "{message}");
@@ -117,9 +117,9 @@ fn sid_6_1_2_the_message_names_the_id_and_the_first_object() {
     let found = rejected(TWO_KINDS);
     assert_eq!(found.len(), 1);
     let (code, pointer, message) = &found[0];
-    assert_eq!((*code, pointer.as_str()), ("E0C-80", TOTAL_AMOUNT_DATA));
-    assert!(message.contains(r#""fld-order-id""#), "{message}");
-    assert!(message.contains("`field:ORDERS.ORDER_ID`"), "{message}");
+    assert_eq!((*code, pointer.as_str()), ("E0C-80", ORDER_ID_DATA));
+    assert!(message.contains(r#""ds-customers""#), "{message}");
+    assert!(message.contains("`dataset:CUSTOMERS`"), "{message}");
 }
 
 #[test]
@@ -150,7 +150,7 @@ fn sid_6_1_2_an_invalid_id_takes_no_part() {
         codes(INVALID),
         [
             ("E0C-79", ORDERS_DATA.to_owned()),
-            ("E0C-79", TOTAL_AMOUNT_DATA.to_owned())
+            ("E0C-79", MONTHLY_DATA.to_owned())
         ]
     );
 }
