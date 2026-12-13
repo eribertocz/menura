@@ -612,6 +612,369 @@
           ]
         }
       ]
+    },
+    {
+      "name": "stable ids on a dataset, a field and a metric (SID-4.2)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/datasets/1/id",
+          "value": "ds-invoices"
+        },
+        {
+          "op": "add",
+          "path": "/datasets/1/fields/0/id",
+          "value": "fld-amount"
+        },
+        {
+          "op": "add",
+          "path": "/metrics/1/id",
+          "value": "met-billed"
+        }
+      ]
+    },
+    {
+      "name": "stable id of 129 characters (SID-2.2)",
+      "valid": false,
+      "keywords": [
+        "maxLength"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/id",
+          "value": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        }
+      ]
+    },
+    {
+      "name": "empty stable id (SID-2.2)",
+      "valid": false,
+      "keywords": [
+        "minLength"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/datasets/1/fields/0/id",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "name": "business metadata of a metric (BIZ-4.1)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "unit": {
+              "currency": "EUR"
+            },
+            "owner": "Finance analytics",
+            "certification": {
+              "status": "certified",
+              "date": "2026-11-02",
+              "authority": "Data governance board"
+            },
+            "translations": {
+              "de-DE": {
+                "display_name": "Umsatz",
+                "description": "Fakturierter Nettoumsatz",
+                "synonyms": [
+                  "Erlös",
+                  "Erlöse"
+                ]
+              },
+              "fr": {
+                "display_name": "Chiffre d'affaires"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "business metadata of a dataset and a field (BIZ-4.1)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/datasets/1/business",
+          "value": {
+            "owner": "Finance analytics",
+            "translations": {
+              "es-419": {
+                "display_name": "Facturas"
+              }
+            }
+          }
+        },
+        {
+          "op": "add",
+          "path": "/datasets/1/fields/0/business",
+          "value": {
+            "unit": {
+              "ucum": "{orders}"
+            },
+            "certification": {
+              "status": "deprecated"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty business object (BIZ-2)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "not",
+        "const"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {}
+        }
+      ]
+    },
+    {
+      "name": "unit on a dataset (BIZ-2.1)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "additionalProperties"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/datasets/1/business",
+          "value": {
+            "unit": {
+              "currency": "EUR"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unit with two code systems (BIZ-2.1)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "unit": {
+              "currency": "EUR",
+              "ucum": "kg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unit without a code system (BIZ-2.1)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "unit": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "currency of four letters (BIZ-3.1)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "maxLength"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "unit": {
+              "currency": "EURO"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty status (BIZ-2.3)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "minLength"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "certification": {
+              "status": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "certification without status (BIZ-2.3)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "required"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "certification": {
+              "date": "2026-11-02"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "certification date 2026-02-30 (BIZ-3.5)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "format"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "certification": {
+              "status": "certified",
+              "date": "2026-02-30"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty translations (BIZ-2.4)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "not"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "translations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty translation (BIZ-2.4)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "additionalProperties",
+        "not"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "translations": {
+              "fr": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "repeated synonym (BIZ-3.6)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "uniqueItems"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "translations": {
+              "de": {
+                "synonyms": [
+                  "Erlös",
+                  "Erlös"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty synonyms (BIZ-2.4)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "minItems"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "translations": {
+              "de": {
+                "synonyms": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "base synonyms key (BIZ-1.2)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "additionalProperties"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/business",
+          "value": {
+            "synonyms": [
+              "Revenue"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

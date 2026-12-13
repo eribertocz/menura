@@ -227,6 +227,90 @@
           ]
         }
       ]
+    },
+    {
+      "name": "stable ids on every kind (SID-4.1)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/datasets/0/id",
+          "value": "ds-customers"
+        },
+        {
+          "op": "add",
+          "path": "/relationships/0/id",
+          "value": "rel-invoice-customer"
+        },
+        {
+          "op": "add",
+          "path": "/fields/0/id",
+          "value": "urn:acme:field:42"
+        },
+        {
+          "op": "add",
+          "path": "/metrics/0/id",
+          "value": "met-billed"
+        },
+        {
+          "op": "add",
+          "path": "/policies/0/id",
+          "value": "pol-region"
+        }
+      ]
+    },
+    {
+      "name": "stable id of 128 characters (SID-2.2)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/0/id",
+          "value": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        }
+      ]
+    },
+    {
+      "name": "empty stable id (SID-2.2)",
+      "valid": false,
+      "keywords": [
+        "minLength"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/fields/0/id",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "name": "stable id of 129 characters (SID-2.2)",
+      "valid": false,
+      "keywords": [
+        "maxLength"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/datasets/0/id",
+          "value": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ]
+    },
+    {
+      "name": "numeric stable id (SID-2.2)",
+      "valid": false,
+      "keywords": [
+        "type"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/policies/0/id",
+          "value": 42
+        }
+      ]
     }
   ]
 }
