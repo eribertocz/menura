@@ -42,7 +42,7 @@ Each entry has:
 |---|---|
 | `producer` | The compiler build |
 | `old_model_hash`, `new_model_hash` | The `model_hash` of each compared document |
-| `changes[]` | `{object, change}`, `change` being `added`, `removed` or `changed` (DEP-4); from contract version 1.1.0, the two entries of a rename also have `renamed_to` or `renamed_from`, and `definition_changed` (SID-5.3) |
+| `changes[]` | `{object, change}`, `change` being `added`, `removed` or `changed` (DEP-4); from contract version 1.1.0, the two entries of a rename also have `renamed_to` or `renamed_from`, and `definition_changed` (SID-5.3); one `object` can then appear twice, `removed` then `added`, when its id changed (SID-3.2, SID-5.4) |
 
 ## DEP-3 Rules
 

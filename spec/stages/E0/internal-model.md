@@ -20,7 +20,7 @@
 | Security | Roles, attributes, parsed policies |
 | Summaries | Mapping to their base and definition hash |
 | Integrity checks | See E0H-4 |
-| Descriptions | The `description`, `label` and `ai_context` of the semantic model, datasets, fields, relationships and metrics, as written (DSC needs them) |
+| Descriptions | The `description`, `label` and `ai_context` of the semantic model, datasets, fields, relationships and metrics, as written, and their `id` and `business` extensions (DSC and the model dependencies need them, SID-3.4, BIZ-5.1) |
 | Unusable elements | Each with its load warning and every query error code of E0-4 and E0-4.2a |
 | Warnings | Every warning emitted by E0 |
 | Model hash | See E0H-3 |
