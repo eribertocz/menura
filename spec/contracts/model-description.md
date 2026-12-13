@@ -1,6 +1,6 @@
 # Contract: model description
 
-**Contract version:** 1.3.0 · **Owner:** `menura` · **Producer:** compiler (`describe`) · **Consumers:** hosts, translators, editors
+**Contract version:** 1.4.0 · **Owner:** `menura` · **Producer:** compiler (`describe`) · **Consumers:** hosts, translators, editors
 
 ## DSC-1 Purpose
 
@@ -13,8 +13,8 @@ choice. Interfaces build their menus from it; translators propose only what it l
 | Field | Content |
 |---|---|
 | `model_hash`, `security_fingerprint` | Identify the model and the context the description is valid for |
-| `datasets[]` | Authorized datasets: name, label, description, `ai_context` (DSC-3.6), and their authorized fields: reference, label, description, logical type, `is_time`, the time grains it accepts (DSC-3.8), `ai_context`; and `sql_metrics`, the metrics a SQL-form query may aggregate on the dataset's relation (DSC-3.1) |
-| `metrics[]` | Authorized metrics: reference, label, description, result type, `kind` (`base`, `derived`, `context`), the datasets reachable from it (E3-3.4), `ai_context` |
+| `datasets[]` | Authorized datasets: name, label, description, `ai_context` (DSC-3.6), `id` (SID-4.2), `business` (BIZ-4.1), and their authorized fields: reference, label, description, logical type, `is_time`, the time grains it accepts (DSC-3.8), `ai_context`, `id`, `business`; and `sql_metrics`, the metrics a SQL-form query may aggregate on the dataset's relation (DSC-3.1) |
+| `metrics[]` | Authorized metrics: reference, label, description, result type, `kind` (`base`, `derived`, `context`), the datasets reachable from it (E3-3.4), `ai_context`, `id` (SID-4.2), `business` (BIZ-4.1) |
 | `ambiguous_paths[]` | Pairs of datasets with more than one path, with exactly two witness paths each (DSC-3.9), so a consumer can ask the user to choose (the full set is never enumerated) |
 | `capabilities` | The capability profile of the compiler release (DSC-4) |
 
@@ -36,7 +36,7 @@ choice. Interfaces build their menus from it; translators propose only what it l
 - **DSC-3.8** **Time grains.** `time_grains` is `["day", "week", "month", "quarter", "year"]`, in that order, for a field whose logical type has kind `date` or `timestamp`, whatever its `is_time`; it is `[]` for every other field. `is_time` is the field's declared `dimension.is_time`, `false` when absent.
 - **DSC-3.9** **Witness paths.** `ambiguous_paths` lists every ordered pair (`from`, `to`) of listed datasets with at least two paths from `from` to `to` over the authorized subgraph (E0E-2.3, E0E-2.4, DSC-3.2a), ordered by `from`, then `to`, in CON-5 order. `paths` holds the two smallest paths of the pair, ordered by length (number of relationships), then by the CON-5 order of their sequences of relationship normalized names compared element by element. The member is always present, possibly empty.
 - **DSC-3.10** **Path encoding.** A path is the list of the normalized names (E0D-1) of its relationships, in order from `from` to `to`; `from` and `to` are the normalized names of the datasets. A consumer that writes a path into a query `paths` entry (QRY-4.3) writes each name as a delimited identifier, so its case is kept.
-- **DSC-3.11** **Optional members.** `label`, `description` and `ai_context` are present only when the model element declares them, and never as `null` (a declared `null` `ai_context` gives the object of DSC-3.6). `label` is the element's declared label.
+- **DSC-3.11** **Optional members.** `label`, `description`, `ai_context`, `id` and `business` are present only when the model element declares them, and never as `null` (a declared `null` `ai_context` gives the object of DSC-3.6). `label` is the element's declared label. From contract version 1.4.0, `id` is the element's stable identifier, written as declared (SID-4.2), and `business` is the element's business metadata, the declared object with the same members and values (BIZ-4.1). Both are filtered with their element (BIZ-4.2) and never change the list of objects, authorization or any other member.
 - **DSC-3.12** **Security context.** `describe` admits the security context exactly as `compile` does (SEC-3.8). A context that is not admitted returns the compile error that SEC-3.8 gives for it (`ESEC-01` or `ESEC-03`, same location), and no description. An admitted context read through the former contract name gives the same description as under `menura.security_context`; `WQRY-01` (SEC-3.9) is not reported, because a description carries no warnings.
 
 ## DSC-4 Capability profile
@@ -57,7 +57,7 @@ capability from a model or from a failed query.
 | `limits` | `max_identifier_length` (E0D-1.2, 128) and `max_decimal_precision` (38, the largest decimal precision of a logical type) |
 
 - **DSC-4.1** `capabilities` is a constant of the release: it depends on neither the model nor the security context, and it is always present.
-- **DSC-4.2** The profile is derived from the roadmap, never inferred: `slice_version`, `query_forms`, `extensions` and `functions` list exactly what the slice of `slice_version` compiles and provides (7.1, 7.1c, VS-5). A capability outside the slice is never listed, and a listed one never returns `E_NOT_YET_SUPPORTED`. For example, in 0.7.0 `query_forms` is `["sql", "wide_table"]` and `extensions` has no `context` entry (0.8.0).
+- **DSC-4.2** The profile is derived from the roadmap, never inferred: `slice_version`, `query_forms`, `extensions` and `functions` list exactly what the slice of `slice_version` compiles and provides (7.1, 7.1c, VS-5). A capability outside the slice is never listed, and a listed one never returns `E_NOT_YET_SUPPORTED`. For example, in 0.7.0 `query_forms` is `["sql", "wide_table"]` and `extensions` has no `context` entry (0.8.0). An extension that changes no compilation result (`id`, `business`) is listed from the release that accepts it.
 - **DSC-4.3** Every list is sorted without duplicates: strings in CON-5 order, `contracts` by `contract`, `extensions` by `key`, `versions` in ascending order. `ossie.formats` is sorted the same way.
 - **DSC-4.4** The conformance suite holds the expected profile of each release. `describe` MUST return it byte for byte (RFC 8785 canonical JSON, CON-2), and every listed query form, extension and function MUST have its rules in the coverage scope of the release (CS-2.6). A profile that differs from the expected one, or a listed capability whose rules are not covered, fails CI.
 - **DSC-4.5** The profile is metadata. It never changes compilation, authorization or any hash, and it is not part of `security_fingerprint` or `model_hash`.
