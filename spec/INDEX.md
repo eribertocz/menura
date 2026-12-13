@@ -334,11 +334,11 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L131) | 131 | rule | PLN-7.1 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L132) | 132 | rule | PLN-7.2 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L133) | 133 | rule | PLN-7.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L152) | 152 | rule | PLN-7.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L154) | 154 | section | PLN-8 Explain |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L156) | 156 | rule | PLN-8.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-8.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L154) | 154 | rule | PLN-7.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L156) | 156 | section | PLN-8 Explain |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-8.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L159) | 159 | rule | PLN-8.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L160) | 160 | rule | PLN-8.3 |
 | [contracts/executor.md](contracts/executor.md#L1) | 1 | section | Executor: running a compiled plan |
 | [contracts/executor.md](contracts/executor.md#L12) | 12 | section | EXE-1 Engine and connection |
 | [contracts/executor.md](contracts/executor.md#L16) | 16 | rule | EXE-1.1 |
@@ -1022,21 +1022,21 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E1-parse.md](stages/E1-parse.md#L19) | 19 | rule | E1-3.2 |
 | [stages/E1-parse.md](stages/E1-parse.md#L20) | 20 | rule | E1-3.3 |
 | [stages/E1-parse.md](stages/E1-parse.md#L22) | 22 | section | E1-4 SQL form |
-| [stages/E1-parse.md](stages/E1-parse.md#L39) | 39 | rule | E1-4.1 |
-| [stages/E1-parse.md](stages/E1-parse.md#L40) | 40 | rule | E1-4.2 |
-| [stages/E1-parse.md](stages/E1-parse.md#L41) | 41 | rule | E1-4.3 |
-| [stages/E1-parse.md](stages/E1-parse.md#L42) | 42 | rule | E1-4.4 |
-| [stages/E1-parse.md](stages/E1-parse.md#L43) | 43 | rule | E1-4.5 |
-| [stages/E1-parse.md](stages/E1-parse.md#L44) | 44 | rule | E1-4.6 |
-| [stages/E1-parse.md](stages/E1-parse.md#L45) | 45 | rule | E1-4.7 |
-| [stages/E1-parse.md](stages/E1-parse.md#L46) | 46 | rule | E1-4.8 |
-| [stages/E1-parse.md](stages/E1-parse.md#L47) | 47 | rule | E1-4.9 |
-| [stages/E1-parse.md](stages/E1-parse.md#L48) | 48 | rule | E1-4.10 |
-| [stages/E1-parse.md](stages/E1-parse.md#L49) | 49 | rule | E1-4.11 |
-| [stages/E1-parse.md](stages/E1-parse.md#L50) | 50 | rule | E1-4.12 |
-| [stages/E1-parse.md](stages/E1-parse.md#L52) | 52 | section | E1-5 Query tree |
-| [stages/E1-parse.md](stages/E1-parse.md#L67) | 67 | rule | E1-5.1 |
-| [stages/E1-parse.md](stages/E1-parse.md#L69) | 69 | section | E1-6 Diagnostics |
+| [stages/E1-parse.md](stages/E1-parse.md#L40) | 40 | rule | E1-4.1 |
+| [stages/E1-parse.md](stages/E1-parse.md#L41) | 41 | rule | E1-4.2 |
+| [stages/E1-parse.md](stages/E1-parse.md#L42) | 42 | rule | E1-4.3 |
+| [stages/E1-parse.md](stages/E1-parse.md#L43) | 43 | rule | E1-4.4 |
+| [stages/E1-parse.md](stages/E1-parse.md#L44) | 44 | rule | E1-4.5 |
+| [stages/E1-parse.md](stages/E1-parse.md#L45) | 45 | rule | E1-4.6 |
+| [stages/E1-parse.md](stages/E1-parse.md#L46) | 46 | rule | E1-4.7 |
+| [stages/E1-parse.md](stages/E1-parse.md#L47) | 47 | rule | E1-4.8 |
+| [stages/E1-parse.md](stages/E1-parse.md#L48) | 48 | rule | E1-4.9 |
+| [stages/E1-parse.md](stages/E1-parse.md#L49) | 49 | rule | E1-4.10 |
+| [stages/E1-parse.md](stages/E1-parse.md#L50) | 50 | rule | E1-4.11 |
+| [stages/E1-parse.md](stages/E1-parse.md#L51) | 51 | rule | E1-4.12 |
+| [stages/E1-parse.md](stages/E1-parse.md#L53) | 53 | section | E1-5 Query tree |
+| [stages/E1-parse.md](stages/E1-parse.md#L69) | 69 | rule | E1-5.1 |
+| [stages/E1-parse.md](stages/E1-parse.md#L71) | 71 | section | E1-6 Diagnostics |
 | [stages/E2-bind.md](stages/E2-bind.md#L1) | 1 | section | E2 Bind and authorize |
 | [stages/E2-bind.md](stages/E2-bind.md#L3) | 3 | section | E2-1 Purpose |
 | [stages/E2-bind.md](stages/E2-bind.md#L8) | 8 | section | E2-2 Input and output |
@@ -1068,26 +1068,26 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E2-bind.md](stages/E2-bind.md#L84) | 84 | section | E2-6 Diagnostics |
 | [stages/E3-paths.md](stages/E3-paths.md#L1) | 1 | section | E3 Resolve paths |
 | [stages/E3-paths.md](stages/E3-paths.md#L3) | 3 | section | E3-1 Purpose |
-| [stages/E3-paths.md](stages/E3-paths.md#L8) | 8 | section | E3-2 Input and output |
-| [stages/E3-paths.md](stages/E3-paths.md#L15) | 15 | section | E3-3 Paths and reachability |
-| [stages/E3-paths.md](stages/E3-paths.md#L19) | 19 | rule | E3-3.1 |
-| [stages/E3-paths.md](stages/E3-paths.md#L20) | 20 | rule | E3-3.1a |
-| [stages/E3-paths.md](stages/E3-paths.md#L21) | 21 | rule | E3-3.2 |
-| [stages/E3-paths.md](stages/E3-paths.md#L22) | 22 | rule | E3-3.3 |
-| [stages/E3-paths.md](stages/E3-paths.md#L23) | 23 | rule | E3-3.4 |
-| [stages/E3-paths.md](stages/E3-paths.md#L24) | 24 | rule | E3-3.5 |
-| [stages/E3-paths.md](stages/E3-paths.md#L25) | 25 | rule | E3-3.6 |
-| [stages/E3-paths.md](stages/E3-paths.md#L26) | 26 | rule | E3-3.7 |
-| [stages/E3-paths.md](stages/E3-paths.md#L28) | 28 | section | E3-4 Branches |
-| [stages/E3-paths.md](stages/E3-paths.md#L30) | 30 | rule | E3-4.1 |
-| [stages/E3-paths.md](stages/E3-paths.md#L31) | 31 | rule | E3-4.2 |
-| [stages/E3-paths.md](stages/E3-paths.md#L32) | 32 | rule | E3-4.2a |
-| [stages/E3-paths.md](stages/E3-paths.md#L33) | 33 | rule | E3-4.3 |
-| [stages/E3-paths.md](stages/E3-paths.md#L35) | 35 | section | E3-5 Dimension-only queries |
-| [stages/E3-paths.md](stages/E3-paths.md#L37) | 37 | rule | E3-5.1 |
-| [stages/E3-paths.md](stages/E3-paths.md#L38) | 38 | rule | E3-5.2 |
-| [stages/E3-paths.md](stages/E3-paths.md#L39) | 39 | rule | E3-5.3 |
-| [stages/E3-paths.md](stages/E3-paths.md#L41) | 41 | section | E3-6 Diagnostics |
+| [stages/E3-paths.md](stages/E3-paths.md#L10) | 10 | section | E3-2 Input and output |
+| [stages/E3-paths.md](stages/E3-paths.md#L17) | 17 | section | E3-3 Paths and reachability |
+| [stages/E3-paths.md](stages/E3-paths.md#L21) | 21 | rule | E3-3.1 |
+| [stages/E3-paths.md](stages/E3-paths.md#L22) | 22 | rule | E3-3.1a |
+| [stages/E3-paths.md](stages/E3-paths.md#L23) | 23 | rule | E3-3.2 |
+| [stages/E3-paths.md](stages/E3-paths.md#L24) | 24 | rule | E3-3.3 |
+| [stages/E3-paths.md](stages/E3-paths.md#L25) | 25 | rule | E3-3.4 |
+| [stages/E3-paths.md](stages/E3-paths.md#L26) | 26 | rule | E3-3.5 |
+| [stages/E3-paths.md](stages/E3-paths.md#L27) | 27 | rule | E3-3.6 |
+| [stages/E3-paths.md](stages/E3-paths.md#L28) | 28 | rule | E3-3.7 |
+| [stages/E3-paths.md](stages/E3-paths.md#L30) | 30 | section | E3-4 Branches |
+| [stages/E3-paths.md](stages/E3-paths.md#L32) | 32 | rule | E3-4.1 |
+| [stages/E3-paths.md](stages/E3-paths.md#L33) | 33 | rule | E3-4.2 |
+| [stages/E3-paths.md](stages/E3-paths.md#L34) | 34 | rule | E3-4.2a |
+| [stages/E3-paths.md](stages/E3-paths.md#L35) | 35 | rule | E3-4.3 |
+| [stages/E3-paths.md](stages/E3-paths.md#L37) | 37 | section | E3-5 Dimension-only queries |
+| [stages/E3-paths.md](stages/E3-paths.md#L39) | 39 | rule | E3-5.1 |
+| [stages/E3-paths.md](stages/E3-paths.md#L40) | 40 | rule | E3-5.2 |
+| [stages/E3-paths.md](stages/E3-paths.md#L41) | 41 | rule | E3-5.3 |
+| [stages/E3-paths.md](stages/E3-paths.md#L43) | 43 | section | E3-6 Diagnostics |
 | [stages/E4-plan.md](stages/E4-plan.md#L1) | 1 | section | E4 Build the logical plan |
 | [stages/E4-plan.md](stages/E4-plan.md#L3) | 3 | section | E4-1 Purpose |
 | [stages/E4-plan.md](stages/E4-plan.md#L8) | 8 | section | E4-2 Input and output |
@@ -1246,10 +1246,61 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/README.md](stages/README.md#L1) | 1 | section | Stages |
 | [stages/README.md](stages/README.md#L5) | 5 | section | STG-1 Load |
 | [stages/README.md](stages/README.md#L11) | 11 | section | STG-2 Compile |
-| [stages/README.md](stages/README.md#L24) | 24 | section | STG-3 Rules |
-| [stages/README.md](stages/README.md#L26) | 26 | rule | STG-3.1 |
-| [stages/README.md](stages/README.md#L27) | 27 | rule | STG-3.2 |
-| [stages/README.md](stages/README.md#L28) | 28 | rule | STG-3.3 |
-| [stages/README.md](stages/README.md#L29) | 29 | rule | STG-3.4 |
-| [stages/README.md](stages/README.md#L30) | 30 | rule | STG-3.5 |
-| [stages/README.md](stages/README.md#L31) | 31 | rule | STG-3.6 |
+| [stages/README.md](stages/README.md#L27) | 27 | section | STG-3 Rules |
+| [stages/README.md](stages/README.md#L29) | 29 | rule | STG-3.1 |
+| [stages/README.md](stages/README.md#L30) | 30 | rule | STG-3.2 |
+| [stages/README.md](stages/README.md#L31) | 31 | rule | STG-3.3 |
+| [stages/README.md](stages/README.md#L32) | 32 | rule | STG-3.4 |
+| [stages/README.md](stages/README.md#L33) | 33 | rule | STG-3.5 |
+| [stages/README.md](stages/README.md#L34) | 34 | rule | STG-3.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L1) | 1 | section | SQL form: joins |
+| [stages/sql-joins.md](stages/sql-joins.md#L6) | 6 | section | SQJ-1 Purpose |
+| [stages/sql-joins.md](stages/sql-joins.md#L17) | 17 | rule | SQJ-1.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L18) | 18 | rule | SQJ-1.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L19) | 19 | rule | SQJ-1.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L21) | 21 | section | SQJ-2 Syntax |
+| [stages/sql-joins.md](stages/sql-joins.md#L33) | 33 | rule | SQJ-2.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L34) | 34 | rule | SQJ-2.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L35) | 35 | rule | SQJ-2.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L36) | 36 | rule | SQJ-2.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L37) | 37 | rule | SQJ-2.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L38) | 38 | rule | SQJ-2.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L39) | 39 | rule | SQJ-2.7 |
+| [stages/sql-joins.md](stages/sql-joins.md#L40) | 40 | rule | SQJ-2.8 |
+| [stages/sql-joins.md](stages/sql-joins.md#L42) | 42 | section | SQJ-3 Binding and authorization |
+| [stages/sql-joins.md](stages/sql-joins.md#L46) | 46 | rule | SQJ-3.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L47) | 47 | rule | SQJ-3.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L48) | 48 | rule | SQJ-3.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L49) | 49 | rule | SQJ-3.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L50) | 50 | rule | SQJ-3.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L52) | 52 | section | SQJ-4 Join instances and branches |
+| [stages/sql-joins.md](stages/sql-joins.md#L56) | 56 | rule | SQJ-4.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L57) | 57 | rule | SQJ-4.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L58) | 58 | rule | SQJ-4.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L59) | 59 | rule | SQJ-4.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L60) | 60 | rule | SQJ-4.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L61) | 61 | rule | SQJ-4.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L62) | 62 | rule | SQJ-4.7 |
+| [stages/sql-joins.md](stages/sql-joins.md#L64) | 64 | section | SQJ-5 Planning |
+| [stages/sql-joins.md](stages/sql-joins.md#L68) | 68 | rule | SQJ-5.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L69) | 69 | rule | SQJ-5.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L70) | 70 | rule | SQJ-5.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L71) | 71 | rule | SQJ-5.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L72) | 72 | rule | SQJ-5.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L73) | 73 | rule | SQJ-5.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L74) | 74 | rule | SQJ-5.7 |
+| [stages/sql-joins.md](stages/sql-joins.md#L76) | 76 | section | SQJ-6 Outputs |
+| [stages/sql-joins.md](stages/sql-joins.md#L80) | 80 | rule | SQJ-6.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L81) | 81 | rule | SQJ-6.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L82) | 82 | rule | SQJ-6.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L84) | 84 | section | SQJ-7 Optimization |
+| [stages/sql-joins.md](stages/sql-joins.md#L88) | 88 | rule | SQJ-7.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L89) | 89 | rule | SQJ-7.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L90) | 90 | rule | SQJ-7.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L91) | 91 | rule | SQJ-7.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L92) | 92 | rule | SQJ-7.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L93) | 93 | rule | SQJ-7.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L95) | 95 | section | SQJ-8 Generation |
+| [stages/sql-joins.md](stages/sql-joins.md#L99) | 99 | rule | SQJ-8.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L100) | 100 | rule | SQJ-8.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L102) | 102 | section | SQJ-9 Diagnostics |

@@ -43,4 +43,4 @@ From 1.1.0 the dialect `clickhouse` generates SQL for ClickHouse. It uses the pl
 
 | Code | Condition |
 |---|---|
-| `E6-01` | The plan reads a relation, or reads or returns a value, that the target dialect cannot express (E6-7.1, E6-7.12, VAL-2.23). |
+| `E6-01` | The plan reads a relation, or reads or returns a value, that the target dialect cannot express (E6-7.1, E6-7.12, VAL-2.23), or has an outer join that the pinned release cannot execute with the settings of E6-7.8 (SQJ-8.2). |

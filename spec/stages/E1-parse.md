@@ -22,21 +22,22 @@ that error precedence is the same for both forms (E2-5).
 ## E1-4 SQL form
 
 The SQL form follows Apache Ossie Layer 2 with its exact semantics. Version 1 implements the
-subset below; anything else is `EQRY-05`, naming the construct. A construct is added only when
+subset below, with the joins of the [SQL joins chapter](sql-joins.md) (SQJ, from 1.6.0);
+anything else is `EQRY-05`, naming the construct. A construct is added only when
 its Layer 2 semantics (row identity, measure input sets, no fan-out) are fully specified and
 covered by the Layer 2 suite cases that test it.
 
 | Clause | Version 1 subset |
 |---|---|
 | Statement | One `SELECT`. SQL comments are ignored and one trailing `;` is allowed. No `WITH`, set operators, subqueries, `DISTINCT` or window functions. |
-| `FROM` | Exactly one relation: `<model>.<dataset> [[AS] alias]`, where `<model>` is the model name. No `JOIN`. References to the relation's fields and metrics MAY be unqualified or qualified by the alias or the dataset name. |
-| `SELECT` items | A field of the relation; a scalar expression over fields of the relation (the E0F-2 language: operators, `CASE`, `CAST` (E0F-11) and the scalar functions of E0F-10); `AGG(metric)` or `MEASURE(metric)` of a metric exposed on the relation (QRY-5.2); a scalar expression over `AGG(…)` terms, literals and the same functions. An item that is not a plain field reference MUST have `AS alias` (`EQRY-13`). |
-| `WHERE` | A boolean expression over fields of the relation. |
+| `FROM` | One relation: `<model>.<dataset> [[AS] alias]`, where `<model>` is the model name, followed by the joins of SQJ-2. Without a join, references to the relation's fields and metrics MAY be unqualified or qualified by the alias or the dataset name; with a join, SQJ-2.4 applies. |
+| `SELECT` items | A field of a relation; a scalar expression over fields of one relation (SQJ-2.6) (the E0F-2 language: operators, `CASE`, `CAST` (E0F-11) and the scalar functions of E0F-10); `AGG(metric)` or `MEASURE(metric)` of a metric exposed on a relation (QRY-5.2); a scalar expression over `AGG(…)` terms, literals and the same functions. An item that is not a plain field reference MUST have `AS alias` (`EQRY-13`). |
+| `WHERE` | A boolean expression over fields of the relations of `FROM` (SQJ-2.7). |
 | `GROUP BY` | Exactly the non-aggregated `SELECT` items, by expression or position, or `GROUP BY ALL`. At least one `AGG(…)` item is required; without `GROUP BY`, every item MUST contain `AGG(…)` and the result is one row. |
 | `ORDER BY` | Output names, positions, or an expression written exactly as a non-aggregated `SELECT` item (it sorts by that output), each with `ASC`/`DESC` and `NULLS FIRST`/`NULLS LAST`. An item that is none of these is `EQRY-05`. |
 | `LIMIT` | A positive integer literal, with a total order (QRY-4.6). |
 
-- **E1-4.1** Semantics are those of Layer 2 section 8.1 for one relation: each `AGG(alias.metric)` evaluates the metric over the rows of the relation that pass `WHERE` and fall in the group. This coincides with a single-branch wide-table plan, so both forms lower to the same logical plan (P5).
+- **E1-4.1** Semantics are those of Layer 2 section 8.1 for one relation: each `AGG(alias.metric)` evaluates the metric over the rows of the relation that pass `WHERE` and fall in the group. This coincides with a single-branch wide-table plan, so both forms lower to the same logical plan (P5). With joins, the semantics are those of Layer 2 section 8.1 over the joined rows, planned as SQJ-5 states.
 - **E1-4.2** An arithmetic expression over `AGG(…)` terms is evaluated per group after the terms, with the default derived-metric rules (division by zero yields NULL, DEV-6).
 - **E1-4.3** Result columns keep the `SELECT` order.
 - **E1-4.4** `DATE_TRUNC('<grain>', x)` has the semantics of QRY-4.1: ISO weeks starting Monday, truncation in the query `time_zone`.
@@ -44,21 +45,22 @@ covered by the Layer 2 suite cases that test it.
 - **E1-4.6** A query with no `AGG(…)` item is `EQRY-05`.
 - **E1-4.7** A non-aggregated `SELECT` item that `GROUP BY` does not list, or a `GROUP BY` position outside the `SELECT` items, is `EQRY-05`.
 - **E1-4.8** A `SELECT` item that mixes field references with `AGG(…)` terms is `EQRY-05`.
-- **E1-4.9** These checks need the model, so they run in E2 at their rows of E2-5: a `FROM` relation whose `<model>` is not the model name is `E_NAME_NOT_FOUND` (row 3); a metric named without `AGG(…)` is `E_METRIC_IN_DIMENSIONS` (row 4); `AGG(…)` of a field is `E_FIELD_IN_METRICS` (row 5). Each name is looked up by its position (E0D-2): the argument of `AGG(…)` or `MEASURE(…)` names a metric exposed on the relation (QRY-5.2), and a field of the same name never takes precedence there; `E_FIELD_IN_METRICS` applies only when it names no such metric and names a field. Every other position names a field of the relation, and a metric of the same name never takes precedence there; `E_METRIC_IN_DIMENSIONS` applies only when it names no field and names an exposed metric. In each position, a field or metric the user is not authorized to use is looked up exactly as if it did not exist (E2-4.4), so the code reported never reveals an unauthorized name: outside `AGG(…)`, an unauthorized field `X` with an exposed metric `X` gives `E_METRIC_IN_DIMENSIONS`, as a missing field would; inside it, an unauthorized metric `X` with a field `X` gives `E_FIELD_IN_METRICS`, as a missing metric would.
+- **E1-4.9** These checks need the model, so they run in E2 at their rows of E2-5: a relation of `FROM` whose `<model>` is not the model name is `E_NAME_NOT_FOUND` (row 3, SQJ-3.1); a metric named without `AGG(…)` is `E_METRIC_IN_DIMENSIONS` (row 4); `AGG(…)` of a field is `E_FIELD_IN_METRICS` (row 5). Each name is looked up by its position (E0D-2): the argument of `AGG(…)` or `MEASURE(…)` names a metric exposed on the relation it is qualified by (QRY-5.2, SQJ-3.3), and a field of the same name never takes precedence there; `E_FIELD_IN_METRICS` applies only when it names no such metric and names a field. Every other position names a field of the relation, and a metric of the same name never takes precedence there; `E_METRIC_IN_DIMENSIONS` applies only when it names no field and names an exposed metric. In each position, a field or metric the user is not authorized to use is looked up exactly as if it did not exist (E2-4.4), so the code reported never reveals an unauthorized name: outside `AGG(…)`, an unauthorized field `X` with an exposed metric `X` gives `E_METRIC_IN_DIMENSIONS`, as a missing field would; inside it, an unauthorized metric `X` with a field `X` gives `E_FIELD_IN_METRICS`, as a missing metric would.
 - **E1-4.10** An `ORDER BY` item without a direction is `ASC`; one without `NULLS FIRST` or `NULLS LAST` is `NULLS LAST`, in either direction.
-- **E1-4.11** **Order of E1 checks in the SQL form.** The first failure is reported, in this order: (1) a text that does not parse or a statement-level construct outside the subset, in text order; (2) each `SELECT` item in order: a construct outside the subset (an aggregate function other than `AGG`/`MEASURE`, `USER_ATTRIBUTE`), then E1-4.8, then `EQRY-13`; (3) E1-4.6; (4) `WHERE`; (5) each `GROUP BY` entry in order, then the first non-aggregated item that `GROUP BY` does not list (E1-4.7); (6) `ORDER BY`; (7) `LIMIT`. A `GROUP BY` entry names an item by expression or position only, never by output name. `WHERE` with `AGG(…)`, an aggregate function or `USER_ATTRIBUTE` is `EQRY-05`. A `FROM` relation that does not have exactly two parts is `EQRY-05`. An E1-4.12 error is reported at the step of the clause that contains it. A field qualified by the `FROM` alias or dataset name and the same field unqualified are the same item for `GROUP BY` and `ORDER BY`. A `LIMIT` integer above 2^63 − 1 is `EQRY-05`.
+- **E1-4.11** **Order of E1 checks in the SQL form.** The first failure is reported, in this order: (1) a text that does not parse or a statement-level construct outside the subset, in text order; (2) each `SELECT` item in order: a construct outside the subset (an aggregate function other than `AGG`/`MEASURE`, `USER_ATTRIBUTE`), then E1-4.8, then `EQRY-13`; (3) E1-4.6; (4) `WHERE`; (5) each `GROUP BY` entry in order, then the first non-aggregated item that `GROUP BY` does not list (E1-4.7); (6) `ORDER BY`; (7) `LIMIT`. A `GROUP BY` entry names an item by expression or position only, never by output name. `WHERE` with `AGG(…)`, an aggregate function or `USER_ATTRIBUTE` is `EQRY-05`. Each relation of `FROM` that does not have exactly two parts is `EQRY-05`. With joins, SQJ-2.8 adds the checks of SQJ-2 to this order. An E1-4.12 error is reported at the step of the clause that contains it. A field qualified by the `FROM` alias or dataset name and the same field unqualified are the same item for `GROUP BY` and `ORDER BY`. A `LIMIT` integer above 2^63 − 1 is `EQRY-05`.
 - **E1-4.12** A scalar expression of the SQL form that parses but is invalid (types, unknown function) gets the same code as the same expression in the wide-table form, located at `/sql`.
 
 ## E1-5 Query tree
 
 | Element | Content |
 |---|---|
-| Dimensions | A field reference with optional time grain, or (SQL form) a scalar expression over fields of one dataset; each with its output name |
+| Dimensions | A field reference with optional time grain, or (SQL form) a scalar expression over fields of one relation (SQJ-2.6); each with its output name |
 | Metrics | Reference or inline expression over metrics, output name |
 | Filters | Parsed expressions (E2 assigns each to its dataset) |
 | Date range | Absolute bounds as written, or the relative range as written (resolved in E2, which raises `EQRY-03` without `reference_time`) |
 | Time zone, reference time | `time_zone` (a known name, E1-2.3) and `reference_time` when present (an RFC 3339 instant); E2 uses them to resolve relative ranges (QRY-4.2), and E4 and E6 to truncate time grains (E6-5.2) |
 | Paths | Relationships chosen by the query |
+| Joins | SQL form: the relations of `FROM` in order, each with its join kind and `ON` condition (SQJ-2) |
 | Order, limit | If present |
 | Rankings | The `rankings` entries as written (RNK-2) |
 | Column order | Wide-table form: dimensions, then metrics (Layer 3 section 3.6), then the rank outputs in `rankings` order (RNK-3.5). SQL form: `SELECT` order. |
