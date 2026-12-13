@@ -149,6 +149,7 @@ pub(super) fn metrics(resolver: &Resolver<'_>) -> Vec<MetricDependencies> {
                 object: common.object,
                 kind: kind(metric),
                 definition_hash: common.definition_hash,
+                id: common.id,
                 usable: common.usable,
                 query_error_code: common.query_error_code,
                 model_inputs: common.model_inputs,
@@ -178,6 +179,7 @@ pub(super) fn policies(resolver: &Resolver<'_>) -> Vec<ElementDependencies> {
             let entry = ElementDependencies {
                 object: format!("policy:{}", name.written()),
                 definition_hash: policy_hash(policy),
+                id: None,
                 usable: dataset.query_errors.is_empty(),
                 query_error_code: query_error_code(&dataset.query_errors),
                 model_inputs: inputs.model.iter().map(ModelInput::written).collect(),
@@ -202,6 +204,7 @@ fn entry(
     ElementDependencies {
         object: itself.written(),
         definition_hash,
+        id: None,
         usable: query_errors.is_empty(),
         query_error_code: query_error_code(query_errors),
         model_inputs: inputs.written_model_inputs(itself),
