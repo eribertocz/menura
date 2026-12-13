@@ -25,6 +25,7 @@ pub(crate) mod derived;
 mod diagnostic;
 mod entry;
 mod envelope;
+mod key_order;
 mod keys;
 mod members;
 mod object_data;
@@ -41,6 +42,7 @@ pub(crate) mod window;
 pub(crate) use diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use entry::{EntryKind, classify};
 use envelope::extension_keys;
+pub(crate) use key_order::KeyOrder;
 use objects::{EntryNode, extension_entries};
 use output::ExtensionsFailure;
 pub(crate) use output::OwnEntry;
@@ -106,12 +108,7 @@ pub fn validate_extensions(
     errors.extend(window.errors);
     let security = security::validate_security(&model.pointer, &entries);
     errors.extend(security.errors);
-    errors.extend(stable_ids::validate_ids(
-        model,
-        &entries,
-        &security.security.policies,
-    ));
-    errors.extend(business::validate_business(&entries));
+    errors.extend(metadata_errors(model, &entries, &security.security));
     let summaries = summaries::validate_summaries(model, &entries);
     errors.extend(summaries.errors);
     let temporal = temporal::validate_temporal(document, &entries);
@@ -135,6 +132,19 @@ pub fn validate_extensions(
         temporal: temporal.declarations,
         warnings,
     })
+}
+
+/// The diagnostics of the metadata extensions of `entries`: stable ids, with the ids of the row
+/// policies of `security` (SID-6.1.1, SID-6.1.2), then business metadata (BIZ-6.1.1,
+/// BIZ-6.1.2).
+fn metadata_errors(
+    model: &SelectedModel<'_>,
+    entries: &[OwnEntry],
+    security: &security::Security,
+) -> Vec<ExtensionDiagnostic> {
+    let mut errors = stable_ids::validate_ids(model, entries, &security.policies);
+    errors.extend(business::validate_business(entries));
+    errors
 }
 
 /// The entries of ours of a model, before the validation of each extension, with the
@@ -172,6 +182,7 @@ fn entries_of_ours(model: &SelectedModel<'_>, namespace: &str) -> EntriesOfOurs 
         }
         previous_owner = Some(entry.object_pointer.clone());
         let (data_pointer, location) = (data.pointer.clone(), data.node.location);
+        let key_order = data.key_order.clone();
         match extension_keys(data, entry.object) {
             Ok(extensions) => entries.push(OwnEntry {
                 object: entry.object,
@@ -179,6 +190,7 @@ fn entries_of_ours(model: &SelectedModel<'_>, namespace: &str) -> EntriesOfOurs 
                 data_pointer,
                 location,
                 extensions,
+                key_order,
             }),
             Err(found) => errors.extend(found),
         }

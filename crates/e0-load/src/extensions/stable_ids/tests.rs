@@ -224,3 +224,54 @@ fn sid_6_1_3_summary_and_dataset_metric_ids_count() {
         )]
     );
 }
+
+#[test]
+fn sid_6_1_1_each_invalid_id_is_reported_once_the_own_id_first() {
+    let model = edited(
+        r#""roles": ["analyst"], "id": "pol-region"}], "id": "ds-orders""#,
+        r#""roles": ["analyst"], "id": "pol region"}, {"name": "second_scope", "condition": "region <> ''X''", "id": "-second"}], "id": "ds orders""#,
+    );
+    let found = rejected(&model);
+    let located: Vec<(&str, &str)> = found
+        .iter()
+        .map(|(code, pointer, _)| (*code, pointer.as_str()))
+        .collect();
+    assert_eq!(
+        located,
+        [
+            ("E0C-79", ORDERS_DATA),
+            ("E0C-79", ORDERS_DATA),
+            ("E0C-79", ORDERS_DATA)
+        ]
+    );
+    assert!(
+        found[0].2.starts_with("`id` \"ds orders\""),
+        "{}",
+        found[0].2
+    );
+    assert!(
+        found[1].2.contains("item 0 of `row_access`"),
+        "{}",
+        found[1].2
+    );
+    assert!(
+        found[2].2.contains("item 1 of `row_access`"),
+        "{}",
+        found[2].2
+    );
+}
+
+#[test]
+fn sid_6_1_2_an_invalid_policy_id_takes_no_part() {
+    let model = edited(
+        r#""roles": ["analyst"], "id": "pol-region"}]"#,
+        r#""roles": ["analyst"], "id": "-ds-customers"}, {"name": "second_scope", "condition": "region <> ''X''", "id": "-ds-customers"}]"#,
+    );
+    assert_eq!(
+        codes(&model),
+        [
+            ("E0C-79", ORDERS_DATA.to_owned()),
+            ("E0C-79", ORDERS_DATA.to_owned())
+        ]
+    );
+}

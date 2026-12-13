@@ -6,6 +6,7 @@ use super::additivity::AdditivityDeclaration;
 use super::context::{CONTEXT, ContextDeclaration};
 use super::derived::DerivedDeclaration;
 use super::diagnostic::ExtensionDiagnostic;
+use super::key_order::KeyOrder;
 use super::populations::Population;
 use super::security::Security;
 use super::summaries::{AGGREGATE, SummaryDeclaration};
@@ -174,4 +175,6 @@ pub struct OwnEntry {
     /// The extension keys of `data` with their values, uninterpreted; `namespace` and `version`
     /// are removed. Every key is valid on [`Self::object`] (E0C-2.3, E0C-2.4).
     pub extensions: Map<String, Json>,
+    /// The text order of the member names of every object inside `data` (E0-4.3).
+    pub key_order: KeyOrder,
 }

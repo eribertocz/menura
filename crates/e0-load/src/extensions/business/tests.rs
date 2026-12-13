@@ -124,6 +124,8 @@ fn biz_6_1_1_each_wrong_shape_is_e0c_03() {
         r#"{"translations": {"de": {"synonyms": "Umsatz"}}}"#,
         r#"{"translations": {"de": {"synonyms": ["Umsatz", 1]}}}"#,
         r#"{"translations": {"de": {"synonyms": ["Umsatz", ""]}}}"#,
+        r#"{"unit": {"currency": ""}}"#,
+        r#"{"unit": {"ucum": ""}}"#,
     ] {
         assert_eq!(codes(business), ["E0C-03"], "{business}");
     }
@@ -186,5 +188,48 @@ fn biz_3_6_synonyms_are_compared_as_code_points() {
             r#"{"translations": {"de": {"synonyms": ["Erlös", "Erlo\u0308s", "erlös", "Erlös "]}}}"#
         ))
         .is_ok()
+    );
+}
+
+#[test]
+fn biz_6_1_2_tags_are_reported_in_their_written_order() {
+    let found = rejected(&with_business(
+        r#"{"translations": {"fr_FR": {"synonyms": ["x", "x"]}, "de_DE": {"synonyms": ["y", "y"]}}}"#,
+    ));
+    let found: Vec<(&str, &str)> = found
+        .iter()
+        .map(|(code, message)| (*code, message.as_str()))
+        .collect();
+    assert_eq!(found.len(), 4, "{found:?}");
+    for (index, (code, text)) in [
+        ("E0C-83", r#""fr_FR""#),
+        ("E0C-83", r#""de_DE""#),
+        ("E0C-84", r#""x""#),
+        ("E0C-84", r#""y""#),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        assert_eq!(found[index].0, code);
+        assert!(found[index].1.contains(text), "{}", found[index].1);
+    }
+}
+
+#[test]
+fn biz_6_1_2_unit_members_are_checked_in_their_written_order() {
+    let found = rejected(&with_business(
+        r#"{"unit": {"ucum": "k g", "currency": "eur"}}"#,
+    ));
+    let codes: Vec<&str> = found.iter().map(|(code, _)| *code).collect();
+    assert_eq!(codes, ["E0C-03", "E0C-81", "E0C-81"]);
+    assert!(
+        found[1].1.contains("`business.unit.ucum`"),
+        "{}",
+        found[1].1
+    );
+    assert!(
+        found[2].1.contains("`business.unit.currency`"),
+        "{}",
+        found[2].1
     );
 }

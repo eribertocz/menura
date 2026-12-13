@@ -3,7 +3,8 @@
 //! A JSON reader keeps one value of a repeated member name and drops the others silently. The
 //! text is read here with a `serde` visitor over the `serde_json` reader instead, which builds
 //! the same value and also reports what a plain value cannot keep: the first repeated member
-//! name, and every value of the top-level `namespace` member (E0C-1.3).
+//! name, every value of the top-level `namespace` member (E0C-1.3), and the text order of the
+//! member names of every object (E0-4.3).
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -12,6 +13,7 @@ use serde::Deserialize;
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Number, Value as Json};
 
+use super::key_order::KeyOrder;
 use super::keys::NAMESPACE;
 
 /// A JSON value read from the text of `data`, with what a plain JSON value cannot keep.
@@ -24,6 +26,8 @@ pub(crate) struct Members {
     pub(crate) repeated: Option<String>,
     /// When the value is an object, every value of its own `namespace` member, in text order.
     pub(crate) namespaces: Vec<Json>,
+    /// The text order of the member names of every object in the value.
+    pub(crate) order: KeyOrder,
 }
 
 impl Members {
@@ -32,6 +36,7 @@ impl Members {
             value,
             repeated: None,
             namespaces: Vec::new(),
+            order: KeyOrder::default(),
         }
     }
 }
@@ -93,13 +98,16 @@ impl<'de> Visitor<'de> for MembersVisitor {
 
     fn visit_seq<A: SeqAccess<'de>>(self, mut sequence: A) -> Result<Members, A::Error> {
         let mut items = Vec::new();
+        let mut orders = Vec::new();
         let mut repeated = None;
         while let Some(item) = sequence.next_element::<Members>()? {
             repeated = repeated.or(item.repeated);
             items.push(item.value);
+            orders.push(item.order);
         }
         Ok(Members {
             repeated,
+            order: KeyOrder::list(orders),
             ..Members::plain(Json::Array(items))
         })
     }
@@ -109,6 +117,7 @@ impl<'de> Visitor<'de> for MembersVisitor {
         let mut names = BTreeSet::new();
         let mut repeated = None;
         let mut namespaces = Vec::new();
+        let mut orders = Vec::new();
         while let Some(name) = object.next_key::<String>()? {
             if !names.insert(name.clone()) {
                 repeated = repeated.or_else(|| Some(name.clone()));
@@ -118,12 +127,14 @@ impl<'de> Visitor<'de> for MembersVisitor {
             if name == NAMESPACE {
                 namespaces.push(member.value.clone());
             }
+            orders.push((name.clone(), member.order));
             members.insert(name, member.value);
         }
         Ok(Members {
             value: Json::Object(members),
             repeated,
             namespaces,
+            order: KeyOrder::object(orders),
         })
     }
 }

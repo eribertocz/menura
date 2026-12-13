@@ -6,7 +6,7 @@ use serde_json::{Map, Value as Json};
 use super::values::{DeclaredRoles, ListRule, object, required, roles, text, wrong_value};
 use crate::extensions::diagnostic::ExtensionCode;
 use crate::extensions::problems::Problems;
-use crate::extensions::stable_ids::{invalid_id_message, is_valid_id};
+use crate::extensions::stable_ids::is_valid_id;
 use crate::names::Name;
 
 const NAME: &str = "name";
@@ -78,21 +78,18 @@ pub(super) fn read_row_access(
     policies
 }
 
-/// The optional `id` of a policy: a string of the form of SID-2.2, recording `E0C-03` for
-/// another JSON type and `E0C-79` for another string (SID-6.1.1, SCY-5.1.5).
+/// The optional `id` of a policy when it is an id, recording `E0C-03` when it is not a string
+/// (SCY-5.1.5). A string that is not an id is `E0C-79`, which the stable-id extension reports
+/// once per value, after the element's own id (SID-6.1.1); such an id takes no part in
+/// uniqueness (SID-6.1.2).
 fn optional_id<'json>(
     members: &'json Map<String, Json>,
     what: &str,
     problems: &mut Problems,
 ) -> Option<&'json str> {
     let value = members.get(ID)?;
-    let what = format!("the `id` of {what}");
-    let found = text(value, &what, problems)?;
-    if is_valid_id(found) {
-        return Some(found);
-    }
-    problems.push((ExtensionCode::InvalidId, invalid_id_message(found, &what)));
-    None
+    let found = text(value, &format!("the `id` of {what}"), problems)?;
+    is_valid_id(found).then_some(found)
 }
 
 /// The optional role list `key` of a policy: a non-empty list of declared roles without

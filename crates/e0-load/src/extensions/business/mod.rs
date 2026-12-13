@@ -13,6 +13,7 @@ use std::collections::BTreeSet;
 use serde_json::{Map, Value as Json};
 
 use super::diagnostic::{ExtensionCode, ExtensionDiagnostic};
+use super::key_order::KeyOrder;
 use super::output::{ObjectKind, OwnEntry};
 use super::problems::{Problems, report};
 use super::security::values::{object, required, text, wrong_value};
@@ -66,7 +67,8 @@ pub(crate) fn validate_business(entries: &[OwnEntry]) -> Vec<ExtensionDiagnostic
             continue;
         };
         let mut reading = Reading::default();
-        read_business(value, entry.object, &mut reading);
+        let order = entry.key_order.member(BUSINESS);
+        read_business(value, entry.object, order, &mut reading);
         errors.extend(report(entry, reading.shape));
         errors.extend(
             reading
@@ -83,8 +85,9 @@ pub(crate) fn validate_business(entries: &[OwnEntry]) -> Vec<ExtensionDiagnostic
     errors
 }
 
-/// Reads one `business` value of an object of type `object`.
-fn read_business(value: &Json, object_kind: ObjectKind, reading: &mut Reading) {
+/// Reads one `business` value of an object of type `object_kind`, whose members are written in
+/// the order `order`.
+fn read_business(value: &Json, object_kind: ObjectKind, order: &KeyOrder, reading: &mut Reading) {
     let keys: &[&str] = if object_kind == ObjectKind::Dataset {
         &DATASET_KEYS
     } else {
@@ -94,7 +97,7 @@ fn read_business(value: &Json, object_kind: ObjectKind, reading: &mut Reading) {
         return;
     };
     if let Some(unit) = members.get(UNIT).filter(|_| keys.contains(&UNIT)) {
-        read_unit(unit, reading);
+        read_unit(unit, order.member(UNIT), reading);
     }
     if let Some(owner) = members.get(OWNER) {
         non_empty_text(owner, "`business.owner`", &mut reading.shape);
@@ -103,13 +106,14 @@ fn read_business(value: &Json, object_kind: ObjectKind, reading: &mut Reading) {
         read_certification(certification, reading);
     }
     if let Some(translations) = members.get(TRANSLATIONS) {
-        read_translations(translations, reading);
+        read_translations(translations, order.member(TRANSLATIONS), reading);
     }
 }
 
-/// Reads `unit`: an object with exactly one member, `currency` or `ucum`, of its form
-/// (BIZ-2.1, BIZ-3.1, BIZ-3.2).
-fn read_unit(value: &Json, reading: &mut Reading) {
+/// Reads `unit`: an object with exactly one member, `currency` or `ucum`, a non-empty string of
+/// its form (BIZ-2.1, BIZ-3.1, BIZ-3.2, BIZ-6.1.1); its members are checked in their written
+/// order `order`.
+fn read_unit(value: &Json, order: &KeyOrder, reading: &mut Reading) {
     let what = "`business.unit`";
     let Some(members) = object(value, what, &[CURRENCY, UCUM], &mut reading.shape) else {
         return;
@@ -121,23 +125,17 @@ fn read_unit(value: &Json, reading: &mut Reading) {
             "an object with exactly one member",
         ));
     }
-    for (key, form, standard) in [
-        (
-            CURRENCY,
-            is_currency as fn(&str) -> bool,
-            "an ISO 4217 code of three upper-case letters",
-        ),
-        (
-            UCUM,
-            is_ucum,
-            "a UCUM code of printable ASCII characters with balanced braces",
-        ),
-    ] {
-        let Some(member) = members.get(key) else {
-            continue;
+    for (key, member) in order.ordered(members) {
+        let (form, standard): (fn(&str) -> bool, &str) = match key {
+            CURRENCY => (is_currency, "an ISO 4217 code of three upper-case letters"),
+            UCUM => (
+                is_ucum,
+                "a UCUM code of printable ASCII characters with balanced braces",
+            ),
+            _ => continue,
         };
         let member_what = format!("`business.unit.{key}`");
-        if let Some(code) = text(member, &member_what, &mut reading.shape)
+        if let Some(code) = non_empty_text(member, &member_what, &mut reading.shape)
             && !form(code)
         {
             reading.values.push((
@@ -186,8 +184,8 @@ fn read_certification(value: &Json, reading: &mut Reading) {
 }
 
 /// Reads `translations`: a non-empty object whose member names are language tags and whose
-/// values are translations (BIZ-2.4, BIZ-3.4).
-fn read_translations(value: &Json, reading: &mut Reading) {
+/// values are translations (BIZ-2.4, BIZ-3.4), in their written order `order`.
+fn read_translations(value: &Json, order: &KeyOrder, reading: &mut Reading) {
     let what = "`business.translations`";
     let Json::Object(members) = value else {
         reading.shape.push(wrong_value(what, value, "an object"));
@@ -198,7 +196,7 @@ fn read_translations(value: &Json, reading: &mut Reading) {
             .shape
             .push(wrong_value(what, value, "a non-empty object"));
     }
-    for (tag, translation) in members {
+    for (tag, translation) in order.ordered(members) {
         if !is_language_tag(tag) {
             reading.values.push((
                 ExtensionCode::InvalidLanguageTag,
