@@ -69,21 +69,54 @@ rejected, never answered partially or without a rule it needs (above all a row p
 
 ## 7.2 After the MVP
 
-| Version | Content |
-|---|---|
-| 1.1.0 | ClickHouse dialect |
-| 1.2.0 | Temporal validity (VAL, Mergus #639); the executor contract (EXE, Accipiter); `sql_metrics` in `describe` and `sources` in the model dependencies; SQL-form lookup by position |
-| 1.3.0 | Coverage grain and base relation of summary checks: integrity-checks contract 1.5.0 (Mergus #700) |
-| 1.4.0 | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
-| 1.5.0 | Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter) |
-| 1.6.0 | Layer 2 SQL growth, first construct (F28): `JOIN` along `ManyToOne` relationships, the Apache Ossie Layer 2 cases without fan-out |
-| 1.x | Layer 2 SQL growth, later constructs (F28): fan-out and chasm traps, other join types, CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals |
-| 1.7.0 | Fiscal and custom calendars |
-| 1.8.0 | Metric templates and query parameters |
-| 1.x | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
+| Version | Target date | Content |
+|---|---|---|
+| 1.1.0 | Released | ClickHouse dialect |
+| 1.2.0 | Released | Temporal validity (VAL, Mergus #639); the executor contract (EXE, Accipiter); `sql_metrics` in `describe` and `sources` in the model dependencies; SQL-form lookup by position |
+| 1.3.0 | Released | Coverage grain and base relation of summary checks: integrity-checks contract 1.5.0 (Mergus #700) |
+| 1.4.0 | Released | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
+| 1.5.0 | 2026-12-31 | **Analytics and metadata.** Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter); DuckDB 2.0.1 (#746) |
+| 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): `JOIN` along `ManyToOne` relationships, then fan-out and chasm traps and the other join types, with their Apache Ossie Layer 2 cases |
+| 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters |
+| 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals |
+| 1.x | — | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
 
 Modules outside the compiler (executor, natural-language translator, gateway, pipelines) have
 their own roadmaps in their own repositories.
+
+## 7.2a Release policy
+
+Every version after the MVP follows these rules. Each one names who acts: the specification
+session plans, the maintainer tags.
+
+1. **Theme first.** Each minor version (X.Y.0) has one theme, planned in 7.2 before work
+   starts: a coherent set of features that a user adopts together.
+2. **Target date.** Each minor version has a target date in 7.2. On that date the version
+   ships with what is complete; any unfinished item moves to the next version. The date moves
+   only for a defect that would make the release unsafe.
+3. **Release only complete items.** An item ships only when it is merged, tested and
+   documented. A single feature never justifies a release by itself.
+4. **Accumulate on `main`.** Between releases, finished work stays on `main` unreleased.
+   Unfinished items are never shipped half-done.
+5. **Freeze.** From one week before the target date, only fixes are merged: no new feature,
+   contract field or rule.
+6. **Patches are for fixes only.** A patch version (X.Y.Z) corrects a bug, a security issue,
+   or an engine or dependency pin that another project needs. It never adds a feature, a
+   contract field or a rule. It is tagged from `main` when `main` holds no unreleased feature;
+   otherwise the fix ships in the next minor version.
+7. **No maintenance branches.** Only the latest version is supported. A fix that cannot wait
+   for the target date is shipped by tagging the next minor version early from `main`, which
+   only ever holds complete items (rules 3 and 4).
+8. **Major versions break contracts.** A major version (X.0.0) is the only place for breaking
+   changes, announced in 7.2 at least one minor version ahead, with the replaced behavior
+   deprecated in the meantime.
+9. **Cross-project needs.** A request from another project goes into the next planned release
+   of its kind (patch or minor), not into a release of its own, unless it blocks that
+   project's production use.
+10. **Release notes.** Every release publishes notes written for its users: what was added,
+    changed, fixed and deprecated, with the contract versions it produces and accepts.
+11. **Plan, then tag.** Before tagging, the row of the version in 7.2 lists exactly what
+    shipped; anything moved out is listed in a later row, never dropped.
 
 ## 7.3 Capability scope
 
@@ -137,7 +170,7 @@ their own roadmaps in their own repositories.
 | F24 | Done: the project is named Menura (`menura`); the former name is accepted through major version 1 of the contracts (CON-0.5) |
 | F26 | Natural-language translator module (separate repository) |
 | F27 | Filling time gaps with an explicit time spine |
-| F28 | Layer 2 SQL growth, one construct per release with its suite cases: many-to-one `JOIN`, `HAVING`, CTEs and subqueries, other join types, set operators, ranking window functions over `AGG` terms lowered to `Rank` (RNK-1.3), until full Layer 2 conformance |
+| F28 | Layer 2 SQL growth, grouped by theme (1.6.0 joins, 1.8.0 completion, 7.2), each construct with its suite cases: many-to-one `JOIN`, `HAVING`, CTEs and subqueries, other join types, set operators, ranking window functions over `AGG` terms lowered to `Rank` (RNK-1.3), until full Layer 2 conformance |
 | F29 | Scheduled for 0.9.0: `menura-mcp` (ARC-6.1, ARC-6.2, decision 0007) |
 | F30 | An in-toto Statement v1 export of the audit record (PLN-6) and the plan, built by an external adapter, never by the core (after 0.7.0) |
 | F31 | A limited Kani pilot on small pure functions, with stated properties and limits; never presented as a global proof |
