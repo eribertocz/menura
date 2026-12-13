@@ -1,5 +1,6 @@
-//! Contract document tests: CON-0.1, CON-0.2, CON-1, PLN-5, DSC-2, DSC-3.1 and DEP-3.5. The
-//! schema verdicts of each contract are the cases of `spec/contracts/corpus/` (`tests/corpus.rs`).
+//! Contract document tests: CON-0.1, CON-0.2, CON-1, PLN-5, DSC-2, DSC-3.1, DEP-3.5, SID-4.1 and
+//! SID-5.3. The schema verdicts of each contract are the cases of `spec/contracts/corpus/`
+//! (`tests/corpus.rs`).
 
 // `cfg(test)` marks the helpers as test code, where `expect` is allowed (clippy.toml).
 #[cfg(test)]
@@ -9,12 +10,16 @@ use menura_contracts::types::ContractDocument;
 use menura_contracts::types::audit_record::AuditRecordDocument;
 use menura_contracts::types::catalog::{CatalogSchemaDocument, CatalogStateDocument};
 use menura_contracts::types::compiled_plan::{CompileErrorDocument, CompiledPlanDocument};
-use menura_contracts::types::dependencies::{ModelDependenciesDocument, ModelDiffDocument};
+use menura_contracts::types::dependencies::{
+    ChangeKind, ModelDependenciesDocument, ModelDiffDocument, Rename,
+};
 use menura_contracts::types::descriptions::{IntegrityChecksDocument, ModelDescriptionDocument};
 use menura_contracts::types::migration_report::MigrationReportDocument;
 use menura_contracts::types::query::QueryDocument;
 use menura_contracts::types::security_context::SecurityContextDocument;
-use menura_contracts::{ContractKind, ContractVersion, FORMER_NAMESPACE, NAMESPACE};
+use menura_contracts::{
+    ContractKind, ContractVersion, FORMER_NAMESPACE, NAMESPACE, validate_structure,
+};
 use serde_json::{Value, json};
 use support::{adding, assert_invalid_at, assert_valid, example, examples, with, without};
 
@@ -360,4 +365,90 @@ fn dep_3_5_sources_round_trips_and_is_absent_in_1_0_0() {
         round_trip::<ModelDependenciesDocument>(&former),
         Some(former)
     );
+}
+
+#[test]
+fn sid_4_1_an_entry_id_round_trips_and_is_absent_before_1_2_0() {
+    let document = adding(
+        adding(
+            example("model-dependencies.example.json"),
+            "/datasets/0",
+            "id",
+            json!("ds-customers"),
+        ),
+        "/metrics/0",
+        "id",
+        json!("met-billed"),
+    );
+    assert_valid(ContractKind::ModelDependencies, &document);
+    assert_eq!(
+        round_trip::<ModelDependenciesDocument>(&document),
+        Some(document.clone())
+    );
+    let decoded: ModelDependenciesDocument = serde_json::from_value(document).unwrap();
+    assert_eq!(decoded.datasets[0].id.as_deref(), Some("ds-customers"));
+    assert_eq!(decoded.metrics[0].id.as_deref(), Some("met-billed"));
+    for version in ["1.0.0", "1.1.0"] {
+        let former = with(
+            example("model-dependencies.example.json"),
+            "/contract_version",
+            json!(version),
+        );
+        let decoded: ModelDependenciesDocument = serde_json::from_value(former.clone()).unwrap();
+        assert!(decoded.datasets.iter().all(|entry| entry.id.is_none()));
+        assert!(decoded.metrics.iter().all(|entry| entry.id.is_none()));
+        assert_eq!(
+            round_trip::<ModelDependenciesDocument>(&former),
+            Some(former)
+        );
+    }
+}
+
+/// The model-diff example whose first change is `change`.
+fn diff_with_change(change: Value) -> Value {
+    with(example("model-diff.example.json"), "/changes/0", change)
+}
+
+#[test]
+fn sid_5_3_a_typed_change_holds_only_the_rename_shapes_of_the_schema() {
+    let removed = diff_with_change(json!({"object": "metric:A", "change": "removed",
+        "renamed_to": "metric:B", "definition_changed": true}));
+    let added = diff_with_change(json!({"object": "metric:B", "change": "added",
+        "renamed_from": "metric:A", "definition_changed": false}));
+    for document in [removed, added] {
+        assert_valid(ContractKind::ModelDiff, &document);
+        assert_eq!(
+            round_trip::<ModelDiffDocument>(&document),
+            Some(document.clone())
+        );
+    }
+    let forbidden = [
+        json!({"object": "metric:A", "change": "changed",
+            "renamed_to": "metric:B", "definition_changed": true}),
+        json!({"object": "metric:A", "change": "added",
+            "renamed_to": "metric:B", "definition_changed": true}),
+        json!({"object": "metric:A", "change": "removed",
+            "renamed_from": "metric:B", "definition_changed": true}),
+        json!({"object": "metric:A", "change": "removed", "renamed_to": "metric:B"}),
+        json!({"object": "metric:A", "change": "removed", "definition_changed": true}),
+        json!({"object": "metric:A", "change": "removed", "renamed_to": "metric:B",
+            "renamed_from": "metric:C", "definition_changed": true}),
+    ];
+    for change in forbidden {
+        let document = diff_with_change(change);
+        assert!(validate_structure(ContractKind::ModelDiff, &document).is_err());
+        assert_eq!(round_trip::<ModelDiffDocument>(&document), None);
+    }
+}
+
+#[test]
+fn sid_5_3_a_changed_entry_with_a_rename_is_not_encoded() {
+    let mut document: ModelDiffDocument =
+        serde_json::from_value(example("model-diff.example.json")).unwrap();
+    document.changes[0].change = ChangeKind::Changed;
+    document.changes[0].rename = Some(Rename {
+        counterpart: "metric:B".to_owned(),
+        definition_changed: true,
+    });
+    assert!(serde_json::to_value(&document).is_err());
 }

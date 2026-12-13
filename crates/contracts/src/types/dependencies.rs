@@ -48,6 +48,10 @@ pub struct ElementDependencies {
     pub object: String,
     /// The element's definition hash (DEP-3.10).
     pub definition_hash: Sha256Hash,
+    /// The element's stable id, written as declared (SID-4.1); absent when the element declares
+    /// none and in documents of contract versions 1.0.0 and 1.1.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     /// `false` for an element E0 marked unusable (E0-4.1).
     pub usable: bool,
     /// The code a query that reads the element gets; present only when `usable` is `false`.
@@ -76,6 +80,10 @@ pub struct MetricDependencies {
     pub kind: MetricKind,
     /// The metric's definition hash (DEP-3.10).
     pub definition_hash: Sha256Hash,
+    /// The metric's stable id, written as declared (SID-4.1); absent when the metric declares
+    /// none and in documents of contract versions 1.0.0 and 1.1.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     /// `false` for a metric E0 marked unusable (E0-4.1).
     pub usable: bool,
     /// The code a query that reads the metric gets; present only when `usable` is `false`.
@@ -115,15 +123,114 @@ pub struct ModelDiffDocument {
     pub changes: Vec<ModelChange>,
 }
 
-/// One changed element (DEP-4.2).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+/// One changed element (DEP-4.2), or one of the two entries of a rename (SID-5.3).
+///
+/// The rename members of the schema are one optional [`Rename`]: `renamed_to` on a `removed`
+/// entry, `renamed_from` on an `added` entry, each with `definition_changed`. Decoding rejects
+/// every other combination, and encoding a `changed` entry that carries a rename fails, so no
+/// document this type reads or writes is in a shape the schema forbids.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "ModelChangeMembers")]
 pub struct ModelChange {
     /// The element, as `object` names it in the dependency documents.
     pub object: String,
     /// What happened to it.
     pub change: ChangeKind,
+    /// The other entry of the rename this entry belongs to (SID-5.3); `None` for an element
+    /// that is only added, removed or changed. Allowed only on `added` and `removed` entries.
+    pub rename: Option<Rename>,
 }
+
+/// The link between the two entries of a rename (SID-5.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rename {
+    /// The `object` of the other entry: the new object on the `removed` entry (`renamed_to`),
+    /// the old object on the `added` entry (`renamed_from`).
+    pub counterpart: String,
+    /// Whether the definition hashes of the two versions differ.
+    pub definition_changed: bool,
+}
+
+/// The members of a change as the schema writes them.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModelChangeMembers {
+    object: String,
+    change: ChangeKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    renamed_to: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    renamed_from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    definition_changed: Option<bool>,
+}
+
+impl TryFrom<ModelChangeMembers> for ModelChange {
+    type Error = &'static str;
+
+    fn try_from(members: ModelChangeMembers) -> Result<Self, Self::Error> {
+        let counterpart = match (members.change, members.renamed_to, members.renamed_from) {
+            (_, None, None) => None,
+            (ChangeKind::Removed, Some(object), None) | (ChangeKind::Added, None, Some(object)) => {
+                Some(object)
+            }
+            _ => return Err(RENAME_SHAPE),
+        };
+        let rename = match (counterpart, members.definition_changed) {
+            (None, None) => None,
+            (Some(counterpart), Some(definition_changed)) => Some(Rename {
+                counterpart,
+                definition_changed,
+            }),
+            _ => return Err(RENAME_SHAPE),
+        };
+        Ok(Self {
+            object: members.object,
+            change: members.change,
+            rename,
+        })
+    }
+}
+
+impl TryFrom<&ModelChange> for ModelChangeMembers {
+    type Error = &'static str;
+
+    fn try_from(change: &ModelChange) -> Result<Self, Self::Error> {
+        let (renamed_to, renamed_from, definition_changed) = match (change.change, &change.rename) {
+            (_, None) => (None, None, None),
+            (ChangeKind::Removed, Some(rename)) => (
+                Some(rename.counterpart.clone()),
+                None,
+                Some(rename.definition_changed),
+            ),
+            (ChangeKind::Added, Some(rename)) => (
+                None,
+                Some(rename.counterpart.clone()),
+                Some(rename.definition_changed),
+            ),
+            (ChangeKind::Changed, Some(_)) => return Err(RENAME_SHAPE),
+        };
+        Ok(Self {
+            object: change.object.clone(),
+            change: change.change,
+            renamed_to,
+            renamed_from,
+            definition_changed,
+        })
+    }
+}
+
+impl Serialize for ModelChange {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        ModelChangeMembers::try_from(self)
+            .map_err(serde::ser::Error::custom)?
+            .serialize(serializer)
+    }
+}
+
+/// Why a change cannot hold its rename members (SID-5.3).
+const RENAME_SHAPE: &str = "SID-5.3: `renamed_to` belongs to a removed entry and `renamed_from` \
+    to an added entry, each with `definition_changed`, and no entry has both";
 
 /// What happened to an element between two models (DEP-4.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
