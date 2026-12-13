@@ -1,0 +1,21 @@
+id: e2-plan-order-snapshot-window-001
+rules: [E2-5, E2-5.3, WIN-5.2]
+model: e2-plan-error-order
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["balances.period"]
+    metrics:
+      - {"metric": "paid_running", "alias": "paid_running"}
+      - {"metric": "last_balance", "alias": "last_balance"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "balances.period", "grain": "week"}]}}
+expect:
+  outcome: "error"
+  error: "E4-03"
+  location:
+    document: "query"
+    pointer: "/query/nonportable_extensions/0/data/time_grains/0"
