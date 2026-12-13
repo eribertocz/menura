@@ -1,0 +1,19 @@
+id: e2-plan-order-context-policy-001
+rules: [E2-5, E2-5.3, E4-8.2]
+model: e2-plan-error-order
+security_context: analyst-missing.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["invoices.region"]
+    metrics:
+      - {"metric": "billed_year_to_date", "alias": "billed_year_to_date"}
+      - {"metric": "billed_share", "alias": "billed_share"}
+expect:
+  outcome: "error"
+  error: "ESEC-02"
+  location:
+    document: "security_context"
+    pointer: "/attributes"
