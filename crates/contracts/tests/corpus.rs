@@ -4,6 +4,7 @@
 
 use std::collections::BTreeSet;
 
+use menura_contracts::types::dependencies::{ModelDependenciesDocument, ModelDiffDocument};
 use menura_contracts::{ContractKind, validate_structure};
 use serde_json::Value;
 
@@ -229,5 +230,34 @@ fn a3_every_corpus_file_names_its_contract_schema() {
             "{}: {stem} does not match {id}",
             file.kind
         );
+    }
+}
+
+/// Whether `document` decodes into `T` and encodes back unchanged.
+fn round_trips<T: serde::Serialize + serde::de::DeserializeOwned>(document: &Value) -> bool {
+    serde_json::from_value::<T>(document.clone())
+        .ok()
+        .and_then(|decoded| serde_json::to_value(decoded).ok())
+        .is_some_and(|encoded| &encoded == document)
+}
+
+#[test]
+fn sid_4_1_sid_5_3_valid_dependency_and_diff_cases_round_trip_through_their_types() {
+    for file in corpus_files() {
+        let round_trip: fn(&Value) -> bool = match file.kind {
+            ContractKind::ModelDependencies => round_trips::<ModelDependenciesDocument>,
+            ContractKind::ModelDiff => round_trips::<ModelDiffDocument>,
+            _ => continue,
+        };
+        let corpus = parse(file.text).expect("corpus file is JSON");
+        let default_example = corpus["example"].as_str().expect("default example");
+        for case in corpus["cases"].as_array().expect("cases") {
+            if case["valid"] != Value::Bool(true) {
+                continue;
+            }
+            let name = case["name"].as_str().expect("case name");
+            let document = case_document(case, default_example).expect("patch applies");
+            assert!(round_trip(&document), "{}: {name}", file.kind);
+        }
     }
 }
