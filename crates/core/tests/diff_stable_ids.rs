@@ -165,6 +165,27 @@ fn sid_3_1_a_field_moved_to_another_dataset_under_one_id_is_a_rename() {
 }
 
 #[test]
+fn sid_5_3_a_field_moved_under_its_name_with_an_equal_hash_is_a_rename() {
+    let [removed_entry, added_entry] =
+        rename("field:ORDERS.REGION", "field:CUSTOMERS.REGION", false);
+    assert_eq!(
+        changes(
+            &[
+                entry("dataset:CUSTOMERS", '1', None),
+                entry("dataset:ORDERS", '2', None),
+                entry("field:ORDERS.REGION", 'a', Some("fld-region")),
+            ],
+            &[
+                entry("dataset:CUSTOMERS", '1', None),
+                entry("dataset:ORDERS", '2', None),
+                entry("field:CUSTOMERS.REGION", 'a', Some("fld-region")),
+            ],
+        ),
+        json!([added_entry, removed_entry])
+    );
+}
+
+#[test]
 fn sid_3_1_a_dataset_metric_that_becomes_a_model_metric_is_a_rename() {
     assert_eq!(
         changes(
