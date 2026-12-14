@@ -23,7 +23,7 @@ semantic_model:
         source: shop.customers
         primary_key: [customer_id]
         fields:
-          - name: customerstomer_id
+          - name: customer_key
             expression: {dialects: [{dialect: ANSI_SQL, expression: 'customer_id'}]}
           - name: segment
             expression: {dialects: [{dialect: ANSI_SQL, expression: 'segment'}]}
