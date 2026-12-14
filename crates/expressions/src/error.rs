@@ -186,8 +186,17 @@ impl fmt::Display for ExpressionErrorKind {
 }
 
 /// An expression that cannot be turned into a normalized tree.
+///
+/// Its details are boxed so that the parser's results stay small: the parser recurses once
+/// per level of nesting, and small results keep each level's stack frame small (E0F-2.2).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ExpressionError {
+    details: Box<ErrorDetails>,
+}
+
+/// What went wrong and where.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct ErrorDetails {
     kind: ExpressionErrorKind,
     span: Span,
 }
@@ -196,25 +205,27 @@ impl ExpressionError {
     /// Builds an error of `kind` at `span`.
     #[must_use]
     pub fn new(kind: ExpressionErrorKind, span: Span) -> Self {
-        Self { kind, span }
+        Self {
+            details: Box::new(ErrorDetails { kind, span }),
+        }
     }
 
     /// What went wrong.
     #[must_use]
     pub fn kind(&self) -> &ExpressionErrorKind {
-        &self.kind
+        &self.details.kind
     }
 
     /// Where in the expression text, as byte offsets.
     #[must_use]
     pub fn span(&self) -> Span {
-        self.span
+        self.details.span
     }
 
     /// The specification code (E0F-8).
     #[must_use]
     pub fn code(&self) -> ExpressionCode {
-        self.kind.code()
+        self.details.kind.code()
     }
 }
 
@@ -224,9 +235,9 @@ impl fmt::Display for ExpressionError {
             formatter,
             "{} at bytes {}..{}: {}",
             self.code(),
-            self.span.start,
-            self.span.end,
-            self.kind
+            self.details.span.start,
+            self.details.span.end,
+            self.details.kind
         )
     }
 }
