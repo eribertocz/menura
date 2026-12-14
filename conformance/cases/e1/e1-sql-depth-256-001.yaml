@@ -1,0 +1,14 @@
+id: e1-sql-depth-256-001
+rules: [E1-4.5, E0F-2.2]
+model: e0-expression-depth
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  sql: "SELECT status, AGG(total_amount) AS total_amount FROM e0_expression_depth.orders WHERE ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((status = 'OPEN')))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) GROUP BY status"
+expect:
+  outcome: plan
+  sql_clickhouse: e1-sql-depth-256-001.clickhouse.sql
+  rows: e1-sql-depth-256-001.csv
+  row_order: any
