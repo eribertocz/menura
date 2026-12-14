@@ -5,7 +5,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::io::{self, BufRead, Write};
+use std::io;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -18,20 +18,8 @@ fn main() -> ExitCode {
     }
 }
 
-/// Answers every message of standard input until it ends. Each answer is written as bytes and
-/// ends with one line feed, never a carriage return, on every platform (PLT-1.4).
+/// Answers every message of standard input until it ends (ARC-6.6). Each answer is written as
+/// bytes and ends with one line feed, never a carriage return, on every platform (PLT-1.4).
 fn serve() -> io::Result<()> {
-    let mut output = io::stdout().lock();
-    for line in io::stdin().lock().lines() {
-        let line = line?;
-        if line.trim().is_empty() {
-            continue;
-        }
-        if let Some(answer) = menura_mcp::answer(&line) {
-            output.write_all(answer.as_bytes())?;
-            output.write_all(b"\n")?;
-            output.flush()?;
-        }
-    }
-    Ok(())
+    menura_mcp::serve(&mut io::stdin().lock(), &mut io::stdout().lock())
 }
