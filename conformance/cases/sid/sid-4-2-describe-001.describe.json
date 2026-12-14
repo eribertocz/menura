@@ -1,0 +1,402 @@
+{
+  "ambiguous_paths": [],
+  "capabilities": {
+    "compiler_version": "1.4.0",
+    "contracts": [
+      {
+        "contract": "menura.audit_record",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.catalog_schema",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.catalog_state",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.compile_error",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.compiled_plan",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.explanation",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.integrity_checks",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.migration_report",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.model_dependencies",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.model_description",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.model_diff",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.query",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.security_context",
+        "version": "@schema"
+      },
+      {
+        "contract": "menura.validation_report",
+        "version": "@schema"
+      }
+    ],
+    "dialects": [
+      "clickhouse",
+      "duckdb"
+    ],
+    "extensions": [
+      {
+        "key": "access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "additivity",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "aggregate",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "business",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "derived",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "id",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "populations",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "rankings",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "row_access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "security_context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "window",
+        "versions": [
+          1
+        ]
+      }
+    ],
+    "functions": [
+      "compile",
+      "describe",
+      "explain",
+      "integrity_checks",
+      "load",
+      "migrate",
+      "validate",
+      "with_state"
+    ],
+    "limits": {
+      "max_decimal_precision": 38,
+      "max_identifier_length": 128
+    },
+    "ossie": {
+      "formats": [
+        "development",
+        "release"
+      ],
+      "normative": "0.1.1",
+      "tracked_commit": "d4a03935ed6a42d964ec9d0c1733201a180030b3"
+    },
+    "query_forms": [
+      "sql",
+      "wide_table"
+    ],
+    "slice_version": "1.1.0"
+  },
+  "contract": "menura.model_description",
+  "contract_version": "@schema",
+  "datasets": [
+    {
+      "business": {
+        "certification": {
+          "authority": "Data governance board",
+          "date": "2026-11-02",
+          "status": "certified"
+        },
+        "owner": "Customer success",
+        "translations": {
+          "de-DE": {
+            "display_name": "Kunden"
+          },
+          "fr": {
+            "display_name": "Café clients"
+          },
+          "zh-Hant-TW": {
+            "display_name": "客戶"
+          }
+        }
+      },
+      "fields": [
+        {
+          "id": "fld-customer-id",
+          "is_time": false,
+          "logical_type": {
+            "bits": 32,
+            "kind": "integer",
+            "signed": true
+          },
+          "reference": "CUSTOMERS.CUSTOMER_ID",
+          "time_grains": []
+        },
+        {
+          "business": {
+            "owner": "CRM team"
+          },
+          "id": "fld-customer-name",
+          "is_time": false,
+          "logical_type": {
+            "kind": "text"
+          },
+          "reference": "CUSTOMERS.NAME",
+          "time_grains": []
+        },
+        {
+          "id": "fld-customer-region",
+          "is_time": false,
+          "logical_type": {
+            "kind": "text"
+          },
+          "reference": "CUSTOMERS.REGION",
+          "time_grains": []
+        }
+      ],
+      "id": "ds-customers",
+      "name": "CUSTOMERS",
+      "sql_metrics": []
+    },
+    {
+      "business": {
+        "certification": {
+          "status": "deprecated"
+        },
+        "owner": "Finance analytics",
+        "translations": {
+          "es-419": {
+            "display_name": "Pedidos",
+            "synonyms": [
+              "Órdenes",
+              "Compras"
+            ]
+          }
+        }
+      },
+      "fields": [
+        {
+          "business": {
+            "owner": "Finance analytics",
+            "unit": {
+              "currency": "EUR"
+            }
+          },
+          "id": "urn:acme:field:amount",
+          "is_time": false,
+          "logical_type": {
+            "kind": "decimal",
+            "precision": 10,
+            "scale": 2
+          },
+          "reference": "ORDERS.AMOUNT",
+          "time_grains": []
+        },
+        {
+          "id": "fld-order-customer",
+          "is_time": false,
+          "logical_type": {
+            "bits": 32,
+            "kind": "integer",
+            "signed": true
+          },
+          "reference": "ORDERS.CUSTOMER_ID",
+          "time_grains": []
+        },
+        {
+          "business": {
+            "certification": {
+              "date": "2024-02-29",
+              "status": "draft"
+            }
+          },
+          "id": "fld-order-date",
+          "is_time": false,
+          "logical_type": {
+            "kind": "date"
+          },
+          "reference": "ORDERS.ORDER_DATE",
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        },
+        {
+          "id": "fld-order-id",
+          "is_time": false,
+          "logical_type": {
+            "bits": 32,
+            "kind": "integer",
+            "signed": true
+          },
+          "reference": "ORDERS.ORDER_ID",
+          "time_grains": []
+        },
+        {
+          "id": "fld-order-region",
+          "is_time": false,
+          "logical_type": {
+            "kind": "text"
+          },
+          "reference": "ORDERS.REGION",
+          "time_grains": []
+        }
+      ],
+      "id": "ds-orders",
+      "name": "ORDERS",
+      "sql_metrics": [
+        "ORDER_COUNT",
+        "TOTAL_AMOUNT"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "business": {
+        "unit": {
+          "ucum": "{orders}"
+        }
+      },
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "kind": "base",
+      "logical_type": {
+        "bits": 64,
+        "kind": "integer",
+        "signed": true
+      },
+      "reachable_datasets": [
+        "CUSTOMERS",
+        "ORDERS"
+      ],
+      "reference": "ORDER_COUNT"
+    },
+    {
+      "ai_context": {
+        "source": {
+          "model_hash": "12888d478b1f0f8cf32da39b18f5c485b71140cec690e85da9fd1620d5d7734e",
+          "pointer": "/semantic_model/0/metrics/0/ai_context"
+        },
+        "trust": "untrusted_model_content",
+        "value": {
+          "synonyms": [
+            "revenue"
+          ]
+        }
+      },
+      "business": {
+        "certification": {
+          "date": "2026-11-02",
+          "status": "certified"
+        },
+        "owner": "Finance analytics",
+        "translations": {
+          "de-DE": {
+            "description": "Fakturierter Nettoumsatz",
+            "display_name": "Umsatz",
+            "synonyms": [
+              "Erlös",
+              "Erlöse"
+            ]
+          },
+          "en-GB": {
+            "synonyms": [
+              "revenue"
+            ]
+          },
+          "fr": {
+            "display_name": "Chiffre d'affaires"
+          }
+        },
+        "unit": {
+          "currency": "EUR"
+        }
+      },
+      "id": "met-total-amount",
+      "kind": "base",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "reachable_datasets": [
+        "CUSTOMERS",
+        "ORDERS"
+      ],
+      "reference": "TOTAL_AMOUNT"
+    }
+  ],
+  "model_hash": "12888d478b1f0f8cf32da39b18f5c485b71140cec690e85da9fd1620d5d7734e",
+  "security_fingerprint": "9b657a787b3401ce70b3cfea787afdf82208e896b70369ca0d07657aa191314f"
+}

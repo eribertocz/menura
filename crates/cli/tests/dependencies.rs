@@ -1,8 +1,10 @@
 //! `menura dependencies` and `menura diff`: ARC-5.6 and DEP-4.4.
 
+#![cfg(test)]
 #![expect(
+    clippy::disallowed_methods,
     clippy::disallowed_types,
-    reason = "A2: the test runs the command-line wrapper as a process"
+    reason = "A2: the test runs the command-line wrapper as a process and writes its input files"
 )]
 
 use std::io;
@@ -128,4 +130,80 @@ fn arc_5_6_diff_without_a_required_flag_is_a_usage_error() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     assert!(!output.stderr.is_empty());
+}
+
+/// The `changes` that `menura diff` writes for the models at `old` and `new`, both against the
+/// catalog schema of `sid-biz-full`.
+fn changes(old: &str, new: &str) -> serde_json::Value {
+    let catalog = conformance_file("sid-biz-full", "catalog-schema.json");
+    let output = run(&[
+        "diff",
+        "--old-model",
+        old,
+        "--old-catalog-schema",
+        &catalog,
+        "--new-model",
+        new,
+        "--new-catalog-schema",
+        &catalog,
+    ])
+    .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    document(&output).unwrap()["changes"].clone()
+}
+
+#[test]
+fn sid_4_1_dependencies_writes_the_id_of_every_element_that_declares_one() {
+    let model = conformance_file("sid-biz-full", "model.yaml");
+    let catalog = conformance_file("sid-biz-full", "catalog-schema.json");
+    let output = run(&[
+        "dependencies",
+        "--model",
+        &model,
+        "--catalog-schema",
+        &catalog,
+    ])
+    .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    let written = document(&output).unwrap();
+    assert_eq!(written["policies"][0]["id"], "pol-region");
+    assert_eq!(written["metrics"][1]["object"], "metric:TOTAL_AMOUNT");
+    assert_eq!(written["metrics"][1]["id"], "met-total-amount");
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("business"));
+}
+
+#[test]
+fn dep_3_10_diff_of_a_model_with_and_without_ids_and_business_has_no_changes() {
+    let plain = conformance_file("sid-biz-plain", "model.yaml");
+    let full = conformance_file("sid-biz-full", "model.yaml");
+    assert_eq!(changes(&plain, &full), serde_json::json!([]));
+}
+
+#[test]
+fn sid_5_4_diff_reports_a_field_renamed_under_its_id_and_the_metric_that_reads_it() {
+    let full = conformance_file("sid-biz-full", "model.yaml");
+    let renamed = include_str!("../../../conformance/models/sid-biz-full/model.yaml")
+        .replacen(
+            "          - name: amount\n",
+            "          - name: net_amount\n",
+            1,
+        )
+        .replace("orders.amount)", "orders.net_amount)");
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join("sid_5_4_diff");
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("renamed.yaml");
+    std::fs::write(&path, renamed).unwrap();
+    let found = changes(&full, &path.display().to_string());
+    let found = found.as_array().unwrap();
+    assert!(found.contains(&serde_json::json!({
+        "object": "field:ORDERS.AMOUNT", "change": "removed",
+        "renamed_to": "field:ORDERS.NET_AMOUNT", "definition_changed": true
+    })));
+    assert!(found.contains(&serde_json::json!({
+        "object": "field:ORDERS.NET_AMOUNT", "change": "added",
+        "renamed_from": "field:ORDERS.AMOUNT", "definition_changed": true
+    })));
+    assert!(found.contains(&serde_json::json!({
+        "object": "metric:TOTAL_AMOUNT", "change": "changed"
+    })));
 }
