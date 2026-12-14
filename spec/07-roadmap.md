@@ -77,12 +77,17 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.4.0 | Released | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
 | 1.5.0 | 2026-12-31 | **Analytics and metadata.** Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter); DuckDB 2.0.1 (#746) |
 | 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): `JOIN` along `ManyToOne` relationships, then fan-out and chasm traps and the other join types, with their Apache Ossie Layer 2 cases |
-| 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters |
-| 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals |
+| 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters; for charts (Ceyx, through Accipiter): an "Other" group for ranked top N, bins of a number field with their lower and upper limits, a fitted linear trend with its two limits, and a percentile family in the catalog (F35–F38) |
+| 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals of several levels in one request (F3; Ceyx, through Accipiter) |
+| 1.9.0 | 2027-04-30 | **Financial statements** (F39; Ceyx, through Accipiter): statement rows defined by the model over members, as sums, differences and ratios of named rows (profit and loss) |
 | 1.x | — | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
 
 Modules outside the compiler (executor, natural-language translator, gateway, pipelines) have
 their own roadmaps in their own repositories.
+
+Each item planned for a later version gets its specification when that version opens, and
+none of them breaks a contract: they add optional fields, extensions and catalog entries only
+(section 3.3).
 
 ## 7.2a Release policy
 
@@ -140,6 +145,7 @@ session plans, the maintainer tags.
 | Display formats | Metadata passed through to hosts | After |
 | Relationships declared by the query | Query extension | After |
 | Calculations over a displayed result | Host responsibility | Never in the compiler |
+| Forecasting and anomaly detection | Host responsibility: Menura compiles deterministic SQL, and forecasting needs statistical models; a consumer can flag the points outside the limits of a fitted trend (F37) | Never in the compiler |
 
 ## 7.4 Backlog after the MVP
 
@@ -147,7 +153,7 @@ session plans, the maintainer tags.
 |---|---|
 | F1 | Moving windows and running totals (window extension, 1.5.0); ranking and top N per group (ranking extension, 1.5.0); in the SQL form, with F28 |
 | F2 | Predicates on metric values (`HAVING`) |
-| F3 | Subtotals (`ROLLUP`, `CUBE`, `GROUPING SETS`) |
+| F3 | Subtotals (`ROLLUP`, `CUBE`, `GROUPING SETS`), with subtotals of several levels in one request (1.8.0) |
 | F4 | Row listings without aggregation |
 | F5 | Per-metric filters and filter exemptions |
 | F6 | Window functions in model expressions, when Apache Ossie defines them |
@@ -178,3 +184,8 @@ session plans, the maintainer tags.
 | F32 | A `wasm32` build profile study, never required |
 | F33 | Scheduled for 0.8.0: `menura diff`, a pure CLI command that classifies changes to metrics and fields between two models (added, changed, removed) from the per-definition hashes and `migrate` (E0H-3), with the model-dependency contract (decision 0007) |
 | F34 | Context modifiers (`prior_period`, `period_to_date`) in the typed query, after 1.0.0; until then they are model metrics (CTX) |
+| F35 | Scheduled for 1.7.0: an "Other" group for ranked top N, which combines the rows beyond N into one row |
+| F36 | Scheduled for 1.7.0: bins, a model field that groups a number field into equal-width bins and gives each bin its lower and upper limits (histograms) |
+| F37 | Scheduled for 1.7.0: a fitted linear trend of a series with its two limits, computed in SQL and named as a fitted trend in the catalog |
+| F38 | Scheduled for 1.7.0: a percentile family, a catalog mark that groups the lowest value, lower quartile, median, upper quartile and highest value of one base metric (box plots), built on the existing percentile functions |
+| F39 | Scheduled for 1.9.0: financial statements, statement rows defined by the model over members, as sums, differences and ratios of named rows (profit and loss) |
