@@ -27,7 +27,7 @@ impl Parser<'_> {
         &mut self,
         word: &str,
         start: Span,
-    ) -> Parsed<Option<(Expression, usize)>> {
+    ) -> Parsed<Option<(Box<Expression>, usize)>> {
         if is_keyword(word, "EXTRACT") {
             return self.extract().map(Some);
         }
@@ -49,12 +49,12 @@ impl Parser<'_> {
         self.position += 2;
         let (arguments, depth) = self.plain_arguments()?;
         let span = start.to(self.previous_span());
-        Ok(Some((build(arguments, span)?, depth)))
+        Ok(Some((Box::new(build(arguments, span)?), depth)))
     }
 
     /// `EXTRACT(part FROM operand)`, with the part as a bare word, and the depth of the
     /// operand.
-    fn extract(&mut self) -> Parsed<(Expression, usize)> {
+    fn extract(&mut self) -> Parsed<(Box<Expression>, usize)> {
         self.position += 2;
         let Some(TokenKind::Word(word)) = self.peek_kind_at(0).cloned() else {
             return Err(self.unexpected("a date part"));
@@ -66,25 +66,25 @@ impl Parser<'_> {
         self.expect_keyword("FROM")?;
         let operand = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        let expression = Expression::Extract {
+        let expression = Box::new(Expression::Extract {
             part,
             operand: operand.expression,
-        };
+        });
         Ok((expression, operand.depth))
     }
 
     /// `POSITION(needle IN haystack)`, stored like `CHARINDEX(needle, haystack)`, and the
     /// depth of its deeper argument.
-    fn position_call(&mut self) -> Parsed<(Expression, usize)> {
+    fn position_call(&mut self) -> Parsed<(Box<Expression>, usize)> {
         self.position += 2;
         let needle = self.part(Self::additive)?;
         self.expect_keyword("IN")?;
         let haystack = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        let expression = Expression::Function {
+        let expression = Box::new(Expression::Function {
             function: ScalarFunction::Position,
             arguments: vec![*needle.expression, *haystack.expression],
-        };
+        });
         Ok((expression, needle.depth.max(haystack.depth)))
     }
 }

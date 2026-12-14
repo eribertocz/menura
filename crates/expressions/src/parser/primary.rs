@@ -10,7 +10,37 @@ use crate::lexer::{Symbol, TokenKind};
 use crate::vocabulary::{is_keyword, is_reserved};
 
 impl Parser<'_> {
+    /// A primary expression.
+    ///
+    /// The steps that read nested expressions (parentheses, `CAST`, `CASE`, calls) hold no
+    /// tree by value, so that each level of nesting takes little stack (E0F-2.2).
     pub(super) fn primary(&mut self) -> Parsed<Node> {
+        if self.eat_symbol(Symbol::LeftParenthesis) {
+            let inner = self.part(Self::expression)?;
+            self.expect_symbol(Symbol::RightParenthesis)?;
+            return self.wrapped(inner);
+        }
+        let word = match self.peek_kind_at(0) {
+            Some(TokenKind::Word(word)) => word.clone(),
+            _ => return self.leaf(),
+        };
+        if is_keyword(&word, "CAST") {
+            return self.cast();
+        }
+        if is_keyword(&word, "CASE") {
+            return self.case();
+        }
+        if !is_current_moment(&word)
+            && self.symbol_at(1, Symbol::LeftParenthesis)
+            && !is_reserved(&word)
+        {
+            return self.call(&word);
+        }
+        self.word_leaf(&word)
+    }
+
+    /// A literal or a reference that does not start with a word.
+    fn leaf(&mut self) -> Parsed<Node> {
         let kind = self.peek_kind_at(0).cloned();
         match kind {
             Some(TokenKind::Number(literal)) => {
@@ -21,13 +51,6 @@ impl Parser<'_> {
                 self.position += 1;
                 Ok(Node::leaf(Expression::Literal(Literal::Text(text))))
             }
-            Some(TokenKind::Symbol(Symbol::LeftParenthesis)) => {
-                self.position += 1;
-                let inner = self.part(Self::expression)?;
-                self.expect_symbol(Symbol::RightParenthesis)?;
-                self.wrapped(inner)
-            }
-            Some(TokenKind::Word(word)) => self.word(&word),
             Some(TokenKind::QuotedIdentifier(_)) => self
                 .reference()
                 .map(|reference| Node::leaf(Expression::Reference(reference))),
@@ -35,14 +58,9 @@ impl Parser<'_> {
         }
     }
 
-    /// A primary expression that starts with a word.
-    fn word(&mut self, word: &str) -> Parsed<Node> {
-        if is_keyword(word, "CAST") {
-            return self.cast();
-        }
-        if is_keyword(word, "CASE") {
-            return self.case();
-        }
+    /// A primary expression that starts with `word` and is neither `CAST`, `CASE` nor a call:
+    /// `CURRENT_*`, a keyword or typed literal, or a reference.
+    fn word_leaf(&mut self, word: &str) -> Parsed<Node> {
         if let Some(current) = current_moment(word) {
             self.position += 1;
             if self.symbol_at(0, Symbol::LeftParenthesis)
@@ -51,9 +69,6 @@ impl Parser<'_> {
                 self.position += 2;
             }
             return Ok(Node::leaf(current));
-        }
-        if self.symbol_at(1, Symbol::LeftParenthesis) && !is_reserved(word) {
-            return self.call(word);
         }
         if let Some(literal) = keyword_literal(word) {
             self.position += 1;
@@ -185,6 +200,13 @@ impl Parser<'_> {
             }),
         })
     }
+}
+
+/// Whether `word` is `CURRENT_DATE`, `CURRENT_TIME` or `CURRENT_TIMESTAMP` (E0F-10.1).
+fn is_current_moment(word: &str) -> bool {
+    ["CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP"]
+        .iter()
+        .any(|keyword| is_keyword(word, keyword))
 }
 
 /// `CURRENT_DATE`, `CURRENT_TIME` or `CURRENT_TIMESTAMP` (E0F-10.1), if `word` is one.

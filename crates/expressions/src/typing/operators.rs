@@ -11,6 +11,9 @@ use super::value_type::{ExpressionType, Typed, describe};
 
 impl TypingScope<'_> {
     /// The type of an operator expression or a `CASE`.
+    ///
+    /// Each construct is typed by a step of its own, so that each level of a nested expression
+    /// takes little stack (E0F-2.2).
     pub(super) fn operator(&self, expression: &Expression) -> Outcome<Typed> {
         match expression {
             Expression::Unary { operator, operand } => self.unary(*operator, operand),
@@ -19,32 +22,15 @@ impl TypingScope<'_> {
                 left,
                 right,
             } => self.binary(*operator, left, right),
-            Expression::IsNull { operand, .. } => {
-                self.type_of(operand)?;
-                Ok(Typed::value(LogicalType::Boolean, false))
-            }
-            Expression::IsDistinctFrom { left, right, .. } => {
-                let operands = self.types_of_all(&[left, right])?;
-                comparable(&operands)?;
-                Ok(Typed::value(LogicalType::Boolean, false))
-            }
-            Expression::InList { operand, list, .. } => {
-                let operands = self.types_of_all(&[operand])?;
-                let operands = [operands, self.types_of(list)?].concat();
-                comparison(&operands)
-            }
+            Expression::IsNull { operand, .. } => self.is_null(operand),
+            Expression::IsDistinctFrom { left, right, .. } => self.distinct_from(left, right),
+            Expression::InList { operand, list, .. } => self.in_list(operand, list),
             Expression::Between {
                 operand, low, high, ..
             } => comparison(&self.types_of_all(&[operand, low, high])?),
             Expression::Like {
                 operand, pattern, ..
-            } => {
-                let operands = self.types_of_all(&[operand, pattern])?;
-                for typed in &operands {
-                    expect_text(typed, "an operand of LIKE and ILIKE")?;
-                }
-                Ok(Typed::value(LogicalType::Boolean, any_nullable(&operands)))
-            }
+            } => self.like(operand, pattern),
             Expression::Case {
                 operand,
                 branches,
@@ -54,12 +40,38 @@ impl TypingScope<'_> {
         }
     }
 
+    fn is_null(&self, operand: &Expression) -> Outcome<Typed> {
+        self.type_of(operand)?;
+        Ok(Typed::value(LogicalType::Boolean, false))
+    }
+
+    fn distinct_from(&self, left: &Expression, right: &Expression) -> Outcome<Typed> {
+        let operands = self.types_of_all(&[left, right])?;
+        comparable(&operands)?;
+        Ok(Typed::value(LogicalType::Boolean, false))
+    }
+
+    fn in_list(&self, operand: &Expression, list: &[Expression]) -> Outcome<Typed> {
+        let operands = self.types_of_all(&[operand])?;
+        let operands = [operands, self.types_of(list)?].concat();
+        comparison(&operands)
+    }
+
+    fn like(&self, operand: &Expression, pattern: &Expression) -> Outcome<Typed> {
+        let operands = self.types_of_all(&[operand, pattern])?;
+        for typed in &operands {
+            expect_text(typed, "an operand of LIKE and ILIKE")?;
+        }
+        Ok(Typed::value(LogicalType::Boolean, any_nullable(&operands)))
+    }
+
     /// The types of `expressions`, in order.
     pub(super) fn types_of_all(&self, expressions: &[&Expression]) -> Outcome<Vec<Typed>> {
-        expressions
-            .iter()
-            .map(|expression| self.type_of(expression))
-            .collect()
+        let mut types = Vec::with_capacity(expressions.len());
+        for expression in expressions {
+            types.push(self.type_of(expression)?);
+        }
+        Ok(types)
     }
 
     fn unary(&self, operator: UnaryOperator, operand: &Expression) -> Outcome<Typed> {
@@ -86,26 +98,44 @@ impl TypingScope<'_> {
         left: &Expression,
         right: &Expression,
     ) -> Outcome<Typed> {
-        let operation = match operator {
-            BinaryOperator::And | BinaryOperator::Or => {
-                let left = self.condition(left, "an operand of AND and OR")?;
-                let right = self.condition(right, "an operand of AND and OR")?;
-                return Ok(Typed::value(LogicalType::Boolean, left || right));
-            }
+        match operator {
+            BinaryOperator::And | BinaryOperator::Or => self.logical(left, right),
             BinaryOperator::Add | BinaryOperator::Subtract | BinaryOperator::Modulo => {
-                Arithmetic::AddSubtractModulo
+                self.arithmetic(operator, Arithmetic::AddSubtractModulo, left, right)
             }
-            BinaryOperator::Multiply => Arithmetic::Multiply,
-            BinaryOperator::Divide => Arithmetic::Divide,
-            BinaryOperator::Concatenate => {
-                let operands = self.types_of_all(&[left, right])?;
-                for typed in &operands {
-                    expect_text(typed, "an operand of ||")?;
-                }
-                return Ok(Typed::value(LogicalType::Text, any_nullable(&operands)));
+            BinaryOperator::Multiply => {
+                self.arithmetic(operator, Arithmetic::Multiply, left, right)
             }
-            _ => return comparison(&self.types_of_all(&[left, right])?),
-        };
+            BinaryOperator::Divide => self.arithmetic(operator, Arithmetic::Divide, left, right),
+            BinaryOperator::Concatenate => self.concatenation(left, right),
+            _ => comparison(&self.types_of_all(&[left, right])?),
+        }
+    }
+
+    /// `left AND right` or `left OR right`.
+    fn logical(&self, left: &Expression, right: &Expression) -> Outcome<Typed> {
+        let left = self.condition(left, "an operand of AND and OR")?;
+        let right = self.condition(right, "an operand of AND and OR")?;
+        Ok(Typed::value(LogicalType::Boolean, left || right))
+    }
+
+    /// `left || right`.
+    fn concatenation(&self, left: &Expression, right: &Expression) -> Outcome<Typed> {
+        let operands = self.types_of_all(&[left, right])?;
+        for typed in &operands {
+            expect_text(typed, "an operand of ||")?;
+        }
+        Ok(Typed::value(LogicalType::Text, any_nullable(&operands)))
+    }
+
+    /// `left operator right`, an arithmetic `operation`.
+    fn arithmetic(
+        &self,
+        operator: BinaryOperator,
+        operation: Arithmetic,
+        left: &Expression,
+        right: &Expression,
+    ) -> Outcome<Typed> {
         let operands = self.types_of_all(&[left, right])?;
         let value_type = arithmetic_type(operation, &operands)?;
         // Division and modulo by zero yield NULL (E0F-6.1, E0F-10.3).

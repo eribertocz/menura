@@ -13,8 +13,16 @@ use crate::lexer::{Symbol, TokenKind};
 
 impl Parser<'_> {
     /// A complete expression.
+    ///
+    /// Each level reads its first operand, then continues in a step of its own, so that the
+    /// frames that stay open while a nested operand is read are small (E0F-2.2).
     pub(super) fn expression(&mut self) -> Parsed<Node> {
-        let mut left = self.conjunction()?;
+        let left = self.conjunction()?;
+        self.disjunction_after(left)
+    }
+
+    /// The `OR` operands after `left`.
+    fn disjunction_after(&mut self, mut left: Node) -> Parsed<Node> {
         while self.eat_keyword("OR") {
             let right = self.part(Self::conjunction)?;
             left = self.binary(BinaryOperator::Or, left, right)?;
@@ -23,7 +31,12 @@ impl Parser<'_> {
     }
 
     fn conjunction(&mut self) -> Parsed<Node> {
-        let mut left = self.negation()?;
+        let left = self.negation()?;
+        self.conjunction_after(left)
+    }
+
+    /// The `AND` operands after `left`.
+    fn conjunction_after(&mut self, mut left: Node) -> Parsed<Node> {
         while self.eat_keyword("AND") {
             let right = self.part(Self::negation)?;
             left = self.binary(BinaryOperator::And, left, right)?;
@@ -41,6 +54,11 @@ impl Parser<'_> {
 
     fn predicate(&mut self) -> Parsed<Node> {
         let left = self.additive()?;
+        self.predicate_after(left)
+    }
+
+    /// The predicate that follows `left`, if any.
+    fn predicate_after(&mut self, left: Node) -> Parsed<Node> {
         if let Some(operator) = self.comparison_operator() {
             self.position += 1;
             self.reject_quantifier()?;
@@ -190,7 +208,12 @@ impl Parser<'_> {
     }
 
     pub(super) fn additive(&mut self) -> Parsed<Node> {
-        let mut left = self.multiplicative()?;
+        let left = self.multiplicative()?;
+        self.additive_after(left)
+    }
+
+    /// The `+`, `-` and `||` operands after `left`.
+    fn additive_after(&mut self, mut left: Node) -> Parsed<Node> {
         loop {
             let operator = if self.eat_symbol(Symbol::Plus) {
                 BinaryOperator::Add
@@ -207,7 +230,12 @@ impl Parser<'_> {
     }
 
     fn multiplicative(&mut self) -> Parsed<Node> {
-        let mut left = self.prefixed()?;
+        let left = self.prefixed()?;
+        self.multiplicative_after(left)
+    }
+
+    /// The `*`, `/` and `%` operands after `left`.
+    fn multiplicative_after(&mut self, mut left: Node) -> Parsed<Node> {
         loop {
             let operator = if self.eat_symbol(Symbol::Star) {
                 BinaryOperator::Multiply
