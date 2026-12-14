@@ -80,6 +80,7 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters; for charts (Ceyx, through Accipiter): an "Other" group for ranked top N, bins of a number field with their lower and upper limits, a fitted linear trend with its two limits, and a percentile family in the catalog (F35–F38) |
 | 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals of several levels in one request (F3; Ceyx, through Accipiter) |
 | 1.9.0 | 2027-04-30 | **Financial statements** (F39; Ceyx, through Accipiter): statement rows defined by the model over members, as sums, differences and ratios of named rows (profit and loss) |
+| 1.10.0 | 2027-05-31 | **Hardening audit** (F40): performance measured on large models against section 5.6 and the regressions found fixed; an independent security review of the filters, parameters and contracts; every behavioral rule outside the coverage scope covered or exempted with a reason; a contributor guide that lets a new maintainer build, test and release without the original author |
 | 1.x | — | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
 
 Modules outside the compiler (executor, natural-language translator, gateway, pipelines) have
@@ -189,3 +190,4 @@ session plans, the maintainer tags.
 | F37 | Scheduled for 1.7.0: a fitted linear trend of a series with its two limits, computed in SQL and named as a fitted trend in the catalog |
 | F38 | Scheduled for 1.7.0: a percentile family, a catalog mark that groups the lowest value, lower quartile, median, upper quartile and highest value of one base metric (box plots), built on the existing percentile functions |
 | F39 | Scheduled for 1.9.0: financial statements, statement rows defined by the model over members, as sums, differences and ratios of named rows (profit and loss) |
+| F40 | Scheduled for 1.10.0: a hardening audit of performance, security, rule coverage and maintainability, with its findings fixed in that version or planned in a later one |
