@@ -251,9 +251,9 @@ Find a rule ID or a section here, then open only that file at that line.
 | [audits/2026-12-14.md](audits/2026-12-14.md#L179) | 179 | section | 5. Design-level defects |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L209) | 209 | section | 6. What meets the bar (preserve) |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L241) | 241 | section | 7. Roadmap by version |
-| [audits/2026-12-14.md](audits/2026-12-14.md#L268) | 268 | section | 8. Drafted issues |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L268) | 268 | section | 8. Issues |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L274) | 274 | section | 8.1 Created for 1.5.0 |
-| [audits/2026-12-14.md](audits/2026-12-14.md#L290) | 290 | section | 8.2 Drafted for 1.6.0 to 1.10.0 (not created) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L290) | 290 | section | 8.2 Created for 1.6.0 to 1.10.0 |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L556) | 556 | section | 8.3 Drafted rules (not applied) |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L576) | 576 | section | 9. Dropped after self-attack |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L588) | 588 | section | 10. Could not measure |
