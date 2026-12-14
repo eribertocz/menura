@@ -1,0 +1,7 @@
+id: biz-4-2-describe-restricted-001
+rules: [BIZ-4.2, BIZ-4.1, SID-4.2, DSC-3.11]
+model: sid-biz-describe
+security_context: analyst.json
+expect:
+  outcome: describe
+  document: "biz-4-2-describe-restricted-001.describe.json"
