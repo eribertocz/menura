@@ -327,7 +327,7 @@ fn field_in(
 /// The name, under the prefix of an instance of `dataset`, of the relationship key column
 /// `key` of `dataset`: the field name when `dataset` has that field, or else the
 /// [`source_key`] name (E0D-3.1).
-fn key_name(dataset: &Dataset, key: &NormalizedName) -> NormalizedName {
+pub(crate) fn key_name(dataset: &Dataset, key: &NormalizedName) -> NormalizedName {
     if dataset.field(key).is_some() {
         key.clone()
     } else {
