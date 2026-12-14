@@ -3,6 +3,7 @@
 
 use std::ops::Range;
 
+use menura_contracts::normalize_unquoted_identifier;
 use menura_expressions::{ExpressionCode, ExpressionErrorKind, parse};
 use menura_model::expression::Expression;
 
@@ -139,7 +140,7 @@ fn rewritten(
         {
             Some(MEASURE_AS_AGG.to_owned())
         } else {
-            key.map(|_| token.text(sql).to_uppercase())
+            key.map(|_| normalize_unquoted_identifier(token.text(sql)))
         };
         if let Some(replacement) = replacement {
             text.push_str(sql.get(copied..token.start).unwrap_or_default());
@@ -181,6 +182,6 @@ pub(super) fn name_key(sql: &str, token: &Token) -> String {
             .get(1..text.len().saturating_sub(1))
             .unwrap_or_default()
             .replace("\"\"", "\""),
-        _ => text.to_uppercase(),
+        _ => normalize_unquoted_identifier(text),
     }
 }

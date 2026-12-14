@@ -1,0 +1,15 @@
+id: e1-sql-simple-upper-case-004
+rules: [E0D-1.1]
+model: e1-sql-simple-upper-case
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT FILE, AGG(sale_count) AS c FROM e1_simple.sales GROUP BY FILE"
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  location:
+    document: "query"
+    pointer: "/sql"
