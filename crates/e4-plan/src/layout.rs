@@ -324,9 +324,10 @@ fn field_in(
         .ok_or(InvariantViolation::ForeignField)
 }
 
-/// The name, under the prefix of an instance of `dataset`, of the relationship key column
-/// `key` of `dataset`: the field name when `dataset` has that field, or else the
-/// [`source_key`] name (E0D-3.1).
+/// The name of the relationship key column `key` in a `Scan` of `dataset`, before any instance
+/// prefix: the field name when `dataset` has that field, or else the [`source_key`] name
+/// (E0D-3.1). A join instance reads it under its prefix; the home `Scan` and the `Scan`s of a
+/// row-policy `SemiJoin` read it as is.
 pub(crate) fn key_name(dataset: &Dataset, key: &NormalizedName) -> NormalizedName {
     if dataset.field(key).is_some() {
         key.clone()
