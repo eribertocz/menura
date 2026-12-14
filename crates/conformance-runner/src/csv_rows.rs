@@ -1,8 +1,27 @@
 //! Reads the expected `rows` file of a case (CS-2.4): comma-separated values with a header line,
 //! quoted as RFC 4180 says. An empty field without quotes is NULL; `""` is the empty text.
 
-/// One field of a `rows` file: `None` is NULL.
-pub(crate) type CsvField = Option<String>;
+/// One field of a `rows` file, with whether it was quoted: CS-2.4a reads `NaN`, `Infinity` and
+/// `-Infinity` as floats only when they are not quoted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum CsvField {
+    /// An empty field without quotes.
+    Null,
+    /// A non-empty field without quotes.
+    Unquoted(String),
+    /// A field between quotes, without them and with `""` read as `"`; it may be empty.
+    Quoted(String),
+}
+
+impl CsvField {
+    /// The text of the field, or `None` for NULL.
+    pub(crate) fn text(&self) -> Option<&str> {
+        match self {
+            Self::Null => None,
+            Self::Unquoted(text) | Self::Quoted(text) => Some(text),
+        }
+    }
+}
 
 /// The content of a `rows` file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,7 +46,11 @@ pub(crate) fn parse_csv(text: &str) -> Result<CsvRows, String> {
         .next()
         .ok_or_else(|| "the rows file has no header line".to_owned())?
         .into_iter()
-        .map(|name| name.ok_or_else(|| "an output name of the header line is empty".to_owned()))
+        .map(|name| {
+            name.text()
+                .map(str::to_owned)
+                .ok_or_else(|| "an output name of the header line is empty".to_owned())
+        })
         .collect::<Result<Vec<_>, _>>()?;
     Ok(CsvRows {
         header,
@@ -68,7 +91,7 @@ fn read_field(
         characters.next();
         let field = read_quoted(characters)?;
         return match read_end(characters) {
-            Some(end) => Ok((Some(field), end)),
+            Some(end) => Ok((CsvField::Quoted(field), end)),
             None => Err("a quoted field is followed by other characters".to_owned()),
         };
     }
@@ -112,15 +135,23 @@ fn read_end(characters: &mut std::iter::Peekable<std::str::Chars<'_>>) -> Option
 }
 
 fn non_empty(field: String) -> CsvField {
-    (!field.is_empty()).then_some(field)
+    if field.is_empty() {
+        CsvField::Null
+    } else {
+        CsvField::Unquoted(field)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn text(value: &str) -> String {
-        value.to_owned()
+    fn unquoted(value: &str) -> CsvField {
+        CsvField::Unquoted(value.to_owned())
+    }
+
+    fn quoted(value: &str) -> CsvField {
+        CsvField::Quoted(value.to_owned())
     }
 
     #[test]
@@ -130,8 +161,8 @@ mod tests {
         assert_eq!(
             rows.rows,
             [
-                vec![Some(text("NORTH")), Some(text("1.50"))],
-                vec![Some(text("SOUTH")), Some(text("2"))]
+                vec![unquoted("NORTH"), unquoted("1.50")],
+                vec![unquoted("SOUTH"), unquoted("2")]
             ]
         );
     }
@@ -139,13 +170,19 @@ mod tests {
     #[test]
     fn cs_2_4a_an_empty_unquoted_field_is_null_and_a_quoted_one_is_empty_text() {
         let rows = parse_csv("a,b,c\n,\"\",x\r\n").unwrap();
-        assert_eq!(rows.rows, [vec![None, Some(text("")), Some(text("x"))]]);
+        assert_eq!(rows.rows, [vec![CsvField::Null, quoted(""), unquoted("x")]]);
     }
 
     #[test]
     fn cs_2_4a_a_quoted_field_keeps_commas_quotes_and_line_breaks() {
         let rows = parse_csv("a\n\"x, \"\"y\"\"\nz\"").unwrap();
-        assert_eq!(rows.rows, [vec![Some(text("x, \"y\"\nz"))]]);
+        assert_eq!(rows.rows, [vec![quoted("x, \"y\"\nz")]]);
+    }
+
+    #[test]
+    fn cs_2_4a_a_field_records_whether_it_was_quoted() {
+        let rows = parse_csv("a,b\nNaN,\"NaN\"\n").unwrap();
+        assert_eq!(rows.rows, [vec![unquoted("NaN"), quoted("NaN")]]);
     }
 
     #[test]
