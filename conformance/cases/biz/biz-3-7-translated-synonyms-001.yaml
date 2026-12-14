@@ -1,0 +1,6 @@
+id: biz-3-7-translated-synonyms-001
+rules: [BIZ-3.7]
+model: sid-biz-full
+expect:
+  outcome: integrity_checks
+  document: biz-3-7-translated-synonyms-001.document.json

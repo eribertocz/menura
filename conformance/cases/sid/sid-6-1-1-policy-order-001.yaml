@@ -1,0 +1,7 @@
+id: sid-6-1-1-policy-order-001
+rules: [SID-6.1.1, SCY-5.1.5, E0C-79]
+model: sid-6-1-1-policy-order-001
+expect:
+  outcome: load_error
+  error: E0C-79
+  location: {document: model, pointer: /semantic_model/0/datasets/1/custom_extensions/0/data}

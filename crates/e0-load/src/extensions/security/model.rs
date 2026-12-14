@@ -65,6 +65,8 @@ pub struct RowPolicy {
     pub roles: Option<Vec<Role>>,
     /// The roles the policy does not apply to; `None` when absent.
     pub exempt_roles: Option<Vec<Role>>,
+    /// The stable id, as declared; `None` when absent (SID-2).
+    pub id: Option<String>,
 }
 
 /// Every declaration of the security extension of a model.

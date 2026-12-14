@@ -133,7 +133,7 @@
       ]
     },
     {
-      "name": "rename as two linked entries (SID-5.3)",
+      "name": "move under the same name as two linked entries (SID-5.3)",
       "valid": true,
       "patch": [
         {
@@ -141,15 +141,15 @@
           "path": "/changes",
           "value": [
             {
-              "object": "metric:GROSS_REVENUE",
-              "change": "removed",
-              "renamed_to": "metric:REVENUE",
+              "object": "field:INVOICES.REBATE",
+              "change": "added",
+              "renamed_from": "field:ORDERS.REBATE",
               "definition_changed": false
             },
             {
-              "object": "metric:REVENUE",
-              "change": "added",
-              "renamed_from": "metric:GROSS_REVENUE",
+              "object": "field:ORDERS.REBATE",
+              "change": "removed",
+              "renamed_to": "field:INVOICES.REBATE",
               "definition_changed": false
             }
           ]

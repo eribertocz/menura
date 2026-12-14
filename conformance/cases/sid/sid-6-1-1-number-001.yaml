@@ -1,0 +1,7 @@
+id: sid-6-1-1-number-001
+rules: [SID-6.1.1, E0C-03]
+model: sid-6-1-1-number-001
+expect:
+  outcome: load_error
+  error: E0C-03
+  location: {document: model, pointer: /semantic_model/0/datasets/1/fields/4/custom_extensions/0/data}
