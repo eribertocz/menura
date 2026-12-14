@@ -81,3 +81,41 @@ fn output_name(columns: &Columns<BoundDimension, BoundMetric>, position: usize) 
         OutputColumn::Metric(metric) => metric.output_name.as_str(),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use menura_contracts::types::query::RankMethod;
+    use menura_representations::bound_query::BoundRanking;
+    use menura_representations::names::OutputName;
+    use menura_representations::origin::QueryLocation;
+
+    use super::decision;
+
+    fn ranking(method: RankMethod, keep: Option<u64>) -> BoundRanking {
+        BoundRanking {
+            output_name: OutputName::new("position"),
+            partition_by: Vec::new(),
+            order: Vec::new(),
+            method,
+            keep,
+            origin: QueryLocation::new("/query/nonportable_extensions/0", None),
+        }
+    }
+
+    #[test]
+    fn rnk_6_5_decision_names_the_method_and_whether_rows_are_removed() {
+        let cases = [
+            (RankMethod::Rank, Some(3), "rank, keeps the first rows"),
+            (RankMethod::Rank, None, "rank, removes no rows"),
+            (
+                RankMethod::DenseRank,
+                Some(1),
+                "dense_rank, keeps the first rows",
+            ),
+            (RankMethod::DenseRank, None, "dense_rank, removes no rows"),
+        ];
+        for (method, keep, expected) in cases {
+            assert_eq!(decision(&ranking(method, keep)), expected);
+        }
+    }
+}
