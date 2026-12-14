@@ -21,58 +21,40 @@ enum UnitSpelling {
 }
 
 impl Parser<'_> {
-    /// A call with its own form named `word`, or `None` when `word` names none.
-    pub(super) fn date_call(&mut self, word: &str, start: Span) -> Parsed<Option<Expression>> {
-        let expression = if is_keyword(word, "EXTRACT") {
-            self.extract()?
-        } else if is_keyword(word, "POSITION") {
-            self.position_call()?
-        } else if is_keyword(word, "DATE_PART") {
-            self.position += 2;
-            let arguments = self.plain_arguments()?;
-            let span = start.to(self.previous_span());
-            let [part, operand] = exactly("DATE_PART", arguments, span)?;
-            Expression::Extract {
-                part: text_part(&part, extract_part, span)?,
-                operand: Box::new(operand),
-            }
-        } else if is_keyword(word, "DATE_TRUNC") {
-            self.position += 2;
-            let arguments = self.plain_arguments()?;
-            let span = start.to(self.previous_span());
-            let [unit, operand] = exactly("DATE_TRUNC", arguments, span)?;
-            Expression::DateTrunc {
-                unit: unit_of(&unit, UnitSpelling::TextOnly, span)?,
-                operand: Box::new(operand),
-            }
-        } else if is_keyword(word, "DATEADD") {
-            self.position += 2;
-            let arguments = self.plain_arguments()?;
-            let span = start.to(self.previous_span());
-            let [unit, amount, operand] = exactly("DATEADD", arguments, span)?;
-            Expression::DateAdd {
-                unit: unit_of(&unit, UnitSpelling::WordOrText, span)?,
-                amount: Box::new(amount),
-                operand: Box::new(operand),
-            }
-        } else if is_keyword(word, "DATEDIFF") {
-            self.position += 2;
-            let arguments = self.plain_arguments()?;
-            let span = start.to(self.previous_span());
-            let [unit, start_value, end] = exactly("DATEDIFF", arguments, span)?;
-            Expression::DateDiff {
-                unit: unit_of(&unit, UnitSpelling::WordOrText, span)?,
-                start: Box::new(start_value),
-                end: Box::new(end),
-            }
-        } else {
-            return Ok(None);
-        };
-        Ok(Some(expression))
+    /// A call with its own form named `word` and the depth of its deepest argument, or `None`
+    /// when `word` names none.
+    pub(super) fn date_call(
+        &mut self,
+        word: &str,
+        start: Span,
+    ) -> Parsed<Option<(Expression, usize)>> {
+        if is_keyword(word, "EXTRACT") {
+            return self.extract().map(Some);
+        }
+        if is_keyword(word, "POSITION") {
+            return self.position_call().map(Some);
+        }
+        let build: fn(Vec<Expression>, Span) -> Parsed<Expression> =
+            if is_keyword(word, "DATE_PART") {
+                date_part
+            } else if is_keyword(word, "DATE_TRUNC") {
+                date_trunc
+            } else if is_keyword(word, "DATEADD") {
+                date_add
+            } else if is_keyword(word, "DATEDIFF") {
+                date_diff
+            } else {
+                return Ok(None);
+            };
+        self.position += 2;
+        let (arguments, depth) = self.plain_arguments()?;
+        let span = start.to(self.previous_span());
+        Ok(Some((build(arguments, span)?, depth)))
     }
 
-    /// `EXTRACT(part FROM operand)`, with the part as a bare word.
-    fn extract(&mut self) -> Parsed<Expression> {
+    /// `EXTRACT(part FROM operand)`, with the part as a bare word, and the depth of the
+    /// operand.
+    fn extract(&mut self) -> Parsed<(Expression, usize)> {
         self.position += 2;
         let Some(TokenKind::Word(word)) = self.peek_kind_at(0).cloned() else {
             return Err(self.unexpected("a date part"));
@@ -82,26 +64,67 @@ impl Parser<'_> {
         })?;
         self.position += 1;
         self.expect_keyword("FROM")?;
-        let operand = self.expression()?;
+        let operand = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Expression::Extract {
+        let expression = Expression::Extract {
             part,
-            operand: Box::new(operand),
-        })
+            operand: operand.expression,
+        };
+        Ok((expression, operand.depth))
     }
 
-    /// `POSITION(needle IN haystack)`, stored like `CHARINDEX(needle, haystack)`.
-    fn position_call(&mut self) -> Parsed<Expression> {
+    /// `POSITION(needle IN haystack)`, stored like `CHARINDEX(needle, haystack)`, and the
+    /// depth of its deeper argument.
+    fn position_call(&mut self) -> Parsed<(Expression, usize)> {
         self.position += 2;
-        let needle = self.additive()?;
+        let needle = self.part(Self::additive)?;
         self.expect_keyword("IN")?;
-        let haystack = self.expression()?;
+        let haystack = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Expression::Function {
+        let expression = Expression::Function {
             function: ScalarFunction::Position,
-            arguments: vec![needle, haystack],
-        })
+            arguments: vec![*needle.expression, *haystack.expression],
+        };
+        Ok((expression, needle.depth.max(haystack.depth)))
     }
+}
+
+/// `DATE_PART('part', operand)`, written over the call at `span`.
+fn date_part(arguments: Vec<Expression>, span: Span) -> Parsed<Expression> {
+    let [part, operand] = exactly("DATE_PART", arguments, span)?;
+    Ok(Expression::Extract {
+        part: text_part(&part, extract_part, span)?,
+        operand: Box::new(operand),
+    })
+}
+
+/// `DATE_TRUNC('unit', operand)`, written over the call at `span`.
+fn date_trunc(arguments: Vec<Expression>, span: Span) -> Parsed<Expression> {
+    let [unit, operand] = exactly("DATE_TRUNC", arguments, span)?;
+    Ok(Expression::DateTrunc {
+        unit: unit_of(&unit, UnitSpelling::TextOnly, span)?,
+        operand: Box::new(operand),
+    })
+}
+
+/// `DATEADD(unit, amount, operand)`, written over the call at `span`.
+fn date_add(arguments: Vec<Expression>, span: Span) -> Parsed<Expression> {
+    let [unit, amount, operand] = exactly("DATEADD", arguments, span)?;
+    Ok(Expression::DateAdd {
+        unit: unit_of(&unit, UnitSpelling::WordOrText, span)?,
+        amount: Box::new(amount),
+        operand: Box::new(operand),
+    })
+}
+
+/// `DATEDIFF(unit, start, end)`, written over the call at `span`.
+fn date_diff(arguments: Vec<Expression>, span: Span) -> Parsed<Expression> {
+    let [unit, start, end] = exactly("DATEDIFF", arguments, span)?;
+    Ok(Expression::DateDiff {
+        unit: unit_of(&unit, UnitSpelling::WordOrText, span)?,
+        start: Box::new(start),
+        end: Box::new(end),
+    })
 }
 
 /// The text of a part written as a text literal, or as a bare word when `spelling` allows it.

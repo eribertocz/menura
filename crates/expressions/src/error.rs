@@ -107,6 +107,12 @@ pub enum ExpressionErrorKind {
     /// metric, E0 reports `E_DEFERRED_WINDOWED_METRIC` instead (E0G-2.2). A query filter is
     /// parsed with [`crate::parse_filter`], which never returns it.
     WindowFunction,
+    /// An expression whose syntax tree is deeper than the bound of E0F-2.2: reading stops
+    /// where the bound is passed. `E0F-02`.
+    TooDeep {
+        /// The deepest syntax tree accepted.
+        maximum: usize,
+    },
 }
 
 impl ExpressionErrorKind {
@@ -131,7 +137,8 @@ impl ExpressionErrorKind {
             | Self::UnsupportedConstruct(_)
             | Self::UnsupportedType(_)
             | Self::WrongArgumentCount { .. }
-            | Self::WindowFunction => ExpressionCode::OutsideSubset,
+            | Self::WindowFunction
+            | Self::TooDeep { .. } => ExpressionCode::OutsideSubset,
         }
     }
 }
@@ -180,6 +187,12 @@ impl fmt::Display for ExpressionErrorKind {
             }
             Self::WindowFunction => {
                 formatter.write_str("window functions are not part of version 1")
+            }
+            Self::TooDeep { maximum } => {
+                write!(
+                    formatter,
+                    "the expression is nested deeper than {maximum} levels"
+                )
             }
         }
     }

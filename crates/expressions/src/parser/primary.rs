@@ -4,37 +4,39 @@
 use menura_model::expression::{CaseBranch, Expression, Literal, Reference};
 
 use super::literals::{date_value, time_value, timestamp_value};
-use super::{Parsed, Parser};
+use super::{Node, Parsed, Parser};
 use crate::error::{ExpressionError, ExpressionErrorKind};
 use crate::lexer::{Symbol, TokenKind};
 use crate::vocabulary::{is_keyword, is_reserved};
 
 impl Parser<'_> {
-    pub(super) fn primary(&mut self) -> Parsed<Expression> {
+    pub(super) fn primary(&mut self) -> Parsed<Node> {
         let kind = self.peek_kind_at(0).cloned();
         match kind {
             Some(TokenKind::Number(literal)) => {
                 self.position += 1;
-                Ok(Expression::Literal(literal))
+                Ok(Node::leaf(Expression::Literal(literal)))
             }
             Some(TokenKind::Text(text)) => {
                 self.position += 1;
-                Ok(Expression::Literal(Literal::Text(text)))
+                Ok(Node::leaf(Expression::Literal(Literal::Text(text))))
             }
             Some(TokenKind::Symbol(Symbol::LeftParenthesis)) => {
                 self.position += 1;
-                let inner = self.expression()?;
+                let inner = self.part(Self::expression)?;
                 self.expect_symbol(Symbol::RightParenthesis)?;
-                Ok(inner)
+                self.wrapped(inner)
             }
             Some(TokenKind::Word(word)) => self.word(&word),
-            Some(TokenKind::QuotedIdentifier(_)) => self.reference().map(Expression::Reference),
+            Some(TokenKind::QuotedIdentifier(_)) => self
+                .reference()
+                .map(|reference| Node::leaf(Expression::Reference(reference))),
             _ => Err(self.unexpected("an expression")),
         }
     }
 
     /// A primary expression that starts with a word.
-    fn word(&mut self, word: &str) -> Parsed<Expression> {
+    fn word(&mut self, word: &str) -> Parsed<Node> {
         if is_keyword(word, "CAST") {
             return self.cast();
         }
@@ -48,24 +50,25 @@ impl Parser<'_> {
             {
                 self.position += 2;
             }
-            return Ok(current);
+            return Ok(Node::leaf(current));
         }
         if self.symbol_at(1, Symbol::LeftParenthesis) && !is_reserved(word) {
             return self.call(word);
         }
         if let Some(literal) = keyword_literal(word) {
             self.position += 1;
-            return Ok(Expression::Literal(literal));
+            return Ok(Node::leaf(Expression::Literal(literal)));
         }
         if let Some(TokenKind::Text(text)) = self.peek_kind_at(1).cloned()
             && let Some(literal) = self.typed_literal(word, &text)?
         {
-            return Ok(Expression::Literal(literal));
+            return Ok(Node::leaf(Expression::Literal(literal)));
         }
         if is_reserved(word) {
             return Err(self.unexpected("an expression"));
         }
-        self.reference().map(Expression::Reference)
+        self.reference()
+            .map(|reference| Node::leaf(Expression::Reference(reference)))
     }
 
     /// `DATE 'text'`, `TIME 'text'`, `TIMESTAMP 'text'` or `TIMESTAMP_NTZ 'text'`; `None` when
@@ -126,47 +129,60 @@ impl Parser<'_> {
     }
 
     /// `CASE [operand] WHEN … THEN … [WHEN …] [ELSE …] END`.
-    fn case(&mut self) -> Parsed<Expression> {
+    fn case(&mut self) -> Parsed<Node> {
         self.position += 1;
-        let operand = if self.keyword_at(0, "WHEN") {
-            None
-        } else {
-            Some(Box::new(self.expression()?))
-        };
+        let mut parts = 0;
+        let mut operand = None;
+        if !self.keyword_at(0, "WHEN") {
+            let node = self.part(Self::expression)?;
+            parts = node.depth;
+            operand = Some(node.expression);
+        }
         let mut branches = Vec::new();
         while self.eat_keyword("WHEN") {
-            let condition = self.expression()?;
+            let condition = self.part(Self::expression)?;
             self.expect_keyword("THEN")?;
-            let result = self.expression()?;
-            branches.push(CaseBranch { condition, result });
+            let result = self.part(Self::expression)?;
+            parts = parts.max(condition.depth).max(result.depth);
+            branches.push(CaseBranch {
+                condition: *condition.expression,
+                result: *result.expression,
+            });
         }
         if branches.is_empty() {
             return Err(self.unexpected("WHEN"));
         }
-        let otherwise = if self.eat_keyword("ELSE") {
-            Some(Box::new(self.expression()?))
-        } else {
-            None
-        };
+        let mut otherwise = None;
+        if self.eat_keyword("ELSE") {
+            let node = self.part(Self::expression)?;
+            parts = parts.max(node.depth);
+            otherwise = Some(node.expression);
+        }
         self.expect_keyword("END")?;
-        Ok(Expression::Case {
-            operand,
-            branches,
-            otherwise,
+        Ok(Node {
+            depth: self.depth_over(parts)?,
+            expression: Box::new(Expression::Case {
+                operand,
+                branches,
+                otherwise,
+            }),
         })
     }
 
     /// `CAST(operand AS type)`.
-    fn cast(&mut self) -> Parsed<Expression> {
+    fn cast(&mut self) -> Parsed<Node> {
         self.position += 1;
         self.expect_symbol(Symbol::LeftParenthesis)?;
-        let operand = self.expression()?;
+        let operand = self.part(Self::expression)?;
         self.expect_keyword("AS")?;
         let target = self.cast_target()?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Expression::Cast {
-            operand: Box::new(operand),
-            target,
+        Ok(Node {
+            depth: self.depth_over(operand.depth)?,
+            expression: Box::new(Expression::Cast {
+                operand: operand.expression,
+                target,
+            }),
         })
     }
 }
