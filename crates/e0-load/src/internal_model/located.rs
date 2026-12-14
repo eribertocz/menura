@@ -44,7 +44,8 @@ pub(super) fn location_of(document: &Node, pointer: &JsonPointer) -> SourceLocat
     located(pointer, location)
 }
 
-/// The `description`, `label` and `ai_context` of the node `pointer` names, as written.
+/// The `description`, `label` and `ai_context` of the node `pointer` names, as written,
+/// without the extensions of the element.
 pub(super) fn descriptions(document: &Node, pointer: &JsonPointer) -> Descriptions {
     let Some(node) = resolve(document, pointer) else {
         return Descriptions::default();
@@ -53,6 +54,31 @@ pub(super) fn descriptions(document: &Node, pointer: &JsonPointer) -> Descriptio
         description: text(member(node, "description")).map(str::to_owned),
         label: text(member(node, "label")).map(str::to_owned),
         ai_context: member(node, "ai_context").map(json_form),
+        ..Descriptions::default()
+    }
+}
+
+/// The JSON form of a value of an extension key, as the JSON reader read it. A number keeps
+/// its form under CON-4: an integer within ±(2^53 − 1) is a number, any other is its text.
+pub(super) fn extension_json_form(value: &serde_json::Value) -> JsonForm {
+    use serde_json::Value as Json;
+    match value {
+        Json::Null => JsonForm::Null,
+        Json::Bool(value) => JsonForm::Boolean(*value),
+        Json::Number(number) => match number.as_i64() {
+            Some(integer) if integer.unsigned_abs() <= MAXIMUM_EXACT_NUMBER => {
+                JsonForm::Integer(integer)
+            }
+            _ => JsonForm::Number(number.to_string()),
+        },
+        Json::String(text) => JsonForm::text(text),
+        Json::Array(items) => JsonForm::list(items, extension_json_form),
+        Json::Object(members) => JsonForm::Object(
+            members
+                .iter()
+                .map(|(name, member)| (name.clone(), extension_json_form(member)))
+                .collect(),
+        ),
     }
 }
 

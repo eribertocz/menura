@@ -10,7 +10,7 @@ use super::report::Report;
 use crate::extensions::security::Security;
 use crate::extensions::security::resolution::{ResolvedAccess, resolve_access};
 use crate::extensions::summaries::{AGGREGATE, SummaryDatasets};
-use crate::extensions::{Extensions, ObjectKind, OwnEntry, validate_extensions};
+use crate::extensions::{Extensions, KeyOrder, ObjectKind, OwnEntry, validate_extensions};
 use crate::pointer::resolve;
 use crate::read::Node;
 use crate::structure::{Structure, validate_structure};
@@ -86,6 +86,7 @@ pub(super) fn summaries_only(document: &Node, summaries: &SummaryDatasets) -> Ex
             data_pointer: pointer.clone(),
             location: resolve(document, pointer).map_or(document.location, |node| node.location),
             extensions: Map::from_iter([(AGGREGATE.to_owned(), Json::Null)]),
+            key_order: KeyOrder::default(),
         })
         .collect();
     Extensions {

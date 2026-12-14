@@ -7,7 +7,7 @@ use menura_model::internal_model::{
 
 use super::assembly::Assembly;
 use super::declarations::{context_modifier, declared_additivity, division_by_zero, window};
-use super::located::{declared, descriptions, location_of, normalized};
+use super::located::{declared, location_of, normalized};
 use super::trees::{normalized as normalized_tree, normalized_call};
 use crate::classification::{self, ClassifiedMetric};
 use crate::expressions::ExpressionPlace;
@@ -49,7 +49,7 @@ pub(super) fn metric(assembly: &Assembly<'_, '_>, element: &ElementOutline<'_>) 
                 frame,
             })
         }),
-        descriptions: descriptions(assembly.document, pointer),
+        descriptions: assembly.descriptions(pointer),
         query_errors: assembly.usability.codes(pointer),
         location: location_of(assembly.document, pointer),
     }

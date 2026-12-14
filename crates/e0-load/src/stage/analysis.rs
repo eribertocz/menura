@@ -23,6 +23,7 @@ use crate::typing::populations::type_populations;
 use crate::typing::security::type_row_policies;
 use crate::typing::summaries::type_summaries;
 use crate::typing::temporal::type_temporal;
+use crate::typing::units::check_units;
 use crate::typing::{Typing, type_expressions};
 
 /// What the substages after E0.d read.
@@ -92,7 +93,8 @@ pub(super) struct Typed {
 }
 
 /// Runs E0.f and adds its diagnostics to `report`; `None` when E0.f fails. The extension checks
-/// run only when `extension_checks` holds and E0.e succeeded (`relationships_failed`).
+/// run only when `extension_checks` holds and E0.e succeeded (`relationships_failed`), except
+/// the unit check (`E0C-85`), which needs only E0.c (BIZ-6.1.3, E0-3.3).
 pub(super) fn types(
     earlier: &Earlier<'_, '_>,
     relationships_failed: bool,
@@ -115,6 +117,14 @@ pub(super) fn types(
     } else {
         Some(Typing::default())
     };
+    if earlier.extension_checks {
+        let untyped = Typing::default();
+        let derived = derived_typing.as_ref().unwrap_or(&untyped);
+        add_errors(
+            &mut substage,
+            check_units(&typing, derived, earlier.extensions),
+        );
+    }
     if report.add_substage(document, substage) {
         return None;
     }

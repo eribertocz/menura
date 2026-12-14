@@ -1,0 +1,7 @@
+id: biz-3-2-ucum-lone-brace-001
+rules: [BIZ-3.2, BIZ-6.1.2, E0C-81, BIZ-6.1.4]
+model: biz-3-2-ucum-lone-brace-001
+expect:
+  outcome: load_error
+  error: E0C-81
+  location: {document: model, pointer: /semantic_model/0/metrics/0/custom_extensions/0/data}

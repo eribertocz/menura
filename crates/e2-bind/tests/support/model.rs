@@ -305,6 +305,7 @@ pub fn add_row_policy(parts: &mut ModelParts, dataset: &str) {
         condition: None,
         roles: Some(vec![RoleName::new("admin")]),
         exempt_roles: None,
+        id: None,
         location: SourceLocation {
             pointer: String::new(),
             line: 1,

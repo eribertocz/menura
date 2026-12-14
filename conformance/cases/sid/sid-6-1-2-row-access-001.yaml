@@ -1,0 +1,7 @@
+id: sid-6-1-2-row-access-001
+rules: [SID-6.1.2, SID-2.4, SCY-5.1.5, E0C-80]
+model: sid-6-1-2-row-access-001
+expect:
+  outcome: load_error
+  error: E0C-80
+  location: {document: model, pointer: /semantic_model/0/datasets/1/custom_extensions/0/data}

@@ -8,9 +8,11 @@ use serde_json::Value as Json;
 
 use super::{codes, json, metric, name, names, object, serialized, text, tree, typed};
 
-/// `description`, `label` and `ai_context`, as written.
+/// `description`, `label` and `ai_context`, as written, and the `id` and `business` of the
+/// element only when it declares them, so that an element without them keeps its form
+/// (SID-1.2, BIZ-5.1).
 pub(in super::super) fn descriptions(descriptions: &Descriptions) -> Json {
-    object([
+    let mut document = object([
         (
             "description",
             descriptions.description.as_deref().map_or(Json::Null, text),
@@ -23,7 +25,21 @@ pub(in super::super) fn descriptions(descriptions: &Descriptions) -> Json {
             "ai_context",
             descriptions.ai_context.as_ref().map_or(Json::Null, json),
         ),
-    ])
+    ]);
+    insert_present(&mut document, "id", descriptions.id.as_deref().map(text));
+    insert_present(
+        &mut document,
+        "business",
+        descriptions.business.as_ref().map(json),
+    );
+    document
+}
+
+/// Adds the member `name` to the object `document` when `value` is present.
+fn insert_present(document: &mut Json, name: &str, value: Option<Json>) {
+    if let (Json::Object(members), Some(value)) = (document, value) {
+        members.insert(name.to_owned(), value);
+    }
 }
 
 /// What a check or a summary hash reads of a field: its name, normalized tree and logical type
@@ -148,8 +164,9 @@ fn access(access: &DatasetAccess) -> Json {
     object([("mode", mode), ("fields", Json::Array(fields))])
 }
 
+/// The whole meaning of a row policy; its `id` only when it declares one (SID-1.2).
 fn row_policy(policy: &RowPolicy) -> Json {
-    object([
+    let mut document = object([
         ("name", text(&policy.name)),
         ("condition", tree(policy.condition.as_ref())),
         ("roles", policy.roles.as_deref().map_or(Json::Null, roles)),
@@ -157,7 +174,9 @@ fn row_policy(policy: &RowPolicy) -> Json {
             "exempt_roles",
             policy.exempt_roles.as_deref().map_or(Json::Null, roles),
         ),
-    ])
+    ]);
+    insert_present(&mut document, "id", policy.id.as_deref().map(text));
+    document
 }
 
 /// What a relationship check reads of the relationship: `from`, `to` and the column pairs,

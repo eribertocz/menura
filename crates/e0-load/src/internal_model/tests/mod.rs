@@ -1,5 +1,5 @@
 //! E0.h: E0H-1.1 to E0H-1.5, E0H-2, E0H-2.1 to E0H-2.3, E0H-3.1 to E0H-3.4, E0H-4.3,
-//! MDL-3.1, CHK-3 and E0-4.2a.
+//! MDL-3.1, CHK-3, E0-4.2a, SID-2.3, SID-3.4, BIZ-3.6 and BIZ-5.
 //!
 //! The model documents and catalog schemas of the `e0-internal-model`, `e0-additivity` and
 //! `e0-summaries` conformance models are read here at compile time, so the internal model is
@@ -8,6 +8,7 @@
 mod checks;
 mod content;
 mod hashes;
+mod metadata;
 mod order;
 mod propagation;
 mod row_access_routes;
