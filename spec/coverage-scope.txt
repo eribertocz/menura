@@ -101,3 +101,5 @@ spec/contracts/executor.md
 # 1.5.0 gate
 spec/extensions/window.md
 spec/extensions/ranking.md
+spec/extensions/id.md
+spec/extensions/business.md
