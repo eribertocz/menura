@@ -91,6 +91,10 @@ Find a rule ID or a section here, then open only that file at that line.
 | [05-engineering-standards.md](05-engineering-standards.md#L64) | 64 | rule | R1 |
 | [05-engineering-standards.md](05-engineering-standards.md#L65) | 65 | rule | R2 |
 | [05-engineering-standards.md](05-engineering-standards.md#L66) | 66 | rule | R3 |
+| [05-engineering-standards.md](05-engineering-standards.md#L68) | 68 | rule | R4 |
+| [05-engineering-standards.md](05-engineering-standards.md#L69) | 69 | rule | R5 |
+| [05-engineering-standards.md](05-engineering-standards.md#L70) | 70 | rule | R6 |
+| [05-engineering-standards.md](05-engineering-standards.md#L71) | 71 | rule | R7 |
 | [06-development-workflow.md](06-development-workflow.md#L1) | 1 | section | 6. Development workflow |
 | [06-development-workflow.md](06-development-workflow.md#L3) | 3 | section | 6.1 Roles |
 | [06-development-workflow.md](06-development-workflow.md#L12) | 12 | section | 6.2 Who does what |

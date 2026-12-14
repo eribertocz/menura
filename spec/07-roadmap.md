@@ -59,7 +59,7 @@ rejected, never answered partially or without a rule it needs (above all a row p
 
 | Guaranteed | Not supported in 1.0.0 (rejected with an error, never answered differently) |
 |---|---|
-| Every Apache Ossie 0.1.1 model loads (OSS-2.1), with declared deviations DEV-1–DEV-9 | Development-line models outside `ossie_format: development` |
+| Every Apache Ossie 0.1.1 model loads (OSS-2.1), with declared deviations DEV-1–DEV-10 | Development-line models outside `ossie_format: development` |
 | Wide-table queries with full Layer 3 semantics and its suites passing | Predicates on metric values, subtotals, row listings, per-metric filters |
 | SQL form: Layer 2 single-relation subset (E1-4), exact semantics | `JOIN`, `HAVING`, CTEs, subqueries, set operators, window functions in SQL |
 | Additivity, population, derived and context metrics; summaries over integer and decimal sums | Window metrics, ranking, top N per group; summaries over floats, holistic or semi-additive metrics |

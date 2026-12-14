@@ -12,7 +12,7 @@ SPEC = pathlib.Path(__file__).resolve().parent.parent / "spec"
 INDEX = SPEC / "INDEX.md"
 HEADING = re.compile(r"^(#{1,3}) (.+)$")
 CONFLICT_MARKER = re.compile(r"^(<{7}|={7}|>{7})( |$)")
-RULE = re.compile(r"\*\*([A-Z][A-Z0-9]*-[0-9][0-9.]*[a-z]?)\*\*|^\| ([A-Z][A-Z0-9]*-[0-9][0-9.]*[a-z]?|[A-Z]{1,2}[0-9]+) \|")
+RULE = re.compile(r"\*\*([A-Z][A-Z0-9]*-[0-9][0-9.]*[a-z]?)\*\*|^\| ([A-Z][A-Z0-9]*-[0-9][0-9.]*[a-z]?|[A-Z]{1,2}[0-9]+) \||^- \*\*([A-Z]{1,2}[0-9]+)\*\*")
 
 
 def collect():
@@ -27,7 +27,7 @@ def collect():
                 rows.append((relative, number, "section", heading.group(2).strip()))
                 continue
             for match in RULE.finditer(line):
-                rule_id = match.group(1) or match.group(2)
+                rule_id = match.group(1) or match.group(2) or match.group(3)
                 if rule_id.startswith("F") and rule_id[1:].isdigit():
                     continue
                 rows.append((relative, number, "rule", rule_id))

@@ -1,6 +1,6 @@
 # Menura — Specification
 
-> Status: Draft 0.1.0 · License: Apache 2.0 · Project name is provisional.
+> Status: the specification of the release whose tag contains it · License: Apache 2.0 · Project name is provisional.
 
 Menura (`menura`, formerly `semantic_compiler`) turns a question asked in business terms (metrics, dimensions, filters) into
 correct, secure, deterministic SQL for a target database. It speaks standard SQL, reads standard
