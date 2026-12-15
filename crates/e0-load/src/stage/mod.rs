@@ -143,10 +143,15 @@ fn substages(
     let summaries = summary_datasets(&structure.semantic_model, &options.namespace);
     let accepted = early::extensions(document, &structure, &summaries, options, report);
     let catalog = catalog?;
-    let extensions = accepted.as_ref().map(|accepted| &accepted.extensions);
     let resolved = resolve(
-        document, &structure, catalog, &summaries, extensions, report,
+        document,
+        &structure,
+        catalog,
+        &summaries,
+        accepted.as_ref(),
+        report,
     )?;
+    let extensions = accepted.as_ref().map(|accepted| &accepted.extensions);
     let own_only;
     let extensions = if let Some(extensions) = extensions {
         extensions

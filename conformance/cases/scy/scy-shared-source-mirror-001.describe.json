@@ -1,0 +1,26 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "@schema",
+  "errors": [
+    {
+      "code": "ESEC-01",
+      "location": {
+        "document": "security_context",
+        "pointer": ""
+      },
+      "message": "the required member `subject` is missing"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-42",
+      "location": {
+        "column": 17,
+        "document": "model",
+        "line": 25,
+        "pointer": "/semantic_model/0/datasets/1/source"
+      },
+      "message": "the dataset `sales_mirror` reads the same `source` as `sales` and is protected differently; one of them opens rows or columns the other protects"
+    }
+  ]
+}

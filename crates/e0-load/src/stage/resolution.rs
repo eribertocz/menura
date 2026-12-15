@@ -3,15 +3,17 @@
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 
+use super::early::AcceptedExtensions;
 use super::findings::{self, Substage};
 use super::report::Report;
+use crate::extensions::ExtensionDiagnostic;
 use crate::extensions::summaries::SummaryDatasets;
-use crate::extensions::{ExtensionDiagnostic, Extensions};
 use crate::read::Node;
 use crate::references::context::{ContextMetrics, resolve_context_references};
 use crate::references::derived::{DerivedMetrics, resolve_derived_references};
 use crate::references::populations::resolve_population_references;
 use crate::references::security::resolve_security_references;
+use crate::references::shared_sources::{ProtectionInputs, shared_source_warnings};
 use crate::references::summaries::resolve_summary_references;
 use crate::references::temporal::resolve_temporal_references;
 use crate::references::{References, resolve_references};
@@ -28,14 +30,14 @@ pub(super) struct Resolved {
 }
 
 /// Runs E0.d and adds its diagnostics to `report`; `None` when E0.d fails, so the substages
-/// that depend on it do not run (E0-3). `extensions` is `None` when E0.c failed: the extension
+/// that depend on it do not run (E0-3). `accepted` is `None` when E0.c failed: the extension
 /// checks of E0.d are then skipped (E0-3.3).
 pub(super) fn resolve(
     document: &Node,
     structure: &Structure<'_>,
     catalog: &CatalogSchemaDocument,
     summaries: &SummaryDatasets,
-    extensions: Option<&Extensions>,
+    accepted: Option<&AcceptedExtensions>,
     report: &mut Report,
 ) -> Option<Resolved> {
     let mut substage = Substage::default();
@@ -50,8 +52,13 @@ pub(super) fn resolve(
             None
         }
     };
-    let resolved_extensions = extensions.map(|extensions| {
-        extension_references(document, structure, catalog, extensions, &mut substage)
+    let resolved_extensions = accepted.map(|accepted| {
+        let inputs = ProtectionInputs {
+            extensions: &accepted.extensions,
+            access: &accepted.access,
+            summaries,
+        };
+        extension_references(document, structure, catalog, &inputs, &mut substage)
     });
     if report.add_substage(document, substage) {
         return None;
@@ -73,9 +80,10 @@ fn extension_references(
     document: &Node,
     structure: &Structure<'_>,
     catalog: &CatalogSchemaDocument,
-    extensions: &Extensions,
+    inputs: &ProtectionInputs<'_>,
     substage: &mut Substage,
 ) -> (Option<DerivedMetrics>, Option<ContextMetrics>) {
+    let extensions = inputs.extensions;
     add_errors(
         substage,
         resolve_population_references(structure, extensions),
@@ -104,6 +112,8 @@ fn extension_references(
         substage,
         resolve_temporal_references(structure, catalog, extensions),
     );
+    let warnings = shared_source_warnings(structure, catalog, inputs);
+    substage.extend(warnings.iter().map(findings::extension));
     (derived, context)
 }
 

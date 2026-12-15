@@ -1,0 +1,8 @@
+id: scy-shared-source-field-001
+rules: [SCY-5.1.8, SCY-3.1a]
+model: scy-shared-source-field
+security_context: not-admitted.json
+expect:
+  outcome: describe
+  warnings: [W0C-42]
+  document: scy-shared-source-field-001.describe.json
