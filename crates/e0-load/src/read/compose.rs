@@ -3,6 +3,7 @@
 
 use granit_parser::{Event, Marker, Parser, ScalarStyle, ScanError, Span, Tag};
 
+use super::MAXIMUM_NESTING;
 use super::error::{ReadError, ReadErrorCode};
 use super::tree::Location;
 
@@ -75,8 +76,9 @@ struct Composer {
 ///
 /// # Errors
 ///
-/// `E0A-02` when the parser rejects the text (including an alias to an unknown anchor) and
-/// `E0A-03` at the start of a second document.
+/// `E0A-02` when the parser rejects the text (including an alias to an unknown anchor) or at
+/// the first collection nested deeper than 255 levels (E0A-2.4), and `E0A-03` at the start of
+/// a second document.
 pub(crate) fn compose(text: &str) -> Result<RawNode, ReadError> {
     let mut composer = Composer::default();
     for event in Parser::new_from_str(text) {
@@ -104,17 +106,36 @@ impl Composer {
                 self.attach(finish(header, RawContent::Alias(anchor)));
             }
             Event::SequenceStart(_, anchor, tag) => {
-                let header = header(anchor, tag.as_deref(), span);
+                let header = self.collection_header(anchor, tag.as_deref(), span)?;
                 self.open.push(Frame::Sequence(header, Vec::new()));
             }
             Event::MappingStart(_, anchor, tag) => {
-                let header = header(anchor, tag.as_deref(), span);
+                let header = self.collection_header(anchor, tag.as_deref(), span)?;
                 self.open.push(Frame::Mapping(header, Vec::new(), None));
             }
             Event::SequenceEnd | Event::MappingEnd => self.close(),
             _ => {}
         }
         Ok(())
+    }
+
+    /// The header of a collection about to be opened, or `E0A-02` at it when the collections
+    /// already open leave no level for it.
+    fn collection_header(
+        &self,
+        anchor: usize,
+        tag: Option<&Tag>,
+        span: &Span,
+    ) -> Result<Header, ReadError> {
+        let header = header(anchor, tag, span);
+        if self.open.len() >= MAXIMUM_NESTING {
+            return Err(ReadError::new(
+                ReadErrorCode::Unparsable,
+                header.location,
+                format!("the document is nested deeper than {MAXIMUM_NESTING} levels"),
+            ));
+        }
+        Ok(header)
     }
 
     fn start_document(&mut self, span: &Span) -> Result<(), ReadError> {
