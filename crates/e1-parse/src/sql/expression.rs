@@ -46,8 +46,9 @@ impl SqlExpression {
 ///
 /// # Errors
 ///
-/// `EQRY-05` when the text does not parse (E1-4.5), detected where a reader of the whole text
-/// would detect it, or has a window function (E1-4 "Statement"). A text that parses with a
+/// `EQRY-05` when the text does not parse or is deeper than the bound of E0F-2.2 (E1-4.5),
+/// detected where a reader of the whole text would detect it, or has a window function (E1-4
+/// "Statement"). A text that parses with a
 /// construct outside the E0F-2 subset is not an error here: its `E0F-02` (E1-4.12) is kept in
 /// [`SqlExpression::parsed`].
 pub(super) fn parse_expression(
@@ -70,7 +71,10 @@ pub(super) fn parse_expression(
                 next_offset(tokens, range.end, end),
                 &error.kind().to_string(),
             ),
-            (ExpressionCode::Unparsable, kind) => unparsable(sql, offset, &kind.to_string()),
+            (ExpressionCode::Unparsable, kind)
+            | (ExpressionCode::OutsideSubset, kind @ ExpressionErrorKind::TooDeep { .. }) => {
+                unparsable(sql, offset, &kind.to_string())
+            }
             (ExpressionCode::OutsideSubset, ExpressionErrorKind::WindowFunction) => {
                 outside_subset(sql, offset, "a window function")
             }
