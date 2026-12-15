@@ -19,6 +19,7 @@ use crate::extensions::summaries::SummaryDatasets;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions};
 use crate::names::Name;
 use crate::outline::{DatasetOutline, LocatedText, outline};
+use crate::pointer::JsonPointer;
 use crate::structure::Structure;
 
 /// What the shared-source check reads besides the model: what E0.c read, the access every
@@ -46,6 +47,7 @@ pub(crate) fn shared_source_warnings(
         &structure.semantic_model.pointer,
     );
     let scope = Scope::new(&model, catalog, &structure.expressions);
+    let declarations = Declarations::new(inputs);
     let mut first_by_source: HashMap<&str, (&DatasetOutline<'_>, DatasetProtection<String>)> =
         HashMap::new();
     let mut warnings = Vec::new();
@@ -56,7 +58,7 @@ pub(crate) fn shared_source_warnings(
         let Some(source) = &dataset.source else {
             continue;
         };
-        let protection = protection(&scope, dataset, inputs);
+        let protection = declarations.protection(&scope, dataset);
         match first_by_source.get(source.text) {
             Some((first, first_protection)) if *first_protection != protection => {
                 warnings.push(warning(source, dataset, first));
@@ -70,38 +72,53 @@ pub(crate) fn shared_source_warnings(
     warnings
 }
 
-/// The protection of `dataset`: its resolved access, the source columns of its fields, and its
-/// row policies in document order.
-fn protection(
-    scope: &Scope<'_, '_>,
-    dataset: &DatasetOutline<'_>,
-    inputs: &ProtectionInputs<'_>,
-) -> DatasetProtection<String> {
-    let access: Option<&DatasetAccess> = inputs
-        .access
-        .datasets
-        .iter()
-        .find(|item| item.dataset == dataset.pointer)
-        .and_then(|item| item.access.as_ref());
-    let row_policies = inputs
-        .extensions
-        .security
-        .policies
-        .iter()
-        .filter(|policy| policy.dataset == dataset.pointer)
-        .map(|policy| {
-            RowPolicyProtection::new(
-                &policy.condition,
-                policy.roles.as_deref(),
-                policy.exempt_roles.as_deref(),
-            )
-        })
-        .collect();
-    DatasetProtection::new(
-        access,
-        |name| field_columns(scope, dataset, name),
-        row_policies,
-    )
+/// The access and row policies of every dataset, indexed once by dataset pointer.
+struct Declarations<'inputs> {
+    /// The access each dataset is read with; a dataset absent from it has none.
+    accesses: HashMap<&'inputs JsonPointer, &'inputs DatasetAccess>,
+    /// The row policies of each dataset, in document order.
+    policies: HashMap<&'inputs JsonPointer, Vec<RowPolicyProtection>>,
+}
+
+impl<'inputs> Declarations<'inputs> {
+    /// Indexes the resolved access and the row policies of `inputs`.
+    fn new(inputs: &ProtectionInputs<'inputs>) -> Self {
+        let accesses = inputs
+            .access
+            .datasets
+            .iter()
+            .filter_map(|item| Some((&item.dataset, item.access.as_ref()?)))
+            .collect();
+        let mut policies: HashMap<&JsonPointer, Vec<RowPolicyProtection>> = HashMap::new();
+        for policy in &inputs.extensions.security.policies {
+            policies
+                .entry(&policy.dataset)
+                .or_default()
+                .push(RowPolicyProtection::new(
+                    &policy.condition,
+                    policy.roles.as_deref(),
+                    policy.exempt_roles.as_deref(),
+                ));
+        }
+        Self { accesses, policies }
+    }
+
+    /// The protection of `dataset`: its resolved access, the source columns of its fields, and
+    /// its row policies in document order.
+    fn protection(
+        &self,
+        scope: &Scope<'_, '_>,
+        dataset: &DatasetOutline<'_>,
+    ) -> DatasetProtection<String> {
+        DatasetProtection::new(
+            self.accesses.get(&dataset.pointer).copied(),
+            |name| field_columns(scope, dataset, name),
+            self.policies
+                .get(&dataset.pointer)
+                .cloned()
+                .unwrap_or_default(),
+        )
+    }
 }
 
 /// The source columns the field `name` of `dataset` reads, after the upper-case mapping of
@@ -118,6 +135,8 @@ fn field_columns(
     else {
         return BTreeSet::new();
     };
+    // A field expression reads source columns by their bare name only (E0D-3); a qualified
+    // reference is outside the accepted subset (`E0F-02`, E0D-3.4) and names no source column.
     references(tree)
         .into_iter()
         .filter(|reference| reference.qualifier.is_none())
