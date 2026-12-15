@@ -174,16 +174,28 @@ fn e0f_9_3_exact_numbers_have_at_most_38_digits() {
 
 #[test]
 fn e0f_9_3_numbers_with_an_exponent_are_finite_floats() {
-    assert_parses(&[
-        "1e308",
-        "1.7976931348623157e308",
-        "-1e308",
-        ".5e3",
-        "5.E2",
+    let float = |integer, fraction, exponent| {
+        Expression::Literal(Literal::Float(
+            FloatLiteral::new(integer, fraction, exponent).unwrap(),
+        ))
+    };
+    assert_parses(&["1.7976931348623157e308", "-1e308", ".5e3", "5.E2"]);
+    assert_eq!(tree("1e308"), float("1", "", 308));
+    assert_eq!(tree("0e5"), float("0", "", 5));
+    // A value too small for a 64-bit float, and zero with an exponent past what a float
+    // writes, are read as zero (E0F-9.3), whatever digits the exponent has.
+    for text in [
         "1e-400",
+        "1e-2147483648",
+        "1e-99999999999",
         "0e999999999",
-        "0.0e2147483647",
-    ]);
+        "0e2147483648",
+        "0e99999999999",
+        "0.0E-99999999999",
+    ] {
+        assert_eq!(tree(text), float("0", "", 0), "{text}");
+    }
+    assert_eq!(tree("1e-300"), float("1", "", -300));
     assert_code(
         ExpressionCode::OutsideSubset,
         &[
@@ -192,13 +204,12 @@ fn e0f_9_3_numbers_with_an_exponent_are_finite_floats() {
             "1.8e308",
             "CAST(1e400 AS VARCHAR)",
             "a + 1E2147483647",
+            "1e2147483648",
             "1e99999999999",
+            "0.1e99999999999",
         ],
     );
-    assert_code(
-        ExpressionCode::Unparsable,
-        &["0e99999999999", "1e-99999999999", "1e"],
-    );
+    assert_code(ExpressionCode::Unparsable, &["1e", "1e+", "1e-"]);
 }
 
 #[test]
