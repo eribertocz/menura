@@ -23,6 +23,6 @@ mod vocabulary;
 mod windowed;
 
 pub use error::{ExpressionCode, ExpressionError, ExpressionErrorKind, Span};
-pub use parser::{parse, parse_filter};
+pub use parser::{check_grammar, parse, parse_filter};
 pub use printer::print;
 pub use windowed::{FilterExpression, WindowedCall};

@@ -208,3 +208,23 @@ fn e1_4_1_p5_the_sql_tree_equals_the_wide_table_tree_of_the_same_query() {
     );
     assert_eq!(meaning(&sql), meaning(&wide_table.tree));
 }
+
+#[test]
+fn e1_4_11_a_parse_error_after_a_construct_outside_the_subset_is_eqry_05() {
+    let error =
+        error("SELECT status, RANDOM() + 1 1 AS t, AGG(m) AS m FROM slice.sales GROUP BY 1");
+    assert_eq!(error.code, ParseErrorCode::Eqry05, "{error}");
+    assert_eq!(error.pointer, "/sql");
+    assert!(error.message.contains("column 29"), "{}", error.message);
+}
+
+#[test]
+fn e1_4_5_an_over_deep_part_after_a_construct_outside_the_subset_is_eqry_05() {
+    let deep = |open: &str, inner: &str| format!("{}{inner}{}", open.repeat(300), ")".repeat(300));
+    for item in [format!("RANDOM() + {}", deep("(", "1")), deep("AGG(", "m")] {
+        let sql = format!("SELECT status, {item} AS t, AGG(m) AS m FROM slice.sales GROUP BY 1");
+        let error = error(&sql);
+        assert_eq!(error.code, ParseErrorCode::Eqry05, "{error}");
+        assert_eq!(error.pointer, "/sql");
+    }
+}

@@ -4,7 +4,7 @@
 use menura_model::expression::{CaseBranch, Expression, Literal, Reference};
 
 use super::literals::{date_value, time_value, timestamp_value};
-use super::{Node, Parsed, Parser};
+use super::{Node, Parsed, Parser, Reading};
 use crate::error::{ExpressionError, ExpressionErrorKind};
 use crate::lexer::{Symbol, TokenKind};
 use crate::vocabulary::{is_keyword, is_reserved};
@@ -51,9 +51,13 @@ impl Parser<'_> {
                 self.position += 1;
                 Ok(Node::leaf(Expression::Literal(Literal::Text(text))))
             }
-            Some(TokenKind::QuotedIdentifier(_)) => self
-                .reference()
-                .map(|reference| Node::leaf(Expression::Reference(reference))),
+            Some(TokenKind::QuotedIdentifier(_)) => self.reference_leaf(),
+            Some(TokenKind::Invalid(ExpressionErrorKind::NumberOutOfRange(_)))
+                if self.reading == Reading::Grammar =>
+            {
+                self.position += 1;
+                Ok(Node::leaf(Expression::Literal(Literal::Null)))
+            }
             _ => Err(self.unexpected("an expression")),
         }
     }
@@ -81,6 +85,14 @@ impl Parser<'_> {
         }
         if is_reserved(word) {
             return Err(self.unexpected("an expression"));
+        }
+        self.reference_leaf()
+    }
+
+    /// A reference; with [`Reading::Grammar`], as the grammar reads it.
+    fn reference_leaf(&mut self) -> Parsed<Node> {
+        if self.reading == Reading::Grammar {
+            return self.grammar_reference();
         }
         self.reference()
             .map(|reference| Node::leaf(Expression::Reference(reference)))
@@ -190,6 +202,11 @@ impl Parser<'_> {
         self.expect_symbol(Symbol::LeftParenthesis)?;
         let operand = self.part(Self::expression)?;
         self.expect_keyword("AS")?;
+        if self.reading == Reading::Grammar {
+            self.type_name()?;
+            self.expect_symbol(Symbol::RightParenthesis)?;
+            return self.wrapped(operand);
+        }
         let target = self.cast_target()?;
         self.expect_symbol(Symbol::RightParenthesis)?;
         Ok(Node {

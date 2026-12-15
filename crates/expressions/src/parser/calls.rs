@@ -4,7 +4,7 @@
 
 use menura_model::expression::{Expression, ScalarFunction};
 
-use super::{Node, Parsed, Parser};
+use super::{Node, Parsed, Parser, Reading};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
 use crate::lexer::{Symbol, TokenKind};
 use crate::vocabulary::{Arity, is_keyword, scalar_function, scalar_function_name};
@@ -75,6 +75,9 @@ impl Parser<'_> {
     /// The steps on the way to the arguments hold no tree by value, so that each level of
     /// nested calls takes little stack.
     pub(super) fn call(&mut self, word: &str) -> Parsed<Node> {
+        if self.reading == Reading::Grammar {
+            return self.grammar_call(word);
+        }
         let start = self.next_span();
         match self.plain_call(word, start)? {
             Some(call) => self.finish_plain_call(start, call),

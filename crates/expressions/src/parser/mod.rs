@@ -11,6 +11,7 @@
 mod aggregates;
 mod calls;
 mod dates;
+mod grammar;
 mod literals;
 mod operators;
 mod primary;
@@ -67,6 +68,28 @@ pub fn parse(text: &str) -> Result<Expression, ExpressionError> {
     Parser::new(text, None).whole_text()
 }
 
+/// Reads `text` with the grammar (E0F-2.1) and the depth bound of E0F-2.2 only: a construct
+/// outside the subset is read as the grammar reads it, and reading goes on, so that a later
+/// problem of the grammar or of depth is still found. A windowed call is read the same way.
+///
+/// # Errors
+///
+/// The first problem from left to right (E0F-9.1): `E0F-01` when the grammar rejects the
+/// text, `E0F-02` ([`ExpressionErrorKind::TooDeep`]) when its syntax tree passes the bound.
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{ExpressionCode, check_grammar};
+/// assert!(check_grammar("RANDOM() + 1").is_ok());
+/// assert_eq!(check_grammar("RANDOM() + 1 1").unwrap_err().code(), ExpressionCode::Unparsable);
+/// ```
+pub fn check_grammar(text: &str) -> Result<(), ExpressionError> {
+    let mut parser = Parser::new(text, Some(Vec::new()));
+    parser.reading = Reading::Grammar;
+    parser.whole_text().map(drop)
+}
+
 /// Parses the text of a query filter (E1-3.2): as [`parse`], except that a windowed call (a
 /// call with `OVER`) is not an error of the language (E0F-2.4). Each one is recorded in
 /// [`FilterExpression::windowed_calls`], and parsing goes on, so that a later problem of the
@@ -106,6 +129,17 @@ struct Parser<'text> {
     /// `Some` in a query filter, where a windowed call is recorded; `None` where it is an
     /// error.
     windowed_calls: Option<Vec<WindowedCall>>,
+    /// Whether the constructs outside the subset are rejected or only read.
+    reading: Reading,
+}
+
+/// What the parser checks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reading {
+    /// The grammar, the depth bound and the subset (E0F-2.2).
+    Subset,
+    /// The grammar and the depth bound only ([`check_grammar`]).
+    Grammar,
 }
 
 impl<'text> Parser<'text> {
@@ -116,6 +150,7 @@ impl<'text> Parser<'text> {
             position: 0,
             open: 0,
             windowed_calls,
+            reading: Reading::Subset,
         }
     }
 

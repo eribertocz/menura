@@ -68,7 +68,8 @@ pub(crate) enum TokenKind {
     Number(Literal),
     /// Punctuation or an operator.
     Symbol(Symbol),
-    /// A lexical error; always the last token.
+    /// A lexical error; the last token, unless it is a number out of range, which is a whole
+    /// token of the grammar.
     Invalid(ExpressionErrorKind),
 }
 
@@ -79,7 +80,9 @@ pub(crate) struct Token {
     pub(crate) span: Span,
 }
 
-/// Splits `text` into tokens. The list stops after the first [`TokenKind::Invalid`] token.
+/// Splits `text` into tokens. The list stops after the first [`TokenKind::Invalid`] token that
+/// is not a number out of range ([`ExpressionErrorKind::NumberOutOfRange`]): the grammar reads
+/// that one as a number, and the tokens after it are still read ([`crate::check_grammar`]).
 pub(crate) fn tokenize(text: &str) -> Vec<Token> {
     let mut lexer = Lexer { text, position: 0 };
     let mut tokens = Vec::new();
@@ -91,7 +94,10 @@ pub(crate) fn tokenize(text: &str) -> Vec<Token> {
         let Some(token) = lexer.next_token() else {
             break;
         };
-        let invalid = matches!(token.kind, TokenKind::Invalid(_));
+        let invalid = matches!(
+            &token.kind,
+            TokenKind::Invalid(kind) if !matches!(kind, ExpressionErrorKind::NumberOutOfRange(_))
+        );
         tokens.push(token);
         if invalid {
             break;
