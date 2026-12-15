@@ -1,0 +1,7 @@
+id: sid-4-2-describe-001
+rules: [SID-4.2, BIZ-4.1, BIZ-4.3, BIZ-3.6, DSC-3.11, DSC-4.2, DSC-4.3]
+model: sid-biz-describe
+security_context: finance.json
+expect:
+  outcome: describe
+  document: "sid-4-2-describe-001.describe.json"
