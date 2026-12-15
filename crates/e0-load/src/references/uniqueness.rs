@@ -21,12 +21,13 @@ use crate::outline::{DeclaredName, ElementOutline, ModelOutline};
 ///
 /// A malformed delimited name has no reading (E0D-1.4): it gets one finding of its own and is
 /// left out of the length and duplicate checks. Key and relationship columns, and the names of
-/// dataset metrics, are declared names too and are checked for it.
+/// dataset metrics, are declared names too and are checked for it, for their length and for
+/// control characters (E0D-1.2), outside any uniqueness scope.
 pub(crate) fn name_findings(
     semantic_models: &[DeclaredName<'_>],
     model: &ModelOutline<'_>,
 ) -> Vec<Finding> {
-    let mut findings = unscoped_malformed_findings(model);
+    let mut findings = unscoped_findings(model);
     scope(semantic_models.iter(), "semantic model", &mut findings);
     let dataset_names = model
         .datasets
@@ -110,9 +111,11 @@ fn control_character(name: &DeclaredName<'_>) -> Option<Finding> {
     })
 }
 
-/// The findings of the malformed declared names that are not in a uniqueness scope: the key
-/// columns and dataset metric names of every dataset, then the columns of every relationship.
-fn unscoped_malformed_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
+/// The findings of the declared names that are not in a uniqueness scope: the key columns and
+/// dataset metric names of every dataset, then the columns of every relationship. Each is a
+/// declared name (E0D-1.4): malformed, longer than 128 characters, or with a control character
+/// (E0D-1.2).
+fn unscoped_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
     let dataset_names = model
         .datasets
         .iter()
@@ -123,11 +126,16 @@ fn unscoped_malformed_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
             .iter()
             .chain(&relationship.to_columns)
     });
-    dataset_names
-        .chain(relationship_columns)
-        .filter(|name| is_malformed(name.written.text))
-        .map(malformed)
-        .collect()
+    let mut findings = Vec::new();
+    for name in dataset_names.chain(relationship_columns) {
+        if is_malformed(name.written.text) {
+            findings.push(malformed(name));
+        } else {
+            findings.extend(too_long(name));
+            findings.extend(control_character(name));
+        }
+    }
+    findings
 }
 
 fn malformed(name: &DeclaredName<'_>) -> Finding {
