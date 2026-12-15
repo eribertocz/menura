@@ -3,8 +3,9 @@
 //! after a construct outside it.
 //!
 //! The grammar reads every call in its generic form, except the forms with a syntax of their
-//! own: `AGG(metric)`, `EXTRACT(part FROM x)` and `POSITION(a IN s)`. A node read here holds no
-//! meaningful tree: only its depth counts.
+//! own: `AGG(metric)`, `EXTRACT(part FROM x)` and `POSITION(a IN s)`. A windowed call is still
+//! an error (E0F-2.4), where its `OVER` clause ends. A node read here holds no meaningful tree:
+//! only its depth counts.
 
 use menura_model::expression::{Expression, Literal};
 

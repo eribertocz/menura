@@ -27,7 +27,6 @@ const OUTSIDE_SUBSET: &[&str] = &[
     "a.b(1)",
     "AGG(AGG(m))",
     "123456789012345678901234567890123456789012",
-    "SUM(a) OVER (PARTITION BY b)",
 ];
 
 fn nested(open: &str, depth: usize, inner: &str) -> String {
@@ -96,4 +95,30 @@ fn e1_4_11_the_grammar_reports_what_the_parser_reports_without_the_subset() {
         }
     }
     assert_eq!(check_grammar(&nested("(", 255, "1")), Ok(()));
+}
+
+#[test]
+fn e1_4_11_a_window_function_after_a_construct_outside_the_subset_is_found() {
+    for (text, window) in [
+        ("RANDOM() + SUM(1) OVER ()", "SUM(1) OVER ()"),
+        (
+            "a.b.c + FOO(*) OVER (ORDER BY a)",
+            "FOO(*) OVER (ORDER BY a)",
+        ),
+        ("RANDOM() + SUM(1) OVER () + 1 1", "SUM(1) OVER ()"),
+    ] {
+        let error = check_grammar(text).expect_err(text);
+        assert_eq!(
+            error.kind(),
+            &ExpressionErrorKind::WindowFunction,
+            "`{text}`"
+        );
+        assert_eq!(
+            &text[error.span().start..error.span().end],
+            window,
+            "`{text}`"
+        );
+    }
+    let error = check_grammar("RANDOM() + 1 1 + SUM(1) OVER ()").expect_err("syntax");
+    assert_eq!(error.code(), ExpressionCode::Unparsable, "{error}");
 }

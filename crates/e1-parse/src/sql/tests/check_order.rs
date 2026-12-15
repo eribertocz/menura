@@ -228,3 +228,28 @@ fn e1_4_5_an_over_deep_part_after_a_construct_outside_the_subset_is_eqry_05() {
         assert_eq!(error.pointer, "/sql");
     }
 }
+
+#[test]
+fn e1_4_11_a_window_function_after_a_construct_outside_the_subset_is_eqry_05() {
+    for sql in [
+        "SELECT status, RANDOM() + SUM(1) OVER () AS t, AGG(m) AS m FROM slice.sales GROUP BY 1",
+        "SELECT status, RANDOM() + SUM(1) OVER () + 1 1 AS t, AGG(m) AS m FROM slice.sales \
+         GROUP BY 1",
+        "SELECT AGG(m) AS m FROM slice.sales WHERE RANDOM() + SUM(1) OVER () > 1",
+    ] {
+        let error = error(sql);
+        assert_eq!(error.code, ParseErrorCode::Eqry05, "`{sql}`: {error}");
+        assert_eq!(error.pointer, "/sql");
+        assert!(
+            error.message.contains("window function"),
+            "{}",
+            error.message
+        );
+        let column = sql.find("SUM(1)").map_or(0, |offset| offset + 1);
+        assert!(
+            error.message.contains(&format!("line 1, column {column}")),
+            "{}",
+            error.message
+        );
+    }
+}

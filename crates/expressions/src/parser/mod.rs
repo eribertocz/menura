@@ -68,24 +68,28 @@ pub fn parse(text: &str) -> Result<Expression, ExpressionError> {
     Parser::new(text, None).whole_text()
 }
 
-/// Reads `text` with the grammar (E0F-2.1) and the depth bound of E0F-2.2 only: a construct
-/// outside the subset is read as the grammar reads it, and reading goes on, so that a later
-/// problem of the grammar or of depth is still found. A windowed call is read the same way.
+/// Reads `text` with the grammar (E0F-2.1), the depth bound of E0F-2.2 and the exclusion of
+/// window functions (E0F-2.4) only: any other construct outside the subset is read as the
+/// grammar reads it, and reading goes on, so that a later problem of the grammar, of depth or
+/// a window function is still found.
 ///
 /// # Errors
 ///
 /// The first problem from left to right (E0F-9.1): `E0F-01` when the grammar rejects the
-/// text, `E0F-02` ([`ExpressionErrorKind::TooDeep`]) when its syntax tree passes the bound.
+/// text, `E0F-02` when its syntax tree passes the bound ([`ExpressionErrorKind::TooDeep`]) or
+/// at a windowed call ([`ExpressionErrorKind::WindowFunction`]).
 ///
 /// # Examples
 ///
 /// ```
-/// use menura_expressions::{ExpressionCode, check_grammar};
+/// use menura_expressions::{ExpressionCode, ExpressionErrorKind, check_grammar};
 /// assert!(check_grammar("RANDOM() + 1").is_ok());
 /// assert_eq!(check_grammar("RANDOM() + 1 1").unwrap_err().code(), ExpressionCode::Unparsable);
+/// let window = check_grammar("RANDOM() + SUM(1) OVER ()").unwrap_err();
+/// assert_eq!(window.kind(), &ExpressionErrorKind::WindowFunction);
 /// ```
 pub fn check_grammar(text: &str) -> Result<(), ExpressionError> {
-    let mut parser = Parser::new(text, Some(Vec::new()));
+    let mut parser = Parser::new(text, None);
     parser.reading = Reading::Grammar;
     parser.whole_text().map(drop)
 }

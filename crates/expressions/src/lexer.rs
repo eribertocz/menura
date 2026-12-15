@@ -2,7 +2,9 @@
 //!
 //! Whitespace and comments (`-- …` to the end of the line, `/* … */`) separate tokens and leave
 //! no trace. A lexical error ends the token list with an [`TokenKind::Invalid`] token, so the
-//! parser reports errors strictly from left to right.
+//! parser reports errors strictly from left to right. A number out of range is the exception:
+//! it is a whole token of the grammar, so the tokens after it are still read
+//! ([`crate::check_grammar`]).
 
 use menura_model::expression::{
     DecimalLiteral, FloatLiteral, IntegerLiteral, Literal, MAXIMUM_EXACT_DIGITS,
