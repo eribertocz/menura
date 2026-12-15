@@ -81,11 +81,21 @@ struct Composer {
 /// a second document.
 pub(crate) fn compose(text: &str) -> Result<RawNode, ReadError> {
     let mut composer = Composer::default();
-    for event in Parser::new_from_str(text) {
+    for event in Parser::new_from_str_with_options(text, parser_options()) {
         let (event, span) = event.map_err(|error| parse_error(&error))?;
         composer.accept(event, &span)?;
     }
     Ok(composer.root.unwrap_or_else(empty_document))
+}
+
+/// The parser's own nesting limits, set to the bound of E0A-2.4 rather than left to the
+/// parser's defaults. They limit block and flow levels separately; the composer bounds their
+/// sum.
+fn parser_options() -> granit_parser::Options {
+    granit_parser::options! {
+        flow_nesting_limit: MAXIMUM_NESTING,
+        block_nesting_limit: MAXIMUM_NESTING,
+    }
 }
 
 impl Composer {
