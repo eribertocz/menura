@@ -63,7 +63,7 @@ their check runs.
 | 11 | `E_DEFERRED_WINDOWED_METRIC` | E2 |
 | 12 | `E_AMBIGUOUS_MEASURE_GRAIN` | E2 |
 | 12a | Any element marked unusable in E0 (E0-4 table): its query error code, in this order: `E0B-08`, `E0B-09`, `E0D-03`–`E0D-07`, `E0F-*`, `E0G-01`, `E0G-02`, `E0C-37`, `E0H-01` | E2 |
-| 12b | Filter typing (`E0F-03`–`E0F-08`, E2-3.6), `E2-01`, `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, then `E_INVALID_QUERY` for a relative range outside the years 0001–9999, then `EQRY-04`, then `EQRY-14` (RNK-3), in that order | E2 |
+| 12b | Typing of SQL `SELECT` items over `AGG(…)` terms (`E0F-03`–`E0F-08`, E1-4.2), in `SELECT` order, then filter typing (`E0F-03`–`E0F-08`, E2-3.6), `E2-01`, `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, then `E_INVALID_QUERY` for a relative range outside the years 0001–9999, then `EQRY-04`, then `EQRY-14` (RNK-3), in that order | E2 |
 | 12c | `E_NOT_YET_SUPPORTED`, before 1.0.0 only (VS-2; before 0.5.0, the SQL form is detected at row 1) | E2 |
 | 13 | `E_NO_PATH` | E3 |
 | 14 | `E_PARTIAL_DIMENSION_REACHABILITY` | E3 |
