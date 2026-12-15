@@ -173,6 +173,35 @@ fn e0f_9_3_exact_numbers_have_at_most_38_digits() {
 }
 
 #[test]
+fn e0f_9_3_numbers_with_an_exponent_are_finite_floats() {
+    assert_parses(&[
+        "1e308",
+        "1.7976931348623157e308",
+        "-1e308",
+        ".5e3",
+        "5.E2",
+        "1e-400",
+        "0e999999999",
+        "0.0e2147483647",
+    ]);
+    assert_code(
+        ExpressionCode::OutsideSubset,
+        &[
+            "1e400",
+            "-1e400",
+            "1.8e308",
+            "CAST(1e400 AS VARCHAR)",
+            "a + 1E2147483647",
+            "1e99999999999",
+        ],
+    );
+    assert_code(
+        ExpressionCode::Unparsable,
+        &["0e99999999999", "1e-99999999999", "1e"],
+    );
+}
+
+#[test]
 fn e0f_9_3_typed_literals_need_their_exact_form() {
     assert_code(
         ExpressionCode::Unparsable,

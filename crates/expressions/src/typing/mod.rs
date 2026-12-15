@@ -27,6 +27,7 @@ mod code;
 mod conversion;
 mod dates;
 mod functions;
+mod literal_range;
 mod numbers;
 mod operators;
 mod stop;

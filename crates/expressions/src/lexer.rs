@@ -221,12 +221,8 @@ impl Lexer<'_> {
             return invalid(ExpressionErrorKind::InvalidNumber);
         }
         match exponent {
-            Some(Some(exponent)) => FloatLiteral::new(&integer_digits, &fraction_digits, exponent)
-                .map_or_else(
-                    || invalid(ExpressionErrorKind::InvalidNumber),
-                    |number| TokenKind::Number(Literal::Float(number)),
-                ),
-            Some(None) => invalid(ExpressionErrorKind::InvalidNumber),
+            Some(exponent) => float(&integer_digits, &fraction_digits, exponent)
+                .map_or_else(invalid, |number| TokenKind::Number(Literal::Float(number))),
             None if integer_digits.len() + fraction_digits.len() > MAXIMUM_EXACT_DIGITS => {
                 invalid(ExpressionErrorKind::NumberOutOfRange)
             }
@@ -241,15 +237,19 @@ impl Lexer<'_> {
         }
     }
 
-    /// The exponent after `E`: an optional sign and digits that fit in an `i32`.
-    fn exponent(&mut self) -> Option<i32> {
+    /// The exponent after `E`: an optional sign and digits.
+    fn exponent(&mut self) -> Exponent {
         let negative = self.rest().starts_with('-');
         if self.rest().starts_with(['+', '-']) {
             self.position += 1;
         }
         let digits = self.take_digits();
-        let magnitude: i32 = digits.parse().ok()?;
-        Some(if negative { -magnitude } else { magnitude })
+        match digits.parse::<i32>() {
+            Ok(magnitude) if negative => Exponent::Fits(-magnitude),
+            Ok(magnitude) => Exponent::Fits(magnitude),
+            Err(_) if !negative && !digits.is_empty() => Exponent::TooLarge,
+            Err(_) => Exponent::Invalid,
+        }
     }
 
     /// Text between `quote` characters, with a doubled quote standing for one.
@@ -326,4 +326,62 @@ fn one_character_symbol(character: char) -> Option<Symbol> {
         '>' => Symbol::Greater,
         _ => return None,
     })
+}
+
+/// The float literal with these mantissa digits and `exponent` (E0F-9.3), or the kind of its
+/// error: a value outside the finite range of a 64-bit float is `E0F-02`.
+fn float(
+    integer_digits: &str,
+    fraction_digits: &str,
+    exponent: Exponent,
+) -> Result<FloatLiteral, fn(String) -> ExpressionErrorKind> {
+    match exponent {
+        Exponent::Fits(exponent) => {
+            match FloatLiteral::new(integer_digits, fraction_digits, exponent) {
+                None => Err(ExpressionErrorKind::InvalidNumber),
+                Some(number) if !is_finite(&number) => Err(ExpressionErrorKind::FloatOutOfRange),
+                Some(number) => Ok(number),
+            }
+        }
+        // A non-zero mantissa times a power of ten past `i32` is past every finite float.
+        Exponent::TooLarge if has_non_zero_digit(integer_digits, fraction_digits) => {
+            Err(ExpressionErrorKind::FloatOutOfRange)
+        }
+        Exponent::TooLarge | Exponent::Invalid => Err(ExpressionErrorKind::InvalidNumber),
+    }
+}
+
+/// The exponent of a number literal, as written after `E`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Exponent {
+    /// A power of ten that fits in an `i32`.
+    Fits(i32),
+    /// A positive power of ten past `i32`.
+    TooLarge,
+    /// No digits, or a negative power of ten past `i32`, which stays a malformed number.
+    Invalid,
+}
+
+/// Whether a mantissa written with `integer_digits` and `fraction_digits` is not zero.
+fn has_non_zero_digit(integer_digits: &str, fraction_digits: &str) -> bool {
+    integer_digits
+        .chars()
+        .chain(fraction_digits.chars())
+        .any(|digit| digit != '0')
+}
+
+/// Whether the value of `number` is within the finite range of a 64-bit float (E0F-9.3).
+///
+/// The value is read with the correctly rounded conversion of the standard library, so the
+/// answer depends only on the digits and the exponent.
+fn is_finite(number: &FloatLiteral) -> bool {
+    let or_zero = |digits: &str| if digits.is_empty() { "0" } else { digits }.to_owned();
+    format!(
+        "{}.{}e{}",
+        or_zero(number.integer_digits()),
+        or_zero(number.fraction_digits()),
+        number.exponent()
+    )
+    .parse::<f64>()
+    .is_ok_and(f64::is_finite)
 }

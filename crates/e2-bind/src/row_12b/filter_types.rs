@@ -1,6 +1,7 @@
-//! The first check of row 12b (E2-3.6): every filter is typed as in E0.f, and is boolean. The
-//! first filter in query order with a typing problem (`E0F-03` to `E0F-08`) is reported at
-//! that filter, with the E0.f code; a filter that is not boolean is `E0F-06`.
+//! The second check of row 12b (E2-3.6), after the SQL `SELECT` items: every filter is typed
+//! as in E0.f, and is boolean. The first filter in query order with a typing problem (`E0F-03`
+//! to `E0F-08`) is reported at that filter, with the E0.f code; a filter that is not boolean
+//! is `E0F-06`.
 
 use menura_contracts::types::common::LogicalType;
 use menura_expressions::typing::{
@@ -65,7 +66,7 @@ fn field_type(model: &InternalModel, reference: &Reference) -> Outcome<Typed> {
 }
 
 /// `value` as the typer writes it.
-fn typed(value: &TypedValue) -> Typed {
+pub(super) fn typed(value: &TypedValue) -> Typed {
     let value_type = match &value.value_type {
         ValueType::Null => ExpressionType::Null,
         ValueType::Logical(logical) => ExpressionType::Value(logical.clone()),

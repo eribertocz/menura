@@ -1,11 +1,14 @@
 //! `E0D-01`: duplicate names (E0D-1.3, E0D-2, DEV-2), names longer than 128 characters
-//! (E0D-1.2, DEV-9) and malformed delimited names (E0D-1.4).
+//! (E0D-1.2, DEV-9) or with a control character (E0D-1.2), and malformed delimited names
+//! (E0D-1.4).
 
 use std::collections::HashSet;
 
 use super::diagnostic::ReferenceCode;
 use super::finding::Finding;
-use crate::names::{MAXIMUM_LENGTH, identifier_text, is_malformed, is_too_long};
+use crate::names::{
+    MAXIMUM_LENGTH, has_control_character, identifier_text, is_malformed, is_too_long,
+};
 use crate::outline::{DeclaredName, ElementOutline, ModelOutline};
 
 /// Every `E0D-01` finding of the document: the names of every semantic model, selected or not,
@@ -65,6 +68,7 @@ fn scope<'outline, 'document: 'outline>(
             continue;
         }
         findings.extend(too_long(name));
+        findings.extend(control_character(name));
         if !seen.insert(&name.name) {
             findings.push(Finding::rejecting(
                 ReferenceCode::InvalidName,
@@ -87,6 +91,20 @@ fn too_long(name: &DeclaredName<'_>) -> Option<Finding> {
             format!(
                 "the name has {} characters; an identifier has at most {MAXIMUM_LENGTH}",
                 text.chars().count()
+            ),
+        )
+    })
+}
+
+fn control_character(name: &DeclaredName<'_>) -> Option<Finding> {
+    has_control_character(&identifier_text(name.written.text)).then(|| {
+        Finding::rejecting(
+            ReferenceCode::InvalidName,
+            &name.written,
+            format!(
+                "the name {:?} contains a control character (U+0000 to U+001F, or U+007F), \
+                 which no identifier may contain",
+                name.written.text
             ),
         )
     })
