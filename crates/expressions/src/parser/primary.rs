@@ -44,6 +44,8 @@ impl Parser<'_> {
         let kind = self.peek_kind_at(0).cloned();
         match kind {
             Some(TokenKind::Number(literal)) => {
+                let span = self.next_span();
+                self.literal_spans.push(span);
                 self.position += 1;
                 Ok(Node::leaf(Expression::Literal(literal)))
             }

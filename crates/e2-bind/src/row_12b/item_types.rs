@@ -32,7 +32,7 @@ pub(crate) fn check_item_types(
         let BoundMetricKind::Inline(expression) = &metric.kind else {
             continue;
         };
-        if let Err(Stop::Problem { code, message }) = type_expression(expression, &scope) {
+        if let Err(Stop::Problem { code, message, .. }) = type_expression(expression, &scope) {
             return Err(BindDiagnostic::new(
                 BindCode::ItemType(code),
                 format!("this SELECT item is not valid: {message}"),

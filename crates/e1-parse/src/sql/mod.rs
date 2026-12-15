@@ -230,5 +230,10 @@ fn query_filter(sql: &str, filter: &SqlExpression) -> Result<QueryFilter, Failur
         origin: location(sql, filter.start),
         expression: tree.clone(),
         windowed_calls: Vec::new(),
+        literal_origins: filter
+            .literal_offsets
+            .iter()
+            .map(|offset| location(sql, *offset))
+            .collect(),
     })
 }

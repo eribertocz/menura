@@ -44,7 +44,7 @@ pub(crate) fn check_row_12b(
     reference_date: Option<DateValue>,
 ) -> Result<Row12bBindings, BindError> {
     item_types::check_item_types(model, &query.columns)?;
-    filter_types::check_filter_types(model, &query.filters)?;
+    filter_types::check_filter_types(model, &query.filters, tree.filters())?;
     time_fields::check_time_fields(model, query)?;
     let grains = time_fields::assign_time_grains(query)?;
     let keys = order::output_keys(&query.columns, tree.rankings());

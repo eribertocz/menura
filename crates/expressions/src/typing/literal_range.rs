@@ -5,7 +5,8 @@ use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, Literal, UnaryOperator};
 
 use super::arithmetic::{Arithmetic, arithmetic};
-use super::stop::{Outcome, incompatible};
+use super::code::TypingCode;
+use super::stop::{Outcome, Stop};
 use super::value_type::{Typed, numeric};
 
 /// Checks that the type in which `left` and `right` are compared, the type E0F-5a gives their
@@ -35,11 +36,15 @@ pub(super) fn check_literal_operands(
         };
         let room = usize::from(precision.saturating_sub(scale));
         if integer_digits > room || fraction_digits > usize::from(scale) {
-            return incompatible(format!(
-                "the literal with {integer_digits} integer and {fraction_digits} fraction \
-                 digits does not fit decimal({precision},{scale}), the type in which it is \
-                 compared; a CAST of the other operand to a wider type compares it"
-            ));
+            return Err(Stop::Problem {
+                code: TypingCode::IncompatibleTypes,
+                message: format!(
+                    "the literal with {integer_digits} integer and {fraction_digits} fraction \
+                     digits does not fit decimal({precision},{scale}), the type in which it is \
+                     compared; a CAST of the other operand to a wider type compares it"
+                ),
+                literal: Some(std::ptr::from_ref(number_literal(operand)).addr()),
+            });
         }
     }
     Ok(())
@@ -64,7 +69,48 @@ fn literal_digits(expression: &Expression) -> Option<(usize, usize)> {
     }
 }
 
+/// The number literal of `expression`, an exact number literal possibly signed.
+fn number_literal(expression: &Expression) -> &Expression {
+    match expression {
+        Expression::Unary { operand, .. } => number_literal(operand),
+        _ => expression,
+    }
+}
+
 /// The number of digits of `digits` without its leading zeros.
 fn significant_length(digits: &str) -> usize {
     digits.trim_start_matches('0').len()
+}
+
+#[cfg(test)]
+mod tests {
+    use menura_model::expression::Reference;
+
+    use crate::parse;
+    use crate::typing::{Aggregates, Stop, Typed, TypingScope, decimal, type_expression};
+
+    /// The literal position of the problem of `text`, where every reference is decimal(38,2).
+    fn located_literal(text: &str) -> Option<usize> {
+        let resolve =
+            |_: &Reference| -> Result<Typed, Stop> { Ok(Typed::value(decimal(38, 2), false)) };
+        let scope = TypingScope::new(&resolve, Aggregates::NotAllowed);
+        match type_expression(&parse(text).unwrap(), &scope) {
+            Err(Stop::Problem { literal, .. }) => literal,
+            other => panic!("{text} must fail, not {other:?}"),
+        }
+    }
+
+    #[test]
+    fn e0f_3_1_the_problem_is_located_at_the_literal() {
+        let wide = "1".repeat(38);
+        assert_eq!(located_literal(&format!("a < {wide}")), Some(0));
+        assert_eq!(
+            located_literal(&format!("a > 1 AND (b < 2.5 OR c = -{wide})")),
+            Some(2)
+        );
+        assert_eq!(
+            located_literal(&format!("CAST(a AS DECIMAL(10, 2)) IN (3, {wide})")),
+            Some(1)
+        );
+    }
 }
