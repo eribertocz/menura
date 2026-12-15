@@ -9,7 +9,7 @@ an extension (population conditions, row policies, summary definitions).
 ## E0F-2 Language
 
 - **E0F-2.1** Expressions are tagged `ANSI_SQL` in Apache Ossie 0.1.1 and are interpreted with the semantics of the Apache Ossie expression language `OSSIE_SQL_2026`.
-- **E0F-2.2** The compiler accepts a **closed subset** of that language, because it cannot guarantee a result it cannot type and translate identically (P1). An expression outside the subset makes its element unusable (E0-4.1).
+- **E0F-2.2** The compiler accepts a **closed subset** of that language, because it cannot guarantee a result it cannot type and translate identically (P1). An expression outside the subset makes its element unusable (E0-4.1). The subset also bounds nesting: an expression whose syntax tree is deeper than 256 levels is outside it (`E0F-02`), wherever it is written (field, metric, extension, query filter). A literal, a reference and `*` have depth 1; every other construct (an operator, a function or aggregate call, `CASE`, `CAST`, a parenthesized expression) has depth one more than its deepest direct part, so `a AND b AND c` has depth 3 and `((a))` depth 3. The compiler stops reading an expression as soon as it passes the bound, so no input depth can exhaust its stack. Apache Ossie sets no such bound, and its suites stay far below it; this is an implementation limit of the compiler, not a change of meaning.
 
 | Category | Accepted |
 |---|---|

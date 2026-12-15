@@ -1,5 +1,7 @@
 //! The model description (DSC-2) and integrity checks (CHK-2) documents.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -109,6 +111,14 @@ pub struct DescribedDataset {
     /// relation, in the order of `metrics` (DSC-3.1); absent before contract version 1.3.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sql_metrics: Option<Vec<String>>,
+    /// The dataset's stable id, written as declared (SID-4.2); absent when it declares none
+    /// and before contract version 1.4.0 (DSC-3.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// The dataset's business metadata, as declared (BIZ-4.1); absent when it declares none
+    /// and before contract version 1.4.0 (DSC-3.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub business: Option<DatasetBusiness>,
 }
 
 /// An authorized field.
@@ -136,6 +146,14 @@ pub struct DescribedField {
         skip_serializing_if = "Option::is_none"
     )]
     pub ai_context: Option<AiContext>,
+    /// The field's stable id, written as declared (SID-4.2); absent when it declares none and
+    /// before contract version 1.4.0 (DSC-3.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// The field's business metadata, as declared (BIZ-4.1); absent when it declares none and
+    /// before contract version 1.4.0 (DSC-3.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub business: Option<Business>,
 }
 
 /// Kind of metric.
@@ -175,6 +193,89 @@ pub struct DescribedMetric {
         skip_serializing_if = "Option::is_none"
     )]
     pub ai_context: Option<AiContext>,
+    /// The metric's stable id, written as declared (SID-4.2); absent when it declares none and
+    /// before contract version 1.4.0 (DSC-3.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// The metric's business metadata, as declared (BIZ-4.1); absent when it declares none and
+    /// before contract version 1.4.0 (DSC-3.11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub business: Option<Business>,
+}
+
+/// The business metadata of a described field or metric (BIZ-2, BIZ-4.1): every member as
+/// declared, strings unchanged (BIZ-3.6). It carries no trust label (BIZ-4.3).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Business {
+    /// The unit of every value of the element (BIZ-2.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<BusinessUnit>,
+    /// Who is accountable for the element's definition (BIZ-2.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    /// The certification status of the element (BIZ-2.3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certification: Option<Certification>,
+    /// Name, description and synonyms by language tag (BIZ-2.4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub translations: Option<BTreeMap<String, Translation>>,
+}
+
+/// The business metadata of a described dataset: that of [`Business`] without `unit`
+/// (BIZ-2.1, BIZ-4.1).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DatasetBusiness {
+    /// Who is accountable for the dataset's definition (BIZ-2.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    /// The certification status of the dataset (BIZ-2.3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certification: Option<Certification>,
+    /// Name, description and synonyms by language tag (BIZ-2.4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub translations: Option<BTreeMap<String, Translation>>,
+}
+
+/// The unit of an element's values, in exactly one code system (BIZ-2.1).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum BusinessUnit {
+    /// An ISO 4217 alphabetic currency code, such as `EUR` (BIZ-3.1).
+    Currency(String),
+    /// A code of the Unified Code for Units of Measure, such as `kg` (BIZ-3.2).
+    Ucum(String),
+}
+
+/// The certification of an element (BIZ-2.3).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Certification {
+    /// `draft`, `certified` or `deprecated`; open text in the contract, so that a later status
+    /// is a minor version.
+    pub status: String,
+    /// The date of that status, `YYYY-MM-DD` (BIZ-3.5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    /// Who decided it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authority: Option<String>,
+}
+
+/// An element's name, description and synonyms in one language (BIZ-2.4).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Translation {
+    /// The name to show in that language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    /// The description in that language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// The element's synonyms in that language, in declared order (BIZ-3.6).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub synonyms: Option<Vec<String>>,
 }
 
 /// A dataset pair with more than one path, with two witness paths.

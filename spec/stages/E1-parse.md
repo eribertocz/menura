@@ -40,7 +40,7 @@ covered by the Layer 2 suite cases that test it.
 - **E1-4.2** An arithmetic expression over `AGG(…)` terms is evaluated per group after the terms, with the default derived-metric rules (division by zero yields NULL, DEV-6). Each `SELECT` item that is a scalar expression over `AGG(…)` terms is typed as a derived metric expression is (E0F, with each `AGG(metric)` of the metric's result type): a typing problem is reported with its E0F code (`E0F-03` to `E0F-08`) at E2-5 row 12b, located at `/sql`, so `AGG(m) LIKE '%'` over a numeric metric is `E0F-03`.
 - **E1-4.3** Result columns keep the `SELECT` order.
 - **E1-4.4** `DATE_TRUNC('<grain>', x)` has the semantics of QRY-4.1: ISO weeks starting Monday, truncation in the query `time_zone`.
-- **E1-4.5** A SQL text that does not parse is `EQRY-05`, located at `/sql`; the message gives the line and column of the failure within the SQL text, counted in code points.
+- **E1-4.5** A SQL text that does not parse is `EQRY-05`, located at `/sql`; so is a text with an expression deeper than the bound of E0F-2.2, which the parser stops reading as soon as it passes the bound; the message gives the line and column of the failure within the SQL text, counted in code points.
 - **E1-4.6** A query with no `AGG(…)` item is `EQRY-05`.
 - **E1-4.7** A non-aggregated `SELECT` item that `GROUP BY` does not list, or a `GROUP BY` position outside the `SELECT` items, is `EQRY-05`.
 - **E1-4.8** A `SELECT` item that mixes field references with `AGG(…)` terms is `EQRY-05`.
