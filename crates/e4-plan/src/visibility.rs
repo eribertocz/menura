@@ -18,6 +18,7 @@ use crate::coverage::{PlacedCoverage, placed_coverage};
 use crate::error::{InvariantViolation, PlanError};
 use crate::followed::PolicyGraph;
 use crate::joins::coverage;
+use crate::layout::key_name;
 use crate::policy_visits::{RowFilter, RowFilters};
 use crate::rewrite::rewrite;
 use crate::scan::scan;
@@ -37,7 +38,7 @@ pub(crate) struct Visibility<'plan> {
 
 impl Visibility<'_> {
     /// The fields of `dataset` its visible rows read over its own `Scan`: those of its own row
-    /// filter, then the `from_columns` of every relationship it follows.
+    /// filter, then the [`key_name`] of the `from_columns` of every relationship it follows.
     ///
     /// # Errors
     ///
@@ -98,7 +99,12 @@ impl Visibility<'_> {
                 .relationship(&edge.relationship)
                 .ok_or_else(|| unknown_relationship(dataset))?
                 .leaving(&edge.from);
-            fields.extend(relationship.from_columns.iter().cloned());
+            fields.extend(
+                relationship
+                    .from_columns
+                    .iter()
+                    .map(|key| key_name(dataset, key)),
+            );
             if let Some(range) = self.model.temporal_range(&relationship) {
                 fields.push(range.from_time.clone());
             }
@@ -199,11 +205,11 @@ impl Visibility<'_> {
         let relationship = relationship.as_ref();
         let origin = Origin::Model(relationship.location.clone());
         let related = self.related_dataset(edge, &origin)?;
-        let on = key_pairs(relationship, prefix);
+        let on = key_pairs(relationship, dataset, related, prefix);
         let placed = self.placed(relationship, prefix, &origin)?;
         let mut related_chain = chain.to_vec();
         related_chain.push(related.name.clone());
-        let all_fields = related_fields(relationship, placed.as_ref());
+        let all_fields = related_fields(relationship, related, placed.as_ref());
         let mut visible_fields = all_fields.clone();
         visible_fields.extend(self.fields_on_chain(related, &related_chain)?);
         let related_all = scan(related, &all_fields, self.catalog, None)?;
@@ -233,13 +239,19 @@ impl Visibility<'_> {
     }
 }
 
-/// The fields the `Scan`s of the related dataset of a `SemiJoin` along `relationship` read:
-/// its `to_columns`, then the range of `placed` when it is temporal.
+/// The columns the `Scan`s of `related`, the related dataset of a `SemiJoin` along
+/// `relationship`, read: the [`key_name`] of each of its `to_columns`, then the range of
+/// `placed` when it is temporal.
 fn related_fields(
     relationship: &Relationship,
+    related: &Dataset,
     placed: Option<&PlacedCoverage>,
 ) -> Vec<NormalizedName> {
-    let mut fields = relationship.to_columns.clone();
+    let mut fields: Vec<NormalizedName> = relationship
+        .to_columns
+        .iter()
+        .map(|key| key_name(related, key))
+        .collect();
     if let Some(placed) = placed {
         for column in [&placed.valid_from, &placed.valid_to] {
             fields.push(NormalizedName::new(column.as_str()));
@@ -248,16 +260,23 @@ fn related_fields(
     fields
 }
 
-/// The equalities of `relationship`: each `from_columns` field as a column of the input
-/// under `prefix`, with its paired `to_columns` field of the related dataset.
-fn key_pairs(relationship: &Relationship, prefix: Option<&ColumnPrefix>) -> Vec<JoinCondition> {
+/// The equalities of `relationship` from `dataset` to `related`: the [`key_name`] of each
+/// `from_columns` key of `dataset` as a column of the input under `prefix`, with the
+/// [`key_name`] of its paired `to_columns` key of `related`. A key that is a source column and
+/// not a field is read under the source prefix of its dataset (E0D-3.1).
+fn key_pairs(
+    relationship: &Relationship,
+    dataset: &Dataset,
+    related: &Dataset,
+    prefix: Option<&ColumnPrefix>,
+) -> Vec<JoinCondition> {
     relationship
         .from_columns
         .iter()
         .zip(&relationship.to_columns)
         .map(|(from, to)| JoinCondition {
-            left: column_of(from, prefix),
-            right: ColumnName::new(to.as_str()),
+            left: column_of(&key_name(dataset, from), prefix),
+            right: ColumnName::new(key_name(related, to).as_str()),
         })
         .collect()
 }
