@@ -39,7 +39,8 @@ struct Constructor {
     anchored: BTreeMap<usize, Node>,
     /// The nodes the aliases expanded so far have added.
     budget: ExpansionBudget,
-    /// The level of the node being constructed; the root is at level 1.
+    /// The collections that contain the node being constructed, plus one: the root is at
+    /// level 1, and a collection at level `n` is nested `n` levels deep.
     level: usize,
 }
 
@@ -84,7 +85,8 @@ impl Constructor {
         let node = self.anchored.get(&anchor).cloned().ok_or_else(|| {
             ReadError::unconstructible(location, "the alias refers to a node that contains it")
         })?;
-        self.budget.expand(&node, self.level, location)?;
+        self.budget
+            .expand(&node, self.level.saturating_sub(1), location)?;
         Ok(node)
     }
 
@@ -99,7 +101,7 @@ impl Constructor {
                     return Err(duplicate_key(raw_key.location));
                 }
                 merge_key_seen = true;
-                merged = self.merged_entries(raw_value)?;
+                merged = self.merged_source_entries(raw_value)?;
                 continue;
             }
             let key = self.key(raw_key)?;
@@ -124,6 +126,21 @@ impl Constructor {
             ));
         }
         Ok(key)
+    }
+
+    /// The entries a merge key brings, constructed so that the expansion bound counts each
+    /// merged entry at the level it takes in the mapping it joins: one level above a merged
+    /// mapping, which is not itself in the tree, and two above a mapping in a merged sequence.
+    fn merged_source_entries(&mut self, raw: &RawNode) -> Result<Vec<Entry>, ReadError> {
+        let lift = match raw.content {
+            RawContent::Sequence(_) => 2,
+            _ => 1,
+        };
+        let level = self.level;
+        self.level = level.saturating_sub(lift);
+        let entries = self.merged_entries(raw);
+        self.level = level;
+        entries
     }
 
     /// The entries a merge key brings, in the order that makes the earlier mapping win.
