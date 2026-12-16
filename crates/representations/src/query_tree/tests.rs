@@ -40,6 +40,7 @@ fn every_element() -> QueryTreeParts {
             expression: true_literal(),
             windowed_calls: Vec::new(),
             origin: at("/query/filter"),
+            literal_origins: Vec::new(),
         }],
         time_grains: Vec::new(),
         date_range: Some(QueryDateRange {

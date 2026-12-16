@@ -5,6 +5,7 @@ use menura_model::expression::{BinaryOperator, CaseBranch, Expression, UnaryOper
 
 use super::arithmetic::{Arithmetic, arithmetic, widened};
 use super::conversion::common_type;
+use super::literal_range::check_literal_operands;
 use super::stop::{Outcome, Stop, incompatible, untyped_null};
 use super::typer::{TypingScope, any_nullable, expect_numeric, expect_text};
 use super::value_type::{ExpressionType, Typed, describe};
@@ -27,7 +28,7 @@ impl TypingScope<'_> {
             Expression::InList { operand, list, .. } => self.in_list(operand, list),
             Expression::Between {
                 operand, low, high, ..
-            } => comparison(&self.types_of_all(&[operand, low, high])?),
+            } => self.compared(operand, &[low, high]),
             Expression::Like {
                 operand, pattern, ..
             } => self.like(operand, pattern),
@@ -46,15 +47,28 @@ impl TypingScope<'_> {
     }
 
     fn distinct_from(&self, left: &Expression, right: &Expression) -> Outcome<Typed> {
-        let operands = self.types_of_all(&[left, right])?;
-        comparable(&operands)?;
+        self.compared(left, &[right])?;
         Ok(Typed::value(LogicalType::Boolean, false))
     }
 
     fn in_list(&self, operand: &Expression, list: &[Expression]) -> Outcome<Typed> {
-        let operands = self.types_of_all(&[operand])?;
-        let operands = [operands, self.types_of(list)?].concat();
-        comparison(&operands)
+        let values: Vec<&Expression> = list.iter().collect();
+        self.compared(operand, &values)
+    }
+
+    /// `operand` compared with each of `values` (E0F-3.1): a boolean, NULL when any operand
+    /// is.
+    fn compared(&self, operand: &Expression, values: &[&Expression]) -> Outcome<Typed> {
+        let expressions = [&[operand], values].concat();
+        let operands = self.types_of_all(&expressions)?;
+        let typed = comparison(&operands)?;
+        let Some((operand_type, value_types)) = operands.split_first() else {
+            return Err(Stop::ReportedElsewhere);
+        };
+        for (value, value_type) in values.iter().zip(value_types) {
+            check_literal_operands((operand, operand_type), (value, value_type))?;
+        }
+        Ok(typed)
     }
 
     fn like(&self, operand: &Expression, pattern: &Expression) -> Outcome<Typed> {
@@ -108,7 +122,7 @@ impl TypingScope<'_> {
             }
             BinaryOperator::Divide => self.arithmetic(operator, Arithmetic::Divide, left, right),
             BinaryOperator::Concatenate => self.concatenation(left, right),
-            _ => comparison(&self.types_of_all(&[left, right])?),
+            _ => self.compared(left, &[right]),
         }
     }
 
@@ -155,7 +169,10 @@ impl TypingScope<'_> {
             match &compared {
                 Some(compared) => {
                     let value = self.type_of(&branch.condition)?;
-                    comparable(&[compared.clone(), value])?;
+                    comparable(&[compared.clone(), value.clone()])?;
+                    if let Some(operand) = operand {
+                        check_literal_operands((operand, compared), (&branch.condition, &value))?;
+                    }
                 }
                 None => {
                     self.condition(&branch.condition, "a WHEN condition")?;

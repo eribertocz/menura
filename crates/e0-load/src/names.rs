@@ -96,11 +96,21 @@ pub(crate) fn is_too_long(text: &str) -> bool {
     text.chars().nth(MAXIMUM_LENGTH).is_some()
 }
 
+/// Whether the identifier text `text` contains a control character, U+0000 to U+001F or
+/// U+007F, which no identifier may contain (E0D-1.2).
+pub(crate) fn has_control_character(text: &str) -> bool {
+    text.chars()
+        .any(|character| character <= '\u{1F}' || character == '\u{7F}')
+}
+
 #[cfg(test)]
 mod tests {
     use menura_model::expression::Identifier;
 
-    use super::{MAXIMUM_LENGTH, Name, identifier_text, is_delimited, is_malformed, is_too_long};
+    use super::{
+        MAXIMUM_LENGTH, Name, has_control_character, identifier_text, is_delimited, is_malformed,
+        is_too_long,
+    };
 
     fn regular(text: &str) -> Identifier {
         Identifier::regular(text).expect("a regular identifier")
@@ -147,6 +157,19 @@ mod tests {
         assert!(is_too_long(&"a".repeat(MAXIMUM_LENGTH + 1)));
         let quoted = format!("\"{}\"", "a".repeat(MAXIMUM_LENGTH));
         assert!(!is_too_long(&identifier_text(&quoted)));
+    }
+
+    #[test]
+    fn e0d_1_2_no_control_character() {
+        for text in ["a\u{0}b", "a\u{1F}", "\u{7F}", "tab\there", "line\n"] {
+            assert!(
+                has_control_character(text),
+                "{text:?} has a control character"
+            );
+        }
+        for text in ["orders", "a b", "\u{80}", "~", "straße"] {
+            assert!(!has_control_character(text), "{text:?} has none");
+        }
     }
 
     #[test]

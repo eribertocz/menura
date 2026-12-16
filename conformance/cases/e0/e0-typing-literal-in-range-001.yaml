@@ -1,0 +1,19 @@
+id: e0-typing-literal-in-range-001
+rules: [E0F-3.1]
+model: e0-literal-range
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+    filter: "orders.whole_amount < 12345678901234567890123456789012345678"
+expect:
+  outcome: plan
+  sql_clickhouse: e0-typing-literal-in-range-001.clickhouse.sql
+  warnings: [W0F-01]
+  rows: e0-typing-literal-in-range-001.csv
+  row_order: any
