@@ -11,6 +11,7 @@
 mod aggregates;
 mod calls;
 mod dates;
+mod grammar;
 mod literals;
 mod operators;
 mod primary;
@@ -67,6 +68,32 @@ pub fn parse(text: &str) -> Result<Expression, ExpressionError> {
     Parser::new(text, None).whole_text()
 }
 
+/// Reads `text` with the grammar (E0F-2.1), the depth bound of E0F-2.2 and the exclusion of
+/// window functions (E0F-2.4) only: any other construct outside the subset is read as the
+/// grammar reads it, and reading goes on, so that a later problem of the grammar, of depth or
+/// a window function is still found.
+///
+/// # Errors
+///
+/// The first problem from left to right (E0F-9.1): `E0F-01` when the grammar rejects the
+/// text, `E0F-02` when its syntax tree passes the bound ([`ExpressionErrorKind::TooDeep`]) or
+/// at a windowed call ([`ExpressionErrorKind::WindowFunction`]).
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{ExpressionCode, ExpressionErrorKind, check_grammar};
+/// assert!(check_grammar("RANDOM() + 1").is_ok());
+/// assert_eq!(check_grammar("RANDOM() + 1 1").unwrap_err().code(), ExpressionCode::Unparsable);
+/// let window = check_grammar("RANDOM() + SUM(1) OVER ()").unwrap_err();
+/// assert_eq!(window.kind(), &ExpressionErrorKind::WindowFunction);
+/// ```
+pub fn check_grammar(text: &str) -> Result<(), ExpressionError> {
+    let mut parser = Parser::new(text, None);
+    parser.reading = Reading::Grammar;
+    parser.whole_text().map(drop)
+}
+
 /// Parses the text of a query filter (E1-3.2): as [`parse`], except that a windowed call (a
 /// call with `OVER`) is not an error of the language (E0F-2.4). Each one is recorded in
 /// [`FilterExpression::windowed_calls`], and parsing goes on, so that a later problem of the
@@ -95,6 +122,28 @@ pub fn parse_filter(text: &str) -> Result<FilterExpression, ExpressionError> {
     })
 }
 
+/// Parses `ANSI_SQL` expression text as [`parse`] does, and returns with the tree the span of
+/// each of its number literals in the text, in written order: the order of
+/// [`number_literals`](crate::number_literals), so that a problem located at a literal can be
+/// located in the text (E0F-3.1).
+///
+/// # Errors
+///
+/// The errors of [`parse`].
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{Span, parse_with_literal_spans};
+/// let (_, spans) = parse_with_literal_spans("a > 10 AND b < 2.5").unwrap();
+/// assert_eq!(spans, [Span { start: 4, end: 6 }, Span { start: 15, end: 18 }]);
+/// ```
+pub fn parse_with_literal_spans(text: &str) -> Result<(Expression, Vec<Span>), ExpressionError> {
+    let mut parser = Parser::new(text, None);
+    let expression = parser.whole_text()?;
+    Ok((expression, parser.literal_spans))
+}
+
 /// The parser's state: the tokens, the index of the next one, the constructs open around it,
 /// and, in a query filter, the windowed calls read so far.
 struct Parser<'text> {
@@ -106,6 +155,19 @@ struct Parser<'text> {
     /// `Some` in a query filter, where a windowed call is recorded; `None` where it is an
     /// error.
     windowed_calls: Option<Vec<WindowedCall>>,
+    /// Whether the constructs outside the subset are rejected or only read.
+    reading: Reading,
+    /// The spans of the number literals read so far, in written order.
+    literal_spans: Vec<Span>,
+}
+
+/// What the parser checks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reading {
+    /// The grammar, the depth bound and the subset (E0F-2.2).
+    Subset,
+    /// The grammar and the depth bound only ([`check_grammar`]).
+    Grammar,
 }
 
 impl<'text> Parser<'text> {
@@ -116,6 +178,8 @@ impl<'text> Parser<'text> {
             position: 0,
             open: 0,
             windowed_calls,
+            reading: Reading::Subset,
+            literal_spans: Vec::new(),
         }
     }
 

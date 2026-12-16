@@ -1,0 +1,13 @@
+id: e1-sql-literal-out-of-range-001
+rules: [E0F-3.1, E0F-03, E2-3.6, PLN-5]
+model: e0-literal-range
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT status, AGG(total_amount) AS total_amount\nFROM e0_literal_range.orders\nWHERE amount > 0 AND cents_amount < 12345678901234567890123456789012345678\nGROUP BY status"
+expect:
+  outcome: "error"
+  error: "E0F-03"
+  location: {document: query, pointer: /sql, line: 3, column: 37}

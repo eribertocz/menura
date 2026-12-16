@@ -1,0 +1,6 @@
+id: e0-read-nesting-bound-003
+rules: [E0A-2.4]
+model: e0-read-nesting-bound-003
+expect:
+  outcome: load_error
+  error: E0B-04

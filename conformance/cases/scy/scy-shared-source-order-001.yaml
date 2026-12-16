@@ -1,0 +1,8 @@
+id: scy-shared-source-order-001
+rules: [SCY-5.1.8, E0-4.3]
+model: scy-shared-source-order
+security_context: not-admitted.json
+expect:
+  outcome: describe
+  warnings: [W0C-41, W0D-01, W0C-42, W0C-42]
+  document: scy-shared-source-order-001.describe.json

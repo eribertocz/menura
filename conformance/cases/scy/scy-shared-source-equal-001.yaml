@@ -1,0 +1,7 @@
+id: scy-shared-source-equal-001
+rules: [SCY-5.1.8, SCY-3.1a]
+model: scy-shared-source-equal
+security_context: not-admitted.json
+expect:
+  outcome: describe
+  document: scy-shared-source-equal-001.describe.json
