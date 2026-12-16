@@ -3,6 +3,7 @@
 
 use std::ops::Range;
 
+use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::{Expression, Identifier, Reference};
 
 use super::expression::{SqlExpression, parse_expression};
@@ -131,6 +132,6 @@ pub(super) fn comparison_name(identifier: &Identifier) -> String {
     if identifier.is_delimited() {
         identifier.text().to_owned()
     } else {
-        identifier.text().to_uppercase()
+        normalize_unquoted_identifier(identifier.text())
     }
 }
