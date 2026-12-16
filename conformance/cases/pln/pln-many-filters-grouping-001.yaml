@@ -1,0 +1,20 @@
+id: pln-many-filters-grouping-001
+rules: [PLN-5.1a, E4-4.0d]
+model: slice
+security_context: auditor.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region"]
+    metrics:
+      - {"metric": "sale_count", "alias": "sale_count"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "filters": ["sales.quantity >= 1", "sales.amount < 30", "sales.voided = FALSE", "sales.amount > 5"]}}
+expect:
+  outcome: "plan"
+  sql: pln-many-filters-grouping-001.sql
+  sql_clickhouse: pln-many-filters-grouping-001.clickhouse.sql
+  row_order: "any"
+  rows: "pln-many-filters-grouping-001.csv"
