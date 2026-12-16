@@ -1,0 +1,19 @@
+id: multi-propagation-source-key-002
+rules: [E4-6.1, E4-4.0b, E4-6.5, PLN-5.1a]
+model: multi-propagation-source-key
+security_context: clerk.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.segment"]
+    metrics:
+      - {"metric": "order_count", "alias": "order_count"}
+      - {"metric": "total_amount", "alias": "total_amount"}
+expect:
+  outcome: "plan"
+  sql_clickhouse: multi-propagation-source-key-002.clickhouse.sql
+  sql: "multi-propagation-source-key-002.sql"
+  rows: "multi-propagation-source-key-002.csv"
+  row_order: "any"

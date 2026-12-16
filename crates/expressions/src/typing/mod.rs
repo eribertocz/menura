@@ -27,6 +27,7 @@ mod code;
 mod conversion;
 mod dates;
 mod functions;
+mod literal_range;
 mod numbers;
 mod operators;
 mod stop;
@@ -42,6 +43,8 @@ pub use value_type::{
 
 use menura_model::expression::Expression;
 
+use crate::written_order::number_literals;
+
 /// The type and nullability of `expression` in `scope`, or why it has none: the first typing
 /// problem in written order, with its code (E0F-8), or [`Stop::ReportedElsewhere`] when it
 /// reads something the scope leaves to another check.
@@ -51,5 +54,24 @@ use menura_model::expression::Expression;
 /// [`Stop::Problem`] for a typing problem (`E0F-02` to `E0F-08`), and
 /// [`Stop::ReportedElsewhere`] when the scope gives a reference no type.
 pub fn type_expression(expression: &Expression, scope: &TypingScope<'_>) -> Outcome<Typed> {
-    scope.type_of(expression)
+    scope.type_of(expression).map_err(|stop| match stop {
+        Stop::Problem {
+            code,
+            message,
+            literal,
+        } => Stop::Problem {
+            code,
+            message,
+            literal: literal.and_then(|address| literal_ordinal(expression, address)),
+        },
+        Stop::ReportedElsewhere => Stop::ReportedElsewhere,
+    })
+}
+
+/// The position, in written order, of the number literal of `expression` at `address`, which
+/// the typer gives a problem located at a literal (E0F-3.1).
+fn literal_ordinal(expression: &Expression, address: usize) -> Option<usize> {
+    number_literals(expression)
+        .iter()
+        .position(|literal| std::ptr::from_ref(*literal).addr() == address)
 }

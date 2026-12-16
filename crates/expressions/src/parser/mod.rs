@@ -95,6 +95,28 @@ pub fn parse_filter(text: &str) -> Result<FilterExpression, ExpressionError> {
     })
 }
 
+/// Parses `ANSI_SQL` expression text as [`parse`] does, and returns with the tree the span of
+/// each of its number literals in the text, in written order: the order of
+/// [`number_literals`](crate::number_literals), so that a problem located at a literal can be
+/// located in the text (E0F-3.1).
+///
+/// # Errors
+///
+/// The errors of [`parse`].
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{Span, parse_with_literal_spans};
+/// let (_, spans) = parse_with_literal_spans("a > 10 AND b < 2.5").unwrap();
+/// assert_eq!(spans, [Span { start: 4, end: 6 }, Span { start: 15, end: 18 }]);
+/// ```
+pub fn parse_with_literal_spans(text: &str) -> Result<(Expression, Vec<Span>), ExpressionError> {
+    let mut parser = Parser::new(text, None);
+    let expression = parser.whole_text()?;
+    Ok((expression, parser.literal_spans))
+}
+
 /// The parser's state: the tokens, the index of the next one, the constructs open around it,
 /// and, in a query filter, the windowed calls read so far.
 struct Parser<'text> {
@@ -106,6 +128,8 @@ struct Parser<'text> {
     /// `Some` in a query filter, where a windowed call is recorded; `None` where it is an
     /// error.
     windowed_calls: Option<Vec<WindowedCall>>,
+    /// The spans of the number literals read so far, in written order.
+    literal_spans: Vec<Span>,
 }
 
 impl<'text> Parser<'text> {
@@ -116,6 +140,7 @@ impl<'text> Parser<'text> {
             position: 0,
             open: 0,
             windowed_calls,
+            literal_spans: Vec::new(),
         }
     }
 

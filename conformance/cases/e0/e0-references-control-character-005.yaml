@@ -1,0 +1,8 @@
+id: e0-references-control-character-005
+rules: [E0D-1.2, E0D-01]
+model: e0-references-control-character-005
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0D-01
+  location: {document: model, pointer: /name}

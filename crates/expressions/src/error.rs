@@ -65,6 +65,9 @@ pub enum ExpressionErrorKind {
     InvalidNumber(String),
     /// An exact number with more than 38 digits (E0F-9.3). `E0F-02`.
     NumberOutOfRange(String),
+    /// A number with an exponent whose value is outside the finite range of a 64-bit float,
+    /// such as `1e400` (E0F-9.3). `E0F-02`.
+    FloatOutOfRange(String),
     /// A `DATE` literal whose text is not a valid `YYYY-MM-DD` date. `E0F-01`.
     InvalidDate(String),
     /// A `TIME` literal whose text is not a valid `HH:MM:SS[.fraction]`. `E0F-01`.
@@ -132,6 +135,7 @@ impl ExpressionErrorKind {
             | Self::UnexpectedToken { .. }
             | Self::UnexpectedEnd { .. } => ExpressionCode::Unparsable,
             Self::NumberOutOfRange(_)
+            | Self::FloatOutOfRange(_)
             | Self::UnsupportedDatePart(_)
             | Self::UnsupportedFunction(_)
             | Self::UnsupportedConstruct(_)
@@ -160,6 +164,7 @@ impl fmt::Display for ExpressionErrorKind {
             Self::NumberOutOfRange(text) => {
                 write!(formatter, "number {text} has more than 38 digits")
             }
+            Self::FloatOutOfRange(text) => write!(formatter, "number {text} is not a finite float"),
             Self::InvalidTime(text) => write!(formatter, "invalid TIME literal '{text}'"),
             Self::UnsupportedDatePart(part) => {
                 write!(formatter, "date part {part} is outside the accepted subset")
@@ -188,12 +193,10 @@ impl fmt::Display for ExpressionErrorKind {
             Self::WindowFunction => {
                 formatter.write_str("window functions are not part of version 1")
             }
-            Self::TooDeep { maximum } => {
-                write!(
-                    formatter,
-                    "the expression is nested deeper than {maximum} levels"
-                )
-            }
+            Self::TooDeep { maximum } => write!(
+                formatter,
+                "the expression is nested deeper than {maximum} levels"
+            ),
         }
     }
 }

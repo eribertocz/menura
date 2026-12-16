@@ -1,11 +1,14 @@
 //! `E0D-01`: duplicate names (E0D-1.3, E0D-2, DEV-2), names longer than 128 characters
-//! (E0D-1.2, DEV-9) and malformed delimited names (E0D-1.4).
+//! (E0D-1.2, DEV-9) or with a control character (E0D-1.2), and malformed delimited names
+//! (E0D-1.4).
 
 use std::collections::HashSet;
 
 use super::diagnostic::ReferenceCode;
 use super::finding::Finding;
-use crate::names::{MAXIMUM_LENGTH, identifier_text, is_malformed, is_too_long};
+use crate::names::{
+    MAXIMUM_LENGTH, has_control_character, identifier_text, is_malformed, is_too_long,
+};
 use crate::outline::{DeclaredName, ElementOutline, ModelOutline};
 
 /// Every `E0D-01` finding of the document: the names of every semantic model, selected or not,
@@ -18,12 +21,13 @@ use crate::outline::{DeclaredName, ElementOutline, ModelOutline};
 ///
 /// A malformed delimited name has no reading (E0D-1.4): it gets one finding of its own and is
 /// left out of the length and duplicate checks. Key and relationship columns, and the names of
-/// dataset metrics, are declared names too and are checked for it.
+/// dataset metrics, are declared names too and are checked for it, for their length and for
+/// control characters (E0D-1.2), outside any uniqueness scope.
 pub(crate) fn name_findings(
     semantic_models: &[DeclaredName<'_>],
     model: &ModelOutline<'_>,
 ) -> Vec<Finding> {
-    let mut findings = unscoped_malformed_findings(model);
+    let mut findings = unscoped_findings(model);
     scope(semantic_models.iter(), "semantic model", &mut findings);
     let dataset_names = model
         .datasets
@@ -65,6 +69,7 @@ fn scope<'outline, 'document: 'outline>(
             continue;
         }
         findings.extend(too_long(name));
+        findings.extend(control_character(name));
         if !seen.insert(&name.name) {
             findings.push(Finding::rejecting(
                 ReferenceCode::InvalidName,
@@ -92,9 +97,25 @@ fn too_long(name: &DeclaredName<'_>) -> Option<Finding> {
     })
 }
 
-/// The findings of the malformed declared names that are not in a uniqueness scope: the key
-/// columns and dataset metric names of every dataset, then the columns of every relationship.
-fn unscoped_malformed_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
+fn control_character(name: &DeclaredName<'_>) -> Option<Finding> {
+    has_control_character(&identifier_text(name.written.text)).then(|| {
+        Finding::rejecting(
+            ReferenceCode::InvalidName,
+            &name.written,
+            format!(
+                "the name {:?} contains a control character (U+0000 to U+001F, or U+007F), \
+                 which no identifier may contain",
+                name.written.text
+            ),
+        )
+    })
+}
+
+/// The findings of the declared names that are not in a uniqueness scope: the key columns and
+/// dataset metric names of every dataset, then the columns of every relationship. Each is a
+/// declared name (E0D-1.4): malformed, longer than 128 characters, or with a control character
+/// (E0D-1.2).
+fn unscoped_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
     let dataset_names = model
         .datasets
         .iter()
@@ -105,11 +126,16 @@ fn unscoped_malformed_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
             .iter()
             .chain(&relationship.to_columns)
     });
-    dataset_names
-        .chain(relationship_columns)
-        .filter(|name| is_malformed(name.written.text))
-        .map(malformed)
-        .collect()
+    let mut findings = Vec::new();
+    for name in dataset_names.chain(relationship_columns) {
+        if is_malformed(name.written.text) {
+            findings.push(malformed(name));
+        } else {
+            findings.extend(too_long(name));
+            findings.extend(control_character(name));
+        }
+    }
+    findings
 }
 
 fn malformed(name: &DeclaredName<'_>) -> Finding {

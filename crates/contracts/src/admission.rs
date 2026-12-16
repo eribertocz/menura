@@ -9,6 +9,7 @@ use std::fmt;
 use serde_json::{Map, Number, Value};
 
 use crate::contract::ContractKind;
+use crate::repeated_members::check_unique_members;
 use crate::schema::validate_structure;
 use crate::types::ContractDocument;
 use crate::types::compiled_plan::{Diagnostic, DiagnosticLocation, InputDocument};
@@ -191,19 +192,23 @@ impl IncomingContract {
         }
     }
 
-    /// Parses the document text as JSON.
+    /// Parses the document text as JSON. A text that repeats a member name in one object, at
+    /// any depth, is not valid JSON (CON-1).
     ///
     /// # Errors
     ///
-    /// [`Self::invalid_code`] when the text is not JSON, with its line and column.
+    /// [`Self::invalid_code`] when the text is not JSON or repeats a member name, at the empty
+    /// pointer, with the line and column of the first such failure in the text.
     pub fn parse_json(self, text: &str) -> Result<Value, AdmissionError> {
-        serde_json::from_str(text).map_err(|error| AdmissionError {
-            code: self.invalid_code(),
-            document: self.document(),
-            pointer: String::new(),
-            line_column: Some((error.line() as u64, error.column() as u64)),
-            message: format!("the document is not valid JSON: {error}"),
-        })
+        check_unique_members(text)
+            .and_then(|()| serde_json::from_str(text))
+            .map_err(|error| AdmissionError {
+                code: self.invalid_code(),
+                document: self.document(),
+                pointer: String::new(),
+                line_column: Some((error.line() as u64, error.column() as u64)),
+                message: format!("the document is not valid JSON: {error}"),
+            })
     }
 
     /// Checks that `contract` names this contract, with its name or its former name (CON-0.5),

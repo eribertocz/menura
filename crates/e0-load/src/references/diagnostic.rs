@@ -13,7 +13,7 @@ use crate::read::Location;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ReferenceCode {
     /// `E0D-01`: a duplicate name, including a field named twice in one key (E0D-3.1), a name
-    /// longer than 128 characters, or a malformed delimited name.
+    /// longer than 128 characters or with a control character, or a malformed delimited name.
     InvalidName,
     /// `E0D-02`: a dataset `source` that the catalog schema does not describe.
     SourceNotInCatalog,
