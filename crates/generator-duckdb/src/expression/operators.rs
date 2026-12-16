@@ -3,6 +3,8 @@
 use menura_model::expression::{BinaryOperator, CaseBranch, CastTarget, Expression, UnaryOperator};
 
 use super::ExpressionWriter;
+use super::arithmetic::infix;
+use super::conditionals::cast_to;
 use crate::error::GenerateError;
 
 impl ExpressionWriter<'_, '_> {
@@ -43,11 +45,21 @@ impl ExpressionWriter<'_, '_> {
             | BinaryOperator::Greater
             | BinaryOperator::GreaterOrEqual => self.comparison(operator, left, right),
             BinaryOperator::Concatenate | BinaryOperator::And | BinaryOperator::Or => {
-                let left = self.operand(left)?;
-                let right = self.operand(right)?;
-                Ok(format!("{left} {} {right}", operator_sql(operator)))
+                self.infix_operation(operator, left, right)
             }
         }
+    }
+
+    /// `left operator right`, each operand between parentheses when it is an operator.
+    fn infix_operation(
+        &mut self,
+        operator: BinaryOperator,
+        left: &Expression,
+        right: &Expression,
+    ) -> Result<String, GenerateError> {
+        let left = self.operand(left)?;
+        let right = self.operand(right)?;
+        Ok(infix(&left, operator_sql(operator), &right))
     }
 
     /// `n / d` as `CASE WHEN d = 0 THEN NULL ELSE n / d END` (E6-4.6), or with the error
@@ -60,11 +72,12 @@ impl ExpressionWriter<'_, '_> {
         numerator: &Expression,
         denominator: &Expression,
     ) -> Result<String, GenerateError> {
-        let denominator = format!("CAST({} AS DOUBLE)", self.write(denominator)?);
-        let numerator = format!("CAST({} AS DOUBLE)", self.write(numerator)?);
-        let zero = self.zero_divisor.sql();
-        Ok(format!(
-            "CASE WHEN {denominator} = 0 THEN {zero} ELSE {numerator} / {denominator} END"
+        let denominator = self.write(denominator)?;
+        let numerator = self.write(numerator)?;
+        Ok(guarded_division(
+            &cast_to(&numerator, "DOUBLE"),
+            &cast_to(&denominator, "DOUBLE"),
+            &self.zero_divisor.sql(),
         ))
     }
 
@@ -196,4 +209,9 @@ fn cast_target_sql(target: CastTarget) -> String {
         CastTarget::Time => "TIME".to_owned(),
         CastTarget::Timestamp => "TIMESTAMP".to_owned(),
     }
+}
+
+/// `CASE WHEN denominator = 0 THEN zero ELSE numerator / denominator END`.
+fn guarded_division(numerator: &str, denominator: &str, zero: &str) -> String {
+    format!("CASE WHEN {denominator} = 0 THEN {zero} ELSE {numerator} / {denominator} END")
 }

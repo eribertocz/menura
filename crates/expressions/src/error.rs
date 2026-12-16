@@ -65,6 +65,9 @@ pub enum ExpressionErrorKind {
     InvalidNumber(String),
     /// An exact number with more than 38 digits (E0F-9.3). `E0F-02`.
     NumberOutOfRange(String),
+    /// A number with an exponent whose value is outside the finite range of a 64-bit float,
+    /// such as `1e400` (E0F-9.3). `E0F-02`.
+    FloatOutOfRange(String),
     /// A `DATE` literal whose text is not a valid `YYYY-MM-DD` date. `E0F-01`.
     InvalidDate(String),
     /// A `TIME` literal whose text is not a valid `HH:MM:SS[.fraction]`. `E0F-01`.
@@ -107,6 +110,12 @@ pub enum ExpressionErrorKind {
     /// metric, E0 reports `E_DEFERRED_WINDOWED_METRIC` instead (E0G-2.2). A query filter is
     /// parsed with [`crate::parse_filter`], which never returns it.
     WindowFunction,
+    /// An expression whose syntax tree is deeper than the bound of E0F-2.2: reading stops
+    /// where the bound is passed. `E0F-02`.
+    TooDeep {
+        /// The deepest syntax tree accepted.
+        maximum: usize,
+    },
 }
 
 impl ExpressionErrorKind {
@@ -126,12 +135,14 @@ impl ExpressionErrorKind {
             | Self::UnexpectedToken { .. }
             | Self::UnexpectedEnd { .. } => ExpressionCode::Unparsable,
             Self::NumberOutOfRange(_)
+            | Self::FloatOutOfRange(_)
             | Self::UnsupportedDatePart(_)
             | Self::UnsupportedFunction(_)
             | Self::UnsupportedConstruct(_)
             | Self::UnsupportedType(_)
             | Self::WrongArgumentCount { .. }
-            | Self::WindowFunction => ExpressionCode::OutsideSubset,
+            | Self::WindowFunction
+            | Self::TooDeep { .. } => ExpressionCode::OutsideSubset,
         }
     }
 }
@@ -153,6 +164,7 @@ impl fmt::Display for ExpressionErrorKind {
             Self::NumberOutOfRange(text) => {
                 write!(formatter, "number {text} has more than 38 digits")
             }
+            Self::FloatOutOfRange(text) => write!(formatter, "number {text} is not a finite float"),
             Self::InvalidTime(text) => write!(formatter, "invalid TIME literal '{text}'"),
             Self::UnsupportedDatePart(part) => {
                 write!(formatter, "date part {part} is outside the accepted subset")
@@ -181,13 +193,26 @@ impl fmt::Display for ExpressionErrorKind {
             Self::WindowFunction => {
                 formatter.write_str("window functions are not part of version 1")
             }
+            Self::TooDeep { maximum } => write!(
+                formatter,
+                "the expression is nested deeper than {maximum} levels"
+            ),
         }
     }
 }
 
 /// An expression that cannot be turned into a normalized tree.
+///
+/// Its details are boxed so that the parser's results stay small: the parser recurses once
+/// per level of nesting, and small results keep each level's stack frame small (E0F-2.2).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ExpressionError {
+    details: Box<ErrorDetails>,
+}
+
+/// What went wrong and where.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct ErrorDetails {
     kind: ExpressionErrorKind,
     span: Span,
 }
@@ -196,25 +221,27 @@ impl ExpressionError {
     /// Builds an error of `kind` at `span`.
     #[must_use]
     pub fn new(kind: ExpressionErrorKind, span: Span) -> Self {
-        Self { kind, span }
+        Self {
+            details: Box::new(ErrorDetails { kind, span }),
+        }
     }
 
     /// What went wrong.
     #[must_use]
     pub fn kind(&self) -> &ExpressionErrorKind {
-        &self.kind
+        &self.details.kind
     }
 
     /// Where in the expression text, as byte offsets.
     #[must_use]
     pub fn span(&self) -> Span {
-        self.span
+        self.details.span
     }
 
     /// The specification code (E0F-8).
     #[must_use]
     pub fn code(&self) -> ExpressionCode {
-        self.kind.code()
+        self.details.kind.code()
     }
 }
 
@@ -224,9 +251,9 @@ impl fmt::Display for ExpressionError {
             formatter,
             "{} at bytes {}..{}: {}",
             self.code(),
-            self.span.start,
-            self.span.end,
-            self.kind
+            self.details.span.start,
+            self.details.span.end,
+            self.details.kind
         )
     }
 }

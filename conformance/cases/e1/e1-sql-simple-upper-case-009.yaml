@@ -1,0 +1,14 @@
+id: e1-sql-simple-upper-case-009
+rules: [E0D-1.1, E1-4.7]
+model: e1-sql-simple-upper-case
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT MAß.straße, AGG(sale_count) AS c FROM e1_simple.sales AS maß GROUP BY STRAßE ORDER BY STRAßE"
+expect:
+  outcome: "plan"
+  sql_clickhouse: e1-sql-simple-upper-case-009.clickhouse.sql
+  row_order: "exact"
+  rows: "e1-sql-simple-upper-case-009.csv"

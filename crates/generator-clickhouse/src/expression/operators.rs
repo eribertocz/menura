@@ -4,6 +4,8 @@ use menura_contracts::types::common::{FloatBits, IntegerBits, LogicalType, Times
 use menura_model::expression::{BinaryOperator, CaseBranch, CastTarget, Expression, UnaryOperator};
 
 use super::ExpressionWriter;
+use super::arithmetic::infix;
+use super::functions::call_of;
 use crate::error::GenerateError;
 use crate::null_safe::not_distinct_by;
 use crate::ordering::{Comparison, compared};
@@ -46,11 +48,21 @@ impl ExpressionWriter<'_, '_> {
             | BinaryOperator::Greater
             | BinaryOperator::GreaterOrEqual => self.comparison(operator, left, right),
             BinaryOperator::Concatenate | BinaryOperator::And | BinaryOperator::Or => {
-                let left = self.operand(left)?;
-                let right = self.operand(right)?;
-                Ok(format!("{left} {} {right}", operator_sql(operator)))
+                self.infix_operation(operator, left, right)
             }
         }
+    }
+
+    /// `left operator right`, each operand between parentheses when it is an operator.
+    fn infix_operation(
+        &mut self,
+        operator: BinaryOperator,
+        left: &Expression,
+        right: &Expression,
+    ) -> Result<String, GenerateError> {
+        let left = self.operand(left)?;
+        let right = self.operand(right)?;
+        Ok(infix(&left, operator_sql(operator), &right))
     }
 
     /// `n / d` as `CASE WHEN d = 0 THEN NULL ELSE n / d END` (E6-4.6), or with the error
@@ -63,8 +75,10 @@ impl ExpressionWriter<'_, '_> {
         numerator: &Expression,
         denominator: &Expression,
     ) -> Result<String, GenerateError> {
-        let denominator = format!("toFloat64({})", self.write(denominator)?);
-        let numerator = format!("toFloat64({})", self.write(numerator)?);
+        let denominator = self.write(denominator)?;
+        let denominator = call_of("toFloat64", &denominator);
+        let numerator = self.write(numerator)?;
+        let numerator = call_of("toFloat64", &numerator);
         let zero = self.zero_divisor.sql(&format!("{denominator} = 0"));
         Ok(format!(
             "CASE WHEN {denominator} = 0 THEN {zero} ELSE {numerator} / {denominator} END"

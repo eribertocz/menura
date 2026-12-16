@@ -248,6 +248,19 @@ fn e1_4_reads_the_from_relation_with_or_without_as() {
 }
 
 #[test]
+fn e1_4_5_e1_2_2_a_delimited_identifier_with_a_control_character_does_not_parse() {
+    for sql in [
+        "SELECT AGG(m) AS \"a\u{0}b\" FROM slice.sales",
+        "SELECT AGG(m) AS m FROM slice.\"sa\u{1F}les\"",
+        "SELECT \"re\u{7F}gion\", AGG(m) AS m FROM slice.sales GROUP BY 1",
+    ] {
+        assert_eqry_05(sql);
+    }
+    let tree = tree("SELECT AGG(m) AS \"a b\" FROM slice.sales WHERE channel = 'x\u{1}'");
+    assert_eq!(tree.filters().len(), 1);
+}
+
+#[test]
 fn e1_4_is_distinct_from_in_where_starts_no_clause() {
     let tree = tree("SELECT AGG(m) AS m FROM slice.sales WHERE channel IS NOT DISTINCT FROM 'web'");
     assert_eq!(tree.filters().len(), 1);

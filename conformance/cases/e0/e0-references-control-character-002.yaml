@@ -1,0 +1,7 @@
+id: e0-references-control-character-002
+rules: [E0D-1.2, E0D-1.4, E0D-01]
+model: e0-references-control-character-002
+expect:
+  outcome: load_error
+  error: E0D-01
+  location: {document: model, pointer: /semantic_model/0/datasets/0/primary_key/0}
