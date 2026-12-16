@@ -9,28 +9,22 @@ use super::code::TypingCode;
 use super::stop::{Outcome, Stop};
 use super::value_type::{Typed, numeric};
 
-/// Checks that the type in which `left` and `right` are compared, the type E0F-5a gives their
-/// `-`, holds the value of each of them that is a number literal. Operands that are not both
-/// numeric, and the literal `NULL`, are left to the other comparison checks.
+/// Checks that the type in which `operands` are compared holds the value of each of them that
+/// is a number literal. That type is the one E0F-5a gives the `-` of all of them, from left to
+/// right: the two operands of a comparison, or every operand of one `[NOT] IN` or one
+/// `[NOT] BETWEEN`. Operands that are not all numeric are left to the other comparison checks,
+/// and the literal `NULL` takes no part.
 ///
 /// # Errors
 ///
-/// `E0F-03` when a literal operand has more integer or fraction digits than that type holds.
-pub(super) fn check_literal_operands(
-    (left, left_type): (&Expression, &Typed),
-    (right, right_type): (&Expression, &Typed),
-) -> Outcome<()> {
-    let kind = |typed: &Typed| typed.logical().and_then(numeric);
-    let (Some(left_kind), Some(right_kind)) = (kind(left_type), kind(right_type)) else {
-        return Ok(());
-    };
-    let Ok(LogicalType::Decimal { precision, scale }) =
-        arithmetic(Arithmetic::AddSubtractModulo, left_kind, right_kind)
-    else {
+/// `E0F-03` at the first literal operand, in written order, that has more integer or fraction
+/// digits than that type holds.
+pub(super) fn check_literal_operands(operands: &[(&Expression, &Typed)]) -> Outcome<()> {
+    let Some(LogicalType::Decimal { precision, scale }) = comparison_type(operands)? else {
         // A 128-bit integer holds every exact literal, and a float every finite one.
         return Ok(());
     };
-    for operand in [left, right] {
+    for (operand, _) in operands {
         let Some((integer_digits, fraction_digits)) = literal_digits(operand) else {
             continue;
         };
@@ -41,13 +35,32 @@ pub(super) fn check_literal_operands(
                 message: format!(
                     "the literal with {integer_digits} integer and {fraction_digits} fraction \
                      digits does not fit decimal({precision},{scale}), the type in which it is \
-                     compared; a CAST of the other operand to a wider type compares it"
+                     compared; a CAST of another operand to a wider type compares it"
                 ),
                 literal: Some(std::ptr::from_ref(number_literal(operand)).addr()),
             });
         }
     }
     Ok(())
+}
+
+/// The type E0F-5a gives the `-` of the numeric `operands`, from left to right, skipping the
+/// literal `NULL`; `None` when an operand is not numeric, or when no operand has a type.
+fn comparison_type(operands: &[(&Expression, &Typed)]) -> Outcome<Option<LogicalType>> {
+    let mut common: Option<LogicalType> = None;
+    for (_, typed) in operands {
+        let Some(value_type) = typed.logical() else {
+            continue;
+        };
+        let Some(right) = numeric(value_type) else {
+            return Ok(None);
+        };
+        common = Some(match common.as_ref().and_then(numeric) {
+            None => value_type.clone(),
+            Some(left) => arithmetic(Arithmetic::AddSubtractModulo, left, right)?,
+        });
+    }
+    Ok(common)
 }
 
 /// The significant integer digits and the fraction digits of an exact number literal,
@@ -112,5 +125,40 @@ mod tests {
             located_literal(&format!("CAST(a AS DECIMAL(10, 2)) IN (3, {wide})")),
             Some(1)
         );
+    }
+
+    #[test]
+    fn e0f_3_1_in_and_between_compare_in_one_common_type() {
+        let wide = "9".repeat(36);
+        assert_eq!(located_literal(&format!("a IN (1.0001, {wide})")), Some(1));
+        assert_eq!(located_literal(&format!("a IN ({wide}, 1.0001)")), Some(0));
+        assert_eq!(
+            located_literal(&format!("a NOT BETWEEN 1.0001 AND {wide}")),
+            Some(1)
+        );
+        assert_eq!(
+            located_literal(&format!("a BETWEEN {wide} AND 1.0001")),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn e0f_3_1_operands_that_fit_the_common_type_compile() {
+        let fits = "9".repeat(34);
+        let resolve =
+            |_: &Reference| -> Result<Typed, Stop> { Ok(Typed::value(decimal(38, 2), false)) };
+        let scope = TypingScope::new(&resolve, Aggregates::NotAllowed);
+        for text in [
+            format!("a IN (5.0001, 10, {fits})"),
+            format!("a BETWEEN 6.0001 AND {fits}"),
+            format!("a IN (NULL, 1.0001, {fits})"),
+            format!("a IN (1.0001, 1e3, {})", "9".repeat(38)),
+            format!("a < 1.0001 OR a > {}", "9".repeat(36)),
+        ] {
+            assert!(
+                type_expression(&parse(&text).unwrap(), &scope).is_ok(),
+                "{text}"
+            );
+        }
     }
 }
