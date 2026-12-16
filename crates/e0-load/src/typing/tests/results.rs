@@ -221,6 +221,39 @@ fn e0f_3_1_numeric_operands_of_any_kinds_are_comparable() {
 }
 
 #[test]
+fn e0f_3_1_a_literal_the_comparison_type_cannot_hold_is_e0f_03() {
+    let boolean = |nullable| typed(LogicalType::Boolean, nullable);
+    let thirty_six = "9".repeat(36);
+    let thirty_seven = "9".repeat(37);
+    let thirty_eight = "1".repeat(38);
+    // `price` is decimal(10,2): compared with an integer in decimal(38,2).
+    assert_eq!(field(&format!("price < {thirty_six}")), boolean(false));
+    assert_eq!(field(&format!("price < -{thirty_six}")), boolean(false));
+    assert_eq!(field(&format!("price < 0{thirty_six}")), boolean(false));
+    for text in [
+        format!("price < {thirty_seven}"),
+        format!("{thirty_eight} = price"),
+        format!("price < -{thirty_eight}"),
+        format!("price BETWEEN 0 AND {thirty_eight}"),
+        format!("price IN (1, {thirty_eight})"),
+        format!("price IS DISTINCT FROM {thirty_eight}"),
+        format!("CASE price WHEN {thirty_eight} THEN 1 END"),
+        // `rate` is decimal(30,20): 18 integer digits.
+        format!("rate > 1{}", "0".repeat(18)),
+    ] {
+        assert_eq!(field(&text), Probe::Problem("E0F-03"), "{text}");
+    }
+    assert_eq!(
+        field(&format!("rate > 1{}", "0".repeat(17))),
+        boolean(false)
+    );
+    // A 128-bit integer comparison and a float comparison hold every literal.
+    assert_eq!(field(&format!("quantity < {thirty_eight}")), boolean(false));
+    assert_eq!(field(&format!("discount < {thirty_eight}")), boolean(true));
+    assert_eq!(field(&format!("price < {thirty_eight}E0")), boolean(false));
+}
+
+#[test]
 fn e0f_3_2_null_takes_the_type_of_another_operand() {
     assert_eq!(field("NULL + 1"), typed(huge_integer(), true));
     assert_eq!(field("price * NULL"), typed(decimal(20, 4), true));
