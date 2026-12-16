@@ -76,7 +76,7 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.3.0 | Released | Coverage grain and base relation of summary checks: integrity-checks contract 1.5.0 (Mergus #700) |
 | 1.4.0 | Released | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
 | 1.5.0 | 2026-12-31 | **Analytics and metadata.** Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter); DuckDB 2.0.1 (#746) |
-| 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): `JOIN` along `ManyToOne` relationships, then fan-out and chasm traps and the other join types, with their Apache Ossie Layer 2 cases |
+| 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): `JOIN` along `ManyToOne` relationships, then fan-out and chasm traps and the other join types, with their Apache Ossie Layer 2 cases; **release distribution** (Ceyx): wheels, `menura` binaries, `SHA256SUMS`, an SBOM and signed build provenance attached to each release, and the installation guide, with no package index (CI-5), merged only after 1.5.0 is tagged |
 | 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters |
 | 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals |
 | 1.x | — | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
