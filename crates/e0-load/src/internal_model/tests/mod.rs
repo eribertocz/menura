@@ -13,8 +13,8 @@ mod order;
 mod propagation;
 mod row_access_routes;
 
-use menura_contracts::admit_catalog_schema;
 use menura_contracts::types::audit_record::OssieFormat;
+use menura_contracts::{admit_catalog_schema, normalize_unquoted_identifier};
 use menura_model::internal_model::{InternalModel, NormalizedName};
 
 use super::{ModelInput, build_internal_model};
@@ -127,5 +127,5 @@ fn edited(from: &str, to: &str) -> String {
 
 /// The normalized name of the regular identifier `text`.
 fn name(text: &str) -> NormalizedName {
-    NormalizedName::new(&text.to_uppercase())
+    NormalizedName::new(&normalize_unquoted_identifier(text))
 }
