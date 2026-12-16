@@ -1,0 +1,18 @@
+id: e1-sql-simple-upper-case-005
+rules: [E0D-1.1]
+model: e1-sql-simple-upper-case
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.FILE"]
+    metrics:
+      - {"metric": "sale_count", "alias": "c"}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  location:
+    document: "query"
+    pointer: "/query/dimensions/0"
