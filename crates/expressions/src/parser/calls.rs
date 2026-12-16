@@ -4,7 +4,7 @@
 
 use menura_model::expression::{Expression, ScalarFunction};
 
-use super::{Node, Parsed, Parser};
+use super::{Node, Parsed, Parser, Reading};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
 use crate::lexer::{Symbol, TokenKind};
 use crate::vocabulary::{Arity, is_keyword, scalar_function, scalar_function_name};
@@ -75,6 +75,9 @@ impl Parser<'_> {
     /// The steps on the way to the arguments hold no tree by value, so that each level of
     /// nested calls takes little stack.
     pub(super) fn call(&mut self, word: &str) -> Parsed<Node> {
+        if self.reading == Reading::Grammar {
+            return self.grammar_call(word);
+        }
         let start = self.next_span();
         match self.plain_call(word, start)? {
             Some(call) => self.finish_plain_call(start, call),
@@ -226,6 +229,7 @@ impl Parser<'_> {
     /// rejects comes first: `OVER` exempts only itself, so that form stays `E0F-02`. Without
     /// `OVER` the call is `E0F-02`.
     fn unsupported_call(&mut self, start: Span) -> Parsed<Node> {
+        self.position += 1;
         let call = self.generic_call(start)?;
         if self.keyword_at(0, "OVER") {
             return match call.rejected_form {
@@ -240,15 +244,12 @@ impl Parser<'_> {
         ))
     }
 
-    /// Reads a call in the grammar's generic form.
-    fn generic_call(&mut self, start: Span) -> Parsed<GenericCall> {
+    /// Reads a call in the grammar's generic form, from its `(`; its name, written at `start`,
+    /// is already read.
+    pub(super) fn generic_call(&mut self, start: Span) -> Parsed<GenericCall> {
         let is_try_cast = self.text[start.start..start.end].eq_ignore_ascii_case("TRY_CAST");
-        self.position += 2;
-        let mut call = GenericCall {
-            operands: Vec::new(),
-            rejected_form: None,
-            depth: 0,
-        };
+        self.expect_symbol(Symbol::LeftParenthesis)?;
+        let mut call = GenericCall::of(Vec::new(), 0);
         if is_try_cast {
             let operand = self.part(Self::expression)?;
             call.depth = operand.depth;
@@ -267,6 +268,13 @@ impl Parser<'_> {
             call.depth = arguments.depth;
             call.operands.extend(arguments.arguments);
         }
+        self.trailing_clauses(&mut call)?;
+        Ok(call)
+    }
+
+    /// The optional `WITHIN GROUP (ORDER BY …)` and `FILTER (WHERE …)` after the arguments of
+    /// `call`, in the grammar's generic form.
+    pub(super) fn trailing_clauses(&mut self, call: &mut GenericCall) -> Parsed<()> {
         if self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP") {
             call.reject(UNSUPPORTED_WITHIN_GROUP, self.next_span());
             self.position += 2;
@@ -284,12 +292,12 @@ impl Parser<'_> {
             call.depth = call.depth.max(condition.depth);
             call.operands.push(*condition.expression);
         }
-        Ok(call)
+        Ok(())
     }
 
     /// A type name with optional parameters, as the grammar reads it: a word, then an optional
     /// `(` list of integers `)`.
-    fn type_name(&mut self) -> Parsed<()> {
+    pub(super) fn type_name(&mut self) -> Parsed<()> {
         if !matches!(self.peek_kind_at(0), Some(TokenKind::Word(_))) {
             return Err(self.unexpected("a type"));
         }
@@ -303,16 +311,25 @@ impl Parser<'_> {
 }
 
 /// A call read in the grammar's generic form.
-struct GenericCall {
+pub(super) struct GenericCall {
     /// The expressions it holds, in written order.
-    operands: Vec<Expression>,
+    pub(super) operands: Vec<Expression>,
     /// The first call form E0F-9.4 rejects on a function outside E0F-10, from left to right.
     rejected_form: Option<ExpressionError>,
     /// The depth of the deepest operand; 0 without operands.
-    depth: usize,
+    pub(super) depth: usize,
 }
 
 impl GenericCall {
+    /// A call that holds `operands`, the deepest `depth` deep, with no form rejected yet.
+    pub(super) fn of(operands: Vec<Expression>, depth: usize) -> GenericCall {
+        GenericCall {
+            operands,
+            rejected_form: None,
+            depth,
+        }
+    }
+
     /// Records `construct` at `span`, unless an earlier form is already recorded.
     fn reject(&mut self, construct: &'static str, span: Span) {
         self.rejected_form.get_or_insert_with(|| {
