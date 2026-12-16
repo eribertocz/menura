@@ -76,6 +76,7 @@ pub fn where_filter(expression: Expression, column: usize) -> QueryFilter {
         expression,
         windowed_calls: Vec::new(),
         origin: sql_at(column),
+        literal_origins: Vec::new(),
     }
 }
 

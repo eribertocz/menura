@@ -46,7 +46,7 @@ E6 generates SQL that gives that result.
 | Text literal | `'…'`, `''` escapes `'` |
 | Number with digits only | Exact integer: 64-bit integer up to 18 digits, `decimal(n,0)` for 19 to 38 digits; more digits is `E0F-02` |
 | Number with `.` and no exponent | `decimal(p,s)` with exactly its digits (`.5` is `decimal(1,1)`, `10.` is `decimal(2,0)`); `p > 38` is `E0F-02` |
-| Number with exponent | 64-bit float |
+| Number with exponent | 64-bit float; a value outside the finite range of a 64-bit float, such as `1e400`, is `E0F-02`; a nonzero value too small for a 64-bit float, such as `1e-999`, is read as the nearest 64-bit float (0 or a subnormal) |
 | `TRUE`, `FALSE`, `NULL` | Boolean and null literals |
 | `DATE '…'` | `YYYY-MM-DD`, a real calendar date, years 0001 to 9999 |
 | `TIME '…'` | `HH:MM:SS` with an optional fraction of 1 to 6 digits |
@@ -150,7 +150,7 @@ A conversion is implicit only if it cannot lose information. Everything else req
 | Date | Timestamp | No |
 | Anything | Text, or text to anything | No |
 
-- **E0F-3.1** Comparisons, `[NOT] IN`, `[NOT] BETWEEN`, `IS [NOT] DISTINCT FROM` and the `WHEN` values of a simple `CASE` (each compared with the `CASE` operand) accept any two numeric operands: they are compared in the type E0F-5a gives their `-` (exact for integers and decimals, float when either is a float). Other operands follow the CASE rule (E0F-5a).
+- **E0F-3.1** Comparisons, `[NOT] IN`, `[NOT] BETWEEN`, `IS [NOT] DISTINCT FROM` and the `WHEN` values of a simple `CASE` (each compared with the `CASE` operand) accept any two numeric operands: they are compared in the type E0F-5a gives their `-` (exact for integers and decimals, float when either is a float). The operands of one `[NOT] IN` list (the tested value and every list item) and of one `[NOT] BETWEEN` (the three operands) are compared in one common type: the type E0F-5a gives the `-` of all of them taken together, from left to right. When that type cannot hold the value of a literal operand, such as a 38-digit integer compared with a `decimal(38,2)`, the comparison is `E0F-03`, located at the literal: the compiler never emits a cast the engine cannot perform. Other operands follow the CASE rule (E0F-5a).
 - **E0F-3.2** The literal `NULL` takes the type of another operand of the same operator or function wherever the result type follows the operands. Where no other operand gives a type (`ABS(NULL)`, `-NULL`, `SUM(NULL)`, `MIN(NULL)`, `DATE_TRUNC('day', NULL)`), it is `E0F-03`; a `CAST` gives it one. A function with a fixed result type accepts `NULL`. An expression that is only the literal `NULL` has no other operand, so it is `E0F-03`; `CAST(NULL AS t)` gives it type `t`.
 
 ## E0F-4 Relationship keys

@@ -54,6 +54,7 @@ fn parse_filter_text(location: &str, text: &str) -> Result<QueryFilter, ParseErr
                 .map(|call| windowed_call(text, call))
                 .collect(),
             origin: QueryLocation::new(location, None),
+            literal_origins: Vec::new(),
         }),
         Err(error) => {
             let code = match error.code() {

@@ -1,0 +1,17 @@
+id: e0-expression-depth-256-001
+rules: [E0F-2.2]
+model: e0-expression-depth
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: depth_256_amount, alias: depth_256_amount}
+expect:
+  outcome: plan
+  sql_clickhouse: e0-expression-depth-256-001.clickhouse.sql
+  rows: e0-expression-depth-256-001.csv
+  row_order: any

@@ -8,14 +8,18 @@
 mod literal;
 mod words;
 
-use super::call::AggregateCall;
+use super::call::{AggregateCall, DateUnit, ScalarFunction};
 use super::cast::CastTarget;
 use super::name::{Identifier, Reference};
+use super::operator::{BinaryOperator, LikeCase, UnaryOperator};
 use super::tree::{CaseBranch, Expression};
 use crate::json::JsonForm;
 
 impl Expression {
     /// The JSON form of the tree (E0H-3.4).
+    ///
+    /// Each kind of node is written by a function of its own, so that each level of a nested
+    /// tree takes little stack (E0F-2.2).
     ///
     /// ```
     /// use menura_model::expression::{Expression, Identifier, Reference};
@@ -33,6 +37,72 @@ impl Expression {
     #[must_use]
     pub fn json_form(&self) -> JsonForm {
         match self {
+            Self::Unary { operator, operand } => unary(*operator, operand),
+            Self::Binary {
+                operator,
+                left,
+                right,
+            } => binary(*operator, left, right),
+            Self::IsNull { operand, negated } => is_null(operand, *negated),
+            Self::IsDistinctFrom {
+                left,
+                right,
+                negated,
+            } => is_distinct_from(left, right, *negated),
+            Self::InList {
+                operand,
+                list,
+                negated,
+            } => in_list(operand, list, *negated),
+            Self::Between {
+                operand,
+                low,
+                high,
+                negated,
+            } => between(operand, [low, high], *negated),
+            Self::Like {
+                operand,
+                pattern,
+                case,
+                negated,
+            } => like(operand, pattern, *case, *negated),
+            Self::Case {
+                operand,
+                branches,
+                otherwise,
+            } => case(operand.as_deref(), branches, otherwise.as_deref()),
+            _ => self.call_form(),
+        }
+    }
+
+    /// The form of casts, date functions, scalar functions and aggregates.
+    fn call_form(&self) -> JsonForm {
+        match self {
+            Self::Cast { operand, target } => cast(operand, *target),
+            Self::Extract { part, operand } => {
+                unit_call("extract", "part", words::extract_part(*part), operand)
+            }
+            Self::DateTrunc { unit, operand } => {
+                unit_call("date_trunc", "unit", words::date_unit(*unit), operand)
+            }
+            Self::DateAdd {
+                unit,
+                amount,
+                operand,
+            } => date_add(*unit, amount, operand),
+            Self::DateDiff { unit, start, end } => date_diff(*unit, start, end),
+            Self::Function {
+                function,
+                arguments,
+            } => function_call(*function, arguments),
+            Self::Aggregate { call, filter } => aggregate(call, filter.as_deref()),
+            _ => self.leaf_form(),
+        }
+    }
+
+    /// The form of a node without parts.
+    fn leaf_form(&self) -> JsonForm {
+        match self {
             Self::Literal(value) => literal::literal(value),
             Self::Reference(reference) => node("reference", [("name", reference.json_form())]),
             Self::MetricAggregate(reference) => {
@@ -42,187 +112,166 @@ impl Expression {
             Self::CurrentDate => node("current_date", []),
             Self::CurrentTime => node("current_time", []),
             Self::CurrentTimestamp => node("current_timestamp", []),
-            Self::Unary { operator, operand } => node(
-                "unary",
-                [
-                    ("operator", JsonForm::text(words::unary(*operator))),
-                    ("operand", operand.json_form()),
-                ],
-            ),
-            Self::Binary {
-                operator,
-                left,
-                right,
-            } => node(
-                "binary",
-                [
-                    ("operator", JsonForm::text(words::binary(*operator))),
-                    ("left", left.json_form()),
-                    ("right", right.json_form()),
-                ],
-            ),
-            _ => self.predicate_form().unwrap_or_else(|| self.call_form()),
-        }
-    }
-
-    /// The form of the predicates and of `CASE`, or `None` for another node.
-    fn predicate_form(&self) -> Option<JsonForm> {
-        Some(match self {
-            Self::IsNull { operand, negated } => node(
-                "is_null",
-                [
-                    ("operand", operand.json_form()),
-                    ("negated", flag(*negated)),
-                ],
-            ),
-            Self::IsDistinctFrom {
-                left,
-                right,
-                negated,
-            } => node(
-                "is_distinct_from",
-                [
-                    ("left", left.json_form()),
-                    ("right", right.json_form()),
-                    ("negated", flag(*negated)),
-                ],
-            ),
-            Self::InList {
-                operand,
-                list,
-                negated,
-            } => node(
-                "in_list",
-                [
-                    ("operand", operand.json_form()),
-                    ("list", trees(list)),
-                    ("negated", flag(*negated)),
-                ],
-            ),
-            Self::Between {
-                operand,
-                low,
-                high,
-                negated,
-            } => node(
-                "between",
-                [
-                    ("operand", operand.json_form()),
-                    ("low", low.json_form()),
-                    ("high", high.json_form()),
-                    ("negated", flag(*negated)),
-                ],
-            ),
-            _ => return self.text_predicate_form(),
-        })
-    }
-
-    /// The form of `LIKE` and `CASE`, or `None` for another node.
-    fn text_predicate_form(&self) -> Option<JsonForm> {
-        Some(match self {
-            Self::Like {
-                operand,
-                pattern,
-                case,
-                negated,
-            } => node(
-                words::like_case(*case),
-                [
-                    ("operand", operand.json_form()),
-                    ("pattern", pattern.json_form()),
-                    ("negated", flag(*negated)),
-                ],
-            ),
-            Self::Case {
-                operand,
-                branches,
-                otherwise,
-            } => node(
-                "case",
-                [
-                    ("operand", optional_tree(operand.as_deref())),
-                    ("branches", JsonForm::list(branches, CaseBranch::json_form)),
-                    ("otherwise", optional_tree(otherwise.as_deref())),
-                ],
-            ),
-            _ => return None,
-        })
-    }
-
-    /// The form of casts, date functions, scalar functions and aggregates.
-    fn call_form(&self) -> JsonForm {
-        match self {
-            Self::Cast { operand, target } => node(
-                "cast",
-                [
-                    ("operand", operand.json_form()),
-                    ("target", cast_target(*target)),
-                ],
-            ),
-            Self::Extract { part, operand } => node(
-                "extract",
-                [
-                    ("part", JsonForm::text(words::extract_part(*part))),
-                    ("operand", operand.json_form()),
-                ],
-            ),
-            Self::DateTrunc { unit, operand } => node(
-                "date_trunc",
-                [
-                    ("unit", JsonForm::text(words::date_unit(*unit))),
-                    ("operand", operand.json_form()),
-                ],
-            ),
-            Self::DateAdd {
-                unit,
-                amount,
-                operand,
-            } => node(
-                "date_add",
-                [
-                    ("unit", JsonForm::text(words::date_unit(*unit))),
-                    ("amount", amount.json_form()),
-                    ("operand", operand.json_form()),
-                ],
-            ),
-            Self::DateDiff { unit, start, end } => node(
-                "date_diff",
-                [
-                    ("unit", JsonForm::text(words::date_unit(*unit))),
-                    ("start", start.json_form()),
-                    ("end", end.json_form()),
-                ],
-            ),
-            _ => self.function_form(),
-        }
-    }
-
-    /// The form of scalar functions and aggregates; every other node has its own form.
-    fn function_form(&self) -> JsonForm {
-        match self {
-            Self::Function {
-                function,
-                arguments,
-            } => node(
-                "function",
-                [
-                    (
-                        "function",
-                        JsonForm::text(words::scalar_function(*function)),
-                    ),
-                    ("arguments", trees(arguments)),
-                ],
-            ),
-            Self::Aggregate { call, filter } => node(
-                "aggregate",
-                [
-                    ("call", call.json_form()),
-                    ("filter", optional_tree(filter.as_deref())),
-                ],
-            ),
             _ => JsonForm::Null,
         }
     }
+}
+
+fn unary(operator: UnaryOperator, operand: &Expression) -> JsonForm {
+    let operand = operand.json_form();
+    node(
+        "unary",
+        [
+            ("operator", JsonForm::text(words::unary(operator))),
+            ("operand", operand),
+        ],
+    )
+}
+
+fn binary(operator: BinaryOperator, left: &Expression, right: &Expression) -> JsonForm {
+    let left = left.json_form();
+    let right = right.json_form();
+    node(
+        "binary",
+        [
+            ("operator", JsonForm::text(words::binary(operator))),
+            ("left", left),
+            ("right", right),
+        ],
+    )
+}
+
+fn is_null(operand: &Expression, negated: bool) -> JsonForm {
+    let operand = operand.json_form();
+    node(
+        "is_null",
+        [("operand", operand), ("negated", flag(negated))],
+    )
+}
+
+fn is_distinct_from(left: &Expression, right: &Expression, negated: bool) -> JsonForm {
+    let left = left.json_form();
+    let right = right.json_form();
+    node(
+        "is_distinct_from",
+        [("left", left), ("right", right), ("negated", flag(negated))],
+    )
+}
+
+fn in_list(operand: &Expression, list: &[Expression], negated: bool) -> JsonForm {
+    let operand = operand.json_form();
+    let list = trees(list);
+    node(
+        "in_list",
+        [
+            ("operand", operand),
+            ("list", list),
+            ("negated", flag(negated)),
+        ],
+    )
+}
+
+fn between(operand: &Expression, [low, high]: [&Expression; 2], negated: bool) -> JsonForm {
+    let operand = operand.json_form();
+    let low = low.json_form();
+    let high = high.json_form();
+    node(
+        "between",
+        [
+            ("operand", operand),
+            ("low", low),
+            ("high", high),
+            ("negated", flag(negated)),
+        ],
+    )
+}
+
+fn like(operand: &Expression, pattern: &Expression, case: LikeCase, negated: bool) -> JsonForm {
+    let operand = operand.json_form();
+    let pattern = pattern.json_form();
+    node(
+        words::like_case(case),
+        [
+            ("operand", operand),
+            ("pattern", pattern),
+            ("negated", flag(negated)),
+        ],
+    )
+}
+
+fn case(
+    operand: Option<&Expression>,
+    branches: &[CaseBranch],
+    otherwise: Option<&Expression>,
+) -> JsonForm {
+    let operand = optional_tree(operand);
+    let branches = JsonForm::list(branches, CaseBranch::json_form);
+    let otherwise = optional_tree(otherwise);
+    node(
+        "case",
+        [
+            ("operand", operand),
+            ("branches", branches),
+            ("otherwise", otherwise),
+        ],
+    )
+}
+
+fn cast(operand: &Expression, target: CastTarget) -> JsonForm {
+    let operand = operand.json_form();
+    node(
+        "cast",
+        [("operand", operand), ("target", cast_target(target))],
+    )
+}
+
+/// `EXTRACT` or `DATE_TRUNC`: the node `kind` with its `member` word, then `operand`.
+fn unit_call(kind: &str, member: &str, word: &str, operand: &Expression) -> JsonForm {
+    let operand = operand.json_form();
+    node(kind, [(member, JsonForm::text(word)), ("operand", operand)])
+}
+
+fn date_add(unit: DateUnit, amount: &Expression, operand: &Expression) -> JsonForm {
+    let amount = amount.json_form();
+    let operand = operand.json_form();
+    node(
+        "date_add",
+        [
+            ("unit", JsonForm::text(words::date_unit(unit))),
+            ("amount", amount),
+            ("operand", operand),
+        ],
+    )
+}
+
+fn date_diff(unit: DateUnit, start: &Expression, end: &Expression) -> JsonForm {
+    let start = start.json_form();
+    let end = end.json_form();
+    node(
+        "date_diff",
+        [
+            ("unit", JsonForm::text(words::date_unit(unit))),
+            ("start", start),
+            ("end", end),
+        ],
+    )
+}
+
+fn function_call(function: ScalarFunction, arguments: &[Expression]) -> JsonForm {
+    let arguments = trees(arguments);
+    node(
+        "function",
+        [
+            ("function", JsonForm::text(words::scalar_function(function))),
+            ("arguments", arguments),
+        ],
+    )
+}
+
+fn aggregate(call: &AggregateCall, filter: Option<&Expression>) -> JsonForm {
+    let call = call.json_form();
+    let filter = optional_tree(filter);
+    node("aggregate", [("call", call), ("filter", filter)])
 }
 
 impl AggregateCall {

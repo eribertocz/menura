@@ -26,6 +26,11 @@ same command without its final line feed, and `isError: true` exactly when `menu
 `1`. When the compile option `audit` is true and `compile` ran, the audit record follows as a
 second text content item; a model that does not load gives no record (ARC-6.8).
 
+A malformed input line never ends the session: a line that is not valid UTF-8 or not JSON is a
+JSON-RPC error `-32700` with `id` `null`, and so is a line longer than 64 MiB, whose bytes are
+discarded up to the next line feed without being kept; the server then reads the next line
+(ARC-6.6).
+
 An unknown tool, arguments that are not an object, a missing or unknown member, a document of
 the wrong type or `null`, or any argument `menura` would refuse with a usage error is a JSON-RPC
 error `-32602`. Its message is the usage reason of `core` with member names (`model` for

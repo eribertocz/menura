@@ -1,0 +1,18 @@
+id: con-repeated-member-state-001
+rules: [CON-1, CAT-9.1]
+model: con-repeated-member-state-001
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  reference_time: "2026-11-15T12:00:00-04:00"
+  time_zone: UTC
+  query:
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+expect:
+  outcome: plan
+  sql_clickhouse: con-repeated-member-state-001.clickhouse.sql
+  warnings: [WCAT-01]
+  rows: con-repeated-member-state-001.csv
+  row_order: any
