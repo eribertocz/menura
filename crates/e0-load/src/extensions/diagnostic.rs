@@ -205,6 +205,9 @@ pub enum ExtensionCode {
     NoSecurityContext,
     /// `W0C-41`: a dataset has no `access`; it is inaccessible (SCY-3.0, SCY-5.1.7).
     NoAccess,
+    /// `W0C-42`: two datasets read the same `source` and are protected differently (SCY-3.1a,
+    /// SCY-5.1.8).
+    SharedSource,
 }
 
 impl ExtensionCode {
@@ -290,13 +293,14 @@ impl ExtensionCode {
             Self::FormerNamespace => "W0C-02",
             Self::NoSecurityContext => "W0C-40",
             Self::NoAccess => "W0C-41",
+            Self::SharedSource => "W0C-42",
         }
     }
 
     /// The load warning that `E0C-37` is reported as: the metric is unusable (E0-4 table).
     pub const UNUSABLE_WARNING: &'static str = "W0G-01";
 
-    /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-40`, `W0C-41`, and `E0C-37`, which
+    /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-40`, `W0C-41`, `W0C-42`, and `E0C-37`, which
     /// makes its metric unusable. Every other code rejects the model (E0-4.1).
     #[must_use]
     pub fn is_warning(self) -> bool {
@@ -306,6 +310,7 @@ impl ExtensionCode {
                 | Self::FormerNamespace
                 | Self::NoSecurityContext
                 | Self::NoAccess
+                | Self::SharedSource
                 | Self::AggregateOutsideDerived
         )
     }

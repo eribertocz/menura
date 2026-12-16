@@ -17,7 +17,8 @@
 //! DER-5.1.2), and the base and removed fields of context metrics by
 //! [`context::resolve_context_references`] (`E0C-60`, `E0C-63`, `E0C-64`, CTX-5.1.3), and the
 //! fields and roles of `access.fields` by [`security::resolve_security_references`]
-//! (`E0C-49`, SCY-5.1.4), and the names of summaries by
+//! (`E0C-49`, SCY-5.1.4), and the protection of datasets over the same `source` by
+//! [`shared_sources::shared_source_warnings`] (`W0C-42`, SCY-5.1.8), and the names of summaries by
 //! [`summaries::resolve_summary_references`] (`E0C-50`, `E0C-51`, `E0C-54`, SUM-6.1.2), and
 //! the names of temporal relationships by [`temporal::resolve_temporal_references`]
 //! (`E0C-67` to `E0C-69`, VAL-2.2 to VAL-2.4).
@@ -38,6 +39,7 @@ pub(crate) mod populations;
 mod query_sources;
 mod scope;
 pub(crate) mod security;
+pub(crate) mod shared_sources;
 mod sources;
 pub(crate) mod summaries;
 pub(crate) mod temporal;
