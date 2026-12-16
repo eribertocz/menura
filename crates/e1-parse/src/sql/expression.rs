@@ -5,7 +5,8 @@ use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_expressions::{
-    ExpressionCode, ExpressionErrorKind, number_literals, parse, parse_with_literal_spans,
+    ExpressionCode, ExpressionError, ExpressionErrorKind, check_grammar, number_literals, parse,
+    parse_with_literal_spans,
 };
 use menura_model::expression::Expression;
 
@@ -56,7 +57,8 @@ impl SqlExpression {
 /// detected where a reader of the whole text would detect it, or has a window function (E1-4
 /// "Statement"). A text that parses with a
 /// construct outside the E0F-2 subset is not an error here: its `E0F-02` (E1-4.12) is kept in
-/// [`SqlExpression::parsed`].
+/// [`SqlExpression::parsed`], once the rest of the text is read with the grammar alone, so that
+/// a later syntax error or over-deep part is still `EQRY-05` (E1-4.11 step 1).
 pub(super) fn parse_expression(
     sql: &str,
     tokens: &[Token],
@@ -69,14 +71,8 @@ pub(super) fn parse_expression(
         return Err(unparsable(sql, offset, "expected an expression"));
     };
     let (start, stop) = (first.start, last.end);
-    let parsed = parse_with_literal_spans(&rewritten(sql, slice, start, stop, None));
-    let literal_offsets = match &parsed {
-        Ok((tree, spans)) if number_literals(tree).len() == spans.len() => {
-            spans.iter().map(|span| start + span.start).collect()
-        }
-        _ => Vec::new(),
-    };
-    let parsed = parsed.map(|(tree, _)| tree).map_err(|error| {
+    let text = rewritten(sql, slice, start, stop, None);
+    let failure = |error: ExpressionError| {
         let offset = start + error.span().start;
         match (error.code(), error.kind()) {
             (ExpressionCode::Unparsable, ExpressionErrorKind::UnexpectedEnd { .. }) => unparsable(
@@ -95,11 +91,20 @@ pub(super) fn parse_expression(
                 invalid_expression(sql, offset, &kind.to_string())
             }
         }
-    });
-    if let Err(failure) = &parsed
-        && failure.error.code != ParseErrorCode::E0f02
-    {
-        return Err(failure.clone());
+    };
+    let parsed = parse_with_literal_spans(&text);
+    let literal_offsets = match &parsed {
+        Ok((tree, spans)) if number_literals(tree).len() == spans.len() => {
+            spans.iter().map(|span| start + span.start).collect()
+        }
+        _ => Vec::new(),
+    };
+    let parsed = parsed.map(|(tree, _)| tree).map_err(failure);
+    if let Err(invalid) = &parsed {
+        if invalid.error.code != ParseErrorCode::E0f02 {
+            return Err(invalid.clone());
+        }
+        check_grammar(&text).map_err(failure)?;
     }
     Ok(SqlExpression {
         parsed,
