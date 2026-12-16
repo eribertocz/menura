@@ -89,6 +89,10 @@ pub struct QueryFilter {
     pub windowed_calls: Vec<QueryWindowedCall>,
     /// Where it is written.
     pub origin: QueryLocation,
+    /// Where each number literal of the expression is written, in written order, so that a
+    /// problem located at a literal gives its line and column (E0F-3.1); empty when the text
+    /// gives no line and column, as in the wide-table form.
+    pub literal_origins: Vec<QueryLocation>,
 }
 
 /// A call with `OVER (…)` in a filter (E0F-2.4).

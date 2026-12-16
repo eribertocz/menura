@@ -24,6 +24,15 @@ fn e0d_1_2_e0d_01_a_name_longer_than_128_characters() {
 }
 
 #[test]
+fn e0d_1_2_e0d_01_a_name_with_a_control_character() {
+    let rejection = rejected(conformance_model!("e0-references-control-character-001"));
+    assert_eq!(
+        summary(&rejection.errors),
+        [pair("E0D-01", &format!("{ORDERS}/fields/4/name"))]
+    );
+}
+
+#[test]
 fn e0d_1_3_each_kind_of_element_has_its_own_scope() {
     let references = loaded(conformance_model!("e0-references-identifiers"));
     assert_eq!(

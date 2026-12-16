@@ -116,6 +116,7 @@ pub fn filter(pointer: &str, expression: Expression) -> QueryFilter {
         expression,
         windowed_calls: Vec::new(),
         origin: at(pointer),
+        literal_origins: Vec::new(),
     }
 }
 
