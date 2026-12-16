@@ -4,6 +4,7 @@
 use menura_model::expression::{Expression, LikeCase, ScalarFunction};
 
 use super::ExpressionWriter;
+use super::functions::call_of;
 use crate::error::{GenerateError, InvariantViolation};
 
 impl ExpressionWriter<'_, '_> {
@@ -74,7 +75,8 @@ impl ExpressionWriter<'_, '_> {
         arguments: &[Expression],
     ) -> Result<String, GenerateError> {
         let [value] = self.exactly(arguments)?;
-        Ok(format!("{name}({})", self.write(value)?))
+        let value = self.write(value)?;
+        Ok(call_of(name, &value))
     }
 
     /// `a || b || …`, NULL when any argument is NULL; `DuckDB`'s `concat` skips NULLs.

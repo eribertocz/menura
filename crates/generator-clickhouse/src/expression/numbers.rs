@@ -5,6 +5,7 @@ use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, ScalarFunction};
 
 use super::ExpressionWriter;
+use super::functions::call_of;
 use crate::error::{GenerateError, InvariantViolation};
 
 /// The digits of a 128-bit integer: rounding or truncating to `10^39` or more gives 0.
@@ -35,16 +36,10 @@ impl ExpressionWriter<'_, '_> {
             ScalarFunction::Ceiling => self.unary_call("ceil", arguments),
             ScalarFunction::Round => self.rounded(Rounding::Round, arguments),
             ScalarFunction::Truncate => self.rounded(Rounding::Truncate, arguments),
-            ScalarFunction::Modulo => {
-                let [dividend, divisor] = self.exactly(arguments)?;
-                self.modulo(expression, dividend, divisor)
-            }
+            ScalarFunction::Modulo => self.modulo_call(expression, arguments),
             ScalarFunction::Power => self.power(arguments),
             ScalarFunction::SquareRoot => self.guarded_double("sqrt", "< 0", arguments),
-            ScalarFunction::Exponential => {
-                let [value] = self.exactly(arguments)?;
-                Ok(format!("exp({})", self.double(value)?))
-            }
+            ScalarFunction::Exponential => self.exponential(arguments),
             ScalarFunction::NaturalLogarithm => self.guarded_double("ln", "<= 0", arguments),
             ScalarFunction::DecimalLogarithm => self.guarded_double("log10", "<= 0", arguments),
             ScalarFunction::Logarithm => self.logarithm(arguments),
@@ -52,6 +47,23 @@ impl ExpressionWriter<'_, '_> {
             ScalarFunction::Least => self.extreme("least", arguments, result),
             _ => Err(self.error(InvariantViolation::MalformedFunctionCall)),
         }
+    }
+
+    /// `MOD(x, y)`.
+    fn modulo_call(
+        &mut self,
+        expression: &Expression,
+        arguments: &[Expression],
+    ) -> Result<String, GenerateError> {
+        let [dividend, divisor] = self.exactly(arguments)?;
+        self.modulo(expression, dividend, divisor)
+    }
+
+    /// `EXP(x)`.
+    fn exponential(&mut self, arguments: &[Expression]) -> Result<String, GenerateError> {
+        let [value] = self.exactly(arguments)?;
+        let value = self.double(value)?;
+        Ok(call_of("exp", &value))
     }
 
     /// `x % y`, and `MOD(x, y)`: NULL when `y = 0`, or `RDER-01` inside a derived metric with
@@ -85,10 +97,12 @@ impl ExpressionWriter<'_, '_> {
         arguments: &[Expression],
     ) -> Result<String, GenerateError> {
         let [value] = self.exactly(arguments)?;
-        if self.is_huge_integer(expression) {
-            return Ok(format!("abs({})", self.widened(value)?));
-        }
-        Ok(format!("abs({})", self.write(value)?))
+        let value = if self.is_huge_integer(expression) {
+            self.widened(value)
+        } else {
+            self.write(value)
+        }?;
+        Ok(call_of("abs", &value))
     }
 
     /// `ROUND(x[, n])` or `TRUNC(x[, n])`, by the type of `x` (E0F-5a).

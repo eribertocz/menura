@@ -9,6 +9,7 @@
 mod compose;
 mod construct;
 mod error;
+mod expansion;
 mod key;
 mod numbers;
 mod resolve;
@@ -26,7 +27,7 @@ pub(crate) use tree::{Integer, Location, Node, Value};
 /// # Errors
 ///
 /// Returns a [`ReadError`] with the code of E0A-3: `E0A-01` when the bytes are not UTF-8, `E0A-02`
-/// when the YAML cannot be parsed, `E0A-03` when there is more than one document, `E0A-04` for a
+/// when the YAML cannot be parsed or its aliases pass the expansion bound (E0A-2.4), `E0A-03` when there is more than one document, `E0A-04` for a
 /// repeated key and `E0A-05` for a tag or value that cannot be constructed.
 pub fn read_document(bytes: &[u8]) -> Result<Node, ReadError> {
     let text = decode(bytes)?;
@@ -56,3 +57,6 @@ fn decode(bytes: &[u8]) -> Result<&str, ReadError> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod expansion_tests;

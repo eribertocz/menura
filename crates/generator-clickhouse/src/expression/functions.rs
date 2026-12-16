@@ -17,15 +17,24 @@ impl ExpressionWriter<'_, '_> {
         arguments: &[Expression],
     ) -> Result<String, GenerateError> {
         let result_type = self.type_of(expression)?;
-        let call = match family(function) {
-            Family::Date => self.date_function(function, arguments)?,
-            Family::Text => self.text_function(function, arguments)?,
-            Family::Number => {
-                self.number_function(expression, function, arguments, &result_type)?
-            }
-            Family::Conditional => self.conditional_function(function, arguments, &result_type)?,
-        };
+        let call = self.family_call(expression, function, arguments, &result_type)?;
         self.cast_value(&call, &result_type)
+    }
+
+    /// The call of `function` by its family, before the cast to `result_type`.
+    fn family_call(
+        &mut self,
+        expression: &Expression,
+        function: ScalarFunction,
+        arguments: &[Expression],
+        result_type: &LogicalType,
+    ) -> Result<String, GenerateError> {
+        match family(function) {
+            Family::Date => self.date_function(function, arguments),
+            Family::Text => self.text_function(function, arguments),
+            Family::Number => self.number_function(expression, function, arguments, result_type),
+            Family::Conditional => self.conditional_function(function, arguments, result_type),
+        }
     }
 
     /// `CAST(<sql> AS <type of expression>)`: the result type of E0F-10 enforced (E6-4.10).
@@ -143,4 +152,9 @@ fn family(function: ScalarFunction) -> Family {
         | ScalarFunction::Greatest
         | ScalarFunction::Least => Family::Number,
     }
+}
+
+/// `name(argument)`.
+pub(super) fn call_of(name: &str, argument: &str) -> String {
+    format!("{name}({argument})")
 }

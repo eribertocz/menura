@@ -3,7 +3,9 @@
 
 use std::ops::Range;
 
-use menura_expressions::{ExpressionCode, ExpressionErrorKind, parse};
+use menura_expressions::{
+    ExpressionCode, ExpressionErrorKind, number_literals, parse, parse_with_literal_spans,
+};
 use menura_model::expression::Expression;
 
 use super::clauses::next_offset;
@@ -27,6 +29,9 @@ pub(super) struct SqlExpression {
     pub(super) start: usize,
     /// The text as written.
     pub(super) text: String,
+    /// The offset in the SQL text of each number literal of the tree, in written order; empty
+    /// when the tree has none or does not parse.
+    pub(super) literal_offsets: Vec<usize>,
 }
 
 impl SqlExpression {
@@ -46,8 +51,9 @@ impl SqlExpression {
 ///
 /// # Errors
 ///
-/// `EQRY-05` when the text does not parse (E1-4.5), detected where a reader of the whole text
-/// would detect it, or has a window function (E1-4 "Statement"). A text that parses with a
+/// `EQRY-05` when the text does not parse or is deeper than the bound of E0F-2.2 (E1-4.5),
+/// detected where a reader of the whole text would detect it, or has a window function (E1-4
+/// "Statement"). A text that parses with a
 /// construct outside the E0F-2 subset is not an error here: its `E0F-02` (E1-4.12) is kept in
 /// [`SqlExpression::parsed`].
 pub(super) fn parse_expression(
@@ -62,7 +68,14 @@ pub(super) fn parse_expression(
         return Err(unparsable(sql, offset, "expected an expression"));
     };
     let (start, stop) = (first.start, last.end);
-    let parsed = parse(&rewritten(sql, slice, start, stop, None)).map_err(|error| {
+    let parsed = parse_with_literal_spans(&rewritten(sql, slice, start, stop, None));
+    let literal_offsets = match &parsed {
+        Ok((tree, spans)) if number_literals(tree).len() == spans.len() => {
+            spans.iter().map(|span| start + span.start).collect()
+        }
+        _ => Vec::new(),
+    };
+    let parsed = parsed.map(|(tree, _)| tree).map_err(|error| {
         let offset = start + error.span().start;
         match (error.code(), error.kind()) {
             (ExpressionCode::Unparsable, ExpressionErrorKind::UnexpectedEnd { .. }) => unparsable(
@@ -70,7 +83,10 @@ pub(super) fn parse_expression(
                 next_offset(tokens, range.end, end),
                 &error.kind().to_string(),
             ),
-            (ExpressionCode::Unparsable, kind) => unparsable(sql, offset, &kind.to_string()),
+            (ExpressionCode::Unparsable, kind)
+            | (ExpressionCode::OutsideSubset, kind @ ExpressionErrorKind::TooDeep { .. }) => {
+                unparsable(sql, offset, &kind.to_string())
+            }
             (ExpressionCode::OutsideSubset, ExpressionErrorKind::WindowFunction) => {
                 outside_subset(sql, offset, "a window function")
             }
@@ -89,6 +105,7 @@ pub(super) fn parse_expression(
         tokens: range,
         start,
         text: sql.get(start..stop).unwrap_or_default().to_owned(),
+        literal_offsets,
     })
 }
 
