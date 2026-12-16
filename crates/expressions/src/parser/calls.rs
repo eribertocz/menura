@@ -2,9 +2,9 @@
 //! `USER_ATTRIBUTE('name')`, and the detection of calls outside the subset and of windowed
 //! calls (E0F-2.4, E0F-2.6, E0F-9.4).
 
-use menura_model::expression::Expression;
+use menura_model::expression::{Expression, ScalarFunction};
 
-use super::{Parsed, Parser};
+use super::{Node, Parsed, Parser};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
 use crate::lexer::{Symbol, TokenKind};
 use crate::vocabulary::{Arity, is_keyword, scalar_function, scalar_function_name};
@@ -17,84 +17,170 @@ pub(super) struct CallArguments {
     pub(super) distinct: Option<Span>,
     /// The arguments, in order.
     pub(super) arguments: Vec<Expression>,
+    /// The depth of the deepest argument, `*` included; 0 without arguments.
+    pub(super) depth: usize,
 }
 
-impl Parser<'_> {
-    /// A call `word(…)`; the next token is `word` and the one after it is `(`.
-    pub(super) fn call(&mut self, word: &str) -> Parsed<Expression> {
-        let start = self.next_span();
-        let expression = if is_keyword(word, "AGG") {
-            self.metric_aggregate()?
-        } else if is_keyword(word, "USER_ATTRIBUTE") {
-            self.user_attribute()?
-        } else if let Some(expression) = self.date_call(word, start)? {
-            expression
-        } else if let Some((function, arity)) = scalar_function(word) {
-            self.position += 2;
-            let arguments = self.plain_arguments()?;
-            check_arity(
-                scalar_function_name(function),
-                arity,
-                arguments.len(),
-                start.to(self.previous_span()),
-            )?;
-            Expression::Function {
-                function,
-                arguments,
-            }
-        } else if let Some(aggregate) = self.aggregate_call(word, start)? {
-            return Ok(aggregate);
-        } else {
-            return self.unsupported_call(start);
-        };
-        if self.keyword_at(0, "OVER") {
-            return self.windowed_call(start, vec![expression]);
-        }
-        self.reject_aggregate_clauses()?;
-        Ok(expression)
-    }
-
-    /// The arguments after `(`, through the closing `)`: `*`, or an optional `DISTINCT` and
-    /// zero or more expressions.
-    pub(super) fn call_arguments(&mut self) -> Parsed<CallArguments> {
-        let mut arguments = CallArguments {
-            star: false,
+impl CallArguments {
+    /// `(*)`.
+    fn star() -> CallArguments {
+        CallArguments {
+            star: true,
             distinct: None,
             arguments: Vec::new(),
-        };
-        if self.symbol_at(0, Symbol::Star) && self.symbol_at(1, Symbol::RightParenthesis) {
-            self.position += 2;
-            arguments.star = true;
-            return Ok(arguments);
+            depth: 1,
         }
-        if self.keyword_at(0, "DISTINCT") {
-            arguments.distinct = Some(self.next_span());
-            self.position += 1;
-        }
-        if !(arguments.distinct.is_none() && self.symbol_at(0, Symbol::RightParenthesis)) {
-            arguments.arguments = self.expression_list()?;
-        }
-        self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(arguments)
     }
 
-    /// The arguments of a function that takes neither `*` nor `DISTINCT` (E0F-9.4).
-    pub(super) fn plain_arguments(&mut self) -> Parsed<Vec<Expression>> {
-        let start = self.next_span();
-        let arguments = self.call_arguments()?;
-        if arguments.star {
+    /// The arguments of a function that takes neither `*` nor `DISTINCT` (E0F-9.4), and the
+    /// depth of the deepest; `start` is where they start.
+    fn plain(self, start: Span) -> Parsed<(Vec<Expression>, usize)> {
+        if self.star {
             return Err(ExpressionError::new(
                 ExpressionErrorKind::UnsupportedConstruct("* outside COUNT(*)"),
                 start,
             ));
         }
-        if let Some(span) = arguments.distinct {
+        if let Some(span) = self.distinct {
             return Err(ExpressionError::new(
                 ExpressionErrorKind::UnsupportedConstruct("DISTINCT outside SUM and COUNT"),
                 span,
             ));
         }
-        Ok(arguments.arguments)
+        Ok((self.arguments, self.depth))
+    }
+}
+
+/// The call of `function` with `arguments`, written at `span`; `E0F-02` when `function` does
+/// not take that many arguments.
+fn function_call(
+    function: ScalarFunction,
+    arity: Arity,
+    arguments: Vec<Expression>,
+    span: Span,
+) -> Parsed<Box<Expression>> {
+    check_arity(scalar_function_name(function), arity, arguments.len(), span)?;
+    Ok(Box::new(Expression::Function {
+        function,
+        arguments,
+    }))
+}
+
+impl Parser<'_> {
+    /// A call `word(…)`; the next token is `word` and the one after it is `(`.
+    ///
+    /// A windowed call's operands are the call itself, at the depth of its arguments: `OVER`
+    /// adds no level of its own (E0F-2.2).
+    ///
+    /// The steps on the way to the arguments hold no tree by value, so that each level of
+    /// nested calls takes little stack.
+    pub(super) fn call(&mut self, word: &str) -> Parsed<Node> {
+        let start = self.next_span();
+        match self.plain_call(word, start)? {
+            Some(call) => self.finish_plain_call(start, call),
+            None => self.other_call(word, start),
+        }
+    }
+
+    /// The call read by [`Self::plain_call`], with its `OVER` clause if one follows.
+    fn finish_plain_call(&mut self, start: Span, call: (Box<Expression>, usize)) -> Parsed<Node> {
+        let (expression, parts) = call;
+        if self.keyword_at(0, "OVER") {
+            return self.windowed_call(start, vec![*expression], parts);
+        }
+        self.reject_aggregate_clauses()?;
+        Ok(Node {
+            depth: self.depth_over(parts)?,
+            expression,
+        })
+    }
+
+    /// An aggregate call, or a call of a function outside the subset.
+    fn other_call(&mut self, word: &str, start: Span) -> Parsed<Node> {
+        if let Some(aggregate) = self.aggregate_call(word, start)? {
+            return Ok(aggregate);
+        }
+        self.unsupported_call(start)
+    }
+
+    /// A call of E0F-10 that is not an aggregate (`AGG`, `USER_ATTRIBUTE`, a call with its own
+    /// form, a scalar function), with the depth of its deepest argument; `None` when `word`
+    /// names none.
+    fn plain_call(&mut self, word: &str, start: Span) -> Parsed<Option<(Box<Expression>, usize)>> {
+        if is_keyword(word, "AGG") {
+            return self.metric_aggregate().map(|call| Some((call, 1)));
+        }
+        if is_keyword(word, "USER_ATTRIBUTE") {
+            return self.user_attribute().map(|call| Some((call, 1)));
+        }
+        if let Some(call) = self.date_call(word, start)? {
+            return Ok(Some(call));
+        }
+        self.scalar_call(word, start)
+    }
+
+    /// A call of the scalar function named `word` starting at `start`, whose `(` is next but
+    /// one; `None` when `word` names none.
+    fn scalar_call(&mut self, word: &str, start: Span) -> Parsed<Option<(Box<Expression>, usize)>> {
+        let Some((function, arity)) = scalar_function(word) else {
+            return Ok(None);
+        };
+        self.position += 2;
+        let (arguments, depth) = self.plain_arguments()?;
+        let call = function_call(function, arity, arguments, start.to(self.previous_span()))?;
+        Ok(Some((call, depth)))
+    }
+
+    /// The arguments after `(`, through the closing `)`: `*`, or an optional `DISTINCT` and
+    /// zero or more expressions.
+    pub(super) fn call_arguments(&mut self) -> Parsed<CallArguments> {
+        if self.symbol_at(0, Symbol::Star) && self.symbol_at(1, Symbol::RightParenthesis) {
+            self.position += 2;
+            return Ok(CallArguments::star());
+        }
+        let distinct = self.keyword_at(0, "DISTINCT").then(|| self.next_span());
+        if distinct.is_some() {
+            self.position += 1;
+        }
+        let (arguments, depth) =
+            if distinct.is_none() && self.symbol_at(0, Symbol::RightParenthesis) {
+                (Vec::new(), 0)
+            } else {
+                self.expression_list()?
+            };
+        self.expect_symbol(Symbol::RightParenthesis)?;
+        Ok(CallArguments {
+            star: false,
+            distinct,
+            arguments,
+            depth,
+        })
+    }
+
+    /// The arguments of a function that takes neither `*` nor `DISTINCT` (E0F-9.4), and the
+    /// depth of the deepest.
+    ///
+    /// They are read without [`CallArguments`], so that the frames that stay open while a
+    /// nested argument is read are small (E0F-2.2).
+    pub(super) fn plain_arguments(&mut self) -> Parsed<(Vec<Expression>, usize)> {
+        let star = self.symbol_at(0, Symbol::Star) && self.symbol_at(1, Symbol::RightParenthesis);
+        if star || self.keyword_at(0, "DISTINCT") {
+            return self.rejected_arguments();
+        }
+        let arguments = if self.symbol_at(0, Symbol::RightParenthesis) {
+            (Vec::new(), 0)
+        } else {
+            self.expression_list()?
+        };
+        self.expect_symbol(Symbol::RightParenthesis)?;
+        Ok(arguments)
+    }
+
+    /// Arguments that start with `*` or `DISTINCT`, which only some aggregates take (E0F-9.4).
+    /// They are read first, so a text the grammar rejects after them stays `E0F-01`.
+    fn rejected_arguments(&mut self) -> Parsed<(Vec<Expression>, usize)> {
+        let start = self.next_span();
+        self.call_arguments()?.plain(start)
     }
 
     /// After a call that is not an aggregate and has no `OVER`: `FILTER` or `WITHIN GROUP` is
@@ -111,15 +197,15 @@ impl Parser<'_> {
     }
 
     /// `AGG(metric)`.
-    fn metric_aggregate(&mut self) -> Parsed<Expression> {
+    fn metric_aggregate(&mut self) -> Parsed<Box<Expression>> {
         self.position += 2;
-        let reference = self.reference()?;
+        let reference = self.part(Self::reference)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Expression::MetricAggregate(reference))
+        Ok(Box::new(Expression::MetricAggregate(reference)))
     }
 
     /// `USER_ATTRIBUTE('name')`: the argument must be a text literal.
-    fn user_attribute(&mut self) -> Parsed<Expression> {
+    fn user_attribute(&mut self) -> Parsed<Box<Expression>> {
         self.position += 2;
         let Some(TokenKind::Text(name)) = self.peek_kind_at(0).cloned() else {
             return Err(self.error_here(ExpressionErrorKind::UnsupportedConstruct(
@@ -128,7 +214,7 @@ impl Parser<'_> {
         };
         self.position += 1;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Expression::UserAttribute(name))
+        Ok(Box::new(Expression::UserAttribute(name)))
     }
 
     /// A call of a function outside the subset, whose name is the next token.
@@ -139,12 +225,12 @@ impl Parser<'_> {
     /// `OVER (…)` after them makes it a windowed call (E0F-2.4), unless a call form E0F-9.4
     /// rejects comes first: `OVER` exempts only itself, so that form stays `E0F-02`. Without
     /// `OVER` the call is `E0F-02`.
-    fn unsupported_call(&mut self, start: Span) -> Parsed<Expression> {
+    fn unsupported_call(&mut self, start: Span) -> Parsed<Node> {
         let call = self.generic_call(start)?;
         if self.keyword_at(0, "OVER") {
             return match call.rejected_form {
                 Some(error) => Err(error),
-                None => self.windowed_call(start, call.operands),
+                None => self.windowed_call(start, call.operands, call.depth),
             };
         }
         let name = self.text[start.start..start.end].to_owned();
@@ -161,9 +247,12 @@ impl Parser<'_> {
         let mut call = GenericCall {
             operands: Vec::new(),
             rejected_form: None,
+            depth: 0,
         };
         if is_try_cast {
-            call.operands.push(self.expression()?);
+            let operand = self.part(Self::expression)?;
+            call.depth = operand.depth;
+            call.operands.push(*operand.expression);
             self.expect_keyword("AS")?;
             self.type_name()?;
             self.expect_symbol(Symbol::RightParenthesis)?;
@@ -175,13 +264,15 @@ impl Parser<'_> {
             if let Some(span) = arguments.distinct {
                 call.reject(UNSUPPORTED_DISTINCT, span);
             }
+            call.depth = arguments.depth;
             call.operands.extend(arguments.arguments);
         }
         if self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP") {
             call.reject(UNSUPPORTED_WITHIN_GROUP, self.next_span());
             self.position += 2;
             self.expect_symbol(Symbol::LeftParenthesis)?;
-            let items = self.sort_items()?;
+            let (items, depth) = self.sort_items()?;
+            call.depth = call.depth.max(depth);
             call.operands
                 .extend(items.into_iter().map(|(expression, _)| expression));
             self.expect_symbol(Symbol::RightParenthesis)?;
@@ -189,8 +280,10 @@ impl Parser<'_> {
         if self.keyword_at(0, "FILTER") && self.symbol_at(1, Symbol::LeftParenthesis) {
             call.reject(UNSUPPORTED_FILTER, self.next_span());
         }
-        call.operands
-            .extend(self.filter()?.map(|condition| *condition));
+        if let Some(condition) = self.filter()? {
+            call.depth = call.depth.max(condition.depth);
+            call.operands.push(*condition.expression);
+        }
         Ok(call)
     }
 
@@ -215,6 +308,8 @@ struct GenericCall {
     operands: Vec<Expression>,
     /// The first call form E0F-9.4 rejects on a function outside E0F-10, from left to right.
     rejected_form: Option<ExpressionError>,
+    /// The depth of the deepest operand; 0 without operands.
+    depth: usize,
 }
 
 impl GenericCall {

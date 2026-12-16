@@ -10,6 +10,8 @@ pub(super) use elements::{
 };
 pub(super) use metrics::{metric, metric_definition};
 
+use std::collections::BTreeMap;
+
 use menura_model::expression::Expression;
 use menura_model::internal_model::{DiagnosticCode, NormalizedName, TypedValue, ValueType};
 use menura_model::json::JsonForm;
@@ -17,9 +19,35 @@ use serde::Serialize;
 use serde_json::{Map, Number, Value as Json};
 
 /// The JSON value of `form`. A float whose text is not a finite JSON number is kept as its text.
+///
+/// Lists and objects are written by steps of their own, with plain loops, so that each level of
+/// a nested form takes little stack (E0F-2.2).
 pub(super) fn json(form: &JsonForm) -> Json {
     match form {
-        JsonForm::Null => Json::Null,
+        JsonForm::List(items) => json_list(items),
+        JsonForm::Object(members) => json_object(members),
+        _ => json_scalar(form),
+    }
+}
+
+fn json_list(items: &[JsonForm]) -> Json {
+    let mut values = Vec::with_capacity(items.len());
+    for item in items {
+        values.push(json(item));
+    }
+    Json::Array(values)
+}
+
+fn json_object(members: &BTreeMap<String, JsonForm>) -> Json {
+    let mut object = Map::new();
+    for (name, value) in members {
+        object.insert(name.clone(), json(value));
+    }
+    Json::Object(object)
+}
+
+fn json_scalar(form: &JsonForm) -> Json {
+    match form {
         JsonForm::Boolean(value) => Json::Bool(*value),
         JsonForm::Integer(value) => Json::Number(Number::from(*value)),
         JsonForm::Number(text) => text
@@ -28,13 +56,7 @@ pub(super) fn json(form: &JsonForm) -> Json {
             .and_then(Number::from_f64)
             .map_or_else(|| Json::String(text.clone()), Json::Number),
         JsonForm::Text(text) => Json::String(text.clone()),
-        JsonForm::List(items) => Json::Array(items.iter().map(json).collect()),
-        JsonForm::Object(members) => Json::Object(
-            members
-                .iter()
-                .map(|(name, value)| (name.clone(), json(value)))
-                .collect::<Map<String, Json>>(),
-        ),
+        JsonForm::Null | JsonForm::List(_) | JsonForm::Object(_) => Json::Null,
     }
 }
 

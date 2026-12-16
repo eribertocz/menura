@@ -5,6 +5,7 @@ use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, Literal, ScalarFunction, UnaryOperator};
 
 use super::ExpressionWriter;
+use super::conditionals::cast_to;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::types::physical_type;
 
@@ -16,15 +17,30 @@ impl ExpressionWriter<'_, '_> {
         function: ScalarFunction,
         arguments: &[Expression],
     ) -> Result<String, GenerateError> {
-        let result_type = self.type_of(expression)?;
-        let result = self.physical(&result_type)?;
-        let call = match family(function) {
-            Family::Date => self.date_function(function, arguments)?,
-            Family::Text => self.text_function(function, arguments)?,
-            Family::Number => self.number_function(expression, function, arguments, &result)?,
-            Family::Conditional => self.conditional_function(function, arguments, &result)?,
-        };
-        Ok(format!("CAST({call} AS {result})"))
+        let result = self.result_type(expression)?;
+        let call = self.family_call(expression, function, arguments, &result)?;
+        Ok(cast_to(&call, &result))
+    }
+
+    /// The `DuckDB` name of the type of `expression`.
+    fn result_type(&self, expression: &Expression) -> Result<String, GenerateError> {
+        self.physical(&self.type_of(expression)?)
+    }
+
+    /// The call of `function` by its family, before the cast to `result`.
+    fn family_call(
+        &mut self,
+        expression: &Expression,
+        function: ScalarFunction,
+        arguments: &[Expression],
+        result: &str,
+    ) -> Result<String, GenerateError> {
+        match family(function) {
+            Family::Date => self.date_function(function, arguments),
+            Family::Text => self.text_function(function, arguments),
+            Family::Number => self.number_function(expression, function, arguments, result),
+            Family::Conditional => self.conditional_function(function, arguments, result),
+        }
     }
 
     /// `CAST(<sql> AS <type of expression>)`: the result type of E0F-10 enforced (E6-4.10).
@@ -139,4 +155,9 @@ fn family(function: ScalarFunction) -> Family {
         | ScalarFunction::Greatest
         | ScalarFunction::Least => Family::Number,
     }
+}
+
+/// `name(argument)`.
+pub(super) fn call_of(name: &str, argument: &str) -> String {
+    format!("{name}({argument})")
 }
