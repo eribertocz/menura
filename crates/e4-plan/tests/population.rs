@@ -199,6 +199,7 @@ fn e4_6_5_the_population_read_propagates_the_policies_of_related_datasets() {
         condition: Some(tree("region = USER_ATTRIBUTE('region')")),
         roles: None,
         exempt_roles: None,
+        id: None,
         location: located("/semantic_model/0/datasets/2/custom_extensions/0/data"),
     }];
     let model = linked_model(

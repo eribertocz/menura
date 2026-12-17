@@ -1,0 +1,6 @@
+id: sid-2-1-every-element-001
+rules: [SID-2.1, SID-2.2, SID-2.3, SID-6.1.3, SCY-5.1.5, MDL-2]
+model: sid-biz-full
+expect:
+  outcome: integrity_checks
+  document: sid-2-1-every-element-001.document.json

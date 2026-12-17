@@ -1,0 +1,13 @@
+id: e1-sql-item-literal-out-of-range-001
+rules: [E0F-3.1, E0F-03, E1-4.2, PLN-5]
+model: e0-literal-range
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT status,\n  AGG(total_amount) * 1.5 < 12345678901234567890123456789012345678 AS x\nFROM e0_literal_range.orders\nGROUP BY status"
+expect:
+  outcome: "error"
+  error: "E0F-03"
+  location: {document: query, pointer: /sql, line: 2, column: 29}

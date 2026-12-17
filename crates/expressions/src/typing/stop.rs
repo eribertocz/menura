@@ -14,6 +14,13 @@ pub enum Stop {
         code: TypingCode,
         /// What the problem is, in English.
         message: String,
+        /// The number literal the problem is located at, when it is one (E0F-3.1): its
+        /// position, from 0, among the number literals of the expression
+        /// [`type_expression`] typed, in written order ([`number_literals`]).
+        ///
+        /// [`type_expression`]: super::type_expression
+        /// [`number_literals`]: crate::number_literals
+        literal: Option<usize>,
     },
     /// The expression reads something the scope leaves to another check: a reference the
     /// resolver gives no type (in E0, one that E0.d reports), `AGG(metric)` where
@@ -31,7 +38,11 @@ pub enum Stop {
 ///
 /// Always: [`Stop::Problem`] with `code` and `message`.
 pub fn problem<T>(code: TypingCode, message: String) -> Outcome<T> {
-    Err(Stop::Problem { code, message })
+    Err(Stop::Problem {
+        code,
+        message,
+        literal: None,
+    })
 }
 
 /// `E0F-03` with `message`.

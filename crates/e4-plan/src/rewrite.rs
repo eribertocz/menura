@@ -13,49 +13,59 @@ pub(crate) fn rewrite<Error>(
     expression: &Expression,
     replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
 ) -> Result<Expression, Error> {
-    if let Some(replaced) = replace(expression)? {
-        return Ok(replaced);
+    match replace(expression)? {
+        Some(replaced) => Ok(replaced),
+        None => rewrite_node(expression, replace),
     }
-    if let Some(rewritten) = rewrite_operator(expression, replace)? {
-        return Ok(rewritten);
-    }
-    if let Some(rewritten) = rewrite_test(expression, replace)? {
-        return Ok(rewritten);
-    }
-    if let Some(rewritten) = rewrite_conversion(expression, replace)? {
-        return Ok(rewritten);
-    }
-    Ok(match expression {
+}
+
+/// `expression` rebuilt from its rewritten subexpressions.
+///
+/// Each kind of node is rebuilt by a function of its own, so that each level of a nested
+/// tree takes little stack (E0F-2.2).
+fn rewrite_node<Error>(
+    expression: &Expression,
+    replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
+) -> Result<Expression, Error> {
+    match expression {
+        Expression::Unary { .. }
+        | Expression::Binary { .. }
+        | Expression::IsNull { .. }
+        | Expression::IsDistinctFrom { .. } => rewrite_operator(expression, replace),
+        Expression::InList { .. } | Expression::Between { .. } | Expression::Like { .. } => {
+            rewrite_test(expression, replace)
+        }
+        Expression::Cast { .. }
+        | Expression::Extract { .. }
+        | Expression::DateTrunc { .. }
+        | Expression::DateAdd { .. }
+        | Expression::DateDiff { .. } => rewrite_conversion(expression, replace),
         Expression::Case {
             operand,
             branches,
             otherwise,
-        } => rewrite_case(operand.as_deref(), branches, otherwise.as_deref(), replace)?,
+        } => rewrite_case(operand.as_deref(), branches, otherwise.as_deref(), replace),
         Expression::Function {
             function,
             arguments,
-        } => Expression::Function {
+        } => Ok(Expression::Function {
             function: *function,
             arguments: all(arguments, replace)?,
-        },
-        Expression::Aggregate { call, filter } => Expression::Aggregate {
-            call: rewrite_call(call, replace)?,
-            filter: filter
-                .as_deref()
-                .map(|filter| boxed(filter, replace))
-                .transpose()?,
-        },
+        }),
+        Expression::Aggregate { call, filter } => {
+            rewrite_aggregate(call, filter.as_deref(), replace)
+        }
         // A leaf: a literal, a reference, `AGG(…)`, `USER_ATTRIBUTE(…)` or a current time.
-        _ => expression.clone(),
-    })
+        _ => Ok(expression.clone()),
+    }
 }
 
-/// `expression` rewritten when it is an operator node; `None` otherwise.
+/// An operator node rewritten.
 fn rewrite_operator<Error>(
     expression: &Expression,
     replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
-) -> Result<Option<Expression>, Error> {
-    Ok(Some(match expression {
+) -> Result<Expression, Error> {
+    Ok(match expression {
         Expression::Unary { operator, operand } => Expression::Unary {
             operator: *operator,
             operand: boxed(operand, replace)?,
@@ -82,17 +92,16 @@ fn rewrite_operator<Error>(
             right: boxed(right, replace)?,
             negated: *negated,
         },
-        _ => return Ok(None),
-    }))
+        _ => expression.clone(),
+    })
 }
 
-/// `expression` rewritten when it tests a value against a list, a range or a pattern;
-/// `None` otherwise.
+/// A node that tests a value against a list, a range or a pattern, rewritten.
 fn rewrite_test<Error>(
     expression: &Expression,
     replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
-) -> Result<Option<Expression>, Error> {
-    Ok(Some(match expression {
+) -> Result<Expression, Error> {
+    Ok(match expression {
         Expression::InList {
             operand,
             list,
@@ -124,16 +133,16 @@ fn rewrite_test<Error>(
             case: *case,
             negated: *negated,
         },
-        _ => return Ok(None),
-    }))
+        _ => expression.clone(),
+    })
 }
 
-/// `expression` rewritten when it is a cast or a date and time node; `None` otherwise.
+/// A cast or a date and time node, rewritten.
 fn rewrite_conversion<Error>(
     expression: &Expression,
     replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
-) -> Result<Option<Expression>, Error> {
-    Ok(Some(match expression {
+) -> Result<Expression, Error> {
+    Ok(match expression {
         Expression::Cast { operand, target } => Expression::Cast {
             operand: boxed(operand, replace)?,
             target: *target,
@@ -160,8 +169,22 @@ fn rewrite_conversion<Error>(
             start: boxed(start, replace)?,
             end: boxed(end, replace)?,
         },
-        _ => return Ok(None),
-    }))
+        _ => expression.clone(),
+    })
+}
+
+/// An aggregate node, rewritten.
+fn rewrite_aggregate<Error>(
+    call: &AggregateCall,
+    filter: Option<&Expression>,
+    replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
+) -> Result<Expression, Error> {
+    let call = rewrite_call(call, replace)?;
+    let filter = match filter {
+        Some(filter) => Some(boxed(filter, replace)?),
+        None => None,
+    };
+    Ok(Expression::Aggregate { call, filter })
 }
 
 fn boxed<Error>(
@@ -175,10 +198,11 @@ fn all<Error>(
     expressions: &[Expression],
     replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
 ) -> Result<Vec<Expression>, Error> {
-    expressions
-        .iter()
-        .map(|expression| rewrite(expression, replace))
-        .collect()
+    let mut rewritten = Vec::with_capacity(expressions.len());
+    for expression in expressions {
+        rewritten.push(rewrite(expression, replace)?);
+    }
+    Ok(rewritten)
 }
 
 fn rewrite_case<Error>(
@@ -187,24 +211,23 @@ fn rewrite_case<Error>(
     otherwise: Option<&Expression>,
     replace: &mut impl FnMut(&Expression) -> Result<Option<Expression>, Error>,
 ) -> Result<Expression, Error> {
-    let operand = operand
-        .map(|operand| rewrite(operand, replace).map(Box::new))
-        .transpose()?;
-    let branches = branches
-        .iter()
-        .map(|branch| {
-            Ok(CaseBranch {
-                condition: rewrite(&branch.condition, replace)?,
-                result: rewrite(&branch.result, replace)?,
-            })
-        })
-        .collect::<Result<Vec<_>, Error>>()?;
-    let otherwise = otherwise
-        .map(|otherwise| rewrite(otherwise, replace).map(Box::new))
-        .transpose()?;
+    let operand = match operand {
+        Some(operand) => Some(boxed(operand, replace)?),
+        None => None,
+    };
+    let mut rewritten = Vec::with_capacity(branches.len());
+    for branch in branches {
+        let condition = rewrite(&branch.condition, replace)?;
+        let result = rewrite(&branch.result, replace)?;
+        rewritten.push(CaseBranch { condition, result });
+    }
+    let otherwise = match otherwise {
+        Some(otherwise) => Some(boxed(otherwise, replace)?),
+        None => None,
+    };
     Ok(Expression::Case {
         operand,
-        branches,
+        branches: rewritten,
         otherwise,
     })
 }

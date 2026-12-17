@@ -1,0 +1,7 @@
+id: biz-6-1-2-value-order-001
+rules: [BIZ-6.1.2, E0C-81, E0C-82, E0C-83, E0C-84]
+model: biz-6-1-2-value-order-001
+expect:
+  outcome: load_error
+  error: E0C-81
+  location: {document: model, pointer: /semantic_model/0/metrics/0/custom_extensions/0/data}

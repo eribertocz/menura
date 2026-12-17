@@ -57,17 +57,7 @@ pub(crate) fn sort_terms(
     nulls: &str,
 ) -> String {
     match logical_type {
-        LogicalType::Float { .. } => {
-            let null_direction = if nulls == "NULLS FIRST" {
-                "DESC"
-            } else {
-                "ASC"
-            };
-            format!(
-                "{column} IS NULL {null_direction} NULLS LAST, \
-                 isNaN({column}) {direction} NULLS LAST, {column} {direction} {nulls}"
-            )
-        }
+        LogicalType::Float { .. } => float_sort_terms(column, column, direction, nulls),
         LogicalType::Uuid => format!("toString({column}) {direction} {nulls}"),
         _ => format!("{column} {direction} {nulls}"),
     }
@@ -87,7 +77,8 @@ pub(crate) fn partition_terms(column: &str, logical_type: &LogicalType) -> Strin
 
 /// The ordering terms of `column` in the `ORDER BY` of a window function, as [`sort_terms`]
 /// gives them, except that a float is ordered by its value with NaN read as 0 after the NaN
-/// term, so that two NaN are peers (E6-7.14).
+/// term, so that two NaN are peers (E6-7.14). Both build the float terms with the same
+/// function, so they cannot drift apart.
 pub(crate) fn window_sort_terms(
     column: &str,
     logical_type: &LogicalType,
@@ -97,14 +88,25 @@ pub(crate) fn window_sort_terms(
     match logical_type {
         LogicalType::Float { .. } => {
             let value = format!("if(isNaN({column}), 0, {column})");
-            sort_terms(column, logical_type, direction, nulls).replacen(
-                &format!(", {column} {direction} {nulls}"),
-                &format!(", {value} {direction} {nulls}"),
-                1,
-            )
+            float_sort_terms(column, &value, direction, nulls)
         }
         _ => sort_terms(column, logical_type, direction, nulls),
     }
+}
+
+/// The ordering terms of the float `column`: first by whether it is NULL, placed as `nulls`
+/// says, then by whether it is NaN, so that NaN sorts after every other value, then by `value`,
+/// the expression its value is ordered by.
+fn float_sort_terms(column: &str, value: &str, direction: &str, nulls: &str) -> String {
+    let null_direction = if nulls == "NULLS FIRST" {
+        "DESC"
+    } else {
+        "ASC"
+    };
+    format!(
+        "{column} IS NULL {null_direction} NULLS LAST, \
+         isNaN({column}) {direction} NULLS LAST, {value} {direction} {nulls}"
+    )
 }
 
 /// The pair a float compares as: `(isNaN(x), if(isNaN(x), 0, x))`.
@@ -148,6 +150,11 @@ mod tests {
             window_sort_terms("\"a\"", &float, "DESC", "NULLS LAST"),
             "\"a\" IS NULL ASC NULLS LAST, isNaN(\"a\") DESC NULLS LAST, \
              if(isNaN(\"a\"), 0, \"a\") DESC NULLS LAST"
+        );
+        assert_eq!(
+            window_sort_terms("\"a\"", &float, "ASC", "NULLS FIRST"),
+            "\"a\" IS NULL DESC NULLS LAST, isNaN(\"a\") ASC NULLS LAST, \
+             if(isNaN(\"a\"), 0, \"a\") ASC NULLS FIRST"
         );
         assert_eq!(
             window_sort_terms("\"a\"", &LogicalType::Uuid, "ASC", "NULLS FIRST"),

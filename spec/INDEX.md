@@ -91,6 +91,10 @@ Find a rule ID or a section here, then open only that file at that line.
 | [05-engineering-standards.md](05-engineering-standards.md#L64) | 64 | rule | R1 |
 | [05-engineering-standards.md](05-engineering-standards.md#L65) | 65 | rule | R2 |
 | [05-engineering-standards.md](05-engineering-standards.md#L66) | 66 | rule | R3 |
+| [05-engineering-standards.md](05-engineering-standards.md#L68) | 68 | rule | R4 |
+| [05-engineering-standards.md](05-engineering-standards.md#L69) | 69 | rule | R5 |
+| [05-engineering-standards.md](05-engineering-standards.md#L70) | 70 | rule | R6 |
+| [05-engineering-standards.md](05-engineering-standards.md#L71) | 71 | rule | R7 |
 | [06-development-workflow.md](06-development-workflow.md#L1) | 1 | section | 6. Development workflow |
 | [06-development-workflow.md](06-development-workflow.md#L3) | 3 | section | 6.1 Roles |
 | [06-development-workflow.md](06-development-workflow.md#L12) | 12 | section | 6.2 Who does what |
@@ -239,6 +243,24 @@ Find a rule ID or a section here, then open only that file at that line.
 | [architecture/platforms.md](architecture/platforms.md#L14) | 14 | rule | PLT-1.4 |
 | [architecture/platforms.md](architecture/platforms.md#L15) | 15 | rule | PLT-1.5 |
 | [architecture/platforms.md](architecture/platforms.md#L16) | 16 | rule | PLT-1.6 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L1) | 1 | section | Audit 2026-12-14: Menura against the world-class bar |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L11) | 11 | section | 1. Method |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L34) | 34 | section | 2. Verdict |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L59) | 59 | section | 3. Thresholds and scores |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L82) | 82 | section | 4. Findings |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L87) | 87 | section | 4.1 Critical |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L95) | 95 | section | 4.2 High |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L129) | 129 | section | 4.3 Medium |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L159) | 159 | section | 4.4 Low |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L179) | 179 | section | 5. Design-level defects |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L209) | 209 | section | 6. What meets the bar (preserve) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L241) | 241 | section | 7. Roadmap by version |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L268) | 268 | section | 8. Issues |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L274) | 274 | section | 8.1 Created for 1.5.0 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L290) | 290 | section | 8.2 Created for 1.6.0 to 1.10.0 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L556) | 556 | section | 8.3 Drafted rules (not applied) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L576) | 576 | section | 9. Dropped after self-attack |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L588) | 588 | section | 10. Could not measure |
 | [contracts/README.md](contracts/README.md#L1) | 1 | section | Contracts |
 | [contracts/README.md](contracts/README.md#L24) | 24 | section | Public contracts |
 | [contracts/README.md](contracts/README.md#L26) | 26 | rule | CON-0.1 |
@@ -781,15 +803,15 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/security.md](extensions/security.md#L58) | 58 | rule | SCY-4.3 |
 | [extensions/security.md](extensions/security.md#L60) | 60 | section | SCY-4a Confidentiality of the compiled plan |
 | [extensions/security.md](extensions/security.md#L64) | 64 | section | SCY-5 Validation |
-| [extensions/security.md](extensions/security.md#L80) | 80 | section | SCY-5.1 Validation details |
-| [extensions/security.md](extensions/security.md#L84) | 84 | rule | SCY-5.1.1 |
-| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.2 |
-| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.3 |
-| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.4 |
-| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.5 |
-| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.6 |
-| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.7 |
-| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.8 |
+| [extensions/security.md](extensions/security.md#L81) | 81 | section | SCY-5.1 Validation details |
+| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.1 |
+| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.2 |
+| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.3 |
+| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.4 |
+| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.5 |
+| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.6 |
+| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.7 |
+| [extensions/security.md](extensions/security.md#L92) | 92 | rule | SCY-5.1.8 |
 | [extensions/summaries.md](extensions/summaries.md#L1) | 1 | section | Extension: summaries |
 | [extensions/summaries.md](extensions/summaries.md#L5) | 5 | section | SUM-1 Principle |
 | [extensions/summaries.md](extensions/summaries.md#L11) | 11 | section | SUM-2 Declaration |

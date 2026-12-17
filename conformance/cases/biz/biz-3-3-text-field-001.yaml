@@ -1,0 +1,7 @@
+id: biz-3-3-text-field-001
+rules: [BIZ-3.3, BIZ-6.1.3, E0C-85, BIZ-6.1.4]
+model: biz-3-3-text-field-001
+expect:
+  outcome: load_error
+  error: E0C-85
+  location: {document: model, pointer: /semantic_model/0/datasets/1/fields/2/custom_extensions/0/data}

@@ -22,12 +22,18 @@ const INVALID_PARAMS: i64 = -32602;
 /// The JSON-RPC error code of a document that could not be written.
 const INTERNAL_ERROR: i64 = -32603;
 
+/// The answer to a line that cannot be read as a JSON-RPC message: not JSON, not UTF-8, or
+/// longer than the bound of ARC-6.6.
+pub(crate) fn parse_error() -> String {
+    error_response(&Value::Null, PARSE_ERROR, "Parse error").to_string()
+}
+
 /// The answer to `line`, one JSON-RPC message, or `None` for a notification or a response.
 pub(crate) fn answer(line: &str) -> Option<String> {
     let response = match serde_json::from_str::<Value>(line) {
         Ok(Value::Object(message)) => answer_message(&message)?,
         Ok(_) => error_response(&Value::Null, INVALID_REQUEST, "Invalid Request"),
-        Err(_) => error_response(&Value::Null, PARSE_ERROR, "Parse error"),
+        Err(_) => return Some(parse_error()),
     };
     Some(response.to_string())
 }

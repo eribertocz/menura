@@ -1,0 +1,13 @@
+id: e1-sql-depth-257-003
+rules: [E1-4.5, E1-4.11]
+model: e0-expression-depth
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  sql: "SELECT status, AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(AGG(total_amount)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) AS t, AGG(total_amount) AS total_amount FROM e0_expression_depth.orders GROUP BY status"
+expect:
+  outcome: error
+  error: EQRY-05
+  location: {document: query, pointer: /sql}

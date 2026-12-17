@@ -90,6 +90,7 @@ pub(super) fn row_policy(declared: &DeclaredPolicy) -> RowPolicy {
         condition: parse(&declared.condition, ExpressionPlace::Extension).ok(),
         roles: declared.roles.as_deref().map(roles),
         exempt_roles: declared.exempt_roles.as_deref().map(roles),
+        id: declared.id.clone(),
         location: located(&declared.data, declared.location),
     }
 }

@@ -86,6 +86,7 @@ pub fn team_policy() -> RowPolicy {
         condition: Some(tree("team = USER_ATTRIBUTE('team')")),
         roles: None,
         exempt_roles: None,
+        id: None,
         location: located("/semantic_model/0/datasets/1/custom_extensions/1/data"),
     }
 }

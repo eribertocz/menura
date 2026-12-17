@@ -8,8 +8,9 @@
 //! those of derived-metric declarations (DER-5.1.1), those of context declarations
 //! (CTX-5.1.1, CTX-5.1.2), those of window declarations (WIN-8.1.1), those of the security
 //! extension (SCY-5.1.2, SCY-5.1.3,
-//! SCY-5.1.5), those of summaries (SUM-6.1.1, SUM-6.1.6) and those of temporal relationships
-//! (VAL-2.1, `E0C-73`). Which datasets are summaries,
+//! SCY-5.1.5), those of summaries (SUM-6.1.1, SUM-6.1.6), those of temporal relationships
+//! (VAL-2.1, `E0C-73`), those of stable ids with their uniqueness (SID-6.1.1, SID-6.1.2) and
+//! those of business metadata (BIZ-6.1.1, BIZ-6.1.2). Which datasets are summaries,
 //! whatever E0.c reports, comes from [`summaries::datasets::summary_datasets`] (SUM-6.1.7).
 //! The access every dataset is read with, and the warnings `W0C-40` and `W0C-41`, come from
 //! [`security::resolution::resolve_access`] (SCY-5.1.7), which needs the load option
@@ -18,11 +19,13 @@
 //! of another namespace, are kept in the data tree and never interpreted (E0C-1.1, MDL-2.5).
 
 pub(crate) mod additivity;
+pub(crate) mod business;
 pub(crate) mod context;
 pub(crate) mod derived;
 mod diagnostic;
 mod entry;
 mod envelope;
+mod key_order;
 mod keys;
 mod members;
 mod object_data;
@@ -31,6 +34,7 @@ mod output;
 pub(crate) mod populations;
 mod problems;
 pub(crate) mod security;
+pub(crate) mod stable_ids;
 pub(crate) mod summaries;
 pub(crate) mod temporal;
 pub(crate) mod window;
@@ -38,6 +42,7 @@ pub(crate) mod window;
 pub(crate) use diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use entry::{EntryKind, classify};
 use envelope::extension_keys;
+pub(crate) use key_order::KeyOrder;
 use objects::{EntryNode, extension_entries};
 use output::ExtensionsFailure;
 pub(crate) use output::OwnEntry;
@@ -76,8 +81,9 @@ pub(crate) const DEFAULT_NAMESPACE: &str = "menura";
 /// (`E0C-02`, `E0C-03`, `E0C-36`) and of context metrics (`E0C-02`, `E0C-03`, `E0C-36`,
 /// `E0C-62`), of window metrics (`E0C-02`, `E0C-03`, `E0C-36`, `E0C-76`), of the security
 /// extension (`E0C-02`, `E0C-03`, `E0C-41` to `E0C-45`,
-/// `E0C-47`), of summaries (`E0C-02`, `E0C-03`, `E0C-50`, `E0C-55`, `E0C-56`), of temporal
-/// relationships (`E0C-02`, `E0C-03`, `E0C-73`), and the
+/// `E0C-47`, `E0C-79`), of summaries (`E0C-02`, `E0C-03`, `E0C-50`, `E0C-55`, `E0C-56`), of
+/// temporal relationships (`E0C-02`, `E0C-03`, `E0C-73`), of stable ids (`E0C-03`, `E0C-79`,
+/// `E0C-80`), of business metadata (`E0C-02`, `E0C-03`, `E0C-81` to `E0C-84`), and the
 /// `W0C-01` and `W0C-02` warnings.
 pub fn validate_extensions(
     document: &Node,
@@ -102,6 +108,7 @@ pub fn validate_extensions(
     errors.extend(window.errors);
     let security = security::validate_security(&model.pointer, &entries);
     errors.extend(security.errors);
+    errors.extend(metadata_errors(model, &entries, &security.security));
     let summaries = summaries::validate_summaries(model, &entries);
     errors.extend(summaries.errors);
     let temporal = temporal::validate_temporal(document, &entries);
@@ -125,6 +132,19 @@ pub fn validate_extensions(
         temporal: temporal.declarations,
         warnings,
     })
+}
+
+/// The diagnostics of the metadata extensions of `entries`: stable ids, with the ids of the row
+/// policies of `security` (SID-6.1.1, SID-6.1.2), then business metadata (BIZ-6.1.1,
+/// BIZ-6.1.2).
+fn metadata_errors(
+    model: &SelectedModel<'_>,
+    entries: &[OwnEntry],
+    security: &security::Security,
+) -> Vec<ExtensionDiagnostic> {
+    let mut errors = stable_ids::validate_ids(model, entries, &security.policies);
+    errors.extend(business::validate_business(entries));
+    errors
 }
 
 /// The entries of ours of a model, before the validation of each extension, with the
@@ -162,6 +182,7 @@ fn entries_of_ours(model: &SelectedModel<'_>, namespace: &str) -> EntriesOfOurs 
         }
         previous_owner = Some(entry.object_pointer.clone());
         let (data_pointer, location) = (data.pointer.clone(), data.node.location);
+        let key_order = data.key_order.clone();
         match extension_keys(data, entry.object) {
             Ok(extensions) => entries.push(OwnEntry {
                 object: entry.object,
@@ -169,6 +190,7 @@ fn entries_of_ours(model: &SelectedModel<'_>, namespace: &str) -> EntriesOfOurs 
                 data_pointer,
                 location,
                 extensions,
+                key_order,
             }),
             Err(found) => errors.extend(found),
         }

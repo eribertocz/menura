@@ -1,0 +1,7 @@
+id: biz-3-4-repeated-tag-001
+rules: [BIZ-3.4, E0C-2.7, E0C-06]
+model: biz-3-4-repeated-tag-001
+expect:
+  outcome: load_error
+  error: E0C-06
+  location: {document: model, pointer: /semantic_model/0/metrics/0/custom_extensions/0/data}

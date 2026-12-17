@@ -46,7 +46,9 @@ pub struct SourceLocation {
     pub column: usize,
 }
 
-/// The `description`, `label` and `ai_context` of an element, as written (E0H-2).
+/// The `description`, `label` and `ai_context` of an element, as written, and its `id` and
+/// `business` extensions (E0H-2). None of them changes a compilation result (SID-1.1,
+/// BIZ-1.1); the model hash covers them, no other hash does (E0H-3.4).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct Descriptions {
     /// `description`, when written.
@@ -55,6 +57,12 @@ pub struct Descriptions {
     pub label: Option<String>,
     /// `ai_context`, when written: a string or an object, kept as its JSON value.
     pub ai_context: Option<JsonForm>,
+    /// The stable id of the element's extension, exactly as declared (SID-2.3); `None` when
+    /// it declares none.
+    pub id: Option<String>,
+    /// The `business` object of the element's extension, kept as its JSON value with every
+    /// string as declared (BIZ-3.6); `None` when it declares none.
+    pub business: Option<JsonForm>,
 }
 
 /// The result type of an expression: a logical type of the catalog schema, or the type of the

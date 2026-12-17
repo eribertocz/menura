@@ -1,7 +1,7 @@
 {
   "ambiguous_paths": [],
   "capabilities": {
-    "compiler_version": "1.4.0",
+    "compiler_version": "1.5.0",
     "contracts": [
       {
         "contract": "menura.audit_record",
@@ -84,6 +84,12 @@
         ]
       },
       {
+        "key": "business",
+        "versions": [
+          1
+        ]
+      },
+      {
         "key": "context",
         "versions": [
           1
@@ -91,6 +97,12 @@
       },
       {
         "key": "derived",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "id",
         "versions": [
           1
         ]
@@ -128,7 +140,9 @@
     ],
     "functions": [
       "compile",
+      "dependencies",
       "describe",
+      "diff",
       "explain",
       "integrity_checks",
       "load",

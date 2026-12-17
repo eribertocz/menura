@@ -1,0 +1,7 @@
+id: scy-shared-source-summary-001
+rules: [SCY-5.1.8]
+model: scy-shared-source-summary
+security_context: not-admitted.json
+expect:
+  outcome: describe
+  document: scy-shared-source-summary-001.describe.json
