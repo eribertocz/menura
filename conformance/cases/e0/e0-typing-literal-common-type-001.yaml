@@ -1,0 +1,17 @@
+id: e0-typing-literal-common-type-001
+rules: [E0F-3.1, E0F-03]
+model: e0-literal-range
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+    filter: "orders.cents_amount IN (1.0001, 999999999999999999999999999999999999)"
+expect:
+  outcome: error
+  error: E0F-03
+  location: {document: query, pointer: /query/filter}

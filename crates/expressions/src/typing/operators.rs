@@ -57,17 +57,15 @@ impl TypingScope<'_> {
     }
 
     /// `operand` compared with each of `values` (E0F-3.1): a boolean, NULL when any operand
-    /// is.
+    /// is. A comparison has one value; one `[NOT] IN` or `[NOT] BETWEEN` compares all its
+    /// operands in one common type.
     fn compared(&self, operand: &Expression, values: &[&Expression]) -> Outcome<Typed> {
         let expressions = [&[operand], values].concat();
         let operands = self.types_of_all(&expressions)?;
         let typed = comparison(&operands)?;
-        let Some((operand_type, value_types)) = operands.split_first() else {
-            return Err(Stop::ReportedElsewhere);
-        };
-        for (value, value_type) in values.iter().zip(value_types) {
-            check_literal_operands((operand, operand_type), (value, value_type))?;
-        }
+        let pairs: Vec<(&Expression, &Typed)> =
+            expressions.iter().copied().zip(operands.iter()).collect();
+        check_literal_operands(&pairs)?;
         Ok(typed)
     }
 
@@ -171,7 +169,10 @@ impl TypingScope<'_> {
                     let value = self.type_of(&branch.condition)?;
                     comparable(&[compared.clone(), value.clone()])?;
                     if let Some(operand) = operand {
-                        check_literal_operands((operand, compared), (&branch.condition, &value))?;
+                        check_literal_operands(&[
+                            (operand, compared),
+                            (&branch.condition, &value),
+                        ])?;
                     }
                 }
                 None => {

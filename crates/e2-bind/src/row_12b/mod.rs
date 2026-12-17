@@ -43,7 +43,7 @@ pub(crate) fn check_row_12b(
     query: &AuthorizedQuery,
     reference_date: Option<DateValue>,
 ) -> Result<Row12bBindings, BindError> {
-    item_types::check_item_types(model, &query.columns)?;
+    item_types::check_item_types(model, &query.columns, tree.columns())?;
     filter_types::check_filter_types(model, &query.filters, tree.filters())?;
     time_fields::check_time_fields(model, query)?;
     let grains = time_fields::assign_time_grains(query)?;
