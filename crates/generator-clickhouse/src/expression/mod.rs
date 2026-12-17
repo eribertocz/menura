@@ -209,7 +209,7 @@ impl<'input, 'statement> ExpressionWriter<'input, 'statement> {
                 | Expression::Between { .. }
                 | Expression::Like { .. }
         );
-        Ok(if compound { format!("({text})") } else { text })
+        Ok(if compound { parenthesized(&text) } else { text })
     }
 
     fn literal(&mut self, literal: &Literal) -> Result<String, GenerateError> {
@@ -295,4 +295,9 @@ pub(crate) fn catalog_column_named<'relation>(
         .columns
         .iter()
         .find(|column| normalize_unquoted_identifier(&column.name) == wanted)
+}
+
+/// `(text)`.
+fn parenthesized(text: &str) -> String {
+    format!("({text})")
 }

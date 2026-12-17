@@ -1,0 +1,8 @@
+id: scy-shared-source-three-001
+rules: [SCY-5.1.8]
+model: scy-shared-source-three
+security_context: not-admitted.json
+expect:
+  outcome: describe
+  warnings: [W0C-42]
+  document: scy-shared-source-three-001.describe.json

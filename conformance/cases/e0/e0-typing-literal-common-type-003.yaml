@@ -1,0 +1,19 @@
+id: e0-typing-literal-common-type-003
+rules: [E0F-3.1]
+model: e0-literal-range
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+    filter: "orders.cents_amount IN (5.0001, 10, 9999999999999999999999999999999999)"
+expect:
+  outcome: plan
+  sql_clickhouse: e0-typing-literal-common-type-003.clickhouse.sql
+  warnings: [W0F-01]
+  rows: e0-typing-literal-common-type-003.csv
+  row_order: any

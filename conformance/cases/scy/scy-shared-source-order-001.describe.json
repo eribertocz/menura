@@ -1,0 +1,56 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "@schema",
+  "errors": [
+    {
+      "code": "ESEC-01",
+      "location": {
+        "document": "security_context",
+        "pointer": ""
+      },
+      "message": "the required member `subject` is missing"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-41",
+      "location": {
+        "column": 9,
+        "document": "model",
+        "line": 56,
+        "pointer": "/semantic_model/0/datasets/3"
+      },
+      "message": "the dataset `regions` has no `access`; it is inaccessible"
+    },
+    {
+      "code": "W0D-01",
+      "location": {
+        "column": 25,
+        "document": "model",
+        "line": 22,
+        "pointer": "/semantic_model/0/datasets/0/fields/4/expression"
+      },
+      "message": "the field expression reads `discount`, not a column of its catalog relation"
+    },
+    {
+      "code": "W0C-42",
+      "location": {
+        "column": 17,
+        "document": "model",
+        "line": 27,
+        "pointer": "/semantic_model/0/datasets/1/source"
+      },
+      "message": "the dataset `sales_mirror` reads the same `source` as `sales` and is protected differently; one of them opens rows or columns the other protects"
+    },
+    {
+      "code": "W0C-42",
+      "location": {
+        "column": 17,
+        "document": "model",
+        "line": 42,
+        "pointer": "/semantic_model/0/datasets/2/source"
+      },
+      "message": "the dataset `sales_open` reads the same `source` as `sales` and is protected differently; one of them opens rows or columns the other protects"
+    }
+  ]
+}

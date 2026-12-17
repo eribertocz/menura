@@ -106,22 +106,12 @@ impl<'resolver> TypingScope<'resolver> {
     }
 
     /// The type and nullability of `expression`.
+    ///
+    /// Every construct with parts is typed by a step of its own, so that each level of a
+    /// nested expression takes little stack (E0F-2.2).
     pub(crate) fn type_of(&self, expression: &Expression) -> Outcome<Typed> {
         match expression {
-            Expression::Literal(literal) => Ok(literal_type(literal)),
-            Expression::Reference(reference) => (self.resolve)(reference),
-            Expression::MetricAggregate(metric) => self.metric_aggregate(metric),
-            Expression::UserAttribute(name) => match self.user_attributes {
-                Some(resolve) => resolve(name),
-                None => Err(Stop::ReportedElsewhere),
-            },
-            Expression::CurrentDate => Ok(Typed::value(LogicalType::Date, false)),
-            Expression::CurrentTime => Ok(Typed::value(LogicalType::Time, false)),
-            Expression::CurrentTimestamp => Ok(Typed::value(timestamp(), false)),
-            Expression::Cast { operand, target } => {
-                let operand = self.type_of(operand)?;
-                Ok(Typed::value(cast_type(*target), operand.nullable))
-            }
+            Expression::Cast { operand, target } => self.cast(operand, *target),
             Expression::Function {
                 function,
                 arguments,
@@ -139,7 +129,31 @@ impl<'resolver> TypingScope<'resolver> {
             | Expression::Between { .. }
             | Expression::Like { .. }
             | Expression::Case { .. } => self.operator(expression),
+            _ => self.leaf(expression),
         }
+    }
+
+    /// The type of an expression without parts.
+    fn leaf(&self, expression: &Expression) -> Outcome<Typed> {
+        match expression {
+            Expression::Literal(literal) => Ok(literal_type(literal)),
+            Expression::Reference(reference) => (self.resolve)(reference),
+            Expression::MetricAggregate(metric) => self.metric_aggregate(metric),
+            Expression::UserAttribute(name) => match self.user_attributes {
+                Some(resolve) => resolve(name),
+                None => Err(Stop::ReportedElsewhere),
+            },
+            Expression::CurrentDate => Ok(Typed::value(LogicalType::Date, false)),
+            Expression::CurrentTime => Ok(Typed::value(LogicalType::Time, false)),
+            Expression::CurrentTimestamp => Ok(Typed::value(timestamp(), false)),
+            _ => Err(Stop::ReportedElsewhere),
+        }
+    }
+
+    /// The type of `CAST(operand AS target)`.
+    fn cast(&self, operand: &Expression, target: CastTarget) -> Outcome<Typed> {
+        let nullable = self.type_of(operand)?.nullable;
+        Ok(Typed::value(cast_type(target), nullable))
     }
 
     /// The type of `AGG(metric)` (DER-5.1.2, DER-5.1.3, E0F-2.2).
@@ -166,10 +180,11 @@ impl<'resolver> TypingScope<'resolver> {
 
     /// The types of `expressions`, in order.
     pub(super) fn types_of(&self, expressions: &[Expression]) -> Outcome<Vec<Typed>> {
-        expressions
-            .iter()
-            .map(|expression| self.type_of(expression))
-            .collect()
+        let mut types = Vec::with_capacity(expressions.len());
+        for expression in expressions {
+            types.push(self.type_of(expression)?);
+        }
+        Ok(types)
     }
 
     /// Types `expression`, which must be boolean (E0F-06), and returns whether it can be NULL.
@@ -177,15 +192,20 @@ impl<'resolver> TypingScope<'resolver> {
         let typed = self.type_of(expression)?;
         match typed.logical() {
             None | Some(LogicalType::Boolean) => Ok(typed.nullable),
-            Some(_) => problem(
-                TypingCode::NotBoolean,
-                format!(
-                    "{role} must be boolean, not {}",
-                    describe(&typed.value_type)
-                ),
-            ),
+            Some(_) => not_boolean(role, &typed),
         }
     }
+}
+
+/// `E0F-06` for `role`, typed `typed`, which is not boolean.
+fn not_boolean(role: &str, typed: &Typed) -> Outcome<bool> {
+    problem(
+        TypingCode::NotBoolean,
+        format!(
+            "{role} must be boolean, not {}",
+            describe(&typed.value_type)
+        ),
+    )
 }
 
 /// The numeric kind of `typed`, `None` for the literal `NULL`; `E0F-03` for any other type.

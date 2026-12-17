@@ -66,6 +66,7 @@ pub fn metric(index: usize, text: &str) -> QueryMetric {
         output_name: OutputName::from_reference(&reference),
         kind: QueryMetricKind::Reference(reference),
         origin: at(&format!("/query/metrics/{index}")),
+        literal_origins: Vec::new(),
     }
 }
 
@@ -116,6 +117,7 @@ pub fn filter(pointer: &str, expression: Expression) -> QueryFilter {
         expression,
         windowed_calls: Vec::new(),
         origin: at(pointer),
+        literal_origins: Vec::new(),
     }
 }
 

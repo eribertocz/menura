@@ -1,0 +1,15 @@
+id: e1-sql-item-typing-001
+rules: [E1-4.2, E2-5, E0F-03, PLN-5.1a]
+model: slice
+security_context: auditor.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(s.total_amount) LIKE '%' AS x FROM slice.sales AS s"
+expect:
+  outcome: "error"
+  error: "E0F-03"
+  location:
+    document: "query"
+    pointer: "/sql"

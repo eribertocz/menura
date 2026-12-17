@@ -5,13 +5,15 @@
 //! takes the entries of its merge key `<<` (a mapping, or a sequence of mappings where an earlier
 //! mapping wins over a later one), then its own entries, which win over merged ones. A key keeps
 //! the position of its first insertion. Repeating a key among a mapping's own entries, the merge
-//! key included, is an error (DEV-1).
+//! key included, is an error (DEV-1). Every alias is counted against the expansion bound of
+//! E0A-2.4 as it is expanded.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use super::compose::{RawContent, RawNode, RawTag};
 use super::error::{ReadError, ReadErrorCode};
+use super::expansion::ExpansionBudget;
 use super::key::{KeyIdentity, key_identity};
 use super::scalar::{ScalarPosition, construct_scalar};
 use super::tree::{Entry, Location, Node, Value};
@@ -20,16 +22,26 @@ use super::tree::{Entry, Location, Node, Value};
 ///
 /// # Errors
 ///
-/// `E0A-04` for a repeated key, `E0A-05` for a tag or value that cannot be constructed; the first
-/// one in document order.
+/// `E0A-04` for a repeated key, `E0A-05` for a tag or value that cannot be constructed, and
+/// `E0A-02` at the alias whose expansion passes the bound of E0A-2.4; the first one in document
+/// order.
 pub(crate) fn construct(root: &RawNode) -> Result<Node, ReadError> {
-    Constructor::default().node(root, ScalarPosition::Value)
+    let mut constructor = Constructor {
+        anchored: BTreeMap::new(),
+        budget: ExpansionBudget::default(),
+        level: 1,
+    };
+    constructor.node(root, ScalarPosition::Value)
 }
 
-#[derive(Default)]
 struct Constructor {
     /// The constructed anchored nodes, by anchor identifier.
     anchored: BTreeMap<usize, Node>,
+    /// The nodes the aliases expanded so far have added.
+    budget: ExpansionBudget,
+    /// The collections that contain the node being constructed, plus one: the root is at
+    /// level 1, and a collection at level `n` is nested `n` levels deep.
+    level: usize,
 }
 
 impl Constructor {
@@ -42,15 +54,20 @@ impl Constructor {
             }
             RawContent::Sequence(items) => {
                 check_collection_tag(raw, "seq")?;
+                self.level += 1;
                 let items = items
                     .iter()
                     .map(|item| self.node(item, ScalarPosition::Value))
                     .collect::<Result<Vec<_>, _>>()?;
+                self.level -= 1;
                 Value::Sequence(Arc::from(items))
             }
             RawContent::Mapping(entries) => {
                 check_collection_tag(raw, "map")?;
-                Value::Mapping(Arc::from(self.mapping(entries)?))
+                self.level += 1;
+                let entries = self.mapping(entries)?;
+                self.level -= 1;
+                Value::Mapping(Arc::from(entries))
             }
         };
         let node = Node {
@@ -64,10 +81,13 @@ impl Constructor {
     }
 
     /// An alias whose anchor is not constructed yet sits inside its own anchored node.
-    fn alias(&self, anchor: usize, location: Location) -> Result<Node, ReadError> {
-        self.anchored.get(&anchor).cloned().ok_or_else(|| {
+    fn alias(&mut self, anchor: usize, location: Location) -> Result<Node, ReadError> {
+        let node = self.anchored.get(&anchor).cloned().ok_or_else(|| {
             ReadError::unconstructible(location, "the alias refers to a node that contains it")
-        })
+        })?;
+        self.budget
+            .expand(&node, self.level.saturating_sub(1), location)?;
+        Ok(node)
     }
 
     fn mapping(&mut self, raw_entries: &[(RawNode, RawNode)]) -> Result<Vec<Entry>, ReadError> {
@@ -81,7 +101,7 @@ impl Constructor {
                     return Err(duplicate_key(raw_key.location));
                 }
                 merge_key_seen = true;
-                merged = self.merged_entries(raw_value)?;
+                merged = self.merged_source_entries(raw_value)?;
                 continue;
             }
             let key = self.key(raw_key)?;
@@ -106,6 +126,21 @@ impl Constructor {
             ));
         }
         Ok(key)
+    }
+
+    /// The entries a merge key brings, constructed so that the expansion bound counts each
+    /// merged entry at the level it takes in the mapping it joins: one level above a merged
+    /// mapping, which is not itself in the tree, and two above a mapping in a merged sequence.
+    fn merged_source_entries(&mut self, raw: &RawNode) -> Result<Vec<Entry>, ReadError> {
+        let lift = match raw.content {
+            RawContent::Sequence(_) => 2,
+            _ => 1,
+        };
+        let level = self.level;
+        self.level = level.saturating_sub(lift);
+        let entries = self.merged_entries(raw);
+        self.level = level;
+        entries
     }
 
     /// The entries a merge key brings, in the order that makes the earlier mapping win.
