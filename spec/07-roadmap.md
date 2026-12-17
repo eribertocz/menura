@@ -81,6 +81,11 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals of several levels in one request (F3; Ceyx, through Accipiter); from the audit of 2026-12-14: #807, #810, #812 |
 | 1.9.0 | 2027-04-30 | **Financial statements** (F39; Ceyx, through Accipiter): statement rows defined by the model over members, as sums, differences and ratios of named rows (profit and loss); from the audit of 2026-12-14: #813–#815 |
 | 1.10.0 | 2027-05-31 | **Hardening audit** (F40): performance measured on large models against section 5.6 and the regressions found fixed; an independent security review of the filters, parameters and contracts; every behavioral rule outside the coverage scope covered or exempted with a reason; a contributor guide that lets a new maintainer build, test and release without the original author; from the audit of 2026-12-14: #816 |
+| 1.11.0 | Tentative | **Listings and one-to-one** (F4, F10; prerequisites of the ontology, decision 0008): row listings without aggregation, and one-to-one relationships traversed in both directions |
+| 1.12.0 | Tentative | **One-to-many paths** (F9; prerequisite of the ontology): one-to-many paths and bridge datasets, without double counting |
+| 1.13.0 | Tentative | **Ontology, phase 1** (F23, experimental, decision 0008): load, validate and describe an Apache Ossie ontology and its mapping, filtered by permission; its dependencies and diff. Starts under the conditions of decision 0008; its specification (phase 0) may be written earlier |
+| 1.14.0 | Tentative | **Ontology, phase 2** (F23, experimental): compile and explain ontology queries for concept populations and links, lowered to `menura.query` |
+| 1.15.0 | Tentative | **Ontology, phase 3** (F23, experimental): check queries for `requires` constraints and multiplicities; non-recursive derivations once Apache Ossie defines their expressions. Phase 4, the normative switch and the end of the experimental mark, follows the official Apache Ossie release of the ontology |
 | 1.x | — | Native adoption of each new official Apache Ossie capability; matching extensions deprecated |
 
 Modules outside the compiler (executor, natural-language translator, gateway, pipelines) have
@@ -155,13 +160,13 @@ session plans, the maintainer tags.
 | F1 | Moving windows and running totals (window extension, 1.5.0); ranking and top N per group (ranking extension, 1.5.0); in the SQL form, with F28 |
 | F2 | Predicates on metric values (`HAVING`) |
 | F3 | Subtotals (`ROLLUP`, `CUBE`, `GROUPING SETS`), with subtotals of several levels in one request (1.8.0) |
-| F4 | Row listings without aggregation; a prerequisite of F23 (decision 0008) |
+| F4 | Tentatively 1.11.0: row listings without aggregation; a prerequisite of F23 (decision 0008) |
 | F5 | Per-metric filters and filter exemptions |
 | F6 | Window functions in model expressions, when Apache Ossie defines them |
 | F7 | Aggregates whose arguments read several datasets |
 | F8 | Nested aggregates |
-| F9 | One-to-many paths and bridge datasets; a prerequisite of F23 (decision 0008) |
-| F10 | Traversing one-to-one relationships in both directions; a prerequisite of F23 (decision 0008) |
+| F9 | Tentatively 1.12.0: one-to-many paths and bridge datasets; a prerequisite of F23 (decision 0008) |
+| F10 | Tentatively 1.11.0: traversing one-to-one relationships in both directions; a prerequisite of F23 (decision 0008) |
 | F11 | Several fields in a semi-additive `over` |
 | F12 | Path choice declared inside a metric |
 | F13 | Custom calendars (for example 4-4-5) and custom grains |
@@ -174,7 +179,7 @@ session plans, the maintainer tags.
 | F20 | Normative reader for the next official Apache Ossie release, with migration |
 | F21 | Done for the development line: dataset-scoped metrics (QRY-3.2), and `AGG(dataset.metric)` in derived metrics from 0.4.0 (DER-2.2, DER-5.1.2) |
 | F22 | Project-specific `vendor_name` replacing `COMMON` + `namespace` |
-| F23 | Planned after 1.10.0, experimental: Apache Ossie Layer 4 (ontology), in an `ontology` crate behind a Cargo feature off by default, with experimental contracts and no change to a contract frozen at 1.0.0. It starts when the maintainer declares the minimum work of the BI application and of the AI layer done; implementation also needs an official Apache Ossie release (or release candidate) with the ontology structure and mapping documents, and F4, F9 and F10 released (decision 0008) |
+| F23 | Tentatively 1.13.0 to 1.15.0 (phases 1–3), experimental: Apache Ossie Layer 4 (ontology), in an `ontology` crate behind a Cargo feature off by default, with experimental contracts and no change to a contract frozen at 1.0.0. It starts when the maintainer declares the minimum work of the BI application and of the AI layer done; implementation also needs an official Apache Ossie release (or release candidate) with the ontology structure and mapping documents, and F4, F9 and F10 released (decision 0008) |
 | F24 | Done: the project is named Menura (`menura`); the former name is accepted through major version 1 of the contracts (CON-0.5) |
 | F26 | Natural-language translator module (separate repository) |
 | F27 | Filling time gaps with an explicit time spine |
