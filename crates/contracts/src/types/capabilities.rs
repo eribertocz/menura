@@ -78,8 +78,12 @@ pub struct SupportedExtension {
 pub enum CompilerFunction {
     /// `compile`.
     Compile,
+    /// `dependencies`.
+    Dependencies,
     /// `describe`.
     Describe,
+    /// `diff`.
+    Diff,
     /// `explain`.
     Explain,
     /// `integrity_checks`.
