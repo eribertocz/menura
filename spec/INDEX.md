@@ -239,6 +239,24 @@ Find a rule ID or a section here, then open only that file at that line.
 | [architecture/platforms.md](architecture/platforms.md#L14) | 14 | rule | PLT-1.4 |
 | [architecture/platforms.md](architecture/platforms.md#L15) | 15 | rule | PLT-1.5 |
 | [architecture/platforms.md](architecture/platforms.md#L16) | 16 | rule | PLT-1.6 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L1) | 1 | section | Audit 2026-12-14: Menura against the world-class bar |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L11) | 11 | section | 1. Method |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L34) | 34 | section | 2. Verdict |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L59) | 59 | section | 3. Thresholds and scores |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L82) | 82 | section | 4. Findings |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L87) | 87 | section | 4.1 Critical |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L95) | 95 | section | 4.2 High |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L129) | 129 | section | 4.3 Medium |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L159) | 159 | section | 4.4 Low |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L179) | 179 | section | 5. Design-level defects |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L209) | 209 | section | 6. What meets the bar (preserve) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L241) | 241 | section | 7. Roadmap by version |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L268) | 268 | section | 8. Issues |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L274) | 274 | section | 8.1 Created for 1.5.0 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L290) | 290 | section | 8.2 Created for 1.6.0 to 1.10.0 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L556) | 556 | section | 8.3 Drafted rules (not applied) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L576) | 576 | section | 9. Dropped after self-attack |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L588) | 588 | section | 10. Could not measure |
 | [contracts/README.md](contracts/README.md#L1) | 1 | section | Contracts |
 | [contracts/README.md](contracts/README.md#L24) | 24 | section | Public contracts |
 | [contracts/README.md](contracts/README.md#L26) | 26 | rule | CON-0.1 |
