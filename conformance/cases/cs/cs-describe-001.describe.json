@@ -140,7 +140,9 @@
     ],
     "functions": [
       "compile",
+      "dependencies",
       "describe",
+      "diff",
       "explain",
       "integrity_checks",
       "load",

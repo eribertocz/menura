@@ -69,7 +69,9 @@ pub(super) fn capabilities() -> Result<Capabilities, InternalError> {
             .collect(),
         functions: vec![
             CompilerFunction::Compile,
+            CompilerFunction::Dependencies,
             CompilerFunction::Describe,
+            CompilerFunction::Diff,
             CompilerFunction::Explain,
             CompilerFunction::IntegrityChecks,
             CompilerFunction::Load,
@@ -123,6 +125,26 @@ mod tests {
         assert_eq!(contracts.len(), 14);
         assert!(contracts.contains(&"menura.migration_report"));
         assert!(EXTENSIONS.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    #[test]
+    fn dsc_4_2_dependencies_and_diff_are_listed_in_sorted_order() {
+        let profile = capabilities().unwrap();
+        let names: Vec<String> = profile
+            .functions
+            .iter()
+            .map(|function| {
+                serde_json::to_value(function)
+                    .unwrap()
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect();
+        assert!(names.contains(&"dependencies".to_owned()));
+        assert!(names.contains(&"diff".to_owned()));
+        assert!(names.windows(2).all(|pair| pair[0] < pair[1]));
+        assert_eq!(names.len(), 10);
     }
 
     #[test]
