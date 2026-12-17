@@ -22,6 +22,7 @@ mod contract;
 mod hash;
 mod identifier;
 mod ordering;
+mod repeated_members;
 mod schema;
 pub mod types;
 pub mod value_encoding;

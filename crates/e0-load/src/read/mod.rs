@@ -20,6 +20,11 @@ mod tree;
 pub(crate) use error::{ReadError, ReadErrorCode};
 pub(crate) use tree::{Integer, Location, Node, Value};
 
+/// The deepest a collection may be nested, as written or after expansion (E0A-2.4): a
+/// collection is at the level of the collections that contain it plus one, so the root
+/// collection is at level 1. Scalars add no level.
+const MAXIMUM_NESTING: usize = 255;
+
 /// Reads a model document into its located data tree.
 ///
 /// JSON documents are read as YAML (E0A-2.2). An empty document reads as a null node.
@@ -27,7 +32,8 @@ pub(crate) use tree::{Integer, Location, Node, Value};
 /// # Errors
 ///
 /// Returns a [`ReadError`] with the code of E0A-3: `E0A-01` when the bytes are not UTF-8, `E0A-02`
-/// when the YAML cannot be parsed or its aliases pass the expansion bound (E0A-2.4), `E0A-03` when there is more than one document, `E0A-04` for a
+/// when the YAML cannot be parsed, is nested deeper than 255 levels or its aliases pass the
+/// expansion bound (E0A-2.4), `E0A-03` when there is more than one document, `E0A-04` for a
 /// repeated key and `E0A-05` for a tag or value that cannot be constructed.
 pub fn read_document(bytes: &[u8]) -> Result<Node, ReadError> {
     let text = decode(bytes)?;
@@ -60,3 +66,6 @@ mod tests;
 
 #[cfg(test)]
 mod expansion_tests;
+
+#[cfg(test)]
+mod nesting_tests;

@@ -75,7 +75,7 @@ impl Parser<'_> {
 
     /// `POSITION(needle IN haystack)`, stored like `CHARINDEX(needle, haystack)`, and the
     /// depth of its deeper argument.
-    fn position_call(&mut self) -> Parsed<(Box<Expression>, usize)> {
+    pub(super) fn position_call(&mut self) -> Parsed<(Box<Expression>, usize)> {
         self.position += 2;
         let needle = self.part(Self::additive)?;
         self.expect_keyword("IN")?;

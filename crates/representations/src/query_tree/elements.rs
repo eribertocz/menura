@@ -66,6 +66,10 @@ pub struct QueryMetric {
     pub output_name: OutputName,
     /// Where it is written.
     pub origin: QueryLocation,
+    /// Where each number literal of an inline expression is written, in written order, so
+    /// that a problem located at a literal gives its line and column (E0F-3.1); empty for a
+    /// reference, and when the text gives no line and column.
+    pub literal_origins: Vec<QueryLocation>,
 }
 
 /// How a metric is requested.

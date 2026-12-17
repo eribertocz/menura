@@ -114,7 +114,7 @@ where
 }
 
 /// Restricts `element` to `roles` too: the intersection with its earlier restriction.
-fn restrict<Element: Ord + Clone>(
+pub(crate) fn restrict<Element: Ord + Clone>(
     restricted: &mut BTreeMap<Element, BTreeSet<Role>>,
     element: &Element,
     roles: &BTreeSet<Role>,

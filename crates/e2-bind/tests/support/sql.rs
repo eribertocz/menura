@@ -58,6 +58,7 @@ pub fn agg_item(text: &str, alias: &str, column: usize) -> SqlColumn {
         output_name: OutputName::new(alias),
         kind: QueryMetricKind::Reference(reference(text)),
         origin: sql_at(column),
+        literal_origins: Vec::new(),
     })
 }
 
@@ -67,6 +68,7 @@ pub fn inline_item(expression: Expression, alias: &str, column: usize) -> SqlCol
         output_name: OutputName::new(alias),
         kind: QueryMetricKind::Inline(expression),
         origin: sql_at(column),
+        literal_origins: Vec::new(),
     })
 }
 

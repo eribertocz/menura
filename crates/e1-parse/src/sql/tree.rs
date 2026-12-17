@@ -49,11 +49,18 @@ pub(super) fn columns(
                     kind: QueryMetricKind::Reference(to_query_reference(reference)?),
                     output_name,
                     origin,
+                    literal_origins: Vec::new(),
                 }),
                 ItemKind::MetricExpression => OutputColumn::Metric(QueryMetric {
                     kind: QueryMetricKind::Inline(tree),
                     output_name,
                     origin,
+                    literal_origins: item
+                        .expression
+                        .literal_offsets
+                        .iter()
+                        .map(|offset| location(sql, *offset))
+                        .collect(),
                 }),
             })
         })

@@ -1,4 +1,4 @@
-//! E0A-2.4: the bound on alias expansion, 1,000,000 added nodes and 1,000 levels.
+//! E0A-2.4: the bound on alias expansion, 1,000,000 added nodes and 255 levels.
 
 use std::fmt::Write;
 
@@ -16,16 +16,16 @@ fn nested(n: usize, inner: &str) -> String {
     format!("{}{inner}{}", "[".repeat(n), "]".repeat(n))
 }
 
-/// Anchors whose expansion nests the last key `last_brackets + 801` levels deep: the root at
-/// level 1, its values at level 2, and every alias adds the height of its anchored node.
-fn chain_ending_with(last_brackets: usize) -> String {
-    let mut document = format!("k1: &a1 {}\n", nested(199, "x"));
-    for index in 2..=4 {
-        let inner = format!("*a{}", index - 1);
-        let _ = writeln!(document, "k{index}: &a{index} {}", nested(200, &inner));
-    }
-    let _ = writeln!(document, "k5: {}", nested(last_brackets, "*a4"));
-    document
+/// `anchor:` holds 254 sequences, at levels 2 to 255 under the root mapping; `alias` is then
+/// written on line 2.
+fn deepest_anchor_then(alias: &str) -> String {
+    format!("anchor: &a {}\n{alias}\n", nested(254, "x"))
+}
+
+/// `base:` holds a mapping whose value holds 252 sequences: 253 levels under the root mapping.
+/// `merge` is then written on line 2.
+fn deep_base_then(merge: &str) -> String {
+    format!("base: &b {{k: {}}}\n{merge}\n", nested(252, "x"))
 }
 
 #[test]
@@ -81,19 +81,45 @@ fn e0a_2_4_ten_way_chain_of_depth_9_is_rejected_where_the_bound_is_passed() {
 }
 
 #[test]
-fn e0a_2_4_expansion_may_nest_one_thousand_levels() {
-    assert!(read_document(chain_ending_with(199).as_bytes()).is_ok());
+fn e0a_2_4_expansion_may_nest_255_levels() {
+    assert!(read_document(deepest_anchor_then("alias: *a").as_bytes()).is_ok());
 }
 
 #[test]
-fn e0a_2_4_expansion_deeper_than_one_thousand_levels_is_e0a_02() {
-    let error = read_document(chain_ending_with(200).as_bytes()).expect_err("rejected");
+fn e0a_2_4_expansion_deeper_than_255_levels_is_e0a_02_at_the_alias() {
+    let error = read_document(deepest_anchor_then("alias: [*a]").as_bytes()).expect_err("rejected");
+    assert_eq!(error.code, ReadErrorCode::Unparsable);
+    assert_eq!(error.location, Location { line: 2, column: 9 });
+}
+
+#[test]
+fn e0a_2_4_merged_entries_take_the_level_of_the_mapping_they_join() {
+    let document = deep_base_then("x: {y: {<<: *b}}");
+    assert!(read_document(document.as_bytes()).is_ok());
+    let document = deep_base_then("x: {y: {<<: [*b]}}");
+    assert!(read_document(document.as_bytes()).is_ok());
+}
+
+#[test]
+fn e0a_2_4_merged_entries_deeper_than_255_levels_are_e0a_02_at_the_alias() {
+    let error =
+        read_document(deep_base_then("x: {y: {z: {<<: *b}}}").as_bytes()).expect_err("rejected");
     assert_eq!(error.code, ReadErrorCode::Unparsable);
     assert_eq!(
         error.location,
         Location {
-            line: 5,
-            column: 205
+            line: 2,
+            column: 17
+        }
+    );
+    let error =
+        read_document(deep_base_then("x: {y: {z: {<<: [*b]}}}").as_bytes()).expect_err("rejected");
+    assert_eq!(error.code, ReadErrorCode::Unparsable);
+    assert_eq!(
+        error.location,
+        Location {
+            line: 2,
+            column: 18
         }
     );
 }
