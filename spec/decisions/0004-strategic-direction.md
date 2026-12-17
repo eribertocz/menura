@@ -70,7 +70,7 @@ Each difference gets a rule change or a backlog entry. None of them moves E3/E4 
 - **P0:** correct multi-dataset E3/E4 with join and row-policy security, tested on result rows (0.4.0); typed contracts that keep precision, errors and permissions; independent numeric oracles, from 0.4.0.
 - **P1:** authorized `describe` and capabilities; `ai_context` with provenance; explanation, lineage and evidence; per-dialect conformance reports; the MCP adapter; the external agent smoke test.
 - **P2:** the F26 bench corpus, semantic diff, advanced time logic, and further dialects with equivalence corpora.
-- **P3:** ontology (F23), as-of relationships, WASM, A2A, and DAX/MDX/XMLA. These are investigated only.
+- **P3:** ontology (F23, planned since decision 0008), as-of relationships, WASM, A2A, and DAX/MDX/XMLA. These are investigated only.
 
 **Deferred** until a technical justification exists: A2A, mandatory WASM, full formal
 verification, in-toto inside the core, and any "100 %" promise.
@@ -100,3 +100,5 @@ To be changed by follow-up specification pull requests:
 ## Amendment
 
 Decision 0007 supersedes item D's placement: `menura-mcp` is a crate of this repository, released with Menura from 0.9.0, with one tool per public function and CLI command (ARC-6.1), for authoring only (ARC-6.2).
+
+Decision 0008 moves F23 (ontology) out of P3 "investigated only": it is planned after 1.10.0, experimental, under the start conditions of that decision.

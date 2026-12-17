@@ -155,13 +155,13 @@ session plans, the maintainer tags.
 | F1 | Moving windows and running totals (window extension, 1.5.0); ranking and top N per group (ranking extension, 1.5.0); in the SQL form, with F28 |
 | F2 | Predicates on metric values (`HAVING`) |
 | F3 | Subtotals (`ROLLUP`, `CUBE`, `GROUPING SETS`), with subtotals of several levels in one request (1.8.0) |
-| F4 | Row listings without aggregation |
+| F4 | Row listings without aggregation; a prerequisite of F23 (decision 0008) |
 | F5 | Per-metric filters and filter exemptions |
 | F6 | Window functions in model expressions, when Apache Ossie defines them |
 | F7 | Aggregates whose arguments read several datasets |
 | F8 | Nested aggregates |
-| F9 | One-to-many paths and bridge datasets |
-| F10 | Traversing one-to-one relationships in both directions |
+| F9 | One-to-many paths and bridge datasets; a prerequisite of F23 (decision 0008) |
+| F10 | Traversing one-to-one relationships in both directions; a prerequisite of F23 (decision 0008) |
 | F11 | Several fields in a semi-additive `over` |
 | F12 | Path choice declared inside a metric |
 | F13 | Custom calendars (for example 4-4-5) and custom grains |
@@ -174,7 +174,7 @@ session plans, the maintainer tags.
 | F20 | Normative reader for the next official Apache Ossie release, with migration |
 | F21 | Done for the development line: dataset-scoped metrics (QRY-3.2), and `AGG(dataset.metric)` in derived metrics from 0.4.0 (DER-2.2, DER-5.1.2) |
 | F22 | Project-specific `vendor_name` replacing `COMMON` + `namespace` |
-| F23 | Apache Ossie Layer 4 (ontology) |
+| F23 | Planned after 1.10.0, experimental: Apache Ossie Layer 4 (ontology), in an `ontology` crate behind a Cargo feature off by default, with experimental contracts and no change to a contract frozen at 1.0.0. It starts when the maintainer declares the minimum work of the BI application and of the AI layer done; implementation also needs an official Apache Ossie release (or release candidate) with the ontology structure and mapping documents, and F4, F9 and F10 released (decision 0008) |
 | F24 | Done: the project is named Menura (`menura`); the former name is accepted through major version 1 of the contracts (CON-0.5) |
 | F26 | Natural-language translator module (separate repository) |
 | F27 | Filling time gaps with an explicit time spine |
