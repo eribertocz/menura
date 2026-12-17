@@ -569,6 +569,11 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L7) | 7 | section | Decision |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L17) | 17 | section | Consequences |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L21) | 21 | section | Rules changed |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L1) | 1 | section | 0008 Ontology direction (F23) |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L3) | 3 | section | Context |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L16) | 16 | section | Decision |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L53) | 53 | section | Consequences |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L59) | 59 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
 | [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |
