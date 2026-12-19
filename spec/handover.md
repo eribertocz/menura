@@ -14,7 +14,15 @@ it must record. Implementation sessions do not read it (AGENTS.md section 2).
 3. If a neighbor's published version answers something Menura asked for, or changes what a
    planned version needs, tell the maintainer at once, with the effect on the plan and a
    recommendation (WF-10.5).
-4. Then continue with the open issues and pull requests.
+4. **Request issue (WF-10.6).** Read every comment of #850, the request issue of the platform
+   installer `ornis`, and answer there.
+5. **Dependency board (WF-10.7).** Read eribertocz/ornis#28. For every yellow or red row where
+   Menura is the module others wait for, deliver or answer on #850 with a new promised version
+   and date, and tell the maintainer.
+6. **Needs and promises (WF-10.8, WF-10.9).** Check that roadmap section 7.2b lists what Menura
+   needs from other modules and what it offered them. When a promised version or date changes,
+   say it on #850 the same day.
+7. Then continue with the open issues and pull requests.
 
 The neighbors are read again before the plan of a version is presented, before a version
 ships, and when a watch reports a change of a neighbor (WF-10.3). The first line of every
@@ -29,3 +37,15 @@ version's plan names the neighbor versions it needs and whether each is publishe
 | Apache Ossie | Model: tag `osi-0.1.1-rc1`. Query interfaces and suites: development commit `d4a0393` (OSS-1.1) | Tag `osi-0.1.1-rc1`; no release is published on its release page | The next planned release is `0.3.0-incubating`, with no date. Since 2026-12-07 the development line changed Layer 3 filters to a list (#878), result bindings (#881, #778), structured table sources (#704), `GREATEST` and `LEAST` with NULL (#933), opaque `OSSIE_SQL_2026` dialect entries (#868), and ontology names (#850). The watch issue #736 is open | 1.6.0: the Layer 2 join suites at the tracked development commit, which is not a published version |
 | DuckDB | 2.0.1 | 2.0.1, published 2026-11-20; the 2.0 line is long-term support until 2027-10-22 | 2.0.1 is a bug-fix release. 2.0.0 made integer division by zero an error instead of NULL; Menura's division already returns NULL on zero (DEV-6). 2.0.2 is planned for 2027-01-13 and 2.1.0 for the first half of 2027 | 1.6.0: DuckDB 2.0.1 (published) |
 | ClickHouse | 26.3.71.3 (26.3 long-term-support line) | 26.3 line: 26.3.80.13, published 2026-12-19. Latest long-term-support line: 26.8.70.13. Latest stable: 26.11.25.11 | The 2026 roadmap covers the query engine (materialized CTE, cost-based join optimizer), storage and interfaces. 26.11 lists backward-incompatible changes, among them `toStartOfInterval` returning the argument's type | 1.6.0: ClickHouse 26.3 (published); the pin is nine patches behind its line |
+
+## Request issue and dependency board
+
+**Read on 2026-12-19.**
+- **#850:** `ornis` agreed with the C6 changes planned for #775, and asked us to read the board
+  and keep our needs in the roadmap (adopted, WF-10.6 to WF-10.9). It also recommended three
+  changes to CI. Cancelling superseded runs is already in place; keeping macOS on pull requests
+  is the maintainer's decision; skipping unchanged paths is forwarded to the maintainer. Our
+  answer is on #850. Three questions to `ornis` are still open: the checksums file, the usage
+  message, and the signing identity.
+- **eribertocz/ornis#28:** no row has Menura as the module others wait for. Menura's one need,
+  DEP-4 (`ornis` 0.1.0 by 2027-01-31, promised for 2026-12-26), is green.

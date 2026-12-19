@@ -57,3 +57,7 @@ WF-10.2 specification-session obligation: reading neighbors and writing the hand
 WF-10.3 specification-session obligation: when the neighbors are read again is not observable by CI
 WF-10.4 specification-session obligation: the first line of a version's plan is checked by the maintainer when the plan is presented
 WF-10.5 specification-session obligation: telling the maintainer is not observable by CI
+WF-10.6 specification-session obligation: reading and answering the request issue is not observable by CI
+WF-10.7 specification-session obligation: reading the dependency board and acting on it is not observable by CI
+WF-10.8 specification-session obligation: the table of needs is kept by hand and read by another module
+WF-10.9 specification-session obligation: reporting a changed promise is not observable by CI
