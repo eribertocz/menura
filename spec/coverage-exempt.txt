@@ -61,10 +61,5 @@ WF-10.6 specification-session obligation: reading and answering the request issu
 WF-10.7 specification-session obligation: reading the dependency board and acting on it is not observable by CI
 WF-10.8 specification-session obligation: the table of needs is kept by hand and read by another module
 WF-10.9 specification-session obligation: reporting a changed promise is not observable by CI
-CI-6.1 cited by the ci, python and workflow-guards workflows once the CI-6 implementation issue lands
-CI-6.2 cited by the ci and python workflows once the CI-6 implementation issue lands
-CI-6.3 cited by the ci and python workflows once the CI-6 implementation issue lands
-CI-6.4 cited by the ci and python workflows once the CI-6 implementation issue lands
 CI-6.5 implementation-session obligation: how often a session pushes is not observable by CI
-CI-6.6 cited by the ossie-watch and dependency-watch workflows once the CI-6 implementation issue lands
 CI-6.7 specification-session obligation: cancelling stale runs is not observable by CI
