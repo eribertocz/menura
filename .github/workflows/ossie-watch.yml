@@ -6,6 +6,7 @@
 name: ossie-watch
 
 on:
+  # CI-6.6: 05:23 UTC, a minute no other module of the platform uses for its heaviest runs.
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
@@ -31,6 +32,7 @@ jobs:
   ossie-watch:
     name: ossie-watch
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
