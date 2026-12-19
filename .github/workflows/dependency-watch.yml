@@ -7,6 +7,7 @@
 name: dependency-watch
 
 on:
+  # CI-6.6: 06:47 UTC, a minute no other module of the platform uses for its heaviest runs.
   schedule:
     - cron: "47 6 * * *"
   workflow_dispatch:
@@ -28,6 +29,7 @@ jobs:
   dependency-watch:
     name: dependency-watch
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out main
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

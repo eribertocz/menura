@@ -16,14 +16,17 @@ permissions:
   issues: read
   pull-requests: read
 
+# CI-6.1: one group per workflow and pull request; a new push to a pull request cancels the runs
+# of its earlier commits. Every job sets `timeout-minutes` (CI-6.4).
 concurrency:
-  group: workflow-guards-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   scope:
     name: scope
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out the base commit (the rules on main)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -59,6 +62,7 @@ jobs:
   co-author:
     name: co-author
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out the base commit (the rules on main)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -93,6 +97,7 @@ jobs:
   issue-label:
     name: issue-label
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out the base commit (the rules on main)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -124,6 +129,7 @@ jobs:
   language:
     name: language
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out the base commit (the rules on main)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

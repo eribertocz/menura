@@ -2,6 +2,12 @@
 # that platform (`python-wheels`). The suite run through the package is the job
 # `conformance-wrappers` of ci.yml (ARC-6.9, A4). Publishing the wheels is a maintainer step.
 #
+# Shared runners (CI-6): the first job, `changes`, decides whether a pull request is a text-only
+# change (CI-6.2). On a text-only pull request every `python-wheels` job still runs, so that each
+# platform reports its own check name, and every step skips its work; a push to main runs every
+# step. The wheels other than `python-wheels (linux-x86_64)` start only after it passed on the
+# same commit (CI-6.3). Every job sets `timeout-minutes` (CI-6.4).
+#
 # Tool versions are pinned so that the same commit always gets the same verdict.
 name: python
 
@@ -13,8 +19,10 @@ on:
 permissions:
   contents: read
 
+# CI-6.1: one group per workflow and pull request (per commit on main); a new push to a pull
+# request cancels the runs of its earlier commits.
 concurrency:
-  group: python-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 env:
@@ -23,14 +31,108 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # CI-6.2: decides from the files the pull request changes whether it is a text-only change.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      text_only: ${{ steps.decide.outputs.text_only }}
+    steps:
+      - name: Check out the commit with the history of the pull request, without file contents
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Test the decision
+        run: python3 -m unittest discover -s scripts/ci -p 'test_text_only_change.py' -v
+      - name: Decide whether the pull request is a text-only change (CI-6.2)
+        id: decide
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python3 -I scripts/ci/text_only_change.py "$EVENT_NAME" "$BASE_SHA" "$HEAD_SHA"
+          else
+            python3 -I scripts/ci/text_only_change.py "$EVENT_NAME"
+          fi
+
+  # The Linux x86_64 wheel, which every other wheel waits for (CI-6.3). It runs when the `changes`
+  # job fails, so a failed decision never skips a check.
+  python-wheels-linux-x86_64:
+    name: python-wheels (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    needs: changes
+    if: ${{ !cancelled() }}
+    env:
+      TEXT_ONLY: ${{ needs.changes.outputs.text_only }}
+    strategy:
+      matrix:
+        include:
+          - { platform: linux-x86_64, runner: ubuntu-24.04 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Report a text-only change, whose work is skipped (CI-6.2)
+        if: env.TEXT_ONLY == 'true'
+        run: echo "::notice title=text-only change (CI-6.2)::every step of this job skips its work"
+      - name: Check out the commit
+        if: env.TEXT_ONLY != 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        if: env.TEXT_ONLY != 'true'
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Create a virtual environment with maturin
+        if: env.TEXT_ONLY != 'true'
+        run: |
+          "$(command -v python3 || command -v python)" -m venv "$RUNNER_TEMP/venv"
+          if [ -d "$RUNNER_TEMP/venv/Scripts" ]; then bin="$RUNNER_TEMP/venv/Scripts"; else bin="$RUNNER_TEMP/venv/bin"; fi
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/python" -m pip install --disable-pip-version-check "maturin==$MATURIN_VERSION"
+      - name: Build the abi3 wheel with maturin (ARC-6.3, Q1)
+        if: env.TEXT_ONLY != 'true'
+        run: maturin build --locked --release --manifest-path crates/python/Cargo.toml --out "$RUNNER_TEMP/wheels"
+      - name: Install the wheel
+        if: env.TEXT_ONLY != 'true'
+        run: python -m pip install --disable-pip-version-check --no-index --find-links "$RUNNER_TEMP/wheels" menura
+      - name: Test the package (ARC-6.3, ARC-6.4, ARC-6.5, ARC-6.5a, A4, Q1)
+        if: env.TEXT_ONLY != 'true'
+        run: python -I -m unittest discover -s crates/python/tests -t crates/python/tests -p "test_*.py" -v
+      - name: Summarize the run for the compatibility matrix (CI-4.3)
+        if: env.TEXT_ONLY != 'true'
+        run: python -I scripts/ci/compatibility_matrix.py summarize python-wheels "${{ matrix.platform }}" --output "$RUNNER_TEMP/summary/python-wheels.json"
+      - name: Upload the summary for the compatibility matrix (CI-4)
+        if: env.TEXT_ONLY != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-summary-python-wheels-${{ matrix.platform }}
+          path: ${{ runner.temp }}/summary/python-wheels.json
+          if-no-files-found: error
+
+  # The other wheels start only after `python-wheels (linux-x86_64)` passed on the same commit
+  # (CI-6.3). On a text-only pull request that job passes with its work skipped, so these run too
+  # and report their own check names, with their work skipped (CI-6.2).
   python-wheels:
     name: python-wheels (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    needs: [changes, python-wheels-linux-x86_64]
+    if: ${{ !cancelled() && needs.python-wheels-linux-x86_64.result == 'success' }}
+    env:
+      TEXT_ONLY: ${{ needs.changes.outputs.text_only }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { platform: linux-x86_64, runner: ubuntu-24.04 }
           - { platform: linux-aarch64, runner: ubuntu-24.04-arm }
           - { platform: macos-x86_64, runner: macos-15-intel }
           - { platform: macos-arm64, runner: macos-15 }
@@ -39,29 +141,40 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Report a text-only change, whose work is skipped (CI-6.2)
+        if: env.TEXT_ONLY == 'true'
+        run: echo "::notice title=text-only change (CI-6.2)::every step of this job skips its work"
       - name: Check out the commit
+        if: env.TEXT_ONLY != 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install the Rust toolchain
+        if: env.TEXT_ONLY != 'true'
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
       - name: Create a virtual environment with maturin
+        if: env.TEXT_ONLY != 'true'
         run: |
           "$(command -v python3 || command -v python)" -m venv "$RUNNER_TEMP/venv"
           if [ -d "$RUNNER_TEMP/venv/Scripts" ]; then bin="$RUNNER_TEMP/venv/Scripts"; else bin="$RUNNER_TEMP/venv/bin"; fi
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/python" -m pip install --disable-pip-version-check "maturin==$MATURIN_VERSION"
       - name: Build the abi3 wheel with maturin (ARC-6.3, Q1)
+        if: env.TEXT_ONLY != 'true'
         run: maturin build --locked --release --manifest-path crates/python/Cargo.toml --out "$RUNNER_TEMP/wheels"
       - name: Install the wheel
+        if: env.TEXT_ONLY != 'true'
         run: python -m pip install --disable-pip-version-check --no-index --find-links "$RUNNER_TEMP/wheels" menura
       - name: Test the package (ARC-6.3, ARC-6.4, ARC-6.5, ARC-6.5a, A4, Q1)
+        if: env.TEXT_ONLY != 'true'
         run: python -I -m unittest discover -s crates/python/tests -t crates/python/tests -p "test_*.py" -v
       - name: Summarize the run for the compatibility matrix (CI-4.3)
+        if: env.TEXT_ONLY != 'true'
         run: python -I scripts/ci/compatibility_matrix.py summarize python-wheels "${{ matrix.platform }}" --output "$RUNNER_TEMP/summary/python-wheels.json"
       - name: Upload the summary for the compatibility matrix (CI-4)
+        if: env.TEXT_ONLY != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ci-summary-python-wheels-${{ matrix.platform }}
