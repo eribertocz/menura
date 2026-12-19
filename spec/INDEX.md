@@ -204,6 +204,14 @@ Find a rule ID or a section here, then open only that file at that line.
 | [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.3 |
 | [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.4 |
 | [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L58) | 58 | section | CI-6 Shared runners |
+| [09-continuous-integration.md](09-continuous-integration.md#L65) | 65 | rule | CI-6.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | rule | CI-6.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L67) | 67 | rule | CI-6.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-6.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-6.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L70) | 70 | rule | CI-6.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | rule | CI-6.7 |
 | [README.md](README.md#L1) | 1 | section | Menura — Specification |
 | [README.md](README.md#L9) | 9 | section | Reading order |
 | [README.md](README.md#L28) | 28 | section | Conventions |
