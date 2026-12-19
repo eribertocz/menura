@@ -79,6 +79,7 @@ security, or determinism.
 3. Before pushing, run: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `cargo deny check`, `just conformance`, `python3 scripts/build_index.py --check`, `python3 scripts/check_examples.py`.
 4. Open the pull request with the template. Fill in every section, including the rule IDs covered.
 5. Respond to review by pushing new commits. Do not force-push after review has started.
+6. Push once per round: once when the pull request is ready for review, then once per round of review answers, never commit by commit (CI-6.5). The runners are shared by every module.
 
 ## 6. When in doubt
 
