@@ -52,3 +52,8 @@ EXE-7.1 executor obligation: reading exactly the plan's data versions or failing
 EXE-7.2 executor obligation: how it guarantees the data versions is its own choice; verified by the executor's own suite (EXE chapter intro)
 EXE-7.3 executor obligation: results tied to no data version; verified by the executor's own suite (EXE chapter intro)
 EXE-7.4 executor obligation: keeping results of different engine versions apart in its cache; verified by the executor's own suite (EXE chapter intro)
+WF-10.1 definition: the list of neighbors whose version the specification pins
+WF-10.2 specification-session obligation: reading neighbors and writing the handover is not observable by CI
+WF-10.3 specification-session obligation: when the neighbors are read again is not observable by CI
+WF-10.4 specification-session obligation: the first line of a version's plan is checked by the maintainer when the plan is presented
+WF-10.5 specification-session obligation: telling the maintainer is not observable by CI

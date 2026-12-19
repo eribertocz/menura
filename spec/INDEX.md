@@ -134,8 +134,14 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
 | [07-roadmap.md](07-roadmap.md#L98) | 98 | section | 7.2a Release policy |
-| [07-roadmap.md](07-roadmap.md#L133) | 133 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L156) | 156 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L133) | 133 | section | 7.2b Neighbors |
+| [07-roadmap.md](07-roadmap.md#L139) | 139 | rule | WF-10.1 |
+| [07-roadmap.md](07-roadmap.md#L140) | 140 | rule | WF-10.2 |
+| [07-roadmap.md](07-roadmap.md#L141) | 141 | rule | WF-10.3 |
+| [07-roadmap.md](07-roadmap.md#L142) | 142 | rule | WF-10.4 |
+| [07-roadmap.md](07-roadmap.md#L143) | 143 | rule | WF-10.5 |
+| [07-roadmap.md](07-roadmap.md#L145) | 145 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L168) | 168 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
@@ -927,6 +933,9 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/window.md](extensions/window.md#L102) | 102 | rule | WIN-8.1.4 |
 | [extensions/window.md](extensions/window.md#L103) | 103 | rule | WIN-8.1.5 |
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
+| [handover.md](handover.md#L1) | 1 | section | Handover of the specification session |
+| [handover.md](handover.md#L6) | 6 | section | How a specification session starts |
+| [handover.md](handover.md#L23) | 23 | section | Neighbor status |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
 | [stages/E0/README.md](stages/E0/README.md#L3) | 3 | section | E0-1 Purpose |
