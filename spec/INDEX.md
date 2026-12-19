@@ -140,8 +140,12 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L141) | 141 | rule | WF-10.3 |
 | [07-roadmap.md](07-roadmap.md#L142) | 142 | rule | WF-10.4 |
 | [07-roadmap.md](07-roadmap.md#L143) | 143 | rule | WF-10.5 |
-| [07-roadmap.md](07-roadmap.md#L145) | 145 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L168) | 168 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L144) | 144 | rule | WF-10.6 |
+| [07-roadmap.md](07-roadmap.md#L145) | 145 | rule | WF-10.7 |
+| [07-roadmap.md](07-roadmap.md#L146) | 146 | rule | WF-10.8 |
+| [07-roadmap.md](07-roadmap.md#L147) | 147 | rule | WF-10.9 |
+| [07-roadmap.md](07-roadmap.md#L159) | 159 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L182) | 182 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
@@ -935,7 +939,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
 | [handover.md](handover.md#L1) | 1 | section | Handover of the specification session |
 | [handover.md](handover.md#L6) | 6 | section | How a specification session starts |
-| [handover.md](handover.md#L23) | 23 | section | Neighbor status |
+| [handover.md](handover.md#L31) | 31 | section | Neighbor status |
+| [handover.md](handover.md#L41) | 41 | section | Request issue and dependency board |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
 | [stages/E0/README.md](stages/E0/README.md#L3) | 3 | section | E0-1 Purpose |

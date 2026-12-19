@@ -141,6 +141,20 @@ release), never from memory. Its findings are kept in the [handover](handover.md
 - **WF-10.3** **Read again.** The specification session repeats WF-10.2 before it presents the plan of a version, before a version ships (7.2a rule 11), and when an automatic watch, such as the Apache Ossie watch (OSS-4.1), reports a change of a neighbor.
 - **WF-10.4** **First line of a plan.** The first line of every version's plan, in the issue that opens the version and in its row of 7.2 once the plan is presented, names for each neighbor the version it needs and whether that version is published today, for example: "Needs Apache Ossie 0.3.0 (not published), DuckDB 2.0.1 (published), ClickHouse 26.3 LTS (published)".
 - **WF-10.5** **Tell the maintainer.** When a neighbor's published version answers something Menura asked for, or changes what a planned version needs, the specification session tells the maintainer at once, with the effect on the plan and a recommendation.
+- **WF-10.6** **Request issue.** The platform installer `ornis` asks Menura for what it needs through one request issue in this repository, #850. At every specification session start, the specification session reads every comment of #850 and answers there.
+- **WF-10.7** **Dependency board.** At every specification session start, the specification session reads the dependency board of the platform, eribertocz/ornis#28. For every yellow or red row where Menura is the module others wait for, it acts: it delivers, or it answers on #850 with a new promised version and date. It tells the maintainer in both cases.
+- **WF-10.8** **Needs from other modules.** What Menura needs from other modules of the platform is kept in the table below, with the module version, what is needed, the Menura version and date that need it, and what the other module promised, with its source. `ornis` copies its board from this table. A neighbor's version (WF-10.1) is never written from memory.
+- **WF-10.9** **Promises changed.** When a Menura version or date that Menura promised to another module changes, the specification session says it on #850 the same day.
+
+| Needs | From | What | Needed by | Promised | Source |
+|---|---|---|---|---|---|
+| Menura 1.6.0 | `ornis` 0.1.0 | `ornis-delivery` published, to run the delivery check in Menura's release workflow (C6, DLV-14.8) | 2027-01-31 (target of 1.6.0) | 0.1.0 on 2026-12-26 | #850 |
+
+What Menura has offered to other modules, kept here so that a change is reported the same day (WF-10.9):
+
+| Offered to | What | Menura version | Date | State | Source |
+|---|---|---|---|---|---|
+| `ornis` | An installable program under C6 1.0, kind `tool` | 1.6.0 | 2027-01-31 (target) | Proposed; final when the maintainer approves #775 | #850 |
 
 ## 7.3 Capability scope
 
