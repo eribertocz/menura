@@ -123,7 +123,9 @@ jobs:
   # and report their own check names, with their work skipped (CI-6.2).
   python-wheels:
     name: python-wheels (${{ matrix.platform }})
-    runs-on: ${{ matrix.runner }}
+    # CI-6.3: on a text-only pull request every step skips its work, so the job takes a Linux
+    # runner instead of a macOS or Windows one; the check name keeps the platform.
+    runs-on: ${{ needs.changes.outputs.text_only == 'true' && 'ubuntu-latest' || matrix.runner }}
     timeout-minutes: 30
     needs: [changes, python-wheels-linux-x86_64]
     if: ${{ !cancelled() && needs.python-wheels-linux-x86_64.result == 'success' }}

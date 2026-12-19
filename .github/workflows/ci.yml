@@ -653,7 +653,9 @@ jobs:
 
   platforms:
     name: platforms (${{ matrix.platform }})
-    runs-on: ${{ matrix.runner }}
+    # CI-6.3: on a text-only pull request every step skips its work, so the job takes a Linux
+    # runner instead of a macOS or Windows one; the check name keeps the platform.
+    runs-on: ${{ needs.changes.outputs.text_only == 'true' && 'ubuntu-latest' || matrix.runner }}
     timeout-minutes: 60
     # The digests of the Linux CLI outputs come from conformance-wrappers (PLT-1.2), and the
     # macOS and Windows runners start only after that Linux job passed on the same commit (CI-6.3).
