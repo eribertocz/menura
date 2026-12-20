@@ -21,6 +21,11 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
             add_join_reads(on, temporal.as_ref(), columns);
         }
         Operation::FullJoin { on, .. } => add_join_reads(on, None, columns),
+        Operation::RelationJoin { condition, .. } => {
+            if let Some(condition) = condition {
+                add_expression_reads(condition, columns);
+            }
+        }
         Operation::Filter { .. } | Operation::ShiftedFilter { .. } => {
             add_filter_reads(operation, columns);
         }

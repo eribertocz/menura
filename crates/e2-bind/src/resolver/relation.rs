@@ -1,7 +1,9 @@
 //! Row 3 of E2-5 in the SQL form: the `FROM` relation (QRY-5.1, E1-4.9) and the names read
-//! through it (E1-4 "FROM", QRY-5.2, DEV-8).
+//! through it (E1-4 "FROM", QRY-5.2, DEV-8); with joins, every relation of `FROM` and the
+//! names read through the one each qualifier names (SQJ-2.4, SQJ-3.1).
 
-use menura_model::expression::Reference;
+use menura_contracts::normalize_unquoted_identifier;
+use menura_model::expression::{Identifier, Reference};
 use menura_model::internal_model::{FieldPath, NormalizedName};
 use menura_representations::bound_query::MetricPath;
 use menura_representations::query_tree::{QueryReference, QueryRelation};
@@ -16,12 +18,19 @@ use crate::names::{identifier_name, reference_names};
 pub(crate) struct RelationScope {
     dataset: NormalizedName,
     qualifiers: Vec<NormalizedName>,
+    /// Its exposed name after the upper-case mapping, delimited or not (SQJ-2.3).
+    exposed: String,
 }
 
 impl RelationScope {
     /// The dataset the relation exposes.
     pub(crate) fn dataset(&self) -> &NormalizedName {
         &self.dataset
+    }
+
+    /// Its exposed name after the upper-case mapping of E0D-1.1 (SQJ-2.3).
+    pub(crate) fn exposed(&self) -> &str {
+        &self.exposed
     }
 
     /// Whether `qualifier` names the relation: its dataset name or its alias (E1-4 "FROM").
@@ -46,6 +55,19 @@ pub(crate) enum NameScope<'scope> {
     Model,
     /// The one relation of a SQL-form query.
     Relation(&'scope RelationScope),
+    /// The relations of a SQL-form query with a join that are in scope, in `FROM` order: each
+    /// reference is qualified by the exposed name of one of them (SQJ-2.4, SQJ-2.5).
+    Relations(&'scope [RelationScope]),
+}
+
+/// The relation of `relations` whose exposed name the qualifier written `qualifier` equals,
+/// after the upper-case mapping (SQJ-2.3).
+pub(crate) fn named_relation<'scope>(
+    relations: &'scope [RelationScope],
+    qualifier: &str,
+) -> Option<&'scope RelationScope> {
+    let name = normalize_unquoted_identifier(qualifier);
+    relations.iter().find(|relation| relation.exposed == name)
 }
 
 impl NameScope<'_> {
@@ -53,17 +75,32 @@ impl NameScope<'_> {
     /// bare column, or one qualified by the relation's name or alias, becomes
     /// `<relation dataset>.<column>`, the reference it resolves to (E1-4 "FROM"). Any other
     /// reference is compared as written.
-    pub(crate) fn field_names(self, mut names: Vec<NormalizedName>) -> Vec<NormalizedName> {
-        let Self::Relation(relation) = self else {
-            return names;
-        };
-        match names.as_mut_slice() {
-            [column] => vec![relation.dataset.clone(), column.clone()],
-            [qualifier, _] if relation.admits(qualifier) => {
-                *qualifier = relation.dataset.clone();
-                names
+    ///
+    /// With joins, a column is qualified by the dataset of the relation its qualifier names, and
+    /// a qualifier that names no relation in scope gives `None`: no alternatives (SQJ-3.1).
+    /// `written` is the qualifier as written.
+    pub(crate) fn field_names(
+        self,
+        mut names: Vec<NormalizedName>,
+        written: Option<&str>,
+    ) -> Option<Vec<NormalizedName>> {
+        match self {
+            Self::Model => Some(names),
+            Self::Relation(relation) => Some(match names.as_mut_slice() {
+                [column] => vec![relation.dataset.clone(), column.clone()],
+                [qualifier, _] if relation.admits(qualifier) => {
+                    *qualifier = relation.dataset.clone();
+                    names
+                }
+                _ => names,
+            }),
+            Self::Relations(relations) => {
+                let relation = named_relation(relations, written?)?;
+                match names.as_slice() {
+                    [_, column] => Some(vec![relation.dataset.clone(), column.clone()]),
+                    _ => None,
+                }
             }
-            _ => names,
         }
     }
 }
@@ -81,9 +118,11 @@ impl Resolver<'_> {
         }
         let mut qualifiers = vec![dataset.clone()];
         qualifiers.extend(relation.alias.as_ref().map(identifier_name));
+        let exposed = relation.alias.as_ref().unwrap_or(&relation.dataset);
         Some(RelationScope {
             dataset,
             qualifiers,
+            exposed: normalize_unquoted_identifier(exposed.text()),
         })
     }
 
@@ -94,8 +133,17 @@ impl Resolver<'_> {
         reference: &QueryReference,
         position: Position,
     ) -> Option<ResolvedName> {
-        let NameScope::Relation(relation) = scope else {
-            return self.reference(reference);
+        let relation = match scope {
+            NameScope::Model => return self.reference(reference),
+            NameScope::Relation(relation) => relation,
+            NameScope::Relations(relations) => {
+                let [qualifier, _] = reference.parts() else {
+                    return None;
+                };
+                let relation = named_relation(relations, qualifier.text())?;
+                let names = reference_names(reference)?;
+                return self.relation_member(relation, None, names.last()?, position);
+            }
         };
         match reference_names(reference)?.as_slice() {
             [member] => self.relation_member(relation, None, member, position),
@@ -113,8 +161,15 @@ impl Resolver<'_> {
         reference: &Reference,
         position: Position,
     ) -> Option<ResolvedName> {
-        let NameScope::Relation(relation) = scope else {
-            return self.expression_reference(reference);
+        let relation = match scope {
+            NameScope::Model => return self.expression_reference(reference),
+            NameScope::Relation(relation) => relation,
+            NameScope::Relations(relations) => {
+                let qualifier = reference.qualifier.as_ref().map(Identifier::text)?;
+                let relation = named_relation(relations, qualifier)?;
+                let member = identifier_name(&reference.name);
+                return self.relation_member(relation, None, &member, position);
+            }
         };
         let qualifier = reference.qualifier.as_ref().map(identifier_name);
         self.relation_member(

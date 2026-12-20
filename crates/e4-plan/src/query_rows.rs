@@ -164,7 +164,9 @@ fn to_date_step(
         return Ok(None);
     };
     let violation = match branch.kind {
-        BranchKind::SemiAdditive { .. } => InvariantViolation::ContextMetric,
+        BranchKind::SemiAdditive { .. } | BranchKind::Relation { .. } | BranchKind::Keys => {
+            InvariantViolation::ContextMetric
+        }
         BranchKind::Plain => match plan.step(layout, keys) {
             Ok(step) => return Ok(Some(step)),
             Err(violation) => violation,

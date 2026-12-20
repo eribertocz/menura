@@ -211,7 +211,9 @@ pub(crate) fn window_step(
         return Ok(None);
     };
     let step = match branch.kind {
-        BranchKind::SemiAdditive { .. } => Err(InvariantViolation::ContextMetric),
+        BranchKind::SemiAdditive { .. } | BranchKind::Relation { .. } | BranchKind::Keys => {
+            Err(InvariantViolation::ContextMetric)
+        }
         BranchKind::Plain => plan.step(layout, keys, result),
     };
     step.map(Some)

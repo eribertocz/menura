@@ -118,6 +118,7 @@ fn extension_parts(data: &CompilerExtension) -> Result<QueryTreeParts, ParseErro
             origin: at(&pointer::extension_member(0, "limit")),
         }),
         rankings: data.rankings.as_deref().map(rankings).unwrap_or_default(),
+        joins: Vec::new(),
     })
 }
 

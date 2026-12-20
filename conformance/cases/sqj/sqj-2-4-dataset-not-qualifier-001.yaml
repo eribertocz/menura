@@ -1,0 +1,17 @@
+id: sqj-2-4-dataset-not-qualifier-001
+rules: [SQJ-2.4, SQJ-3.1]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT emp.ename, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY emp.ename"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  alternatives: []
+  location:
+    document: "query"
+    pointer: "/sql"

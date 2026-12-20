@@ -88,6 +88,16 @@ pub(super) fn order_entry(
     })
 }
 
+impl OrderEntry {
+    /// The expression it orders by, when it is not a position.
+    pub(super) fn expression_mut(&mut self) -> Option<&mut SqlExpression> {
+        match &mut self.target {
+            OrderTarget::Position(_) => None,
+            OrderTarget::Expression(expression) => Some(expression),
+        }
+    }
+}
+
 /// Where NULLs go in an `ORDER BY` item that does not say: NULL sorts as the largest value,
 /// so last for `ASC` and first for `DESC` (E1-4.10).
 fn default_nulls(direction: Direction) -> NullsOrder {

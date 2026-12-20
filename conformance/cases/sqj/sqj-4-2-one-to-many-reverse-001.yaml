@@ -1,0 +1,17 @@
+id: sqj-4-2-one-to-many-reverse-001
+rules: [SQJ-4.2, SQJ-7.3]
+model: oss-cardinality
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT c.region, AGG(c.customer_count) AS customers FROM oss_cardinality.customers AS c LEFT JOIN oss_cardinality.visits AS v ON c.customer_id = v.customer_id WHERE v.visit_id > 10 GROUP BY c.region ORDER BY c.region"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-4-2-one-to-many-reverse-001.sql"
+  sql_clickhouse: "sqj-4-2-one-to-many-reverse-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-4-2-one-to-many-reverse-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E5-3.2]

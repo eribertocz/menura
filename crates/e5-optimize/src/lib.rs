@@ -11,6 +11,7 @@ mod column_reads;
 mod context;
 mod evidence;
 mod explanation;
+mod joined;
 mod plan_inputs;
 mod record;
 mod rewrites;
@@ -108,6 +109,14 @@ pub fn optimize(
         schema,
         evidence: Evidence::new(model, state),
     };
+    if let Some(joins) = query.joins() {
+        let optimized = joined::optimize_joined(plan, &context, joins);
+        return OptimizedPlan {
+            plan: optimized.plan,
+            records: optimized.records,
+            explanation: optimized.explanation,
+        };
+    }
     let mut records = Vec::new();
     let mut explanation = Vec::new();
     let plan = PIPELINE.iter().fold(plan.clone(), |plan, (_, rewrite)| {

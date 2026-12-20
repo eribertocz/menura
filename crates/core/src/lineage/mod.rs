@@ -175,9 +175,11 @@ fn entry(
         .collect();
     let mut fields = provenance.fields.clone();
     fields.extend(window_time_dimensions(&metrics, inputs.model));
+    let mut relationships = provenance.relationships.clone();
+    relationships.extend(shared.relationships.iter().cloned());
     Ok(Lineage {
         output: name.to_owned(),
-        model_inputs: model_inputs(&fields, &metrics, &provenance.relationships),
+        model_inputs: model_inputs(&fields, &metrics, &relationships),
         physical_inputs,
         summary: shared
             .summary

@@ -34,6 +34,9 @@ pub(super) struct SqlExpression {
     /// The offset in the SQL text of each number literal of the tree, in written order; empty
     /// when the tree has none or does not parse.
     pub(super) literal_offsets: Vec<usize>,
+    /// The offset of the first reference of more than two parts, whose `E0F-02` is `EQRY-05`
+    /// in a query with a join (SQJ-2.4); `None` when it has none.
+    pub(super) long_reference: Option<usize>,
 }
 
 impl SqlExpression {
@@ -45,7 +48,22 @@ impl SqlExpression {
     pub(super) fn tree(&self) -> Result<&Expression, Failure> {
         self.parsed.as_ref().map_err(Clone::clone)
     }
+
+    /// Makes this an expression of a query with a join: a reference of more than two parts is
+    /// then `EQRY-05` instead of `E0F-02` (SQJ-2.4), reported at the step of its clause.
+    pub(super) fn join_query(&mut self, sql: &str) {
+        if let Some(offset) = self.long_reference {
+            self.parsed = Err(outside_subset(
+                sql,
+                offset,
+                "a reference of more than two parts in a query with a join",
+            ));
+        }
+    }
 }
+
+/// The text of the expression error of a reference of more than two parts.
+const LONG_REFERENCE: &str = "a reference with more than two parts";
 
 /// Parses the tokens `range` of `tokens` as one expression of the E0F-2 language, with
 /// `MEASURE(metric)` read as `AGG(metric)` (E1-4 "SELECT items"). The text is read up to byte
@@ -93,12 +111,12 @@ pub(super) fn parse_expression(
         }
     };
     let parsed = parse_with_literal_spans(&text);
-    let literal_offsets = match &parsed {
-        Ok((tree, spans)) if number_literals(tree).len() == spans.len() => {
-            spans.iter().map(|span| start + span.start).collect()
-        }
-        _ => Vec::new(),
-    };
+    let long_reference = parsed
+        .as_ref()
+        .err()
+        .and_then(long_reference)
+        .map(|offset| start + offset);
+    let literal_offsets = literal_offsets(parsed.as_ref().ok(), start);
     let parsed = parsed.map(|(tree, _)| tree).map_err(failure);
     if let Err(invalid) = &parsed {
         if invalid.error.code != ParseErrorCode::E0f02 {
@@ -112,7 +130,32 @@ pub(super) fn parse_expression(
         start,
         text: sql.get(start..stop).unwrap_or_default().to_owned(),
         literal_offsets,
+        long_reference,
     })
+}
+
+/// The offset in the SQL text of each number literal of `parsed`, a tree and the spans of its
+/// literals within a text that starts at byte `start`; empty when they do not match.
+fn literal_offsets(
+    parsed: Option<&(Expression, Vec<menura_expressions::Span>)>,
+    start: usize,
+) -> Vec<usize> {
+    match parsed {
+        Some((tree, spans)) if number_literals(tree).len() == spans.len() => {
+            spans.iter().map(|span| start + span.start).collect()
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// The offset within its text of the reference of more than two parts that `error` reports.
+fn long_reference(error: &ExpressionError) -> Option<usize> {
+    match error.kind() {
+        ExpressionErrorKind::UnsupportedConstruct(construct) if *construct == LONG_REFERENCE => {
+            Some(error.span().start)
+        }
+        _ => None,
+    }
 }
 
 /// The tree that compares `expression` with another: its text with every word in upper case

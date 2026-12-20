@@ -56,7 +56,14 @@ pub(crate) struct BaseComponent<'model> {
     pub(crate) metric: &'model Metric,
     /// The component.
     pub(crate) component: &'model Component,
+    /// In a query with a join, the position in `FROM` of the relation it is read through
+    /// (SQJ-4.3); `None` otherwise.
+    pub(crate) relation: Option<usize>,
 }
+
+/// An input as an expansion keeps it: the metric, and in a query with a join the relation it
+/// is read through, so that one metric read through two relations is two inputs (SQJ-4.3).
+type InputKey = (MetricKey, Option<usize>);
 
 /// The base components of the metric `path` names, in expansion order: for a metric that is
 /// not derived, its own components in written order (E0G-1.1); for a derived metric, the
@@ -91,15 +98,43 @@ pub(crate) fn inline_components<'model>(
     Ok(expansion.components)
 }
 
+/// The base components of a metric of a query with a join, each with the relation it is read
+/// through (SQJ-4.3): `relations` holds the relation of each `AGG(…)` term of `formula`, in
+/// written order, and every component of a term is read through the term's relation. A metric
+/// that is one reference is `AGG(<path>)` with one relation.
+///
+/// # Errors
+///
+/// An [`ExpansionFailure`] for a metric E2 and E0 never let through, or `relations` that does
+/// not hold one relation per term.
+pub(crate) fn joined_components<'model>(
+    formula: &Expression,
+    relations: &[usize],
+    model: &'model InternalModel,
+) -> Result<Vec<BaseComponent<'model>>, ExpansionFailure> {
+    let inputs = metric_inputs(formula);
+    if inputs.len() != relations.len() {
+        return Err(ExpansionFailure::UnknownMetric);
+    }
+    let mut expansion = Expansion::new(model);
+    for (input, relation) in inputs.into_iter().zip(relations) {
+        expansion.relation = Some(*relation);
+        expansion.expand_inputs(&[input])?;
+    }
+    Ok(expansion.components)
+}
+
 /// The state of one expansion.
 struct Expansion<'model> {
     model: &'model InternalModel,
     /// The derived metrics being expanded, outermost first.
-    chain: Vec<MetricKey>,
+    chain: Vec<InputKey>,
     /// The inputs already expanded.
-    expanded: Vec<MetricKey>,
+    expanded: Vec<InputKey>,
     /// The base components found so far.
     components: Vec<BaseComponent<'model>>,
+    /// The relation the current term is read through, in a query with a join.
+    relation: Option<usize>,
 }
 
 impl<'model> Expansion<'model> {
@@ -109,6 +144,7 @@ impl<'model> Expansion<'model> {
             chain: Vec::new(),
             expanded: Vec::new(),
             components: Vec::new(),
+            relation: None,
         }
     }
 
@@ -124,15 +160,21 @@ impl<'model> Expansion<'model> {
             .map(metric_inputs)
             .unwrap_or_default();
         if inputs.is_empty() {
-            self.components.extend(
-                classification
-                    .components
-                    .iter()
-                    .map(|component| BaseComponent { metric, component }),
-            );
+            let relation = self.relation;
+            self.components
+                .extend(
+                    classification
+                        .components
+                        .iter()
+                        .map(|component| BaseComponent {
+                            metric,
+                            component,
+                            relation,
+                        }),
+                );
             return Ok(());
         }
-        self.chain.push(key);
+        self.chain.push((key, self.relation));
         self.expand_inputs(&inputs)?;
         self.chain.pop();
         Ok(())
@@ -141,14 +183,14 @@ impl<'model> Expansion<'model> {
     /// Expands the metrics of the `AGG(…)` terms `inputs`, in order, each once.
     fn expand_inputs(&mut self, inputs: &[&Reference]) -> Result<(), ExpansionFailure> {
         for input in inputs {
-            let input = MetricKey::of_term(input);
+            let input = (MetricKey::of_term(input), self.relation);
             if self.chain.contains(&input) {
                 return Err(ExpansionFailure::Cycle);
             }
             if self.expanded.contains(&input) {
                 continue;
             }
-            self.expand(input.clone())?;
+            self.expand(input.0.clone())?;
             self.expanded.push(input);
         }
         Ok(())

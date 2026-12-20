@@ -83,6 +83,13 @@ const INEXPRESSIBLE_SOURCE: &str = "reads a relation `source` of three or more p
     the `clickhouse` dialect cannot express: `ClickHouse` names a table as `table` or \
     `database.table`; use the `duckdb` dialect or change the `source`";
 
+/// The message of `E6-01` for an outer join whose condition `ClickHouse` cannot join on
+/// (SQJ-8.2, E6-8).
+const INEXPRESSIBLE_JOIN: &str = "has an `ON` condition the `clickhouse` dialect cannot join \
+    on: it needs at least one top-level `AND` conjunct `x = y` between a column of the relations \
+    before it and a column of the relation it names, and no other conjunct that reads both; use \
+    the `duckdb` dialect or change the condition";
+
 /// The error of E6.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GenerateError {
@@ -94,6 +101,14 @@ pub enum GenerateError {
         origin: Origin,
         /// The element as `field:`, `metric:` or `dataset:` and its name, when it is one.
         subject: Option<String>,
+    },
+    /// `E6-01`: an outer join of a SQL-form query whose `ON` condition `ClickHouse` cannot
+    /// join on (SQJ-8.2), located at the relation it joins.
+    InexpressibleJoin {
+        /// The relation the join names, in the query.
+        origin: Origin,
+        /// Its exposed name, as the query writes it.
+        relation: String,
     },
     /// `E6-01`: the plan reads a dataset whose relation `source` has three or more parts,
     /// which `ClickHouse` cannot name (E6-7.1), located at that dataset in the model.
@@ -126,7 +141,9 @@ impl GenerateError {
     #[must_use]
     pub fn violation(&self) -> Option<InvariantViolation> {
         match self {
-            Self::InexpressibleType { .. } | Self::InexpressibleSource { .. } => None,
+            Self::InexpressibleType { .. }
+            | Self::InexpressibleSource { .. }
+            | Self::InexpressibleJoin { .. } => None,
             Self::Invariant { violation, .. } => Some(*violation),
         }
     }
@@ -137,6 +154,7 @@ impl GenerateError {
         match self {
             Self::InexpressibleType { origin, .. }
             | Self::InexpressibleSource { origin, .. }
+            | Self::InexpressibleJoin { origin, .. }
             | Self::Invariant { origin, .. } => origin,
         }
     }
@@ -156,6 +174,10 @@ impl GenerateError {
             Self::InexpressibleSource { origin, dataset } => (
                 origin,
                 format!("`dataset:{dataset}` {INEXPRESSIBLE_SOURCE}"),
+            ),
+            Self::InexpressibleJoin { origin, relation } => (
+                origin,
+                format!("the outer join of relation `{relation}` {INEXPRESSIBLE_JOIN}"),
             ),
             Self::Invariant { .. } => return None,
         };

@@ -22,6 +22,11 @@ use crate::not_found::{expression_not_found, not_found};
 use crate::resolver::{NameScope, Position, RelationScope, Resolver};
 use crate::walk::nodes;
 
+mod joins;
+
+pub(crate) use joins::ResolvedJoin;
+use joins::{condition_targets, resolve_joins};
+
 /// Whether an output column is a dimension or a metric.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ColumnRole {
@@ -65,6 +70,8 @@ pub(crate) struct ResolvedFilter<'tree> {
 pub(crate) struct ResolvedElements<'tree> {
     /// SQL form: the `FROM` relation; `None` for the wide-table form.
     pub(crate) relation: Option<ResolvedRelation<'tree>>,
+    /// SQL form: the joins of `FROM`, in text order; empty without a join.
+    pub(crate) joins: Vec<ResolvedJoin<'tree>>,
     pub(crate) columns: Vec<ResolvedColumn<'tree>>,
     pub(crate) filters: Vec<ResolvedFilter<'tree>>,
     pub(crate) time_grains: Vec<AuthorizedTimeGrain>,
@@ -91,9 +98,16 @@ pub(crate) fn resolve_elements<'tree>(
         Some(relation) => Some(resolve_relation(relation, resolver)?),
         None => None,
     };
-    let scope = relation.as_ref().map_or(NameScope::Model, |resolved| {
-        NameScope::Relation(&resolved.scope)
-    });
+    let mut scopes: Vec<RelationScope> = relation
+        .iter()
+        .map(|resolved| resolved.scope.clone())
+        .collect();
+    let joins = resolve_joins(tree, &mut scopes, resolver)?;
+    let scope = match &relation {
+        Some(_) if !joins.is_empty() => NameScope::Relations(&scopes),
+        Some(first) => NameScope::Relation(&first.scope),
+        None => NameScope::Model,
+    };
     let mut columns = Vec::new();
     for column in tree.columns().iter() {
         columns.push(match column {
@@ -119,6 +133,7 @@ pub(crate) fn resolve_elements<'tree>(
     }
     Ok(ResolvedElements {
         relation,
+        joins,
         columns,
         filters,
         time_grains,
@@ -217,7 +232,12 @@ fn resolve_read(
     let target = resolver
         .scoped_reference(scope, reference, position(expected))
         .ok_or_else(|| {
-            let alternatives = resolver.alternatives(expected, scope, reference_names(reference));
+            let qualifier = match reference.parts() {
+                [qualifier, _] => Some(qualifier.text()),
+                _ => None,
+            };
+            let names = reference_names(reference);
+            let alternatives = resolver.alternatives(expected, scope, names, qualifier);
             not_found(&written, "field or metric", origin, alternatives)
         })?;
     Ok(ResolvedRead { written, target })
@@ -255,18 +275,7 @@ fn resolve_filter<'tree>(
     scope: NameScope<'_>,
     resolver: &mut Resolver<'_>,
 ) -> Result<ResolvedFilter<'tree>, BindError> {
-    let mut targets = Vec::new();
-    for (reference, expected) in nodes(&filter.expression)
-        .into_iter()
-        .filter_map(expected_reference)
-    {
-        let target = resolver
-            .scoped_expression_reference(scope, reference, position(expected))
-            .ok_or_else(|| {
-                expression_not_found(reference, expected, scope, &filter.origin, resolver)
-            })?;
-        targets.push(target);
-    }
+    let targets = condition_targets(&filter.expression, scope, &filter.origin, resolver)?;
     Ok(ResolvedFilter { filter, targets })
 }
 
@@ -330,6 +339,7 @@ fn resolve_path(path: &QueryPath, resolver: &mut Resolver<'_>) -> Result<BoundPa
                 ExpectedKind::Dataset,
                 NameScope::Model,
                 reference_names(reference),
+                None,
             );
             not_found(
                 &written_reference(reference),
@@ -369,6 +379,7 @@ fn resolve(
             ExpectedKind::Field,
             NameScope::Model,
             reference_names(reference),
+            None,
         );
         not_found(
             &written_reference(reference),

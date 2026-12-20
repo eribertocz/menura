@@ -73,6 +73,7 @@ fn every_element() -> QueryTreeParts {
             origin: at("/query/nonportable_extensions/0/data/limit"),
         }),
         rankings: Vec::new(),
+        joins: Vec::new(),
     }
 }
 

@@ -15,6 +15,7 @@
 //! base is expanded once more over the columns that the `Lookup` of its context query attaches
 //! (E4-8.7); its value combines the two as its modifier states (E4-8.3).
 
+mod joined;
 mod metric_key;
 
 use menura_contracts::types::common::LogicalType;
@@ -29,6 +30,7 @@ use crate::columns::{column_reference, component_column, context_component_colum
 use crate::context::ContextRegistry;
 use crate::error::InvariantViolation;
 use crate::rewrite::rewrite;
+pub(crate) use joined::{JoinedMetric, expand_joined};
 use metric_key::{MetricKey, derived_formula, find, is_derived};
 
 /// Where the context queries of the metrics of a query are registered (E4-8.8), and where the
@@ -59,6 +61,10 @@ pub(crate) struct BaseComponent<'model> {
     /// columns (E0D-3).
     pub(crate) in_dataset_metric: bool,
 }
+
+/// An input as an expansion keeps it: the metric, and in a query with a join the relation it
+/// is read through, so that one metric read through two relations is two inputs (SQJ-4.3).
+type InputKey = (MetricKey, Option<usize>);
 
 /// The value of an input of a derived metric, computed in a `Project` below the final one.
 pub(crate) struct InputColumn {
@@ -161,13 +167,18 @@ struct Expansion<'model, 'site, 'query> {
     /// The columns its base components read now.
     naming: Naming,
     /// The derived metrics being expanded, outermost first.
-    chain: Vec<MetricKey>,
+    chain: Vec<InputKey>,
     /// The inputs already expanded, with their values.
-    expanded: Vec<(MetricKey, Value)>,
+    expanded: Vec<(InputKey, Value)>,
     /// The base components found so far.
     components: Vec<BaseComponent<'model>>,
     /// The input columns found so far.
     inputs: Vec<InputColumn>,
+    /// In a query with a join, the relation the current term is read through (SQJ-4.3).
+    relation: Option<usize>,
+    /// In an inline metric of a query with a join, the relations of the `AGG(…)` terms of the
+    /// formula not read yet, the next one last.
+    terms: Option<Vec<usize>>,
 }
 
 impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
@@ -185,6 +196,8 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
             expanded: Vec::new(),
             components: Vec::new(),
             inputs: Vec::new(),
+            relation: None,
+            terms: None,
         }
     }
 
@@ -205,7 +218,7 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
                 reads: None,
             });
         }
-        self.chain.push(key);
+        self.chain.push((key, self.relation));
         let value = self.formula(expression)?;
         self.chain.pop();
         Ok(value)
@@ -280,6 +293,11 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
         let mut reads = None;
         let formula = rewrite(expression, &mut |node| match node {
             Expression::MetricAggregate(reference) => {
+                if self.chain.is_empty()
+                    && let Some(terms) = &mut self.terms
+                {
+                    self.relation = Some(terms.pop().ok_or(InvariantViolation::ComponentMismatch)?);
+                }
                 let input = self.input(MetricKey::of_term(reference))?;
                 reads = reads.max(input.reads);
                 Ok(Some(input.expression))
@@ -295,20 +313,21 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
     /// The value of the input `key` of a derived metric, expanded once: one component column
     /// is read directly, and any other value is computed as an input column of its own.
     fn input(&mut self, key: MetricKey) -> Result<Value, InvariantViolation> {
-        if self.chain.contains(&key) {
+        let input_key = (key, self.relation);
+        if self.chain.contains(&input_key) {
             return Err(InvariantViolation::DerivedCycle);
         }
-        if let Some((_, value)) = self.expanded.iter().find(|(known, _)| known == &key) {
+        if let Some((_, value)) = self.expanded.iter().find(|(known, _)| known == &input_key) {
             return Ok(value.clone());
         }
-        let metric = find(&key, self.model).ok_or(InvariantViolation::UnknownMetric)?;
-        let value = self.expand(key.clone())?;
+        let metric = find(&input_key.0, self.model).ok_or(InvariantViolation::UnknownMetric)?;
+        let value = self.expand(input_key.0.clone())?;
         let value = if matches!(value.expression, Expression::Reference(_)) {
             value
         } else {
             self.input_column(metric, value)?
         };
-        self.expanded.push((key, value.clone()));
+        self.expanded.push((input_key, value.clone()));
         Ok(value)
     }
 
