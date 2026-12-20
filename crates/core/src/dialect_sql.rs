@@ -104,11 +104,6 @@ pub(crate) fn query_sql(
     }
 }
 
-/// The SQL of the integrity check of `shape` in `dialect` (CHK-4.2, E6-7.11).
-///
-/// # Errors
-///
-/// As [`query_sql`].
 /// What `DuckDB` recorded for one query-filter predicate (PLN-9.3).
 fn from_duckdb(recorded: duckdb::FilterBindings) -> FilterBindings {
     FilterBindings {
@@ -151,6 +146,11 @@ fn from_clickhouse(recorded: clickhouse::FilterBindings) -> FilterBindings {
     }
 }
 
+/// The SQL of the integrity check of `shape` in `dialect` (CHK-4.2, E6-7.11).
+///
+/// # Errors
+///
+/// As [`query_sql`].
 pub(crate) fn check_sql(
     dialect: Dialect,
     shape: &CheckShape<'_>,

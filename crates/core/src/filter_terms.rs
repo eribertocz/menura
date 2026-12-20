@@ -108,6 +108,9 @@ fn recorded_comparisons(
             })
             .map(|recorded| recorded.comparisons.clone())
     };
+    // A query whose every query-filter `Filter` E5 removed, folding each branch to an empty
+    // input (E5-3.6), has no recorded predicate: its value sides read no parameter of the
+    // plan, so its terms list none rather than failing the compilation.
     of_query(all_comparisons)
         .or_else(|| of_query(filter_comparisons))
         .unwrap_or_default()
@@ -309,6 +312,7 @@ fn fields_read(expressions: &[&Expression], filter: &BoundFilter) -> Vec<String>
     fields.iter().map(written_field).collect()
 }
 
+/// `field` as `model_inputs` writes it: `field:<dataset>.<field>`, normalized (PLN-4.4).
 fn written_field(field: &FieldPath) -> String {
     format!("field:{}.{}", field.dataset.as_str(), field.field.as_str())
 }
@@ -319,6 +323,7 @@ fn uses_attribute(expression: &Expression) -> bool {
         || operands(expression).into_iter().any(uses_attribute)
 }
 
+/// The term operator of a binary `operator`, when it is one of `=` to `>=` (PLN-9.3).
 fn comparison_operator(operator: BinaryOperator) -> Option<FilterOperator> {
     match operator {
         BinaryOperator::Equal => Some(FilterOperator::Equal),
@@ -342,6 +347,7 @@ fn mirrored(operator: FilterOperator) -> FilterOperator {
     }
 }
 
+/// `when_negated` for a negated comparison (`NOT IN`, `NOT LIKE`, …), `otherwise` if not.
 fn negated_or(
     negated: bool,
     when_negated: FilterOperator,
