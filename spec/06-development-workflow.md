@@ -41,6 +41,11 @@ Every implementation issue contains:
 6. **Depends on** and **Parallel with**: the issues it needs merged first, and those it can run alongside.
 7. **Files:** every file the pull request may change. An issue that adds a workspace crate also lists its registration: the crate's entry in `deny.toml` `[bans].allow`, its layer in `scripts/ci/check_dependency_graph.py` and in `crates/cli/tests/dependency_graph.rs`, and its member line in `Cargo.toml`.
 
+**Issue sizing.** A common rule of the platform (adopted on the request issue #850).
+
+- **WF-4.1** **One area per issue.** The specification session cuts implementation issues by type of work, one area per issue (for example: contract checks, code hygiene, one stage, one dialect), neither tiny nor huge. Each issue is one session, one pull request and one CI run, and the implementer keeps the context of one kind of work. Small issues of one area are grouped into one. An area is split only when it would not fit in one review.
+- **WF-4.2** **Files checked first.** Before opening an issue, the specification session checks every file the work will touch and lists each one under **Files** (item 7), so the implementation session is never blocked by a missing file.
+
 ## 6.5 Pull request checklist
 
 A pull request can be merged only if:

@@ -63,3 +63,5 @@ WF-10.8 specification-session obligation: the table of needs is kept by hand and
 WF-10.9 specification-session obligation: reporting a changed promise is not observable by CI
 CI-6.5 implementation-session obligation: how often a session pushes is not observable by CI
 CI-6.7 specification-session obligation: cancelling stale runs is not observable by CI
+WF-4.1 specification-session obligation: how issues are cut is checked by the maintainer when an issue is opened
+WF-4.2 specification-session obligation: the Files list is checked by the implementation session and the scope check
