@@ -48,4 +48,4 @@ version's plan names the neighbor versions it needs and whether each is publishe
   rule 2. The single repository-wide `concurrency` group was not applied; the reason is on #850.
 - **eribertocz/ornis#28:** no row has Menura as the module others wait for. Menura's one need,
   `ornis` 0.1.0 by 2026-12-25 (target of 1.6.0), is promised for 2026-12-23.
-- **1.6.0:** opens on 2026-12-21; implementation until 2026-12-24, freeze on 2026-12-25.
+- **1.6.0:** opens on 2026-12-20 (the maintainer moved it a day earlier); implementation until 2026-12-24, freeze on 2026-12-25. Area 5, neighbor alignment: E1-4.10 follows Apache Ossie's default NULL placement (#761); the ClickHouse image moves to 26.3.80.13 in the implementation; moving the tracked Apache Ossie commit past `d4a0393` (#736) waits for the maintainer's decision, because that line changes Layer 3 filters to a list, which is planned for 1.7.0 (#809).
