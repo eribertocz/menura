@@ -14,6 +14,18 @@
       "example": "query.sql-form.example.json"
     },
     {
+      "name": "SQL form with a join (SQJ-2)",
+      "valid": true,
+      "example": "query.sql-form.example.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/sql",
+          "value": "SELECT c.region AS region, AGG(i.billed) AS billed, AGG(c.customer_count) AS customers FROM sales.customers AS c LEFT JOIN sales.invoices AS i ON i.customer_id = c.customer_id GROUP BY 1"
+        }
+      ]
+    },
+    {
       "name": "menura contract name and version 1.1.0 (CON-0.5)",
       "valid": true,
       "patch": [
@@ -26,6 +38,17 @@
           "op": "replace",
           "path": "/contract_version",
           "value": "1.1.0"
+        }
+      ]
+    },
+    {
+      "name": "version 1.2.0 before SQL joins",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/contract_version",
+          "value": "1.2.0"
         }
       ]
     },

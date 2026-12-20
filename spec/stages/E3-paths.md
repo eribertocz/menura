@@ -3,7 +3,9 @@
 ## E3-1 Purpose
 
 Choose, for every metric component and every filter, the join path to every dataset it needs,
-following Apache Ossie Layer 3 (sections 4 and 5.3). The compiler never guesses a path.
+following Apache Ossie Layer 3 (sections 4 and 5.3). The compiler never guesses a path. In a
+SQL-form query with a join, the query writes its joins: E3 resolves no path and builds its
+branches as the [SQL joins chapter](sql-joins.md) states (SQJ-4).
 
 ## E3-2 Input and output
 
@@ -27,10 +29,10 @@ following Apache Ossie Layer 3 (sections 4 and 5.3). The compiler never guesses 
 
 ## E3-4 Branches
 
-- **E3-4.1** Components with the same home dataset form one **branch**; the components of a semi-additive metric form their own branch, stitched by the query keys (E4-5).
+- **E3-4.1** Components with the same home dataset form one **branch**; the components of a semi-additive metric form their own branch, stitched by the query keys (E4-5). In a SQL-form query with a join, there is one branch per measured instance (SQJ-4.3), and a key branch when SQJ-4.7 requires one.
 - **E3-4.2** A branch's **join tree** is the union of its paths to every dimension dataset and every filter dataset (E3-3.1a), the dataset of the `date_range` included.
 - **E3-4.2a** The join tree holds one **join instance** per distinct path prefix. Paths that start with the same steps share the instances of those steps; the same dataset reached by two different step sequences is two instances (role-playing). Each query element is bound to the instance at the end of its own path.
-- **E3-4.3** Branches are ordered by the normalized name of their home dataset (P3). Among branches with the same home dataset, the plain branch comes first, then each semi-additive branch, then each context branch, each kind ordered by the normalized name of its metric.
+- **E3-4.3** Branches are ordered by the normalized name of their home dataset (P3). Among branches with the same home dataset, the plain branch comes first, then each semi-additive branch, then each context branch, each kind ordered by the normalized name of its metric. The branches of a SQL-form query with a join are ordered as SQJ-4.5 states.
 
 ## E3-5 Dimension-only queries
 

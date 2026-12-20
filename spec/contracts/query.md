@@ -1,6 +1,6 @@
 # Contract: query
 
-**Contract version:** 1.2.0 · **Owner:** `menura` · **Producers:** hosts, gateways, translators · **Consumer:** compiler
+**Contract version:** 1.3.0 · **Owner:** `menura` · **Producers:** hosts, gateways, translators · **Consumer:** compiler
 
 ## QRY-1 Purpose and Apache Ossie status
 
@@ -9,7 +9,7 @@ A query asks for metrics, grouped by dimensions, under filters. It has two forms
 | Form | Field | Apache Ossie basis |
 |---|---|---|
 | Wide-table form | `query` | Layer 3 wide-table query interface, JSON binding |
-| SQL form | `sql` | Layer 2 relational query interface with `AGG()`, exact semantics, version 1 subset (E1-4) |
+| SQL form | `sql` | Layer 2 relational query interface with `AGG()`, exact semantics, version 1 subset (E1-4) with joins (SQJ) |
 
 - **QRY-1.1** Apache Ossie 0.1.1 defines the semantic model only. Layers 2 and 3 are normative at the tracked development commit (OSS-1.1).
 - **QRY-1.2** Full Layer 2 conformance is not claimed until every Layer 2 suite case passes (OSS-2.5).
@@ -56,7 +56,7 @@ Out of version 1: predicates on metric values, subtotals, row listings, per-metr
 
 - **QRY-5.1** Each model dataset is exposed as the relation `<model name>.<dataset name>`.
 - **QRY-5.2** A metric is exposed on relation `D`, and usable as `AGG(alias.metric)`, if it is a dataset metric of `D` (development-line models), or a model metric whose every component has home dataset `D` (DEV-8). Any other metric is not exposed (`E_NAME_NOT_FOUND`).
-- **QRY-5.3** The version 1 subset and its semantics are in E1-4.
+- **QRY-5.3** The version 1 subset and its semantics are in E1-4; joins are in the [SQL joins chapter](../stages/sql-joins.md).
 
 ## QRY-6 Schema and examples
 
@@ -82,4 +82,5 @@ Out of version 1: predicates on metric values, subtotals, row listings, per-metr
 | `EQRY-12` | `paths` relationships that do not chain from `from` to `to`, a step against a relationship's many-to-one direction, a repeated dataset, a self-relationship, or two entries for the same pair |
 | `EQRY-13` | SQL item that is not a plain field and has no alias |
 | `EQRY-14` | A `rankings` entry partitions by a metric or rank output, or orders by a rank output (RNK-3.2, RNK-3.3) |
+| `EQRY-15` | In a SQL query with a join, `AGG(…)` of a semi-additive, context or window metric, or of a metric that reads one (SQJ-3.4) |
 | `WQRY-01` | Warning: a query or security context uses the former contract name `semantic_compiler.*`, or a query extension uses the former namespace (CON-0.5); read as the new name through major version 1 |

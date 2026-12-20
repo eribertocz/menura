@@ -429,6 +429,32 @@
       ]
     },
     {
+      "name": "relation subject and join entry (SQJ-6.1)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/explanation/0/step",
+          "value": "E3"
+        },
+        {
+          "op": "replace",
+          "path": "/explanation/0/code",
+          "value": "SQJ-4.2"
+        },
+        {
+          "op": "replace",
+          "path": "/explanation/0/subject",
+          "value": "relation:i"
+        },
+        {
+          "op": "replace",
+          "path": "/explanation/0/decision",
+          "value": "left join"
+        }
+      ]
+    },
+    {
       "name": "warning with alternatives",
       "valid": true,
       "patch": [
