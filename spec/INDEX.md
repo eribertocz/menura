@@ -146,8 +146,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L149) | 149 | rule | WF-10.7 |
 | [07-roadmap.md](07-roadmap.md#L150) | 150 | rule | WF-10.8 |
 | [07-roadmap.md](07-roadmap.md#L151) | 151 | rule | WF-10.9 |
-| [07-roadmap.md](07-roadmap.md#L163) | 163 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L186) | 186 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L164) | 164 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L187) | 187 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
@@ -197,23 +197,35 @@ Find a rule ID or a section here, then open only that file at that line.
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
 | [09-continuous-integration.md](09-continuous-integration.md#L35) | 35 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L43) | 43 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L45) | 45 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L46) | 46 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L48) | 48 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L58) | 58 | section | CI-6 Shared runners |
-| [09-continuous-integration.md](09-continuous-integration.md#L65) | 65 | rule | CI-6.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | rule | CI-6.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L67) | 67 | rule | CI-6.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-6.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-6.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L70) | 70 | rule | CI-6.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | rule | CI-6.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L44) | 44 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L46) | 46 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L47) | 47 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L49) | 49 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L57) | 57 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L59) | 59 | section | CI-5 Release distribution |
+| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-5.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-5.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L70) | 70 | rule | CI-5.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | rule | CI-5.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L72) | 72 | rule | CI-5.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L73) | 73 | rule | CI-5.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L74) | 74 | rule | CI-5.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L75) | 75 | rule | CI-5.8 |
+| [09-continuous-integration.md](09-continuous-integration.md#L76) | 76 | rule | CI-5.9 |
+| [09-continuous-integration.md](09-continuous-integration.md#L77) | 77 | rule | CI-5.10 |
+| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.11 |
+| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | section | CI-6 Shared runners |
+| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | rule | CI-6.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L88) | 88 | rule | CI-6.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L89) | 89 | rule | CI-6.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L90) | 90 | rule | CI-6.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L91) | 91 | rule | CI-6.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L92) | 92 | rule | CI-6.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L93) | 93 | rule | CI-6.7 |
 | [README.md](README.md#L1) | 1 | section | Menura — Specification |
 | [README.md](README.md#L9) | 9 | section | Reading order |
 | [README.md](README.md#L28) | 28 | section | Conventions |
@@ -233,28 +245,29 @@ Find a rule ID or a section here, then open only that file at that line.
 | [architecture/README.md](architecture/README.md#L101) | 101 | rule | ARC-5.8 |
 | [architecture/README.md](architecture/README.md#L102) | 102 | rule | ARC-5.9 |
 | [architecture/README.md](architecture/README.md#L103) | 103 | rule | ARC-5.10 |
-| [architecture/README.md](architecture/README.md#L105) | 105 | section | 3.6 Delivery forms |
-| [architecture/README.md](architecture/README.md#L119) | 119 | rule | ARC-6.1 |
-| [architecture/README.md](architecture/README.md#L120) | 120 | rule | ARC-6.2 |
-| [architecture/README.md](architecture/README.md#L122) | 122 | section | 3.6.1 Python package |
-| [architecture/README.md](architecture/README.md#L124) | 124 | rule | ARC-6.3 |
-| [architecture/README.md](architecture/README.md#L125) | 125 | rule | ARC-6.4 |
-| [architecture/README.md](architecture/README.md#L126) | 126 | rule | ARC-6.5 |
-| [architecture/README.md](architecture/README.md#L127) | 127 | rule | ARC-6.5a |
-| [architecture/README.md](architecture/README.md#L129) | 129 | section | 3.6.2 MCP server |
-| [architecture/README.md](architecture/README.md#L131) | 131 | rule | ARC-6.6 |
-| [architecture/README.md](architecture/README.md#L132) | 132 | rule | ARC-6.7 |
-| [architecture/README.md](architecture/README.md#L133) | 133 | rule | ARC-6.8 |
-| [architecture/README.md](architecture/README.md#L134) | 134 | rule | ARC-6.9 |
-| [architecture/README.md](architecture/README.md#L136) | 136 | section | 3.7 Integration |
-| [architecture/README.md](architecture/README.md#L144) | 144 | section | 3.8 Boundary enforcement (from the first commit) |
-| [architecture/README.md](architecture/README.md#L151) | 151 | rule | A1 |
-| [architecture/README.md](architecture/README.md#L152) | 152 | rule | A2 |
-| [architecture/README.md](architecture/README.md#L153) | 153 | rule | A3 |
-| [architecture/README.md](architecture/README.md#L154) | 154 | rule | A4 |
-| [architecture/README.md](architecture/README.md#L155) | 155 | rule | A5 |
-| [architecture/README.md](architecture/README.md#L156) | 156 | rule | A6 |
-| [architecture/README.md](architecture/README.md#L161) | 161 | section | 3.9 Lineage and audit |
+| [architecture/README.md](architecture/README.md#L104) | 104 | rule | ARC-5.11 |
+| [architecture/README.md](architecture/README.md#L106) | 106 | section | 3.6 Delivery forms |
+| [architecture/README.md](architecture/README.md#L120) | 120 | rule | ARC-6.1 |
+| [architecture/README.md](architecture/README.md#L121) | 121 | rule | ARC-6.2 |
+| [architecture/README.md](architecture/README.md#L123) | 123 | section | 3.6.1 Python package |
+| [architecture/README.md](architecture/README.md#L125) | 125 | rule | ARC-6.3 |
+| [architecture/README.md](architecture/README.md#L126) | 126 | rule | ARC-6.4 |
+| [architecture/README.md](architecture/README.md#L127) | 127 | rule | ARC-6.5 |
+| [architecture/README.md](architecture/README.md#L128) | 128 | rule | ARC-6.5a |
+| [architecture/README.md](architecture/README.md#L130) | 130 | section | 3.6.2 MCP server |
+| [architecture/README.md](architecture/README.md#L132) | 132 | rule | ARC-6.6 |
+| [architecture/README.md](architecture/README.md#L133) | 133 | rule | ARC-6.7 |
+| [architecture/README.md](architecture/README.md#L134) | 134 | rule | ARC-6.8 |
+| [architecture/README.md](architecture/README.md#L135) | 135 | rule | ARC-6.9 |
+| [architecture/README.md](architecture/README.md#L137) | 137 | section | 3.7 Integration |
+| [architecture/README.md](architecture/README.md#L145) | 145 | section | 3.8 Boundary enforcement (from the first commit) |
+| [architecture/README.md](architecture/README.md#L152) | 152 | rule | A1 |
+| [architecture/README.md](architecture/README.md#L153) | 153 | rule | A2 |
+| [architecture/README.md](architecture/README.md#L154) | 154 | rule | A3 |
+| [architecture/README.md](architecture/README.md#L155) | 155 | rule | A4 |
+| [architecture/README.md](architecture/README.md#L156) | 156 | rule | A5 |
+| [architecture/README.md](architecture/README.md#L157) | 157 | rule | A6 |
+| [architecture/README.md](architecture/README.md#L162) | 162 | section | 3.9 Lineage and audit |
 | [architecture/platforms.md](architecture/platforms.md#L1) | 1 | section | Platforms |
 | [architecture/platforms.md](architecture/platforms.md#L7) | 7 | section | PLT-1 Supported platforms |
 | [architecture/platforms.md](architecture/platforms.md#L11) | 11 | rule | PLT-1.1 |
@@ -334,53 +347,60 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/catalog.md](contracts/catalog.md#L192) | 192 | rule | CAT-9.1 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L1) | 1 | section | Contract: compiled plan and compile error |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L7) | 7 | section | PLN-1 Compiled plan |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L25) | 25 | section | PLN-2 SQL rules |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L27) | 27 | rule | PLN-2.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L28) | 28 | rule | PLN-2.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L29) | 29 | rule | PLN-2.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L30) | 30 | rule | PLN-2.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L31) | 31 | rule | PLN-2.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L33) | 33 | section | PLN-3 Cache key |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L37) | 37 | rule | PLN-3.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L38) | 38 | rule | PLN-3.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L39) | 39 | rule | PLN-3.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L40) | 40 | rule | PLN-3.3a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L44) | 44 | section | PLN-4 Lineage |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L56) | 56 | rule | PLN-4.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L57) | 57 | rule | PLN-4.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L58) | 58 | rule | PLN-4.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L59) | 59 | rule | PLN-4.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L60) | 60 | rule | PLN-4.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L61) | 61 | rule | PLN-4.6 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L62) | 62 | rule | PLN-4.7 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L63) | 63 | rule | PLN-4.8 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L64) | 64 | rule | PLN-4.9 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L66) | 66 | section | PLN-5 Compile error |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L78) | 78 | rule | PLN-5.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L79) | 79 | rule | PLN-5.1a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L80) | 80 | rule | PLN-5.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L81) | 81 | rule | PLN-5.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L82) | 82 | rule | PLN-5.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L87) | 87 | rule | PLN-5.4a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L91) | 91 | section | PLN-6 Audit record |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L104) | 104 | rule | PLN-6.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L105) | 105 | rule | PLN-6.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L106) | 106 | rule | PLN-6.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L107) | 107 | rule | PLN-6.3a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L108) | 108 | rule | PLN-6.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L109) | 109 | rule | PLN-6.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L115) | 115 | rule | PLN-6.6 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L116) | 116 | rule | PLN-6.7 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L117) | 117 | rule | PLN-6.8 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L119) | 119 | section | PLN-7 Explanation |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L131) | 131 | rule | PLN-7.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L132) | 132 | rule | PLN-7.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L133) | 133 | rule | PLN-7.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L152) | 152 | rule | PLN-7.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L154) | 154 | section | PLN-8 Explain |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L156) | 156 | rule | PLN-8.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-8.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L26) | 26 | section | PLN-2 SQL rules |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L28) | 28 | rule | PLN-2.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L29) | 29 | rule | PLN-2.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L30) | 30 | rule | PLN-2.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L31) | 31 | rule | PLN-2.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L32) | 32 | rule | PLN-2.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L34) | 34 | section | PLN-3 Cache key |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L38) | 38 | rule | PLN-3.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L39) | 39 | rule | PLN-3.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L40) | 40 | rule | PLN-3.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L41) | 41 | rule | PLN-3.3a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L45) | 45 | section | PLN-4 Lineage |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L57) | 57 | rule | PLN-4.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L58) | 58 | rule | PLN-4.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L59) | 59 | rule | PLN-4.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L60) | 60 | rule | PLN-4.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L61) | 61 | rule | PLN-4.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L62) | 62 | rule | PLN-4.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L63) | 63 | rule | PLN-4.7 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L64) | 64 | rule | PLN-4.8 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L65) | 65 | rule | PLN-4.9 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L67) | 67 | section | PLN-5 Compile error |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L79) | 79 | rule | PLN-5.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L80) | 80 | rule | PLN-5.1a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L81) | 81 | rule | PLN-5.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L82) | 82 | rule | PLN-5.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L83) | 83 | rule | PLN-5.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L88) | 88 | rule | PLN-5.4a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L92) | 92 | section | PLN-6 Audit record |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L105) | 105 | rule | PLN-6.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L106) | 106 | rule | PLN-6.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L107) | 107 | rule | PLN-6.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L108) | 108 | rule | PLN-6.3a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L109) | 109 | rule | PLN-6.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L110) | 110 | rule | PLN-6.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L116) | 116 | rule | PLN-6.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L117) | 117 | rule | PLN-6.7 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L118) | 118 | rule | PLN-6.8 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L120) | 120 | section | PLN-7 Explanation |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L132) | 132 | rule | PLN-7.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L133) | 133 | rule | PLN-7.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L134) | 134 | rule | PLN-7.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L153) | 153 | rule | PLN-7.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L155) | 155 | section | PLN-8 Explain |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-8.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-8.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L159) | 159 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L161) | 161 | section | PLN-9 Filter terms |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L168) | 168 | rule | PLN-9.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L169) | 169 | rule | PLN-9.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L170) | 170 | rule | PLN-9.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L171) | 171 | rule | PLN-9.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L172) | 172 | rule | PLN-9.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L173) | 173 | rule | PLN-9.6 |
 | [contracts/executor.md](contracts/executor.md#L1) | 1 | section | Executor: running a compiled plan |
 | [contracts/executor.md](contracts/executor.md#L12) | 12 | section | EXE-1 Engine and connection |
 | [contracts/executor.md](contracts/executor.md#L16) | 16 | rule | EXE-1.1 |
