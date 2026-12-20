@@ -1,0 +1,43 @@
+# Lessons of the specification session
+
+The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never rewrite it whole.
+
+## Speed
+
+- Group work by area: one medium or large issue per area, every file listed (WF-4.1, WF-4.2).
+- Text-only pull requests skip the build jobs (CI-6.2) and finish in about two minutes.
+- Push once per round (CI-6.5); merge `main` into a branch only right before it is next to merge.
+- Prepare the next implementation issue while the current pull request waits for CI.
+- Specify a version before it starts, so implementation sessions never wait for answers.
+
+## Mistakes and how to avoid them
+
+- A merge commit made with `git merge --no-edit` lacks the `Co-Authored-By` trailer and fails
+  WF-6.4; history cannot be rewritten. Always merge with `-m` and both trailers.
+- An issue without exactly one of `spec` or `impl` fails `issue-label`; label every issue,
+  including `spec-defect` ones, when it is created.
+- Bumping a schema `$id` needs the example at the same version (CON-3). A new member cannot
+  appear in the example or the valid corpus before the Rust type has it (`deny_unknown_fields`).
+- A schema change at an unchanged version fails the contract check; settle details in prose
+  when the schema does not need to change.
+- Remove conflict markers after every merge, and run all local checks before pushing.
+- Name the source of a rule correctly (platform rules come from `ornis`).
+
+## Working with implementation sessions
+
+- Give one issue, its branch name, and the rule "stop and ask on observable doubts".
+- Answer their questions within the hour; a blocked session is the slowest path.
+- Leave internal choices to them; decide observable behavior in a spec pull request.
+
+## Working with the maintainer
+
+- Speak the maintainer's language in chat; the repository stays in English.
+- Give one merge link at a time, with its full SHA, only when it is green, current and conflict-free.
+- End every message with the pending merge link or the next one.
+- Never change a plan, scope or release order without explicit approval.
+- When a command is denied, stop and ask; never reach the same result another way.
+
+## Economy of tokens
+
+- Write short messages; read only the sections needed; use `--jq` to cut API output.
+- Use background watchers for CI instead of polling in the conversation.
