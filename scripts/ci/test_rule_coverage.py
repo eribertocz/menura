@@ -24,9 +24,10 @@ README = """\
 
 ## Conventions
 
-- **Behavioral rules** (prefixes of stages, contracts and extensions: `E0…E6`, `STG`, `CAT`, `QRY`, \
+- **Behavioral rules** (prefixes of stages, contracts and extensions: `E0…E6`, each with its sub-stages \
+written with one capital letter after the digit (`E0A`…`E0H`), `VS`, `STG`, `CAT`, `QRY`, \
 `SEC`, `PLN`, `DSC`, `CHK`, `MDL`, `CON`, `ADD`, `POP`, `DER`, `CTX`, `WIN`, `RNK`, `SQJ`, `SID`, `BIZ`, \
-`SCY`, `SUM`, `EXT`, `OSS-2`, `OSS-5`, `DEV`, `ARC-5`, `ARC-6`, `PLT`, `VAL`, `MIG`, `DEP`, `EXE`, `VS`) \
+`SCY`, `SUM`, `EXT`, `OSS-2`, `OSS-5`, `DEV`, `ARC-5`, `ARC-6`, `PLT`, `VAL`, `MIG`, `DEP`, `EXE`) \
 each need at least one conformance case or test (CS-2.6a), unless CS-2.6b exempts them. \
 **Process rules** (`P`, `A`, `S`, `Q`, `T`, `R`, `WF`, `CS`, `CI`, `THR`, `OSS-1`, `OSS-3`, `OSS-4`) \
 each need a named CI check or a review item in the `review-pr` skill. Backlog items (`F`) are not rules.
@@ -309,6 +310,24 @@ class RuleClassesTest(unittest.TestCase):
         classes = check_rule_coverage.read_rule_classes(readme)
         self.assertEqual(check_rule_coverage.classify("ZZ-1", classes), "process")
         self.assertEqual(classify("ZZ-1"), "unclassified")
+
+    def test_cs_2_6d_a_list_reads_past_a_nested_parenthesis(self):
+        self.assertEqual(classify("EXE-2.3"), "behavioral")
+        self.assertEqual(classify("VS-1b"), "behavioral")
+
+    def test_cs_2_6d_a_sub_stage_range_between_two_code_spans_is_read(self):
+        readme = README.replace("`E0…E6`, each with its sub-stages", "`E1`, each with its sub-stages")
+        readme = readme.replace("(`E0A`…`E0H`)", "(`E0A`…`E0C`)")
+        classes = check_rule_coverage.read_rule_classes(readme)
+        for rule in ("E0A-1", "E0B-2.1", "E0C-3"):
+            with self.subTest(rule=rule):
+                self.assertEqual(check_rule_coverage.classify(rule, classes), "behavioral")
+        self.assertEqual(check_rule_coverage.classify("E0D-1", classes), "unclassified")
+        self.assertEqual(check_rule_coverage.classify("E0-1", classes), "unclassified")
+
+    def test_cs_2_6d_a_list_without_its_closing_parenthesis_fails(self):
+        with self.assertRaises(check_rule_coverage.RuleClassError):
+            check_rule_coverage.read_rule_classes("**Behavioral rules** (`STG`, (`CAT`)")
 
     def test_cs_2_6d_thr_is_a_process_prefix(self):
         self.assertEqual(classify("THR-2.1"), "process")

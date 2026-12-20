@@ -36,10 +36,15 @@ import yaml
 # rule is classified. The list is the parenthesis that follows its label.
 CLASS_LISTS = (("behavioral", "**Behavioral rules**"), ("process", "**Process rules**"), ("backlog", "Backlog items"))
 LIST_TOKEN = re.compile(r"`([^`]+)`")
-# Prefix forms: `E0…E6` (a range of stages), `E0` (a stage and its sub-stages, `E0A`), `OSS-2` (an
-# area with one number), `STG` (an area) and `P` (a letter followed directly by a number).
+# A range written between two code spans, `E0A`…`E0H`, is read as the one token `E0A…E0H`.
+SPLIT_RANGE = re.compile(r"`([^`]+)`\s*(?:…|\.\.\.)\s*`([^`]+)`")
+# Prefix forms: `E0…E6` (a range of stages), `E0A…E0H` (a range of sub-stages), `E0` (a stage and
+# its sub-stages, `E0A`), `E0A` (a sub-stage), `OSS-2` (an area with one number), `STG` (an area)
+# and `P` (a letter followed directly by a number).
 PREFIX_RANGE = re.compile(r"([A-Z]+)(\d+)(?:…|\.\.\.)\1?(\d+)")
+SUB_STAGE_RANGE = re.compile(r"([A-Z]+\d)([A-Z])(?:…|\.\.\.)(?:\1)?([A-Z])")
 STAGE_PREFIX = re.compile(r"[A-Z]+\d")
+SUB_STAGE_PREFIX = re.compile(r"[A-Z]+\d[A-Z]")
 NUMBERED_AREA_PREFIX = re.compile(r"[A-Z]+-\d+")
 AREA_PREFIX = re.compile(r"[A-Z]{2,}")
 LETTER_PREFIX = re.compile(r"[A-Z]")
@@ -134,21 +139,37 @@ def read_rule_classes(readme_text):
     classes = []
     for kind, label in CLASS_LISTS:
         start = readme_text.find(label)
-        opening = readme_text.find("(", start) if start >= 0 else -1
-        closing = readme_text.find(")", opening) if opening >= 0 else -1
-        tokens = LIST_TOKEN.findall(readme_text[opening:closing]) if closing >= 0 else []
+        text = list_text(readme_text, start + len(label)) if start >= 0 else None
+        tokens = LIST_TOKEN.findall(SPLIT_RANGE.sub(r"`\1…\2`", text)) if text is not None else []
         if not tokens:
             raise RuleClassError(f"spec/README.md has no list of {kind} prefixes after `{label}`")
         classes.append((kind, tuple(pattern for token in tokens for pattern in prefix_patterns(token))))
     return tuple(classes)
 
 
+def list_text(text, start):
+    """The text inside the first parenthesis at or after `start`, nested parentheses included, or
+    None when it does not close."""
+    opening = text.find("(", start)
+    depth = 0
+    for index in range(max(opening, 0), len(text) if opening >= 0 else 0):
+        depth += {"(": 1, ")": -1}.get(text[index], 0)
+        if depth == 0:
+            return text[opening + 1:index]
+    return None
+
+
 def prefix_patterns(token):
-    """The patterns of one token of a prefix list; a range such as `E0…E6` gives one per stage."""
+    """The patterns of one token of a prefix list; a range such as `E0…E6` or `E0A…E0H` gives one
+    per stage or sub-stage."""
     match = PREFIX_RANGE.fullmatch(token)
     if match:
         letters, first, last = match.groups()
         return [prefix_pattern(f"{letters}{number}") for number in range(int(first), int(last) + 1)]
+    match = SUB_STAGE_RANGE.fullmatch(token)
+    if match:
+        stage, first, last = match.groups()
+        return [prefix_pattern(f"{stage}{chr(letter)}") for letter in range(ord(first), ord(last) + 1)]
     return [prefix_pattern(token)]
 
 
@@ -157,6 +178,8 @@ def prefix_pattern(token):
     escaped = re.escape(token)
     if STAGE_PREFIX.fullmatch(token):
         return re.compile(rf"^{escaped}[A-Z]?-")
+    if SUB_STAGE_PREFIX.fullmatch(token):
+        return re.compile(rf"^{escaped}-")
     if NUMBERED_AREA_PREFIX.fullmatch(token):
         return re.compile(rf"^{escaped}[a-z]?(?:\.|$)")
     if AREA_PREFIX.fullmatch(token):
