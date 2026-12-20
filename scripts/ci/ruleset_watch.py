@@ -14,12 +14,14 @@ Reads the repository from GITHUB_REPOSITORY, a token that can read the repositor
 issues from GITHUB_TOKEN, and the run from GITHUB_SERVER_URL and GITHUB_RUN_ID.
 
 Usage: python3 scripts/ci/ruleset_watch.py <required-checks-file>
-Exit status: 0 when the checks are equal, 1 when they differ (after reporting) or on an error.
+Exit status: 0 when the checks are equal, 1 when they differ (after reporting) or on an error; a
+failed GitHub API request prints one `::error` line.
 """
 import json
 import os
 import pathlib
 import sys
+import urllib.error
 import urllib.request
 
 TITLE = "Required checks differ from the specification"
@@ -146,7 +148,11 @@ def main(arguments, environment):
     server = environment.get("GITHUB_SERVER_URL", "https://github.com")
     run_url = f"{server}/{repository}/actions/runs/{run_id}"
     required_text = pathlib.Path(arguments[0]).read_text(encoding="utf-8")
-    return run(repository, required_text, run_url, github_api(token))
+    try:
+        return run(repository, required_text, run_url, github_api(token))
+    except urllib.error.URLError as error:
+        print(f"::error title=ruleset-watch::GitHub API request failed: {error}")
+        return 1
 
 
 if __name__ == "__main__":

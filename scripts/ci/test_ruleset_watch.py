@@ -6,9 +6,14 @@ The rules fixture has the shape of `GET /repos/{owner}/{repo}/rules/branches/mai
 rule that applies to the branch, from every ruleset, with the required checks of a
 `required_status_checks` rule under `parameters.required_status_checks`.
 """
+import contextlib
+import io
 import pathlib
 import sys
+import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -123,6 +128,24 @@ class RulesetWatchTest(unittest.TestCase):
         api = FakeApi([status_checks_rule("other")])
         run(api)
         self.assertFalse(any("ruleset" in path or "/rules" in path for method, path, _ in api.writes()))
+
+    def test_ci_2_ruleset_watch_an_http_error_prints_one_error_line_and_fails(self):
+        def failing_api(method, path, payload=None):
+            raise urllib.error.HTTPError(f"https://api.github.com{path}", 403, "Forbidden", {}, None)
+
+        environment = {"GITHUB_REPOSITORY": "owner/repository", "GITHUB_TOKEN": "token", "GITHUB_RUN_ID": "42"}
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            required = pathlib.Path(directory) / "required-checks.txt"
+            required.write_text(REQUIRED, encoding="utf-8")
+            with mock.patch.object(ruleset_watch, "github_api", return_value=failing_api), \
+                    contextlib.redirect_stdout(output):
+                status = ruleset_watch.main([str(required)], environment)
+        self.assertEqual(status, 1)
+        self.assertEqual(
+            output.getvalue(),
+            "::error title=ruleset-watch::GitHub API request failed: HTTP Error 403: Forbidden\n",
+        )
 
 
 if __name__ == "__main__":
