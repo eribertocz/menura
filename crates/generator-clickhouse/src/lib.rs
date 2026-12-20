@@ -39,6 +39,7 @@ mod deduplicate;
 mod error;
 mod expressible;
 mod expression;
+mod filter;
 mod full_join;
 mod identifiers;
 mod join;

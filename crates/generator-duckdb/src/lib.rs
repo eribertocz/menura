@@ -18,6 +18,7 @@ mod day;
 mod deduplicate;
 mod error;
 mod expression;
+mod filter;
 mod full_join;
 mod identifiers;
 mod instant;
