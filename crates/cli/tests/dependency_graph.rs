@@ -72,7 +72,6 @@ const EXPECTED_EDGES: &[(&str, &str)] = &[
     ("e5-optimize", "expressions"),
     ("e5-optimize", "model"),
     ("e5-optimize", "representations"),
-    ("e5-optimize", "security"),
     ("generator-duckdb", "contracts"),
     ("generator-duckdb", "model"),
     ("generator-duckdb", "expressions"),

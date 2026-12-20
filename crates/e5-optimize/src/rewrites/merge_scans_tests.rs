@@ -17,7 +17,7 @@ use super::rewrite;
 use crate::context::RewriteContext;
 use crate::evidence::Evidence;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
-use crate::test_support::{RELATIONSHIP, anyone, empty_query, shop_model, shop_schema};
+use crate::test_support::{RELATIONSHIP, empty_query, shop_model, shop_schema};
 
 fn origin() -> Origin {
     Origin::Model(SourceLocation {
@@ -213,13 +213,11 @@ fn merged(plan: PlanNode) -> (PlanNode, Vec<RewriteRecord>) {
     let model = shop_model();
     let schema = shop_schema();
     let query = empty_query();
-    let security = anyone();
     let context = RewriteContext {
         query: &query,
         model: &model,
         schema: &schema,
         evidence: Evidence::new(&model, None),
-        security: &security,
     };
     let mut records = Vec::new();
     let plan = rewrite(plan, &context, &mut records);
