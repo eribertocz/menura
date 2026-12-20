@@ -1,4 +1,4 @@
-//! Reading one `row_access` value (SCY-4, SCY-5.1.5).
+//! Reading one `row_access` value (SCY-4, SCY-5.1.5), with the `id` of each policy (SID-2).
 
 use menura_security::Role;
 use serde_json::{Map, Value as Json};
@@ -6,15 +6,17 @@ use serde_json::{Map, Value as Json};
 use super::values::{DeclaredRoles, ListRule, object, required, roles, text, wrong_value};
 use crate::extensions::diagnostic::ExtensionCode;
 use crate::extensions::problems::Problems;
+use crate::extensions::stable_ids::is_valid_id;
 use crate::names::Name;
 
 const NAME: &str = "name";
 const CONDITION: &str = "condition";
 const ROLES: &str = "roles";
 const EXEMPT_ROLES: &str = "exempt_roles";
+const ID: &str = "id";
 
-/// The keys of a row policy (SCY-4).
-const POLICY_KEYS: [&str; 4] = [NAME, CONDITION, ROLES, EXEMPT_ROLES];
+/// The keys of a row policy (SCY-4, SID-2).
+const POLICY_KEYS: [&str; 5] = [NAME, CONDITION, ROLES, EXEMPT_ROLES, ID];
 
 /// One row policy whose shape and roles are valid, before it is placed on its dataset.
 #[derive(Debug)]
@@ -23,6 +25,7 @@ pub(super) struct PolicyItem {
     pub(super) condition: String,
     pub(super) roles: Option<Vec<Role>>,
     pub(super) exempt_roles: Option<Vec<Role>>,
+    pub(super) id: Option<String>,
 }
 
 /// Reads the `row_access` list of a dataset. `names` holds the policy names seen so far in the
@@ -61,16 +64,32 @@ pub(super) fn read_row_access(
             .and_then(|value| text(value, &format!("the `condition` of {what}"), problems));
         let roles = optional_roles(members, ROLES, &what, declared, problems);
         let exempt_roles = optional_roles(members, EXEMPT_ROLES, &what, declared, problems);
+        let id = optional_id(members, &what, problems);
         if let (Some(name), Some(condition), true) = (name, condition, problems.len() == before) {
             policies.push(PolicyItem {
                 name: name.to_owned(),
                 condition: condition.to_owned(),
                 roles,
                 exempt_roles,
+                id: id.map(str::to_owned),
             });
         }
     }
     policies
+}
+
+/// The optional `id` of a policy when it is an id, recording `E0C-03` when it is not a string
+/// (SCY-5.1.5). A string that is not an id is `E0C-79`, which the stable-id extension reports
+/// once per value, after the element's own id (SID-6.1.1); such an id takes no part in
+/// uniqueness (SID-6.1.2).
+fn optional_id<'json>(
+    members: &'json Map<String, Json>,
+    what: &str,
+    problems: &mut Problems,
+) -> Option<&'json str> {
+    let value = members.get(ID)?;
+    let found = text(value, &format!("the `id` of {what}"), problems)?;
+    is_valid_id(found).then_some(found)
 }
 
 /// The optional role list `key` of a policy: a non-empty list of declared roles without

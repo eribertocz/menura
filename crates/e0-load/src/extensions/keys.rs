@@ -15,8 +15,9 @@ pub(crate) const SUPPORTED_VERSION: u64 = 1;
 /// `additivity` is valid on a dataset metric of the development format too (ADD-5.1.6);
 /// `derived`, `context` and `window` are valid on model metrics only (DER-5.1.1, CTX-5.1.1,
 /// WIN-8.1.1), and
-/// `temporal` on relationships only (VAL-2.1).
-const EXTENSION_KEYS: [(&str, &[ObjectKind]); 10] = [
+/// `temporal` on relationships only (VAL-2.1). `id` is valid on every element but the semantic
+/// model (SID-2.1), and `business` on datasets, fields and metrics (BIZ-6.1.1).
+const EXTENSION_KEYS: [(&str, &[ObjectKind]); 12] = [
     (
         "additivity",
         &[ObjectKind::Metric, ObjectKind::DatasetMetric],
@@ -30,6 +31,25 @@ const EXTENSION_KEYS: [(&str, &[ObjectKind]); 10] = [
     ("row_access", &[ObjectKind::Dataset]),
     ("aggregate", &[ObjectKind::Dataset]),
     ("temporal", &[ObjectKind::Relationship]),
+    (
+        "id",
+        &[
+            ObjectKind::Dataset,
+            ObjectKind::Field,
+            ObjectKind::DatasetMetric,
+            ObjectKind::Relationship,
+            ObjectKind::Metric,
+        ],
+    ),
+    (
+        "business",
+        &[
+            ObjectKind::Dataset,
+            ObjectKind::Field,
+            ObjectKind::DatasetMetric,
+            ObjectKind::Metric,
+        ],
+    ),
 ];
 
 /// What a key of `data` of an entry of ours is.

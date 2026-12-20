@@ -8,51 +8,62 @@
 
 use menura_model::expression::{BinaryOperator, Expression, LikeCase, UnaryOperator};
 
-use super::{Parsed, Parser};
+use super::{Node, Parsed, Parser};
 use crate::lexer::{Symbol, TokenKind};
-
-fn binary(operator: BinaryOperator, left: Expression, right: Expression) -> Expression {
-    Expression::Binary {
-        operator,
-        left: Box::new(left),
-        right: Box::new(right),
-    }
-}
 
 impl Parser<'_> {
     /// A complete expression.
-    pub(super) fn expression(&mut self) -> Parsed<Expression> {
-        let mut left = self.conjunction()?;
+    ///
+    /// Each level reads its first operand, then continues in a step of its own, so that the
+    /// frames that stay open while a nested operand is read are small (E0F-2.2).
+    pub(super) fn expression(&mut self) -> Parsed<Node> {
+        let left = self.conjunction()?;
+        self.disjunction_after(left)
+    }
+
+    /// The `OR` operands after `left`.
+    fn disjunction_after(&mut self, mut left: Node) -> Parsed<Node> {
         while self.eat_keyword("OR") {
-            left = binary(BinaryOperator::Or, left, self.conjunction()?);
+            let right = self.part(Self::conjunction)?;
+            left = self.binary(BinaryOperator::Or, left, right)?;
         }
         Ok(left)
     }
 
-    fn conjunction(&mut self) -> Parsed<Expression> {
-        let mut left = self.negation()?;
+    fn conjunction(&mut self) -> Parsed<Node> {
+        let left = self.negation()?;
+        self.conjunction_after(left)
+    }
+
+    /// The `AND` operands after `left`.
+    fn conjunction_after(&mut self, mut left: Node) -> Parsed<Node> {
         while self.eat_keyword("AND") {
-            left = binary(BinaryOperator::And, left, self.negation()?);
+            let right = self.part(Self::negation)?;
+            left = self.binary(BinaryOperator::And, left, right)?;
         }
         Ok(left)
     }
 
-    fn negation(&mut self) -> Parsed<Expression> {
+    fn negation(&mut self) -> Parsed<Node> {
         if self.eat_keyword("NOT") {
-            return Ok(Expression::Unary {
-                operator: UnaryOperator::Not,
-                operand: Box::new(self.negation()?),
-            });
+            let operand = self.part(Self::negation)?;
+            return self.unary(UnaryOperator::Not, operand);
         }
         self.predicate()
     }
 
-    fn predicate(&mut self) -> Parsed<Expression> {
+    fn predicate(&mut self) -> Parsed<Node> {
         let left = self.additive()?;
+        self.predicate_after(left)
+    }
+
+    /// The predicate that follows `left`, if any.
+    fn predicate_after(&mut self, left: Node) -> Parsed<Node> {
         if let Some(operator) = self.comparison_operator() {
             self.position += 1;
             self.reject_quantifier()?;
-            return Ok(binary(operator, left, self.additive()?));
+            let right = self.part(Self::additive)?;
+            return self.binary(operator, left, right);
         }
         if self.eat_keyword("IS") {
             return self.is_test(left);
@@ -108,69 +119,101 @@ impl Parser<'_> {
     }
 
     /// After `IS`: `[NOT] NULL` or `[NOT] DISTINCT FROM operand`.
-    fn is_test(&mut self, left: Expression) -> Parsed<Expression> {
+    fn is_test(&mut self, left: Node) -> Parsed<Node> {
         let negated = self.eat_keyword("NOT");
         if self.eat_keyword("NULL") {
-            return Ok(Expression::IsNull {
-                operand: Box::new(left),
-                negated,
+            let depth = self.depth_over(left.depth)?;
+            return Ok(Node {
+                expression: Box::new(Expression::IsNull {
+                    operand: left.expression,
+                    negated,
+                }),
+                depth,
             });
         }
         if self.eat_keyword("DISTINCT") {
             self.expect_keyword("FROM")?;
-            return Ok(Expression::IsDistinctFrom {
-                left: Box::new(left),
-                right: Box::new(self.additive()?),
-                negated,
+            let right = self.part(Self::additive)?;
+            let depth = self.depth_over(left.depth.max(right.depth))?;
+            return Ok(Node {
+                expression: Box::new(Expression::IsDistinctFrom {
+                    left: left.expression,
+                    right: right.expression,
+                    negated,
+                }),
+                depth,
             });
         }
         Err(self.unexpected("NULL or DISTINCT FROM"))
     }
 
-    fn in_list(&mut self, operand: Expression, negated: bool) -> Parsed<Expression> {
+    fn in_list(&mut self, operand: Node, negated: bool) -> Parsed<Node> {
         self.expect_symbol(Symbol::LeftParenthesis)?;
-        let list = self.expression_list()?;
+        let (list, list_depth) = self.expression_list()?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Expression::InList {
-            operand: Box::new(operand),
-            list,
-            negated,
+        let depth = self.depth_over(operand.depth.max(list_depth))?;
+        Ok(Node {
+            expression: Box::new(Expression::InList {
+                operand: operand.expression,
+                list,
+                negated,
+            }),
+            depth,
         })
     }
 
-    /// One or more expressions separated by commas.
-    pub(super) fn expression_list(&mut self) -> Parsed<Vec<Expression>> {
-        let mut list = vec![self.expression()?];
-        while self.eat_symbol(Symbol::Comma) {
-            list.push(self.expression()?);
+    /// One or more expressions separated by commas, each a part of the construct that holds
+    /// the list, and the depth of the deepest.
+    pub(super) fn expression_list(&mut self) -> Parsed<(Vec<Expression>, usize)> {
+        let mut list = Vec::new();
+        let mut depth = 0;
+        loop {
+            let node = self.part(Self::expression)?;
+            depth = depth.max(node.depth);
+            list.push(*node.expression);
+            if !self.eat_symbol(Symbol::Comma) {
+                return Ok((list, depth));
+            }
         }
-        Ok(list)
     }
 
-    fn between(&mut self, operand: Expression, negated: bool) -> Parsed<Expression> {
-        let low = self.additive()?;
+    fn between(&mut self, operand: Node, negated: bool) -> Parsed<Node> {
+        let low = self.part(Self::additive)?;
         self.expect_keyword("AND")?;
-        let high = self.additive()?;
-        Ok(Expression::Between {
-            operand: Box::new(operand),
-            low: Box::new(low),
-            high: Box::new(high),
-            negated,
+        let high = self.part(Self::additive)?;
+        let depth = self.depth_over(operand.depth.max(low.depth).max(high.depth))?;
+        Ok(Node {
+            expression: Box::new(Expression::Between {
+                operand: operand.expression,
+                low: low.expression,
+                high: high.expression,
+                negated,
+            }),
+            depth,
         })
     }
 
-    fn like(&mut self, operand: Expression, case: LikeCase, negated: bool) -> Parsed<Expression> {
-        let pattern = self.additive()?;
-        Ok(Expression::Like {
-            operand: Box::new(operand),
-            pattern: Box::new(pattern),
-            case,
-            negated,
+    fn like(&mut self, operand: Node, case: LikeCase, negated: bool) -> Parsed<Node> {
+        let pattern = self.part(Self::additive)?;
+        let depth = self.depth_over(operand.depth.max(pattern.depth))?;
+        Ok(Node {
+            expression: Box::new(Expression::Like {
+                operand: operand.expression,
+                pattern: pattern.expression,
+                case,
+                negated,
+            }),
+            depth,
         })
     }
 
-    pub(super) fn additive(&mut self) -> Parsed<Expression> {
-        let mut left = self.multiplicative()?;
+    pub(super) fn additive(&mut self) -> Parsed<Node> {
+        let left = self.multiplicative()?;
+        self.additive_after(left)
+    }
+
+    /// The `+`, `-` and `||` operands after `left`.
+    fn additive_after(&mut self, mut left: Node) -> Parsed<Node> {
         loop {
             let operator = if self.eat_symbol(Symbol::Plus) {
                 BinaryOperator::Add
@@ -181,12 +224,18 @@ impl Parser<'_> {
             } else {
                 return Ok(left);
             };
-            left = binary(operator, left, self.multiplicative()?);
+            let right = self.part(Self::multiplicative)?;
+            left = self.binary(operator, left, right)?;
         }
     }
 
-    fn multiplicative(&mut self) -> Parsed<Expression> {
-        let mut left = self.prefixed()?;
+    fn multiplicative(&mut self) -> Parsed<Node> {
+        let left = self.prefixed()?;
+        self.multiplicative_after(left)
+    }
+
+    /// The `*`, `/` and `%` operands after `left`.
+    fn multiplicative_after(&mut self, mut left: Node) -> Parsed<Node> {
         loop {
             let operator = if self.eat_symbol(Symbol::Star) {
                 BinaryOperator::Multiply
@@ -197,11 +246,12 @@ impl Parser<'_> {
             } else {
                 return Ok(left);
             };
-            left = binary(operator, left, self.prefixed()?);
+            let right = self.part(Self::prefixed)?;
+            left = self.binary(operator, left, right)?;
         }
     }
 
-    fn prefixed(&mut self) -> Parsed<Expression> {
+    fn prefixed(&mut self) -> Parsed<Node> {
         let operator = if self.eat_symbol(Symbol::Plus) {
             UnaryOperator::Plus
         } else if self.eat_symbol(Symbol::Minus) {
@@ -209,9 +259,32 @@ impl Parser<'_> {
         } else {
             return self.primary();
         };
-        Ok(Expression::Unary {
-            operator,
-            operand: Box::new(self.prefixed()?),
+        let operand = self.part(Self::prefixed)?;
+        self.unary(operator, operand)
+    }
+
+    /// `left operator right`, one level deeper than its deeper operand.
+    fn binary(&self, operator: BinaryOperator, left: Node, right: Node) -> Parsed<Node> {
+        let depth = self.depth_over(left.depth.max(right.depth))?;
+        Ok(Node {
+            expression: Box::new(Expression::Binary {
+                operator,
+                left: left.expression,
+                right: right.expression,
+            }),
+            depth,
+        })
+    }
+
+    /// `operator operand`, one level deeper than its operand.
+    fn unary(&self, operator: UnaryOperator, operand: Node) -> Parsed<Node> {
+        let depth = self.depth_over(operand.depth)?;
+        Ok(Node {
+            expression: Box::new(Expression::Unary {
+                operator,
+                operand: operand.expression,
+            }),
+            depth,
         })
     }
 }

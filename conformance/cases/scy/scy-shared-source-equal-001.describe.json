@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "@schema",
+  "errors": [
+    {
+      "code": "ESEC-01",
+      "location": {
+        "document": "security_context",
+        "pointer": ""
+      },
+      "message": "the required member `subject` is missing"
+    }
+  ],
+  "warnings": []
+}

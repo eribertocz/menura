@@ -1,0 +1,7 @@
+id: sid-2-1-dataset-metric-001
+rules: [SID-2.1, BIZ-6.1.1, MDL-2.4]
+model: sid-biz-development
+load_options: {ossie_format: development}
+expect:
+  outcome: integrity_checks
+  document: sid-2-1-dataset-metric-001.document.json

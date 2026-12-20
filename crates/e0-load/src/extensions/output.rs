@@ -6,6 +6,7 @@ use super::additivity::AdditivityDeclaration;
 use super::context::{CONTEXT, ContextDeclaration};
 use super::derived::DerivedDeclaration;
 use super::diagnostic::ExtensionDiagnostic;
+use super::key_order::KeyOrder;
 use super::populations::Population;
 use super::security::Security;
 use super::summaries::{AGGREGATE, SummaryDeclaration};
@@ -153,7 +154,8 @@ impl Extensions {
 pub struct ExtensionsFailure {
     /// The rejecting diagnostics, `E0C-01` to `E0C-06`, `E0C-10`, `E0C-11`, `E0C-13` to
     /// `E0C-15`, `E0C-20`, `E0C-21`, `E0C-36`, `E0C-41` to `E0C-45`, `E0C-47`, `E0C-50`,
-    /// `E0C-55`, `E0C-56`, `E0C-62` and `E0C-76`, in document order then by code; never empty.
+    /// `E0C-55`, `E0C-56`, `E0C-62`, `E0C-76` and `E0C-79` to `E0C-84`, in document order then
+    /// by code; never empty.
     pub errors: Vec<ExtensionDiagnostic>,
     /// `W0C-01` warnings, in document order, reported with the errors (E0-2).
     pub warnings: Vec<ExtensionDiagnostic>,
@@ -173,4 +175,6 @@ pub struct OwnEntry {
     /// The extension keys of `data` with their values, uninterpreted; `namespace` and `version`
     /// are removed. Every key is valid on [`Self::object`] (E0C-2.3, E0C-2.4).
     pub extensions: Map<String, Json>,
+    /// The text order of the member names of every object inside `data` (E0-4.3).
+    pub key_order: KeyOrder,
 }

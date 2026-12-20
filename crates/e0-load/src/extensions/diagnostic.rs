@@ -178,6 +178,23 @@ pub enum ExtensionCode {
     /// `E0C-78`: a window `base` that is semi-additive, or reads a semi-additive metric
     /// through derived metrics (WIN-3.3).
     SemiAdditiveWindow,
+    /// `E0C-79`: an `id` that is a string not of the form of SID-2.2 (SID-6.1.1).
+    InvalidId,
+    /// `E0C-80`: an `id` equal, after ASCII lower-case mapping, to an id declared before it
+    /// (SID-2.4, SID-6.1.2).
+    DuplicateId,
+    /// `E0C-81`: a `unit` member value not of the form of BIZ-3.1 (`currency`) or BIZ-3.2
+    /// (`ucum`).
+    InvalidUnit,
+    /// `E0C-82`: a certification `date` that is a string but not a valid date (BIZ-3.5).
+    InvalidCertificationDate,
+    /// `E0C-83`: a member name of `translations` that is not a language tag of BIZ-3.4.
+    InvalidLanguageTag,
+    /// `E0C-84`: a `synonyms` list that repeats a string (BIZ-3.6).
+    RepeatedSynonym,
+    /// `E0C-85`: `unit` on a field or metric whose logical type is not `integer`, `decimal` or
+    /// `float` (BIZ-3.3).
+    NonNumericUnit,
     /// `W0C-01`: a `COMMON` entry whose `data` is not valid JSON; kept, not interpreted.
     NotJson,
     /// `W0C-02`: an entry under the former namespace `semantic_compiler`, read as ours until
@@ -188,6 +205,9 @@ pub enum ExtensionCode {
     NoSecurityContext,
     /// `W0C-41`: a dataset has no `access`; it is inaccessible (SCY-3.0, SCY-5.1.7).
     NoAccess,
+    /// `W0C-42`: two datasets read the same `source` and are protected differently (SCY-3.1a,
+    /// SCY-5.1.8).
+    SharedSource,
 }
 
 impl ExtensionCode {
@@ -262,17 +282,25 @@ impl ExtensionCode {
             Self::WindowPeriods => "E0C-76",
             Self::NestedWindow => "E0C-77",
             Self::SemiAdditiveWindow => "E0C-78",
+            Self::InvalidId => "E0C-79",
+            Self::DuplicateId => "E0C-80",
+            Self::InvalidUnit => "E0C-81",
+            Self::InvalidCertificationDate => "E0C-82",
+            Self::InvalidLanguageTag => "E0C-83",
+            Self::RepeatedSynonym => "E0C-84",
+            Self::NonNumericUnit => "E0C-85",
             Self::NotJson => "W0C-01",
             Self::FormerNamespace => "W0C-02",
             Self::NoSecurityContext => "W0C-40",
             Self::NoAccess => "W0C-41",
+            Self::SharedSource => "W0C-42",
         }
     }
 
     /// The load warning that `E0C-37` is reported as: the metric is unusable (E0-4 table).
     pub const UNUSABLE_WARNING: &'static str = "W0G-01";
 
-    /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-40`, `W0C-41`, and `E0C-37`, which
+    /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-40`, `W0C-41`, `W0C-42`, and `E0C-37`, which
     /// makes its metric unusable. Every other code rejects the model (E0-4.1).
     #[must_use]
     pub fn is_warning(self) -> bool {
@@ -282,6 +310,7 @@ impl ExtensionCode {
                 | Self::FormerNamespace
                 | Self::NoSecurityContext
                 | Self::NoAccess
+                | Self::SharedSource
                 | Self::AggregateOutsideDerived
         )
     }

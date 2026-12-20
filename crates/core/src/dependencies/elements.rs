@@ -1,5 +1,5 @@
 //! One entry per dataset, relationship, field, metric and row policy (DEP-3.2), each list
-//! ordered by `object`.
+//! ordered by `object`, with the element's stable id when it declares one (SID-4.1).
 
 use std::collections::BTreeSet;
 
@@ -31,6 +31,7 @@ pub(super) fn datasets(resolver: &Resolver<'_>) -> Vec<ElementDependencies> {
             let inputs = resolver.dataset(&dataset.name);
             let mut entry = entry(&itself, hash, &dataset.query_errors, &inputs);
             entry.sources = Some(resolver.sources(&dataset.name));
+            entry.id.clone_from(&dataset.descriptions.id);
             (itself, entry)
         })
         .collect();
@@ -52,6 +53,7 @@ pub(super) fn relationships(resolver: &Resolver<'_>) -> Vec<ElementDependencies>
             let hash = relationship_hash(relationship, &own);
             let mut entry = entry(&itself, hash, &relationship.query_errors, &inputs);
             entry.security_policies = Vec::new();
+            entry.id.clone_from(&relationship.descriptions.id);
             (itself, entry)
         })
         .collect();
@@ -109,10 +111,9 @@ pub(super) fn fields(resolver: &Resolver<'_>) -> Vec<ElementDependencies> {
             let own: Vec<&DiagnosticCode> = field.query_errors.iter().collect();
             let hash = field_hash(field, &own);
             let inputs = resolver.field(&path);
-            entries.push((
-                itself.clone(),
-                entry(&itself, hash, &field.query_errors, &inputs),
-            ));
+            let mut entry = entry(&itself, hash, &field.query_errors, &inputs);
+            entry.id.clone_from(&field.descriptions.id);
+            entries.push((itself, entry));
         }
     }
     entries.sort_by(|left, right| left.0.cmp(&right.0));
@@ -149,6 +150,7 @@ pub(super) fn metrics(resolver: &Resolver<'_>) -> Vec<MetricDependencies> {
                 object: common.object,
                 kind: kind(metric),
                 definition_hash: common.definition_hash,
+                id: metric.descriptions.id.clone(),
                 usable: common.usable,
                 query_error_code: common.query_error_code,
                 model_inputs: common.model_inputs,
@@ -178,6 +180,7 @@ pub(super) fn policies(resolver: &Resolver<'_>) -> Vec<ElementDependencies> {
             let entry = ElementDependencies {
                 object: format!("policy:{}", name.written()),
                 definition_hash: policy_hash(policy),
+                id: policy.id.clone(),
                 usable: dataset.query_errors.is_empty(),
                 query_error_code: query_error_code(&dataset.query_errors),
                 model_inputs: inputs.model.iter().map(ModelInput::written).collect(),
@@ -192,7 +195,8 @@ pub(super) fn policies(resolver: &Resolver<'_>) -> Vec<ElementDependencies> {
     entries.into_iter().map(|(_, entry)| entry).collect()
 }
 
-/// The entry of the element `itself`, with the query error codes `query_errors` and `inputs`.
+/// The entry of the element `itself`, with the query error codes `query_errors` and `inputs`,
+/// and no id: each caller sets the id its element declares (SID-4.1).
 fn entry(
     itself: &ModelInput,
     definition_hash: Sha256Hash,
@@ -202,6 +206,7 @@ fn entry(
     ElementDependencies {
         object: itself.written(),
         definition_hash,
+        id: None,
         usable: query_errors.is_empty(),
         query_error_code: query_error_code(query_errors),
         model_inputs: inputs.written_model_inputs(itself),

@@ -44,7 +44,7 @@ use crate::pointer::JsonPointer;
 use assembly::Assembly;
 use checks::{CheckedModel, recorded_checks};
 use datasets::by_name;
-use located::{declared, descriptions, location_of};
+use located::{declared, location_of};
 
 /// The outputs of E0.b to E0.g that E0.h reads; every substage succeeded (E0-3).
 #[derive(Debug, Clone, Copy)]
@@ -108,7 +108,7 @@ pub(crate) fn build_internal_model(document: &Node, input: &ModelInput<'_, '_>) 
     let checks = recorded_checks(&checked);
     let parts = ModelParts {
         name: located::written(text(member(selected.node, "name")).unwrap_or("")),
-        descriptions: descriptions(document, &selected.pointer),
+        descriptions: assembly.descriptions(&selected.pointer),
         datasets,
         relationships,
         graph: graph::graph(&assembly),

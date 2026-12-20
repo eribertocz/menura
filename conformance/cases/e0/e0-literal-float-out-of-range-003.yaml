@@ -1,0 +1,17 @@
+id: e0-literal-float-out-of-range-003
+rules: [E0F-9.3, E0F-02, PLN-5.1a]
+model: e0-literal-range
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [orders.status]
+    metrics:
+      - {metric: total_amount, alias: total_amount}
+    filter: "CAST(1e400 AS VARCHAR) = orders.status"
+expect:
+  outcome: error
+  error: E0F-02
+  location: {document: query, pointer: /query/filter}

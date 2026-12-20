@@ -4,6 +4,7 @@ use menura_contracts::FORMER_NAMESPACE;
 use serde_json::{Map, Value as Json};
 
 use super::diagnostic::{ExtensionCode, ExtensionDiagnostic};
+use super::key_order::{KeyOrder, node_order};
 use super::keys::NAMESPACE;
 use super::members::read_members;
 use super::object_data::json_value;
@@ -42,6 +43,8 @@ pub(crate) struct OwnData<'document> {
     /// Whether the entry is ours only through the former namespace, which reports `W0C-02`
     /// (CON-0.5).
     pub(crate) former_namespace: bool,
+    /// The text order of the member names of every object inside `data` (E0-4.3).
+    pub(crate) key_order: KeyOrder,
 }
 
 /// How the `namespace` values of an entry make it ours (E0C-1, condition 3).
@@ -127,6 +130,7 @@ fn classify_text<'document>(
         members,
         repeated_member: parsed.repeated,
         without_json_form: None,
+        key_order: parsed.order,
         former_namespace: matches!(matched, NamespaceMatch::Former),
     })
 }
@@ -157,6 +161,7 @@ fn classify_object<'document>(
         members,
         repeated_member: None,
         without_json_form,
+        key_order: node_order(node),
         former_namespace: matches!(matched, NamespaceMatch::Former),
     })
 }

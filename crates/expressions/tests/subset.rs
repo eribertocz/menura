@@ -281,7 +281,6 @@ fn e0f_01_unparsable_expressions() {
             "/* open",
             "a = b = c",
             "1e",
-            "1e99999999999",
             "a ? b",
             "CASE END",
             "a IN ()",

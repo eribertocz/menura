@@ -126,6 +126,7 @@ fn read_dataset_entry(
                 condition: item.condition,
                 roles: item.roles,
                 exempt_roles: item.exempt_roles,
+                id: item.id,
             });
         }
     }

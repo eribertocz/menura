@@ -91,28 +91,34 @@ Find a rule ID or a section here, then open only that file at that line.
 | [05-engineering-standards.md](05-engineering-standards.md#L64) | 64 | rule | R1 |
 | [05-engineering-standards.md](05-engineering-standards.md#L65) | 65 | rule | R2 |
 | [05-engineering-standards.md](05-engineering-standards.md#L66) | 66 | rule | R3 |
+| [05-engineering-standards.md](05-engineering-standards.md#L68) | 68 | rule | R4 |
+| [05-engineering-standards.md](05-engineering-standards.md#L69) | 69 | rule | R5 |
+| [05-engineering-standards.md](05-engineering-standards.md#L70) | 70 | rule | R6 |
+| [05-engineering-standards.md](05-engineering-standards.md#L71) | 71 | rule | R7 |
 | [06-development-workflow.md](06-development-workflow.md#L1) | 1 | section | 6. Development workflow |
 | [06-development-workflow.md](06-development-workflow.md#L3) | 3 | section | 6.1 Roles |
 | [06-development-workflow.md](06-development-workflow.md#L12) | 12 | section | 6.2 Who does what |
 | [06-development-workflow.md](06-development-workflow.md#L24) | 24 | section | 6.3 Repository rules |
 | [06-development-workflow.md](06-development-workflow.md#L32) | 32 | section | 6.4 Issue format |
-| [06-development-workflow.md](06-development-workflow.md#L44) | 44 | section | 6.5 Pull request checklist |
-| [06-development-workflow.md](06-development-workflow.md#L53) | 53 | section | 6.6 Two sessions, one GitHub identity |
-| [06-development-workflow.md](06-development-workflow.md#L62) | 62 | rule | WF-6.1 |
-| [06-development-workflow.md](06-development-workflow.md#L63) | 63 | rule | WF-6.2 |
-| [06-development-workflow.md](06-development-workflow.md#L64) | 64 | rule | WF-6.3 |
-| [06-development-workflow.md](06-development-workflow.md#L65) | 65 | rule | WF-6.4 |
-| [06-development-workflow.md](06-development-workflow.md#L66) | 66 | rule | WF-6.5 |
-| [06-development-workflow.md](06-development-workflow.md#L71) | 71 | rule | WF-6.6 |
-| [06-development-workflow.md](06-development-workflow.md#L72) | 72 | rule | WF-6.6a |
-| [06-development-workflow.md](06-development-workflow.md#L73) | 73 | rule | WF-6.7 |
-| [06-development-workflow.md](06-development-workflow.md#L75) | 75 | section | 6.7 Pull request review |
-| [06-development-workflow.md](06-development-workflow.md#L84) | 84 | section | 6.8 Who owns the CI rules |
-| [06-development-workflow.md](06-development-workflow.md#L86) | 86 | rule | WF-8.0 |
-| [06-development-workflow.md](06-development-workflow.md#L98) | 98 | section | 6.9 Language |
-| [06-development-workflow.md](06-development-workflow.md#L100) | 100 | rule | WF-9.1 |
-| [06-development-workflow.md](06-development-workflow.md#L101) | 101 | rule | WF-9.2 |
-| [06-development-workflow.md](06-development-workflow.md#L102) | 102 | rule | WF-9.3 |
+| [06-development-workflow.md](06-development-workflow.md#L46) | 46 | rule | WF-4.1 |
+| [06-development-workflow.md](06-development-workflow.md#L47) | 47 | rule | WF-4.2 |
+| [06-development-workflow.md](06-development-workflow.md#L49) | 49 | section | 6.5 Pull request checklist |
+| [06-development-workflow.md](06-development-workflow.md#L58) | 58 | section | 6.6 Two sessions, one GitHub identity |
+| [06-development-workflow.md](06-development-workflow.md#L67) | 67 | rule | WF-6.1 |
+| [06-development-workflow.md](06-development-workflow.md#L68) | 68 | rule | WF-6.2 |
+| [06-development-workflow.md](06-development-workflow.md#L69) | 69 | rule | WF-6.3 |
+| [06-development-workflow.md](06-development-workflow.md#L70) | 70 | rule | WF-6.4 |
+| [06-development-workflow.md](06-development-workflow.md#L71) | 71 | rule | WF-6.5 |
+| [06-development-workflow.md](06-development-workflow.md#L76) | 76 | rule | WF-6.6 |
+| [06-development-workflow.md](06-development-workflow.md#L77) | 77 | rule | WF-6.6a |
+| [06-development-workflow.md](06-development-workflow.md#L78) | 78 | rule | WF-6.7 |
+| [06-development-workflow.md](06-development-workflow.md#L80) | 80 | section | 6.7 Pull request review |
+| [06-development-workflow.md](06-development-workflow.md#L89) | 89 | section | 6.8 Who owns the CI rules |
+| [06-development-workflow.md](06-development-workflow.md#L91) | 91 | rule | WF-8.0 |
+| [06-development-workflow.md](06-development-workflow.md#L103) | 103 | section | 6.9 Language |
+| [06-development-workflow.md](06-development-workflow.md#L105) | 105 | rule | WF-9.1 |
+| [06-development-workflow.md](06-development-workflow.md#L106) | 106 | rule | WF-9.2 |
+| [06-development-workflow.md](06-development-workflow.md#L107) | 107 | rule | WF-9.3 |
 | [07-roadmap.md](07-roadmap.md#L1) | 1 | section | 7. Roadmap |
 | [07-roadmap.md](07-roadmap.md#L8) | 8 | section | 7.1 Path to the MVP |
 | [07-roadmap.md](07-roadmap.md#L27) | 27 | section | 7.1a Gates |
@@ -129,9 +135,19 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L56) | 56 | rule | VS-5 |
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
-| [07-roadmap.md](07-roadmap.md#L87) | 87 | section | 7.2a Release policy |
-| [07-roadmap.md](07-roadmap.md#L122) | 122 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L144) | 144 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L98) | 98 | section | 7.2a Release policy |
+| [07-roadmap.md](07-roadmap.md#L137) | 137 | section | 7.2b Neighbors |
+| [07-roadmap.md](07-roadmap.md#L143) | 143 | rule | WF-10.1 |
+| [07-roadmap.md](07-roadmap.md#L144) | 144 | rule | WF-10.2 |
+| [07-roadmap.md](07-roadmap.md#L145) | 145 | rule | WF-10.3 |
+| [07-roadmap.md](07-roadmap.md#L146) | 146 | rule | WF-10.4 |
+| [07-roadmap.md](07-roadmap.md#L147) | 147 | rule | WF-10.5 |
+| [07-roadmap.md](07-roadmap.md#L148) | 148 | rule | WF-10.6 |
+| [07-roadmap.md](07-roadmap.md#L149) | 149 | rule | WF-10.7 |
+| [07-roadmap.md](07-roadmap.md#L150) | 150 | rule | WF-10.8 |
+| [07-roadmap.md](07-roadmap.md#L151) | 151 | rule | WF-10.9 |
+| [07-roadmap.md](07-roadmap.md#L163) | 163 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L186) | 186 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
@@ -181,25 +197,35 @@ Find a rule ID or a section here, then open only that file at that line.
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
 | [09-continuous-integration.md](09-continuous-integration.md#L35) | 35 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L49) | 49 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L51) | 51 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L58) | 58 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L59) | 59 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L60) | 60 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L61) | 61 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L62) | 62 | rule | CI-4.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L64) | 64 | section | CI-5 Release distribution |
-| [09-continuous-integration.md](09-continuous-integration.md#L72) | 72 | rule | CI-5.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L73) | 73 | rule | CI-5.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L79) | 79 | rule | CI-5.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | rule | CI-5.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L81) | 81 | rule | CI-5.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L82) | 82 | rule | CI-5.7 |
-| [09-continuous-integration.md](09-continuous-integration.md#L83) | 83 | rule | CI-5.8 |
-| [09-continuous-integration.md](09-continuous-integration.md#L84) | 84 | rule | CI-5.9 |
+| [09-continuous-integration.md](09-continuous-integration.md#L44) | 44 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L46) | 46 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L47) | 47 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L49) | 49 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L57) | 57 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L59) | 59 | section | CI-5 Release distribution |
+| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-5.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-5.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L70) | 70 | rule | CI-5.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | rule | CI-5.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L72) | 72 | rule | CI-5.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L73) | 73 | rule | CI-5.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L74) | 74 | rule | CI-5.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L75) | 75 | rule | CI-5.8 |
+| [09-continuous-integration.md](09-continuous-integration.md#L76) | 76 | rule | CI-5.9 |
+| [09-continuous-integration.md](09-continuous-integration.md#L77) | 77 | rule | CI-5.10 |
+| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.11 |
+| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | section | CI-6 Shared runners |
+| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | rule | CI-6.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L88) | 88 | rule | CI-6.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L89) | 89 | rule | CI-6.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L90) | 90 | rule | CI-6.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L91) | 91 | rule | CI-6.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L92) | 92 | rule | CI-6.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L93) | 93 | rule | CI-6.7 |
 | [README.md](README.md#L1) | 1 | section | Menura — Specification |
 | [README.md](README.md#L9) | 9 | section | Reading order |
 | [README.md](README.md#L28) | 28 | section | Conventions |
@@ -219,28 +245,29 @@ Find a rule ID or a section here, then open only that file at that line.
 | [architecture/README.md](architecture/README.md#L101) | 101 | rule | ARC-5.8 |
 | [architecture/README.md](architecture/README.md#L102) | 102 | rule | ARC-5.9 |
 | [architecture/README.md](architecture/README.md#L103) | 103 | rule | ARC-5.10 |
-| [architecture/README.md](architecture/README.md#L105) | 105 | section | 3.6 Delivery forms |
-| [architecture/README.md](architecture/README.md#L119) | 119 | rule | ARC-6.1 |
-| [architecture/README.md](architecture/README.md#L120) | 120 | rule | ARC-6.2 |
-| [architecture/README.md](architecture/README.md#L122) | 122 | section | 3.6.1 Python package |
-| [architecture/README.md](architecture/README.md#L124) | 124 | rule | ARC-6.3 |
-| [architecture/README.md](architecture/README.md#L125) | 125 | rule | ARC-6.4 |
-| [architecture/README.md](architecture/README.md#L126) | 126 | rule | ARC-6.5 |
-| [architecture/README.md](architecture/README.md#L127) | 127 | rule | ARC-6.5a |
-| [architecture/README.md](architecture/README.md#L129) | 129 | section | 3.6.2 MCP server |
-| [architecture/README.md](architecture/README.md#L131) | 131 | rule | ARC-6.6 |
-| [architecture/README.md](architecture/README.md#L132) | 132 | rule | ARC-6.7 |
-| [architecture/README.md](architecture/README.md#L133) | 133 | rule | ARC-6.8 |
-| [architecture/README.md](architecture/README.md#L134) | 134 | rule | ARC-6.9 |
-| [architecture/README.md](architecture/README.md#L136) | 136 | section | 3.7 Integration |
-| [architecture/README.md](architecture/README.md#L144) | 144 | section | 3.8 Boundary enforcement (from the first commit) |
-| [architecture/README.md](architecture/README.md#L151) | 151 | rule | A1 |
-| [architecture/README.md](architecture/README.md#L152) | 152 | rule | A2 |
-| [architecture/README.md](architecture/README.md#L153) | 153 | rule | A3 |
-| [architecture/README.md](architecture/README.md#L154) | 154 | rule | A4 |
-| [architecture/README.md](architecture/README.md#L155) | 155 | rule | A5 |
-| [architecture/README.md](architecture/README.md#L156) | 156 | rule | A6 |
-| [architecture/README.md](architecture/README.md#L161) | 161 | section | 3.9 Lineage and audit |
+| [architecture/README.md](architecture/README.md#L104) | 104 | rule | ARC-5.11 |
+| [architecture/README.md](architecture/README.md#L106) | 106 | section | 3.6 Delivery forms |
+| [architecture/README.md](architecture/README.md#L120) | 120 | rule | ARC-6.1 |
+| [architecture/README.md](architecture/README.md#L121) | 121 | rule | ARC-6.2 |
+| [architecture/README.md](architecture/README.md#L123) | 123 | section | 3.6.1 Python package |
+| [architecture/README.md](architecture/README.md#L125) | 125 | rule | ARC-6.3 |
+| [architecture/README.md](architecture/README.md#L126) | 126 | rule | ARC-6.4 |
+| [architecture/README.md](architecture/README.md#L127) | 127 | rule | ARC-6.5 |
+| [architecture/README.md](architecture/README.md#L128) | 128 | rule | ARC-6.5a |
+| [architecture/README.md](architecture/README.md#L130) | 130 | section | 3.6.2 MCP server |
+| [architecture/README.md](architecture/README.md#L132) | 132 | rule | ARC-6.6 |
+| [architecture/README.md](architecture/README.md#L133) | 133 | rule | ARC-6.7 |
+| [architecture/README.md](architecture/README.md#L134) | 134 | rule | ARC-6.8 |
+| [architecture/README.md](architecture/README.md#L135) | 135 | rule | ARC-6.9 |
+| [architecture/README.md](architecture/README.md#L137) | 137 | section | 3.7 Integration |
+| [architecture/README.md](architecture/README.md#L145) | 145 | section | 3.8 Boundary enforcement (from the first commit) |
+| [architecture/README.md](architecture/README.md#L152) | 152 | rule | A1 |
+| [architecture/README.md](architecture/README.md#L153) | 153 | rule | A2 |
+| [architecture/README.md](architecture/README.md#L154) | 154 | rule | A3 |
+| [architecture/README.md](architecture/README.md#L155) | 155 | rule | A4 |
+| [architecture/README.md](architecture/README.md#L156) | 156 | rule | A5 |
+| [architecture/README.md](architecture/README.md#L157) | 157 | rule | A6 |
+| [architecture/README.md](architecture/README.md#L162) | 162 | section | 3.9 Lineage and audit |
 | [architecture/platforms.md](architecture/platforms.md#L1) | 1 | section | Platforms |
 | [architecture/platforms.md](architecture/platforms.md#L7) | 7 | section | PLT-1 Supported platforms |
 | [architecture/platforms.md](architecture/platforms.md#L11) | 11 | rule | PLT-1.1 |
@@ -249,6 +276,24 @@ Find a rule ID or a section here, then open only that file at that line.
 | [architecture/platforms.md](architecture/platforms.md#L14) | 14 | rule | PLT-1.4 |
 | [architecture/platforms.md](architecture/platforms.md#L15) | 15 | rule | PLT-1.5 |
 | [architecture/platforms.md](architecture/platforms.md#L16) | 16 | rule | PLT-1.6 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L1) | 1 | section | Audit 2026-12-14: Menura against the world-class bar |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L11) | 11 | section | 1. Method |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L34) | 34 | section | 2. Verdict |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L59) | 59 | section | 3. Thresholds and scores |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L82) | 82 | section | 4. Findings |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L87) | 87 | section | 4.1 Critical |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L95) | 95 | section | 4.2 High |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L129) | 129 | section | 4.3 Medium |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L159) | 159 | section | 4.4 Low |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L179) | 179 | section | 5. Design-level defects |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L209) | 209 | section | 6. What meets the bar (preserve) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L241) | 241 | section | 7. Roadmap by version |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L268) | 268 | section | 8. Issues |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L274) | 274 | section | 8.1 Created for 1.5.0 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L290) | 290 | section | 8.2 Created for 1.6.0 to 1.10.0 |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L556) | 556 | section | 8.3 Drafted rules (not applied) |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L576) | 576 | section | 9. Dropped after self-attack |
+| [audits/2026-12-14.md](audits/2026-12-14.md#L588) | 588 | section | 10. Could not measure |
 | [contracts/README.md](contracts/README.md#L1) | 1 | section | Contracts |
 | [contracts/README.md](contracts/README.md#L24) | 24 | section | Public contracts |
 | [contracts/README.md](contracts/README.md#L26) | 26 | rule | CON-0.1 |
@@ -557,6 +602,11 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L7) | 7 | section | Decision |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L17) | 17 | section | Consequences |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L21) | 21 | section | Rules changed |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L1) | 1 | section | 0008 Ontology direction (F23) |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L3) | 3 | section | Context |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L16) | 16 | section | Decision |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L53) | 53 | section | Consequences |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L59) | 59 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
 | [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |
@@ -791,15 +841,15 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/security.md](extensions/security.md#L58) | 58 | rule | SCY-4.3 |
 | [extensions/security.md](extensions/security.md#L60) | 60 | section | SCY-4a Confidentiality of the compiled plan |
 | [extensions/security.md](extensions/security.md#L64) | 64 | section | SCY-5 Validation |
-| [extensions/security.md](extensions/security.md#L80) | 80 | section | SCY-5.1 Validation details |
-| [extensions/security.md](extensions/security.md#L84) | 84 | rule | SCY-5.1.1 |
-| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.2 |
-| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.3 |
-| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.4 |
-| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.5 |
-| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.6 |
-| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.7 |
-| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.8 |
+| [extensions/security.md](extensions/security.md#L81) | 81 | section | SCY-5.1 Validation details |
+| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.1 |
+| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.2 |
+| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.3 |
+| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.4 |
+| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.5 |
+| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.6 |
+| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.7 |
+| [extensions/security.md](extensions/security.md#L92) | 92 | rule | SCY-5.1.8 |
 | [extensions/summaries.md](extensions/summaries.md#L1) | 1 | section | Extension: summaries |
 | [extensions/summaries.md](extensions/summaries.md#L5) | 5 | section | SUM-1 Principle |
 | [extensions/summaries.md](extensions/summaries.md#L11) | 11 | section | SUM-2 Declaration |
@@ -910,6 +960,10 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/window.md](extensions/window.md#L102) | 102 | rule | WIN-8.1.4 |
 | [extensions/window.md](extensions/window.md#L103) | 103 | rule | WIN-8.1.5 |
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
+| [handover.md](handover.md#L1) | 1 | section | Handover of the specification session |
+| [handover.md](handover.md#L6) | 6 | section | How a specification session starts |
+| [handover.md](handover.md#L31) | 31 | section | Neighbor status |
+| [handover.md](handover.md#L41) | 41 | section | Request issue and dependency board |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
 | [stages/E0/README.md](stages/E0/README.md#L3) | 3 | section | E0-1 Purpose |

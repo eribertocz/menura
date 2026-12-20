@@ -1,0 +1,7 @@
+id: sid-6-1-1-empty-001
+rules: [SID-6.1.1, SID-2.2, E0C-79, SID-6.1.5]
+model: sid-6-1-1-empty-001
+expect:
+  outcome: load_error
+  error: E0C-79
+  location: {document: model, pointer: /semantic_model/0/datasets/1/custom_extensions/0/data}

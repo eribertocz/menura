@@ -1,0 +1,7 @@
+id: biz-3-5-february-30-001
+rules: [BIZ-3.5, BIZ-6.1.2, E0C-82]
+model: biz-3-5-february-30-001
+expect:
+  outcome: load_error
+  error: E0C-82
+  location: {document: model, pointer: /semantic_model/0/metrics/0/custom_extensions/0/data}

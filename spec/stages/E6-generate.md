@@ -9,7 +9,7 @@ for the target dialect. Priorities, in order: correct, then fast, then readable.
 
 | | Content |
 |---|---|
-| Input | Optimized logical plan, dialect (`duckdb`), producer metadata |
+| Input | Optimized logical plan, dialect (`duckdb` or `clickhouse`, E6-7), producer metadata |
 | Output | Compiled plan: SQL, parameters, result schema, cache key, limits, lineage, explanation |
 
 ## E6-3 Structure of the generator

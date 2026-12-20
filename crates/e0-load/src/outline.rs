@@ -137,10 +137,17 @@ pub(crate) fn outline<'document>(
     }
 }
 
-/// The name of every semantic model of `document`, selected or not (E0D-2).
+/// The name of every semantic model of `document`, selected or not (E0D-2); in the development
+/// line, the name of its one model.
 pub(crate) fn semantic_model_names(document: &Node) -> Vec<DeclaredName<'_>> {
+    let Some(models) = member(document, "semantic_model") else {
+        // The development line has one model, at the top of the document (section 4.5).
+        return declared(document, &JsonPointer::root(), "name")
+            .into_iter()
+            .collect();
+    };
     let pointer = JsonPointer::root().member("semantic_model");
-    items(member(document, "semantic_model"))
+    items(Some(models))
         .filter_map(|(index, model)| declared(model, &pointer.item(index), "name"))
         .collect()
 }

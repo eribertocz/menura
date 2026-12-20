@@ -20,6 +20,7 @@ fn needing(attribute: &str, pointer: &str) -> RowPolicy {
         condition: Some(tree(&format!("region IN (USER_ATTRIBUTE('{attribute}'))"))),
         roles: None,
         exempt_roles: None,
+        id: None,
         location: located(pointer),
     }
 }
@@ -30,6 +31,7 @@ fn reading_now(pointer: &str) -> RowPolicy {
         condition: Some(tree("valid_from <= CURRENT_DATE")),
         roles: None,
         exempt_roles: None,
+        id: None,
         location: located(pointer),
     }
 }

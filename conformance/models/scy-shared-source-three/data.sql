@@ -1,0 +1,5 @@
+CREATE SCHEMA shop;
+CREATE TABLE shop.sales (sale_id INTEGER NOT NULL, region VARCHAR NOT NULL, amount INTEGER NOT NULL, cost INTEGER NOT NULL);
+INSERT INTO shop.sales VALUES (1, 'NORTH', 100, 60), (2, 'SOUTH', 200, 120);
+CREATE TABLE shop.regions (region VARCHAR NOT NULL);
+INSERT INTO shop.regions VALUES ('NORTH'), ('SOUTH');

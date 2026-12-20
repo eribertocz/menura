@@ -1,0 +1,9 @@
+id: con-repeated-member-schema-001
+rules: [CON-1, CAT-9.1]
+model: con-repeated-member-schema-001
+expect:
+  outcome: load_error
+  error: ECAT-01
+  location:
+    document: catalog_schema
+    pointer: ""

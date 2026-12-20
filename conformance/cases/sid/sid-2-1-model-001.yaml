@@ -1,0 +1,7 @@
+id: sid-2-1-model-001
+rules: [SID-2.1, SID-6.1.1, E0C-05, MDL-2]
+model: sid-2-1-model-001
+expect:
+  outcome: load_error
+  error: E0C-05
+  location: {document: model, pointer: /semantic_model/0/custom_extensions/0/data}
