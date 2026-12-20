@@ -30,6 +30,20 @@ fn e0f_9_1_texts_the_grammar_rejects_are_e0f_01() {
 }
 
 #[test]
+fn e0f_9_1_an_in_list_holds_value_expressions_only() {
+    assert_code(
+        ExpressionCode::Unparsable,
+        &[
+            "x IN (a = b)",
+            "x IN (c, a = b)",
+            "x NOT IN (a IS NULL)",
+            "x IN (NOT a)",
+            "x IN (a OR b)",
+        ],
+    );
+}
+
+#[test]
 fn e0f_9_1_calls_outside_the_subset_are_parsed_before_they_are_rejected() {
     assert_code(
         ExpressionCode::Unparsable,
