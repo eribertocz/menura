@@ -76,7 +76,7 @@ rejected, never answered partially or without a rule it needs (above all a row p
 | 1.3.0 | Released | Coverage grain and base relation of summary checks: integrity-checks contract 1.5.0 (Mergus #700) |
 | 1.4.0 | Released | Apache Ossie development line d4a0393: relationship `cardinality` (OSS-5.3), and `display_name` and `extended_metadata` kept but not compiled (OSS-5.4) |
 | 1.5.0 | Released | **Analytics and metadata.** Window metrics (moving windows, running totals), ranking and top N; a stable element `id` extension, so that `menura diff` reports renames, and the `business` metadata extension (unit, synonyms, owner, certification, translations) (Accipiter); DuckDB 2.0.1 (#746); the fixes of the audit of 2026-12-14: input bounds on nesting, aliases and MCP lines, duplicate JSON members, a warning for datasets that share a source with different protection, literal and identifier edges, policy propagation through source-column keys, simple upper-casing in the SQL form, a balanced query-filter conjunction, the SQL error order, one common type for the operands of `IN` and `BETWEEN`, and `describe` listing the functions `dependencies` and `diff` (#503) |
-| 1.6.0 | 2027-01-31 | **Layer 2 joins** (F28): `JOIN` along `ManyToOne` relationships, then fan-out and chasm traps and the other join types, with their Apache Ossie Layer 2 cases; from the audit of 2026-12-14 (#794): #797–#805; the default NULL placement of `DESC` order items (#761) |
+| 1.6.0 | 2026-12-25 | **Layer 2 joins** (F28): `JOIN` along `ManyToOne` relationships, then fan-out and chasm traps and the other join types, with their Apache Ossie Layer 2 cases; from the audit of 2026-12-14 (#794): #797–#805; the default NULL placement of `DESC` order items (#761) |
 | 1.7.0 | 2027-02-28 | **Modeling conveniences.** Fiscal and custom calendars; metric templates and query parameters; for charts (Ceyx, through Accipiter): an "Other" group for ranked top N, bins of a number field with their lower and upper limits, a fitted linear trend with its two limits, and a percentile family in the catalog (F35–F38); from the audit of 2026-12-14: #806, #808, #809, #811 |
 | 1.8.0 | 2027-03-31 | **Layer 2 completion** (F28): CTEs and subqueries, `HAVING`, queries without `AGG`, subtotals of several levels in one request (F3; Ceyx, through Accipiter); from the audit of 2026-12-14: #807, #810, #812 |
 | 1.9.0 | 2027-04-30 | **Financial statements** (F39; Ceyx, through Accipiter): statement rows defined by the model over members, as sums, differences and ratios of named rows (profit and loss); from the audit of 2026-12-14: #813–#815 |
@@ -102,7 +102,11 @@ session plans, the maintainer tags.
 
 1. **Theme first.** Each minor version (X.Y.0) has one theme, planned in 7.2 before work
    starts: a coherent set of features that a user adopts together.
-2. **Target date.** Each minor version has a target date in 7.2. On that date the version
+2. **Target date and cycle.** A minor version lasts at most five days in total: four days of
+   implementation, then one day of freeze, every day including weekends (the platform's cycle,
+   ornis decision 48, adopted on #850 from 1.6.0). Its target date in 7.2 is the fifth day. The
+   dates of later rows are upper bounds: each version opens when the previous one ships, and
+   its row gets its five-day date then. On the target date the version
    ships with what is complete; any unfinished item moves to the next version. The date moves
    only for a defect that would make the release unsafe. When every item planned for the
    version is complete and tested before the target date, the version may ship early.
@@ -110,7 +114,7 @@ session plans, the maintainer tags.
    documented. A single feature never justifies a release by itself.
 4. **Accumulate on `main`.** Between releases, finished work stays on `main` unreleased.
    Unfinished items are never shipped half-done.
-5. **Freeze.** From one week before the target date, only fixes are merged: no new feature,
+5. **Freeze.** On the last day of the cycle (rule 2), only fixes are merged: no new feature,
    contract field or rule.
 6. **Patches are for fixes only.** A patch version (X.Y.Z) corrects a bug, a security issue,
    or an engine or dependency pin that another project needs. It never adds a feature, a
@@ -148,13 +152,13 @@ release), never from memory. Its findings are kept in the [handover](handover.md
 
 | Needs | From | What | Needed by | Promised | Source |
 |---|---|---|---|---|---|
-| Menura 1.6.0 | `ornis` 0.1.0 | `ornis-delivery` published, to run the delivery check in Menura's release workflow (C6, DLV-14.8) | 2027-01-31 (target of 1.6.0) | 0.1.0 on 2026-12-26 | #850 |
+| Menura 1.6.0 | `ornis` 0.1.0 | `ornis-delivery` published, to run the delivery check in Menura's release workflow (C6, DLV-14.8) | 2026-12-25 (target of 1.6.0) | 0.1.0 on 2026-12-23 | #850 |
 
 What Menura has offered to other modules, kept here so that a change is reported the same day (WF-10.9):
 
 | Offered to | What | Menura version | Date | State | Source |
 |---|---|---|---|---|---|
-| `ornis` | An installable program under C6 1.0, kind `tool` | 1.6.0 | 2027-01-31 (target) | Proposed; final when the maintainer approves #775 | #850 |
+| `ornis` | An installable program under C6 1.0, kind `tool` | 1.6.0 | 2026-12-25 (target) | Proposed; final when the maintainer approves #775 | #850 |
 
 ## 7.3 Capability scope
 
