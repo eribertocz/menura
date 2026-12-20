@@ -63,7 +63,7 @@ fn assemble(
         order: bindings.order,
         limit: tree.limit().cloned(),
         rankings: bindings.rankings,
-        joins: None,
+        joins: query.joins.map(|joins| joins.bound),
         authorization: query.authorization,
         subgraph: query.subgraph,
     };

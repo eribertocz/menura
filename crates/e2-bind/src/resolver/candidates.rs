@@ -13,18 +13,23 @@ use crate::names::joined_names;
 impl Resolver<'_> {
     /// The alternatives of a reference read in `scope` at a position that expects `kind`,
     /// whose parts normalize to `names` (PLN-5.4); empty when a part has no normalized form
-    /// (`None`). Candidates come only from authorized objects (PLN-5.4a).
+    /// (`None`). Candidates come only from authorized objects (PLN-5.4a). `qualifier` is the
+    /// qualifier as written, which names a relation of a query with a join (SQJ-3.1).
     pub(crate) fn alternatives(
         &self,
         kind: ExpectedKind,
         scope: NameScope<'_>,
         names: Option<Vec<NormalizedName>>,
+        qualifier: Option<&str>,
     ) -> Vec<String> {
         let Some(names) = names else {
             return Vec::new();
         };
         let names = match kind {
-            ExpectedKind::Field => scope.field_names(names),
+            ExpectedKind::Field => match scope.field_names(names, qualifier) {
+                Some(names) => names,
+                None => return Vec::new(),
+            },
             ExpectedKind::Metric | ExpectedKind::Dataset => names,
         };
         let reference = joined_names(&names);

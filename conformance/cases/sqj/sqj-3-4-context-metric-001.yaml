@@ -1,0 +1,15 @@
+id: sqj-3-4-context-metric-001
+rules: [SQJ-3.4, SQJ-9]
+model: ctx-share
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT c.region, AGG(o.sales_share_of_all) AS share FROM ctx_share.orders AS o JOIN ctx_share.customers AS c ON o.customer_id = c.customer_id GROUP BY c.region"
+expect:
+  outcome: "error"
+  error: "EQRY-15"
+  location:
+    document: "query"
+    pointer: "/sql"

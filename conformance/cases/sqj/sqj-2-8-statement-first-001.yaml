@@ -1,0 +1,13 @@
+id: sqj-2-8-statement-first-001
+rules: [SQJ-2.8]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT dname, AGG(e.sum_sal) AS sal FROM sqj.emp AS e NATURAL JOIN sqj.dept AS d GROUP BY 1"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

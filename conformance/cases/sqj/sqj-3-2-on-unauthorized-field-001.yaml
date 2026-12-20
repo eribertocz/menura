@@ -1,0 +1,13 @@
+id: sqj-3-2-on-unauthorized-field-001
+rules: [SQJ-3.2]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.salgrade AS g ON e.rating = g.grade"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

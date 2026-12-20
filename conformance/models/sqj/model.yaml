@@ -1,0 +1,148 @@
+version: "0.3.0.dev0"
+name: sqj
+description: Development-line model for the joins of the SQL form (SQJ), after the SCOTT schema; analyst cannot read emp.rating nor the vault, regional sees the departments and employees of its attributes
+nonportable_extensions:
+  - vendor_name: COMMON
+    data: {namespace: menura, version: 1, security_context: {roles: [admin, analyst, regional], attributes: [{name: locations, type: list<text>}, {name: hidden_dept, type: integer}]}}
+datasets:
+  - name: emp
+    source: hr.emp
+    primary_key: [empno]
+    unique_keys:
+      - [ename]
+    fields:
+      - name: empno
+        expression: {sql: empno}
+      - name: ename
+        expression: {sql: ename}
+      - name: job
+        expression: {sql: job}
+      - name: mgr
+        expression: {sql: mgr}
+      - name: sal
+        expression: {sql: sal}
+      - name: comm
+        expression: {sql: comm}
+      - name: deptno
+        expression: {sql: deptno}
+      - name: rating
+        expression: {sql: rating}
+    metrics:
+      - name: sum_sal
+        expression: {sql: SUM(sal)}
+      - name: emp_count
+        expression: {sql: COUNT(*)}
+      - name: sum_comm
+        expression: {sql: SUM(comm)}
+      - name: average_sal
+        expression: {sql: AVG(sal)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional], fields: [{names: [rating], roles: [admin]}]}, row_access: [{name: visible_dept, condition: "deptno <> USER_ATTRIBUTE('hidden_dept')", roles: [regional]}]}
+  - name: dept
+    source: hr.dept
+    primary_key: [deptno]
+    fields:
+      - name: deptno
+        expression: {sql: deptno}
+      - name: dname
+        expression: {sql: dname}
+      - name: loc
+        expression: {sql: loc}
+    metrics:
+      - name: dept_count
+        expression: {sql: COUNT(*)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}, row_access: [{name: own_locations, condition: "loc IN (USER_ATTRIBUTE('locations'))", roles: [regional]}]}
+  - name: bonus
+    source: hr.bonus
+    primary_key: [ename, job, sal, comm]
+    fields:
+      - name: ename
+        expression: {sql: ename}
+      - name: job
+        expression: {sql: job}
+      - name: sal
+        expression: {sql: sal}
+      - name: comm
+        expression: {sql: comm}
+    metrics:
+      - name: bonus_count
+        expression: {sql: COUNT(*)}
+      - name: sum_bonus
+        expression: {sql: SUM(comm)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}}
+  - name: salgrade
+    source: hr.salgrade
+    primary_key: [grade]
+    fields:
+      - name: grade
+        expression: {sql: grade}
+      - name: losal
+        expression: {sql: losal}
+      - name: hisal
+        expression: {sql: hisal}
+    metrics:
+      - name: grade_count
+        expression: {sql: COUNT(*)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}}
+  - name: pet
+    source: hr.pet
+    primary_key: [pname]
+    fields:
+      - name: pname
+        expression: {sql: pname}
+      - name: empno
+        expression: {sql: empno}
+      - name: species
+        expression: {sql: species}
+      - name: age
+        expression: {sql: age}
+    metrics:
+      - name: pet_count
+        expression: {sql: COUNT(*)}
+      - name: sum_age
+        expression: {sql: SUM(age)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}}
+  - name: vault
+    source: hr.vault
+    primary_key: [vault_id]
+    fields:
+      - name: vault_id
+        expression: {sql: vault_id}
+      - name: deptno
+        expression: {sql: deptno}
+    metrics:
+      - name: vault_count
+        expression: {sql: COUNT(*)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin]}}
+relationships:
+  - name: emp_to_dept
+    from: emp
+    to: dept
+    from_columns: [deptno]
+    to_columns: [deptno]
+  - name: emp_to_manager
+    from: emp
+    to: emp
+    from_columns: [mgr]
+    to_columns: [empno]
+  - name: pet_to_owner
+    from: pet
+    to: emp
+    from_columns: [empno]
+    to_columns: [empno]
+  - name: bonus_to_emp
+    from: bonus
+    to: emp
+    from_columns: [ename]
+    to_columns: [ename]

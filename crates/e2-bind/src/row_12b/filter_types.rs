@@ -11,23 +11,23 @@ use menura_expressions::typing::{
 use menura_model::expression::Reference;
 use menura_model::internal_model::{InternalModel, TypedValue, ValueType};
 use menura_representations::bound_query::BoundFilter;
-use menura_representations::query_tree::QueryFilter;
+use menura_representations::origin::QueryLocation;
 
 use crate::error::{BindCode, BindDiagnostic};
 use crate::names::identifier_name;
 
-/// The first filter of `filters` whose type is not a boolean.
+/// The first condition of `filters` whose type is not a boolean: a filter, or an `ON`
+/// condition, which is typed as a filter (SQJ-2.5).
 ///
-/// `written` holds the filters of the query tree, in the same order: a problem located at a
+/// Each condition comes with where its number literals are written: a problem located at a
 /// number literal is reported where that literal is written, when the tree knows it (E0F-3.1).
 pub(crate) fn check_filter_types(
     model: &InternalModel,
-    filters: &[BoundFilter],
-    written: &[QueryFilter],
+    filters: &[(&BoundFilter, &[QueryLocation])],
 ) -> Result<(), BindDiagnostic> {
     let resolve = |reference: &Reference| field_type(model, reference);
     let scope = TypingScope::new(&resolve, Aggregates::NotAllowed);
-    for (index, filter) in filters.iter().enumerate() {
+    for &(filter, written) in filters {
         let problem = match type_expression(&filter.expression, &scope) {
             Ok(typed) => not_boolean(&typed).map(|(code, message)| (code, message, None)),
             Err(Stop::Problem {
@@ -38,11 +38,7 @@ pub(crate) fn check_filter_types(
             Err(Stop::ReportedElsewhere) => None,
         };
         if let Some((code, message, literal)) = problem {
-            let literal_origin = literal.and_then(|literal| {
-                written
-                    .get(index)
-                    .and_then(|written| written.literal_origins.get(literal))
-            });
+            let literal_origin = literal.and_then(|literal| written.get(literal));
             return Err(BindDiagnostic::new(
                 BindCode::FilterType(code),
                 format!("this filter is not valid: {message}"),

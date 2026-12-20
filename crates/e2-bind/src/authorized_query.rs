@@ -10,6 +10,7 @@ use menura_representations::bound_query::{
 use menura_representations::columns::Columns;
 use menura_representations::origin::QueryLocation;
 
+use crate::joins::AuthorizedJoins;
 use crate::named::NamedElement;
 
 /// The model element a reference names.
@@ -61,6 +62,8 @@ pub struct AuthorizedQuery {
     pub(crate) authorization: Vec<AuthorizationDecision>,
     pub(crate) subgraph: AuthorizedSubgraph,
     pub(crate) named: Vec<NamedElement>,
+    /// SQL form with a join: its relations and joins (SQJ-3); `None` otherwise.
+    pub(crate) joins: Option<AuthorizedJoins>,
 }
 
 impl AuthorizedQuery {

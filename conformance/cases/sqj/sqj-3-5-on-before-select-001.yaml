@@ -1,0 +1,18 @@
+id: sqj-3-5-on-before-select-001
+rules: [SQJ-3.5]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.nothing, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.nowhere = d.deptno GROUP BY 1"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  location:
+    document: "query"
+    pointer: "/sql"
+    line: 1
+    column: 81
