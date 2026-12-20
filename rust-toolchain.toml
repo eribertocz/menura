@@ -1,0 +1,10 @@
+# The Rust toolchain of every build (#797): the version CI installs (RUST_TOOLCHAIN in
+# .github/workflows/ci.yml, python.yml and release-distribution.yml) and the workspace's
+# `rust-version`. Change all of them together.
+#
+# No `components` here: rustup would add them to every CI toolchain at first use, which conflicts
+# with the runners' own rustfmt (python-wheels on linux-aarch64). CI jobs add rustfmt and clippy
+# where they need them; locally, `rustup component add rustfmt clippy` once.
+[toolchain]
+channel = "1.97.0"
+profile = "minimal"

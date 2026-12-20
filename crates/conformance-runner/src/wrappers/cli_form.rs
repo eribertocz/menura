@@ -191,9 +191,34 @@ fn usage_difference(message: &str, output: &CliOutput) -> Option<String> {
             output.stdout.len()
         ));
     }
-    byte_difference(
-        "standard error",
-        &format!("menura: {message}\n"),
-        &output.stderr,
-    )
+    let expected = format!("menura: {message}");
+    match standard_error_message(&output.stderr) {
+        Some(found) => compare_text("standard error message", &expected, &found),
+        None => Some(format!(
+            "standard error is not one JSON Lines record with level `error`: {}",
+            String::from_utf8_lossy(&output.stderr)
+        )),
+    }
+}
+
+/// The message of `stderr` when it is one JSON Lines record
+/// `{"timestamp", "level": "error", "message"}` ending with a line feed (ARC-5.4). The
+/// timestamp is the time of the run, so only its presence is checked.
+fn standard_error_message(stderr: &[u8]) -> Option<String> {
+    let line = std::str::from_utf8(stderr).ok()?.strip_suffix('\n')?;
+    if line.contains('\n') {
+        return None;
+    }
+    let record: serde_json::Map<String, serde_json::Value> = serde_json::from_str(line).ok()?;
+    let has_timestamp = record
+        .get("timestamp")
+        .is_some_and(serde_json::Value::is_string);
+    let is_error = record.get("level").and_then(serde_json::Value::as_str) == Some("error");
+    if record.len() != 3 || !has_timestamp || !is_error {
+        return None;
+    }
+    record
+        .get("message")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
 }

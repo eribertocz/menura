@@ -25,11 +25,17 @@ QUERY_OUTCOMES = {"error", "plan", "runtime_error"}
 
 
 def run_cli(*arguments):
-    """The CLI's exit status, standard output and standard error for `arguments`."""
+    """The CLI's exit status, standard output and standard error message for `arguments`.
+
+    Standard error holds at most one JSON Lines record (ARC-5.4); its `message` is returned.
+    """
     completed = subprocess.run(
         [CLI, *[str(argument) for argument in arguments]], capture_output=True, check=False
     )
-    return completed.returncode, completed.stdout.decode("utf-8"), completed.stderr.decode("utf-8")
+    error = completed.stderr.decode("utf-8")
+    if error:
+        error = json.loads(error)["message"]
+    return completed.returncode, completed.stdout.decode("utf-8"), error
 
 
 class Case:

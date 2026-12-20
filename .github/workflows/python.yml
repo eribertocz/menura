@@ -27,7 +27,7 @@ concurrency:
 
 env:
   RUST_TOOLCHAIN: "1.97.0"
-  MATURIN_VERSION: "1.16.0"
+  # maturin is pinned, with the SHA-256 of every file, in scripts/ci/requirements/maturin.txt (D.07).
   CARGO_TERM_COLOR: always
 
 jobs:
@@ -97,7 +97,7 @@ jobs:
           "$(command -v python3 || command -v python)" -m venv "$RUNNER_TEMP/venv"
           if [ -d "$RUNNER_TEMP/venv/Scripts" ]; then bin="$RUNNER_TEMP/venv/Scripts"; else bin="$RUNNER_TEMP/venv/bin"; fi
           echo "$bin" >> "$GITHUB_PATH"
-          "$bin/python" -m pip install --disable-pip-version-check "maturin==$MATURIN_VERSION"
+          "$bin/python" -m pip install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/maturin.txt
       - name: Build the abi3 wheel with maturin (ARC-6.3, Q1)
         if: env.TEXT_ONLY != 'true'
         run: maturin build --locked --release --manifest-path crates/python/Cargo.toml --out "$RUNNER_TEMP/wheels"
@@ -162,7 +162,7 @@ jobs:
           "$(command -v python3 || command -v python)" -m venv "$RUNNER_TEMP/venv"
           if [ -d "$RUNNER_TEMP/venv/Scripts" ]; then bin="$RUNNER_TEMP/venv/Scripts"; else bin="$RUNNER_TEMP/venv/bin"; fi
           echo "$bin" >> "$GITHUB_PATH"
-          "$bin/python" -m pip install --disable-pip-version-check "maturin==$MATURIN_VERSION"
+          "$bin/python" -m pip install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/maturin.txt
       - name: Build the abi3 wheel with maturin (ARC-6.3, Q1)
         if: env.TEXT_ONLY != 'true'
         run: maturin build --locked --release --manifest-path crates/python/Cargo.toml --out "$RUNNER_TEMP/wheels"

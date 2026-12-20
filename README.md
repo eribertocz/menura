@@ -27,9 +27,51 @@ speaks standard SQL, and never stores or reads data itself.
   (period to date, prior period, share of total), evidence-based rewrites and summaries,
   dataset, field and row security, lineage, explanation and audit records.
 
+## Quick start
+
+**Install.** From 1.6.0 each release carries an archive of `menura` and `menura-mcp` for Linux,
+macOS and Windows, and a Python wheel per platform; [`docs/installation.md`](docs/installation.md)
+says how to download, verify and install them. Nothing is published to a package index.
+
+**Or build from source.** Prerequisites: Git and Rust (the toolchain of `rust-toolchain.toml`,
+which `rustup` installs by itself). From a checkout of this repository:
+
+```sh
+cargo build --locked --release -p menura-cli --bin menura -p menura-mcp --bin menura-mcp
+# The programs are target/release/menura and target/release/menura-mcp.
+target/release/menura --version
+```
+
+**First compilation.** Compile the example query of the contracts against the example model:
+
+```sh
+menura compile \
+  --model spec/contracts/examples/model.example.yaml \
+  --catalog-schema spec/contracts/examples/catalog-schema.example.json \
+  --query spec/contracts/examples/query.json-form.example.json \
+  --security-context spec/contracts/examples/security-context.example.json
+```
+
+It writes the compiled plan (`menura.compiled_plan`), with its SQL, as JSON on standard output.
+
 ## Command line
 
-Every command writes its output document as JSON on standard output (ARC-5.4).
+Every command writes its output document as JSON on standard output and exits `0`, `1` for a
+compile error or a report with errors, or `2` when it cannot run, with one JSON Lines record
+on standard error (ARC-5.4).
+
+| Command | Writes | Rule |
+|---|---|---|
+| `menura validate` | the validation report of a model against a catalog schema | ARC-5.5 |
+| `menura compile` | the compiled plan of a query, or its compile error; with `audit: true`, also an audit record | ARC-5.7 |
+| `menura explain` | the explanation of a query: the plan without SQL | ARC-5.7 |
+| `menura describe` | the model description a security context sees | ARC-5.8 |
+| `menura integrity-checks` | the integrity-check document of a dialect | ARC-5.8 |
+| `menura dependencies` | the model-dependency document | ARC-5.6 |
+| `menura diff` | the diff of the dependencies of two models | ARC-5.6 |
+| `menura migrate` | the migration report of a model | ARC-5.9 |
+| `menura --version` | `menura <version>` | ARC-5.11 |
+| `menura --help` | the usage text, with every flag | ARC-5.5 |
 
 ```sh
 # Validate a model against a catalog schema (ARC-5.5).
@@ -58,7 +100,8 @@ directly: they query through the platform's semantic service.
 opens no file or network connection: every document arrives as a tool argument. It has one tool
 per CLI command, with the command's name (`-` written `_`): `validate`, `compile`, `explain`,
 `describe`, `integrity_checks`, `dependencies`, `diff` and `migrate` (ARC-6.7). Each tool returns
-the exact text the CLI writes for the same call.
+the exact text the CLI writes for the same call. `menura-mcp --version` writes
+`menura-mcp <version>` and ends without reading standard input (ARC-5.11).
 
 ## Python package
 
@@ -118,6 +161,8 @@ release the matrix records are verified.
 
 ## Links
 
+- Installation: [`docs/installation.md`](docs/installation.md)
+- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 - Specification: [`spec/README.md`](spec/README.md)
 - Agent instructions: [`AGENTS.md`](AGENTS.md)
 - License: [Apache License 2.0](LICENSE)

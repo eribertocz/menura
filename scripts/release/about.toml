@@ -1,0 +1,15 @@
+# cargo-about (CI-5.2): the licenses accepted in the NOTICES file of each archive, the same as the
+# `[licenses] allow` list of deny.toml, which `cargo deny` enforces on every pull request.
+accepted = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+# Only the crates linked into the programs: no development or build dependencies.
+ignore-dev-dependencies = true
+ignore-build-dependencies = true

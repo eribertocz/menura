@@ -37,7 +37,7 @@ fn run(arguments: &[&str]) -> io::Result<Output> {
         .output()
 }
 
-/// Runs the former binary name, an alias of `menura` until 1.0.0 (CON-0.5).
+/// Runs the former binary name, an alias of `menura` until 2.0.0 (CON-0.5).
 fn run_alias(arguments: &[&str]) -> io::Result<Output> {
     Command::new(env!("CARGO_BIN_EXE_semantic-compiler"))
         .args(arguments)
@@ -46,6 +46,17 @@ fn run_alias(arguments: &[&str]) -> io::Result<Output> {
 
 fn report(output: &Output) -> serde_json::Result<serde_json::Value> {
     serde_json::from_slice(&output.stdout)
+}
+
+/// The message of the JSON Lines record on standard error, if any (ARC-5.4); its timestamp is
+/// the time of the run, so two runs differ only there.
+#[cfg(test)]
+fn error_message(output: &Output) -> Option<String> {
+    if output.stderr.is_empty() {
+        return None;
+    }
+    let record: serde_json::Value = serde_json::from_slice(&output.stderr).unwrap();
+    record["message"].as_str().map(str::to_owned)
 }
 
 fn assert_usage_error(output: &Output) {
@@ -211,6 +222,10 @@ fn con_0_5_the_former_binary_name_gives_the_same_results() {
         let (menura, alias) = (run(arguments).unwrap(), run_alias(arguments).unwrap());
         assert_eq!(menura.status.code(), alias.status.code(), "{arguments:?}");
         assert_eq!(menura.stdout, alias.stdout, "{arguments:?}");
-        assert_eq!(menura.stderr, alias.stderr, "{arguments:?}");
+        assert_eq!(
+            error_message(&menura),
+            error_message(&alias),
+            "{arguments:?}"
+        );
     }
 }

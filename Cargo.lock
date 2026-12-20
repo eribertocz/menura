@@ -819,6 +819,7 @@ dependencies = [
 name = "menura-cli"
 version = "1.5.0"
 dependencies = [
+ "jiff",
  "menura-core",
  "serde_json",
 ]

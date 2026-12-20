@@ -3,6 +3,7 @@ name = "menura-security"
 description = "Access and row-policy logic, the single home of security rules (S5)."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 

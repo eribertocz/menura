@@ -6,15 +6,15 @@ fmt:
 
 # Run clippy with every warning denied.
 lint:
-    cargo clippy --all-targets -- -D warnings
+    cargo clippy --locked --all-targets -- -D warnings
 
 # Run every test.
 test:
-    cargo test
+    cargo test --locked
 
 # Check dependencies: allowlist, banned crates, licenses, sources and advisories.
 deny:
-    cargo deny check
+    cargo deny --locked check
 
 # Run the conformance suite, optionally for one area (CS-4.1).
 conformance area="":

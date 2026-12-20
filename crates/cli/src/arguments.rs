@@ -20,6 +20,8 @@ use crate::files::{
 pub(crate) enum Command {
     /// Write the usage text.
     Help,
+    /// Write the program name and the workspace version (ARC-5.11).
+    Version,
     /// `validate` with its files.
     Validate(ModelFiles),
     /// `compile` with its files (ARC-5.7).
@@ -61,10 +63,23 @@ fn command_word(command: CommandName) -> String {
 /// The values of a command line, by argument.
 type Given = BTreeMap<Argument, OsString>;
 
-/// Parses the arguments after the program name. `--help` anywhere asks for the usage text.
+/// The flag that asks for the version (ARC-5.11).
+const VERSION_FLAG: &str = "--version";
+
+/// Parses the arguments after the program name. `--help` anywhere asks for the usage text;
+/// `--version` alone asks for the version, and with any other argument is a usage error
+/// (ARC-5.11).
 pub(crate) fn parse(arguments: &[OsString]) -> Result<Command, UsageError> {
     if arguments.iter().any(|argument| argument == "--help") {
         return Ok(Command::Help);
+    }
+    if arguments.iter().any(|argument| argument == VERSION_FLAG) {
+        return match arguments {
+            [_] => Ok(Command::Version),
+            _ => Err(UsageError(format!(
+                "`{VERSION_FLAG}` takes no other argument"
+            ))),
+        };
     }
     let Some((word, flags)) = arguments.split_first() else {
         return Err(UsageError("no command given".to_owned()));

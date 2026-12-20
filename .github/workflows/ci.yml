@@ -32,6 +32,10 @@ concurrency:
 env:
   RUST_TOOLCHAIN: "1.97.0"
   CARGO_DENY_VERSION: "0.20.2"
+  # D.06 (#797): the build script of libduckdb-sys never downloads DuckDB itself, since it checks
+  # no checksum. A job that builds it first runs scripts/ci/fetch_duckdb.py, which verifies the
+  # pinned SHA-256 and points the build at the verified copy (DUCKDB_LIB_DIR).
+  DUCKDB_DOWNLOAD_LIB: "0"
   CARGO_TERM_COLOR: always
   # Incremental compilation state only makes the cached target directories larger; turning it
   # off changes no compiler output and no check verdict.
@@ -120,6 +124,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component clippy
           rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Test the file length check
         run: python3 -m unittest discover -s scripts/ci -p 'test_file_length.py' -v
       - name: Check that no Rust file is over 400 lines unless allowed (Q5)
@@ -182,6 +188,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Restore the cargo registry, git dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -288,6 +296,10 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Test the DuckDB checksum verification (D.06)
+        run: python3 -m unittest discover -s scripts/ci -p 'test_fetch_duckdb.py' -v
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Restore the cargo registry, git dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -359,6 +371,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Restore the cargo registry, git dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -412,6 +426,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Restore the cargo registry, git dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -456,7 +472,7 @@ jobs:
       - name: Install the check's dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check pyyaml==6.0.3
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
       - name: Test the check
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_rule_coverage.py" -v'
       - name: List rule IDs without a case, CI check or review item (T1; fails only for the coverage scope, CS-2.6)
@@ -486,7 +502,7 @@ jobs:
       - name: Install the example checker's dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check jsonschema==4.26.0 pyyaml==6.0.3 rfc3339-validator==0.1.4
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
       - name: Validate the contract examples against their schemas
         run: '"$RUNNER_TEMP/venv/bin/python" -I scripts/check_examples.py'
       # The Rust evaluator checks the same corpus in the `test` job (crates/contracts/tests/corpus.rs).
@@ -506,7 +522,7 @@ jobs:
       - name: Install the check's dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check jsonschema==4.26.0 pyyaml==6.0.3 rfc3339-validator==0.1.4
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
       - name: Test the check
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_contract_changes.py" -v'
       # A pull request is compared with the merge base of its base branch; a push to main with the previous commit.
@@ -607,8 +623,6 @@ jobs:
     # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
     # when the `changes` job fails, so a failed decision never skips a check.
     if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
-    env:
-      MATURIN_VERSION: "1.16.0"
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -618,6 +632,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Restore the cargo registry, git dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -632,7 +648,7 @@ jobs:
       - name: Create a virtual environment with maturin
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check "maturin==$MATURIN_VERSION"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/maturin.txt
       - name: Build the Linux x86_64 wheel and install it (ARC-6.3)
         run: |
           "$RUNNER_TEMP/venv/bin/maturin" build --locked --release --manifest-path crates/python/Cargo.toml --out "$RUNNER_TEMP/wheels"
@@ -803,7 +819,7 @@ jobs:
       - name: Install the validator of the examples job
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check jsonschema==4.26.0 rfc3339-validator==0.1.4
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
       - name: Test the stubs
         run: python3 -m unittest discover -s scripts/ci -p 'test_stubs_end_to_end.py' -v
       - name: Build menura in release
@@ -831,6 +847,8 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
       - name: Restore the cargo registry, git dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
