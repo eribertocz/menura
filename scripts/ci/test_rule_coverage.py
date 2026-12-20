@@ -18,9 +18,34 @@ INDEX = """\
 | [b/c.md](b/c.md#L9) | 9 | rule | ZZ-1 |
 """
 
+# The prefix lists of spec/README.md Conventions, as written there (CS-2.6d).
+README = """\
+# Specification
+
+## Conventions
+
+- **Behavioral rules** (prefixes of stages, contracts and extensions: `E0…E6`, `STG`, `CAT`, `QRY`, \
+`SEC`, `PLN`, `DSC`, `CHK`, `MDL`, `CON`, `ADD`, `POP`, `DER`, `CTX`, `WIN`, `RNK`, `SQJ`, `SID`, `BIZ`, \
+`SCY`, `SUM`, `EXT`, `OSS-2`, `OSS-5`, `DEV`, `ARC-5`, `ARC-6`, `PLT`, `VAL`, `MIG`, `DEP`, `EXE`, `VS`) \
+each need at least one conformance case or test (CS-2.6a), unless CS-2.6b exempts them. \
+**Process rules** (`P`, `A`, `S`, `Q`, `T`, `R`, `WF`, `CS`, `CI`, `THR`, `OSS-1`, `OSS-3`, `OSS-4`) \
+each need a named CI check or a review item in the `review-pr` skill. Backlog items (`F`) are not rules.
+"""
+CLASSES = check_rule_coverage.read_rule_classes(README)
+
+
+def classified_rules():
+    """The rules of INDEX without `ZZ-1`, whose prefix no list names (CS-2.6d)."""
+    return [entry for entry in check_rule_coverage.index_rules(INDEX) if entry[1] != "ZZ-1"]
+
+
+def classify(rule):
+    """The class of `rule` under the prefix lists of README."""
+    return check_rule_coverage.classify(rule, CLASSES)
+
 
 class RuleCoverageTest(unittest.TestCase):
-    """T1, CS-2.6, CS-2.6a, CS-2.6b."""
+    """T1, CS-2.6, CS-2.6a, CS-2.6b, CS-2.6d."""
 
     def test_t1_reads_rule_rows_of_the_index_only_with_their_file(self):
         self.assertEqual(
@@ -35,7 +60,6 @@ class RuleCoverageTest(unittest.TestCase):
         )
 
     def test_t1_classifies_by_the_prefixes_of_the_conventions(self):
-        classify = check_rule_coverage.classify
         self.assertEqual(classify("E0A-2.1"), "behavioral")
         self.assertEqual(classify("OSS-2.4"), "behavioral")
         self.assertEqual(classify("ARC-5.1"), "behavioral")
@@ -49,18 +73,18 @@ class RuleCoverageTest(unittest.TestCase):
     def test_t1_behavioral_rule_is_covered_by_a_case_only(self):
         cases = check_rule_coverage.cited_in_cases(["id: a\nrules: [CAT-7.2.4]\n"])
         rules = [("spec/a.md", "E3-3.2"), ("spec/a.md", "CAT-7.2")]
-        findings = check_rule_coverage.uncovered(rules, cases, {"E3-3.2"})
+        findings = check_rule_coverage.uncovered(rules, CLASSES, cases, {"E3-3.2"})
         self.assertEqual(findings, [("behavioral", "E3-3.2")])
 
     def test_t1_process_rule_is_covered_by_a_ci_check_or_review_item(self):
         process = check_rule_coverage.cited_in_text("run: just conformance  # T1–T4, CS-4.2")
         self.assertTrue({"T1", "T2", "T3", "T4", "CS-4.2"} <= process)
         rules = [("spec/a.md", "T1"), ("spec/a.md", "CS-4.2"), ("spec/a.md", "CS-4.3")]
-        findings = check_rule_coverage.uncovered(rules, {"CS-4.3"}, process)
+        findings = check_rule_coverage.uncovered(rules, CLASSES, {"CS-4.3"}, process)
         self.assertEqual(findings, [("process", "CS-4.3")])
 
     def test_t1_unclassified_prefix_is_reported(self):
-        findings = check_rule_coverage.uncovered([("spec/a.md", "ZZ-1")], set(), set())
+        findings = check_rule_coverage.uncovered([("spec/a.md", "ZZ-1")], CLASSES, set(), set())
         self.assertEqual(findings, [("unclassified", "ZZ-1")])
 
     def test_t1_item_citation_does_not_cover_a_sibling(self):
@@ -80,16 +104,16 @@ class RuleCoverageTest(unittest.TestCase):
 
     def test_cs_2_6_whole_file_entry_puts_every_rule_of_the_file_in_scope(self):
         rules = check_rule_coverage.index_rules(INDEX)
-        findings = check_rule_coverage.uncovered(rules, set(), set())
-        blocking = check_rule_coverage.in_scope(findings, rules, [("spec/b/c.md", None)])
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set())
+        blocking = check_rule_coverage.blocking(findings, rules, [("spec/b/c.md", None)])
         self.assertEqual(
             blocking, [("process", "T1"), ("process", "CS-4.2"), ("unclassified", "ZZ-1")]
         )
 
     def test_cs_2_6_rule_level_entry_puts_only_its_rules_in_scope(self):
-        rules = check_rule_coverage.index_rules(INDEX)
-        findings = check_rule_coverage.uncovered(rules, set(), set())
-        blocking = check_rule_coverage.in_scope(findings, rules, [("spec/b/c.md", ("CS-4.2",))])
+        rules = classified_rules()
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set())
+        blocking = check_rule_coverage.blocking(findings, rules, [("spec/b/c.md", ("CS-4.2",))])
         self.assertEqual(blocking, [("process", "CS-4.2")])
 
     def test_cs_2_6_scope_rule_ids_count_whole_file_and_rule_level_entries(self):
@@ -100,9 +124,9 @@ class RuleCoverageTest(unittest.TestCase):
         )
 
     def test_cs_2_6_empty_scope_blocks_nothing(self):
-        rules = check_rule_coverage.index_rules(INDEX)
-        findings = check_rule_coverage.uncovered(rules, set(), set())
-        self.assertEqual(check_rule_coverage.in_scope(findings, rules, []), [])
+        rules = classified_rules()
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set())
+        self.assertEqual(check_rule_coverage.blocking(findings, rules, []), [])
 
     def test_cs_2_6_scope_entry_without_index_file_is_reported(self):
         rules = check_rule_coverage.index_rules(INDEX)
@@ -118,12 +142,12 @@ class RuleCoverageTest(unittest.TestCase):
         self.assertEqual(unknown, [("spec/b/c.md", "T9")])
 
     def test_cs_2_6_rule_id_defined_in_another_file_is_reported(self):
-        rules = check_rule_coverage.index_rules(INDEX)
+        rules = classified_rules()
         scope = [("spec/b/c.md", ("E3-3.2",))]
         unknown = check_rule_coverage.unknown_scope_rules(scope, rules)
         self.assertEqual(unknown, [("spec/b/c.md", "E3-3.2")])
-        findings = check_rule_coverage.uncovered(rules, set(), set())
-        self.assertEqual(check_rule_coverage.in_scope(findings, rules, scope), [])
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set())
+        self.assertEqual(check_rule_coverage.blocking(findings, rules, scope), [])
 
     def test_cs_2_6_unknown_rule_id_is_not_in_scope(self):
         rules = check_rule_coverage.index_rules(INDEX)
@@ -134,7 +158,7 @@ class RuleCoverageTest(unittest.TestCase):
         cases = check_rule_coverage.cited_in_cases(["id: a\nrules: [E4-6.9a]\n"])
         self.assertTrue(check_rule_coverage.is_covered("E4-6.9a", cases))
         rules = [("spec/a.md", "E4-6.9a"), ("spec/a.md", "E4-6.9b")]
-        findings = check_rule_coverage.uncovered(rules, cases, set())
+        findings = check_rule_coverage.uncovered(rules, CLASSES, cases, set())
         self.assertEqual(findings, [("behavioral", "E4-6.9b")])
 
     def test_cs_2_1_suffixed_citation_covers_its_parent_section_but_not_its_sibling(self):
@@ -155,18 +179,17 @@ class RuleCoverageTest(unittest.TestCase):
         self.assertEqual(check_rule_coverage.cited_in_text("T1–T3a"), {"T1", "T2", "T3a"})
 
     def test_t1_classifies_vs_rules_as_behavioral(self):
-        self.assertEqual(check_rule_coverage.classify("VS-1"), "behavioral")
+        self.assertEqual(classify("VS-1"), "behavioral")
 
     def test_t1_classifies_exe_rules_as_behavioral(self):
-        self.assertEqual(check_rule_coverage.classify("EXE-2.3"), "behavioral")
-        self.assertEqual(check_rule_coverage.classify("EXE-6.1"), "behavioral")
+        self.assertEqual(classify("EXE-2.3"), "behavioral")
+        self.assertEqual(classify("EXE-6.1"), "behavioral")
 
     def test_t1_classifies_sqj_rules_as_behavioral(self):
-        self.assertEqual(check_rule_coverage.classify("SQJ-2.4"), "behavioral")
-        self.assertEqual(check_rule_coverage.classify("SQJ-9"), "behavioral")
+        self.assertEqual(classify("SQJ-2.4"), "behavioral")
+        self.assertEqual(classify("SQJ-9"), "behavioral")
 
     def test_t1_classifies_arc_6_mig_and_dep_rules_as_behavioral(self):
-        classify = check_rule_coverage.classify
         self.assertEqual(classify("ARC-6.5a"), "behavioral")
         self.assertEqual(classify("MIG-3.2"), "behavioral")
         self.assertEqual(classify("DEP-4.1"), "behavioral")
@@ -210,31 +233,31 @@ class RuleCoverageTest(unittest.TestCase):
             ("spec/m.md", "MIG-3.3a"),
             ("spec/d.md", "DEP-3.2"),
         ]
-        findings = check_rule_coverage.uncovered(rules, set(), set(), tests)
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set(), tests)
         self.assertEqual(findings, [("behavioral", "MIG-3.3")])
-        self.assertEqual(check_rule_coverage.coverage_counts(rules, tests, []), (3, 0))
+        self.assertEqual(check_rule_coverage.coverage_counts(rules, CLASSES, tests, []), (3, 0))
 
     def test_cs_2_6a_test_name_of_any_behavioral_prefix_counts(self):
         tests = check_rule_coverage.cited_in_tests(["e3_3_2_resolves", "cat_7_2_reads"])
         self.assertEqual(tests, {"E3-3.2", "CAT-7.2"})
         rules = [("spec/a.md", "E3-3.2"), ("spec/a.md", "CAT-7.2"), ("spec/a.md", "E0A-1")]
-        findings = check_rule_coverage.uncovered(rules, set(), set(), tests)
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set(), tests)
         self.assertEqual(findings, [("behavioral", "E0A-1")])
 
     def test_cs_2_6a_plain_python_function_named_after_a_rule_does_not_count(self):
         names = check_rule_coverage.python_test_names("def e3_3_2_resolves():\n    pass\n")
         self.assertEqual(names, [])
         rules = [("spec/a.md", "E3-3.2")]
-        findings = check_rule_coverage.uncovered(rules, set(), set(), set())
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set(), set())
         self.assertEqual(findings, [("behavioral", "E3-3.2")])
 
     def test_cs_2_6a_process_rule_is_never_covered_by_a_test(self):
         tests = check_rule_coverage.cited_in_tests(["cs_4_2_reads", "wf_6_4_trailer"])
         self.assertEqual(tests, {"CS-4.2", "WF-6.4"})
         rules = [("spec/b.md", "CS-4.2"), ("spec/b.md", "WF-6.4")]
-        findings = check_rule_coverage.uncovered(rules, set(), set(), tests)
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), set(), tests)
         self.assertEqual(findings, [("process", "CS-4.2"), ("process", "WF-6.4")])
-        self.assertEqual(check_rule_coverage.coverage_counts(rules, tests, []), (0, 0))
+        self.assertEqual(check_rule_coverage.coverage_counts(rules, CLASSES, tests, []), (0, 0))
 
     def test_cs_2_6b_reads_exemptions_with_their_reason(self):
         text = "# Exempt.\n\nCAT-7.2 a definition\nT1\n"
@@ -244,10 +267,10 @@ class RuleCoverageTest(unittest.TestCase):
 
     def test_cs_2_6b_exempt_rule_is_covered(self):
         rules = check_rule_coverage.index_rules(INDEX)
-        exempt = [("E3-3.2", "a definition"), ("ZZ-1", "superseded")]
-        findings = check_rule_coverage.uncovered(rules, {"CAT-7.2"}, {"T1", "CS-4.2"}, (), exempt)
-        self.assertEqual(findings, [])
-        self.assertEqual(check_rule_coverage.coverage_counts(rules, set(), exempt), (0, 2))
+        exempt = [("E3-3.2", "a definition"), ("CS-4.2", "superseded")]
+        findings = check_rule_coverage.uncovered(rules, CLASSES, {"CAT-7.2"}, {"T1"}, (), exempt)
+        self.assertEqual(findings, [("unclassified", "ZZ-1")])
+        self.assertEqual(check_rule_coverage.coverage_counts(rules, CLASSES, set(), exempt), (0, 2))
 
     def test_cs_2_6b_unknown_exemption_or_missing_reason_is_reported(self):
         rules = check_rule_coverage.index_rules(INDEX)
@@ -256,6 +279,61 @@ class RuleCoverageTest(unittest.TestCase):
             check_rule_coverage.invalid_exemptions(exempt, rules),
             [("E3-9.9", "spec/INDEX.md does not define it"), ("T1", "the line gives no reason")],
         )
+
+
+class RuleClassesTest(unittest.TestCase):
+    """CS-2.6d: the rule classes come from the prefix lists of spec/README.md."""
+
+    def test_cs_2_6d_a_stage_range_covers_each_stage_and_its_sub_stages(self):
+        for rule in ("E0-1", "E0A-2.1", "E0H-3", "E6-7.10", "E3-3.5a"):
+            with self.subTest(rule=rule):
+                self.assertEqual(classify(rule), "behavioral")
+        self.assertEqual(classify("E7-1"), "unclassified")
+        self.assertEqual(classify("E0AB-1"), "unclassified")
+
+    def test_cs_2_6d_an_area_with_a_number_covers_only_that_number(self):
+        self.assertEqual(classify("OSS-2"), "behavioral")
+        self.assertEqual(classify("OSS-2.4b"), "behavioral")
+        self.assertEqual(classify("OSS-1.2"), "process")
+        self.assertEqual(classify("OSS-21"), "unclassified")
+        self.assertEqual(classify("ARC-4.1"), "unclassified")
+
+    def test_cs_2_6d_a_single_letter_covers_rule_ids_without_a_hyphen(self):
+        self.assertEqual(classify("T1a"), "process")
+        self.assertEqual(classify("S8"), "process")
+        self.assertEqual(classify("F28"), "backlog")
+        self.assertEqual(classify("S-1"), "unclassified")
+
+    def test_cs_2_6d_a_prefix_added_to_the_readme_is_classified_without_a_code_change(self):
+        readme = README.replace("`OSS-4`)", "`OSS-4`, `ZZ`)")
+        classes = check_rule_coverage.read_rule_classes(readme)
+        self.assertEqual(check_rule_coverage.classify("ZZ-1", classes), "process")
+        self.assertEqual(classify("ZZ-1"), "unclassified")
+
+    def test_cs_2_6d_thr_is_a_process_prefix(self):
+        self.assertEqual(classify("THR-2.1"), "process")
+
+    def test_cs_2_6d_a_readme_without_a_list_fails(self):
+        for label in ("**Behavioral rules**", "**Process rules**", "Backlog items"):
+            with self.subTest(label=label):
+                with self.assertRaises(check_rule_coverage.RuleClassError):
+                    check_rule_coverage.read_rule_classes(README.replace(label, "Other"))
+
+    def test_cs_2_6d_a_token_that_is_not_a_prefix_fails(self):
+        with self.assertRaises(check_rule_coverage.RuleClassError):
+            check_rule_coverage.read_rule_classes(README.replace("`EXE`", "`exe`"))
+
+    def test_cs_2_6d_an_unclassified_rule_fails_outside_the_coverage_scope(self):
+        rules = check_rule_coverage.index_rules(INDEX)
+        findings = check_rule_coverage.uncovered(rules, CLASSES, {"E3-3.2", "CAT-7.2"}, {"T1", "CS-4.2"})
+        self.assertEqual(findings, [("unclassified", "ZZ-1")])
+        self.assertEqual(check_rule_coverage.blocking(findings, rules, []), [("unclassified", "ZZ-1")])
+
+    def test_cs_2_6d_an_uncovered_rule_outside_the_scope_is_only_reported(self):
+        rules = check_rule_coverage.index_rules(INDEX)
+        findings = check_rule_coverage.uncovered(rules, CLASSES, set(), {"T1", "CS-4.2"})
+        self.assertEqual(check_rule_coverage.blocking(findings, rules, [("spec/b/c.md", None)]),
+                         [("unclassified", "ZZ-1")])
 
 
 if __name__ == "__main__":

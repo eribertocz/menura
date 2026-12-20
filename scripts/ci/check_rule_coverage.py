@@ -4,9 +4,13 @@ Reads the rule IDs of `spec/INDEX.md` and lists every behavioral rule ID that no
 case cites in its `rules`, and every process rule ID that no CI workflow and no item of the
 `review-pr` skill cites (spec/README.md Conventions). A citation of an item `X.n` also covers
 rule `X`, but never a rule with a letter suffix such as `X.na`. A citation of `X.na` covers
-`X.na` and, like `X.n`, rule `X`, but never its sibling `X.n`. Rule IDs whose prefix is in neither list are reported as unclassified.
+`X.na` and, like `X.n`, rule `X`, but never its sibling `X.n`.
 
-The check fails only for uncovered rule IDs defined in a file of the coverage scope,
+The behavioral, process and backlog prefixes are read from the lists of `spec/README.md`
+Conventions, never from a copy of this script (CS-2.6d). A rule ID of any specification file, in
+the coverage scope or not, whose prefix is in neither list fails the check.
+
+Apart from those, the check fails only for uncovered rule IDs defined in a file of the coverage scope,
 `spec/coverage-scope.txt` (CS-2.6); every other finding is reported only. A scope entry is a path
 from the repository root (`spec/08-conformance-suite.md`), which puts every rule ID of that file in
 scope, or a path followed by rule IDs separated by whitespace, which puts only those rules in scope.
@@ -28,13 +32,17 @@ import sys
 
 import yaml
 
-# Prefixes of spec/README.md Conventions. Backlog items (`F`) are not rules.
-BEHAVIORAL = re.compile(
-    r"^(?:E[0-6][A-Z]?-|(?:STG|CAT|QRY|SEC|PLN|DSC|CHK|MDL|CON|ADD|POP|DER|CTX|SCY|SUM|EXT|EXE|DEV|VS|PLT|VAL|WIN|RNK|SID|BIZ|SQJ)-"
-    r"|OSS-[25](?:\.|$)|ARC-[56](?:\.|$)|(?:MIG|DEP)-)"
-)
-PROCESS = re.compile(r"^(?:[PASQTR]\d|(?:WF|CS|CI)-|OSS-[134](?:\.|$))")
-BACKLOG = re.compile(r"^F\d")
+# CS-2.6d: the label that opens each prefix list of spec/README.md Conventions, in the order a
+# rule is classified. The list is the parenthesis that follows its label.
+CLASS_LISTS = (("behavioral", "**Behavioral rules**"), ("process", "**Process rules**"), ("backlog", "Backlog items"))
+LIST_TOKEN = re.compile(r"`([^`]+)`")
+# Prefix forms: `E0…E6` (a range of stages), `E0` (a stage and its sub-stages, `E0A`), `OSS-2` (an
+# area with one number), `STG` (an area) and `P` (a letter followed directly by a number).
+PREFIX_RANGE = re.compile(r"([A-Z]+)(\d+)(?:…|\.\.\.)\1?(\d+)")
+STAGE_PREFIX = re.compile(r"[A-Z]+\d")
+NUMBERED_AREA_PREFIX = re.compile(r"[A-Z]+-\d+")
+AREA_PREFIX = re.compile(r"[A-Z]{2,}")
+LETTER_PREFIX = re.compile(r"[A-Z]")
 
 INDEX_RULE = re.compile(r"^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|[^|]*\|\s*rule\s*\|\s*([^|\s]+)\s*\|\s*$")
 INDEX_ROOT = "spec/"
@@ -113,14 +121,56 @@ def scope_rules(scope, rules):
     return {rule for file, rule in rules if file in whole_files or (file, rule) in listed}
 
 
-def classify(rule):
-    """`behavioral`, `process`, `backlog` or `unclassified`, by prefix."""
-    if BEHAVIORAL.match(rule):
-        return "behavioral"
-    if PROCESS.match(rule):
-        return "process"
-    if BACKLOG.match(rule):
-        return "backlog"
+class RuleClassError(Exception):
+    """spec/README.md has no prefix list of a class, or a list holds a token that is no prefix."""
+
+
+def read_rule_classes(readme_text):
+    """The prefix patterns of each class of spec/README.md Conventions (CS-2.6d).
+
+    Returns `(class, patterns)` pairs in CLASS_LISTS order. Raises RuleClassError when a list is
+    missing or empty, or holds a token that is no prefix form.
+    """
+    classes = []
+    for kind, label in CLASS_LISTS:
+        start = readme_text.find(label)
+        opening = readme_text.find("(", start) if start >= 0 else -1
+        closing = readme_text.find(")", opening) if opening >= 0 else -1
+        tokens = LIST_TOKEN.findall(readme_text[opening:closing]) if closing >= 0 else []
+        if not tokens:
+            raise RuleClassError(f"spec/README.md has no list of {kind} prefixes after `{label}`")
+        classes.append((kind, tuple(pattern for token in tokens for pattern in prefix_patterns(token))))
+    return tuple(classes)
+
+
+def prefix_patterns(token):
+    """The patterns of one token of a prefix list; a range such as `E0…E6` gives one per stage."""
+    match = PREFIX_RANGE.fullmatch(token)
+    if match:
+        letters, first, last = match.groups()
+        return [prefix_pattern(f"{letters}{number}") for number in range(int(first), int(last) + 1)]
+    return [prefix_pattern(token)]
+
+
+def prefix_pattern(token):
+    """The pattern of the rule IDs a prefix names, by the forms of PREFIX_RANGE's comment."""
+    escaped = re.escape(token)
+    if STAGE_PREFIX.fullmatch(token):
+        return re.compile(rf"^{escaped}[A-Z]?-")
+    if NUMBERED_AREA_PREFIX.fullmatch(token):
+        return re.compile(rf"^{escaped}[a-z]?(?:\.|$)")
+    if AREA_PREFIX.fullmatch(token):
+        return re.compile(rf"^{escaped}-")
+    if LETTER_PREFIX.fullmatch(token):
+        return re.compile(rf"^{escaped}\d")
+    raise RuleClassError(f"spec/README.md: `{token}` is not a rule prefix")
+
+
+def classify(rule, classes):
+    """`behavioral`, `process`, `backlog` or `unclassified`, by the prefixes of `classes`."""
+    for kind, patterns in classes:
+        if any(pattern.match(rule) for pattern in patterns):
+            return kind
     return "unclassified"
 
 
@@ -229,46 +279,48 @@ def invalid_exemptions(exempt, rules):
     return problems
 
 
-def coverage_counts(rules, test_citations, exempt):
+def coverage_counts(rules, classes, test_citations, exempt):
     """How many rule IDs a test covers (CS-2.6a), and how many an exemption covers (CS-2.6b)."""
-    by_test = sum(1 for _, rule in rules if is_covered_by_test(rule, test_citations))
+    by_test = sum(1 for _, rule in rules if is_covered_by_test(rule, classes, test_citations))
     by_exemption = len({rule for _, rule in rules} & {rule for rule, _ in exempt})
     return by_test, by_exemption
 
 
-def is_covered_by_test(rule, test_citations):
+def is_covered_by_test(rule, classes, test_citations):
     """Whether a test name covers `rule`: only a behavioral rule (CS-2.6a)."""
-    return classify(rule) == "behavioral" and is_covered(rule, test_citations)
+    return classify(rule, classes) == "behavioral" and is_covered(rule, test_citations)
 
 
-def uncovered(rules, case_citations, process_citations, test_citations=(), exempt=()):
+def uncovered(rules, classes, case_citations, process_citations, test_citations=(), exempt=()):
     """The uncovered rule IDs of `(file, rule)` pairs, as `(kind, rule)` pairs in index order.
 
     A rule listed in `exempt` is covered (CS-2.6b); a behavioral rule is also covered by
-    `test_citations` (CS-2.6a); a process rule never is.
+    `test_citations` (CS-2.6a); a process rule never is. A rule of no class is always a finding,
+    exempt or not (CS-2.6d).
     """
     test_citations = set(test_citations)
     exempted = {rule for rule, _ in exempt}
     findings = []
     for _, rule in rules:
-        kind = classify(rule)
-        if rule in exempted:
+        kind = classify(rule, classes)
+        if kind == "unclassified":
+            findings.append((kind, rule))
+        elif rule in exempted:
             continue
-        if kind == "behavioral" and not (
-            is_covered(rule, case_citations) or is_covered_by_test(rule, test_citations)
+        elif kind == "behavioral" and not (
+            is_covered(rule, case_citations) or is_covered_by_test(rule, classes, test_citations)
         ):
             findings.append((kind, rule))
         elif kind == "process" and not is_covered(rule, process_citations):
             findings.append((kind, rule))
-        elif kind == "unclassified":
-            findings.append((kind, rule))
     return findings
 
 
-def in_scope(findings, rules, scope):
-    """The findings whose rule is in the coverage scope."""
+def blocking(findings, rules, scope):
+    """The findings that fail the check: those in the coverage scope (CS-2.6), and every rule of
+    no class wherever it is defined (CS-2.6d)."""
     selected = scope_rules(scope, rules)
-    return [(kind, rule) for kind, rule in findings if rule in selected]
+    return [(kind, rule) for kind, rule in findings if rule in selected or kind == "unclassified"]
 
 
 def read_texts(paths):
@@ -325,13 +377,18 @@ def test_citations(root):
 def main():
     root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     rules = index_rules((root / "spec" / "INDEX.md").read_text(encoding="utf-8"))
+    try:
+        classes = read_rule_classes((root / "spec" / "README.md").read_text(encoding="utf-8"))
+    except RuleClassError as error:
+        print(f"::error title=rule-coverage::CS-2.6d: {error}")
+        sys.exit(1)
     scope = scope_files((root / "spec" / "coverage-scope.txt").read_text(encoding="utf-8"))
     exempt_path = root / "spec" / "coverage-exempt.txt"
     exempt = exempt_rules(exempt_path.read_text(encoding="utf-8")) if exempt_path.is_file() else []
     tests = test_citations(root)
-    findings = uncovered(rules, *citations(root), tests, exempt)
-    blocking = in_scope(findings, rules, scope)
-    report(findings, set(blocking))
+    findings = uncovered(rules, classes, *citations(root), tests, exempt)
+    failing = blocking(findings, rules, scope)
+    report(findings, set(failing))
     unknown_files = unknown_scope_files(scope, rules)
     for path in unknown_files:
         print(f"::error title=rule-coverage::CS-2.6: scope entry `{path}` names no file of spec/INDEX.md")
@@ -344,18 +401,18 @@ def main():
     problems = invalid_exemptions(exempt, rules)
     for rule, problem in problems:
         print(f"::error title=rule-coverage::CS-2.6b: exemption `{rule}`: {problem}")
-    by_test, by_exemption = coverage_counts(rules, tests, exempt)
+    by_test, by_exemption = coverage_counts(rules, classes, tests, exempt)
     print(
         f"::notice title=rule-coverage::{by_test} rule IDs covered by tests (CS-2.6a), "
         f"{by_exemption} by exemption (CS-2.6b)"
     )
-    level = "error" if blocking else "notice"
+    level = "error" if failing else "notice"
     print(
         f"::{level} title=rule-coverage::{len(findings)} of {len(rules)} rule IDs uncovered; "
-        f"{len(blocking)} in the coverage scope ({len(scope)} entries, "
+        f"{len(failing)} failing the check ({len(scope)} scope entries, "
         f"{len(scope_rules(scope, rules))} rule IDs)"
     )
-    sys.exit(1 if blocking or unknown_files or unknown_rules or problems else 0)
+    sys.exit(1 if failing or unknown_files or unknown_rules or problems else 0)
 
 
 if __name__ == "__main__":
