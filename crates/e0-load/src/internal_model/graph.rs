@@ -11,7 +11,7 @@ use menura_model::internal_model::{
 
 use super::assembly::Assembly;
 use super::datasets::by_name;
-use super::located::{declared, descriptions, location_of, normalized, written};
+use super::located::{declared, location_of, normalized, written};
 use crate::cardinality::Cardinality;
 use crate::outline::RelationshipOutline;
 use crate::relationships::paths::reachability;
@@ -59,7 +59,7 @@ pub(super) fn relationship(
                 from_time: written(&declaration.from_time),
                 population: written(&declaration.population),
             }),
-        descriptions: descriptions(assembly.document, &outline.pointer),
+        descriptions: assembly.descriptions(&outline.pointer),
         query_errors: assembly.usability.codes(&outline.pointer),
         location: location_of(assembly.document, &outline.pointer),
     }

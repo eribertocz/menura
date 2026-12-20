@@ -7,21 +7,22 @@ use menura_model::expression::{
 };
 
 use super::calls::{CallArguments, exactly};
-use super::{Parsed, Parser};
+use super::{Node, Parsed, Parser};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
 use crate::lexer::Symbol;
 use crate::vocabulary::{is_keyword, simple_aggregate, simple_aggregate_name};
 
 impl Parser<'_> {
     /// An aggregate call named `word`, or `None` when `word` names no aggregate.
-    pub(super) fn aggregate_call(&mut self, word: &str, start: Span) -> Parsed<Option<Expression>> {
-        let call = if let Some(function) = percentile_function(word) {
+    pub(super) fn aggregate_call(&mut self, word: &str, start: Span) -> Parsed<Option<Node>> {
+        let (call, mut parts) = if let Some(function) = percentile_function(word) {
             self.position += 2;
             self.percentile(function, start)?
         } else if let Some(function) = simple_aggregate(word) {
             self.position += 2;
             let arguments = self.call_arguments()?;
-            self.simple_aggregate(function, arguments, start)?
+            let depth = arguments.depth;
+            (self.simple_aggregate(function, arguments, start)?, depth)
         } else {
             return Ok(None);
         };
@@ -30,12 +31,18 @@ impl Parser<'_> {
                 "WITHIN GROUP outside PERCENTILE_CONT and PERCENTILE_DISC",
             )));
         }
-        let filter = self.filter()?;
+        let filter = self.filter()?.map(|condition| {
+            parts = parts.max(condition.depth);
+            condition.expression
+        });
         if self.keyword_at(0, "OVER") {
             let operands = aggregate_operands(call, filter);
-            return self.windowed_call(start, operands).map(Some);
+            return self.windowed_call(start, operands, parts).map(Some);
         }
-        Ok(Some(Expression::Aggregate { call, filter }))
+        Ok(Some(Node {
+            depth: self.depth_over(parts)?,
+            expression: Box::new(Expression::Aggregate { call, filter }),
+        }))
     }
 
     /// `COUNT(*)`, `SUM(DISTINCT x)`, `COUNT(DISTINCT x)` or `FUNCTION(x)` (E0F-9.4).
@@ -70,13 +77,18 @@ impl Parser<'_> {
     }
 
     /// `PERCENTILE_…(fraction) WITHIN GROUP (ORDER BY ordering [ASC | DESC] [NULLS FIRST |
-    /// NULLS LAST])`, after its `(`. `NULLS …` has no effect (E0F-10.5).
-    fn percentile(&mut self, function: PercentileFunction, start: Span) -> Parsed<AggregateCall> {
+    /// NULLS LAST])`, after its `(`, and the depth of its deeper part. `NULLS …` has no effect
+    /// (E0F-10.5).
+    fn percentile(
+        &mut self,
+        function: PercentileFunction,
+        start: Span,
+    ) -> Parsed<(AggregateCall, usize)> {
         let name = match function {
             PercentileFunction::Continuous => "PERCENTILE_CONT",
             PercentileFunction::Discrete => "PERCENTILE_DISC",
         };
-        let arguments = self.plain_arguments()?;
+        let (arguments, arguments_depth) = self.plain_arguments()?;
         let [fraction] = exactly(name, arguments, start.to(self.previous_span()))?;
         if !(self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP")) {
             return Err(self.error_here(ExpressionErrorKind::UnsupportedConstruct(
@@ -86,7 +98,7 @@ impl Parser<'_> {
         self.position += 2;
         self.expect_symbol(Symbol::LeftParenthesis)?;
         let sort_start = self.next_span();
-        let mut items = self.sort_items()?;
+        let (mut items, items_depth) = self.sort_items()?;
         self.expect_symbol(Symbol::RightParenthesis)?;
         let (Some((ordering, direction)), true) = (items.pop(), items.is_empty()) else {
             return Err(ExpressionError::new(
@@ -96,24 +108,28 @@ impl Parser<'_> {
                 sort_start.to(self.previous_span()),
             ));
         };
-        Ok(AggregateCall::Percentile {
+        let call = AggregateCall::Percentile {
             function,
             fraction: Box::new(fraction),
             ordering: Box::new(ordering),
             direction,
-        })
+        };
+        Ok((call, arguments_depth.max(items_depth)))
     }
 
-    /// `ORDER BY item [, item …]`, each `expression [ASC | DESC] [NULLS FIRST | NULLS LAST]`.
-    pub(super) fn sort_items(&mut self) -> Parsed<Vec<(Expression, SortDirection)>> {
+    /// `ORDER BY item [, item …]`, each `expression [ASC | DESC] [NULLS FIRST | NULLS LAST]`
+    /// and a part of the construct that holds it, and the depth of the deepest expression.
+    pub(super) fn sort_items(&mut self) -> Parsed<(Vec<(Expression, SortDirection)>, usize)> {
         self.expect_keyword("ORDER")?;
         self.expect_keyword("BY")?;
         let mut items = Vec::new();
+        let mut depth = 0;
         loop {
-            let expression = self.expression()?;
-            items.push((expression, self.sort_direction()));
+            let node = self.part(Self::expression)?;
+            depth = depth.max(node.depth);
+            items.push((*node.expression, self.sort_direction()));
             if !self.eat_symbol(Symbol::Comma) {
-                return Ok(items);
+                return Ok((items, depth));
             }
         }
     }
@@ -134,16 +150,16 @@ impl Parser<'_> {
         direction
     }
 
-    /// An optional `FILTER (WHERE condition)`.
-    pub(super) fn filter(&mut self) -> Parsed<Option<Box<Expression>>> {
+    /// An optional `FILTER (WHERE condition)`, the condition a part of the call.
+    pub(super) fn filter(&mut self) -> Parsed<Option<Node>> {
         if !(self.keyword_at(0, "FILTER") && self.symbol_at(1, Symbol::LeftParenthesis)) {
             return Ok(None);
         }
         self.position += 2;
         self.expect_keyword("WHERE")?;
-        let condition = self.expression()?;
+        let condition = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
-        Ok(Some(Box::new(condition)))
+        Ok(Some(condition))
     }
 }
 

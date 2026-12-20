@@ -1,0 +1,7 @@
+id: biz-1-2-display-name-001
+rules: [BIZ-1.2, BIZ-6.1.1, E0C-02]
+model: biz-1-2-display-name-001
+expect:
+  outcome: load_error
+  error: E0C-02
+  location: {document: model, pointer: /semantic_model/0/metrics/0/custom_extensions/0/data}

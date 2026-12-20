@@ -4,6 +4,14 @@
 # platforms. Every job is named exactly as its check in CI-1; a job with a matrix adds its
 # platform in parentheses.
 #
+# Shared runners (CI-6): the first job, `changes`, decides whether a pull request is a text-only
+# change (CI-6.2). On a text-only pull request the jobs that build or test the code skip their work
+# and still report under their own names; a push to main runs every job, so the tag commit always
+# has every result (CI-4.5). There is no trigger path filter. `platforms` starts only after
+# `conformance-wrappers` passed on the same commit (CI-6.3). Every job sets `timeout-minutes`, and
+# only a push to main writes a cache, under a key with the toolchain and the hash of Cargo.lock
+# (CI-6.4).
+#
 # Tool versions are pinned so that the same commit always gets the same verdict.
 name: ci
 
@@ -15,19 +23,74 @@ on:
 permissions:
   contents: read
 
+# CI-6.1: one group per workflow and pull request (per commit on main); a new push to a pull
+# request cancels the runs of its earlier commits.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 env:
   RUST_TOOLCHAIN: "1.97.0"
   CARGO_DENY_VERSION: "0.20.2"
   CARGO_TERM_COLOR: always
+  # Incremental compilation state only makes the cached target directories larger; turning it
+  # off changes no compiler output and no check verdict.
+  CARGO_INCREMENTAL: "0"
+  # What each Rust job restores and, on a push to main, saves: the cargo registry, git
+  # dependencies and the job's build outputs. Restore and save must name the same paths.
+  CARGO_CACHE_PATHS: |
+    ~/.cargo/registry/index
+    ~/.cargo/registry/cache
+    ~/.cargo/git/db
+    target
+  # The dependencies job builds nothing in `target`; it keeps the cargo-deny binary instead, so
+  # that `cargo install` of the same pinned version finds it installed instead of compiling it.
+  CARGO_DENY_CACHE_PATHS: |
+    ~/.cargo/registry/index
+    ~/.cargo/registry/cache
+    ~/.cargo/git/db
+    ~/.cargo/bin/cargo-deny
+    ~/.cargo/.crates.toml
+    ~/.cargo/.crates2.json
 
 jobs:
+  # CI-6.2: decides from the files the pull request changes whether it is a text-only change.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      text_only: ${{ steps.decide.outputs.text_only }}
+    steps:
+      - name: Check out the commit with the history of the pull request, without file contents
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Test the decision
+        run: python3 -m unittest discover -s scripts/ci -p 'test_text_only_change.py' -v
+      - name: Decide whether the pull request is a text-only change (CI-6.2)
+        id: decide
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python3 -I scripts/ci/text_only_change.py "$EVENT_NAME" "$BASE_SHA" "$HEAD_SHA"
+          else
+            python3 -I scripts/ci/text_only_change.py "$EVENT_NAME"
+          fi
+
   format:
     name: format
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -43,6 +106,11 @@ jobs:
   lint:
     name: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -52,14 +120,33 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component clippy
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Run clippy with every warning denied (Q2, Q3, Q4, Q7)
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run clippy on the conformance runner without DuckDB, as the platforms job builds it (PLT-1.2)
         run: cargo clippy --locked -p menura-conformance-runner --no-default-features --all-targets -- -D warnings
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   unsafe:
     name: unsafe
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -77,6 +164,11 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -86,12 +178,31 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Run every test (T2, T5)
         run: cargo test --locked --all-targets
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   dependencies:
     name: dependencies
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -101,14 +212,33 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_DENY_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Install cargo-deny
         run: cargo install cargo-deny --locked --version "$CARGO_DENY_VERSION"
       - name: Check the allowlist, banned I/O crates, licenses, sources and advisories (A1, A2)
         run: cargo deny --locked check
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_DENY_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   dependency-graph:
     name: dependency-graph
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -126,6 +256,11 @@ jobs:
   conformance:
     name: conformance
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -135,6 +270,13 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Test the runner (CS-2.1, CS-2.2, CS-4.2, CS-4.3)
         run: cargo test --locked -p menura-conformance-runner
       - name: Run every case with non-default DuckDB settings and report per rule ID (CS-4.1, CS-4.2, CS-4.3)
@@ -159,10 +301,22 @@ jobs:
           name: ci-summary-conformance
           path: ${{ runner.temp }}/summary/conformance.json
           if-no-files-found: error
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   conformance-clickhouse:
     name: conformance-clickhouse
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     services:
       clickhouse:
         # The pinned long-term-support release of E6-7.10. `TZ` gives the server a time zone
@@ -187,6 +341,13 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       # `cargo run` puts the downloaded libduckdb on the library path, as in the `conformance` job.
       - name: Run every plan case on ClickHouse with the E6-7.8 settings reversed in the session (E6-7.10, CS-2.3a)
         shell: bash
@@ -208,10 +369,22 @@ jobs:
           name: ci-summary-conformance-clickhouse
           path: ${{ runner.temp }}/summary/conformance-clickhouse.json
           if-no-files-found: error
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   ossie-suites:
     name: ossie-suites
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -221,6 +394,13 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       # The scheduled ossie-watch job runs the same tests; running them here fails the pull
       # request that makes them stale, such as one that moves the tracked commit (OSS-4.4).
       - name: Test the Apache Ossie watch and the tracked commit against the vendored files (OSS-4.1, OSS-4.4)
@@ -238,10 +418,18 @@ jobs:
           name: ci-summary-ossie-suites
           path: ${{ runner.temp }}/summary/ossie-suites.json
           if-no-files-found: error
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   rule-coverage:
     name: rule-coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -259,6 +447,7 @@ jobs:
   index:
     name: index
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -270,6 +459,7 @@ jobs:
   examples:
     name: examples
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -288,6 +478,7 @@ jobs:
   contracts:
     name: contracts
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the commit with its full history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -309,6 +500,11 @@ jobs:
   agent-smoke:
     name: agent-smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     # ARC-6.7: the agent smoke test never blocks a release (7.1).
     continue-on-error: true
     steps:
@@ -320,16 +516,35 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Test the script
         run: python3 -m unittest discover -s scripts/ci -p 'test_agent_smoke.py' -v
       - name: Build menura-mcp in release
         run: cargo build --locked --release -p menura-mcp
       - name: Drive menura-mcp with the fixed client script (ARC-6.7, PLN-5.4, PLN-5.4a)
         run: python3 -I scripts/ci/agent_smoke.py target/release/menura-mcp
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   benchmarks:
     name: benchmarks
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -339,6 +554,13 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Install Valgrind (R7)
         run: |
           sudo apt-get update
@@ -351,10 +573,22 @@ jobs:
         run: target/release/menura-benchmarks wall-clock
       - name: Count instructions, check the sweep and the baseline (R3, R7)
         run: target/release/menura-benchmarks instructions benchmarks/baseline.json
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   conformance-wrappers:
     name: conformance-wrappers
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     env:
       MATURIN_VERSION: "1.16.0"
     steps:
@@ -366,6 +600,13 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Test the Python check
         run: python3 -m unittest discover -s scripts/ci -p 'test_wrapper_parity.py' -v
       - name: Build menura, menura-mcp and the parity check in release
@@ -402,12 +643,28 @@ jobs:
           name: ci-summary-conformance-wrappers
           path: ${{ runner.temp }}/summary/conformance-wrappers.json
           if-no-files-found: error
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   platforms:
     name: platforms (${{ matrix.platform }})
-    runs-on: ${{ matrix.runner }}
-    # The digests of the Linux CLI outputs come from conformance-wrappers (PLT-1.2).
-    needs: conformance-wrappers
+    # CI-6.3: on a text-only pull request every step skips its work, so the job takes a Linux
+    # runner instead of a macOS or Windows one; the check name keeps the platform.
+    runs-on: ${{ needs.changes.outputs.text_only == 'true' && 'ubuntu-latest' || matrix.runner }}
+    timeout-minutes: 60
+    # The digests of the Linux CLI outputs come from conformance-wrappers (PLT-1.2), and the
+    # macOS and Windows runners start only after that Linux job passed on the same commit (CI-6.3).
+    # On a text-only pull request the job still runs, so that each platform reports its own check
+    # name, and every step skips its work (CI-6.2).
+    needs: [changes, conformance-wrappers]
+    if: ${{ !cancelled() && (needs.conformance-wrappers.result == 'success' || needs.changes.outputs.text_only == 'true') }}
+    env:
+      TEXT_ONLY: ${{ needs.changes.outputs.text_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -419,19 +676,35 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Report a text-only change, whose work is skipped (CI-6.2)
+        if: env.TEXT_ONLY == 'true'
+        run: echo "::notice title=text-only change (CI-6.2)::every step of this job skips its work"
       - name: Check out the commit
+        if: env.TEXT_ONLY != 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install the Rust toolchain
+        if: env.TEXT_ONLY != 'true'
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        if: env.TEXT_ONLY != 'true'
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ matrix.platform }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ matrix.platform }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Test the crates core, cli and mcp (PLT-1.1, PLT-1.3, PLT-1.4, PLT-1.5, PLT-1.6)
+        if: env.TEXT_ONLY != 'true'
         run: cargo test --locked -p menura-core -p menura-cli -p menura-mcp
       - name: Test the conformance runner without DuckDB (PLT-1.2)
+        if: env.TEXT_ONLY != 'true'
         run: cargo test --locked -p menura-conformance-runner --no-default-features
       - name: Test the platform set and the compatibility matrix (PLT-1.1, CI-4.2, CI-4.3)
+        if: env.TEXT_ONLY != 'true'
         run: >-
           "$(command -v python3 || command -v python)" -m unittest discover -s scripts/ci
           -p "test_platforms.py" -v
@@ -439,20 +712,24 @@ jobs:
           -p "test_compatibility_matrix.py" -v
       # Without the `duckdb` feature the conformance tools link no libduckdb: no SQL is executed.
       - name: Build menura, menura-mcp and the compile-only checks in release, without DuckDB
+        if: env.TEXT_ONLY != 'true'
         run: >-
           cargo build --locked --release --no-default-features
           -p menura-cli -p menura-mcp -p menura-conformance-runner
           --bin menura --bin menura-mcp --bin conformance-compile-only --bin wrapper-parity
       - name: Compile every case and compare each output with its golden file, without executing SQL and with no pending case (PLT-1.2, PLT-1.6)
+        if: env.TEXT_ONLY != 'true'
         run: |
           set -o pipefail
           target/release/conformance-compile-only conformance | tee "$RUNNER_TEMP/compile-only-report.txt"
       - name: Download the digests of the Linux CLI outputs (PLT-1.2)
+        if: env.TEXT_ONLY != 'true'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: cli-digests
           path: ${{ runner.temp }}/linux
       - name: Run every case through the CLI and the MCP server, documents identical to core and CLI digests identical to Linux (ARC-6.9, PLT-1.2, PLT-1.4)
+        if: env.TEXT_ONLY != 'true'
         run: |
           suffix=""
           if [ "$RUNNER_OS" = "Windows" ]; then suffix=".exe"; fi
@@ -461,20 +738,34 @@ jobs:
             --manifest "$RUNNER_TEMP/wrapper-parity.json" --work "$RUNNER_TEMP/wrapper-parity" \
             --check-digests "$RUNNER_TEMP/linux/cli-digests.txt"
       - name: Summarize the run with the counts of its compile-only run (CI-4.2, CI-4.3)
+        if: env.TEXT_ONLY != 'true'
         run: >-
           "$(command -v python3 || command -v python)" -I scripts/ci/compatibility_matrix.py
           summarize platforms "${{ matrix.platform }}" "$RUNNER_TEMP/compile-only-report.txt"
           --output "$RUNNER_TEMP/summary/platforms.json"
       - name: Upload the summary for the compatibility matrix (CI-4)
+        if: env.TEXT_ONLY != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ci-summary-platforms-${{ matrix.platform }}
           path: ${{ runner.temp }}/summary/platforms.json
           if-no-files-found: error
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: env.TEXT_ONLY != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   stubs:
     name: stubs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -484,6 +775,13 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Install the validator of the examples job
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -494,10 +792,18 @@ jobs:
         run: cargo build --locked --release --bin menura
       - name: Run menura between the catalog and executor stubs, every document validated (A6)
         run: '"$RUNNER_TEMP/venv/bin/python" -I scripts/ci/stubs_end_to_end.py target/release/menura'
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   determinism:
     name: determinism
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -507,7 +813,21 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           rustup default "$RUST_TOOLCHAIN"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Build the determinism check in release
         run: cargo build --locked --release -p menura-conformance-runner --bin determinism
       - name: Compile every case in two processes, keys reordered in the second, byte-identical (PLN-2.4, P3)
         run: target/release/determinism conformance --work "$RUNNER_TEMP/determinism"
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}

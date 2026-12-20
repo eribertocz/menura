@@ -1,0 +1,6 @@
+id: biz-6-1-4-deprecated-001
+rules: [BIZ-6.1.4, BIZ-1.1]
+model: sid-biz-full
+expect:
+  outcome: integrity_checks
+  document: biz-6-1-4-deprecated-001.document.json

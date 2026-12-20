@@ -1,0 +1,7 @@
+id: biz-6-1-1-empty-synonyms-001
+rules: [BIZ-6.1.1, E0C-03, BIZ-6.1.4]
+model: biz-6-1-1-empty-synonyms-001
+expect:
+  outcome: load_error
+  error: E0C-03
+  location: {document: model, pointer: /semantic_model/0/metrics/0/custom_extensions/0/data}

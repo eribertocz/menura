@@ -145,6 +145,7 @@ pub fn policy(
         condition: Some(tree(condition)),
         roles: roles.map(role_names),
         exempt_roles: exempt_roles.map(role_names),
+        id: None,
         location: located(POLICY_POINTER),
     }
 }

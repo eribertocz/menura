@@ -179,7 +179,10 @@ fn dep_3_5_a_base_reads_its_summaries_and_a_summary_the_visibility_of_its_base()
 #[test]
 fn dep_3_5_only_dataset_entries_carry_sources_and_the_document_follows_its_schema() {
     let document = propagated_summaries();
-    assert_eq!(document.contract_version.to_string(), "1.1.0");
+    assert_eq!(
+        document.contract_version,
+        ContractKind::ModelDependencies.latest_version()
+    );
     assert!(
         document
             .datasets

@@ -19,13 +19,16 @@ const SLICE_VERSION: ContractVersion = ContractVersion {
     patch: 0,
 };
 
-/// The extension keys whose elements the slice compiles, each in data version 1 (DSC-4.2).
-const EXTENSIONS: [&str; 10] = [
+/// The extension keys whose elements the slice compiles, each in data version 1, `id` and
+/// `business` included although they change no compilation result (DSC-4.2).
+const EXTENSIONS: [&str; 12] = [
     "access",
     "additivity",
     "aggregate",
+    "business",
     "context",
     "derived",
+    "id",
     "populations",
     "rankings",
     "row_access",
@@ -66,7 +69,9 @@ pub(super) fn capabilities() -> Result<Capabilities, InternalError> {
             .collect(),
         functions: vec![
             CompilerFunction::Compile,
+            CompilerFunction::Dependencies,
             CompilerFunction::Describe,
+            CompilerFunction::Diff,
             CompilerFunction::Explain,
             CompilerFunction::IntegrityChecks,
             CompilerFunction::Load,
@@ -123,6 +128,26 @@ mod tests {
     }
 
     #[test]
+    fn dsc_4_2_dependencies_and_diff_are_listed_in_sorted_order() {
+        let profile = capabilities().unwrap();
+        let names: Vec<String> = profile
+            .functions
+            .iter()
+            .map(|function| {
+                serde_json::to_value(function)
+                    .unwrap()
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect();
+        assert!(names.contains(&"dependencies".to_owned()));
+        assert!(names.contains(&"diff".to_owned()));
+        assert!(names.windows(2).all(|pair| pair[0] < pair[1]));
+        assert_eq!(names.len(), 10);
+    }
+
+    #[test]
     fn dsc_4_2_the_window_extension_is_listed_once_window_queries_compile() {
         let profile = capabilities().unwrap();
         let window = profile
@@ -142,6 +167,19 @@ mod tests {
             .find(|entry| entry.key == "rankings")
             .expect("the rankings extension");
         assert_eq!(rankings.versions, [1]);
+    }
+
+    #[test]
+    fn dsc_4_2_business_and_id_are_listed_in_data_version_1() {
+        let profile = capabilities().unwrap();
+        for key in ["business", "id"] {
+            let entry = profile
+                .extensions
+                .iter()
+                .find(|entry| entry.key == key)
+                .expect("the metadata extension");
+            assert_eq!(entry.versions, [1]);
+        }
     }
 
     #[test]

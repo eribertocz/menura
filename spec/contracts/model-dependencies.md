@@ -1,6 +1,6 @@
 # Contract: model dependencies and model diff
 
-**Contract version:** model dependencies 1.1.0, model diff 1.0.0 · **Owner:** `menura` · **Producer:** compiler (`dependencies`, `diff`) · **Consumers:** impact analysis (Mergus), modelers, editors
+**Contract version:** model dependencies 1.2.0, model diff 1.1.0 · **Owner:** `menura` · **Producer:** compiler (`dependencies`, `diff`) · **Consumers:** impact analysis (Mergus), modelers, editors
 
 ## DEP-1 Purpose
 
@@ -28,6 +28,7 @@ Each entry has:
 | `object` | `dataset:<name>`, `relationship:<name>`, `field:<dataset>.<field>`, `metric:<name>` (a dataset-scoped metric of the development format, `metric:<dataset>.<metric>`, as a query names it, QRY-3.2) or `policy:<dataset>.<policy>`, with normalized names (E0H-1.1, PLN-7.2) |
 | `kind` | Metrics only: `base`, `derived` or `context`, as in the model description (DSC-2) |
 | `definition_hash` | The element's definition hash (DEP-3.10) |
+| `id` | From contract version 1.2.0, present only when the element declares a stable id (SID-4.1), written as declared |
 | `usable` | `false` for an element E0 marked unusable (E0-4.1) |
 | `query_error_code` | Present only when `usable` is `false`: the code a query that reads the element gets (E0-4.1) |
 | `model_inputs` | Model elements it depends on (DEP-3.4 to DEP-3.8), without itself, written and ordered as in PLN-4.4, with `dataset` as a fourth kind before `field` |
@@ -41,7 +42,7 @@ Each entry has:
 |---|---|
 | `producer` | The compiler build |
 | `old_model_hash`, `new_model_hash` | The `model_hash` of each compared document |
-| `changes[]` | `{object, change}`, `change` being `added`, `removed` or `changed` (DEP-4) |
+| `changes[]` | `{object, change}`, `change` being `added`, `removed` or `changed` (DEP-4); from contract version 1.1.0, the two entries of a rename also have `renamed_to` or `renamed_from`, and `definition_changed` (SID-5.3); one `object` can then appear twice, `removed` then `added`, when its id changed (SID-3.2, SID-5.4) |
 
 ## DEP-3 Rules
 
@@ -54,11 +55,11 @@ Each entry has:
 - **DEP-3.7** **Metric.** `model_inputs` holds every metric it reads, transitively (derived inputs, and context and window bases), and every field those metrics read, directly or through other fields: in expressions and `FILTER` conditions, a context metric's `time_dimension` and `remove` fields, a window metric's `time_dimension`, and a semi-additive metric's `over`, `entity` and population fields; with the `model_inputs` of each such field. `physical_inputs` and `security_policies` are the unions of those of these fields.
 - **DEP-3.8** **Relationship and policy.** A relationship's `model_inputs` holds its join-key fields with their `model_inputs`, and `physical_inputs` their columns; its `security_policies` is empty. A policy's `model_inputs` holds its dataset and the fields its condition reads, directly or through other fields, without the `model_inputs` of those fields; `physical_inputs` their columns; its `security_policies` is empty. A policy's dependents are found through `security_policies`, whose entry `<dataset>.<policy>` names the object `policy:<dataset>.<policy>`; `model_inputs` never holds a policy.
 - **DEP-3.9** **No query content.** Nothing in the document depends on a query: paths chosen by a query, its dimensions and filters, and the summaries a plan may use are not dependencies. A plan's lineage (PLN-4) gives them for one query.
-- **DEP-3.10** **Definition hash.** The definition hash of a dataset, relationship, field, metric or row policy is a hash (E0H-3.1) of that element's own normalized tree: for a field, its expression and logical type; for a metric, its expression and extensions; for a dataset, its `source`, keys, `access` and extensions other than its fields, metrics and policies; for a relationship, its datasets and keys; for a policy, its condition, roles and exemptions. It never covers labels, descriptions, `ai_context`, another element's definition, or the element's position in the document. An unusable element's hash also covers its own query error codes, but not those propagated from the elements it reads (E0-4.2a), so an upstream change is not reported as a change of its dependents.
+- **DEP-3.10** **Definition hash.** The definition hash of a dataset, relationship, field, metric or row policy is a hash (E0H-3.1) of that element's own normalized tree: for a field, its expression and logical type; for a metric, its expression and extensions; for a dataset, its `source`, keys, `access` and extensions other than its fields, metrics and policies; for a relationship, its datasets and keys; for a policy, its condition, roles and exemptions. It also covers the element's own normalized name, so renaming an element changes its hash. It never covers labels, descriptions, `ai_context`, the element's stable `id` (SID-3.4) or its `business` metadata (BIZ-5.2), another element's definition, or the element's position in the document: for a metric, "its extensions", and for a dataset, "extensions other than its fields, metrics and policies", exclude the keys `id` and `business`, and a policy's `id` is not part of it. An unusable element's hash also covers its own query error codes, but not those propagated from the elements it reads (E0-4.2a), so an upstream change is not reported as a change of its dependents.
 
 ## DEP-4 Diff
 
-- **DEP-4.1** `diff(old, new)` is a pure function of two model-dependency documents as `dependencies` produces them. It reads only `model_hash` and the `object` and `definition_hash` of each entry.
-- **DEP-4.2** An `object` only in `new` is `added`; only in `old`, `removed`; in both with a different `definition_hash`, `changed`. A renamed element is removed and added. An element whose inputs changed but whose own definition did not is not listed: the dependency graph gives its impact.
-- **DEP-4.3** `changes` is ordered by kind (`dataset`, `relationship`, `field`, `metric`, `policy`), then by `object` as in DEP-3.2. Two documents of the same model give `changes: []`.
+- **DEP-4.1** `diff(old, new)` is a pure function of two model-dependency documents as `dependencies` produces them. It reads only `model_hash` and the `object`, `definition_hash` and `id` of each entry.
+- **DEP-4.2** An `object` only in `new` is `added`; only in `old`, `removed`; in both with a different `definition_hash`, `changed`. A renamed element is removed and added. When entries carry stable ids, they are paired and classified as SID-5 states: a renamed element whose two versions declare the same id has its two entries linked as a rename, and two entries with the same `object` whose ids differ are a removal and an addition (SID-3.2). An element whose inputs changed but whose own definition did not is not listed: the dependency graph gives its impact.
+- **DEP-4.3** `changes` is ordered by kind (`dataset`, `relationship`, `field`, `metric`, `policy`), then by `object` as in DEP-3.2. Two documents of the same model give `changes: []`. Entries with the same `object` are ordered as SID-5.5 states.
 - **DEP-4.4** The CLI command `menura diff` loads the two models, computes their dependencies and returns their diff (ARC-5.6).

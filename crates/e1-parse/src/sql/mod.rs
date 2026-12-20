@@ -60,13 +60,7 @@ struct WrittenQuery {
 pub(crate) fn sql_tree(sql: &str, time: QueryTime) -> Result<QueryTree, ParseError> {
     let (tokens, lexical) = tokenize(sql);
     let end = lexical.map_or(sql.len(), |error| error.offset);
-    let lexical = lexical.map(|error| {
-        unparsable(
-            sql,
-            error.offset,
-            &format!("the {} is not closed", error.element),
-        )
-    });
+    let lexical = lexical.map(|error| unparsable(sql, error.offset, error.problem));
     let written = written_query(sql, &tokens, end, lexical)?;
     checked_tree(sql, &tokens, written, time).map_err(ParseError::from)
 }
@@ -236,5 +230,10 @@ fn query_filter(sql: &str, filter: &SqlExpression) -> Result<QueryFilter, Failur
         origin: location(sql, filter.start),
         expression: tree.clone(),
         windowed_calls: Vec::new(),
+        literal_origins: filter
+            .literal_offsets
+            .iter()
+            .map(|offset| location(sql, *offset))
+            .collect(),
     })
 }

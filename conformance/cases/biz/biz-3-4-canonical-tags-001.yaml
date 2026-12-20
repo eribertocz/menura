@@ -1,0 +1,6 @@
+id: biz-3-4-canonical-tags-001
+rules: [BIZ-3.4]
+model: sid-biz-full
+expect:
+  outcome: integrity_checks
+  document: biz-3-4-canonical-tags-001.document.json

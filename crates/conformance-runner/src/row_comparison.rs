@@ -1,12 +1,12 @@
 //! Compares the rows a plan returns with the expected `rows` of a case (CS-2.4): NULLs equal,
-//! integers and decimals exactly, floats within `tolerance` (relative), every other value by its
-//! CON-4 text, and the row order as declared.
+//! integers and decimals exactly, floats within `tolerance` (relative) with a NaN equal to a NaN
+//! (CS-2.4a), every other value by its CON-4 text, and the row order as declared.
 
 use duckdb::types::Value;
 use menura_contracts::types::compiled_plan::ResultColumn;
 
 use crate::case::{Expectation, RowOrder};
-use crate::cells::{Cell, actual_cell, describe_rows, expected_cell};
+use crate::cells::{Cell, actual_cell, describe_rows, expected_cell, floats_equal};
 use crate::csv_rows::{CsvField, CsvRows};
 use crate::execution::StatementResult;
 
@@ -159,10 +159,8 @@ fn rows_equal(actual: &[Cell], expected: &[Cell], tolerance: Option<f64>) -> boo
 }
 
 fn cells_equal(actual: &Cell, expected: &Cell, tolerance: Option<f64>) -> bool {
-    match (actual, expected, tolerance) {
-        (Cell::Float(value), Cell::Float(wanted), Some(tolerance)) => {
-            (value - wanted).abs() <= tolerance * value.abs().max(wanted.abs())
-        }
+    match (actual, expected) {
+        (Cell::Float(value), Cell::Float(wanted)) => floats_equal(*value, *wanted, tolerance),
         _ => actual == expected,
     }
 }
@@ -202,7 +200,7 @@ fn cells_of_expected(
             row.iter()
                 .zip(schema)
                 .map(|(field, column)| {
-                    expected_cell(field.as_deref(), &column.logical_type)
+                    expected_cell(field, &column.logical_type)
                         .map_err(|reason| format!("line {line} of the rows file: {reason}"))
                 })
                 .collect()

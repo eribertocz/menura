@@ -21,8 +21,10 @@ mod printer;
 pub mod typing;
 mod vocabulary;
 mod windowed;
+mod written_order;
 
 pub use error::{ExpressionCode, ExpressionError, ExpressionErrorKind, Span};
-pub use parser::{parse, parse_filter};
+pub use parser::{check_grammar, parse, parse_filter, parse_with_literal_spans};
 pub use printer::print;
 pub use windowed::{FilterExpression, WindowedCall};
+pub use written_order::number_literals;

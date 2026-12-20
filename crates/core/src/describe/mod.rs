@@ -6,6 +6,7 @@ mod capabilities;
 mod datasets;
 mod graph;
 mod listing;
+mod metadata;
 pub(crate) mod metrics;
 mod steps;
 
@@ -87,8 +88,8 @@ fn description(handle: &Handle, security_context: &[u8]) -> Result<ModelDescript
         contract_version: ContractKind::ModelDescription.latest_version(),
         model_hash: model.hash().clone(),
         security_fingerprint: context.fingerprint(),
-        datasets: datasets::described_datasets(&listing, model.hash()),
-        metrics: metrics::described_metrics(&listing, &graph, model.hash()),
+        datasets: datasets::described_datasets(&listing, model.hash())?,
+        metrics: metrics::described_metrics(&listing, &graph, model.hash())?,
         ambiguous_paths: Some(graph.ambiguous_paths()),
         capabilities: Some(capabilities::capabilities()?),
     })

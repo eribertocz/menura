@@ -31,6 +31,7 @@ fn metric(name: &str, pointer: &str) -> QueryMetric {
         output_name: OutputName::from_reference(&metric_reference),
         kind: QueryMetricKind::Reference(metric_reference),
         origin: at(pointer),
+        literal_origins: Vec::new(),
     }
 }
 
@@ -40,6 +41,7 @@ fn every_element() -> QueryTreeParts {
             expression: true_literal(),
             windowed_calls: Vec::new(),
             origin: at("/query/filter"),
+            literal_origins: Vec::new(),
         }],
         time_grains: Vec::new(),
         date_range: Some(QueryDateRange {
@@ -163,6 +165,7 @@ fn e1_5_keeps_every_element_with_its_origin() {
         output_name: OutputName::new("double_revenue"),
         kind: QueryMetricKind::Inline(true_literal()),
         origin: at("/query/metrics/1"),
+        literal_origins: Vec::new(),
     };
     let tree = QueryTree::wide_table(
         vec![grained],

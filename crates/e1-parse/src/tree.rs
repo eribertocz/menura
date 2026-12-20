@@ -74,6 +74,7 @@ fn metric(index: usize, item: &MetricItem) -> Result<QueryMetric, ParseError> {
         output_name: output_name(alias, &reference),
         kind: QueryMetricKind::Reference(reference),
         origin: at(&origin),
+        literal_origins: Vec::new(),
     })
 }
 

@@ -2,10 +2,16 @@
 //!
 //! Normalization happens by construction: the lexer drops whitespace and comments, keywords are
 //! matched without regard to ASCII case, and parentheses produce no node.
+//!
+//! Every step returns the depth of the syntax tree it read (E0F-2.2), parentheses included, so
+//! the bound is checked exactly where each construct ends. Recursion is guarded as well: a part
+//! of a construct is read only while the constructs already open leave room for it, so no
+//! input can nest the parser deeper than the bound.
 
 mod aggregates;
 mod calls;
 mod dates;
+mod grammar;
 mod literals;
 mod operators;
 mod primary;
@@ -20,6 +26,27 @@ use crate::windowed::{FilterExpression, WindowedCall};
 
 /// The result of one parsing step.
 type Parsed<T> = Result<T, ExpressionError>;
+
+/// The deepest syntax tree an expression may have (E0F-2.2).
+const MAXIMUM_DEPTH: usize = 256;
+
+/// An expression read from the text, with the depth of its syntax tree (E0F-2.2).
+///
+/// The tree is boxed, so that results stay small (see [`crate::ExpressionError`]).
+struct Node {
+    expression: Box<Expression>,
+    depth: usize,
+}
+
+impl Node {
+    /// A literal, a reference or another construct without parts: depth 1.
+    fn leaf(expression: Expression) -> Node {
+        Node {
+            expression: Box::new(expression),
+            depth: 1,
+        }
+    }
+}
 
 /// Parses `ANSI_SQL` expression text into its normalized tree.
 ///
@@ -39,6 +66,32 @@ type Parsed<T> = Result<T, ExpressionError>;
 /// ```
 pub fn parse(text: &str) -> Result<Expression, ExpressionError> {
     Parser::new(text, None).whole_text()
+}
+
+/// Reads `text` with the grammar (E0F-2.1), the depth bound of E0F-2.2 and the exclusion of
+/// window functions (E0F-2.4) only: any other construct outside the subset is read as the
+/// grammar reads it, and reading goes on, so that a later problem of the grammar, of depth or
+/// a window function is still found.
+///
+/// # Errors
+///
+/// The first problem from left to right (E0F-9.1): `E0F-01` when the grammar rejects the
+/// text, `E0F-02` when its syntax tree passes the bound ([`ExpressionErrorKind::TooDeep`]) or
+/// at a windowed call ([`ExpressionErrorKind::WindowFunction`]).
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{ExpressionCode, ExpressionErrorKind, check_grammar};
+/// assert!(check_grammar("RANDOM() + 1").is_ok());
+/// assert_eq!(check_grammar("RANDOM() + 1 1").unwrap_err().code(), ExpressionCode::Unparsable);
+/// let window = check_grammar("RANDOM() + SUM(1) OVER ()").unwrap_err();
+/// assert_eq!(window.kind(), &ExpressionErrorKind::WindowFunction);
+/// ```
+pub fn check_grammar(text: &str) -> Result<(), ExpressionError> {
+    let mut parser = Parser::new(text, None);
+    parser.reading = Reading::Grammar;
+    parser.whole_text().map(drop)
 }
 
 /// Parses the text of a query filter (E1-3.2): as [`parse`], except that a windowed call (a
@@ -69,15 +122,52 @@ pub fn parse_filter(text: &str) -> Result<FilterExpression, ExpressionError> {
     })
 }
 
-/// The parser's state: the tokens, the index of the next one, and, in a query filter, the
-/// windowed calls read so far.
+/// Parses `ANSI_SQL` expression text as [`parse`] does, and returns with the tree the span of
+/// each of its number literals in the text, in written order: the order of
+/// [`number_literals`](crate::number_literals), so that a problem located at a literal can be
+/// located in the text (E0F-3.1).
+///
+/// # Errors
+///
+/// The errors of [`parse`].
+///
+/// # Examples
+///
+/// ```
+/// use menura_expressions::{Span, parse_with_literal_spans};
+/// let (_, spans) = parse_with_literal_spans("a > 10 AND b < 2.5").unwrap();
+/// assert_eq!(spans, [Span { start: 4, end: 6 }, Span { start: 15, end: 18 }]);
+/// ```
+pub fn parse_with_literal_spans(text: &str) -> Result<(Expression, Vec<Span>), ExpressionError> {
+    let mut parser = Parser::new(text, None);
+    let expression = parser.whole_text()?;
+    Ok((expression, parser.literal_spans))
+}
+
+/// The parser's state: the tokens, the index of the next one, the constructs open around it,
+/// and, in a query filter, the windowed calls read so far.
 struct Parser<'text> {
     text: &'text str,
     tokens: Vec<Token>,
     position: usize,
+    /// The constructs known to enclose the next token: a lower bound of its depth.
+    open: usize,
     /// `Some` in a query filter, where a windowed call is recorded; `None` where it is an
     /// error.
     windowed_calls: Option<Vec<WindowedCall>>,
+    /// Whether the constructs outside the subset are rejected or only read.
+    reading: Reading,
+    /// The spans of the number literals read so far, in written order.
+    literal_spans: Vec<Span>,
+}
+
+/// What the parser checks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reading {
+    /// The grammar, the depth bound and the subset (E0F-2.2).
+    Subset,
+    /// The grammar and the depth bound only ([`check_grammar`]).
+    Grammar,
 }
 
 impl<'text> Parser<'text> {
@@ -86,17 +176,58 @@ impl<'text> Parser<'text> {
             text,
             tokens: tokenize(text),
             position: 0,
+            open: 0,
             windowed_calls,
+            reading: Reading::Subset,
+            literal_spans: Vec::new(),
         }
     }
 
     /// One expression that spans the whole text.
     fn whole_text(&mut self) -> Parsed<Expression> {
-        let expression = self.expression()?;
+        let node = self.expression()?;
         if self.peek().is_some() {
             return Err(self.unexpected("an operator or the end of the expression"));
         }
-        Ok(expression)
+        Ok(*node.expression)
+    }
+
+    /// Reads a part of a construct with `read`, one level deeper.
+    ///
+    /// # Errors
+    ///
+    /// `E0F-02` before reading when the part cannot fit: the open constructs, the construct
+    /// itself and a leaf of the part already pass the bound.
+    fn part<T>(&mut self, read: impl FnOnce(&mut Self) -> Parsed<T>) -> Parsed<T> {
+        if self.open + 2 > MAXIMUM_DEPTH {
+            return Err(too_deep(self.next_span()));
+        }
+        self.open += 1;
+        let result = read(self);
+        self.open -= 1;
+        result
+    }
+
+    /// The depth of a construct whose deepest direct part has depth `parts`.
+    ///
+    /// # Errors
+    ///
+    /// `E0F-02` when the construct, with the constructs open around it, passes the bound; it
+    /// is located at the token just read, where reading stops.
+    fn depth_over(&self, parts: usize) -> Parsed<usize> {
+        let depth = parts + 1;
+        if self.open + depth > MAXIMUM_DEPTH {
+            return Err(too_deep(self.previous_span()));
+        }
+        Ok(depth)
+    }
+
+    /// `node` as a construct of its own, such as a parenthesized expression.
+    fn wrapped(&self, node: Node) -> Parsed<Node> {
+        Ok(Node {
+            depth: self.depth_over(node.depth)?,
+            expression: node.expression,
+        })
     }
 }
 
@@ -202,4 +333,14 @@ impl Parser<'_> {
         self.position += 1;
         Ok(identifier)
     }
+}
+
+/// `E0F-02` for an expression that passes the depth bound where reading stops, at `span`.
+fn too_deep(span: Span) -> ExpressionError {
+    ExpressionError::new(
+        ExpressionErrorKind::TooDeep {
+            maximum: MAXIMUM_DEPTH,
+        },
+        span,
+    )
 }

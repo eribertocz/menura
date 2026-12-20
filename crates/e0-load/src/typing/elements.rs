@@ -97,7 +97,7 @@ pub(super) fn record<'model>(
         Ok(typed) => {
             found.types.insert(&element.pointer, typed);
         }
-        Err(Stop::Problem { code, message }) => {
+        Err(Stop::Problem { code, message, .. }) => {
             found.findings.push(finding(element, kind, code, message));
         }
         Err(Stop::ReportedElsewhere) => {}

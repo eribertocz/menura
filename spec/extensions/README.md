@@ -12,6 +12,8 @@ deprecated and migrated.
 | Context modifiers | `context` | Metric | [context.md](context.md) |
 | Window metrics | `window` | Metric | [window.md](window.md) |
 | Ranking | `rankings` | Query | [ranking.md](ranking.md) |
+| Stable identifiers | `id` | Dataset, Field, Relationship, Metric; `row_access` entry | [id.md](id.md) |
+| Business metadata | `business` | Dataset, Field, Metric | [business.md](business.md) |
 | Security | `security_context`; `access`, `row_access` | Model; Dataset | [security.md](security.md) |
 | Summaries | `aggregate` | Dataset | [summaries.md](summaries.md) |
 | Validity | `valid_to_bound`, `open_end` of `populations`; `temporal` | Dataset; Relationship | [validity.md](validity.md) |

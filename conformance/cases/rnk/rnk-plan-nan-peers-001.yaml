@@ -1,0 +1,20 @@
+id: rnk-plan-nan-peers-001
+rules: [RNK-4.1, RNK-4.3, RNK-7.4]
+model: rnk-nan
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.2.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["scores.player"]
+    metrics:
+      - {"metric": "best_score", "alias": "best_score"}
+    nonportable_extensions:
+      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "best_score", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
+expect:
+  outcome: "plan"
+  sql: rnk-plan-nan-peers-001.sql
+  sql_clickhouse: rnk-plan-nan-peers-001.clickhouse.sql
+  row_order: "any"
+  rows: rnk-plan-nan-peers-001.csv

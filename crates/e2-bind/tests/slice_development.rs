@@ -5,6 +5,7 @@
 #[cfg(test)]
 mod support;
 
+use menura_contracts::normalize_unquoted_identifier;
 use menura_contracts::types::common::Grain;
 use menura_model::internal_model::{
     ContextMetric, ContextModifier, DeclaredAdditivity, FieldPath, InternalModel, Metric,
@@ -29,7 +30,7 @@ fn read_through_agg(metric: &mut Metric, input: &str) {
     metric.expression = Some(metric_aggregate(input));
     let mut read = classification(&["ORDERS"]);
     let input_name = input.rsplit('.').next().unwrap_or(input);
-    read.inputs = vec![name(&input_name.to_uppercase())];
+    read.inputs = vec![name(&normalize_unquoted_identifier(input_name))];
     metric.classification = Some(read);
 }
 
@@ -37,7 +38,7 @@ fn read_through_agg(metric: &mut Metric, input: &str) {
 fn context_over(metric: &mut Metric, base: &str) {
     read_through_agg(metric, base);
     metric.context = Some(ContextMetric {
-        base: name(&base.to_uppercase()),
+        base: name(&normalize_unquoted_identifier(base)),
         modifier: period_to_date(),
     });
 }

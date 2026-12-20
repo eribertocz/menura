@@ -4,13 +4,17 @@
 use std::collections::HashMap;
 
 use menura_model::expression::Expression;
-use menura_model::internal_model::{TypedValue, ValueType};
+use menura_model::internal_model::{Descriptions, TypedValue, ValueType};
+use serde_json::{Map, Value as Json};
 
 use super::ModelInput;
 use super::index::ModelIndex;
+use super::located::{descriptions, extension_json_form};
 use super::trees::compiled;
 use super::usability::Usability;
 use crate::expressions::ExpressionPlace;
+use crate::extensions::business::BUSINESS;
+use crate::extensions::stable_ids::ID;
 use crate::outline::ModelOutline;
 use crate::pointer::JsonPointer;
 use crate::read::Node;
@@ -29,6 +33,9 @@ pub(super) struct Assembly<'model, 'document> {
     pub(super) usability: Usability,
     variants: HashMap<&'model JsonPointer, CompiledVariant<'document>>,
     types: HashMap<&'model JsonPointer, &'model TypedElement>,
+    /// The extension keys of the entry of ours of each object that has one; E0.c succeeded, so
+    /// an object has at most one (E0C-2.2).
+    extensions: HashMap<&'model JsonPointer, &'model Map<String, Json>>,
 }
 
 impl<'model, 'document> Assembly<'model, 'document> {
@@ -57,6 +64,24 @@ impl<'model, 'document> Assembly<'model, 'document> {
                 .chain(&input.derived_typing.elements)
                 .map(|element| (&element.pointer, element))
                 .collect(),
+            extensions: input
+                .extensions
+                .entries
+                .iter()
+                .map(|entry| (&entry.object_pointer, &entry.extensions))
+                .collect(),
+        }
+    }
+
+    /// The descriptions of the element at `pointer`, with the `id` and `business` of its entry
+    /// of ours, as declared (E0H-2 "Descriptions", SID-2.3, BIZ-3.6).
+    pub(super) fn descriptions(&self, pointer: &JsonPointer) -> Descriptions {
+        let extensions = self.extensions.get(pointer);
+        let key = |name: &str| extensions.and_then(|members| members.get(name));
+        Descriptions {
+            id: key(ID).and_then(Json::as_str).map(str::to_owned),
+            business: key(BUSINESS).map(extension_json_form),
+            ..descriptions(self.document, pointer)
         }
     }
 

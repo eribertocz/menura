@@ -131,6 +131,188 @@
           "value": ""
         }
       ]
+    },
+    {
+      "name": "move under the same name as two linked entries (SID-5.3)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/changes",
+          "value": [
+            {
+              "object": "field:INVOICES.REBATE",
+              "change": "added",
+              "renamed_from": "field:ORDERS.REBATE",
+              "definition_changed": false
+            },
+            {
+              "object": "field:ORDERS.REBATE",
+              "change": "removed",
+              "renamed_to": "field:INVOICES.REBATE",
+              "definition_changed": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rename with a changed definition (SID-5.3)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/changes",
+          "value": [
+            {
+              "object": "metric:GROSS_REVENUE",
+              "change": "removed",
+              "renamed_to": "metric:REVENUE",
+              "definition_changed": true
+            },
+            {
+              "object": "metric:REVENUE",
+              "change": "added",
+              "renamed_from": "metric:GROSS_REVENUE",
+              "definition_changed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "removed and added entries of one object (SID-5.5)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/changes",
+          "value": [
+            {
+              "object": "metric:BILLED",
+              "change": "removed"
+            },
+            {
+              "object": "metric:BILLED",
+              "change": "added"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "renamed_from on a removed entry (SID-5.3)",
+      "valid": false,
+      "keywords": [
+        "allOf",
+        "if",
+        "then",
+        "const"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/changes/2/renamed_from",
+          "value": "metric:TOTAL"
+        },
+        {
+          "op": "add",
+          "path": "/changes/2/definition_changed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "renamed_to on an added entry (SID-5.3)",
+      "valid": false,
+      "keywords": [
+        "allOf",
+        "if",
+        "then",
+        "const"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/changes/0/renamed_to",
+          "value": "field:INVOICES.REBATE"
+        },
+        {
+          "op": "add",
+          "path": "/changes/0/definition_changed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "rename without definition_changed (SID-5.3)",
+      "valid": false,
+      "keywords": [
+        "allOf",
+        "then",
+        "required"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/changes/0/renamed_from",
+          "value": "field:INVOICES.REBATE"
+        }
+      ]
+    },
+    {
+      "name": "definition_changed without a rename (SID-5.3)",
+      "valid": false,
+      "keywords": [
+        "allOf",
+        "then",
+        "anyOf"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/changes/1/definition_changed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "renamed_from without a kind (SID-5.3)",
+      "valid": false,
+      "keywords": [
+        "pattern"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/changes/0/renamed_from",
+          "value": "REBATE"
+        },
+        {
+          "op": "add",
+          "path": "/changes/0/definition_changed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "definition_changed is text (SID-5.3)",
+      "valid": false,
+      "keywords": [
+        "type"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/changes/0/renamed_from",
+          "value": "field:INVOICES.REBATE"
+        },
+        {
+          "op": "add",
+          "path": "/changes/0/definition_changed",
+          "value": "no"
+        }
+      ]
     }
   ]
 }

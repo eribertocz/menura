@@ -1,6 +1,8 @@
 //! The tokens of a SQL text: enough to find its clauses and items (E1-4). Each expression is
 //! then read by the E0F-9 parser of `menura-expressions`, from its own slice of the text.
 
+use crate::aliases::has_control_character;
+
 /// What a token is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum TokenKind {
@@ -44,14 +46,14 @@ impl Token {
     }
 }
 
-/// A text the tokens cannot cover: the byte offset where the failing element starts, and what
-/// it is.
+/// A text the tokens cannot cover: the byte offset where the failing element starts, and why
+/// it cannot be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct LexicalError {
     /// Offset of the first byte of the element.
     pub(super) offset: usize,
-    /// The element, such as "text literal".
-    pub(super) element: &'static str,
+    /// Why the element cannot be read, such as "the text literal is not closed".
+    pub(super) problem: &'static str,
 }
 
 /// The tokens of `sql`, without whitespace and comments (E0F-9.3: `-- …` and `/* … */`, which
@@ -61,20 +63,20 @@ pub(super) fn tokenize(sql: &str) -> (Vec<Token>, Option<LexicalError>) {
     let mut start = 0;
     while let Some(character) = sql.get(start..).and_then(|rest| rest.chars().next()) {
         let rest = sql.get(start..).unwrap_or_default();
-        let error = |element| LexicalError {
+        let error = |problem| LexicalError {
             offset: start,
-            element,
+            problem,
         };
         let skipped = match skipped_length(rest, character) {
             Ok(skipped) => skipped,
-            Err(element) => return (tokens, Some(error(element))),
+            Err(problem) => return (tokens, Some(error(problem))),
         };
         let length = if let Some(length) = skipped {
             length
         } else {
             let (kind, length) = match token_at(rest, character) {
                 Ok(token) => token,
-                Err(element) => return (tokens, Some(error(element))),
+                Err(problem) => return (tokens, Some(error(problem))),
             };
             tokens.push(Token {
                 kind,
@@ -99,23 +101,28 @@ fn skipped_length(rest: &str, first: char) -> Result<Option<usize>, &'static str
     }
     if rest.starts_with("/*") {
         let end = rest.get(2..).and_then(|after| after.find("*/"));
-        return end.map(|end| Some(end + 4)).ok_or("block comment");
+        return end
+            .map(|end| Some(end + 4))
+            .ok_or("the block comment is not closed");
     }
     Ok(None)
 }
 
 /// The token that starts `rest`, whose first character is `first`, and its length in bytes;
-/// the unterminated element otherwise.
+/// why it cannot be read otherwise.
 fn token_at(rest: &str, first: char) -> Result<(TokenKind, usize), &'static str> {
     if first == '\'' {
         return quoted_length(rest, '\'')
             .map(|length| (TokenKind::Text, length))
-            .ok_or("text literal");
+            .ok_or("the text literal is not closed");
     }
     if first == '"' {
-        return quoted_length(rest, '"')
-            .map(|length| (TokenKind::QuotedIdentifier, length))
-            .ok_or("delimited identifier");
+        let length = quoted_length(rest, '"').ok_or("the delimited identifier is not closed")?;
+        // No engine can be handed a name with a control character (E1-2.2).
+        if rest.get(..length).is_some_and(has_control_character) {
+            return Err("the delimited identifier contains a control character");
+        }
+        return Ok((TokenKind::QuotedIdentifier, length));
     }
     if first.is_alphabetic() || first == '_' {
         let length = rest

@@ -1,0 +1,7 @@
+id: e0-read-nesting-bound-004
+rules: [E0A-2.4]
+model: e0-read-nesting-bound-004
+expect:
+  outcome: load_error
+  error: E0A-02
+  location: {document: model, pointer: "", line: 26, column: 9}

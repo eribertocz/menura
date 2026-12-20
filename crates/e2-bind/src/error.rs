@@ -38,6 +38,9 @@ pub enum BindCode {
     /// The E0.f code of a typing problem in a filter, `E0F-03` to `E0F-08`; `E0F-06` for a
     /// filter that is not boolean (row 12b, E2-3.6).
     FilterType(TypingCode),
+    /// The E0.f code of a typing problem in a SQL `SELECT` item over `AGG(…)` terms,
+    /// `E0F-03` to `E0F-08` (row 12b, E1-4.2).
+    ItemType(TypingCode),
     /// `E2-01`: a time grain or a date range on a field that is not a time field (E2-3.4).
     NotTimeField,
     /// `EQRY-09`: a time grain on a field that is not a dimension, or a second grain for one
@@ -85,7 +88,7 @@ impl BindCode {
             Self::DeferredWindowedMetric => "E_DEFERRED_WINDOWED_METRIC",
             Self::AmbiguousMeasureGrain => "E_AMBIGUOUS_MEASURE_GRAIN",
             Self::Unusable(code) => code.as_str(),
-            Self::FilterType(code) => code.as_str(),
+            Self::FilterType(code) | Self::ItemType(code) => code.as_str(),
             Self::NotTimeField => "E2-01",
             Self::TimeGrainNotDimension => "EQRY-09",
             Self::UnknownOrderOutput => "EQRY-10",

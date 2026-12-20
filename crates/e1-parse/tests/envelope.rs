@@ -23,6 +23,41 @@ fn e1_2_2_text_that_is_not_json_is_invalid_query_with_line_and_column() {
 }
 
 #[test]
+fn con_1_e1_2_2_a_query_with_time_zone_twice_is_invalid_query_at_the_root() {
+    let text = r#"{"contract": "menura.query", "contract_version": "1.1.0",
+        "time_zone": "UTC",
+        "time_zone": "Europe/Madrid", "query": {"dimensions": ["orders.region"]}}"#;
+    let Err(error) = parse_query(text) else {
+        panic!("expected an error");
+    };
+    assert_eq!(error.code, ParseErrorCode::InvalidQuery);
+    assert_eq!(error.pointer, "");
+    assert_eq!(error.line_column.map(|(line, _)| line), Some(3));
+}
+
+#[test]
+fn con_1_e1_2_2_an_escaped_repeated_name_is_invalid_query_before_the_contract() {
+    let text = r#"{"contract": "menura.catalog_schema", "contract_version": "9.0.0",
+        "time_zone": "UTC", "time\u005Fzone": "UTC", "query": {"dimensions": ["orders.region"]}}"#;
+    let Err(error) = parse_query(text) else {
+        panic!("expected an error");
+    };
+    assert_eq!(error.code, ParseErrorCode::InvalidQuery);
+    assert_eq!(error.pointer, "");
+}
+
+#[test]
+fn con_1_e1_2_2_a_repeated_name_inside_the_query_is_invalid_query() {
+    let text = r#"{"contract": "menura.query", "contract_version": "1.1.0", "time_zone": "UTC",
+        "query": {"dimensions": ["orders.region"], "dimensions": []}}"#;
+    let Err(error) = parse_query(text) else {
+        panic!("expected an error");
+    };
+    assert_eq!(error.code, ParseErrorCode::InvalidQuery);
+    assert_eq!(error.pointer, "");
+}
+
+#[test]
 fn e1_2_2_missing_contract_is_eqry_08_at_contract() {
     let mut document = wide_table_query();
     document

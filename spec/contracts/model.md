@@ -36,6 +36,8 @@ custom_extensions:
 | `access` (with optional `fields`), `row_access` | Dataset | [security](../extensions/security.md) |
 | `aggregate` | Dataset | [summaries](../extensions/summaries.md) |
 | `temporal` | Relationship | [validity](../extensions/validity.md) |
+| `id` | Dataset, Field, Relationship, Metric (model and dataset metrics); member of a `row_access` entry | [id](../extensions/id.md) |
+| `business` | Dataset, Field, Metric (model and dataset metrics) | [business](../extensions/business.md) |
 
 ## MDL-3 Hash
 

@@ -4,15 +4,15 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.4.0**: the 1.3.0 feature set (the 1.2.2 features: temporal validity, the
-> executor contract, `sql_metrics` in `describe`, `sources` in the model dependencies,
-> SQL-form lookup by position, [roadmap 7.2](spec/07-roadmap.md), the 1.2.1 fixes and the
-> `.ost` conformance suites; integrity-checks contract 1.5.0 with `coverage_grain` and `base`
-> on every `summary` check, #700 and #702), plus tracking of the Apache Ossie development
-> line `d4a0393` (#716, #718): relationship `cardinality` (OSS-5.3), `display_name` and
-> `extended_metadata` kept but not compiled (OSS-5.4), and `nonportable_dialects`;
-> `serde_json` updated for RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (#711); and the yanked
-> `serde` 1.0.229 replaced (#719).
+> Status: **1.5.0**: the 1.4.0 feature set (the 1.3.0 features: temporal validity, the
+> executor contract, `sql_metrics` in `describe`, SQL-form lookup by position,
+> [roadmap 7.2](spec/07-roadmap.md), the `.ost` conformance suites and integrity-checks
+> contract 1.5.0; tracking of the Apache Ossie development line `d4a0393`, #716 and #718),
+> plus window metrics: running totals and moving windows (#734, #737, #738); ranking and
+> top N per group (#742, #744); stable element ids, with renames in `menura diff`, and the
+> `business` metadata extension (#750, #765, #766, #771); DuckDB 2.0.1 (#746); and the fixes
+> of the audit of 2026-12-14 (#794), including input bounds, duplicate JSON members and the
+> warning `W0C-42`.
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 

@@ -133,7 +133,7 @@ fn predicate_of(
         .first()
         .map(|filter| &filter.origin)
         .or_else(|| date_range.map(|range| &range.origin));
-    let predicate = terms.into_iter().reduce(and);
+    let predicate = balanced_conjunction(terms);
     if predicate.is_none() && shifted.is_none() {
         return Ok(None);
     }
@@ -256,6 +256,20 @@ fn comparison(operator: BinaryOperator, column: Expression, date: DateValue) -> 
         left: Box::new(column),
         right: Box::new(Expression::Literal(Literal::Date(date))),
     }
+}
+
+/// The conjunction of `terms` in their order, as a balanced tree: its depth grows with the
+/// logarithm of their count, so no later walk of the predicate recurses once per term
+/// (PLN-5.1a). The left half takes the extra term of an odd count, so up to three terms give
+/// the left-leaning tree `(a AND b) AND c`. `None` without terms.
+fn balanced_conjunction(mut terms: Vec<Expression>) -> Option<Expression> {
+    if terms.len() <= 1 {
+        return terms.pop();
+    }
+    let right = terms.split_off(terms.len().div_ceil(2));
+    let left = balanced_conjunction(terms)?;
+    let right = balanced_conjunction(right)?;
+    Some(and(left, right))
 }
 
 /// `left AND right`.
