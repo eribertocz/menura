@@ -59,6 +59,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [04-ossie-conformance.md](04-ossie-conformance.md#L87) | 87 | rule | DEV-8 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L88) | 88 | rule | DEV-9 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L89) | 89 | rule | DEV-10 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L90) | 90 | rule | DEV-11 |
 | [05-engineering-standards.md](05-engineering-standards.md#L1) | 1 | section | 5. Engineering standards |
 | [05-engineering-standards.md](05-engineering-standards.md#L6) | 6 | section | 5.1 Single responsibility |
 | [05-engineering-standards.md](05-engineering-standards.md#L10) | 10 | rule | S1 |
