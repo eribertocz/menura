@@ -165,7 +165,7 @@ impl ExpressionWriter<'_, '_> {
     /// `Nullable`, so it reads its arguments through `ifNull` once NULL is ruled out.
     fn split_part(&mut self, arguments: &[Expression]) -> Result<String, GenerateError> {
         let [text, delimiter, number] = self.exactly(arguments)?;
-        let number = self.literal_integer(number)?;
+        let number = self.inline_integer(number)?;
         let text = self.operand(text)?;
         let delimiter = self.operand(delimiter)?;
         let only_part = if number == 1 { text.as_str() } else { "''" };

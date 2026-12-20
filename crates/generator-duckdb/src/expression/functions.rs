@@ -67,6 +67,14 @@ impl ExpressionWriter<'_, '_> {
             .map_err(|_| self.error(InvariantViolation::MalformedFunctionCall))
     }
 
+    /// The value of a literal integer argument that the SQL writes, such as the `n` of
+    /// `ROUND(x, n)` (E6-4.11), noted as a literal in the comparison trace.
+    pub(super) fn inline_integer(&mut self, expression: &Expression) -> Result<i64, GenerateError> {
+        let value = self.literal_integer(expression)?;
+        self.parameters.note_inlined();
+        Ok(value)
+    }
+
     /// The value of a literal integer argument, such as the `n` of `ROUND(x, n)`, with its
     /// optional sign.
     pub(super) fn literal_integer(&self, expression: &Expression) -> Result<i64, GenerateError> {

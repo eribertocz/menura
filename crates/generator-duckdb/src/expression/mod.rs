@@ -126,6 +126,14 @@ impl<'input, 'statement> ExpressionWriter<'input, 'statement> {
 
     /// The SQL of `expression`, binding its parameters in the order they appear in it.
     pub(crate) fn write(&mut self, expression: &Expression) -> Result<String, GenerateError> {
+        let comparison = self.parameters.enter_expression(expression);
+        let written = self.write_node(expression);
+        self.parameters.leave_expression(comparison);
+        written
+    }
+
+    /// The SQL of `expression`, without noting it in the comparison trace.
+    fn write_node(&mut self, expression: &Expression) -> Result<String, GenerateError> {
         match expression {
             Expression::Literal(literal) => self.literal(literal),
             Expression::Reference(reference) => self.reference(reference),
@@ -219,6 +227,7 @@ impl<'input, 'statement> ExpressionWriter<'input, 'statement> {
             Literals::QueryDates => !matches!(literal, Literal::Date(_)),
         };
         if written || *literal == Literal::Null {
+            self.parameters.note_inlined();
             return Ok(literal_sql(literal));
         }
         let logical_type = self.literal_type(literal)?;

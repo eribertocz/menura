@@ -111,7 +111,7 @@ fn call_arguments(call: &AggregateCall) -> Vec<&Expression> {
 
 /// The direct sub-expressions of `expression`, in written order, except the arguments of an
 /// aggregate call.
-fn operands(expression: &Expression) -> Vec<&Expression> {
+pub(crate) fn operands(expression: &Expression) -> Vec<&Expression> {
     match expression {
         Expression::Literal(_)
         | Expression::Reference(_)
