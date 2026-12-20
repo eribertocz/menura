@@ -113,19 +113,20 @@ Find a rule ID or a section here, then open only that file at that line.
 | [06-development-workflow.md](06-development-workflow.md#L76) | 76 | rule | WF-6.6 |
 | [06-development-workflow.md](06-development-workflow.md#L77) | 77 | rule | WF-6.6a |
 | [06-development-workflow.md](06-development-workflow.md#L78) | 78 | rule | WF-6.7 |
-| [06-development-workflow.md](06-development-workflow.md#L80) | 80 | section | 6.7 Pull request review |
-| [06-development-workflow.md](06-development-workflow.md#L89) | 89 | section | 6.8 Who owns the CI rules |
-| [06-development-workflow.md](06-development-workflow.md#L91) | 91 | rule | WF-8.0 |
-| [06-development-workflow.md](06-development-workflow.md#L103) | 103 | section | 6.9 Language |
-| [06-development-workflow.md](06-development-workflow.md#L105) | 105 | rule | WF-9.1 |
-| [06-development-workflow.md](06-development-workflow.md#L106) | 106 | rule | WF-9.2 |
-| [06-development-workflow.md](06-development-workflow.md#L107) | 107 | rule | WF-9.3 |
-| [06-development-workflow.md](06-development-workflow.md#L109) | 109 | section | 6.10 Version hand-over |
-| [06-development-workflow.md](06-development-workflow.md#L114) | 114 | rule | WF-11.1 |
-| [06-development-workflow.md](06-development-workflow.md#L115) | 115 | rule | WF-11.2 |
-| [06-development-workflow.md](06-development-workflow.md#L116) | 116 | rule | WF-11.3 |
-| [06-development-workflow.md](06-development-workflow.md#L117) | 117 | rule | WF-11.4 |
-| [06-development-workflow.md](06-development-workflow.md#L118) | 118 | rule | WF-11.5 |
+| [06-development-workflow.md](06-development-workflow.md#L79) | 79 | rule | WF-6.8 |
+| [06-development-workflow.md](06-development-workflow.md#L81) | 81 | section | 6.7 Pull request review |
+| [06-development-workflow.md](06-development-workflow.md#L90) | 90 | section | 6.8 Who owns the CI rules |
+| [06-development-workflow.md](06-development-workflow.md#L92) | 92 | rule | WF-8.0 |
+| [06-development-workflow.md](06-development-workflow.md#L104) | 104 | section | 6.9 Language |
+| [06-development-workflow.md](06-development-workflow.md#L106) | 106 | rule | WF-9.1 |
+| [06-development-workflow.md](06-development-workflow.md#L107) | 107 | rule | WF-9.2 |
+| [06-development-workflow.md](06-development-workflow.md#L108) | 108 | rule | WF-9.3 |
+| [06-development-workflow.md](06-development-workflow.md#L110) | 110 | section | 6.10 Version hand-over |
+| [06-development-workflow.md](06-development-workflow.md#L115) | 115 | rule | WF-11.1 |
+| [06-development-workflow.md](06-development-workflow.md#L116) | 116 | rule | WF-11.2 |
+| [06-development-workflow.md](06-development-workflow.md#L117) | 117 | rule | WF-11.3 |
+| [06-development-workflow.md](06-development-workflow.md#L118) | 118 | rule | WF-11.4 |
+| [06-development-workflow.md](06-development-workflow.md#L119) | 119 | rule | WF-11.5 |
 | [07-roadmap.md](07-roadmap.md#L1) | 1 | section | 7. Roadmap |
 | [07-roadmap.md](07-roadmap.md#L8) | 8 | section | 7.1 Path to the MVP |
 | [07-roadmap.md](07-roadmap.md#L27) | 27 | section | 7.1a Gates |
@@ -638,15 +639,20 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0006-plan-outputs-0-7-0.md](decisions/0006-plan-outputs-0-7-0.md#L58) | 58 | section | Consequences |
 | [decisions/0006-plan-outputs-0-7-0.md](decisions/0006-plan-outputs-0-7-0.md#L66) | 66 | section | Rules changed |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L1) | 1 | section | 0007 Agent channels, audience boundary and model dependencies |
-| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L3) | 3 | section | Context |
-| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L7) | 7 | section | Decision |
-| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L17) | 17 | section | Consequences |
-| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L21) | 21 | section | Rules changed |
+| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L5) | 5 | section | Context |
+| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L9) | 9 | section | Decision |
+| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L19) | 19 | section | Consequences |
+| [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L23) | 23 | section | Rules changed |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L1) | 1 | section | 0008 Ontology direction (F23) |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L3) | 3 | section | Context |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L16) | 16 | section | Decision |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L53) | 53 | section | Consequences |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L59) | 59 | section | Rules changed |
+| [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L1) | 1 | section | 0009 Agent channels: corrections to decision 0007 |
+| [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L5) | 5 | section | Context |
+| [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L14) | 14 | section | Decision |
+| [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L23) | 23 | section | Consequences |
+| [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L29) | 29 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
 | [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |
