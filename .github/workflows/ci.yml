@@ -191,6 +191,16 @@ jobs:
           restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Run every test (T2, T5)
         run: cargo test --locked --all-targets
+      # `--all-targets` leaves out doctests (D.17).
+      - name: Run the documentation tests of every crate (T2)
+        run: cargo test --locked --doc --workspace
+      - name: Build the documentation with every warning denied (Q4)
+        env:
+          RUSTDOCFLAGS: -D warnings
+        shell: bash
+        run: |
+          cargo doc --locked --no-deps 2>&1 | tee "$RUNNER_TEMP/doc.log"
+          ! grep -q '^warning' "$RUNNER_TEMP/doc.log"
       # Only a push to main writes a cache, so a pull request never places what another branch reads.
       - name: Save the cargo registry, git dependencies and build outputs (push to main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
