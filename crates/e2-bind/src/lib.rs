@@ -16,6 +16,7 @@ mod canonical;
 mod elements;
 mod error;
 mod explanation;
+mod joins;
 mod model_elements;
 mod named;
 mod names;
@@ -71,7 +72,10 @@ pub fn resolve_and_authorize(
     check_rows_4_to_9(&elements, tree.rankings())?;
     let named = named_elements(tree, &elements);
     let (authorization, subgraph) = resolver.finish();
-    assemble(elements, named, authorization, subgraph)
+    let joins = joins::authorized_joins(tree, &elements)?;
+    let mut query = assemble(elements, named, authorization, subgraph)?;
+    query.joins = joins;
+    Ok(query)
 }
 
 /// Every authorization decision E2 takes on `tree` against `model` for the user of `context`,
@@ -136,6 +140,7 @@ fn assemble(
         authorization,
         subgraph,
         named,
+        joins: None,
     })
 }
 
@@ -182,7 +187,14 @@ fn dimension_kind(
             ResolvedName::Metric(_) => None,
         },
         (Some(expression), reads) => Some(BoundDimensionKind::Expression {
-            dataset: relation?.clone(),
+            dataset: reads
+                .iter()
+                .find_map(|read| match &read.target {
+                    ResolvedName::Field(field) => Some(&field.dataset),
+                    ResolvedName::Metric(_) => None,
+                })
+                .or(relation)?
+                .clone(),
             expression: canonical(expression, &targets(reads))?,
         }),
         (None, _) => None,

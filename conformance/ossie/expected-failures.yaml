@@ -4,8 +4,8 @@
 # `<suite>/<script>#<case id>` for each case of a script with several cases. `reason` says why
 # the case does not pass; `fixed_in` is the roadmap version expected to make it pass: a
 # MAJOR.MINOR.PATCH version with its own row in spec/07-roadmap.md, never a range such as `1.x`
-# (checked by every run). Layer 2 joins arrive in 1.6.0 (#879); CTEs, subqueries, HAVING,
-# subtotals, queries without AGG, USING and NATURAL joins in 1.8.0 (F28).
+# (checked by every run). CTEs, subqueries, HAVING, subtotals, queries without AGG, USING,
+# NATURAL and parenthesized joins arrive in 1.8.0 (F28).
 # `issue` names the issue that will fix the case, once one exists.
 # A stale list fails the build: an entry that names no vendored case (checked by every run), or a
 # case that does not pass and is not listed (checked by `just conformance ossie`). Only the
@@ -43,116 +43,16 @@ query/a16_filtered_window_total:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#888"
-query/b01_many_to_one_no_fan_out:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b02_filter_on_joined_relation:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
 query/b03_top_n_join_as_filter:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: a parenthesized join is outside the SQL subset until 1.8.0 (EQRY-05, SQJ-2.2, F28)
   fixed_in: "1.8.0"
   issue: "#691"
-query/b04_one_side_counted_once:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b05_manager_counted_once#B5:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b05_manager_counted_once#B5a:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b06_range_join_fan_out:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b07_three_way_join_fan_out:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b08_many_to_many_chasm_trap#B8:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b08_many_to_many_chasm_trap#B8a:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b08_many_to_many_chasm_trap#B8b:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b09_inner_join_matched_rows#B9:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b09_inner_join_matched_rows#B9a:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b10_left_join_null_padding#B10:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b10_left_join_null_padding#B10a:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b11_right_join_keeps_non_managers#B11:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b11_right_join_keeps_non_managers#B11a:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b12_full_join_each_row_once#B12:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b12_full_join_each_row_once#B12a:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b13_cross_join_no_inflation#B13:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b13_cross_join_no_inflation#B13a:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b14_ratio_across_relations:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b15_left_join_changes_ratio:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b16_on_filter_keeps_left_rows:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b17_left_join_empty_group:
-  reason: LEFT, RIGHT, FULL and CROSS JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
-query/b18_filter_restricts_one_side_measure:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.6.0"
-  issue: "#879"
 query/b19_nonunique_filter_no_fan_out:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: a parenthesized join is outside the SQL subset until 1.8.0 (EQRY-05, SQJ-2.2, F28)
   fixed_in: "1.8.0"
   issue: "#691"
 query/b20_having_on_one_side_measure:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#691"
 query/commission_percentiles:
@@ -176,7 +76,7 @@ query/decimal_division:
   fixed_in: "1.8.0"
   issue: "#888"
 query/distinct_join:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#888"
 query/greatest_least_null#1:
@@ -200,11 +100,11 @@ query/is_distinct_from#2:
   fixed_in: "1.8.0"
   issue: "#888"
 query/join_without_measures#1:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#3:
-  reason: JOIN and a subquery are outside the SQL subset of version 1 (EQRY-05, F28)
+  reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#5:
@@ -216,7 +116,7 @@ query/join_without_measures#6:
   fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#7:
-  reason: JOIN is outside the SQL subset of version 1 (EQRY-05, F28); the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
+  reason: the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
   fixed_in: "1.8.0"
   issue: "#691"
 query/lag_lead:

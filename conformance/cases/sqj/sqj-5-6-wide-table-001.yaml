@@ -1,0 +1,17 @@
+id: sqj-5-6-wide-table-001
+rules: [SQJ-5.6]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, AGG(e.sum_sal) AS sal FROM sqj.emp AS e LEFT JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-5-6-wide-table-001.sql"
+  sql_clickhouse: "sqj-5-6-wide-table-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-5-6-wide-table-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E5-3.2]

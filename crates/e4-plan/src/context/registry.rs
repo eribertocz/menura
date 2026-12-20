@@ -237,6 +237,7 @@ impl<'query> ContextRegistry<'query> {
             order: Vec::new(),
             limit: None,
             rankings: Vec::new(),
+            joins: None,
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
         };

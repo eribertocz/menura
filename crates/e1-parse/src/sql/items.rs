@@ -9,6 +9,7 @@ use menura_model::expression::{Expression, Identifier, Reference};
 use super::expression::{SqlExpression, parse_expression};
 use super::lexer::Token;
 use super::position::{Failure, missing_alias, outside_subset, unparsable};
+use super::qualified::{ExposedNames, check_one_relation, check_qualified};
 use super::relation::identifier;
 use super::shape::contents;
 
@@ -77,20 +78,31 @@ fn alias(sql: &str, token: &Token) -> Result<Identifier, Failure> {
     identifier(sql, token).ok_or_else(|| unparsable(sql, token.start, "expected an alias after AS"))
 }
 
-/// The kind of `item`.
+/// The kind of `item`; `joined` holds the exposed names of a query with a join.
 ///
 /// # Errors
 ///
 /// The E1-4.12 failure of its expression; `EQRY-05` for an aggregate function or
-/// `USER_ATTRIBUTE`, or an item that mixes field
+/// `USER_ATTRIBUTE`; in a query with a join, for an unqualified reference (SQJ-2.4) or a
+/// non-aggregated item that reads two relations (SQJ-2.6); for an item that mixes field
 /// references with `AGG(…)` terms (E1-4.8); then `EQRY-13` for an item that is not a plain
-/// field reference and has no alias.
-pub(super) fn item_kind(sql: &str, item: &SelectItem) -> Result<ItemKind, Failure> {
+/// field reference and has no alias (SQJ-2.8).
+pub(super) fn item_kind(
+    sql: &str,
+    item: &SelectItem,
+    joined: Option<&ExposedNames>,
+) -> Result<ItemKind, Failure> {
     let expression = &item.expression;
     let tree = expression.tree()?;
     let found = contents(tree);
     if let Some(construct) = found.unsupported {
         return Err(outside_subset(sql, expression.start, construct));
+    }
+    if let Some(names) = joined {
+        check_qualified(sql, expression, tree)?;
+        if !found.metric_aggregate {
+            check_one_relation(sql, expression, tree, names)?;
+        }
     }
     if found.metric_aggregate && found.field_reference {
         return Err(outside_subset(

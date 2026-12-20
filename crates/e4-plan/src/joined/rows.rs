@@ -1,0 +1,263 @@
+//! The joined rows every branch of a query with a join reads (SQJ-5.1 steps 1 to 3): the
+//! visible rows of each relation of `FROM`, one `RelationJoin` per join in text order, the
+//! `WHERE` filter, and the expression dimensions.
+
+use menura_model::expression::Expression;
+use menura_model::internal_model::{Dataset, NormalizedName};
+use menura_representations::bound_query::{BoundJoins, BoundQuery};
+use menura_representations::logical_plan::{
+    AggregateComponent, NamedExpression, Operation, OutputSchema, PlanNode,
+};
+use menura_representations::origin::Origin;
+use menura_representations::paths::Branches;
+
+use super::names::RelationColumns;
+use super::relation_dataset;
+use crate::columns::{column_reference, dimension_column, read_fields};
+use crate::dimensions::{ComputedDimensions, at};
+use crate::error::{InvariantViolation, PlanError};
+use crate::followed::PolicyGraph;
+use crate::nodes::{component_expression, compute_dimensions, filter};
+use crate::policy_visits::RowFilters;
+use crate::query_rows::RowSources;
+use crate::scan::{instance_scan, scan, with_identity};
+use crate::visibility::Visibility;
+
+/// What the joined rows are built from.
+pub(super) struct JoinedRows<'input> {
+    pub(super) query: &'input BoundQuery,
+    pub(super) joins: &'input BoundJoins,
+    pub(super) branches: &'input Branches,
+    pub(super) columns: &'input RelationColumns,
+    pub(super) sources: &'input RowSources<'input>,
+    pub(super) filters: &'input RowFilters,
+}
+
+/// The rows every branch reads, and the `Aggregate` keys over them.
+pub(super) struct SharedRows {
+    /// The joined, filtered rows, with the expression dimensions computed.
+    pub(super) node: PlanNode,
+    /// The key of every dimension, in output order.
+    pub(super) keys: Vec<NamedExpression>,
+}
+
+impl JoinedRows<'_> {
+    /// The shared rows, which read every column the keys, `components`, the `WHERE` filter,
+    /// the `ON` conditions and the row policies need.
+    pub(super) fn shared(
+        &self,
+        components: &[Vec<AggregateComponent>],
+    ) -> Result<SharedRows, PlanError> {
+        let (keys, computed) = self.keys()?;
+        let predicate = self.predicate()?;
+        let conditions = self.conditions()?;
+        let graph = PolicyGraph::new(self.sources.model);
+        let visibility = Visibility {
+            model: self.sources.model,
+            graph: &graph,
+            filters: self.filters,
+            catalog: self.sources.catalog,
+        };
+        let mut read = Vec::new();
+        for key in &keys {
+            read_fields(&key.expression, &mut read);
+        }
+        if let Some(computed) = &computed {
+            read.retain(|name| {
+                !computed
+                    .expressions
+                    .iter()
+                    .any(|dimension| dimension.name.as_str() == name.as_str())
+            });
+            for dimension in &computed.expressions {
+                read_fields(&dimension.expression, &mut read);
+            }
+        }
+        for component in components.iter().flatten() {
+            read_fields(&component_expression(component), &mut read);
+        }
+        for expression in predicate.iter().map(|(expression, _)| expression) {
+            read_fields(expression, &mut read);
+        }
+        for condition in conditions.iter().flatten() {
+            read_fields(condition, &mut read);
+        }
+        read.extend(self.policy_reads(&visibility)?);
+        let mut node = self.relation_rows(0, &read, &visibility)?;
+        for (index, condition) in conditions.into_iter().enumerate() {
+            let right = self.relation_rows(index + 1, &read, &visibility)?;
+            node = self.relation_join(node, right, index, condition)?;
+        }
+        if let Some((predicate, origin)) = predicate {
+            node = filter(node, predicate, origin);
+        }
+        if let Some(computed) = &computed {
+            node = compute_dimensions(node, computed)?;
+        }
+        Ok(SharedRows { node, keys })
+    }
+
+    /// The keys of the dimensions, in output order: a field dimension reads its column, and an
+    /// expression dimension the column that computes it, `menura.dimension_<n>`.
+    fn keys(&self) -> Result<(Vec<NamedExpression>, Option<ComputedDimensions>), PlanError> {
+        let mut keys = Vec::new();
+        let mut computed: Option<ComputedDimensions> = None;
+        let bound = self.query.columns().dimensions();
+        for (position, (dimension, joined)) in bound.zip(&self.joins.dimensions).enumerate() {
+            let fail = |violation| at(violation, &dimension.origin);
+            let expression = self
+                .columns
+                .over_columns(&joined.expression, self.joins)
+                .map_err(fail)?;
+            let expression = if matches!(joined.expression, Expression::Reference(_)) {
+                expression
+            } else {
+                let name = menura_representations::names::ColumnName::new(&format!(
+                    "menura.dimension_{}",
+                    position + 1
+                ));
+                let reference = column_reference(name.as_str()).map_err(fail)?;
+                computed
+                    .get_or_insert_with(|| ComputedDimensions {
+                        expressions: Vec::new(),
+                        origin: dimension.origin.clone(),
+                    })
+                    .expressions
+                    .push(NamedExpression {
+                        name,
+                        expression,
+                        derived: None,
+                    });
+                reference
+            };
+            keys.push(NamedExpression {
+                name: dimension_column(position),
+                expression,
+                derived: None,
+            });
+        }
+        Ok((keys, computed))
+    }
+
+    /// The `WHERE` condition over the plan columns, with its origin, the query, so that its
+    /// literals are bound parameters (E6-4.11).
+    fn predicate(&self) -> Result<Option<(Expression, Origin)>, PlanError> {
+        let (Some(condition), Some(written)) = (&self.joins.filter, self.query.filters().first())
+        else {
+            return Ok(None);
+        };
+        let expression = self
+            .columns
+            .over_columns(condition, self.joins)
+            .map_err(|violation| at(violation, &written.origin))?;
+        Ok(Some((expression, Origin::Query(written.origin.clone()))))
+    }
+
+    /// The `ON` condition of each join, in text order, over the plan columns.
+    fn conditions(&self) -> Result<Vec<Option<Expression>>, PlanError> {
+        self.joins
+            .joins
+            .iter()
+            .map(|join| {
+                join.condition
+                    .as_ref()
+                    .map(|condition| self.columns.over_columns(condition, self.joins))
+                    .transpose()
+                    .map_err(|violation| at(violation, &join.origin))
+            })
+            .collect()
+    }
+
+    /// The columns the visible rows of every relation read over its own `Scan`.
+    fn policy_reads(&self, visibility: &Visibility<'_>) -> Result<Vec<NormalizedName>, PlanError> {
+        let mut read = Vec::new();
+        for position in 0..self.joins.relations.len() {
+            let dataset = relation_dataset(self.joins, position, self.sources.model)?;
+            match self.columns.prefix(position) {
+                Some(prefix) => read.extend(visibility.instance_fields(dataset, prefix)?),
+                None => read.extend(visibility.fields(dataset)?),
+            }
+        }
+        Ok(read)
+    }
+
+    /// The visible rows of the relation at `position`, whose `Scan` reads its columns of
+    /// `read` and, for a measured instance, its row identity (E4-6.5c, SQJ-5.7).
+    fn relation_rows(
+        &self,
+        position: usize,
+        read: &[NormalizedName],
+        visibility: &Visibility<'_>,
+    ) -> Result<PlanNode, PlanError> {
+        let dataset: &Dataset = relation_dataset(self.joins, position, self.sources.model)?;
+        let reads = self.columns.reads_of(read, position);
+        let measured = self.joins.measured().contains(&position);
+        let identity = self.columns.identity(position).filter(|_| measured);
+        let catalog = self.sources.catalog;
+        let scanned = match self.columns.prefix(position) {
+            None => scan(dataset, &reads, catalog, identity)?,
+            Some(prefix) => {
+                let scanned = instance_scan(dataset, prefix, &reads, catalog)?;
+                match identity {
+                    Some(identity) => with_identity(scanned, identity),
+                    None => scanned,
+                }
+            }
+        };
+        visibility.visible_rows(scanned, dataset, self.columns.prefix(position))
+    }
+
+    /// The `RelationJoin` of the join at `index` of `left` with `right`, the visible rows of
+    /// the relation it names, on `condition` (SQJ-5.1 step 2, SQJ-5.3). A column of a side the
+    /// join pads is nullable (SQJ-4.6).
+    fn relation_join(
+        &self,
+        left: PlanNode,
+        right: PlanNode,
+        index: usize,
+        condition: Option<Expression>,
+    ) -> Result<PlanNode, PlanError> {
+        let join = self.joins.joins.get(index).ok_or_else(|| {
+            PlanError::invariant(
+                InvariantViolation::UnknownDataset,
+                &crate::slice::query_root(),
+            )
+        })?;
+        let relation = index + 1;
+        let prefix = self
+            .columns
+            .prefix(relation)
+            .cloned()
+            .ok_or_else(|| at(InvariantViolation::UnknownDataset, &join.origin))?;
+        let mut columns = Vec::new();
+        for column in left.schema().columns() {
+            let mut column = column.clone();
+            column.nullable |= join.kind.pads_earlier();
+            columns.push(column);
+        }
+        for column in right.schema().columns() {
+            let mut column = column.clone();
+            column.nullable |= join.kind.pads_joined();
+            columns.push(column);
+        }
+        let relationships = self
+            .branches
+            .joins()
+            .get(index)
+            .map(|followed| followed.relationships.clone())
+            .unwrap_or_default();
+        Ok(PlanNode::new(
+            Operation::RelationJoin {
+                left: Box::new(left),
+                right: Box::new(right),
+                relation,
+                kind: join.kind,
+                condition,
+                relationships,
+                right_prefix: prefix,
+            },
+            OutputSchema::new(columns),
+            Origin::Query(join.origin.clone()),
+        ))
+    }
+}

@@ -1,6 +1,7 @@
 //! The query tree: the output of E1 (E1-5), with every element as written and its origin.
 
 mod elements;
+mod joins;
 mod reference;
 #[cfg(test)]
 mod tests;
@@ -10,6 +11,7 @@ pub use elements::{
     QueryMetricKind, QueryOrderItem, QueryPartitionItem, QueryPath, QueryRanking, QueryRelation,
     QueryWindowedCall, TimeGrainChoice,
 };
+pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
 pub use reference::{QueryReference, ReferencePart};
 
 use crate::columns::{Columns, OutputColumn};
@@ -32,6 +34,9 @@ pub struct QueryTreeParts {
     pub limit: Option<QueryLimit>,
     /// The `rankings` entries, in the order written; empty when the query has none (RNK-2).
     pub rankings: Vec<QueryRanking>,
+    /// SQL form: the joins of `FROM` after its first relation, in text order; empty for a
+    /// query without a join (SQJ-2).
+    pub joins: Vec<QueryJoin>,
 }
 
 /// A parsed query (E1-5): its output columns in output order, and its other elements.
@@ -88,6 +93,13 @@ impl QueryTree {
     #[must_use]
     pub fn relation(&self) -> Option<&QueryRelation> {
         self.relation.as_ref()
+    }
+
+    /// SQL form: the joins of `FROM` after its first relation, in text order; empty for a query
+    /// without a join and for the wide-table form (SQJ-2).
+    #[must_use]
+    pub fn joins(&self) -> &[QueryJoin] {
+        &self.parts.joins
     }
 
     /// The time zone and the reference time.

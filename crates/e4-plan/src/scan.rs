@@ -126,6 +126,25 @@ pub(crate) fn instance_scan(
     ))
 }
 
+/// `scanned`, the `Scan` of a join instance, with the synthesized row `identity` as its last
+/// column: the `Scan` of a measured instance of a SQL-form query with a join (SQJ-5.1). Any
+/// other node is returned unchanged.
+pub(crate) fn with_identity(scanned: PlanNode, identity: &ColumnName) -> PlanNode {
+    let Operation::Scan { dataset, .. } = scanned.operation() else {
+        return scanned;
+    };
+    let mut columns = scanned.schema().columns().to_vec();
+    columns.push(identity_column(identity.clone()));
+    PlanNode::new(
+        Operation::Scan {
+            dataset: dataset.clone(),
+            row_identity: Some(identity.clone()),
+        },
+        OutputSchema::new(columns),
+        scanned.origin().clone(),
+    )
+}
+
 /// The synthesized row identity `name`: a 64-bit integer, never NULL (E4-4.0f).
 fn identity_column(name: ColumnName) -> SchemaColumn {
     SchemaColumn {

@@ -14,6 +14,8 @@ mod snapshot;
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
+mod test_kinds;
+#[cfg(test)]
 mod tests;
 mod to_date;
 mod window;
@@ -82,7 +84,8 @@ impl PlanNode {
         ) && self.inputs().into_iter().all(PlanNode::is_simple_plan)
     }
 
-    /// The input nodes, in order: none for `Scan` and `Periods`, `left` then `right` for `Join` and `FullJoin`, `input`,
+    /// The input nodes, in order: none for `Scan` and `Periods`, `left` then `right` for `Join`, `RelationJoin` and
+    /// `FullJoin`, `input`,
     /// `related_all` then `related_visible` for `SemiJoin`, `input` then `periods` for
     /// `Population`, `input` then the plans of its rule for `Snapshot` (`SnapshotRule::inputs`),
     /// the branches for `Stitch`, `result` then `value` for `Lookup`, `input` then `keys` for
@@ -92,9 +95,9 @@ impl PlanNode {
     pub fn inputs(&self) -> Vec<&PlanNode> {
         match &self.operation {
             Operation::Scan { .. } | Operation::Periods { .. } => Vec::new(),
-            Operation::Join { left, right, .. } | Operation::FullJoin { left, right, .. } => {
-                vec![left, right]
-            }
+            Operation::Join { left, right, .. }
+            | Operation::RelationJoin { left, right, .. }
+            | Operation::FullJoin { left, right, .. } => vec![left, right],
             Operation::SemiJoin {
                 input,
                 related_all,

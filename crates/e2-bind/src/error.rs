@@ -65,6 +65,9 @@ pub enum BindCode {
     /// `EQRY-14`: a `rankings` entry that partitions by a metric or rank output, or orders by
     /// a rank output (RNK-3.2, RNK-3.3).
     InvalidRankReference,
+    /// `EQRY-15`: in a query with a join, `AGG(…)` of a semi-additive, context or window
+    /// metric, or of a metric that reads one (SQJ-3.4).
+    JoinedMetricWithoutPlan,
 }
 
 impl BindCode {
@@ -98,6 +101,7 @@ impl BindCode {
             Self::InvalidQuery => "E_INVALID_QUERY",
             Self::LimitWithoutTotalOrder => "EQRY-04",
             Self::InvalidRankReference => "EQRY-14",
+            Self::JoinedMetricWithoutPlan => "EQRY-15",
         }
     }
 }

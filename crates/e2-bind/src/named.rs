@@ -6,7 +6,7 @@ use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{QueryPath, QueryReference, QueryTree};
 
 use crate::authorized_query::ResolvedName;
-use crate::elements::{ResolvedElements, reference_of};
+use crate::elements::{ResolvedElements, ResolvedJoin, reference_of};
 use crate::names::{written_expression_reference, written_identifier, written_reference};
 use crate::walk::nodes;
 
@@ -33,7 +33,8 @@ pub(crate) struct NamedElement {
 }
 
 /// Every name of `tree` with the element it resolved to in `elements`, in query order: the
-/// dataset of the SQL form's `FROM` relation, each column's names in written order, each
+/// dataset of the SQL form's `FROM` relation, the dataset of each joined relation followed by
+/// the references of its `ON` condition (SQJ-3.5), each column's names in written order, each
 /// filter's references in written order, the time grains, the date range, then each path's
 /// `from`, `to` and relationships.
 pub(crate) fn named_elements(
@@ -49,6 +50,9 @@ pub(crate) fn named_elements(
             origin: resolved.relation.origin.clone(),
         })
         .collect();
+    for join in &elements.joins {
+        named.extend(join_elements(join));
+    }
     for column in &elements.columns {
         for read in &column.reads {
             named.push(member(&read.target, read.written.clone(), column.origin));
@@ -82,6 +86,29 @@ pub(crate) fn named_elements(
     }
     for (path, bound) in tree.paths().iter().zip(&elements.paths) {
         named.extend(path_elements(path, bound));
+    }
+    named
+}
+
+/// The dataset of the relation of `join`, then the references of its `ON` condition, in
+/// written order (SQJ-3.5).
+fn join_elements(join: &ResolvedJoin<'_>) -> Vec<NamedElement> {
+    let mut named = vec![NamedElement {
+        target: NamedTarget::Dataset(join.scope.dataset().clone()),
+        written: written_identifier(&join.join.relation.dataset),
+        origin: join.join.relation.origin.clone(),
+    }];
+    if let Some(condition) = &join.join.condition {
+        let references = nodes(&condition.expression)
+            .into_iter()
+            .filter_map(reference_of);
+        for (reference, target) in references.zip(&join.targets) {
+            named.push(member(
+                target,
+                written_expression_reference(reference),
+                &condition.origin,
+            ));
+        }
     }
     named
 }

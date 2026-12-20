@@ -51,9 +51,9 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
 }
 
 /// The Layer 2 cases the 0.5.0 slice compiles (issue #382), `a15`, which arrived at 4d70c2a
-/// and is in the same subset, and the error cases that pass on any rejection (CS-4.4, "Errors"),
-/// which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 12] = [
+/// and is in the same subset, the join cases of 1.6.0 (SQJ, issue #879), and the error cases
+/// that pass on any rejection (CS-4.4, "Errors"), which must pass (CS-4.6).
+const PASSING_QUERY_CASES: [&str; 37] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -62,6 +62,31 @@ const PASSING_QUERY_CASES: [&str; 12] = [
     "query/a07_empty_input_set",
     "query/a08_group_by_all_skips_measures",
     "query/a15_null_measure_propagates",
+    "query/b01_many_to_one_no_fan_out",
+    "query/b02_filter_on_joined_relation",
+    "query/b04_one_side_counted_once",
+    "query/b05_manager_counted_once#B5",
+    "query/b05_manager_counted_once#B5a",
+    "query/b06_range_join_fan_out",
+    "query/b07_three_way_join_fan_out",
+    "query/b08_many_to_many_chasm_trap#B8",
+    "query/b08_many_to_many_chasm_trap#B8a",
+    "query/b08_many_to_many_chasm_trap#B8b",
+    "query/b09_inner_join_matched_rows#B9",
+    "query/b09_inner_join_matched_rows#B9a",
+    "query/b10_left_join_null_padding#B10",
+    "query/b10_left_join_null_padding#B10a",
+    "query/b11_right_join_keeps_non_managers#B11",
+    "query/b11_right_join_keeps_non_managers#B11a",
+    "query/b12_full_join_each_row_once#B12",
+    "query/b12_full_join_each_row_once#B12a",
+    "query/b13_cross_join_no_inflation#B13",
+    "query/b13_cross_join_no_inflation#B13a",
+    "query/b14_ratio_across_relations",
+    "query/b15_left_join_changes_ratio",
+    "query/b16_on_filter_keeps_left_rows",
+    "query/b17_left_join_empty_group",
+    "query/b18_filter_restricts_one_side_measure",
     "query/e01_semantic_model_not_a_relation",
     "query/join_without_measures#2",
     "query/join_without_measures#4",

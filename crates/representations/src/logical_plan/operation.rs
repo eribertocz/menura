@@ -17,6 +17,8 @@ use super::snapshot::SnapshotRule;
 use super::to_date::{ToDateGrains, ToDateRange};
 use super::window::WindowPeriods;
 use crate::names::{ColumnName, ColumnPrefix};
+use crate::paths::FollowedRelationship;
+use crate::query_tree::RelationJoinKind;
 
 /// What a plan node does (E4-3). Every node of the table is defined.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +48,26 @@ pub enum Operation {
         /// Along a temporal relationship, the coverage a matched version must also meet:
         /// `from_time` over `left`, the range over `right` (VAL-2.8); `None` for a plain one.
         temporal: Option<TemporalCoverage>,
+        /// The prefix of every column of `right` (E6-4.12).
+        right_prefix: ColumnPrefix,
+    },
+    /// `Join(left, right, relationships, kind, condition)` of a SQL-form query with a join:
+    /// the join as the query writes it (E4-3.2, SQJ-5.1, SQJ-5.3). Its output is the columns of
+    /// `left`, then those of `right`; a column of a side the join pads is nullable (SQJ-4.6).
+    RelationJoin {
+        /// The left input: the `Scan` of the first relation, or the previous `RelationJoin`.
+        left: Box<PlanNode>,
+        /// The right input: the `Scan` of the relation the join names.
+        right: Box<PlanNode>,
+        /// The position in `FROM` of the relation the join names, from 1.
+        relation: usize,
+        /// Its kind, as the query writes it; only E5 may change `left` to `inner` (SQJ-7.3).
+        kind: RelationJoinKind,
+        /// Its `ON` condition over the columns of `left` and `right`, each read by unqualified
+        /// reference; `None` for `cross`.
+        condition: Option<Expression>,
+        /// The relationships it follows, ordered by normalized name; possibly none (SQJ-4.2).
+        relationships: Vec<FollowedRelationship>,
         /// The prefix of every column of `right` (E6-4.12).
         right_prefix: ColumnPrefix,
     },
