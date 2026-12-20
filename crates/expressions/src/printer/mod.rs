@@ -80,6 +80,50 @@ impl Display for Arguments<'_> {
     }
 }
 
+/// The list of `[NOT] IN`: `(a, b, …)`, with every boolean item in parentheses, because the
+/// list holds value expressions only (E0F-9.1).
+struct InListItems<'tree>(&'tree [Expression]);
+
+impl Display for InListItems<'_> {
+    fn fmt(&self, output: &mut Formatter<'_>) -> fmt::Result {
+        output.write_str("(")?;
+        for (index, item) in self.0.iter().enumerate() {
+            if index > 0 {
+                output.write_str(", ")?;
+            }
+            if is_boolean_form(item) {
+                write!(output, "({})", Canonical(item))?;
+            } else {
+                write_expression(output, item)?;
+            }
+        }
+        output.write_str(")")
+    }
+}
+
+/// Whether `expression` is written with a logical operator or a predicate, which only the
+/// boolean level of the grammar reads.
+fn is_boolean_form(expression: &Expression) -> bool {
+    match expression {
+        Expression::Unary { operator, .. } => *operator == UnaryOperator::Not,
+        Expression::Binary { operator, .. } => !matches!(
+            operator,
+            BinaryOperator::Add
+                | BinaryOperator::Subtract
+                | BinaryOperator::Multiply
+                | BinaryOperator::Divide
+                | BinaryOperator::Modulo
+                | BinaryOperator::Concatenate
+        ),
+        Expression::IsNull { .. }
+        | Expression::IsDistinctFrom { .. }
+        | Expression::InList { .. }
+        | Expression::Between { .. }
+        | Expression::Like { .. } => true,
+        _ => false,
+    }
+}
+
 /// `NOT ` when `negated`.
 fn not(negated: bool) -> &'static str {
     if negated { "NOT " } else { "" }
@@ -184,7 +228,7 @@ fn write_match_test(output: &mut Formatter<'_>, expression: &Expression) -> fmt:
                 "{} {}IN {}",
                 Operand(operand),
                 not(*negated),
-                Arguments(list)
+                InListItems(list)
             )
         }
         Expression::Between {
