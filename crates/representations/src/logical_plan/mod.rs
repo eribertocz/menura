@@ -14,6 +14,8 @@ mod snapshot;
 #[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
+mod test_kinds;
+#[cfg(test)]
 mod tests;
 mod to_date;
 mod window;

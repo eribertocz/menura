@@ -5,6 +5,7 @@ use menura_contracts::types::query::{Direction, NullsOrder};
 use menura_model::expression::{AggregateCall, Expression, Identifier, Reference, SimpleAggregate};
 use menura_model::internal_model::{PartialPeriod, ValidToBound};
 
+use super::test_kinds::kind_of;
 use super::{
     AggregateComponent, JoinCondition, JoinKind, LookupColumn, LookupKey, Membership,
     NamedExpression, Operation, OutputSchema, PlanNode, PopulationRule, SchemaColumn, SortItem,
@@ -57,32 +58,6 @@ fn scan(dataset: &str) -> PlanNode {
 
 fn field(dataset: &str, field: &str) -> Expression {
     Expression::Reference(reference(dataset, field))
-}
-
-fn kind_of(operation: &Operation) -> &'static str {
-    match operation {
-        Operation::Scan { .. } => "Scan",
-        Operation::Join { .. } => "Join",
-        Operation::RelationJoin { .. } => "RelationJoin",
-        Operation::Filter { .. } => "Filter",
-        Operation::ShiftedFilter { .. } => "ShiftedFilter",
-        Operation::SemiJoin { .. } => "SemiJoin",
-        Operation::Deduplicate { .. } => "Deduplicate",
-        Operation::Aggregate { .. } => "Aggregate",
-        Operation::Population { .. } => "Population",
-        Operation::Periods { .. } => "Periods",
-        Operation::Snapshot { .. } => "Snapshot",
-        Operation::Stitch { .. } => "Stitch",
-        Operation::Lookup { .. } => "Lookup",
-        Operation::ToDate { .. } => "ToDate",
-        Operation::Window { .. } => "Window",
-        Operation::Project { .. } => "Project",
-        Operation::Rank { .. } => "Rank",
-        Operation::Sort { .. } => "Sort",
-        Operation::Limit { .. } => "Limit",
-        Operation::PeriodRange { .. } => "PeriodRange",
-        Operation::FullJoin { .. } => "FullJoin",
-    }
 }
 
 fn aggregate_schema() -> OutputSchema {
