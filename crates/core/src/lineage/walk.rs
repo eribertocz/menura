@@ -13,7 +13,7 @@ use super::provenance::{ColumnProvenance, NodeLineage, Provenance};
 use super::references::{columns_read, component_columns};
 use super::scan::Sources;
 use crate::compile::InternalError;
-use joins::{join, semi_join};
+use joins::{join, relation_join, semi_join};
 
 impl Sources<'_> {
     /// The lineage of `node`, whose `Scan` columns are under `prefix` when it is the right
@@ -33,6 +33,7 @@ impl Sources<'_> {
                 row_identity,
             } => self.scan(node, dataset, row_identity.as_ref(), prefix),
             Operation::Join { .. } => self.join(node, prefix),
+            Operation::RelationJoin { .. } => self.relation_join(node, prefix),
             Operation::Rank { input, rankings } => Ok(ranked(self.node(input, None)?, rankings)),
             Operation::Filter { input, .. } | Operation::ShiftedFilter { input, .. } => {
                 let mut lineage = self.node(input, prefix)?;
@@ -154,6 +155,40 @@ impl Sources<'_> {
         let left = self.node(left, prefix)?;
         let right = self.node(right, Some(right_prefix))?;
         Ok(join(left, right, relationship, on, temporal.as_ref()))
+    }
+
+    /// The lineage of the `RelationJoin` `node` of a SQL-form query with a join, whose left
+    /// `Scan` columns are under `prefix` (SQJ-6.2).
+    fn relation_join(
+        &self,
+        node: &PlanNode,
+        prefix: Option<&ColumnPrefix>,
+    ) -> Result<NodeLineage, InternalError> {
+        let Operation::RelationJoin {
+            left,
+            right,
+            condition,
+            relationships,
+            right_prefix,
+            ..
+        } = node.operation()
+        else {
+            return Err(InternalError::new(
+                "core",
+                "a relation join lineage over another node",
+            ));
+        };
+        let left = self.node(left, prefix)?;
+        let right = self.node(right, Some(right_prefix))?;
+        let followed = relationships
+            .iter()
+            .map(|followed| followed.relationship.clone());
+        Ok(relation_join(
+            left,
+            right,
+            followed.collect(),
+            condition.as_ref().map(columns_read).unwrap_or_default(),
+        ))
     }
 
     /// The lineage of the `SemiJoin` `node`, whose input `Scan` columns are under `prefix`.

@@ -63,6 +63,7 @@ fn kind_of(operation: &Operation) -> &'static str {
     match operation {
         Operation::Scan { .. } => "Scan",
         Operation::Join { .. } => "Join",
+        Operation::RelationJoin { .. } => "RelationJoin",
         Operation::Filter { .. } => "Filter",
         Operation::ShiftedFilter { .. } => "ShiftedFilter",
         Operation::SemiJoin { .. } => "SemiJoin",

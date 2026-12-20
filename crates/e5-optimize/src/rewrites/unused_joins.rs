@@ -82,6 +82,7 @@ fn visit(
         | Operation::Population { .. }
         | Operation::Snapshot { .. }
         | Operation::PeriodRange { .. }
+        | Operation::RelationJoin { .. }
         | Operation::FullJoin { .. } => node.clone(),
     }
 }

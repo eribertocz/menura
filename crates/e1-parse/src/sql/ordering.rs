@@ -87,6 +87,16 @@ pub(super) fn order_entry(
     })
 }
 
+impl OrderEntry {
+    /// The expression it orders by, when it is not a position.
+    pub(super) fn expression_mut(&mut self) -> Option<&mut SqlExpression> {
+        match &mut self.target {
+            OrderTarget::Position(_) => None,
+            OrderTarget::Expression(expression) => Some(expression),
+        }
+    }
+}
+
 /// The ordering term of `entry`: the output it sorts by.
 ///
 /// # Errors

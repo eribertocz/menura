@@ -74,6 +74,7 @@ pub(super) fn replace_input(operation: &Operation, input: PlanNode) -> Operation
         | Operation::Stitch { .. }
         | Operation::Lookup { .. }
         | Operation::PeriodRange { .. }
+        | Operation::RelationJoin { .. }
         | Operation::FullJoin { .. } => operation.clone(),
     }
 }

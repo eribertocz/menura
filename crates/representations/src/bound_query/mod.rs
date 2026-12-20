@@ -3,6 +3,7 @@
 
 mod authorization;
 mod elements;
+mod joins;
 #[cfg(test)]
 mod tests;
 
@@ -13,6 +14,7 @@ pub use elements::{
     BoundDateRange, BoundDimension, BoundDimensionKind, BoundFilter, BoundMetric, BoundMetricKind,
     BoundOrderItem, BoundPath, BoundRanking, MetricPath,
 };
+pub use joins::{BoundJoin, BoundJoins, BoundRelation, JoinedDimension, relation_reference};
 
 use crate::columns::Columns;
 use crate::query_tree::QueryLimit;
@@ -37,6 +39,8 @@ pub struct BoundQueryParts {
     pub authorization: Vec<AuthorizationDecision>,
     /// The authorized subgraph (E2-4.8).
     pub subgraph: AuthorizedSubgraph,
+    /// SQL form with a join: its relations and joins (SQJ-3); `None` otherwise.
+    pub joins: Option<BoundJoins>,
 }
 
 /// A query whose every name is resolved and authorized (E2-2).
@@ -117,6 +121,12 @@ impl BoundQuery {
     #[must_use]
     pub fn authorization(&self) -> &[AuthorizationDecision] {
         &self.parts.authorization
+    }
+
+    /// SQL form with a join: its relations and joins (SQJ-3); `None` for every other query.
+    #[must_use]
+    pub fn joins(&self) -> Option<&BoundJoins> {
+        self.parts.joins.as_ref()
     }
 
     /// The authorized subgraph (E2-4.8).

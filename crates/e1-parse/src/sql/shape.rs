@@ -1,7 +1,7 @@
 //! What an expression of the statement contains: field references, `AGG(…)` terms, and the
 //! constructs the SQL form does not accept (E1-4 "SELECT items", "WHERE", E1-4.8).
 
-use menura_model::expression::{AggregateCall, Expression};
+use menura_model::expression::{AggregateCall, Expression, Reference};
 
 /// The kinds of term an expression contains, outside and inside its `AGG(…)` terms.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -34,6 +34,23 @@ pub(super) fn contents(expression: &Expression) -> Contents {
             _ => {}
         }
         pending.extend(children(expression));
+    }
+    found
+}
+
+/// Every field reference and `AGG(…)` argument of `expression`, in written order.
+pub(super) fn references(expression: &Expression) -> Vec<&Reference> {
+    let mut found = Vec::new();
+    let mut pending = vec![expression];
+    while let Some(expression) = pending.pop() {
+        if let Expression::Reference(reference) | Expression::MetricAggregate(reference) =
+            expression
+        {
+            found.push(reference);
+        }
+        let mut next = children(expression);
+        next.reverse();
+        pending.extend(next);
     }
     found
 }

@@ -57,12 +57,11 @@ impl ClauseKeyword {
 }
 
 /// Keywords at depth 0 that start a construct outside the subset, and how it is named.
-const UNSUPPORTED_KEYWORDS: [(&str, &str); 10] = [
+const UNSUPPORTED_KEYWORDS: [(&str, &str); 9] = [
     ("WITH", "WITH"),
     ("UNION", "the set operator UNION"),
     ("INTERSECT", "the set operator INTERSECT"),
     ("EXCEPT", "the set operator EXCEPT"),
-    ("JOIN", "JOIN"),
     ("HAVING", "HAVING"),
     ("QUALIFY", "QUALIFY"),
     ("WINDOW", "WINDOW"),
