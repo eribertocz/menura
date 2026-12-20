@@ -1,0 +1,458 @@
+# Check `release-distribution` of spec/09-continuous-integration.md CI-2 and CI-5: on the push of
+# a tag `v<version>` from 1.6.0-0, build the command-line archives of the five platforms of C6
+# DLV-2.2 and the wheels of the tag, their bills of materials, the release sheet and the checksums
+# file, sign every file with a keyless Sigstore bundle, run the platform's delivery check, and
+# attach them to the release of the tag (CI-5.9 order). An earlier tag ends at the `scope` job.
+#
+# It uses the repository's GITHUB_TOKEN and the workflow's own OIDC identity only: no secret.
+# Every job builds from the tag's checkout with `--locked` and the toolchain of rust-toolchain.toml;
+# actions are pinned by commit, cargo tools by version (cargo checks each crate against the
+# checksum of the registry index, and `--locked` uses the tool's own Cargo.lock), Python packages
+# by hash (scripts/release and scripts/ci/requirements), and the delivery check by checksum.
+# Every job sets `timeout-minutes` (CI-6.4). A failed run is repeated with GitHub's re-run of the
+# same run, which keeps the `push` identity (CI-5.9).
+name: release-distribution
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# CI-5.9: runs for one tag never overlap, and a run is never cancelled by another.
+concurrency:
+  group: release-distribution-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_TOOLCHAIN: "1.97.0"
+  CARGO_ABOUT_VERSION: "0.9.3"
+  CARGO_CYCLONEDX_VERSION: "0.5.10"
+  # CI-5.8: the pinned `ornis-delivery`, from the archive of an `ornis` release, by version and
+  # SHA-256. Empty until `ornis` publishes its first release: the `delivery-check` job then fails,
+  # so nothing is attached without the check.
+  ORNIS_VERSION: ""
+  ORNIS_ARCHIVE_SHA256: ""
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  # CI-5.1: the version of the tag, whether it is distributed, and the workspace version check.
+  scope:
+    name: scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.scope.outputs.version }}
+      distribute: ${{ steps.scope.outputs.distribute }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Test the release scripts
+        run: python3 -m unittest discover -s scripts/release -p 'test_release_distribution.py' -v
+      - name: Decide whether the tag is distributed and check the workspace version (CI-5.1)
+        id: scope
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 -I scripts/release/release_scope.py "$TAG" Cargo.toml
+
+  # CI-5.2, CI-5.3: the notices file and the bill of materials of every platform, written by the
+  # pinned tools from Cargo.lock for that platform's target, without development or build
+  # dependencies. Both tools read the dependency graph only, so one Linux job serves every target.
+  materials:
+    name: materials
+    needs: scope
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.scope.outputs.version }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        run: rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+      - name: Install the pinned cargo-about and cargo-cyclonedx
+        run: |
+          cargo install --locked cargo-about --version "$CARGO_ABOUT_VERSION" --features cli
+          cargo install --locked cargo-cyclonedx --version "$CARGO_CYCLONEDX_VERSION"
+      - name: Write the notices and the bill of materials of each platform (CI-5.2, CI-5.3)
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/materials"
+          mkdir -p "$out"
+          for pair in linux-x86-64:x86_64-unknown-linux-musl linux-arm64:aarch64-unknown-linux-musl \
+                      macos-x86-64:x86_64-apple-darwin macos-arm64:aarch64-apple-darwin \
+                      windows-x86-64:x86_64-pc-windows-msvc; do
+            platform="${pair%%:*}"; target="${pair#*:}"
+            work="$RUNNER_TEMP/work/$platform"
+            mkdir -p "$work"
+            for crate in cli mcp; do
+              cargo about generate --locked --fail --format json -c scripts/release/about.toml \
+                -m "crates/$crate/Cargo.toml" --target "$target" -o "$work/about-$crate.json"
+            done
+            python3 -I scripts/release/release_notices.py "$work/about-cli.json" "$work/about-mcp.json" "$out/NOTICES-$platform"
+            for crate in cli mcp; do
+              cargo cyclonedx --manifest-path "crates/$crate/Cargo.toml" --format json --spec-version 1.5 \
+                --target "$target" --no-build-deps --describe binaries -q
+            done
+            python3 -I scripts/release/release_bom.py "$platform" "$VERSION" \
+              crates/cli/menura_bin.cdx.json crates/mcp/menura-mcp_bin.cdx.json "$out"
+            find crates -name '*.cdx.json' -delete
+          done
+          ls -l "$out"
+      - name: Upload the notices and bills of materials
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-materials
+          path: ${{ runner.temp }}/materials
+          if-no-files-found: error
+
+  # CI-5.2: one archive per platform, built on a runner of that platform.
+  archives:
+    name: archives (${{ matrix.platform }})
+    needs: [scope, materials]
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { platform: linux-x86-64, runner: ubuntu-24.04, target: x86_64-unknown-linux-musl, exe: "" }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, exe: "" }
+          - { platform: macos-x86-64, runner: macos-15-intel, target: x86_64-apple-darwin, exe: "" }
+          - { platform: macos-arm64, runner: macos-15, target: aarch64-apple-darwin, exe: "" }
+          - { platform: windows-x86-64, runner: windows-2025, target: x86_64-pc-windows-msvc, exe: ".exe" }
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.scope.outputs.version }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain and the target
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup target add --toolchain "$RUST_TOOLCHAIN" "${{ matrix.target }}"
+      - name: Remap the build machine's paths out of the programs (#797)
+        run: |
+          home="${CARGO_HOME:-$HOME/.cargo}"
+          work="$GITHUB_WORKSPACE"
+          if command -v cygpath >/dev/null; then home="$(cygpath -w "$home")"; work="$(cygpath -w "$work")"; fi
+          printf 'CARGO_ENCODED_RUSTFLAGS=--remap-path-prefix=%s=/cargo\x1f--remap-path-prefix=%s=/menura\n' "$home" "$work" >> "$GITHUB_ENV"
+      - name: Build menura and menura-mcp in release (CI-5.2)
+        run: cargo build --locked --release --target "${{ matrix.target }}" -p menura-cli --bin menura -p menura-mcp --bin menura-mcp
+      - name: Check that the Linux programs are statically linked (DLV-2.3, DLV-2.4)
+        if: startsWith(matrix.platform, 'linux-')
+        run: |
+          for program in menura menura-mcp; do
+            file "target/${{ matrix.target }}/release/$program" | tee /dev/stderr | grep -Eq 'static(-pie)? linked'
+          done
+      - name: Check that each program prints exactly its name and the version (ARC-5.11)
+        run: |
+          python="$(command -v python3 || command -v python)"
+          for program in menura menura-mcp; do
+            "$python" -I scripts/release/release_archive.py check-version "target/${{ matrix.target }}/release/$program${{ matrix.exe }}" "$VERSION"
+          done
+      - name: Download the notices
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-materials
+          path: ${{ runner.temp }}/materials
+      - name: Pack the archive (CI-5.2)
+        run: |
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage"
+          for program in menura menura-mcp; do cp "target/${{ matrix.target }}/release/$program${{ matrix.exe }}" "$stage/"; done
+          cp LICENSE "$stage/LICENSE"
+          cp "$RUNNER_TEMP/materials/NOTICES-${{ matrix.platform }}" "$stage/NOTICES"
+          python="$(command -v python3 || command -v python)"
+          "$python" -I scripts/release/release_archive.py pack "${{ matrix.platform }}" "$VERSION" "$stage" "$RUNNER_TEMP/archive"
+      - name: Upload the archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-archive-${{ matrix.platform }}
+          path: ${{ runner.temp }}/archive
+          if-no-files-found: error
+
+  # CI-5.4: one wheel per platform of the `python-wheels` matrix (ARC-6.3), built and tested as
+  # that job does, keeping the file name maturin writes.
+  wheels:
+    name: wheels (${{ matrix.platform }})
+    needs: scope
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { platform: linux-x86_64, runner: ubuntu-24.04 }
+          - { platform: linux-aarch64, runner: ubuntu-24.04-arm }
+          - { platform: macos-x86_64, runner: macos-15-intel }
+          - { platform: macos-arm64, runner: macos-15 }
+          - { platform: windows-x86_64, runner: windows-2025 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        run: rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+      - name: Create a virtual environment with maturin
+        run: |
+          "$(command -v python3 || command -v python)" -m venv "$RUNNER_TEMP/venv"
+          if [ -d "$RUNNER_TEMP/venv/Scripts" ]; then bin="$RUNNER_TEMP/venv/Scripts"; else bin="$RUNNER_TEMP/venv/bin"; fi
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/python" -m pip install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/maturin.txt
+      - name: Build the abi3 wheel with maturin (ARC-6.3)
+        run: maturin build --locked --release --manifest-path crates/python/Cargo.toml --out "$RUNNER_TEMP/wheels"
+      - name: Check the wheel's name (CI-5.4)
+        run: |
+          ls "$RUNNER_TEMP/wheels"
+          [ "$(ls "$RUNNER_TEMP/wheels" | wc -l)" -eq 1 ]
+          ls "$RUNNER_TEMP/wheels" | grep -Eq '^menura-[^-]+-cp310-abi3-[^-]+\.whl$'
+      - name: Install the wheel
+        run: python -m pip install --disable-pip-version-check --no-index --find-links "$RUNNER_TEMP/wheels" menura
+      - name: Test the package (ARC-6.3)
+        run: python -I -m unittest discover -s crates/python/tests -t crates/python/tests -p "test_*.py" -v
+      - name: Upload the wheel
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-wheel-${{ matrix.platform }}
+          path: ${{ runner.temp }}/wheels
+          if-no-files-found: error
+
+  # CI-5.5: the release sheet, generated from the tag's files and the built files, with the
+  # resources measured by compiling the smallest conformance case.
+  release-sheet:
+    name: release-sheet
+    needs: [scope, materials, archives, wheels]
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.scope.outputs.version }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Download the archives, bills of materials and wheels
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/downloaded
+      - name: Gather the release files
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          mv "$RUNNER_TEMP"/downloaded/menura-* "$RUNNER_TEMP/release/"
+          ls -l "$RUNNER_TEMP/release"
+      - name: Install the case reader (PyYAML, by hash)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
+      - name: Measure the resources with the Linux x86-64 program (CI-5.5, DLV-5.9)
+        run: |
+          mkdir -p "$RUNNER_TEMP/program"
+          tar -xzf "$RUNNER_TEMP/release/menura-$VERSION-linux-x86-64.tar.gz" -C "$RUNNER_TEMP/program" menura
+          "$RUNNER_TEMP/venv/bin/python" -I scripts/release/release_resources.py "$RUNNER_TEMP/program/menura" . "$RUNNER_TEMP/release" "$RUNNER_TEMP/resources.json"
+      - name: Write the release sheet (CI-5.5)
+        env:
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sheet"
+          python3 -I scripts/release/release_sheet.py "$VERSION" "$GITHUB_SHA" "$REPOSITORY" . "$RUNNER_TEMP/release" "$RUNNER_TEMP/resources.json" "$RUNNER_TEMP/sheet"
+      - name: Upload the release sheet
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-sheet
+          path: ${{ runner.temp }}/sheet
+          if-no-files-found: error
+
+  # CI-5.6: the checksums file, and the list of files to sign.
+  checksums:
+    name: checksums
+    needs: [scope, release-sheet]
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.scope.outputs.version }}
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Download every release file
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/downloaded
+      - name: Write the checksums file (CI-5.6)
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          mv "$RUNNER_TEMP"/downloaded/menura-* "$RUNNER_TEMP/release/"
+          python3 -I scripts/release/release_checksums.py write "$VERSION" "$RUNNER_TEMP/release"
+          cat "$RUNNER_TEMP/release/menura-$VERSION-sha256sums.txt"
+      - name: List the files to sign (CI-5.7)
+        id: list
+        run: |
+          python3 -I -c 'import json, os, sys; print("files=" + json.dumps(sorted(os.listdir(sys.argv[1]))))' "$RUNNER_TEMP/release" >> "$GITHUB_OUTPUT"
+      - name: Upload the release files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: files-to-sign
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  # CI-5.7: one keyless Sigstore bundle per file, with SLSA Provenance v1 as its only statement
+  # and that file as its only subject, recorded in the public transparency log.
+  sign:
+    name: sign (${{ matrix.file }})
+    needs: [scope, checksums]
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: write
+      attestations: write
+    strategy:
+      fail-fast: true
+      matrix:
+        file: ${{ fromJSON(needs.checksums.outputs.files) }}
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: files-to-sign
+          path: ${{ runner.temp }}/release
+      - name: Sign the file with SLSA Provenance v1 (CI-5.7, DLV-4.2)
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/${{ matrix.file }}
+      - name: Name the bundle after its file
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          FILE: ${{ matrix.file }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle"
+          cp "$BUNDLE" "$RUNNER_TEMP/bundle/$FILE.sigstore.json"
+      - name: Upload the bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bundle-${{ matrix.file }}
+          path: ${{ runner.temp }}/bundle
+          if-no-files-found: error
+
+  # CI-5.8: the pinned `ornis-delivery check` on the files of the release; any finding fails the
+  # run and nothing is attached.
+  delivery-check:
+    name: delivery-check
+    needs: [scope, sign]
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: files-to-sign
+          path: ${{ runner.temp }}/release
+      - name: Download the bundles
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: bundle-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/release
+      - name: Download the pinned ornis-delivery and verify its SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ORNIS_VERSION" ] || [ -z "$ORNIS_ARCHIVE_SHA256" ]; then
+            echo "::error title=CI-5.8::no ornis-delivery release is pinned; nothing is attached"
+            exit 1
+          fi
+          archive="ornis-$ORNIS_VERSION-linux-x86-64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/ornis"
+          gh release download "v$ORNIS_VERSION" --repo eribertocz/ornis --pattern "$archive" --dir "$RUNNER_TEMP/ornis"
+          echo "$ORNIS_ARCHIVE_SHA256  $RUNNER_TEMP/ornis/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/ornis/$archive" -C "$RUNNER_TEMP/ornis" ornis-delivery
+      - name: Run the delivery check (CI-5.8, C6 DLV-14.8)
+        run: |
+          "$RUNNER_TEMP/ornis/ornis-delivery" --version
+          "$RUNNER_TEMP/ornis/ornis-delivery" check "$RUNNER_TEMP/release"
+
+  # CI-5.9: waits for the release of the tag, attaches every file, then downloads them again and
+  # checks each against the checksums file.
+  attach:
+    name: attach
+    needs: [scope, delivery-check]
+    if: needs.scope.outputs.distribute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.scope.outputs.version }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Download the release files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: files-to-sign
+          path: ${{ runner.temp }}/release
+      - name: Download the bundles
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: bundle-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/release
+      - name: Wait up to 30 minutes for the release of the tag (CI-5.9)
+        run: |
+          for attempt in $(seq 1 60); do
+            if gh release view "$TAG" > /dev/null 2>&1; then exit 0; fi
+            sleep 30
+          done
+          echo "::error title=CI-5.9::no release of $TAG after 30 minutes; nothing is attached"
+          exit 1
+      - name: Attach every file, replacing an asset of the same name (CI-5.9)
+        run: |
+          set -euo pipefail
+          for path in "$RUNNER_TEMP"/release/*; do
+            gh release upload "$TAG" "$path" --clobber
+          done
+      - name: Download every attached file and check it against the checksums file (CI-5.9)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/attached"
+          for path in "$RUNNER_TEMP"/release/*; do
+            gh release download "$TAG" --pattern "$(basename "$path")" --dir "$RUNNER_TEMP/attached"
+            cmp "$path" "$RUNNER_TEMP/attached/$(basename "$path")"
+          done
+          python3 -I scripts/release/release_checksums.py verify "$RUNNER_TEMP/attached/menura-$VERSION-sha256sums.txt" "$RUNNER_TEMP/attached"
