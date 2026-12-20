@@ -585,6 +585,80 @@
           ]
         }
       ]
+    },
+    {
+      "name": "filter term with an unknown operator",
+      "valid": false,
+      "keywords": [
+        "enum"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/filter_terms",
+          "value": [
+            {
+              "objects": [
+                "field:customers.segment"
+              ],
+              "operator": "==",
+              "parameters": [
+                4
+              ],
+              "inlined": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filter term without fields",
+      "valid": false,
+      "keywords": [
+        "minItems"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/filter_terms",
+          "value": [
+            {
+              "objects": [],
+              "operator": "=",
+              "parameters": [
+                4
+              ],
+              "inlined": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filter term with a value",
+      "valid": false,
+      "keywords": [
+        "additionalProperties"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/filter_terms",
+          "value": [
+            {
+              "objects": [
+                "field:customers.segment"
+              ],
+              "operator": "=",
+              "parameters": [
+                4
+              ],
+              "inlined": false,
+              "value": "RESIDENTIAL"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

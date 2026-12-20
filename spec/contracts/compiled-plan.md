@@ -1,6 +1,6 @@
 # Contract: compiled plan and compile error
 
-**Contract version:** 1.4.0 · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
+**Contract version:** 1.5.0 · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
 
 `compile` returns exactly one document: a compiled plan, or a compile error.
 
@@ -17,6 +17,7 @@
 | `cache_key` | See PLN-3. |
 | `limits` | `timeout_ms` and `max_rows` (`null` means no limit beyond the query's own), which the executor enforces (EXE-4). |
 | `lineage` | See PLN-4. |
+| `filter_terms` | From contract 1.5.0 (Menura 1.6.0): the comparisons of the query's filters against values, each pointing at its bound parameters. See PLN-9. |
 | `explanation` | Every decision with its stage and reason (P7). See PLN-7. |
 | `warnings` | Non-blocking diagnostics. |
 
@@ -156,3 +157,17 @@ Each entry of `explanation` records one decision:
 - **PLN-8.1** `explain` returns exactly the document `compile` returns for the same inputs, with `contract` `menura.explanation`, `sql` `""` and `parameters` `[]`. `cache_key` is computed from the real plan, so it equals the one `compile` returns.
 - **PLN-8.2** For inputs on which `compile` fails, `explain` returns the identical compile error.
 - **PLN-8.3** `explain` ignores the `audit` and `actor` compile options and never emits an audit record.
+
+## PLN-9 Filter terms
+
+`filter_terms` lists the comparisons of the query's own filters against values, so that a host
+can name each filter and the field it reads without parsing the filter text, for example to mask
+the value of a personal field in an audit log. Each entry is
+`{objects, operator, parameters, inlined}`.
+
+- **PLN-9.1** **Which comparisons.** A term is a comparison in the query's `filter`, in each of its `filters` (QRY-4.4) or, for the SQL form, in its `WHERE` clause, of which one side reads at least one field and the other side, the value side, reads no field: a comparison with `=`, `<>`, `<`, `<=`, `>` or `>=`, `IN` and `NOT IN` with a list of values, `BETWEEN` and `NOT BETWEEN`, `LIKE` and `NOT LIKE`, and `IS NULL` and `IS NOT NULL`. A comparison whose sides both read fields, or neither, is not a term. The bounds of `date_range` are terms too (PLN-9.4). Row-policy conditions (E4-6), the conditions the compiler adds (joins, summaries, populations) and any comparison whose value side uses `USER_ATTRIBUTE` are never terms.
+- **PLN-9.2** **Fields.** `objects` lists every field the side that is not the value side reads, directly or through other fields, written and ordered as `model_inputs` writes fields (PLN-4.4): `field:<dataset>.<field>` with normalized names, without duplicates. A bare field gives one entry; a function over several fields gives one per field.
+- **PLN-9.3** **Operator and values.** `operator` is one of `=`, `<>`, `<`, `<=`, `>`, `>=`, `IN`, `NOT IN`, `BETWEEN`, `NOT BETWEEN`, `LIKE`, `NOT LIKE`, `IS NULL` and `IS NOT NULL`, written with the field side on the left: a comparison written with the value on the left is listed with its operator mirrored (`5 < x` is listed as `>`). `parameters` lists the positions in `parameters` (PLN-1), counted from 1, of every bound parameter of the value side, in the order they appear in it, without duplicates; it is empty for `IS NULL` and `IS NOT NULL`. `inlined` is `true` when the value side contains a literal generated inline (E6-4.11), so a value with no position, and `false` otherwise. Terms never copy a value (PLN-4.2): a host reads the values it needs from `parameters`.
+- **PLN-9.4** **Date range.** A `date_range` gives the terms of the predicate QRY-4.2 states, on the fields its dimension reads, after the terms of the filters: `>=` with the lower bound and `<=` with the upper bound for a `date` field; `>=` and `<` for a timestamp field, where the upper term is omitted when QRY-4.2 omits the upper bound.
+- **PLN-9.5** **Order and nesting.** Terms are listed in the order their comparisons begin in the query: the `filter` text, then each entry of `filters` in order, then the `date_range` (for the SQL form, the `WHERE` text). `AND`, `OR` and `NOT` are not represented, and a comparison under `NOT` keeps its own operator. A comparison that appears several times is listed each time. `filter_terms` is `[]` when the query has no term, and it is identical for `compile` and `explain` (PLN-8.1).
+- **PLN-9.6** **Determinism.** `filter_terms` depends only on the query, the model and the parameter numbering of the plan, so identical inputs give identical terms (P3). It is not part of `plan_hash` (PLN-3.1).
