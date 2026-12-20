@@ -12,16 +12,16 @@ use super::plan::{column, field_type};
 use super::{from_model, parse};
 
 /// The row identity of the home `Scan` (E4-4.0f), as #311 names it.
-pub const ROW_IDENTITY: &str = "menura.row_identity";
+pub(crate) const ROW_IDENTITY: &str = "menura.row_identity";
 
 /// The home `Scan` of `dataset` that projects `fields`.
-pub fn home_scan(dataset: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn home_scan(dataset: &str, fields: &[&str]) -> PlanNode {
     super::plan::scan(dataset, fields)
 }
 
 /// The home `Scan` of `dataset` that projects `fields`, then its row identity, a 64-bit
 /// integer that is never NULL.
-pub fn home_scan_with_identity(dataset: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn home_scan_with_identity(dataset: &str, fields: &[&str]) -> PlanNode {
     let mut columns: Vec<SchemaColumn> = fields
         .iter()
         .map(|name| column(name, field_type(name), true))
@@ -39,7 +39,7 @@ pub fn home_scan_with_identity(dataset: &str, fields: &[&str]) -> PlanNode {
 
 /// The `Scan` of `dataset` for the join instance whose columns take `prefix`, projecting
 /// `fields` as `{prefix}{FIELD}`.
-pub fn joined_scan(dataset: &str, prefix: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn joined_scan(dataset: &str, prefix: &str, fields: &[&str]) -> PlanNode {
     let columns = fields
         .iter()
         .map(|name| column(&format!("{prefix}{name}"), field_type(name), true))
@@ -57,7 +57,7 @@ pub fn joined_scan(dataset: &str, prefix: &str, fields: &[&str]) -> PlanNode {
 /// The left `Join` of `left` and `right` along `relationship` on the pairs `keys`, the
 /// relationship name followed by `.` as the prefix of `right` when `left` is the home `Scan`.
 /// Its columns are those of `left`, then those of `right`, made nullable (PLN-1).
-pub fn left_join(
+pub(crate) fn left_join(
     left: PlanNode,
     right: PlanNode,
     relationship: &str,
@@ -82,7 +82,7 @@ fn right_prefix(right: &PlanNode) -> String {
 
 /// The left `Join` of `left` and `right` along the relationship and right prefix
 /// `relationship`, on `keys`, producing `columns`.
-pub fn join_of(
+pub(crate) fn join_of(
     left: PlanNode,
     right: PlanNode,
     (relationship, prefix): (&str, &str),
@@ -113,7 +113,7 @@ pub fn join_of(
 
 /// The `Deduplicate` of `input` by the expressions `group` and the columns `identity`, with
 /// the schema of its input.
-pub fn deduplicate(input: PlanNode, group: &[&str], identity: &[&str]) -> PlanNode {
+pub(crate) fn deduplicate(input: PlanNode, group: &[&str], identity: &[&str]) -> PlanNode {
     let schema = OutputSchema::new(input.schema().columns().to_vec());
     PlanNode::new(
         Operation::Deduplicate {

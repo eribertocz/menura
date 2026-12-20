@@ -41,7 +41,7 @@ struct TimeFields<'model, 'document> {
 /// Returns at most one `E0C-70` and one `E0C-71` diagnostic per declaration, at the `data`
 /// member of the relationship's entry (E0C-2.6), in document order then by code. Both reject
 /// the model (E0-4).
-pub fn type_temporal(
+pub(crate) fn type_temporal(
     structure: &Structure<'_>,
     typing: &Typing,
     extensions: &Extensions,

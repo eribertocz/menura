@@ -5,7 +5,7 @@ use crate::read::Location;
 
 /// The grain of a time dimension of a summary (SUM-6.1.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Grain {
+pub(crate) enum Grain {
     /// `day`.
     Day,
     /// `week`.
@@ -31,7 +31,7 @@ impl Grain {
 
 /// One dimension of a summary: a summary field and the base field it groups by (SUM-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SummaryDimension {
+pub(crate) struct SummaryDimension {
     /// The summary field, as written.
     pub field: String,
     /// The field of the `of` dataset, as written.
@@ -42,7 +42,7 @@ pub struct SummaryDimension {
 
 /// One measure of a summary: a summary field and the aggregate that produced it (SUM-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SummaryMeasure {
+pub(crate) struct SummaryMeasure {
     /// The summary field, as written.
     pub field: String,
     /// The text of `base_aggregate`, parsed and typed by E0.f (SUM-6.1.3).
@@ -51,7 +51,7 @@ pub struct SummaryMeasure {
 
 /// The `aggregate` of one summary dataset, whose shape is valid (SUM-6.1.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SummaryDeclaration {
+pub(crate) struct SummaryDeclaration {
     /// The JSON Pointer of the summary dataset.
     pub dataset: JsonPointer,
     /// The JSON Pointer of the `data` member of the dataset's entry of ours, where every

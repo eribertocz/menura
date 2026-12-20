@@ -24,7 +24,7 @@ use menura_expressions::typing::{Typed, describe};
 /// Returns one `E0C-61` diagnostic per context metric, and one `E0C-75` diagnostic per window
 /// metric, whose time dimension E0.f typed with a kind other than `date` or `timestamp`, at the
 /// entry's `data` member (E0C-2.6), in document order. Both reject the model (E0-4).
-pub fn check_context_time_kinds(
+pub(crate) fn check_context_time_kinds(
     structure: &Structure<'_>,
     typing: &Typing,
     context: &ContextMetrics,

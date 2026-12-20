@@ -14,7 +14,7 @@ use menura_representations::origin::Origin;
 use super::{big_integer, from_model, from_query, order_fields, parse};
 
 /// A plan column.
-pub fn column(name: &str, logical_type: LogicalType, nullable: bool) -> SchemaColumn {
+pub(crate) fn column(name: &str, logical_type: LogicalType, nullable: bool) -> SchemaColumn {
     SchemaColumn {
         name: ColumnName::new(name),
         logical_type,
@@ -23,7 +23,7 @@ pub fn column(name: &str, logical_type: LogicalType, nullable: bool) -> SchemaCo
 }
 
 /// The type of the field `name` of `ORDERS`.
-pub fn field_type(name: &str) -> LogicalType {
+pub(super) fn field_type(name: &str) -> LogicalType {
     order_fields()
         .into_iter()
         .find(|(field, _, _)| *field == name)
@@ -32,7 +32,7 @@ pub fn field_type(name: &str) -> LogicalType {
 }
 
 /// The `Scan` of `dataset` that projects `fields`.
-pub fn scan(dataset: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn scan(dataset: &str, fields: &[&str]) -> PlanNode {
     let columns = fields
         .iter()
         .map(|name| column(name, field_type(name), true))
@@ -41,7 +41,7 @@ pub fn scan(dataset: &str, fields: &[&str]) -> PlanNode {
 }
 
 /// The `Scan` of `dataset` whose schema is `columns`.
-pub fn scan_of(dataset: &str, columns: Vec<SchemaColumn>) -> PlanNode {
+pub(crate) fn scan_of(dataset: &str, columns: Vec<SchemaColumn>) -> PlanNode {
     PlanNode::new(
         Operation::Scan {
             dataset: NormalizedName::new(dataset),
@@ -53,7 +53,7 @@ pub fn scan_of(dataset: &str, columns: Vec<SchemaColumn>) -> PlanNode {
 }
 
 /// The `Filter` of `input` by `predicate`, from `origin`.
-pub fn filter(input: PlanNode, predicate: &str, origin: Origin) -> PlanNode {
+pub(crate) fn filter(input: PlanNode, predicate: &str, origin: Origin) -> PlanNode {
     let schema = input.schema().clone();
     PlanNode::new(
         Operation::Filter {
@@ -66,7 +66,7 @@ pub fn filter(input: PlanNode, predicate: &str, origin: Origin) -> PlanNode {
 }
 
 /// The named expression `name` = `expression`.
-pub fn named(name: &str, expression: &str) -> NamedExpression {
+pub(crate) fn named(name: &str, expression: &str) -> NamedExpression {
     NamedExpression {
         name: ColumnName::new(name),
         expression: parse(expression),
@@ -75,7 +75,7 @@ pub fn named(name: &str, expression: &str) -> NamedExpression {
 }
 
 /// The component `name` computed by the aggregate `call`, with an optional filter.
-pub fn component(name: &str, call: &str, filter: Option<&str>) -> AggregateComponent {
+pub(crate) fn component(name: &str, call: &str, filter: Option<&str>) -> AggregateComponent {
     let Expression::Aggregate { call, .. } = parse(call) else {
         panic!("{call} is not an aggregate");
     };
@@ -83,7 +83,11 @@ pub fn component(name: &str, call: &str, filter: Option<&str>) -> AggregateCompo
 }
 
 /// The component `name` computed by `call`, with an optional filter.
-pub fn component_of(name: &str, call: AggregateCall, filter: Option<&str>) -> AggregateComponent {
+pub(crate) fn component_of(
+    name: &str,
+    call: AggregateCall,
+    filter: Option<&str>,
+) -> AggregateComponent {
     AggregateComponent {
         name: ColumnName::new(name),
         call,
@@ -93,7 +97,7 @@ pub fn component_of(name: &str, call: AggregateCall, filter: Option<&str>) -> Ag
 }
 
 /// The `Aggregate` of `input`, producing `schema`, from the query.
-pub fn aggregate(
+pub(crate) fn aggregate(
     input: PlanNode,
     keys: Vec<NamedExpression>,
     components: Vec<AggregateComponent>,
@@ -111,7 +115,7 @@ pub fn aggregate(
 }
 
 /// The `Project` of `input` that computes `expressions`, producing `schema`, from `origin`.
-pub fn project(
+pub(crate) fn project(
     input: PlanNode,
     expressions: Vec<NamedExpression>,
     schema: Vec<SchemaColumn>,
@@ -128,7 +132,7 @@ pub fn project(
 }
 
 /// The `Sort` of `input` by `items`: column, descending, NULLs first.
-pub fn sort(input: PlanNode, items: &[(&str, bool, bool)]) -> PlanNode {
+pub(crate) fn sort(input: PlanNode, items: &[(&str, bool, bool)]) -> PlanNode {
     let schema = input.schema().clone();
     let items = items
         .iter()
@@ -157,7 +161,7 @@ pub fn sort(input: PlanNode, items: &[(&str, bool, bool)]) -> PlanNode {
 }
 
 /// The `Limit` of `input` to `rows`.
-pub fn limit(input: PlanNode, rows: u64) -> PlanNode {
+pub(crate) fn limit(input: PlanNode, rows: u64) -> PlanNode {
     let schema = input.schema().clone();
     PlanNode::new(
         Operation::Limit {
@@ -170,7 +174,7 @@ pub fn limit(input: PlanNode, rows: u64) -> PlanNode {
 }
 
 /// The `Aggregate` of `ORDERS` that counts orders and sums quantities per region.
-pub fn region_count() -> PlanNode {
+pub(crate) fn region_count() -> PlanNode {
     aggregate(
         scan("ORDERS", &["QUANTITY", "REGION"]),
         vec![named("REGION", "REGION")],

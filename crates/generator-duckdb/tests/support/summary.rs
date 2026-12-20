@@ -94,7 +94,7 @@ fn dataset(shape: &DatasetShape) -> Dataset {
 }
 
 /// The model of `ORDERS` and its summary `ORDERS_BY_REGION`.
-pub fn summary_model() -> InternalModel {
+pub(super) fn summary_model() -> InternalModel {
     let parts = ModelParts {
         name: NormalizedName::new("SALES"),
         descriptions: Descriptions::default(),
@@ -146,7 +146,7 @@ fn summary_catalog() -> CatalogSchemaDocument {
 }
 
 /// The `Scan` of `dataset` of the summary model that projects `fields`.
-pub fn summary_scan(dataset: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn summary_scan(dataset: &str, fields: &[&str]) -> PlanNode {
     let columns = fields
         .iter()
         .map(|name| {
@@ -163,7 +163,7 @@ pub fn summary_scan(dataset: &str, fields: &[&str]) -> PlanNode {
 }
 
 /// The SQL of `plan` over the summary model, for `query`.
-pub fn generate_summary(
+pub(crate) fn generate_summary(
     plan: &PlanNode,
     query: &BoundQuery,
 ) -> Result<GeneratedSql, GenerateError> {
@@ -177,12 +177,12 @@ pub fn generate_summary(
 }
 
 /// The SQL of `plan` over the summary model, for the query of `REGION` then `metric`.
-pub fn summary_generated(plan: &PlanNode, metric: &str) -> GeneratedSql {
+pub(crate) fn summary_generated(plan: &PlanNode, metric: &str) -> GeneratedSql {
     generate_summary(plan, &query(&["REGION"], &[metric])).expect("SQL")
 }
 
 /// The `physical_type` of the result column `name`.
-pub fn physical_type(generated: &GeneratedSql, name: &str) -> String {
+pub(crate) fn physical_type(generated: &GeneratedSql, name: &str) -> String {
     generated
         .result_schema
         .iter()

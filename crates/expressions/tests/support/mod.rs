@@ -5,7 +5,7 @@
     reason = "each test file uses a different part of the builders"
 )]
 
-pub mod generator;
+pub(crate) mod generator;
 
 use menura_expressions::{ExpressionCode, parse};
 use menura_model::expression::{
@@ -13,37 +13,37 @@ use menura_model::expression::{
     ScalarFunction,
 };
 
-pub fn column(name: &str) -> Expression {
+pub(crate) fn column(name: &str) -> Expression {
     Expression::Reference(Reference {
         qualifier: None,
         name: Identifier::regular(name).expect("regular identifier"),
     })
 }
 
-pub fn field(dataset: &str, name: &str) -> Expression {
+pub(crate) fn field(dataset: &str, name: &str) -> Expression {
     Expression::Reference(Reference {
         qualifier: Some(Identifier::regular(dataset).expect("regular identifier")),
         name: Identifier::regular(name).expect("regular identifier"),
     })
 }
 
-pub fn integer(digits: &str) -> Expression {
+pub(crate) fn integer(digits: &str) -> Expression {
     Expression::Literal(Literal::Integer(
         IntegerLiteral::new(digits).expect("digits"),
     ))
 }
 
-pub fn decimal(integer_digits: &str, fraction_digits: &str) -> Expression {
+pub(crate) fn decimal(integer_digits: &str, fraction_digits: &str) -> Expression {
     Expression::Literal(Literal::Decimal(
         DecimalLiteral::new(integer_digits, fraction_digits).expect("digits"),
     ))
 }
 
-pub fn text(value: &str) -> Expression {
+pub(crate) fn text(value: &str) -> Expression {
     Expression::Literal(Literal::Text(value.to_owned()))
 }
 
-pub fn binary(operator: BinaryOperator, left: Expression, right: Expression) -> Expression {
+pub(crate) fn binary(operator: BinaryOperator, left: Expression, right: Expression) -> Expression {
     Expression::Binary {
         operator,
         left: Box::new(left),
@@ -51,7 +51,7 @@ pub fn binary(operator: BinaryOperator, left: Expression, right: Expression) -> 
     }
 }
 
-pub fn call(function: ScalarFunction, arguments: Vec<Expression>) -> Expression {
+pub(crate) fn call(function: ScalarFunction, arguments: Vec<Expression>) -> Expression {
     Expression::Function {
         function,
         arguments,
@@ -59,7 +59,7 @@ pub fn call(function: ScalarFunction, arguments: Vec<Expression>) -> Expression 
 }
 
 /// Parses `text`, panicking with the error when it fails.
-pub fn tree(text: &str) -> Expression {
+pub(crate) fn tree(text: &str) -> Expression {
     match parse(text) {
         Ok(tree) => tree,
         Err(error) => panic!("{text:?} should parse: {error}"),
@@ -67,7 +67,7 @@ pub fn tree(text: &str) -> Expression {
 }
 
 /// The code of the error `text` gives, panicking when it parses.
-pub fn code_of(text: &str) -> ExpressionCode {
+pub(crate) fn code_of(text: &str) -> ExpressionCode {
     match parse(text) {
         Ok(tree) => panic!("{text:?} should fail, parsed as {tree:?}"),
         Err(error) => error.code(),
@@ -75,14 +75,14 @@ pub fn code_of(text: &str) -> ExpressionCode {
 }
 
 /// Asserts that every text parses.
-pub fn assert_parses(texts: &[&str]) {
+pub(crate) fn assert_parses(texts: &[&str]) {
     for text in texts {
         tree(text);
     }
 }
 
 /// Asserts that every text fails with `code`.
-pub fn assert_code(code: ExpressionCode, texts: &[&str]) {
+pub(crate) fn assert_code(code: ExpressionCode, texts: &[&str]) {
     for text in texts {
         assert_eq!(code_of(text), code, "{text:?}");
     }

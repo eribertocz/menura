@@ -49,6 +49,7 @@ jiff-tzdb = "1.0.0"
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"
+unreachable_pub = "deny"
 
 [workspace.lints.clippy]
 pedantic = { level = "deny", priority = -1 }

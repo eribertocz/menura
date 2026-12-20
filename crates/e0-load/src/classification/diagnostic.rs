@@ -12,7 +12,7 @@ use crate::read::Location;
 /// The order of the variants is the precedence of E2-5 (rows 10, 12 and 12a), so the lowest
 /// code among the rules a metric breaks is the one recorded (E0G-2.8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ClassificationCode {
+pub(crate) enum ClassificationCode {
     /// `E_UNAGGREGATED_FINER_GRAIN_REFERENCE`: a field reference outside every aggregate
     /// (E0G-2.1).
     UnaggregatedFinerGrainReference,
@@ -29,11 +29,11 @@ pub enum ClassificationCode {
 
 impl ClassificationCode {
     /// The load warning reported for every metric classification problem (E0-4 table).
-    pub const WARNING: &'static str = "W0G-01";
+    pub(crate) const WARNING: &'static str = "W0G-01";
 
     /// The code as the specification writes it, such as `E0G-02`.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::UnaggregatedFinerGrainReference => "E_UNAGGREGATED_FINER_GRAIN_REFERENCE",
             Self::AmbiguousMeasureGrain => "E_AMBIGUOUS_MEASURE_GRAIN",
@@ -51,7 +51,7 @@ impl fmt::Display for ClassificationCode {
 
 /// One classification diagnostic: its code, the metric it is about and a description.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ClassificationDiagnostic {
+pub(crate) struct ClassificationDiagnostic {
     /// The query error code of the metric (E0G-2.8, DER-5.1.5).
     pub code: QueryError,
     /// The JSON Pointer of the metric.

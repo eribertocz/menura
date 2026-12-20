@@ -12,7 +12,7 @@ pub(crate) const TYPING_WARNING: &str = "W0F-01";
 
 /// One typing diagnostic: its code, the node it is about and a description.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TypingDiagnostic {
+pub(crate) struct TypingDiagnostic {
     /// The specification code; the query error of the element it makes unusable.
     pub code: TypingCode,
     /// The JSON Pointer of the offending node: the `expression` of a field or metric, or the

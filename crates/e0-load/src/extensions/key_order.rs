@@ -13,7 +13,7 @@ use crate::read::{Node, Value};
 /// The written order of the members of one JSON value: for an object, its member names in text
 /// order, each with the order inside its value; for a list, the order inside each item.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct KeyOrder {
+pub(crate) struct KeyOrder {
     /// The members of an object, in text order; empty for any other value.
     members: Vec<(String, KeyOrder)>,
     /// The items of a list, in order; empty for any other value.
@@ -45,7 +45,7 @@ impl KeyOrder {
 
     /// The order inside the value of the member `name`; the first one when it is repeated.
     #[must_use]
-    pub fn member(&self, name: &str) -> &KeyOrder {
+    pub(crate) fn member(&self, name: &str) -> &KeyOrder {
         self.members
             .iter()
             .find(|(member, _)| member == name)
@@ -55,7 +55,7 @@ impl KeyOrder {
     /// The members of `object`, the value this order was recorded for, in text order. A
     /// member the order does not know follows, by name.
     #[must_use]
-    pub fn ordered<'json>(
+    pub(crate) fn ordered<'json>(
         &self,
         object: &'json Map<String, Json>,
     ) -> Vec<(&'json str, &'json Json)> {

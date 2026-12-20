@@ -6,7 +6,7 @@ use menura_representations::logical_plan::{Operation, PlanNode, SchemaColumn};
 use menura_representations::names::ColumnName;
 
 /// The name of the operation of `node`.
-pub fn kind(node: &PlanNode) -> &'static str {
+pub(crate) fn kind(node: &PlanNode) -> &'static str {
     match node.operation() {
         Operation::Scan { .. } => "Scan",
         Operation::Join { .. } => "Join",
@@ -32,7 +32,7 @@ pub fn kind(node: &PlanNode) -> &'static str {
 }
 
 /// The nodes from `plan` down to its `Scan`, following the first input.
-pub fn chain(plan: &PlanNode) -> Vec<&PlanNode> {
+pub(crate) fn chain(plan: &PlanNode) -> Vec<&PlanNode> {
     let mut nodes = Vec::new();
     let mut node = Some(plan);
     while let Some(current) = node {
@@ -43,12 +43,12 @@ pub fn chain(plan: &PlanNode) -> Vec<&PlanNode> {
 }
 
 /// The operation names of [`chain`].
-pub fn kinds(plan: &PlanNode) -> Vec<&'static str> {
+pub(crate) fn kinds(plan: &PlanNode) -> Vec<&'static str> {
     chain(plan).into_iter().map(kind).collect()
 }
 
 /// The first node of `kind` in [`chain`].
-pub fn node<'plan>(plan: &'plan PlanNode, wanted: &str) -> &'plan PlanNode {
+pub(crate) fn node<'plan>(plan: &'plan PlanNode, wanted: &str) -> &'plan PlanNode {
     chain(plan)
         .into_iter()
         .find(|candidate| kind(candidate) == wanted)
@@ -56,7 +56,7 @@ pub fn node<'plan>(plan: &'plan PlanNode, wanted: &str) -> &'plan PlanNode {
 }
 
 /// Every node of `kind` in [`chain`], from the top.
-pub fn nodes<'plan>(plan: &'plan PlanNode, wanted: &str) -> Vec<&'plan PlanNode> {
+pub(crate) fn nodes<'plan>(plan: &'plan PlanNode, wanted: &str) -> Vec<&'plan PlanNode> {
     chain(plan)
         .into_iter()
         .filter(|candidate| kind(candidate) == wanted)
@@ -64,7 +64,7 @@ pub fn nodes<'plan>(plan: &'plan PlanNode, wanted: &str) -> Vec<&'plan PlanNode>
 }
 
 /// The predicate of a `Filter`.
-pub fn predicate(filter: &PlanNode) -> &Expression {
+pub(crate) fn predicate(filter: &PlanNode) -> &Expression {
     match filter.operation() {
         Operation::Filter { predicate, .. } => predicate,
         _ => panic!("not a Filter"),
@@ -72,7 +72,7 @@ pub fn predicate(filter: &PlanNode) -> &Expression {
 }
 
 /// The names of the schema of `node`.
-pub fn column_names(node: &PlanNode) -> Vec<&str> {
+pub(crate) fn column_names(node: &PlanNode) -> Vec<&str> {
     node.schema()
         .columns()
         .iter()
@@ -81,7 +81,7 @@ pub fn column_names(node: &PlanNode) -> Vec<&str> {
 }
 
 /// A schema column.
-pub fn column(name: &str, logical_type: LogicalType, nullable: bool) -> SchemaColumn {
+pub(crate) fn column(name: &str, logical_type: LogicalType, nullable: bool) -> SchemaColumn {
     SchemaColumn {
         name: ColumnName::new(name),
         logical_type,
@@ -90,7 +90,7 @@ pub fn column(name: &str, logical_type: LogicalType, nullable: bool) -> SchemaCo
 }
 
 /// The unqualified reference to the column `name`.
-pub fn column_reference(name: &str) -> Expression {
+pub(crate) fn column_reference(name: &str) -> Expression {
     Expression::Reference(Reference {
         qualifier: None,
         name: Identifier::delimited(name).expect("a column name"),

@@ -4,7 +4,7 @@ use menura_contracts::{ContractKind, validate_structure};
 use serde_json::Value;
 
 /// One published example and the contract it follows.
-pub struct Example {
+pub(crate) struct Example {
     pub kind: ContractKind,
     pub file: &'static str,
     pub text: &'static str,
@@ -21,7 +21,7 @@ macro_rules! example {
 }
 
 /// Every JSON example of the contracts directory.
-pub fn examples() -> Vec<Example> {
+pub(crate) fn examples() -> Vec<Example> {
     vec![
         example!(CatalogSchema, "catalog-schema.example.json"),
         example!(CatalogState, "catalog-state.example.json"),
@@ -40,7 +40,7 @@ pub fn examples() -> Vec<Example> {
 }
 
 /// The parsed example of a file.
-pub fn example(file: &str) -> Value {
+pub(crate) fn example(file: &str) -> Value {
     let found = examples()
         .into_iter()
         .find(|example| example.file == file)
@@ -49,13 +49,13 @@ pub fn example(file: &str) -> Value {
 }
 
 /// Replaces the value at `pointer` (which must exist) with `value`.
-pub fn with(mut document: Value, pointer: &str, value: Value) -> Value {
+pub(crate) fn with(mut document: Value, pointer: &str, value: Value) -> Value {
     *document.pointer_mut(pointer).expect("pointer exists") = value;
     document
 }
 
 /// Removes the member at `pointer` (which must exist).
-pub fn without(mut document: Value, pointer: &str) -> Value {
+pub(crate) fn without(mut document: Value, pointer: &str) -> Value {
     let (parent, name) = pointer.rsplit_once('/').expect("pointer has a parent");
     document
         .pointer_mut(parent)
@@ -67,7 +67,7 @@ pub fn without(mut document: Value, pointer: &str) -> Value {
 }
 
 /// Adds the member `name` to the object at `pointer`.
-pub fn adding(mut document: Value, pointer: &str, name: &str, value: Value) -> Value {
+pub(crate) fn adding(mut document: Value, pointer: &str, name: &str, value: Value) -> Value {
     document
         .pointer_mut(pointer)
         .and_then(Value::as_object_mut)
@@ -77,17 +77,17 @@ pub fn adding(mut document: Value, pointer: &str, name: &str, value: Value) -> V
 }
 
 /// The pointer of the first schema violation, or `None` when the document is valid.
-pub fn violation(kind: ContractKind, document: &Value) -> Option<String> {
+pub(crate) fn violation(kind: ContractKind, document: &Value) -> Option<String> {
     validate_structure(kind, document)
         .err()
         .map(|violation| violation.pointer)
 }
 
-pub fn assert_valid(kind: ContractKind, document: &Value) {
+pub(crate) fn assert_valid(kind: ContractKind, document: &Value) {
     assert_eq!(violation(kind, document), None, "{kind} should be valid");
 }
 
-pub fn assert_invalid_at(kind: ContractKind, document: &Value, pointer: &str) {
+pub(crate) fn assert_invalid_at(kind: ContractKind, document: &Value, pointer: &str) {
     assert_eq!(
         violation(kind, document).as_deref(),
         Some(pointer),

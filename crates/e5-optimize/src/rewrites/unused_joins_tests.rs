@@ -20,7 +20,7 @@ use crate::context::RewriteContext;
 use crate::evidence::Evidence;
 use crate::explanation::rewrite_entries;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
-use crate::test_support::{anyone, empty_query, shop_model, shop_schema};
+use crate::test_support::{empty_query, shop_model, shop_schema};
 
 /// The column of the synthesized home row identity.
 const ROW_IDENTITY: &str = "ROW_IDENTITY";
@@ -248,13 +248,11 @@ fn run(plan: PlanNode) -> (PlanNode, Vec<RewriteRecord>) {
     let model = shop_model();
     let schema = shop_schema();
     let query = empty_query();
-    let security = anyone();
     let context = RewriteContext {
         query: &query,
         model: &model,
         schema: &schema,
         evidence: Evidence::new(&model, None),
-        security: &security,
     };
     let mut records = Vec::new();
     let plan = rewrite(plan, &context, &mut records);

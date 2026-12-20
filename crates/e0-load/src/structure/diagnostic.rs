@@ -7,7 +7,7 @@ use crate::read::Location;
 
 /// The code of a structure diagnostic (E0B-4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum StructureCode {
+pub(crate) enum StructureCode {
     /// `E0B-01`: `version` is missing or not `"0.1.1"`.
     Version,
     /// `E0B-02`: a required property is missing.
@@ -35,7 +35,7 @@ pub enum StructureCode {
 impl StructureCode {
     /// The code as the specification writes it, such as `E0B-04`.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Version => "E0B-01",
             Self::MissingProperty => "E0B-02",
@@ -52,7 +52,7 @@ impl StructureCode {
 
     /// Whether the code is a load warning; every other code rejects the model (E0-4.1).
     #[must_use]
-    pub fn is_warning(self) -> bool {
+    pub(crate) fn is_warning(self) -> bool {
         matches!(
             self,
             Self::OtherDialect | Self::NoSingleAnsiSql | Self::UnknownDatatype
@@ -68,7 +68,7 @@ impl fmt::Display for StructureCode {
 
 /// One structure diagnostic: its code, the node it is about and a description.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StructureDiagnostic {
+pub(crate) struct StructureDiagnostic {
     /// The specification code.
     pub code: StructureCode,
     /// The JSON Pointer of the node (E0B-3.6). A missing property is located at the object that

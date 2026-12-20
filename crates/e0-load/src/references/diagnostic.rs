@@ -11,7 +11,7 @@ use crate::read::Location;
 /// element is the query error a query that names it raises. [`Self::RestatedKey`] makes no
 /// element unusable, so it comes last.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ReferenceCode {
+pub(crate) enum ReferenceCode {
     /// `E0D-01`: a duplicate name, including a field named twice in one key (E0D-3.1), a name
     /// longer than 128 characters or with a control character, or a malformed delimited name.
     InvalidName,
@@ -38,17 +38,17 @@ pub enum ReferenceCode {
 
 impl ReferenceCode {
     /// The load warning reported for every missing reference (E0-4 table).
-    pub const MISSING_REFERENCE_WARNING: &'static str = "W0D-01";
+    pub(crate) const MISSING_REFERENCE_WARNING: &'static str = "W0D-01";
 
     /// The load warning reported for every expression problem, `E0F-02` included (E0-4 table).
-    pub const EXPRESSION_WARNING: &'static str = "W0F-01";
+    pub(crate) const EXPRESSION_WARNING: &'static str = "W0F-01";
 
     /// The load warning of a `unique_keys` entry that restates another key (E0D-3.1).
-    pub const RESTATED_KEY_WARNING: &'static str = "W0D-02";
+    pub(crate) const RESTATED_KEY_WARNING: &'static str = "W0D-02";
 
     /// The code as the specification writes it, such as `E0D-04`.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::InvalidName => "E0D-01",
             Self::SourceNotInCatalog => "E0D-02",
@@ -66,7 +66,7 @@ impl ReferenceCode {
     /// Whether the code rejects the model (E0-4 table: `E0D-01`, DEV-2, `E0D-02`, DEV-3, and
     /// `E0D-08`). Every other code makes its element unusable.
     #[must_use]
-    pub fn rejects(self) -> bool {
+    pub(crate) fn rejects(self) -> bool {
         matches!(
             self,
             Self::InvalidName | Self::SourceNotInCatalog | Self::UnsafeQuerySource
@@ -78,7 +78,7 @@ impl ReferenceCode {
     /// code itself is then the query error of the unusable element (E0-4.1). A restated key is
     /// reported as [`Self::RESTATED_KEY_WARNING`], and makes no element unusable.
     #[must_use]
-    pub fn load_code(self) -> &'static str {
+    pub(crate) fn load_code(self) -> &'static str {
         match self {
             Self::UnlistedReferenceForm => Self::EXPRESSION_WARNING,
             Self::RestatedKey => Self::RESTATED_KEY_WARNING,
@@ -96,7 +96,7 @@ impl fmt::Display for ReferenceCode {
 
 /// One reference diagnostic: its code, the node it is about and a description.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReferenceDiagnostic {
+pub(crate) struct ReferenceDiagnostic {
     /// The specification code.
     pub code: ReferenceCode,
     /// The JSON Pointer of the offending node (E0B-3.6).

@@ -22,7 +22,7 @@ const FIELDS: &[&str] = &[
 
 /// The SQL of the `Project` of `ORDERS`, from `origin`, whose only column `X` is `expression`
 /// of type `logical_type`, for `query`.
-pub fn expression_sql(
+pub(crate) fn expression_sql(
     expression: &str,
     logical_type: LogicalType,
     origin: Origin,
@@ -39,12 +39,12 @@ pub fn expression_sql(
 
 /// The query of the single column `X`, in `America/New_York`, at the reference time
 /// `2026-11-15T23:30:00.25-04:00`, whose date in that zone is 2026-11-15.
-pub fn query_with_reference_time() -> BoundQuery {
+pub(crate) fn query_with_reference_time() -> BoundQuery {
     reference_time_query(&["X"])
 }
 
 /// The query of the dimensions `names` at the reference time of `query_with_reference_time`.
-pub fn reference_time_query(names: &[&str]) -> BoundQuery {
+pub(crate) fn reference_time_query(names: &[&str]) -> BoundQuery {
     let local = TimestampValue {
         date: DateValue::new(2026, 11, 15).expect("a date"),
         time: TimeOfDay::new(23, 30, 0, "25").expect("a time of day"),
@@ -59,7 +59,7 @@ pub fn reference_time_query(names: &[&str]) -> BoundQuery {
 }
 
 /// The query of the single column `X`, in `Europe/Madrid`, without a reference time.
-pub fn query_without_reference_time() -> BoundQuery {
+pub(crate) fn query_without_reference_time() -> BoundQuery {
     let time = QueryTime {
         time_zone: TimeZoneName::new("Europe/Madrid"),
         reference_date: None,

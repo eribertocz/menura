@@ -262,7 +262,6 @@ fn compile_stages(
         model,
         handle.catalog_schema(),
         handle.catalog_state(),
-        context,
     );
     trace.entries.extend_from_slice(optimized.explanation());
     let plan = optimized.into_plan();

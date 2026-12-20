@@ -11,7 +11,7 @@ use menura_model::internal_model::{
 };
 
 /// A normalized name.
-pub fn name(text: &str) -> NormalizedName {
+pub(crate) fn name(text: &str) -> NormalizedName {
     NormalizedName::new(text)
 }
 
@@ -57,7 +57,7 @@ fn sum(qualifier: Option<&str>, field: &str) -> Expression {
 }
 
 /// The classification of a metric whose components are all on `home`.
-pub fn classification(home: &[&str]) -> MetricClassification {
+pub(crate) fn classification(home: &[&str]) -> MetricClassification {
     MetricClassification {
         components: Vec::new(),
         inputs: Vec::new(),
@@ -196,7 +196,7 @@ fn datasets() -> Vec<Dataset> {
 }
 
 /// The declared roles and attributes of the model.
-pub fn declarations() -> SecurityContext {
+pub(crate) fn declarations() -> SecurityContext {
     SecurityContext {
         roles: roles(&["admin", "analyst"]),
         attributes: Vec::new(),
@@ -204,7 +204,7 @@ pub fn declarations() -> SecurityContext {
 }
 
 /// The model of [`model`] after `edit`.
-pub fn model_with(edit: impl FnOnce(&mut ModelParts)) -> InternalModel {
+pub(crate) fn model_with(edit: impl FnOnce(&mut ModelParts)) -> InternalModel {
     let mut parts = model().parts().clone();
     edit(&mut parts);
     InternalModel::new(parts, Sha256Hash::try_from("0".repeat(64)).expect("a hash"))
@@ -217,7 +217,7 @@ pub fn model_with(edit: impl FnOnce(&mut ModelParts)) -> InternalModel {
 /// `SECRETS` (admin: `CUSTOMER_ID`, `VALUE`); metrics `COST`, `REVENUE` and `SECRET_TOTAL`;
 /// relationships `ORDERS_BY_COST` (keyed by the source column `COST`), `ORDERS_BY_UNIT_COST`
 /// (keyed by the field `UNIT_COST`), `ORDERS_TO_CUSTOMERS` and `ORDERS_TO_SECRETS`.
-pub fn model() -> InternalModel {
+pub(crate) fn model() -> InternalModel {
     let parts = ModelParts {
         name: name("SALES"),
         descriptions: Descriptions::default(),
@@ -244,7 +244,7 @@ pub fn model() -> InternalModel {
 }
 
 /// Marks the field `dataset.field` of `parts` unusable with `codes`.
-pub fn mark_field(parts: &mut ModelParts, dataset: &str, field: &str, codes: &[&str]) {
+pub(crate) fn mark_field(parts: &mut ModelParts, dataset: &str, field: &str, codes: &[&str]) {
     let found = parts
         .datasets
         .iter_mut()
@@ -260,7 +260,10 @@ pub fn mark_field(parts: &mut ModelParts, dataset: &str, field: &str, codes: &[&
 }
 
 /// The metric of the semantic model named `metric`.
-pub fn semantic_metric<'parts>(parts: &'parts mut ModelParts, metric: &str) -> &'parts mut Metric {
+pub(crate) fn semantic_metric<'parts>(
+    parts: &'parts mut ModelParts,
+    metric: &str,
+) -> &'parts mut Metric {
     parts
         .metrics
         .iter_mut()
@@ -269,19 +272,19 @@ pub fn semantic_metric<'parts>(parts: &'parts mut ModelParts, metric: &str) -> &
 }
 
 /// Marks the metric `metric` of the semantic model unusable with `codes`.
-pub fn mark_metric(parts: &mut ModelParts, metric: &str, codes: &[&str]) {
+pub(crate) fn mark_metric(parts: &mut ModelParts, metric: &str, codes: &[&str]) {
     semantic_metric(parts, metric).query_errors =
         codes.iter().map(|code| DiagnosticCode::new(code)).collect();
 }
 
 /// `parts` with the edge `ORDERS` → `CUSTOMERS` and a row policy on `CUSTOMERS` for `admin`.
-pub fn customers_with_a_row_policy(parts: &mut ModelParts) {
+pub(crate) fn customers_with_a_row_policy(parts: &mut ModelParts) {
     set_edges(parts, &[("ORDERS", "CUSTOMERS")]);
     add_row_policy(parts, "CUSTOMERS");
 }
 
 /// Sets the many-to-one edges of the graph of `parts` to `edges`, each `(from, to)`.
-pub fn set_edges(parts: &mut ModelParts, edges: &[(&str, &str)]) {
+pub(crate) fn set_edges(parts: &mut ModelParts, edges: &[(&str, &str)]) {
     parts.graph.edges = edges
         .iter()
         .map(|(from, to)| menura_model::internal_model::GraphEdge {
@@ -294,7 +297,7 @@ pub fn set_edges(parts: &mut ModelParts, edges: &[(&str, &str)]) {
 }
 
 /// Adds a row policy for `admin` to `dataset`.
-pub fn add_row_policy(parts: &mut ModelParts, dataset: &str) {
+pub(crate) fn add_row_policy(parts: &mut ModelParts, dataset: &str) {
     let found = parts
         .datasets
         .iter_mut()
@@ -316,7 +319,12 @@ pub fn add_row_policy(parts: &mut ModelParts, dataset: &str) {
 
 /// Adds to `parts` the metric `metric` of the semantic model, `SUM(dataset.field)`, whose
 /// home dataset is `dataset`.
-pub fn add_semantic_metric(parts: &mut ModelParts, metric_name: &str, dataset: &str, field: &str) {
+pub(crate) fn add_semantic_metric(
+    parts: &mut ModelParts,
+    metric_name: &str,
+    dataset: &str,
+    field: &str,
+) {
     let expression = sum(Some(&dataset.to_lowercase()), &field.to_lowercase());
     parts.metrics.push(metric(metric_name, expression, dataset));
     parts

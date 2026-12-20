@@ -10,11 +10,11 @@ use menura_model::expression::{
 };
 
 /// A xorshift generator: deterministic and dependency free.
-pub struct Generator(u64);
+pub(crate) struct Generator(u64);
 
 impl Generator {
     /// A generator whose sequence depends only on `seed`.
-    pub fn new(seed: u64) -> Self {
+    pub(crate) fn new(seed: u64) -> Self {
         Self(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15).max(1))
     }
 
@@ -153,7 +153,7 @@ fn boxed(generator: &mut Generator, depth: u32) -> Box<Expression> {
     Box::new(expression(generator, depth))
 }
 
-pub fn expression(generator: &mut Generator, depth: u32) -> Expression {
+pub(crate) fn expression(generator: &mut Generator, depth: u32) -> Expression {
     if depth == 0 {
         return leaf(generator);
     }

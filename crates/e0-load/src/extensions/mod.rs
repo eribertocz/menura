@@ -85,7 +85,7 @@ pub(crate) const DEFAULT_NAMESPACE: &str = "menura";
 /// temporal relationships (`E0C-02`, `E0C-03`, `E0C-73`), of stable ids (`E0C-03`, `E0C-79`,
 /// `E0C-80`), of business metadata (`E0C-02`, `E0C-03`, `E0C-81` to `E0C-84`), and the
 /// `W0C-01` and `W0C-02` warnings.
-pub fn validate_extensions(
+pub(crate) fn validate_extensions(
     document: &Node,
     model: &SelectedModel<'_>,
     namespace: &str,

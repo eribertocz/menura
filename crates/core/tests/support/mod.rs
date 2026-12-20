@@ -12,17 +12,17 @@ use menura_core::{
 };
 
 /// The model: `orders` with the `region_scope` row policy for `analyst`, and `customers`.
-pub const MODEL: &str = include_str!("../fixtures/shop/model.yaml");
+pub(crate) const MODEL: &str = include_str!("../fixtures/shop/model.yaml");
 /// The catalog schema of the model, whose `document_id.origin` is `warehouse:shop`.
-pub const CATALOG_SCHEMA: &str = include_str!("../fixtures/shop/catalog-schema.json");
+pub(crate) const CATALOG_SCHEMA: &str = include_str!("../fixtures/shop/catalog-schema.json");
 
 /// The handle of the model, without catalog state.
-pub fn handle() -> Handle {
+pub(crate) fn handle() -> Handle {
     handle_with(MODEL, CATALOG_SCHEMA, None, &LoadOptions::default())
 }
 
 /// The handle of `model` against `catalog_schema`, with `state` when given.
-pub fn handle_with(
+pub(crate) fn handle_with(
     model: &str,
     catalog_schema: &str,
     state: Option<&str>,
@@ -38,7 +38,7 @@ pub fn handle_with(
 }
 
 /// A query document of the wide-table form whose `query` member is `query`.
-pub fn query(query: &str) -> String {
+pub(crate) fn query(query: &str) -> String {
     format!(
         r#"{{"contract": "menura.query", "contract_version": "1.1.0", "time_zone": "UTC",
             "query": {query}}}"#
@@ -46,12 +46,12 @@ pub fn query(query: &str) -> String {
 }
 
 /// The query of `total_amount` by `orders.region`.
-pub fn amount_by_region() -> String {
+pub(crate) fn amount_by_region() -> String {
     query(r#"{"dimensions": ["orders.region"], "metrics": ["total_amount"]}"#)
 }
 
 /// A security context with `subject`, `roles` and the `attributes` object text.
-pub fn context(subject: &str, roles: &[&str], attributes: &str) -> String {
+pub(crate) fn context(subject: &str, roles: &[&str], attributes: &str) -> String {
     let roles: Vec<String> = roles.iter().map(|role| format!("\"{role}\"")).collect();
     format!(
         r#"{{"contract": "menura.security_context", "contract_version": "1.1.0",
@@ -61,7 +61,7 @@ pub fn context(subject: &str, roles: &[&str], attributes: &str) -> String {
 }
 
 /// An analyst who sees the regions `NORTH` and `SOUTH`.
-pub fn analyst() -> String {
+pub(crate) fn analyst() -> String {
     context(
         "analyst-1",
         &["analyst"],
@@ -70,7 +70,7 @@ pub fn analyst() -> String {
 }
 
 /// Compiles `query` for `context` with the default options.
-pub fn compile_default(handle: &Handle, query: &str, context: &str) -> CompileResult {
+pub(crate) fn compile_default(handle: &Handle, query: &str, context: &str) -> CompileResult {
     compile(
         handle,
         query.as_bytes(),
@@ -81,7 +81,7 @@ pub fn compile_default(handle: &Handle, query: &str, context: &str) -> CompileRe
 }
 
 /// The compiled plan of `result`; fails the test otherwise.
-pub fn plan(result: CompileResult) -> CompiledPlanDocument {
+pub(crate) fn plan(result: CompileResult) -> CompiledPlanDocument {
     match result {
         CompileResult::Plan(plan) => *plan,
         other @ CompileResult::Error(_) => panic!("expected a compiled plan, got {other:?}"),
@@ -89,7 +89,7 @@ pub fn plan(result: CompileResult) -> CompiledPlanDocument {
 }
 
 /// The compile error of `result`; fails the test otherwise.
-pub fn error(result: CompileResult) -> CompileErrorDocument {
+pub(crate) fn error(result: CompileResult) -> CompileErrorDocument {
     match result {
         CompileResult::Error(error) => error,
         other @ CompileResult::Plan(_) => panic!("expected a compile error, got {other:?}"),
@@ -97,6 +97,6 @@ pub fn error(result: CompileResult) -> CompileErrorDocument {
 }
 
 /// The code of the first error of `result`.
-pub fn first_code(result: CompileResult) -> String {
+pub(crate) fn first_code(result: CompileResult) -> String {
     error(result).errors[0].code.clone()
 }

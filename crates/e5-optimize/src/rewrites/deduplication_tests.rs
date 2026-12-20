@@ -18,8 +18,8 @@ use crate::context::RewriteContext;
 use crate::evidence::Evidence;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 use crate::test_support::{
-    CURRENT_HASH, OTHER_HASH, RELATIONSHIP, anyone, dataset, empty_query, hash, location,
-    shop_model, shop_schema,
+    CURRENT_HASH, OTHER_HASH, RELATIONSHIP, dataset, empty_query, hash, location, shop_model,
+    shop_schema,
 };
 
 /// The relationship from `CUSTOMERS` to `REGIONS`, added by `two_join_model`.
@@ -258,13 +258,12 @@ fn run(
     model: &InternalModel,
     state: Option<&CatalogStateDocument>,
 ) -> (PlanNode, Vec<RewriteRecord>) {
-    let (query, schema, security) = (empty_query(), shop_schema(), anyone());
+    let (query, schema) = (empty_query(), shop_schema());
     let context = RewriteContext {
         query: &query,
         model,
         schema: &schema,
         evidence: Evidence::new(model, state),
-        security: &security,
     };
     let mut records = Vec::new();
     let plan = rewrite(plan, &context, &mut records);

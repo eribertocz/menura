@@ -9,7 +9,7 @@ use menura_e1_parse::{ParseError, ParseErrorCode, ParsedQuery, parse_query};
 use serde_json::{Value, json};
 
 /// A valid wide-table query with one dimension and one metric.
-pub fn wide_table_query() -> Value {
+pub(crate) fn wide_table_query() -> Value {
     json!({
         "contract": "menura.query",
         "contract_version": "1.1.0",
@@ -23,7 +23,7 @@ pub fn wide_table_query() -> Value {
 
 /// `wide_table_query` with `query.nonportable_extensions` set to one entry whose `data` is
 /// `data`.
-pub fn with_extension(data: &Value) -> Value {
+pub(crate) fn with_extension(data: &Value) -> Value {
     let mut document = wide_table_query();
     document["query"]["nonportable_extensions"] =
         json!([{ "vendor_name": "COMMON", "data": *data }]);
@@ -31,7 +31,7 @@ pub fn with_extension(data: &Value) -> Value {
 }
 
 /// The compiler extension `data` with the members of `members` added.
-pub fn extension_data(members: &Value) -> Value {
+pub(crate) fn extension_data(members: &Value) -> Value {
     let mut data = json!({ "namespace": "menura", "version": 1 });
     if let (Some(target), Some(source)) = (data.as_object_mut(), members.as_object()) {
         for (name, value) in source {
@@ -42,22 +42,22 @@ pub fn extension_data(members: &Value) -> Value {
 }
 
 /// Parses `document` and returns the result.
-pub fn parse(document: &Value) -> Result<ParsedQuery, ParseError> {
+pub(crate) fn parse(document: &Value) -> Result<ParsedQuery, ParseError> {
     parse_query(&document.to_string())
 }
 
 /// Parses `document`, which must be accepted.
-pub fn accepted(document: &Value) -> ParsedQuery {
+pub(crate) fn accepted(document: &Value) -> ParsedQuery {
     parse(document).expect("the query parses")
 }
 
 /// Parses `document`, which must be rejected, and returns the error.
-pub fn rejected(document: &Value) -> ParseError {
+pub(crate) fn rejected(document: &Value) -> ParseError {
     parse(document).expect_err("the query is rejected")
 }
 
 /// Asserts that `document` is rejected with `code` at `pointer`.
-pub fn assert_rejected(document: &Value, code: ParseErrorCode, pointer: &str) {
+pub(crate) fn assert_rejected(document: &Value, code: ParseErrorCode, pointer: &str) {
     let error = rejected(document);
     assert_eq!(
         (error.code, error.pointer.as_str()),

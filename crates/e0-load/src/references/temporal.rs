@@ -26,7 +26,7 @@ use crate::structure::Structure;
 /// Returns the `E0C-67`, `E0C-68` and `E0C-69` diagnostics, at most one of each per
 /// declaration, at the `data` member of the relationship's entry (E0C-2.6), in document order
 /// then by code. Each rejects the model (E0-4).
-pub fn resolve_temporal_references(
+pub(crate) fn resolve_temporal_references(
     structure: &Structure<'_>,
     catalog: &CatalogSchemaDocument,
     extensions: &Extensions,
