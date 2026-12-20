@@ -11,6 +11,7 @@ mod column_reads;
 mod context;
 mod evidence;
 mod explanation;
+mod joined;
 mod plan_inputs;
 mod record;
 mod rewrites;
@@ -108,11 +109,12 @@ pub fn optimize(
         schema,
         evidence: Evidence::new(model, state),
     };
-    if query.joins().is_some() {
+    if let Some(joins) = query.joins() {
+        let optimized = joined::optimize_joined(plan, &context, joins);
         return OptimizedPlan {
-            plan: plan.clone(),
-            records: Vec::new(),
-            explanation: Vec::new(),
+            plan: optimized.plan,
+            records: optimized.records,
+            explanation: optimized.explanation,
         };
     }
     let mut records = Vec::new();

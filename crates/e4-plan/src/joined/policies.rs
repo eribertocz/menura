@@ -2,10 +2,10 @@
 
 use menura_model::internal_model::{Dataset, InternalModel};
 use menura_representations::bound_query::BoundJoins;
-use menura_representations::paths::{BranchKind, Branches};
+use menura_representations::paths::Branches;
 use menura_security::AdmittedSecurityContext;
 
-use super::relation_dataset;
+use super::explanation::policy_roots;
 use crate::error::PlanError;
 use crate::followed::PolicyGraph;
 use crate::policy_visits::{RowFilters, row_filters_from};
@@ -28,17 +28,7 @@ pub(crate) fn check_joined_policies(
     security: &AdmittedSecurityContext,
     has_reference_time: bool,
 ) -> Result<RowFilters, PlanError> {
-    let mut roots: Vec<&Dataset> = Vec::new();
-    for branch in branches.as_slice() {
-        let first = match branch.kind {
-            BranchKind::Relation { position } => position,
-            BranchKind::Keys | BranchKind::Plain | BranchKind::SemiAdditive { .. } => 0,
-        };
-        roots.push(relation_dataset(joins, first, model)?);
-        for position in (0..joins.relations.len()).filter(|position| *position != first) {
-            roots.push(relation_dataset(joins, position, model)?);
-        }
-    }
+    let roots: Vec<&Dataset> = policy_roots(branches, joins, model)?;
     let graph = PolicyGraph::new(model);
     row_filters_from(&roots, model, &graph, security, has_reference_time)
 }

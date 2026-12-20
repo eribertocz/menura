@@ -38,6 +38,9 @@ pub enum Subject {
     Attribute(String),
     /// `load_option:<name>`.
     LoadOption(&'static str),
+    /// `relation:<name>`: a relation of the `FROM` clause of a SQL-form query with a join, by
+    /// its exposed name as the query writes it (PLN-7.2, SQJ-6.1).
+    Relation(String),
 }
 
 impl fmt::Display for Subject {
@@ -62,6 +65,7 @@ impl fmt::Display for Subject {
             Self::Role(role) => write!(formatter, "role:{role}"),
             Self::Attribute(name) => write!(formatter, "attribute:{name}"),
             Self::LoadOption(name) => write!(formatter, "load_option:{name}"),
+            Self::Relation(name) => write!(formatter, "relation:{name}"),
         }
     }
 }

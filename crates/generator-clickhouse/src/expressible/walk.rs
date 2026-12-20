@@ -3,7 +3,7 @@
 use menura_model::expression::{AggregateCall, Expression};
 
 /// `expression` and each of its subexpressions, depth first, each before its operands.
-pub(super) fn subexpressions(expression: &Expression) -> Vec<&Expression> {
+pub(crate) fn subexpressions(expression: &Expression) -> Vec<&Expression> {
     let mut found = vec![expression];
     let mut index = 0;
     while let Some(current) = found.get(index).copied() {

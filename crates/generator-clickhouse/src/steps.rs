@@ -130,6 +130,7 @@ impl<'input> StepWriter<'input> {
                     .ok_or_else(|| error(InvariantViolation::NodeOutsideSlice, node))?;
                 Ok((self.join(node, &join)?, "join"))
             }
+            Operation::RelationJoin { .. } => Ok((self.relation_join(node)?, "join")),
             Operation::Deduplicate {
                 input,
                 group,
@@ -159,7 +160,7 @@ impl<'input> StepWriter<'input> {
         keys: &[NamedExpression],
         components: &[AggregateComponent],
     ) -> Result<SelectBody, GenerateError> {
-        let written = self.write(input)?;
+        let written = self.write_once(input)?;
         self.parameters.start_node(node.origin());
         let columns = Columns::Input(input.schema());
         let mut items = Vec::new();

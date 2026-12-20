@@ -4,6 +4,7 @@
 //! measured instance and aggregates its components; the key branch aggregates the dimension
 //! keys alone. Several branches are stitched by the dimension keys (E4-5).
 
+pub(crate) mod explanation;
 mod names;
 mod policies;
 mod rows;
