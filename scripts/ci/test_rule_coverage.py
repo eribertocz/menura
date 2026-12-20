@@ -354,6 +354,14 @@ class RuleClassesTest(unittest.TestCase):
         self.assertEqual(check_rule_coverage.blocking(findings, rules, [("spec/b/c.md", None)]),
                          [("unclassified", "ZZ-1")])
 
+    def test_cs_2_6d_the_readme_of_the_repository_classifies_every_rule_of_its_index(self):
+        root = pathlib.Path(__file__).resolve().parent.parent.parent
+        classes = check_rule_coverage.read_rule_classes((root / "spec" / "README.md").read_text(encoding="utf-8"))
+        rules = check_rule_coverage.index_rules((root / "spec" / "INDEX.md").read_text(encoding="utf-8"))
+        unclassified = [rule for _, rule in rules if check_rule_coverage.classify(rule, classes) == "unclassified"]
+        self.assertEqual(unclassified, [])
+        self.assertEqual(check_rule_coverage.classify("E0A-1", classes), "behavioral")
+
 
 if __name__ == "__main__":
     unittest.main()
