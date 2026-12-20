@@ -30,13 +30,13 @@ WITH
       "channel",
       "n"
     FROM "menura_4_project"
-    ORDER BY "channel" DESC NULLS LAST
+    ORDER BY "channel" DESC NULLS FIRST
   )
 SELECT
   "channel",
   "n"
 FROM "menura_5_sort"
-ORDER BY "channel" DESC NULLS LAST
+ORDER BY "channel" DESC NULLS FIRST
 SETTINGS
   join_use_nulls = 1,
   transform_null_in = 0,
