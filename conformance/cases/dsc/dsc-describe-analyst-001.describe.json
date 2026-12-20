@@ -174,7 +174,7 @@
         "release"
       ],
       "normative": "0.1.1",
-      "tracked_commit": "d4a03935ed6a42d964ec9d0c1733201a180030b3"
+      "tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a"
     },
     "query_forms": [
       "sql",
