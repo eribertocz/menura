@@ -6,6 +6,10 @@ like `menura`, the CLI: it has no logic of its own, depends only on `menura-core
 nothing but protocol messages to standard output and opens no file or network connection.
 Every document arrives as an argument.
 
+`menura-mcp --version` writes the line `menura-mcp <version>` and ends with status `0`, without
+reading standard input; `--version` with any other argument is a usage error, status `2`
+(ARC-5.11).
+
 It serves modelers and developers, and may show the whole compiled plan, SQL, parameters and
 policy conditions included. End users and their agents query through the platform's semantic
 service instead (ARC-6.2).

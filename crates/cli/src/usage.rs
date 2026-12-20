@@ -17,6 +17,7 @@ pub(crate) const USAGE: &str =
        menura migrate --model <path> [--load-options <path>]
        menura diff --old-model <path> --old-catalog-schema <path> --new-model <path>
                    --new-catalog-schema <path> [--load-options <path>]
+       menura --version
 
 `validate` validates an Apache Ossie model against a catalog schema and writes the validation
 report. `compile` writes the compiled plan of a query, and `explain` its explanation. `describe`
@@ -45,4 +46,5 @@ command cannot run.
   --dialect <name>             `integrity-checks`: the dialect, `clickhouse` or `duckdb` (the
                                default)
   --help                       writes this text and exits 0
+  --version                    writes `menura <version>` and exits 0; takes no other argument
 ";

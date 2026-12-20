@@ -10,6 +10,7 @@
 
 mod compile;
 mod describe;
+mod log_record;
 mod migrate;
 mod model;
 
@@ -26,6 +27,10 @@ use menura_core::{
     CompileErrorDocument, Handle, LoadOptions, OutputError, document_json, load, parse_load_options,
 };
 
+/// The line `--version` writes: the program name and the workspace version (ARC-5.11). The
+/// alias `semantic-compiler` gives the same results as `menura` (CON-0.5), so it writes it too.
+const VERSION_LINE: &str = concat!("menura ", env!("CARGO_PKG_VERSION"), "\n");
+
 /// The exit status of a command that cannot run (ARC-5.4).
 const CANNOT_RUN: u8 = 2;
 
@@ -35,6 +40,12 @@ pub(crate) fn run() -> ExitCode {
     let outcome = match parse(&arguments) {
         Ok(Command::Help) => {
             return write_bytes(USAGE.as_bytes()).map_or_else(
+                |UsageError(message)| cannot_run(&message),
+                |()| ExitCode::SUCCESS,
+            );
+        }
+        Ok(Command::Version) => {
+            return write_bytes(VERSION_LINE.as_bytes()).map_or_else(
                 |UsageError(message)| cannot_run(&message),
                 |()| ExitCode::SUCCESS,
             );
@@ -127,8 +138,13 @@ fn read(path: &Path) -> Result<Vec<u8>, UsageError> {
     fs::read(path).map_err(|error| UsageError(format!("cannot read `{}`: {error}", path.display())))
 }
 
-/// Writes `message` on standard error and returns the exit status `2`.
+/// Writes `message` on standard error as one JSON Lines record (ARC-5.4) and returns the exit
+/// status `2`. A record that cannot be written changes nothing: the status is still `2`.
 fn cannot_run(message: &str) -> ExitCode {
-    eprintln!("menura: {message}");
+    let line = log_record::record(log_record::now(), &format!("menura: {message}"));
+    let mut error = io::stderr().lock();
+    let _ignored = error
+        .write_all(line.as_bytes())
+        .and_then(|()| error.flush());
     ExitCode::from(CANNOT_RUN)
 }
