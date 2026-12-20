@@ -61,6 +61,13 @@ class FetchTest(unittest.TestCase):
         with self.assertRaises(fetch_duckdb.FetchError):
             self.fetch(archive)
 
+    def test_d_06_a_failed_download_is_reported(self):
+        failed = mock.Mock(returncode=22, stderr="curl: (22) The requested URL returned error: 403")
+        with mock.patch.object(fetch_duckdb.subprocess, "run", return_value=failed) as run:
+            with self.assertRaises(fetch_duckdb.FetchError):
+                fetch_duckdb.download("https://example.invalid/a.tar.gz", self.root / "a.tar.gz")
+        self.assertEqual(run.call_args.args[0][0], "curl")
+
     def test_d_06_the_pinned_release_archive_matches(self):
         """The archive libduckdb-sys downloaded on this machine, when present, has the pin."""
         found = sorted(pathlib.Path(__file__).resolve().parents[2].glob(

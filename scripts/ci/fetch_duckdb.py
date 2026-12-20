@@ -13,11 +13,10 @@ import hashlib
 import os
 import pathlib
 import platform
-import shutil
 import sys
 import tarfile
 import tempfile
-import urllib.request
+import subprocess
 
 # The release of `.duckdb-release` in libduckdb-sys 1.20001.0 (Cargo.lock). Change both with the
 # crate: a new crate version pins a new release, whose archives have new checksums.
@@ -65,9 +64,13 @@ def verify(path, expected):
 
 
 def download(url, destination):
-    """Downloads `url` to the file `destination`."""
-    with urllib.request.urlopen(url, timeout=120) as response, open(destination, "wb") as output:
-        shutil.copyfileobj(response, output)
+    """Downloads `url` to the file `destination` with curl, which the runners have. Python's own
+    client is refused by the download host (HTTP 403 on CI); the bytes are verified either way."""
+    command = ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
+               "--output", str(destination), url]
+    completed = subprocess.run(command, capture_output=True, text=True, check=False)
+    if completed.returncode != 0:
+        raise FetchError(f"downloading {url} failed: {completed.stderr.strip()}")
 
 
 def extract(archive, directory):
