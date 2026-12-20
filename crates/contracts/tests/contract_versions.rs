@@ -136,16 +136,10 @@ fn pln_1_explanation_entries_may_carry_a_code_and_a_subject() {
         "decision": "datasets without access are inaccessible",
         "reason": "grant_authenticated_to_all is false"
     });
-    // Every plan of contract 1.5.0 writes `filter_terms` (PLN-9.5); the example omits it.
-    let document = adding(
-        with(
-            example("compiled-plan.example.json"),
-            "/explanation",
-            json!([entry]),
-        ),
-        "",
-        "filter_terms",
-        json!([]),
+    let document = with(
+        example("compiled-plan.example.json"),
+        "/explanation",
+        json!([entry]),
     );
     let plan: CompiledPlanDocument = decode(&document);
     assert_eq!(plan.explanation[0].code.as_deref(), Some("DEV-4"));
@@ -162,10 +156,11 @@ fn pln_1_explanation_entries_may_carry_a_code_and_a_subject() {
 }
 
 #[test]
-fn pln_1_filter_terms_are_read_as_empty_when_absent_and_written_with_their_members() {
+fn pln_1_filter_terms_are_absent_when_unread_and_written_with_their_members() {
     let document = example("compiled-plan.example.json");
     let plan: CompiledPlanDocument = decode(&document);
-    assert!(plan.filter_terms.is_empty());
+    assert_eq!(plan.filter_terms, None);
+    assert!(round_trips::<CompiledPlanDocument>(&document));
     let term = json!({
         "objects": ["field:CUSTOMERS.EMAIL"],
         "operator": "NOT LIKE",
@@ -174,8 +169,9 @@ fn pln_1_filter_terms_are_read_as_empty_when_absent_and_written_with_their_membe
     });
     let with_terms = adding(document, "", "filter_terms", json!([term]));
     let plan: CompiledPlanDocument = decode(&with_terms);
-    assert_eq!(plan.filter_terms[0].operator, FilterOperator::NotLike);
-    assert_eq!(plan.filter_terms[0].parameters, vec![2, 3]);
+    let terms = plan.filter_terms.unwrap_or_default();
+    assert_eq!(terms[0].operator, FilterOperator::NotLike);
+    assert_eq!(terms[0].parameters, vec![2, 3]);
     assert!(round_trips::<CompiledPlanDocument>(&with_terms));
 }
 

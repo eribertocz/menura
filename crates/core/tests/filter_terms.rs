@@ -78,8 +78,17 @@ fn compiled(query: &str) -> CompiledPlanDocument {
     compiled_with(query, &admin(), Dialect::Duckdb)
 }
 
+/// The filter terms of `plan`, which every compiled plan writes (PLN-9.5).
+fn terms_of(plan: &CompiledPlanDocument) -> &[FilterTerm] {
+    assert!(
+        plan.filter_terms.is_some(),
+        "every compiled plan writes filter_terms"
+    );
+    plan.filter_terms.as_deref().unwrap_or_default()
+}
+
 fn terms(query: &str) -> Vec<FilterTerm> {
-    compiled(query).filter_terms
+    terms_of(&compiled(query)).to_vec()
 }
 
 /// The values of the parameters `term` points at.
@@ -142,8 +151,7 @@ fn pln_9_1_each_operator_gives_a_term() {
 #[test]
 fn pln_9_3_each_term_points_at_the_values_of_its_value_side() {
     let plan = compiled(&filtered(EACH_OPERATOR));
-    let all_values: Vec<Vec<Value>> = plan
-        .filter_terms
+    let all_values: Vec<Vec<Value>> = terms_of(&plan)
         .iter()
         .map(|term| values(&plan, term))
         .collect();
@@ -196,11 +204,11 @@ fn pln_9_1_row_policies_and_join_conditions_give_no_term() {
         &json!({}),
     );
     let plan = compiled_with(&query, &analyst(), Dialect::Duckdb);
-    assert_eq!(operators(&plan.filter_terms), vec![FilterOperator::Greater]);
-    assert_eq!(values(&plan, &plan.filter_terms[0]), vec![json!(13)]);
+    assert_eq!(operators(terms_of(&plan)), vec![FilterOperator::Greater]);
+    assert_eq!(values(&plan, &terms_of(&plan)[0]), vec![json!(13)]);
     let unfiltered = query_with(&json!({"dimensions": ["customers.email"]}), &json!({}));
     let plan = compiled_with(&unfiltered, &analyst(), Dialect::Duckdb);
-    assert!(plan.filter_terms.is_empty());
+    assert!(terms_of(&plan).is_empty());
 }
 
 #[test]
@@ -224,15 +232,15 @@ fn pln_9_3_a_value_on_the_left_mirrors_the_operator() {
         "5 < orders.amount OR 6 >= orders.amount OR orders.amount != 7",
     ));
     assert_eq!(
-        operators(&plan.filter_terms),
+        operators(terms_of(&plan)),
         vec![
             FilterOperator::Greater,
             FilterOperator::LessOrEqual,
             FilterOperator::NotEqual,
         ]
     );
-    assert_eq!(values(&plan, &plan.filter_terms[0]), vec![json!(5)]);
-    assert_eq!(objects(&plan.filter_terms[1]), vec!["field:ORDERS.AMOUNT"]);
+    assert_eq!(values(&plan, &terms_of(&plan)[0]), vec![json!(5)]);
+    assert_eq!(objects(&terms_of(&plan)[1]), vec!["field:ORDERS.AMOUNT"]);
 }
 
 #[test]
@@ -240,10 +248,10 @@ fn pln_9_3_an_inlined_literal_has_no_position() {
     let plan = compiled(&filtered(
         "orders.amount = ROUND(5.25, 1) OR orders.region = NULL",
     ));
-    let rounded = &plan.filter_terms[0];
+    let rounded = &terms_of(&plan)[0];
     assert!(rounded.inlined);
     assert_eq!(values(&plan, rounded), vec![json!("5.25")]);
-    let null = &plan.filter_terms[1];
+    let null = &terms_of(&plan)[1];
     assert!(null.inlined);
     assert!(null.parameters.is_empty());
 }
@@ -253,9 +261,9 @@ fn pln_9_3_shared_parameters_of_the_value_side_are_listed() {
     let plan = compiled(&filtered(
         "orders.order_date = CURRENT_DATE OR orders.order_date > CURRENT_DATE",
     ));
-    let first = &plan.filter_terms[0];
+    let first = &terms_of(&plan)[0];
     assert_eq!(values(&plan, first), vec![json!("2024-03-15")]);
-    assert_eq!(plan.filter_terms[1].parameters, first.parameters);
+    assert_eq!(terms_of(&plan)[1].parameters, first.parameters);
 }
 
 #[test]
@@ -266,19 +274,19 @@ fn pln_9_4_a_date_range_on_a_date_field_gives_both_bounds() {
     );
     let plan = compiled(&query);
     assert_eq!(
-        operators(&plan.filter_terms),
+        operators(terms_of(&plan)),
         vec![FilterOperator::GreaterOrEqual, FilterOperator::LessOrEqual]
     );
     assert_eq!(
-        values(&plan, &plan.filter_terms[0]),
+        values(&plan, &terms_of(&plan)[0]),
         vec![json!("2024-01-01")]
     );
     assert_eq!(
-        values(&plan, &plan.filter_terms[1]),
+        values(&plan, &terms_of(&plan)[1]),
         vec![json!("2024-01-31")]
     );
     assert_eq!(
-        objects(&plan.filter_terms[0]),
+        objects(&terms_of(&plan)[0]),
         vec!["field:ORDERS.ORDER_DATE"]
     );
 }
@@ -291,15 +299,15 @@ fn pln_9_4_a_date_range_on_a_timestamp_field_reads_the_time_zone() {
     );
     let plan = compiled(&query);
     assert_eq!(
-        operators(&plan.filter_terms),
+        operators(terms_of(&plan)),
         vec![FilterOperator::GreaterOrEqual, FilterOperator::Less]
     );
     assert_eq!(
-        values(&plan, &plan.filter_terms[0]),
+        values(&plan, &terms_of(&plan)[0]),
         vec![json!("2024-01-01"), json!("Europe/Madrid")]
     );
     assert_eq!(
-        values(&plan, &plan.filter_terms[1]),
+        values(&plan, &terms_of(&plan)[1]),
         vec![json!("2024-02-01"), json!("Europe/Madrid")]
     );
 }
@@ -325,7 +333,7 @@ fn pln_9_5_terms_follow_the_query_order_and_ignore_nesting() {
     );
     let plan = compiled(&query);
     assert_eq!(
-        operators(&plan.filter_terms),
+        operators(terms_of(&plan)),
         vec![
             Op::Equal,
             Op::Equal,
@@ -335,14 +343,14 @@ fn pln_9_5_terms_follow_the_query_order_and_ignore_nesting() {
             Op::LessOrEqual
         ]
     );
-    assert_eq!(values(&plan, &plan.filter_terms[1]), vec![json!(1)]);
-    assert_eq!(values(&plan, &plan.filter_terms[3]), vec![json!("A")]);
+    assert_eq!(values(&plan, &terms_of(&plan)[1]), vec![json!(1)]);
+    assert_eq!(values(&plan, &terms_of(&plan)[3]), vec![json!("A")]);
 }
 
 #[test]
 fn pln_9_5_a_query_without_terms_has_an_empty_list() {
     let plan = compiled(&query_with(&json!({}), &json!({})));
-    assert!(plan.filter_terms.is_empty());
+    assert!(terms_of(&plan).is_empty());
     let serialized = serde_json::to_value(&plan).unwrap_or(Value::Null);
     assert_eq!(serialized["filter_terms"], json!([]));
 }
@@ -359,11 +367,11 @@ fn pln_9_5_the_where_clause_of_the_sql_form_gives_terms() {
     .to_string();
     let plan = compiled(&query);
     assert_eq!(
-        operators(&plan.filter_terms),
+        operators(terms_of(&plan)),
         vec![FilterOperator::Greater, FilterOperator::Like]
     );
-    assert_eq!(values(&plan, &plan.filter_terms[0]), vec![json!(20)]);
-    assert_eq!(objects(&plan.filter_terms[1]), vec!["field:ORDERS.REGION"]);
+    assert_eq!(values(&plan, &terms_of(&plan)[0]), vec![json!(20)]);
+    assert_eq!(objects(&terms_of(&plan)[1]), vec!["field:ORDERS.REGION"]);
 }
 
 #[test]
@@ -376,8 +384,8 @@ fn pln_9_5_explain_gives_the_terms_of_compile() {
         admin().as_bytes(),
         &CompileOptions::default(),
     ));
-    assert_eq!(explained.filter_terms, compiled.filter_terms);
-    assert_eq!(compiled.filter_terms.len(), 2);
+    assert_eq!(terms_of(&explained), terms_of(&compiled));
+    assert_eq!(terms_of(&compiled).len(), 2);
 }
 
 #[test]
@@ -385,8 +393,8 @@ fn pln_9_6_terms_are_deterministic_and_outside_the_plan_hash() {
     let query = filtered("orders.amount > 5");
     let first = compiled(&query);
     let second = compiled(&query);
-    assert_eq!(first.filter_terms, second.filter_terms);
-    assert!(!first.filter_terms.is_empty());
+    assert_eq!(terms_of(&first), terms_of(&second));
+    assert!(!terms_of(&first).is_empty());
     let plan_hash = hash_value(&json!({
         "dialect": first.dialect,
         "data_source": first.data_source,
@@ -408,13 +416,13 @@ fn pln_9_6_clickhouse_plans_give_the_same_terms() {
     let query = filtered("orders.amount > 5 OR orders.region IN ('A', 'B')");
     let duckdb = compiled(&query);
     let clickhouse = compiled_with(&query, &admin(), Dialect::Clickhouse);
-    assert_eq!(clickhouse.filter_terms, duckdb.filter_terms);
+    assert_eq!(terms_of(&clickhouse), terms_of(&duckdb));
 }
 
 #[test]
 fn pln_1_a_plan_with_filter_terms_validates_against_its_schema() {
     let plan = compiled(&filtered(EACH_OPERATOR));
-    assert!(!plan.filter_terms.is_empty());
+    assert!(!terms_of(&plan).is_empty());
     let json: Value = serde_json::from_str(&menura_core::plan_json(&plan).unwrap_or_default())
         .unwrap_or(Value::Null);
     assert_eq!(json["filter_terms"][0]["operator"], json!("="));

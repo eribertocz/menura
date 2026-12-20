@@ -51,10 +51,11 @@ pub struct CompiledPlanDocument {
     pub limits: Limits,
     /// One entry per output column (PLN-4).
     pub lineage: Vec<Lineage>,
-    /// The comparisons of the query's filters against values (PLN-9). Absent before contract
-    /// version 1.5.0, read as empty.
-    #[serde(default)]
-    pub filter_terms: Vec<FilterTerm>,
+    /// The comparisons of the query's filters against values (PLN-9). The compiler always
+    /// writes it, `[]` when the query has no term (PLN-9.5); `None` only for a document read
+    /// without it, such as one before contract version 1.5.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_terms: Option<Vec<FilterTerm>>,
     /// Every decision with its stage and reason.
     pub explanation: Vec<Decision>,
     /// Non-blocking diagnostics.

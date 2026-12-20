@@ -82,7 +82,7 @@ pub(crate) fn plan_document(
             max_rows: options.max_rows.map(std::num::NonZeroU64::get),
         },
         lineage,
-        filter_terms,
+        filter_terms: Some(filter_terms),
         explanation: outputs.explanation,
         warnings: outputs.warnings,
     })
