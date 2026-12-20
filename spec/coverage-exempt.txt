@@ -71,3 +71,4 @@ WF-11.2 specification-session obligation: the version hand-over is checked by th
 WF-11.3 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
+DEV-11 covered by a conformance case of the 1.7.0 issue for the object source (#884); this exemption is removed when it lands
