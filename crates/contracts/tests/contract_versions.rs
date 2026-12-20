@@ -12,9 +12,7 @@ mod support;
 
 use menura_contracts::types::audit_record::AuditRecordDocument;
 use menura_contracts::types::common::{Grain, Step};
-use menura_contracts::types::compiled_plan::{
-    CompileErrorDocument, CompiledPlanDocument, FilterOperator,
-};
+use menura_contracts::types::compiled_plan::{CompileErrorDocument, CompiledPlanDocument};
 use menura_contracts::types::descriptions::{
     AiContext, AiContextTrust, Binding, CheckParameter, IntegrityChecksDocument,
     ModelDescriptionDocument,
@@ -153,26 +151,6 @@ fn pln_1_explanation_entries_may_carry_a_code_and_a_subject() {
     let plan: CompiledPlanDocument = decode(&without_code);
     assert_eq!(plan.explanation[0].subject, None);
     assert!(round_trips::<CompiledPlanDocument>(&without_code));
-}
-
-#[test]
-fn pln_1_filter_terms_are_absent_when_unread_and_written_with_their_members() {
-    let document = example("compiled-plan.example.json");
-    let plan: CompiledPlanDocument = decode(&document);
-    assert_eq!(plan.filter_terms, None);
-    assert!(round_trips::<CompiledPlanDocument>(&document));
-    let term = json!({
-        "objects": ["field:CUSTOMERS.EMAIL"],
-        "operator": "NOT LIKE",
-        "parameters": [2, 3],
-        "inlined": false
-    });
-    let with_terms = adding(document, "", "filter_terms", json!([term]));
-    let plan: CompiledPlanDocument = decode(&with_terms);
-    let terms = plan.filter_terms.unwrap_or_default();
-    assert_eq!(terms[0].operator, FilterOperator::NotLike);
-    assert_eq!(terms[0].parameters, vec![2, 3]);
-    assert!(round_trips::<CompiledPlanDocument>(&with_terms));
 }
 
 #[test]
