@@ -1,8 +1,10 @@
 # Checks of spec/09-continuous-integration.md CI-1 that run on every pull request and every
 # push to main (WF-8.0): format, lint, unsafe, test, dependencies, dependency-graph, conformance,
-# ossie-suites, rule-coverage, index, examples, agent-smoke, benchmarks, conformance-wrappers and
-# platforms. Every job is named exactly as its check in CI-1; a job with a matrix adds its
-# platform in parentheses.
+# ossie-suites, rule-coverage, index, examples, agent-smoke, benchmarks, conformance-wrappers,
+# platforms, stubs, determinism and check-catalogue. Every job is named exactly as its check in
+# CI-1; a job with a matrix adds its platform in parentheses. `check-catalogue` proves that every
+# job has its row in CI-1 (CI-3.4), and `rule-coverage` runs its script from the base commit of a
+# pull request (CI-3.5).
 #
 # Shared runners (CI-6): the first job, `changes`, decides whether a pull request is a text-only
 # change (CI-6.2). On a text-only pull request the jobs that build or test the code skip their work
@@ -464,6 +466,40 @@ jobs:
     name: rule-coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # CI-3.5: like scope, co-author and issue-label, the check runs the copy of its script, with its
+    # pinned dependencies, from the base commit of a pull request, never the pull request's copy, so
+    # that a pull request cannot change the check that judges it. A push to main runs its own copy.
+    # The rule classes come from spec/README.md of the commit judged (CS-2.6d).
+    env:
+      BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - name: Check out the base commit (the check on main)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.BASE_REF }}
+          path: base
+          persist-credentials: false
+      - name: Check out the commit to judge
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: head
+          persist-credentials: false
+      - name: Install the dependencies of the base check and of the tests of the commit
+        run: |
+          python3 -m venv "$RUNNER_TEMP/base-venv"
+          "$RUNNER_TEMP/base-venv/bin/pip" install --disable-pip-version-check --require-hashes -r base/scripts/ci/requirements/checks.txt
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r head/scripts/ci/requirements/checks.txt
+      - name: Test the check of the commit
+        working-directory: head
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_rule_coverage.py" -v'
+      - name: List rule IDs without a case, CI check or review item, with the base check (T1, CS-2.6, CS-2.6d, CI-3.5)
+        run: '"$RUNNER_TEMP/base-venv/bin/python" -I base/scripts/ci/check_rule_coverage.py head'
+
+  check-catalogue:
+    name: check-catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out the commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -474,9 +510,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
       - name: Test the check
-        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_rule_coverage.py" -v'
-      - name: List rule IDs without a case, CI check or review item (T1; fails only for the coverage scope, CS-2.6)
-        run: '"$RUNNER_TEMP/venv/bin/python" -I scripts/ci/check_rule_coverage.py'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_check_catalogue.py" -v'
+      - name: Compare the jobs and workflows of .github/workflows/ with the rows of CI-1 and CI-2 (CI-3.4)
+        run: '"$RUNNER_TEMP/venv/bin/python" -I scripts/ci/check_catalogue.py'
 
   index:
     name: index
@@ -688,11 +724,12 @@ jobs:
   platforms:
     name: platforms (${{ matrix.platform }})
     # CI-6.3: on a text-only pull request every step skips its work, so the job takes a Linux
-    # runner instead of a macOS or Windows one; the check name keeps the platform.
+    # x86_64 runner instead of its own; the check name keeps the platform.
     runs-on: ${{ needs.changes.outputs.text_only == 'true' && 'ubuntu-latest' || matrix.runner }}
     timeout-minutes: 60
-    # The digests of the Linux CLI outputs come from conformance-wrappers (PLT-1.2), and the
-    # macOS and Windows runners start only after that Linux job passed on the same commit (CI-6.3).
+    # The digests of the Linux x86_64 CLI outputs come from conformance-wrappers (PLT-1.2), and the
+    # Linux aarch64, macOS and Windows runners start only after that job passed on the same commit
+    # (CI-6.3).
     # On a text-only pull request the job still runs, so that each platform reports its own check
     # name, and every step skips its work (CI-6.2).
     needs: [changes, conformance-wrappers]
@@ -703,6 +740,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { platform: linux-aarch64, runner: ubuntu-24.04-arm }
           - { platform: macos-arm64, runner: macos-15 }
           - { platform: macos-x86_64, runner: macos-15-intel }
           - { platform: windows-x86_64, runner: windows-2025 }
@@ -771,14 +809,16 @@ jobs:
             --cli "target/release/menura$suffix" --mcp "target/release/menura-mcp$suffix" \
             --manifest "$RUNNER_TEMP/wrapper-parity.json" --work "$RUNNER_TEMP/wrapper-parity" \
             --check-digests "$RUNNER_TEMP/linux/cli-digests.txt"
+      # Linux aarch64 is run for its CLI digests only (PLT-1.2): PLT-1.1 does not list it for
+      # `core`, `cli` and `mcp`, so it adds no row to the compatibility matrix (CI-4.4).
       - name: Summarize the run with the counts of its compile-only run (CI-4.2, CI-4.3)
-        if: env.TEXT_ONLY != 'true'
+        if: env.TEXT_ONLY != 'true' && matrix.platform != 'linux-aarch64'
         run: >-
           "$(command -v python3 || command -v python)" -I scripts/ci/compatibility_matrix.py
           summarize platforms "${{ matrix.platform }}" "$RUNNER_TEMP/compile-only-report.txt"
           --output "$RUNNER_TEMP/summary/platforms.json"
       - name: Upload the summary for the compatibility matrix (CI-4)
-        if: env.TEXT_ONLY != 'true'
+        if: env.TEXT_ONLY != 'true' && matrix.platform != 'linux-aarch64'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ci-summary-platforms-${{ matrix.platform }}
