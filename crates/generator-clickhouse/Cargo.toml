@@ -3,6 +3,7 @@ name = "menura-generator-clickhouse"
 description = "Stage E6: generates ClickHouse SQL from an optimized plan."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 

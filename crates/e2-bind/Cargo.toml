@@ -3,6 +3,7 @@ name = "menura-e2-bind"
 description = "Stage E2: binds query references to the loaded model."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 

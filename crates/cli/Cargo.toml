@@ -3,6 +3,7 @@ name = "menura-cli"
 description = "Command-line wrapper around the core, without compilation logic of its own."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
@@ -13,13 +14,18 @@ path = "src/main.rs"
 # since a binary has no library interface to document.
 doc = false
 
-# CON-0.5: the former name, an alias with the same arguments and results until 1.0.0.
+# CON-0.5: the former name, an alias with the same arguments and results until 2.0.0. It is not
+# distributed in the release archives (CI-5.2).
 [[bin]]
 name = "semantic-compiler"
 path = "src/alias.rs"
 
 [dependencies]
 menura-core.workspace = true
+# ARC-5.4: the time of a standard-error record, formatted from the system clock without `std`.
+jiff.workspace = true
+# ARC-5.4: the JSON text of a standard-error record.
+serde_json = "1"
 
 [dev-dependencies]
 serde_json = "1"

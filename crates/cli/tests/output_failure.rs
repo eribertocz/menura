@@ -65,7 +65,8 @@ fn arc_5_4_a_command_that_cannot_write_its_output_exits_2_with_a_message() {
     for line in [compile_line(), vec![PathBuf::from("--help")]] {
         let output = run_on_a_full_device(&line);
         assert_eq!(output.status.code(), Some(2), "{line:?}: {output:?}");
-        let message = String::from_utf8(output.stderr).unwrap();
+        let record: serde_json::Value = serde_json::from_slice(&output.stderr).unwrap();
+        let message = record["message"].as_str().unwrap();
         assert!(
             message.starts_with("menura: cannot write standard output"),
             "{message}"

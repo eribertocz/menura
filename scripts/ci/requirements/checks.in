@@ -1,0 +1,7 @@
+# D.07 (#797): the pinned Python packages of CI. checks.txt, with the SHA-256 of every file of every
+# package, is generated from this file with:
+#   uv pip compile --universal --generate-hashes --python-version 3.10 --no-header checks.in -o checks.txt
+# and installed with `pip install --require-hashes -r checks.txt`.
+jsonschema==4.26.0
+pyyaml==6.0.3
+rfc3339-validator==0.1.4
