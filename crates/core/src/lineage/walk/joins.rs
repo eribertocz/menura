@@ -45,9 +45,9 @@ pub(super) fn join(
 }
 
 /// `RelationJoin` of a SQL-form query with a join: the columns of both inputs. Every join can
-/// remove or pad the rows of every branch, so every column of both sides also derives from the
-/// relationships it follows (SQJ-6.2, PLN-4.4); the columns its `ON` condition reads, `read`,
-/// are read in every branch (PLN-4.5).
+/// remove or pad the rows of every branch, so the branch reads the relationships it follows,
+/// and every result column the branch is behind derives from them (SQJ-6.2, PLN-4.4); the
+/// columns its `ON` condition reads, `read`, are read in every branch (PLN-4.5).
 pub(super) fn relation_join(
     mut left: NodeLineage,
     mut right: NodeLineage,
@@ -56,10 +56,8 @@ pub(super) fn relation_join(
 ) -> NodeLineage {
     let mut condition = left.provenance_of(read.iter().copied());
     condition.absorb(&right.provenance_of(read.iter().copied()));
-    for provenance in left.columns.values_mut().chain(right.columns.values_mut()) {
-        provenance.relationships.extend(followed.iter().cloned());
-    }
     left.read_in_every_branch(&condition);
+    left.shared.relationships.extend(followed);
     let columns = std::mem::take(&mut right.columns);
     left.columns.extend(columns);
     left.absorb_reads(right);

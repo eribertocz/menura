@@ -63,6 +63,12 @@ impl JoinedRows<'_> {
             read_fields(&key.expression, &mut read);
         }
         if let Some(computed) = &computed {
+            read.retain(|name| {
+                !computed
+                    .expressions
+                    .iter()
+                    .any(|dimension| dimension.name.as_str() == name.as_str())
+            });
             for dimension in &computed.expressions {
                 read_fields(&dimension.expression, &mut read);
             }

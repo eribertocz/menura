@@ -38,7 +38,7 @@ datasets:
         expression: {sql: AVG(sal)}
     nonportable_extensions:
       - vendor_name: COMMON
-        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional], fields: [{names: [rating], roles: [admin]}]}, row_access: [{name: visible_dept, condition: "deptno <> USER_ATTRIBUTE('hidden_dept')", roles: [regional]}]}
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional], fields: [{names: [rating], roles: [admin]}]}, row_access: [{name: visible_dept, condition: "deptno <> USER_ATTRIBUTE('hidden_dept')", roles: [regional], exempt_roles: [admin, analyst]}]}
   - name: dept
     source: hr.dept
     primary_key: [deptno]
@@ -54,7 +54,7 @@ datasets:
         expression: {sql: COUNT(*)}
     nonportable_extensions:
       - vendor_name: COMMON
-        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}, row_access: [{name: own_locations, condition: "loc IN (USER_ATTRIBUTE('locations'))", roles: [regional]}]}
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}, row_access: [{name: own_locations, condition: "loc IN (USER_ATTRIBUTE('locations'))", roles: [regional], exempt_roles: [admin, analyst]}]}
   - name: bonus
     source: hr.bonus
     primary_key: [ename, job, sal, comm]

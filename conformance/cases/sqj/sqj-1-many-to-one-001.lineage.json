@@ -1,0 +1,68 @@
+[
+  {
+    "model_inputs": [
+      "field:DEPT.DNAME",
+      "relationship:EMP_TO_DEPT"
+    ],
+    "output": "dname",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "dname",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:EMP.SAL",
+      "metric:SUM_SAL",
+      "relationship:EMP_TO_DEPT"
+    ],
+    "output": "sal",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      },
+      {
+        "column": "sal",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "metric:EMP_COUNT",
+      "relationship:EMP_TO_DEPT"
+    ],
+    "output": "n",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  }
+]
