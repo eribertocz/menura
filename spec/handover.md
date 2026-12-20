@@ -40,12 +40,12 @@ version's plan names the neighbor versions it needs and whether each is publishe
 
 ## Request issue and dependency board
 
-**Read on 2026-12-19.**
-- **#850:** `ornis` agreed with the C6 changes planned for #775, and asked us to read the board
-  and keep our needs in the roadmap (adopted, WF-10.6 to WF-10.9). It also recommended three
-  changes to CI. Cancelling superseded runs is already in place; keeping macOS on pull requests
-  is the maintainer's decision; skipping unchanged paths is forwarded to the maintainer. Our
-  answer is on #850. Three questions to `ornis` are still open: the checksums file, the usage
-  message, and the signing identity.
+**Read on 2026-12-20.**
+- **#850:** `ornis` answered the three open questions (the checksums file may list other files;
+  a usage message is one JSON Lines record; signing on tag push is the expected identity), to be
+  applied when #775 is revised. Its platform rules are adopted: shared runners as CI-6 (#854,
+  #856, #858), issue sizing as WF-4.1 and WF-4.2 (#860), and the five-day version cycle in 7.2a
+  rule 2. The single repository-wide `concurrency` group was not applied; the reason is on #850.
 - **eribertocz/ornis#28:** no row has Menura as the module others wait for. Menura's one need,
-  DEP-4 (`ornis` 0.1.0 by 2027-01-31, promised for 2026-12-26), is green.
+  `ornis` 0.1.0 by 2026-12-25 (target of 1.6.0), is promised for 2026-12-23.
+- **1.6.0:** opens on 2026-12-21; implementation until 2026-12-24, freeze on 2026-12-25.
