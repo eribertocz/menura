@@ -14,7 +14,7 @@
     }
   ],
   "capabilities": {
-    "compiler_version": "1.5.0",
+    "compiler_version": "1.6.0",
     "contracts": [
       {
         "contract": "menura.audit_record",
