@@ -303,7 +303,9 @@ fn logical_plan(
 ) -> Result<PlanNode, Stop> {
     let model = handle.model();
     let branches = resolve_paths(bound, model).map_err(|error| path_stop(&error))?;
-    trace.entries.extend(menura_e3_paths::explanation(bound));
+    trace
+        .entries
+        .extend(menura_e3_paths::explanation(bound, &branches));
     let mut context_queries = context_queries(bound, model).map_err(|error| plan_stop(&error))?;
     let context_branches = context_queries
         .iter_mut()

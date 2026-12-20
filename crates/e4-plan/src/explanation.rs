@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use menura_contracts::types::common::Step;
 use menura_model::explanation::{ExplanationEntry, Subject};
-use menura_model::internal_model::{InternalModel, NormalizedName};
+use menura_model::internal_model::{Dataset, InternalModel, NormalizedName};
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::paths::{Branch, Branches, QueryElement};
@@ -19,6 +19,7 @@ use crate::PlanInputs;
 use crate::context::ContextQuery;
 use crate::error::PlanError;
 use crate::followed::PolicyGraph;
+use crate::joined::explanation as joined_explanation;
 use crate::metrics::planned_metrics;
 use crate::policy_visits::visit_order;
 use crate::query_policies::visit_roots;
@@ -57,6 +58,12 @@ pub fn explanation_with_contexts(
     security: &AdmittedSecurityContext,
     model: &InternalModel,
 ) -> Result<Vec<ExplanationEntry>, PlanError> {
+    if let Some(joins) = inputs.query.joins() {
+        let mut entries = joined_explanation::entries(inputs.branches, joins);
+        let roots = joined_explanation::policy_roots(inputs.branches, joins, model)?;
+        entries.extend(propagated_policies(roots, security, model));
+        return Ok(entries);
+    }
     let mut entries = deduplications(plan);
     let dimensions = inputs.query.columns().dimensions().count();
     for branch in inputs.branches.as_slice() {
@@ -89,12 +96,9 @@ pub fn explanation_with_contexts(
             .filter(|context| context.context.is_window())
             .map(|context| window_query(context.context)),
     );
-    entries.extend(propagated_policies(
-        inputs.branches,
-        inputs.query,
-        security,
-        model,
-    )?);
+    let metrics = planned_metrics(inputs.query, model)?;
+    let roots = visit_roots(inputs.branches, &metrics, model)?;
+    entries.extend(propagated_policies(roots, security, model));
     Ok(entries)
 }
 
@@ -266,17 +270,15 @@ fn temporal_followed(
     )
 }
 
-/// One `E4-6.10` entry per row policy that the visible rows of a home dataset, or of the
-/// population dataset of a semi-additive branch, take from another dataset (E4-6.5), in the
-/// visit order of E4-6.9. Its reason names every such dataset it reaches.
-fn propagated_policies<'input>(
-    branches: &'input Branches,
-    query: &'input BoundQuery,
+/// One `E4-6.10` entry per row policy that the visible rows of `roots` take from another
+/// dataset (E4-6.5), in the visit order of E4-6.9: the home datasets, and the population
+/// datasets of semi-additive branches, or in a query with a join every relation of `FROM` in the
+/// order of SQJ-5.7. Its reason names every such dataset it reaches.
+fn propagated_policies(
+    roots: Vec<&Dataset>,
     security: &AdmittedSecurityContext,
-    model: &'input InternalModel,
-) -> Result<Vec<ExplanationEntry>, PlanError> {
-    let metrics = planned_metrics(query, model)?;
-    let roots = visit_roots(branches, &metrics, model)?;
+    model: &InternalModel,
+) -> Vec<ExplanationEntry> {
     let graph = PolicyGraph::new(model);
     let mut reached: Vec<(&NormalizedName, Vec<&NormalizedName>)> = Vec::new();
     for root in roots {
@@ -313,5 +315,5 @@ fn propagated_policies<'input>(
             });
         }
     }
-    Ok(entries)
+    entries
 }

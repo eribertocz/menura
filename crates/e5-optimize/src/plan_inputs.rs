@@ -25,9 +25,9 @@ pub(crate) fn map_inputs(
 pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut PlanNode> {
     match operation {
         Operation::Scan { .. } | Operation::Periods { .. } => None,
-        Operation::Join { left, right, .. } | Operation::FullJoin { left, right, .. } => {
-            pair(left, right, index)
-        }
+        Operation::Join { left, right, .. }
+        | Operation::RelationJoin { left, right, .. }
+        | Operation::FullJoin { left, right, .. } => pair(left, right, index),
         Operation::SemiJoin {
             input,
             related_all,

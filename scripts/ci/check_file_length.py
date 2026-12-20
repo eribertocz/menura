@@ -42,7 +42,7 @@ ALLOWED = {
     "crates/generator-clickhouse/tests/clickhouse_rules.rs": (440, "test file: the ClickHouse rule tests (E6-7)"),
     "crates/generator-clickhouse/tests/support/mod.rs": (403, "test file: the hand-built E6 inputs shared by the ClickHouse tests"),
     "crates/generator-duckdb/tests/snapshot_time.rs": (421, "test file: the Snapshot tests across a time over (issue #358)"),
-    "crates/representations/src/logical_plan/tests.rs": (431, "test file: the logical plan tests (E4-3)"),
+    "crates/representations/src/logical_plan/tests.rs": (407, "test file: the logical plan tests (E4-3)"),
 }
 
 

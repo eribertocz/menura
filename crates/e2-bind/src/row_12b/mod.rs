@@ -7,6 +7,7 @@
 mod date_range;
 mod filter_types;
 mod item_types;
+mod joined_metrics;
 mod model_now;
 mod order;
 mod paths;
@@ -18,7 +19,8 @@ use std::collections::BTreeMap;
 use menura_contracts::types::common::Grain;
 use menura_model::expression::DateValue;
 use menura_model::internal_model::{FieldPath, InternalModel};
-use menura_representations::bound_query::{BoundOrderItem, BoundRanking};
+use menura_representations::bound_query::{BoundFilter, BoundOrderItem, BoundRanking};
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::QueryTree;
 
 use crate::authorized_query::AuthorizedQuery;
@@ -34,6 +36,30 @@ pub(crate) struct Row12bBindings {
     pub(crate) rankings: Vec<BoundRanking>,
 }
 
+/// The conditions typed as filters, in query order, each with where its number literals are
+/// written: the `ON` condition of each join (SQJ-2.5, SQJ-3.5), then the filters (E2-3.6).
+fn typed_conditions<'query>(
+    query: &'query AuthorizedQuery,
+    tree: &'query QueryTree,
+) -> Vec<(&'query BoundFilter, &'query [QueryLocation])> {
+    let mut conditions = Vec::new();
+    if let Some(joins) = &query.joins {
+        for (condition, join) in joins.conditions.iter().zip(tree.joins()) {
+            if let (Some(condition), Some(written)) = (condition, &join.condition) {
+                conditions.push((condition, written.literal_origins.as_slice()));
+            }
+        }
+    }
+    for (index, filter) in query.filters.iter().enumerate() {
+        let literals = tree
+            .filters()
+            .get(index)
+            .map_or(&[][..], |written| written.literal_origins.as_slice());
+        conditions.push((filter, literals));
+    }
+    conditions
+}
+
 /// Row 12b over `query`, with the ordering terms, the limit, the `rankings` entries and the
 /// time of `tree`. `EQRY-10` runs over the ordering terms, then over the `rankings` entries,
 /// which follow `limit` in query order (E2-5.3, RNK-8.1.2).
@@ -44,7 +70,7 @@ pub(crate) fn check_row_12b(
     reference_date: Option<DateValue>,
 ) -> Result<Row12bBindings, BindError> {
     item_types::check_item_types(model, &query.columns, tree.columns())?;
-    filter_types::check_filter_types(model, &query.filters, tree.filters())?;
+    filter_types::check_filter_types(model, &typed_conditions(query, tree))?;
     time_fields::check_time_fields(model, query)?;
     let grains = time_fields::assign_time_grains(query)?;
     let keys = order::output_keys(&query.columns, tree.rankings());
@@ -56,6 +82,7 @@ pub(crate) fn check_row_12b(
     date_range::check_range_years(query.date_range.as_ref(), reference_date)?;
     order::check_limit(&query.columns, &order, tree.limit())?;
     rankings::check_rank_references(&query.columns, &rankings)?;
+    joined_metrics::check_joined_metrics(model, &query.columns, query.joins.is_some())?;
     Ok(Row12bBindings {
         grains,
         order,

@@ -1,0 +1,13 @@
+id: sqj-2-3-same-exposed-name-001
+rules: [SQJ-2.3]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(emp.sum_sal) AS sal FROM sqj.emp JOIN sqj.emp ON emp.mgr = emp.empno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

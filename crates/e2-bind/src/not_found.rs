@@ -1,6 +1,6 @@
 //! `E_NAME_NOT_FOUND` (row 3 of E2-5), with its alternatives (PLN-5.4).
 
-use menura_model::expression::Reference;
+use menura_model::expression::{Identifier, Reference};
 use menura_representations::origin::QueryLocation;
 
 use crate::alternatives::ExpectedKind;
@@ -18,7 +18,8 @@ pub(crate) fn expression_not_found(
     resolver: &Resolver<'_>,
 ) -> BindError {
     let names = Some(expression_reference_names(reference));
-    let alternatives = resolver.alternatives(expected, scope, names);
+    let qualifier = reference.qualifier.as_ref().map(Identifier::text);
+    let alternatives = resolver.alternatives(expected, scope, names, qualifier);
     not_found(
         &written_expression_reference(reference),
         "field or metric",

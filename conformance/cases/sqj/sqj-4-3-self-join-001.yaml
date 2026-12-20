@@ -1,0 +1,17 @@
+id: sqj-4-3-self-join-001
+rules: [SQJ-4.3, SQJ-4.4, SQJ-4.5, SQJ-5.4]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, AGG(e.sum_sal) AS sal, AGG(c.emp_count) AS colleagues FROM sqj.emp AS e JOIN sqj.emp AS c ON e.deptno = c.deptno GROUP BY e.deptno ORDER BY e.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-4-3-self-join-001.sql"
+  sql_clickhouse: "sqj-4-3-self-join-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-4-3-self-join-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.0e, E5-3.2, E5-3.2]

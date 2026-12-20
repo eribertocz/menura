@@ -1,0 +1,17 @@
+id: sqj-2-7-where-two-relations-001
+rules: [SQJ-2.7, SQJ-8.1]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.loc, AGG(e.emp_count) AS n FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno WHERE e.job = 'CLERK' OR d.loc = 'DALLAS' GROUP BY d.loc ORDER BY d.loc"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-2-7-where-two-relations-001.sql"
+  sql_clickhouse: "sqj-2-7-where-two-relations-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-2-7-where-two-relations-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E5-3.2]

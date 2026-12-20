@@ -85,6 +85,21 @@ impl<'input> StepWriter<'input> {
 }
 
 impl<'input> StepWriter<'input> {
+    /// The step of `node`, which several branches of a SQL-form query with a join read: the
+    /// one of an equal node already written when `node` holds a `RelationJoin`, whose joined
+    /// rows every branch shares (SQJ-5.1, E6-4.12); a new one otherwise, as [`Self::write`]
+    /// does.
+    pub(crate) fn write_shared(
+        &mut self,
+        node: &'input PlanNode,
+    ) -> Result<WrittenNode, GenerateError> {
+        if holds_relation_join(node) {
+            self.write_once(node)
+        } else {
+            self.write(node)
+        }
+    }
+
     /// The step of `node`: the one of an equal node already written, else a new one written as
     /// [`Self::write`] does (E6-4.12: a node already emitted is not emitted again).
     pub(crate) fn write_once(
@@ -143,4 +158,10 @@ fn input_items(
             }
         })
         .collect()
+}
+
+/// Whether `node` or a node under it is a `RelationJoin`.
+pub(crate) fn holds_relation_join(node: &PlanNode) -> bool {
+    matches!(node.operation(), Operation::RelationJoin { .. })
+        || node.inputs().into_iter().any(holds_relation_join)
 }

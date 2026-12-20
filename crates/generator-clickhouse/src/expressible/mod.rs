@@ -10,7 +10,7 @@
 mod needs;
 mod open_end;
 mod sources;
-mod walk;
+pub(crate) mod walk;
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::{Dataset, InternalModel, TypedValue, ValueType};
@@ -22,7 +22,9 @@ use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::origin::{Origin, QueryLocation};
 
 use crate::error::GenerateError;
+use crate::relation_join::is_join_condition;
 use crate::types::is_inexpressible_value;
+use menura_representations::query_tree::RelationJoinKind;
 use needs::{Needs, Scope, after_nanosecond_range, is_nanosecond_timestamp, outside_date32};
 use open_end::check_node_open_end;
 pub(crate) use open_end::{check_open_end, check_rule_open_end};
@@ -43,6 +45,7 @@ pub(crate) fn check_query(
     catalog: &CatalogSchemaDocument,
 ) -> Result<(), GenerateError> {
     check_sources(plan, model)?;
+    check_outer_joins(plan, query)?;
     let needs = Needs {
         model,
         catalog,
@@ -55,6 +58,49 @@ pub(crate) fn check_query(
         });
     }
     check_plan(plan, &needs)
+}
+
+/// `E6-01` at the first outer join of `plan`, in text order, whose `ON` condition `ClickHouse`
+/// cannot join on (SQJ-8.2), after the check of E6-7.1 and before that of E6-7.12.
+fn check_outer_joins(plan: &PlanNode, query: &BoundQuery) -> Result<(), GenerateError> {
+    let Some(joins) = query.joins() else {
+        return Ok(());
+    };
+    let mut refused: Option<(usize, &PlanNode)> = None;
+    let mut pending = vec![plan];
+    while let Some(node) = pending.pop() {
+        if let Operation::RelationJoin {
+            left,
+            right,
+            relation,
+            kind,
+            condition,
+            ..
+        } = node.operation()
+        {
+            let outer = matches!(
+                kind,
+                RelationJoinKind::Left | RelationJoinKind::Right | RelationJoinKind::Full
+            );
+            let admitted = condition.as_ref().is_some_and(|condition| {
+                is_join_condition(condition, left.schema(), right.schema())
+            });
+            if outer && !admitted && refused.is_none_or(|(first, _)| *relation < first) {
+                refused = Some((*relation, node));
+            }
+        }
+        pending.extend(node.inputs());
+    }
+    match refused {
+        Some((relation, node)) => Err(GenerateError::InexpressibleJoin {
+            origin: node.origin().clone(),
+            relation: joins
+                .relations
+                .get(relation)
+                .map_or_else(String::new, |found| found.written.clone()),
+        }),
+        None => Ok(()),
+    }
 }
 
 /// `E6-01` when one of `plans`, the plans an integrity-check statement writes, in the order

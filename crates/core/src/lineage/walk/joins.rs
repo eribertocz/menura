@@ -44,6 +44,26 @@ pub(super) fn join(
     left
 }
 
+/// `RelationJoin` of a SQL-form query with a join: the columns of both inputs. Every join can
+/// remove or pad the rows of every branch, so the branch reads the relationships it follows,
+/// and every result column the branch is behind derives from them (SQJ-6.2, PLN-4.4); the
+/// columns its `ON` condition reads, `read`, are read in every branch (PLN-4.5).
+pub(super) fn relation_join(
+    mut left: NodeLineage,
+    mut right: NodeLineage,
+    followed: Vec<NormalizedName>,
+    read: &[&str],
+) -> NodeLineage {
+    let mut condition = left.provenance_of(read.iter().copied());
+    condition.absorb(&right.provenance_of(read.iter().copied()));
+    left.read_in_every_branch(&condition);
+    left.shared.relationships.extend(followed);
+    let columns = std::mem::take(&mut right.columns);
+    left.columns.extend(columns);
+    left.absorb_reads(right);
+    left
+}
+
 /// `SemiJoin`: the columns of `input`; the keys of `on` on both sides, the columns of the
 /// coverage condition of a temporal relationship, and everything the plans of the related rows
 /// read, are read in every branch (PLN-4.5).

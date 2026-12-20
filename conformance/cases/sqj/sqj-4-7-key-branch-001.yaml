@@ -1,0 +1,17 @@
+id: sqj-4-7-key-branch-001
+rules: [SQJ-4.6, SQJ-4.7, SQJ-5.2, SQJ-5.5, SQJ-6.3]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, AGG(e.emp_count) AS n, AGG(e.sum_sal) AS sal FROM sqj.emp AS e RIGHT JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-4-7-key-branch-001.sql"
+  sql_clickhouse: "sqj-4-7-key-branch-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-4-7-key-branch-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, SQJ-4.7, E5-3.2]

@@ -8,9 +8,11 @@ use menura_model::internal_model::NormalizedName;
 use menura_representations::query_tree::QueryRanking;
 
 use crate::authorized_query::ResolvedName;
-use crate::elements::{ColumnRole, ResolvedColumn, ResolvedElements, ResolvedFilter};
+use crate::elements::{
+    ColumnRole, ResolvedColumn, ResolvedElements, ResolvedFilter, ResolvedJoin, reference_of,
+};
 use crate::error::{BindCode, BindDiagnostic};
-use crate::names::output_key;
+use crate::names::{output_key, written_expression_reference};
 use crate::walk::nodes;
 
 /// Rows 4 to 9, in order, over the elements row 3 resolved and the `rankings` entries, whose
@@ -20,12 +22,43 @@ pub(crate) fn check_rows_4_to_9(
     rankings: &[QueryRanking],
 ) -> Result<(), BindDiagnostic> {
     let sql_form = elements.relation.is_some();
+    metric_in_conditions(&elements.joins)?;
     metric_in_dimensions(&elements.columns, sql_form)?;
     field_in_metrics(&elements.columns, sql_form)?;
     aggregate_in_where(&elements.filters)?;
     window_in_where(&elements.filters)?;
-    cross_dataset_filter(&elements.filters)?;
+    if !sql_form {
+        cross_dataset_filter(&elements.filters)?;
+    }
     name_collision(&elements.columns, rankings)
+}
+
+/// Row 4 for the `ON` conditions, which come before the columns in query order (SQJ-3.5): a
+/// name that resolves to a metric is `E_METRIC_IN_DIMENSIONS`, because a join never reads a
+/// measure (SQJ-3.3).
+fn metric_in_conditions(joins: &[ResolvedJoin<'_>]) -> Result<(), BindDiagnostic> {
+    for join in joins {
+        let Some(condition) = &join.join.condition else {
+            continue;
+        };
+        let references = nodes(&condition.expression)
+            .into_iter()
+            .filter_map(reference_of);
+        for (reference, target) in references.zip(&join.targets) {
+            if matches!(target, ResolvedName::Metric(_)) {
+                return Err(BindDiagnostic::new(
+                    BindCode::MetricInDimensions,
+                    format!(
+                        "`{}` names a metric, which an `ON` condition never reads; a join \
+                         reads fields only",
+                        written_expression_reference(reference)
+                    ),
+                    &condition.origin,
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The datasets whose fields `filter` reads, ordered by name without repeats.

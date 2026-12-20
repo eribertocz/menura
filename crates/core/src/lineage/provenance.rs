@@ -51,6 +51,9 @@ pub(super) struct Reads {
     pub(super) datasets: BTreeSet<NormalizedName>,
     /// The summary it scans instead of its base dataset, if any.
     pub(super) summary: Option<NormalizedName>,
+    /// In a SQL-form query with a join, the relationships its joins follow, which every column
+    /// it derives derives from, since every join can remove or pad its rows (SQJ-6.2).
+    pub(super) relationships: BTreeSet<NormalizedName>,
 }
 
 impl Reads {
@@ -58,6 +61,7 @@ impl Reads {
     pub(super) fn absorb(&mut self, other: Reads) {
         self.catalog_columns.extend(other.catalog_columns);
         self.datasets.extend(other.datasets);
+        self.relationships.extend(other.relationships);
         if self.summary.is_none() {
             self.summary = other.summary;
         }

@@ -1,0 +1,13 @@
+id: sqj-2-5-on-type-001
+rules: [SQJ-2.5]
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.ename = d.deptno + 1"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E0F-03"

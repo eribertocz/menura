@@ -10,12 +10,14 @@
 
 mod clauses;
 mod expression;
+mod from;
 mod grouping;
 mod items;
 mod lexer;
 mod numbers;
 mod ordering;
 mod position;
+mod qualified;
 mod relation;
 mod shape;
 #[cfg(test)]
@@ -24,24 +26,28 @@ mod tree;
 
 use std::ops::Range;
 
-use menura_representations::query_tree::{QueryFilter, QueryRelation, QueryTree, QueryTreeParts};
+use menura_contracts::normalize_unquoted_identifier;
+use menura_representations::query_tree::{
+    QueryFilter, QueryJoin, QueryJoinCondition, QueryTree, QueryTreeParts,
+};
 use menura_representations::time::QueryTime;
 
 use crate::error::ParseError;
 use clauses::{Clause, ClauseKeyword, items, scan};
 use expression::{SqlExpression, comparison_key, parse_expression};
-use grouping::{CheckedItem, Grouping, check_grouping, grouping};
+use from::{WrittenFrom, WrittenJoin, from_clause};
+use grouping::{CheckedItem, GroupEntry, Grouping, check_grouping, grouping};
 use items::{SelectItem, comparison_name, item_kind, select_item};
 use lexer::{Token, tokenize};
 use ordering::{OrderEntry, limit, order_entry, order_item};
 use position::{Failure, location, outside_subset, unparsable};
-use relation::relation;
+use qualified::check_qualified;
 use shape::contents;
 
 /// The statement as written, after the first pass.
 struct WrittenQuery {
     items: Vec<SelectItem>,
-    relation: QueryRelation,
+    from: WrittenFrom,
     filter: Option<SqlExpression>,
     grouping: Grouping,
     order: Vec<OrderEntry>,
@@ -61,43 +67,63 @@ pub(crate) fn sql_tree(sql: &str, time: QueryTime) -> Result<QueryTree, ParseErr
     let (tokens, lexical) = tokenize(sql);
     let end = lexical.map_or(sql.len(), |error| error.offset);
     let lexical = lexical.map(|error| unparsable(sql, error.offset, error.problem));
-    let written = written_query(sql, &tokens, end, lexical)?;
+    let mut written = written_query(sql, &tokens, end, lexical)?;
+    if !written.from.joins.is_empty() {
+        for expression in written.expressions_mut() {
+            expression.join_query(sql);
+        }
+    }
     checked_tree(sql, &tokens, written, time).map_err(ParseError::from)
 }
 
-/// The second pass, in the order of E1-4.11 steps 2 to 7, then the tree.
+impl WrittenQuery {
+    /// Every expression of the statement.
+    fn expressions_mut(&mut self) -> Vec<&mut SqlExpression> {
+        let mut expressions: Vec<&mut SqlExpression> = self
+            .items
+            .iter_mut()
+            .map(|item| &mut item.expression)
+            .collect();
+        expressions.extend(
+            self.from
+                .joins
+                .iter_mut()
+                .filter_map(|join| join.condition.as_mut()),
+        );
+        expressions.extend(self.filter.as_mut());
+        if let Grouping::Entries(entries) = &mut self.grouping {
+            expressions.extend(entries.iter_mut().filter_map(|entry| match entry {
+                GroupEntry::Expression(expression) => Some(expression),
+                GroupEntry::Position { .. } => None,
+            }));
+        }
+        expressions.extend(self.order.iter_mut().filter_map(OrderEntry::expression_mut));
+        expressions
+    }
+}
+
+/// The second pass, in the order of E1-4.11 steps 2 to 7 with step 3a of SQJ-2.8, then the
+/// tree.
 fn checked_tree(
     sql: &str,
     tokens: &[Token],
     written: WrittenQuery,
     time: QueryTime,
 ) -> Result<QueryTree, Failure> {
-    let qualifiers: Vec<String> = written
-        .relation
-        .alias
-        .iter()
-        .chain([&written.relation.dataset])
-        .map(comparison_name)
-        .collect();
+    let names = exposed_names(&written.from);
+    let joined = names.as_deref();
+    let qualifiers = removed_qualifiers(&written.from);
     let key = |expression: &SqlExpression| comparison_key(sql, tokens, expression, &qualifiers);
-    let items = written
-        .items
-        .into_iter()
-        .map(|item| {
-            let kind = item_kind(sql, &item)?;
-            let key = key(&item.expression);
-            Ok(CheckedItem { item, kind, key })
-        })
-        .collect::<Result<Vec<_>, Failure>>()?;
-    if !items.iter().any(|checked| checked.kind.is_aggregated()) {
-        let start = items
-            .first()
-            .map_or(0, |checked| checked.item.expression.start);
-        return Err(outside_subset(sql, start, "a query with no AGG(…) item"));
-    }
+    let items = checked_items(sql, written.items, joined, &key)?;
+    let joins = written
+        .from
+        .joins
+        .iter()
+        .map(|join| query_join(sql, join))
+        .collect::<Result<Vec<_>, _>>()?;
     let filters = written
         .filter
-        .map(|filter| query_filter(sql, &filter))
+        .map(|filter| query_filter(sql, &filter, joined.is_some()))
         .transpose()?;
     check_grouping(sql, &written.grouping, &items, &key)?;
     let order = written
@@ -113,21 +139,47 @@ fn checked_tree(
         filters: filters.into_iter().collect(),
         order,
         limit,
+        joins,
         ..QueryTreeParts::default()
     };
     Ok(QueryTree::in_select_order(
-        written.relation,
+        written.from.relation,
         tree::columns(sql, &items)?,
         time,
         parts,
     ))
 }
 
+/// The `SELECT` items in order (E1-4.11 step 2), then E1-4.6 (step 3); `joined` holds the
+/// exposed names of a query with a join.
+fn checked_items(
+    sql: &str,
+    items: Vec<SelectItem>,
+    joined: Option<&[String]>,
+    key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
+) -> Result<Vec<CheckedItem>, Failure> {
+    let items = items
+        .into_iter()
+        .map(|item| {
+            let kind = item_kind(sql, &item, joined)?;
+            let key = key(&item.expression);
+            Ok(CheckedItem { item, kind, key })
+        })
+        .collect::<Result<Vec<_>, Failure>>()?;
+    if !items.iter().any(|checked| checked.kind.is_aggregated()) {
+        let start = items
+            .first()
+            .map_or(0, |checked| checked.item.expression.start);
+        return Err(outside_subset(sql, start, "a query with no AGG(…) item"));
+    }
+    Ok(items)
+}
+
 /// The clauses read by the first pass, each once its text has been read without failure.
 #[derive(Default)]
 struct Read {
     items: Option<Vec<SelectItem>>,
-    relation: Option<QueryRelation>,
+    from: Option<WrittenFrom>,
     filter: Option<SqlExpression>,
     grouping: Option<Grouping>,
     order: Vec<OrderEntry>,
@@ -151,7 +203,7 @@ fn written_query(
             failures.push(failure);
         }
     }
-    if read.relation.is_none()
+    if read.from.is_none()
         && !scanned
             .clauses
             .iter()
@@ -162,10 +214,10 @@ fn written_query(
     if let Some(first) = failures.into_iter().min_by_key(|failure| failure.offset) {
         return Err(first);
     }
-    match (read.items, read.relation) {
-        (Some(items), Some(relation)) => Ok(WrittenQuery {
+    match (read.items, read.from) {
+        (Some(items), Some(from)) => Ok(WrittenQuery {
             items,
-            relation,
+            from,
             filter: read.filter,
             grouping: read.grouping.unwrap_or(Grouping::None),
             order: read.order,
@@ -192,7 +244,7 @@ fn read_clause(
                     .collect::<Result<_, _>>()?,
             );
         }
-        ClauseKeyword::From => read.relation = Some(relation(sql, tokens, clause, end)?),
+        ClauseKeyword::From => read.from = Some(from_clause(sql, tokens, clause, end)?),
         ClauseKeyword::Where => {
             read.filter = Some(parse_expression(sql, tokens, clause.tokens.clone(), end)?);
         }
@@ -211,13 +263,92 @@ fn read_clause(
     Ok(())
 }
 
-/// The `WHERE` condition as a query filter: an expression over fields of the relation.
+/// The qualifiers that comparison keys remove (E1-4.11): the alias and dataset name of the
+/// `FROM` relation of a query without a join; none with a join, whose references name their
+/// relation (SQJ-2.4).
+fn removed_qualifiers(from: &WrittenFrom) -> Vec<String> {
+    if !from.joins.is_empty() {
+        return Vec::new();
+    }
+    let relation = &from.relation;
+    relation
+        .alias
+        .iter()
+        .chain([&relation.dataset])
+        .map(comparison_name)
+        .collect()
+}
+
+/// The exposed names of the relations of `from` after the upper-case mapping (SQJ-2.3), when it
+/// has a join; `None` for a query without a join.
+fn exposed_names(from: &WrittenFrom) -> Option<Vec<String>> {
+    if from.joins.is_empty() {
+        return None;
+    }
+    let name = |relation: &menura_representations::query_tree::QueryRelation| {
+        normalize_unquoted_identifier(relation.alias.as_ref().unwrap_or(&relation.dataset).text())
+    };
+    let joined = from.joins.iter().map(|join| name(&join.relation));
+    Some(
+        std::iter::once(name(&from.relation))
+            .chain(joined)
+            .collect(),
+    )
+}
+
+/// The join `join` of the query tree, its `ON` condition checked (SQJ-2.8 step 3a).
 ///
 /// # Errors
 ///
 /// The E1-4.12 failure of the condition; `EQRY-05` for an `AGG(…)` term, an aggregate
-/// function or `USER_ATTRIBUTE`.
-fn query_filter(sql: &str, filter: &SqlExpression) -> Result<QueryFilter, Failure> {
+/// function, `USER_ATTRIBUTE` or an unqualified reference in it (SQJ-2.4, SQJ-2.5).
+fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
+    let condition = match &join.condition {
+        Some(condition) => {
+            let tree = condition.tree()?;
+            let found = contents(tree);
+            if found.metric_aggregate {
+                return Err(outside_subset(sql, condition.start, "AGG(…) in ON"));
+            }
+            if let Some(construct) = found.unsupported {
+                return Err(outside_subset(sql, condition.start, construct));
+            }
+            check_qualified(sql, condition, tree)?;
+            Some(QueryJoinCondition {
+                expression: tree.clone(),
+                origin: location(sql, condition.start),
+                literal_origins: literal_origins(sql, condition),
+            })
+        }
+        None => None,
+    };
+    Ok(QueryJoin {
+        kind: join.kind,
+        relation: join.relation.clone(),
+        condition,
+    })
+}
+
+/// Where each number literal of `expression` is written.
+fn literal_origins(
+    sql: &str,
+    expression: &SqlExpression,
+) -> Vec<menura_representations::origin::QueryLocation> {
+    expression
+        .literal_offsets
+        .iter()
+        .map(|offset| location(sql, *offset))
+        .collect()
+}
+
+/// The `WHERE` condition as a query filter: an expression over fields of the relations; in a
+/// query with a join (`joined`), every reference qualified (SQJ-2.4).
+///
+/// # Errors
+///
+/// The E1-4.12 failure of the condition; `EQRY-05` for an `AGG(…)` term, an aggregate
+/// function, `USER_ATTRIBUTE`, or in a query with a join an unqualified reference.
+fn query_filter(sql: &str, filter: &SqlExpression, joined: bool) -> Result<QueryFilter, Failure> {
     let tree = filter.tree()?;
     let found = contents(tree);
     if found.metric_aggregate {
@@ -226,14 +357,13 @@ fn query_filter(sql: &str, filter: &SqlExpression) -> Result<QueryFilter, Failur
     if let Some(construct) = found.unsupported {
         return Err(outside_subset(sql, filter.start, construct));
     }
+    if joined {
+        check_qualified(sql, filter, tree)?;
+    }
     Ok(QueryFilter {
         origin: location(sql, filter.start),
         expression: tree.clone(),
         windowed_calls: Vec::new(),
-        literal_origins: filter
-            .literal_offsets
-            .iter()
-            .map(|offset| location(sql, *offset))
-            .collect(),
+        literal_origins: literal_origins(sql, filter),
     })
 }

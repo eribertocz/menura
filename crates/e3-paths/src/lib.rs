@@ -12,6 +12,8 @@ mod components;
 mod derived;
 mod error;
 mod explanation;
+mod followed;
+mod joined;
 mod metric_reach;
 mod needed;
 mod path_choice;
@@ -48,6 +50,8 @@ use crate::reachability::AuthorizedGraph;
 ///
 /// # Errors
 ///
+/// A SQL-form query with a join resolves no path: its branches are those of SQJ-4.
+///
 /// [`PathError::Diagnostic`] with the first error of E2-5 rows 13 to 17: `E_NO_PATH`,
 /// `E_PARTIAL_DIMENSION_REACHABILITY`, `E_NO_ANCHOR`, `E_UNSUPPORTED_FILTER_PATH`, then
 /// `E_AMBIGUOUS_PATH` for more than one anchor or for a path the query must choose, then
@@ -59,6 +63,9 @@ use crate::reachability::AuthorizedGraph;
 pub fn resolve_paths(query: &BoundQuery, model: &InternalModel) -> Result<Branches, PathError> {
     if query.columns().first().is_none() {
         return Err(InvariantViolation::NoMetricAndNoDimension.into());
+    }
+    if let Some(joins) = query.joins() {
+        return joined::joined_branches(query, joins, model);
     }
     let needed = NeededDatasets::read(query, model)?;
     let graph = AuthorizedGraph::new(&model.parts().graph, query.subgraph());
