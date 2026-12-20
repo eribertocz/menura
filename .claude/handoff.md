@@ -34,6 +34,8 @@ Dependency board: https://github.com/eribertocz/ornis/issues/28 (no row waits fo
 
 ## Open items
 
+- SQJ-7.5 (summaries for join branches) deferred to 1.7.0, #893; exempt until then.
+- DEV-11 (object dataset source at `c964cb7`) to specify in 1.7.0 (#884); exempt until then.
 - #800 (property tests, fuzzing, coverage) needs specification and a `deny.toml` approval; may
   move to 1.7.0. #801, #805: specification work for 1.6.0. #802 is the maintainer's.
 - After #869 merges: add `"filter_terms": []` to the compiled-plan example and a valid corpus
