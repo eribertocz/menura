@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 
 use crate::error::RunnerErrorKind;
+use crate::ossie::roadmap::is_version;
 
 /// Why a suite case does not pass yet, and when it is expected to.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -47,6 +48,35 @@ pub fn check_entries(
         Some(key) => Err(RunnerErrorKind::UnknownExpectedFailure(key.clone())),
         None => Ok(()),
     }
+}
+
+/// Checks that every entry's `fixed_in` is a `MAJOR.MINOR.PATCH` version with its own row in
+/// `roadmap_versions`, the version rows of roadmap sections 7.1 and 7.2 (OSS-2.4).
+///
+/// # Errors
+///
+/// Returns, for the first entry in key order whose `fixed_in` breaks the rule,
+/// [`RunnerErrorKind::FixedInNotAVersion`] when it is not `MAJOR.MINOR.PATCH`, such as `1.x`, and
+/// [`RunnerErrorKind::FixedInWithoutRoadmapRow`] when no roadmap row has that version.
+pub fn check_fixed_in(
+    failures: &ExpectedFailures,
+    roadmap_versions: &BTreeSet<String>,
+) -> Result<(), RunnerErrorKind> {
+    for (key, entry) in failures {
+        if !is_version(&entry.fixed_in) {
+            return Err(RunnerErrorKind::FixedInNotAVersion {
+                case: key.clone(),
+                fixed_in: entry.fixed_in.clone(),
+            });
+        }
+        if !roadmap_versions.contains(&entry.fixed_in) {
+            return Err(RunnerErrorKind::FixedInWithoutRoadmapRow {
+                case: key.clone(),
+                fixed_in: entry.fixed_in.clone(),
+            });
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -99,5 +129,47 @@ mod tests {
         let failures = parse_expected_failures(LIST).unwrap();
         let cases = BTreeSet::from(["wide_table/a01_shared_dimension".to_owned()]);
         assert!(check_entries(&failures, &cases).is_ok());
+    }
+
+    fn roadmap() -> BTreeSet<String> {
+        BTreeSet::from(["0.7.0".to_owned(), "1.8.0".to_owned()])
+    }
+
+    fn list_fixed_in(fixed_in: &str) -> ExpectedFailures {
+        let text = format!(
+            "wide_table/a01_shared_dimension:\n  reason: not implemented\n  fixed_in: \"{fixed_in}\"\n"
+        );
+        parse_expected_failures(&text).unwrap()
+    }
+
+    #[test]
+    fn oss_2_4_accepts_a_fixed_in_version_with_a_roadmap_row() {
+        assert!(check_fixed_in(&list_fixed_in("1.8.0"), &roadmap()).is_ok());
+    }
+
+    #[test]
+    fn oss_2_4_rejects_a_fixed_in_range() {
+        assert!(matches!(
+            check_fixed_in(&list_fixed_in("1.x"), &roadmap()),
+            Err(RunnerErrorKind::FixedInNotAVersion { case, fixed_in })
+                if case == "wide_table/a01_shared_dimension" && fixed_in == "1.x"
+        ));
+    }
+
+    #[test]
+    fn oss_2_4_rejects_a_fixed_in_that_is_not_major_minor_patch() {
+        assert!(matches!(
+            check_fixed_in(&list_fixed_in("1.8"), &roadmap()),
+            Err(RunnerErrorKind::FixedInNotAVersion { .. })
+        ));
+    }
+
+    #[test]
+    fn oss_2_4_rejects_a_fixed_in_version_without_a_roadmap_row() {
+        assert!(matches!(
+            check_fixed_in(&list_fixed_in("1.9.9"), &roadmap()),
+            Err(RunnerErrorKind::FixedInWithoutRoadmapRow { case, fixed_in })
+                if case == "wide_table/a01_shared_dimension" && fixed_in == "1.9.9"
+        ));
     }
 }

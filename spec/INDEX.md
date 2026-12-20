@@ -171,69 +171,73 @@ Find a rule ID or a section here, then open only that file at that line.
 | [08-conformance-suite.md](08-conformance-suite.md#L62) | 62 | rule | CS-2.6 |
 | [08-conformance-suite.md](08-conformance-suite.md#L63) | 63 | rule | CS-2.6a |
 | [08-conformance-suite.md](08-conformance-suite.md#L64) | 64 | rule | CS-2.6b |
-| [08-conformance-suite.md](08-conformance-suite.md#L65) | 65 | rule | CS-2.7 |
-| [08-conformance-suite.md](08-conformance-suite.md#L66) | 66 | rule | CS-2.9 |
-| [08-conformance-suite.md](08-conformance-suite.md#L67) | 67 | rule | CS-2.10 |
-| [08-conformance-suite.md](08-conformance-suite.md#L68) | 68 | rule | CS-2.10a |
-| [08-conformance-suite.md](08-conformance-suite.md#L69) | 69 | rule | CS-2.10b |
-| [08-conformance-suite.md](08-conformance-suite.md#L70) | 70 | rule | CS-2.11 |
-| [08-conformance-suite.md](08-conformance-suite.md#L71) | 71 | rule | CS-2.12 |
-| [08-conformance-suite.md](08-conformance-suite.md#L72) | 72 | rule | CS-2.13 |
-| [08-conformance-suite.md](08-conformance-suite.md#L73) | 73 | rule | CS-2.14 |
-| [08-conformance-suite.md](08-conformance-suite.md#L74) | 74 | rule | CS-2.15 |
-| [08-conformance-suite.md](08-conformance-suite.md#L75) | 75 | rule | CS-2.16 |
-| [08-conformance-suite.md](08-conformance-suite.md#L76) | 76 | rule | CS-2.17 |
-| [08-conformance-suite.md](08-conformance-suite.md#L77) | 77 | rule | CS-2.18 |
-| [08-conformance-suite.md](08-conformance-suite.md#L78) | 78 | rule | CS-2.8 |
-| [08-conformance-suite.md](08-conformance-suite.md#L80) | 80 | section | CS-3 Apache Ossie suites |
-| [08-conformance-suite.md](08-conformance-suite.md#L82) | 82 | rule | CS-3.1 |
-| [08-conformance-suite.md](08-conformance-suite.md#L83) | 83 | rule | CS-3.2 |
-| [08-conformance-suite.md](08-conformance-suite.md#L85) | 85 | section | CS-4 Running |
-| [08-conformance-suite.md](08-conformance-suite.md#L87) | 87 | rule | CS-4.1 |
-| [08-conformance-suite.md](08-conformance-suite.md#L88) | 88 | rule | CS-4.2 |
-| [08-conformance-suite.md](08-conformance-suite.md#L89) | 89 | rule | CS-4.3 |
-| [08-conformance-suite.md](08-conformance-suite.md#L90) | 90 | rule | CS-4.4 |
-| [08-conformance-suite.md](08-conformance-suite.md#L99) | 99 | rule | CS-4.5 |
-| [08-conformance-suite.md](08-conformance-suite.md#L100) | 100 | rule | CS-4.6 |
-| [08-conformance-suite.md](08-conformance-suite.md#L101) | 101 | rule | CS-4.7 |
-| [08-conformance-suite.md](08-conformance-suite.md#L102) | 102 | rule | CS-4.8 |
-| [08-conformance-suite.md](08-conformance-suite.md#L104) | 104 | section | CS-5 Producer suite |
-| [08-conformance-suite.md](08-conformance-suite.md#L109) | 109 | rule | CS-5.1 |
-| [08-conformance-suite.md](08-conformance-suite.md#L110) | 110 | rule | CS-5.2 |
-| [08-conformance-suite.md](08-conformance-suite.md#L111) | 111 | rule | CS-5.3 |
-| [08-conformance-suite.md](08-conformance-suite.md#L112) | 112 | rule | CS-5.4 |
+| [08-conformance-suite.md](08-conformance-suite.md#L65) | 65 | rule | CS-2.6d |
+| [08-conformance-suite.md](08-conformance-suite.md#L66) | 66 | rule | CS-2.7 |
+| [08-conformance-suite.md](08-conformance-suite.md#L67) | 67 | rule | CS-2.9 |
+| [08-conformance-suite.md](08-conformance-suite.md#L68) | 68 | rule | CS-2.10 |
+| [08-conformance-suite.md](08-conformance-suite.md#L69) | 69 | rule | CS-2.10a |
+| [08-conformance-suite.md](08-conformance-suite.md#L70) | 70 | rule | CS-2.10b |
+| [08-conformance-suite.md](08-conformance-suite.md#L71) | 71 | rule | CS-2.11 |
+| [08-conformance-suite.md](08-conformance-suite.md#L72) | 72 | rule | CS-2.12 |
+| [08-conformance-suite.md](08-conformance-suite.md#L73) | 73 | rule | CS-2.13 |
+| [08-conformance-suite.md](08-conformance-suite.md#L74) | 74 | rule | CS-2.14 |
+| [08-conformance-suite.md](08-conformance-suite.md#L75) | 75 | rule | CS-2.15 |
+| [08-conformance-suite.md](08-conformance-suite.md#L76) | 76 | rule | CS-2.16 |
+| [08-conformance-suite.md](08-conformance-suite.md#L77) | 77 | rule | CS-2.17 |
+| [08-conformance-suite.md](08-conformance-suite.md#L78) | 78 | rule | CS-2.18 |
+| [08-conformance-suite.md](08-conformance-suite.md#L79) | 79 | rule | CS-2.8 |
+| [08-conformance-suite.md](08-conformance-suite.md#L81) | 81 | section | CS-3 Apache Ossie suites |
+| [08-conformance-suite.md](08-conformance-suite.md#L83) | 83 | rule | CS-3.1 |
+| [08-conformance-suite.md](08-conformance-suite.md#L84) | 84 | rule | CS-3.2 |
+| [08-conformance-suite.md](08-conformance-suite.md#L86) | 86 | section | CS-4 Running |
+| [08-conformance-suite.md](08-conformance-suite.md#L88) | 88 | rule | CS-4.1 |
+| [08-conformance-suite.md](08-conformance-suite.md#L89) | 89 | rule | CS-4.2 |
+| [08-conformance-suite.md](08-conformance-suite.md#L90) | 90 | rule | CS-4.3 |
+| [08-conformance-suite.md](08-conformance-suite.md#L91) | 91 | rule | CS-4.4 |
+| [08-conformance-suite.md](08-conformance-suite.md#L100) | 100 | rule | CS-4.5 |
+| [08-conformance-suite.md](08-conformance-suite.md#L101) | 101 | rule | CS-4.6 |
+| [08-conformance-suite.md](08-conformance-suite.md#L102) | 102 | rule | CS-4.7 |
+| [08-conformance-suite.md](08-conformance-suite.md#L103) | 103 | rule | CS-4.8 |
+| [08-conformance-suite.md](08-conformance-suite.md#L105) | 105 | section | CS-5 Producer suite |
+| [08-conformance-suite.md](08-conformance-suite.md#L110) | 110 | rule | CS-5.1 |
+| [08-conformance-suite.md](08-conformance-suite.md#L111) | 111 | rule | CS-5.2 |
+| [08-conformance-suite.md](08-conformance-suite.md#L112) | 112 | rule | CS-5.3 |
+| [08-conformance-suite.md](08-conformance-suite.md#L113) | 113 | rule | CS-5.4 |
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
-| [09-continuous-integration.md](09-continuous-integration.md#L35) | 35 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L44) | 44 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L46) | 46 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L47) | 47 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L49) | 49 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L57) | 57 | rule | CI-4.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L59) | 59 | section | CI-5 Release distribution |
-| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-5.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-5.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L70) | 70 | rule | CI-5.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | rule | CI-5.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L72) | 72 | rule | CI-5.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L73) | 73 | rule | CI-5.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L74) | 74 | rule | CI-5.7 |
-| [09-continuous-integration.md](09-continuous-integration.md#L75) | 75 | rule | CI-5.8 |
-| [09-continuous-integration.md](09-continuous-integration.md#L76) | 76 | rule | CI-5.9 |
-| [09-continuous-integration.md](09-continuous-integration.md#L77) | 77 | rule | CI-5.10 |
-| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.11 |
-| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | section | CI-6 Shared runners |
-| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | rule | CI-6.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L88) | 88 | rule | CI-6.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L89) | 89 | rule | CI-6.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L90) | 90 | rule | CI-6.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L91) | 91 | rule | CI-6.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L92) | 92 | rule | CI-6.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L93) | 93 | rule | CI-6.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L38) | 38 | section | CI-2 Scheduled |
+| [09-continuous-integration.md](09-continuous-integration.md#L48) | 48 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L50) | 50 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L51) | 51 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-3.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-3.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-3.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L60) | 60 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L61) | 61 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L62) | 62 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L63) | 63 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L64) | 64 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | section | CI-5 Release distribution |
+| [09-continuous-integration.md](09-continuous-integration.md#L75) | 75 | rule | CI-5.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L76) | 76 | rule | CI-5.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L77) | 77 | rule | CI-5.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L79) | 79 | rule | CI-5.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | rule | CI-5.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L81) | 81 | rule | CI-5.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L82) | 82 | rule | CI-5.8 |
+| [09-continuous-integration.md](09-continuous-integration.md#L83) | 83 | rule | CI-5.9 |
+| [09-continuous-integration.md](09-continuous-integration.md#L84) | 84 | rule | CI-5.10 |
+| [09-continuous-integration.md](09-continuous-integration.md#L85) | 85 | rule | CI-5.11 |
+| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | section | CI-6 Shared runners |
+| [09-continuous-integration.md](09-continuous-integration.md#L94) | 94 | rule | CI-6.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L95) | 95 | rule | CI-6.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L96) | 96 | rule | CI-6.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L97) | 97 | rule | CI-6.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L98) | 98 | rule | CI-6.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L99) | 99 | rule | CI-6.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L100) | 100 | rule | CI-6.7 |
 | [10-threat-model.md](10-threat-model.md#L1) | 1 | section | 10. Threat model |
 | [10-threat-model.md](10-threat-model.md#L8) | 8 | section | THR-1 Assets |
 | [10-threat-model.md](10-threat-model.md#L10) | 10 | rule | THR-1.1 |

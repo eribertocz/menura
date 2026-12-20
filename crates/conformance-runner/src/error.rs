@@ -38,6 +38,22 @@ pub enum RunnerErrorKind {
     Database(duckdb::Error),
     /// An entry of `ossie/expected-failures.yaml` names no vendored case (OSS-2.4).
     UnknownExpectedFailure(String),
+    /// The `fixed_in` of an entry of `ossie/expected-failures.yaml` is not a `MAJOR.MINOR.PATCH`
+    /// version, such as the range `1.x` (OSS-2.4).
+    FixedInNotAVersion {
+        /// The key of the entry.
+        case: String,
+        /// Its `fixed_in`.
+        fixed_in: String,
+    },
+    /// The `fixed_in` of an entry of `ossie/expected-failures.yaml` has no row in roadmap
+    /// section 7.1 or 7.2 (OSS-2.4).
+    FixedInWithoutRoadmapRow {
+        /// The key of the entry.
+        case: String,
+        /// Its `fixed_in`.
+        fixed_in: String,
+    },
     /// `ossie/runner-context.json` is not the security context of CS-4.5.
     InvalidRunnerContext(String),
     /// A case names an `oracle` without `outcome: plan`, so it has no rows to compare (CS-4.8).
@@ -76,7 +92,9 @@ impl RunnerErrorKind {
             Self::MissingSecurityContext | Self::MissingErrorCode => "CS-2",
             #[cfg(feature = "duckdb")]
             Self::Database(_) => "CS-4.2",
-            Self::UnknownExpectedFailure(_) => "OSS-2.4",
+            Self::UnknownExpectedFailure(_)
+            | Self::FixedInNotAVersion { .. }
+            | Self::FixedInWithoutRoadmapRow { .. } => "OSS-2.4",
             Self::InvalidRunnerContext(_) => "CS-4.5",
             Self::DifferentialWithoutPlan
             | Self::RepeatedDivergence(_)
@@ -118,6 +136,14 @@ impl fmt::Display for RunnerErrorKind {
             Self::UnknownExpectedFailure(case) => {
                 write!(formatter, "entry `{case}` names no vendored case")
             }
+            Self::FixedInNotAVersion { case, fixed_in } => write!(
+                formatter,
+                "entry `{case}` has `fixed_in` `{fixed_in}`, which is not a MAJOR.MINOR.PATCH version"
+            ),
+            Self::FixedInWithoutRoadmapRow { case, fixed_in } => write!(
+                formatter,
+                "entry `{case}` has `fixed_in` `{fixed_in}`, which has no row in spec/07-roadmap.md"
+            ),
             Self::InvalidRunnerContext(message) => {
                 write!(formatter, "invalid runner security context: {message}")
             }
