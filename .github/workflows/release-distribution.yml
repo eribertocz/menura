@@ -30,9 +30,9 @@ env:
   CARGO_ABOUT_VERSION: "0.9.3"
   CARGO_CYCLONEDX_VERSION: "0.5.10"
   # CI-5.8: the pinned `ornis-delivery`, from the archive of an `ornis` release, by version and
-  # SHA-256. Empty until `ornis` publishes its first release: the `delivery-check` job then fails,
-  # so nothing is attached without the check.
-  ORNIS_VERSION: ""
+  # SHA-256: ornis 0.1.0 (roadmap 7.2b). Its SHA-256 is written once that release is published;
+  # until then the `delivery-check` job fails, so nothing is attached without the check.
+  ORNIS_VERSION: "0.1.0"
   ORNIS_ARCHIVE_SHA256: ""
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
@@ -389,7 +389,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$ORNIS_VERSION" ] || [ -z "$ORNIS_ARCHIVE_SHA256" ]; then
-            echo "::error title=CI-5.8::no ornis-delivery release is pinned; nothing is attached"
+            echo "::error title=CI-5.8::ornis-delivery $ORNIS_VERSION has no pinned SHA-256; nothing is attached"
             exit 1
           fi
           archive="ornis-$ORNIS_VERSION-linux-x86-64.tar.gz"
