@@ -1,0 +1,28 @@
+# Required status checks of the ruleset of `main` (CI-3.3), one per line, as GitHub reports them.
+# Lines starting with `#` are comments. Changed only through a specification pull request (CI-3.1).
+format
+lint
+unsafe
+test
+dependencies
+dependency-graph
+conformance
+conformance-wrappers
+conformance-clickhouse
+platforms (linux-aarch64)
+platforms (windows-x86_64)
+ossie-suites
+rule-coverage
+contracts
+examples
+index
+stubs
+benchmarks
+determinism
+python-wheels (linux-x86_64)
+python-wheels (linux-aarch64)
+python-wheels (windows-x86_64)
+check-catalogue
+scope
+co-author
+issue-label
