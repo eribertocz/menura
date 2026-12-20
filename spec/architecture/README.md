@@ -112,7 +112,7 @@ One core, written in Rust (reference implementation). Every other form is a thin
 | Rust crate | Native embedding |
 | Python package | Embedding in Python hosts |
 | CLI | `validate`, `compile`, `explain`, `describe`, `integrity-checks`, `dependencies`, `migrate`, `diff` |
-| MCP server (`menura-mcp`, from 0.9.0) | One MCP tool per public function and per CLI command, for modelers and developers (ARC-6.1) |
+| MCP server (`menura-mcp`, from 0.9.0) | One MCP tool per CLI command, for modelers and developers (ARC-6.1, ARC-6.7); `load`, `with_state` and the `diff` of two dependency documents have none |
 | HTTP service (optional, after the MVP) | Same JSON contracts, for remote hosts. A Rust wrapper built on `axum` |
 
 The public functions are those of section 3.5.

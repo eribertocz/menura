@@ -1,5 +1,7 @@
 # 0007 Agent channels, audience boundary and model dependencies
 
+Items 2 and 3 are superseded by decision [0009](0009-agent-channels-corrections.md).
+
 ## Context
 
 The status review of agent support (2026-11-22) found five gaps. F29 put `menura-mcp` in this repository, while decision 0004 item D called it an external module. Who may see a compiled plan was not stated. Tool parity was not defined, and the MCP server had no version. Other modules have no model-level dependency contract for impact analysis. `migrate` and `menura diff` have no versions. The maintainer decided them.
