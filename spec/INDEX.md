@@ -119,6 +119,12 @@ Find a rule ID or a section here, then open only that file at that line.
 | [06-development-workflow.md](06-development-workflow.md#L105) | 105 | rule | WF-9.1 |
 | [06-development-workflow.md](06-development-workflow.md#L106) | 106 | rule | WF-9.2 |
 | [06-development-workflow.md](06-development-workflow.md#L107) | 107 | rule | WF-9.3 |
+| [06-development-workflow.md](06-development-workflow.md#L109) | 109 | section | 6.10 Version hand-over |
+| [06-development-workflow.md](06-development-workflow.md#L114) | 114 | rule | WF-11.1 |
+| [06-development-workflow.md](06-development-workflow.md#L115) | 115 | rule | WF-11.2 |
+| [06-development-workflow.md](06-development-workflow.md#L116) | 116 | rule | WF-11.3 |
+| [06-development-workflow.md](06-development-workflow.md#L117) | 117 | rule | WF-11.4 |
+| [06-development-workflow.md](06-development-workflow.md#L118) | 118 | rule | WF-11.5 |
 | [07-roadmap.md](07-roadmap.md#L1) | 1 | section | 7. Roadmap |
 | [07-roadmap.md](07-roadmap.md#L8) | 8 | section | 7.1 Path to the MVP |
 | [07-roadmap.md](07-roadmap.md#L27) | 27 | section | 7.1a Gates |
@@ -967,10 +973,6 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/window.md](extensions/window.md#L102) | 102 | rule | WIN-8.1.4 |
 | [extensions/window.md](extensions/window.md#L103) | 103 | rule | WIN-8.1.5 |
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
-| [handover.md](handover.md#L1) | 1 | section | Handover of the specification session |
-| [handover.md](handover.md#L6) | 6 | section | How a specification session starts |
-| [handover.md](handover.md#L31) | 31 | section | Neighbor status |
-| [handover.md](handover.md#L41) | 41 | section | Request issue and dependency board |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
 | [stages/E0/README.md](stages/E0/README.md#L3) | 3 | section | E0-1 Purpose |

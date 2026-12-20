@@ -138,10 +138,10 @@ session plans, the maintainer tags.
 
 Each version of Menura names the exact version of each neighbor it needs. The specification
 session reads a neighbor's version only from what the neighbor has published (a tag or a
-release), never from memory. Its findings are kept in the [handover](handover.md).
+release), never from memory. Its findings are kept in the hand-over, `.claude/handoff.md` (WF-11.2).
 
 - **WF-10.1** **Neighbors.** The neighbors of Menura are the projects whose version this specification pins: Apache Ossie (section 4.1), DuckDB (E6-5.4) and ClickHouse (E6-7.10). Modules that consume Menura's contracts (section 3.1) are not neighbors, because Menura depends on none of them (A1, A6).
-- **WF-10.2** **Session start.** At the start of every specification session, before any other work, the specification session reads, for every neighbor, its last published version, the notes of that version and its roadmap. It writes in the handover, with the date, the last published version of each neighbor and what the next version of Menura needs from it.
+- **WF-10.2** **Session start.** At the start of every specification session, before any other work, the specification session reads, for every neighbor, its last published version, the notes of that version and its roadmap. It writes in the hand-over (`.claude/handoff.md`), with the date, the last published version of each neighbor and what the next version of Menura needs from it.
 - **WF-10.3** **Read again.** The specification session repeats WF-10.2 before it presents the plan of a version, before a version ships (7.2a rule 11), and when an automatic watch, such as the Apache Ossie watch (OSS-4.1), reports a change of a neighbor.
 - **WF-10.4** **First line of a plan.** The first line of every version's plan, in the issue that opens the version and in its row of 7.2 once the plan is presented, names for each neighbor the version it needs and whether that version is published today, for example: "Needs Apache Ossie 0.3.0 (not published), DuckDB 2.0.1 (published), ClickHouse 26.3 LTS (published)".
 - **WF-10.5** **Tell the maintainer.** When a neighbor's published version answers something Menura asked for, or changes what a planned version needs, the specification session tells the maintainer at once, with the effect on the plan and a recommendation.

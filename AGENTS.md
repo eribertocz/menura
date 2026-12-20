@@ -81,6 +81,16 @@ security, or determinism.
 5. Respond to review by pushing new commits. Do not force-push after review has started.
 6. Push once per round: once when the pull request is ready for review, then once per round of review answers, never commit by commit (CI-6.5). The runners are shared by every module.
 
-## 6. When in doubt
+## 6. Version hand-over (specification sessions)
+
+When a version is released, before leaving (`spec/06-development-workflow.md` §6.10, WF-11):
+1. Leave the next version specified, with its issues created by area, medium or large, never small.
+2. Rewrite `.claude/handoff.md` whole, in at most one page.
+3. Add the lessons of the version to `.claude/lessons.md`, the recipe; never rewrite it whole.
+4. Close everything: no session working, no pull request open without a written reason, no old scheduled task.
+
+A new specification session reads this file, `.claude/handoff.md` and `.claude/lessons.md`, and never redoes what is done.
+
+## 7. When in doubt
 
 Apply section 2 "Doubts": decide what is internal, ask about what is observable. A question costs minutes; a wrong guess about behavior costs a rewrite.
