@@ -172,7 +172,7 @@ fn aggregate_metrics() -> Vec<Metric> {
 /// `BUDGET_COUNT` (`COUNT(*)` of `BUDGETS`), `BUDGET_TOTAL` (`SUM` of `BUDGETS`), one metric of
 /// `BUDGETS` per other aggregate (`COUNT(x)`, `COUNT(DISTINCT x)`, `MIN`, `MAX`, `AVG`,
 /// `PERCENTILE_CONT`), `GAP` (`ORDERS` minus `BUDGETS`) and `SALES_TOTAL` (`SUM` of `ORDERS`).
-pub fn two_facts_model() -> InternalModel {
+pub(crate) fn two_facts_model() -> InternalModel {
     let mut metrics = vec![
         metric("BUDGET_COUNT", "COUNT(*)", &["BUDGETS"], big_integer()),
         metric(
@@ -221,7 +221,7 @@ fn region_tree(home: &str, with_dimension: bool) -> JoinTree {
 
 /// The branch on `home` with the components `components` (metric, component), joined to
 /// `REGIONS` when the query has the region dimension.
-pub fn branch(home: &str, components: &[(usize, usize)], with_dimension: bool) -> Branch {
+pub(crate) fn branch(home: &str, components: &[(usize, usize)], with_dimension: bool) -> Branch {
     Branch {
         home: name(home),
         kind: BranchKind::Plain,
@@ -237,13 +237,13 @@ pub fn branch(home: &str, components: &[(usize, usize)], with_dimension: bool) -
 }
 
 /// The dimension `REGIONS.NAME`.
-pub fn region() -> BoundDimension {
+pub(crate) fn region() -> BoundDimension {
     joined_dimension("REGIONS", "NAME", None, 0)
 }
 
 /// The plan over [`two_facts_model`] of `dimensions`, the metrics `metric_names` and
 /// `branches`.
-pub fn stitch_plan(
+pub(crate) fn stitch_plan(
     branches: Vec<Branch>,
     dimensions: Vec<BoundDimension>,
     metric_names: &[&str],
@@ -264,7 +264,7 @@ pub fn stitch_plan(
 }
 
 /// The plan of `REGIONS.NAME`, `SALES_TOTAL` and `BUDGET_COUNT`.
-pub fn sales_and_budget_plan() -> PlanNode {
+pub(crate) fn sales_and_budget_plan() -> PlanNode {
     stitch_plan(
         vec![
             branch("ORDERS", &[(0, 0)], true),
@@ -277,7 +277,7 @@ pub fn sales_and_budget_plan() -> PlanNode {
 }
 
 /// The branches, keys and component columns of the `Stitch` of `plan`.
-pub fn stitch_parts(plan: &PlanNode) -> (&[PlanNode], Vec<&str>, &[StitchColumn]) {
+pub(crate) fn stitch_parts(plan: &PlanNode) -> (&[PlanNode], Vec<&str>, &[StitchColumn]) {
     match node(plan, "Stitch").operation() {
         Operation::Stitch {
             branches,

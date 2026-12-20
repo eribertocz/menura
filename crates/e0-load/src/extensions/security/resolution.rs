@@ -13,7 +13,7 @@ use crate::structure::SelectedModel;
 
 /// The access of one dataset of the model.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DatasetAccessOf {
+pub(crate) struct DatasetAccessOf {
     /// The JSON Pointer of the dataset.
     pub dataset: JsonPointer,
     /// Its access; `None` when it is inaccessible: it has no `access`, and it is a summary or
@@ -23,7 +23,7 @@ pub struct DatasetAccessOf {
 
 /// The access of every dataset of a model, with the load warnings about it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ResolvedAccess {
+pub(crate) struct ResolvedAccess {
     /// One item per dataset, in document order.
     pub datasets: Vec<DatasetAccessOf>,
     /// `W0C-40` at the semantic model, then `W0C-41` at each dataset without `access` that is

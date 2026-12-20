@@ -9,7 +9,7 @@ use crate::read::Location;
 /// relationship's `from` dataset, and `population` the name of a population of its `to`
 /// dataset, both resolved by E0.d (VAL-2.2, VAL-2.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TemporalDeclaration {
+pub(crate) struct TemporalDeclaration {
     /// The JSON Pointer of the relationship that carries the entry.
     pub relationship: JsonPointer,
     /// The JSON Pointer of the `data` member of the relationship's entry of ours, where every

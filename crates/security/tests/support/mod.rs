@@ -10,7 +10,10 @@ use menura_model::internal_model::{
 };
 
 /// The declarations of a model: `roles` and `(name, type)` attributes, as E0.h orders them.
-pub fn declarations(roles: &[&str], attributes: &[(&str, AttributeType)]) -> SecurityContext {
+pub(crate) fn declarations(
+    roles: &[&str],
+    attributes: &[(&str, AttributeType)],
+) -> SecurityContext {
     let mut roles: Vec<RoleName> = roles.iter().map(|role| RoleName::new(role)).collect();
     roles.sort();
     let mut attributes: Vec<SecurityAttribute> = attributes
@@ -25,22 +28,27 @@ pub fn declarations(roles: &[&str], attributes: &[(&str, AttributeType)]) -> Sec
 }
 
 /// A scalar attribute type.
-pub fn scalar(item: ScalarType) -> AttributeType {
+pub(crate) fn scalar(item: ScalarType) -> AttributeType {
     AttributeType::Scalar(item)
 }
 
 /// A list attribute type.
-pub fn list(item: ScalarType) -> AttributeType {
+pub(crate) fn list(item: ScalarType) -> AttributeType {
     AttributeType::List(item)
 }
 
 /// `decimal(precision,scale)`.
-pub fn decimal(precision: u8, scale: u8) -> ScalarType {
+pub(crate) fn decimal(precision: u8, scale: u8) -> ScalarType {
     ScalarType::Decimal { precision, scale }
 }
 
 /// A security context document with `roles` and `attributes` (JSON texts), named `contract`.
-pub fn document_named(contract: &str, subject: &str, roles: &str, attributes: &str) -> String {
+pub(crate) fn document_named(
+    contract: &str,
+    subject: &str,
+    roles: &str,
+    attributes: &str,
+) -> String {
     format!(
         r#"{{"contract": "{contract}", "contract_version": "1.1.0", "subject": "{subject}",
             "roles": {roles}, "attributes": {attributes}}}"#
@@ -48,6 +56,6 @@ pub fn document_named(contract: &str, subject: &str, roles: &str, attributes: &s
 }
 
 /// A security context document named `menura.security_context`.
-pub fn document(roles: &str, attributes: &str) -> String {
+pub(crate) fn document(roles: &str, attributes: &str) -> String {
     document_named("menura.security_context", "user-1", roles, attributes)
 }

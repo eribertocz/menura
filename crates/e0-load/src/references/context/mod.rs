@@ -53,7 +53,7 @@ struct Model<'model, 'document> {
 ///
 /// Returns every `E0C-60`, `E0C-63` to `E0C-65`, `E0C-74`, `E0C-77` and `E0C-78` diagnostic, at
 /// most one per code and metric, in document order then by code.
-pub fn resolve_context_references(
+pub(crate) fn resolve_context_references(
     document: &Node,
     structure: &Structure<'_>,
     extensions: &Extensions,

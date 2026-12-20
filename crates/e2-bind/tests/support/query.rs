@@ -18,12 +18,12 @@ use menura_security::{AdmittedSecurityContext, admit_security_context};
 use super::model::declarations;
 
 /// The location at `pointer`.
-pub fn at(pointer: &str) -> QueryLocation {
+pub(crate) fn at(pointer: &str) -> QueryLocation {
     QueryLocation::new(pointer, None)
 }
 
 /// A reference written as `text`, split at each `.`; each part is regular.
-pub fn reference(text: &str) -> QueryReference {
+pub(crate) fn reference(text: &str) -> QueryReference {
     parts(
         text.split('.')
             .map(|part| ReferencePart::Regular(part.to_owned()))
@@ -32,17 +32,17 @@ pub fn reference(text: &str) -> QueryReference {
 }
 
 /// A reference with exactly `parts`.
-pub fn parts(parts: Vec<ReferencePart>) -> QueryReference {
+pub(crate) fn parts(parts: Vec<ReferencePart>) -> QueryReference {
     QueryReference::new(parts).expect("at least one part")
 }
 
 /// The dimension `text` at `/query/dimensions/<index>`.
-pub fn dimension(index: usize, text: &str) -> QueryDimension {
+pub(crate) fn dimension(index: usize, text: &str) -> QueryDimension {
     dimension_reference(index, reference(text))
 }
 
 /// The dimension `reference` at `/query/dimensions/<index>`.
-pub fn dimension_reference(index: usize, reference: QueryReference) -> QueryDimension {
+pub(crate) fn dimension_reference(index: usize, reference: QueryReference) -> QueryDimension {
     QueryDimension {
         output_name: OutputName::from_reference(&reference),
         kind: QueryDimensionKind::Field { reference },
@@ -51,7 +51,7 @@ pub fn dimension_reference(index: usize, reference: QueryReference) -> QueryDime
 }
 
 /// The `time_grains` entry `grain` on `text`, at `pointer`.
-pub fn time_grain(pointer: &str, text: &str, grain: Grain) -> TimeGrainChoice {
+pub(crate) fn time_grain(pointer: &str, text: &str, grain: Grain) -> TimeGrainChoice {
     TimeGrainChoice {
         dimension: reference(text),
         grain,
@@ -60,7 +60,7 @@ pub fn time_grain(pointer: &str, text: &str, grain: Grain) -> TimeGrainChoice {
 }
 
 /// The metric `text` at `/query/metrics/<index>`.
-pub fn metric(index: usize, text: &str) -> QueryMetric {
+pub(crate) fn metric(index: usize, text: &str) -> QueryMetric {
     let reference = reference(text);
     QueryMetric {
         output_name: OutputName::from_reference(&reference),
@@ -71,7 +71,7 @@ pub fn metric(index: usize, text: &str) -> QueryMetric {
 }
 
 /// The expression reference `qualifier.name`, or `name` without a qualifier.
-pub fn column(text: &str) -> Expression {
+pub(crate) fn column(text: &str) -> Expression {
     let mut names = text.rsplitn(2, '.');
     let name = names.next().expect("a name");
     Expression::Reference(Reference {
@@ -83,7 +83,7 @@ pub fn column(text: &str) -> Expression {
 }
 
 /// `AGG(qualifier.metric)`, or `AGG(metric)` without a qualifier.
-pub fn metric_aggregate(text: &str) -> Expression {
+pub(crate) fn metric_aggregate(text: &str) -> Expression {
     match column(text) {
         Expression::Reference(reference) => Expression::MetricAggregate(reference),
         other => other,
@@ -91,7 +91,7 @@ pub fn metric_aggregate(text: &str) -> Expression {
 }
 
 /// `left = 'x'`.
-pub fn equals_text(left: Expression) -> Expression {
+pub(crate) fn equals_text(left: Expression) -> Expression {
     Expression::Binary {
         operator: BinaryOperator::Equal,
         left: Box::new(left),
@@ -100,7 +100,7 @@ pub fn equals_text(left: Expression) -> Expression {
 }
 
 /// `COUNT(*) > TRUE`: a filter that holds an aggregate.
-pub fn count_rows_filter() -> Expression {
+pub(crate) fn count_rows_filter() -> Expression {
     Expression::Binary {
         operator: BinaryOperator::Greater,
         left: Box::new(Expression::Aggregate {
@@ -112,7 +112,7 @@ pub fn count_rows_filter() -> Expression {
 }
 
 /// The filter `expression` at `pointer`.
-pub fn filter(pointer: &str, expression: Expression) -> QueryFilter {
+pub(crate) fn filter(pointer: &str, expression: Expression) -> QueryFilter {
     QueryFilter {
         expression,
         windowed_calls: Vec::new(),
@@ -122,7 +122,7 @@ pub fn filter(pointer: &str, expression: Expression) -> QueryFilter {
 }
 
 /// The date range on `text` at `pointer`.
-pub fn date_range(pointer: &str, text: &str) -> QueryDateRange {
+pub(crate) fn date_range(pointer: &str, text: &str) -> QueryDateRange {
     QueryDateRange {
         dimension: reference(text),
         bounds: DateBounds::Absolute {
@@ -134,7 +134,7 @@ pub fn date_range(pointer: &str, text: &str) -> QueryDateRange {
 }
 
 /// The path from `from` to `to` through `relationships`, at `pointer`.
-pub fn path(pointer: &str, from: &str, to: &str, relationships: &[&str]) -> QueryPath {
+pub(crate) fn path(pointer: &str, from: &str, to: &str, relationships: &[&str]) -> QueryPath {
     QueryPath::new(
         reference(from),
         reference(to),
@@ -145,7 +145,7 @@ pub fn path(pointer: &str, from: &str, to: &str, relationships: &[&str]) -> Quer
 }
 
 /// The time zone `UTC` without a reference time.
-pub fn utc() -> QueryTime {
+pub(crate) fn utc() -> QueryTime {
     QueryTime {
         time_zone: TimeZoneName::new("UTC"),
         reference_time: None,
@@ -154,7 +154,7 @@ pub fn utc() -> QueryTime {
 }
 
 /// The wide-table tree of `dimensions`, `metrics` and `parts`.
-pub fn tree(
+pub(crate) fn tree(
     dimensions: Vec<QueryDimension>,
     metrics: Vec<QueryMetric>,
     parts: QueryTreeParts,
@@ -163,7 +163,7 @@ pub fn tree(
 }
 
 /// The admitted context of a user holding `held` roles.
-pub fn user(held: &[&str]) -> AdmittedSecurityContext {
+pub(crate) fn user(held: &[&str]) -> AdmittedSecurityContext {
     let roles: Vec<String> = held.iter().map(|role| format!("\"{role}\"")).collect();
     let text = format!(
         r#"{{"contract": "menura.security_context", "contract_version": "1.1.0",
@@ -174,7 +174,7 @@ pub fn user(held: &[&str]) -> AdmittedSecurityContext {
 }
 
 /// The `order_by` item on `output` at `/query/nonportable_extensions/0/data/order_by/<index>`.
-pub fn order_item(index: usize, output: &str) -> QueryOrderItem {
+pub(crate) fn order_item(index: usize, output: &str) -> QueryOrderItem {
     QueryOrderItem {
         output: OutputName::new(output),
         direction: Direction::Asc,
@@ -186,7 +186,7 @@ pub fn order_item(index: usize, output: &str) -> QueryOrderItem {
 }
 
 /// The limit of `rows` rows.
-pub fn limit(rows: u64) -> QueryLimit {
+pub(crate) fn limit(rows: u64) -> QueryLimit {
     QueryLimit {
         rows,
         origin: at("/query/nonportable_extensions/0/data/limit"),
@@ -194,7 +194,7 @@ pub fn limit(rows: u64) -> QueryLimit {
 }
 
 /// The relative date range on `text` at `pointer`.
-pub fn relative_range(
+pub(crate) fn relative_range(
     pointer: &str,
     text: &str,
     unit: Grain,
@@ -213,7 +213,7 @@ pub fn relative_range(
 }
 
 /// The absolute date range on `text` from `from` to `to`, at `pointer`.
-pub fn absolute_range(pointer: &str, text: &str, from: &str, to: &str) -> QueryDateRange {
+pub(crate) fn absolute_range(pointer: &str, text: &str, from: &str, to: &str) -> QueryDateRange {
     QueryDateRange {
         dimension: reference(text),
         bounds: DateBounds::Absolute {
@@ -225,7 +225,7 @@ pub fn absolute_range(pointer: &str, text: &str, from: &str, to: &str) -> QueryD
 }
 
 /// The wide-table tree of `dimensions`, `metrics` and `parts`, with `time`.
-pub fn tree_at(
+pub(crate) fn tree_at(
     dimensions: Vec<QueryDimension>,
     metrics: Vec<QueryMetric>,
     time: QueryTime,
@@ -235,12 +235,12 @@ pub fn tree_at(
 }
 
 /// The date `year-month-day`.
-pub fn date(year: u16, month: u8, day: u8) -> menura_model::expression::DateValue {
+pub(crate) fn date(year: u16, month: u8, day: u8) -> menura_model::expression::DateValue {
     menura_model::expression::DateValue::new(year, month, day).expect("a date")
 }
 
 /// `Asia/Tokyo` at 2026-12-31T15:30:00Z, whose date there is 2027-01-01, as E1 computes it.
-pub fn tokyo_new_year() -> QueryTime {
+pub(crate) fn tokyo_new_year() -> QueryTime {
     use menura_model::expression::{TimeOfDay, TimestampValue};
     use menura_representations::time::{ReferenceTime, UtcOffset};
     QueryTime {

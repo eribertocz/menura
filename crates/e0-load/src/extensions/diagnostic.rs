@@ -12,7 +12,7 @@ use crate::read::Location;
 /// extension, not by the common rules. The order of the variants is the order of the codes, so
 /// diagnostics of one node sort by code (E0-4.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ExtensionCode {
+pub(crate) enum ExtensionCode {
     /// `E0C-01`: `data.version` is missing or not supported.
     Version,
     /// `E0C-02`: a key of `data` that no extension defines.
@@ -217,7 +217,7 @@ impl ExtensionCode {
         clippy::too_many_lines,
         reason = "a flat table with one arm per specification code; splitting it would need a fallback arm for codes that cannot occur"
     )]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Version => "E0C-01",
             Self::UnknownKey => "E0C-02",
@@ -298,12 +298,12 @@ impl ExtensionCode {
     }
 
     /// The load warning that `E0C-37` is reported as: the metric is unusable (E0-4 table).
-    pub const UNUSABLE_WARNING: &'static str = "W0G-01";
+    pub(crate) const UNUSABLE_WARNING: &'static str = "W0G-01";
 
     /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-40`, `W0C-41`, `W0C-42`, and `E0C-37`, which
     /// makes its metric unusable. Every other code rejects the model (E0-4.1).
     #[must_use]
-    pub fn is_warning(self) -> bool {
+    pub(crate) fn is_warning(self) -> bool {
         matches!(
             self,
             Self::NotJson
@@ -318,7 +318,7 @@ impl ExtensionCode {
     /// The code the load reports: [`Self::UNUSABLE_WARNING`] for `E0C-37`, whose own code is
     /// then the query error of the metric (E0-4.1), and the code itself otherwise.
     #[must_use]
-    pub fn load_code(self) -> &'static str {
+    pub(crate) fn load_code(self) -> &'static str {
         match self {
             Self::AggregateOutsideDerived => Self::UNUSABLE_WARNING,
             code => code.as_str(),
@@ -334,7 +334,7 @@ impl fmt::Display for ExtensionCode {
 
 /// One common extension diagnostic: its code, the node it is about and a description.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExtensionDiagnostic {
+pub(crate) struct ExtensionDiagnostic {
     /// The specification code.
     pub code: ExtensionCode,
     /// The JSON Pointer of the node (E0B-3.6): the `data` member of the entry, or the entry

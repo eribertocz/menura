@@ -15,7 +15,7 @@ use super::{
 };
 
 /// The sum of 128-bit integers.
-pub fn huge_integer() -> LogicalType {
+pub(crate) fn huge_integer() -> LogicalType {
     LogicalType::Integer {
         bits: IntegerBits::OneHundredTwentyEight,
         signed: true,
@@ -23,7 +23,7 @@ pub fn huge_integer() -> LogicalType {
 }
 
 /// The amount of `ORDERS` per region.
-pub fn region_amount() -> PlanNode {
+pub(crate) fn region_amount() -> PlanNode {
     aggregate(
         scan("ORDERS", &["AMOUNT", "REGION"]),
         vec![named("REGION", "REGION")],
@@ -36,7 +36,7 @@ pub fn region_amount() -> PlanNode {
 }
 
 /// The number of distinct quantities of `ORDERS` per region.
-pub fn region_quantities() -> PlanNode {
+pub(crate) fn region_quantities() -> PlanNode {
     aggregate(
         scan("ORDERS", &["QUANTITY", "REGION"]),
         vec![named("REGION", "REGION")],
@@ -55,7 +55,7 @@ pub fn region_quantities() -> PlanNode {
 /// The `Stitch` of `branches` by `keys`, producing `schema`: the non-key column at position
 /// `i` comes from the branch `owners[i]`, and its empty-input value is `0` when it is one of
 /// `counts` and NULL otherwise.
-pub fn stitch(
+pub(crate) fn stitch(
     branches: Vec<PlanNode>,
     keys: &[&str],
     schema: Vec<SchemaColumn>,
@@ -87,7 +87,7 @@ pub fn stitch(
 }
 
 /// The columns of the stitch of `region_count` and `region_amount`.
-pub fn two_branch_columns() -> Vec<SchemaColumn> {
+pub(crate) fn two_branch_columns() -> Vec<SchemaColumn> {
     vec![
         column("REGION", LogicalType::Text, true),
         column("ORDER_COUNT", big_integer(), false),
@@ -97,11 +97,11 @@ pub fn two_branch_columns() -> Vec<SchemaColumn> {
 }
 
 /// The SQL of `plan` for the query `REGION` then `metrics`.
-pub fn generated(plan: &PlanNode, metrics: &[&str]) -> GeneratedSql {
+pub(crate) fn generated(plan: &PlanNode, metrics: &[&str]) -> GeneratedSql {
     generate(plan, &query(&["REGION"], metrics)).expect("SQL")
 }
 
-pub fn two_branches() -> PlanNode {
+pub(crate) fn two_branches() -> PlanNode {
     stitch(
         vec![region_count(), region_amount()],
         &["REGION"],
@@ -111,4 +111,4 @@ pub fn two_branches() -> PlanNode {
     )
 }
 
-pub const TWO_METRICS: [&str; 3] = ["ORDER_COUNT", "TOTAL_QUANTITY", "TOTAL_AMOUNT"];
+pub(crate) const TWO_METRICS: [&str; 3] = ["ORDER_COUNT", "TOTAL_QUANTITY", "TOTAL_AMOUNT"];

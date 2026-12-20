@@ -54,7 +54,7 @@ impl Fields<'_, '_> {
 ///
 /// Returns at most one `E0C-12` and one `E0C-17` diagnostic per declaration, at the entry's
 /// `data` member (E0C-2.6), in document order then by code. Both codes reject the model (E0-4).
-pub fn type_additivity(
+pub(crate) fn type_additivity(
     structure: &Structure<'_>,
     typing: &Typing,
     extensions: &Extensions,

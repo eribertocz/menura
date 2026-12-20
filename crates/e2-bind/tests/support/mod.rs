@@ -2,20 +2,20 @@
 
 #![allow(dead_code, reason = "each test file uses part of the shared fixtures")]
 
-pub mod model;
-pub mod query;
-pub mod sql;
+pub(crate) mod model;
+pub(crate) mod query;
+pub(crate) mod sql;
 
 use menura_e2_bind::{AuthorizedQuery, BindCode, BindError, resolve_and_authorize};
 use menura_representations::query_tree::QueryTree;
 
 /// Runs rows 3–9 on `tree` for a user holding `roles`.
-pub fn run(tree: &QueryTree, roles: &[&str]) -> Result<AuthorizedQuery, BindError> {
+pub(crate) fn run(tree: &QueryTree, roles: &[&str]) -> Result<AuthorizedQuery, BindError> {
     resolve_and_authorize(tree, &model::model(), &query::user(roles))
 }
 
 /// The code and pointer of the first error of `tree` for a user holding `roles`.
-pub fn first_error(tree: &QueryTree, roles: &[&str]) -> (BindCode, String) {
+pub(crate) fn first_error(tree: &QueryTree, roles: &[&str]) -> (BindCode, String) {
     match run(tree, roles) {
         Err(BindError::Diagnostic(diagnostic)) => {
             (diagnostic.code, diagnostic.location.pointer().to_owned())
@@ -25,7 +25,7 @@ pub fn first_error(tree: &QueryTree, roles: &[&str]) -> (BindCode, String) {
 }
 
 /// The whole diagnostic of `tree` for a user holding `roles`.
-pub fn diagnostic(tree: &QueryTree, roles: &[&str]) -> menura_e2_bind::BindDiagnostic {
+pub(crate) fn diagnostic(tree: &QueryTree, roles: &[&str]) -> menura_e2_bind::BindDiagnostic {
     match run(tree, roles) {
         Err(BindError::Diagnostic(diagnostic)) => diagnostic,
         other => panic!("expected a diagnostic, got {other:?}"),
@@ -33,7 +33,7 @@ pub fn diagnostic(tree: &QueryTree, roles: &[&str]) -> menura_e2_bind::BindDiagn
 }
 
 /// Runs E2 end to end on `tree` against `model` for a user holding `roles`.
-pub fn bind_query(
+pub(crate) fn bind_query(
     tree: &QueryTree,
     model: &menura_model::internal_model::InternalModel,
     roles: &[&str],
@@ -42,7 +42,7 @@ pub fn bind_query(
 }
 
 /// The diagnostic of `bind` on `tree` against `model` for a user holding `roles`.
-pub fn bind_diagnostic(
+pub(crate) fn bind_diagnostic(
     tree: &QueryTree,
     model: &menura_model::internal_model::InternalModel,
     roles: &[&str],
@@ -54,7 +54,7 @@ pub fn bind_diagnostic(
 }
 
 /// The code and pointer of the first error of `bind`.
-pub fn bind_error(
+pub(crate) fn bind_error(
     tree: &QueryTree,
     model: &menura_model::internal_model::InternalModel,
     roles: &[&str],

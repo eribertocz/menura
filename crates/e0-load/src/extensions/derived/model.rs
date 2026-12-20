@@ -5,7 +5,7 @@ use crate::read::Location;
 
 /// The `derived` of one metric whose keys and values hold in E0.c (DER-5.1.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DerivedDeclaration {
+pub(crate) struct DerivedDeclaration {
     /// The JSON Pointer of the metric that declares it.
     pub metric: JsonPointer,
     /// The JSON Pointer of the `data` member of the metric's entry of ours, where every
@@ -20,7 +20,7 @@ pub struct DerivedDeclaration {
 
 /// The values of `on_division_by_zero` (DER-3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum DivisionByZero {
+pub(crate) enum DivisionByZero {
     /// `null`: that division yields NULL.
     Null,
     /// `error`: execution fails with `RDER-01`.

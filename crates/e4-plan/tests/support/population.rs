@@ -15,10 +15,10 @@ use super::plan::column;
 use super::{catalog, field, located, metrics, model_with, name, orders, tree};
 
 /// The pointer of the population entry of `SUBSCRIPTIONS`.
-pub const POPULATION_POINTER: &str = "/semantic_model/0/datasets/1/custom_extensions/0/data";
+pub(crate) const POPULATION_POINTER: &str = "/semantic_model/0/datasets/1/custom_extensions/0/data";
 
 /// `SUBSCRIPTIONS`, which declares `populations` and has `policies`.
-pub fn subscriptions(populations: Vec<Population>, policies: Vec<RowPolicy>) -> Dataset {
+pub(crate) fn subscriptions(populations: Vec<Population>, policies: Vec<RowPolicy>) -> Dataset {
     let mut dataset = orders(policies);
     dataset.name = name("SUBSCRIPTIONS");
     dataset.source = "main.subscriptions".to_owned();
@@ -41,7 +41,7 @@ pub fn subscriptions(populations: Vec<Population>, policies: Vec<RowPolicy>) -> 
 }
 
 /// The population `population_name` of `SUBSCRIPTIONS`, entity `CUSTOMER_ID` and `PLAN`.
-pub fn population(
+pub(crate) fn population(
     population_name: &str,
     mode: PopulationMode,
     required_when: Option<&str>,
@@ -56,7 +56,7 @@ pub fn population(
 }
 
 /// The `validity` mode over `VALID_FROM` and `VALID_TO`.
-pub fn validity(partial_period: PartialPeriod) -> PopulationMode {
+pub(crate) fn validity(partial_period: PartialPeriod) -> PopulationMode {
     PopulationMode::Validity {
         valid_from: name("VALID_FROM"),
         valid_to: name("VALID_TO"),
@@ -67,7 +67,7 @@ pub fn validity(partial_period: PartialPeriod) -> PopulationMode {
 }
 
 /// The monthly `periodic` mode over `PERIOD`.
-pub fn periodic() -> PopulationMode {
+pub(crate) fn periodic() -> PopulationMode {
     PopulationMode::Periodic {
         period: name("PERIOD"),
         grain: Grain::Month,
@@ -75,12 +75,12 @@ pub fn periodic() -> PopulationMode {
 }
 
 /// The validity population `ACTIVE`, `period_end`.
-pub fn active(required_when: Option<&str>) -> Population {
+pub(crate) fn active(required_when: Option<&str>) -> Population {
     population("ACTIVE", validity(PartialPeriod::PeriodEnd), required_when)
 }
 
 /// A policy of `SUBSCRIPTIONS` that needs the attribute `team`.
-pub fn team_policy() -> RowPolicy {
+pub(crate) fn team_policy() -> RowPolicy {
     RowPolicy {
         name: "team_scope".to_owned(),
         condition: Some(tree("team = USER_ATTRIBUTE('team')")),
@@ -92,12 +92,12 @@ pub fn team_policy() -> RowPolicy {
 }
 
 /// The model with `ORDERS` and `dataset`.
-pub fn model_of(dataset: Dataset) -> InternalModel {
+pub(crate) fn model_of(dataset: Dataset) -> InternalModel {
     model_with(vec![orders(Vec::new()), dataset], metrics())
 }
 
 /// The unit of periods: one month start per row, in a column named `PERIOD_START`.
-pub fn periods() -> PlanNode {
+pub(crate) fn periods() -> PlanNode {
     PlanNode::new(
         Operation::Scan {
             dataset: name("ORDERS"),
@@ -110,7 +110,7 @@ pub fn periods() -> PlanNode {
 
 /// The `Population` node of `population_name` for a query on `ORDERS`, without
 /// `reference_time`.
-pub fn plan(
+pub(crate) fn plan(
     population_name: &str,
     model: &InternalModel,
     context: &AdmittedSecurityContext,
@@ -120,7 +120,7 @@ pub fn plan(
 
 /// The `Population` node of `population_name` for a query on `ORDERS`, with or without
 /// `reference_time`.
-pub fn plan_with_time(
+pub(crate) fn plan_with_time(
     population_name: &str,
     model: &InternalModel,
     context: &AdmittedSecurityContext,
@@ -142,7 +142,7 @@ pub fn plan_with_time(
 }
 
 /// The rule of a `Population` node.
-pub fn rule(node: &PlanNode) -> &PopulationRule {
+pub(crate) fn rule(node: &PlanNode) -> &PopulationRule {
     match node.operation() {
         Operation::Population { rule, .. } => rule,
         other => panic!("not a Population node: {other:?}"),
@@ -150,6 +150,6 @@ pub fn rule(node: &PlanNode) -> &PopulationRule {
 }
 
 /// The visible rows a `Population` node reads.
-pub fn visible_input(node: &PlanNode) -> &PlanNode {
+pub(crate) fn visible_input(node: &PlanNode) -> &PlanNode {
     node.inputs().first().copied().expect("the visible rows")
 }

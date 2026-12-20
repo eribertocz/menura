@@ -22,7 +22,7 @@ use crate::structure::Structure;
 ///
 /// Returns one `E0C-22` diagnostic per entry whose populations name a missing field, at the
 /// entry's `data` member (E0C-2.6), in document order. `E0C-22` rejects the model (E0-4).
-pub fn resolve_population_references(
+pub(crate) fn resolve_population_references(
     structure: &Structure<'_>,
     extensions: &Extensions,
 ) -> Result<(), Vec<ExtensionDiagnostic>> {

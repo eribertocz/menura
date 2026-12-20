@@ -23,7 +23,7 @@ use menura_expressions::typing::{Typed, describe};
 /// Returns one `E0C-85` per element whose logical type is not of kind `integer`, `decimal`
 /// or `float`, at the `data` member of its entry (E0C-2.6), in document order. It rejects the
 /// model (BIZ-6.1.4).
-pub fn check_units(
+pub(crate) fn check_units(
     typing: &Typing,
     derived_typing: &Typing,
     extensions: &Extensions,

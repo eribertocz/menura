@@ -14,7 +14,7 @@ use super::catalog_for;
 
 /// The SQL of the monthly snapshot check of `rows`, whose population is `population`, by its
 /// `REGION` and its `PERIOD`, over `model` and its catalog (`catalog_for`).
-pub fn generate_snapshot(
+pub(crate) fn generate_snapshot(
     rows: &PlanNode,
     population: &PlanNode,
     model: &InternalModel,
@@ -27,7 +27,7 @@ pub fn generate_snapshot(
 
 /// The SQL of the monthly snapshot check of `rows`, whose population is `population` with
 /// `membership`, by its `REGION` and its `PERIOD`, over `model` and its catalog.
-pub fn generate_snapshot_with(
+pub(crate) fn generate_snapshot_with(
     rows: &PlanNode,
     population: &PlanNode,
     model: &InternalModel,

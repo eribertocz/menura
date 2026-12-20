@@ -49,7 +49,7 @@ use menura_expressions::typing::{Typed, double};
 /// Returns every `E0C-30`, `E0C-31` and `E0C-35` diagnostic, at most one per code and metric,
 /// and one `E0C-34` diagnostic per cycle, in document order then by code. Each rejects the
 /// model (E0-4 table).
-pub fn type_derived_metrics(
+pub(crate) fn type_derived_metrics(
     document: &Node,
     structure: &Structure<'_>,
     catalog: &CatalogSchemaDocument,

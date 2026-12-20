@@ -11,7 +11,7 @@ use crate::read::Location;
 /// The `additivity` of one metric whose keys and values hold in E0.c (ADD-5.1.1 to
 /// ADD-5.1.4).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AdditivityDeclaration {
+pub(crate) struct AdditivityDeclaration {
     /// The JSON Pointer of the metric that declares it.
     pub metric: JsonPointer,
     /// The JSON Pointer of the `data` member of the metric's entry of ours, where every
@@ -25,7 +25,7 @@ pub struct AdditivityDeclaration {
 
 /// The value of `type`, with the keys of `semi_additive` (ADD-3).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum DeclaredAdditivity {
+pub(crate) enum DeclaredAdditivity {
     /// `non_additive`: always computed from base rows at the query grain (ADD-3.1).
     NonAdditive,
     /// `semi_additive`: not summed across one field (ADD-3.2).
@@ -37,7 +37,7 @@ pub enum DeclaredAdditivity {
 /// The keys that depend on the kind of `over` are kept as written: whether they must be
 /// present is checked in E0.f, once `over` is typed (ADD-5.1.5).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SemiAdditive {
+pub(crate) struct SemiAdditive {
     /// The field across which the metric is not summed.
     pub over: FieldReference,
     /// The fields that identify each snapshot entity, in order, without repeats; `over` is
@@ -59,7 +59,7 @@ pub struct SemiAdditive {
 
 /// A qualified field reference `dataset.field` (ADD-5.1.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FieldReference {
+pub(crate) struct FieldReference {
     /// The reference as written, for messages.
     pub written: String,
     /// The dataset, after normalization (E0D-1.1).
@@ -71,14 +71,14 @@ pub struct FieldReference {
 impl FieldReference {
     /// Whether `self` and `other` name the same field (E0D-1.3).
     #[must_use]
-    pub fn same_field(&self, other: &Self) -> bool {
+    pub(crate) fn same_field(&self, other: &Self) -> bool {
         self.dataset == other.dataset && self.field == other.field
     }
 }
 
 /// The values of `aggregation` (ADD-3.2), with `selection` where it is required.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum SnapshotAggregation {
+pub(crate) enum SnapshotAggregation {
     /// `last`, with its `selection`.
     Last(Selection),
     /// `first`, with its `selection`.
@@ -94,14 +94,14 @@ pub enum SnapshotAggregation {
 impl SnapshotAggregation {
     /// Whether the aggregation needs time order: `first` and `last` (ADD-5.1.5).
     #[must_use]
-    pub fn needs_time_order(self) -> bool {
+    pub(crate) fn needs_time_order(self) -> bool {
         matches!(self, Self::Last(_) | Self::First(_))
     }
 }
 
 /// The values of `selection` (ADD-3.2, ADD-4.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Selection {
+pub(crate) enum Selection {
     /// `global_period`: the same period for every entity.
     GlobalPeriod,
     /// `per_entity`: each entity's own row.
@@ -110,7 +110,7 @@ pub enum Selection {
 
 /// The values of `nulls` (ADD-3.2, ADD-4.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum NullHandling {
+pub(crate) enum NullHandling {
     /// `as_missing`: the row is treated as missing; only with a time `over`.
     AsMissing,
     /// `keep`.
@@ -123,7 +123,7 @@ pub enum NullHandling {
 
 /// The values of `missing` (ADD-3.2, ADD-4.3), with the keys of `carry_forward`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum MissingHandling {
+pub(crate) enum MissingHandling {
     /// `exclude`.
     Exclude,
     /// `carry_forward`, with `max_carry_forward` and `on_stale`.
@@ -141,7 +141,7 @@ pub enum MissingHandling {
 
 /// The values of `on_stale` (ADD-3.2, ADD-4.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum StaleHandling {
+pub(crate) enum StaleHandling {
     /// `exclude`.
     Exclude,
     /// `error`.
@@ -150,7 +150,7 @@ pub enum StaleHandling {
 
 /// The values of `unexpected` (ADD-3.2, ADD-4.4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum UnexpectedHandling {
+pub(crate) enum UnexpectedHandling {
     /// `include`.
     Include,
     /// `exclude`.
@@ -162,7 +162,7 @@ pub enum UnexpectedHandling {
 impl DeclaredAdditivity {
     /// The `semi_additive` keys, when the declaration is semi-additive.
     #[must_use]
-    pub fn semi_additive(&self) -> Option<&SemiAdditive> {
+    pub(crate) fn semi_additive(&self) -> Option<&SemiAdditive> {
         match self {
             Self::NonAdditive => None,
             Self::SemiAdditive(keys) => Some(keys),

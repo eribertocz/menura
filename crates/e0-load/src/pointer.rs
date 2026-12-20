@@ -8,32 +8,32 @@ use crate::read::{Node, Value};
 /// A JSON Pointer (RFC 6901) to a node of the model document, such as
 /// `/semantic_model/0/datasets/2/fields/1/expression`. The empty pointer is the whole document.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-pub struct JsonPointer(String);
+pub(crate) struct JsonPointer(String);
 
 impl JsonPointer {
     /// The pointer to the whole document.
     #[must_use]
-    pub fn root() -> Self {
+    pub(crate) fn root() -> Self {
         Self::default()
     }
 
     /// The pointer to the member `name` of the object this pointer names. `~` and `/` in the
     /// name are escaped as RFC 6901 §3 requires.
     #[must_use]
-    pub fn member(&self, name: &str) -> Self {
+    pub(crate) fn member(&self, name: &str) -> Self {
         let escaped = name.replace('~', "~0").replace('/', "~1");
         Self(format!("{}/{escaped}", self.0))
     }
 
     /// The pointer to the item `index` of the array this pointer names.
     #[must_use]
-    pub fn item(&self, index: usize) -> Self {
+    pub(crate) fn item(&self, index: usize) -> Self {
         Self(format!("{}/{index}", self.0))
     }
 
     /// The pointer as RFC 6901 writes it.
     #[must_use]
-    pub fn as_str(&self) -> &str {
+    pub(crate) fn as_str(&self) -> &str {
         &self.0
     }
 

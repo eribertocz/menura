@@ -9,7 +9,7 @@ use menura_expressions::typing::TypingCode;
 /// and their warnings. Typing never rejects the model: every `E0F` problem makes its element
 /// unusable (E0-4 table).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Typing {
+pub(crate) struct Typing {
     /// The result type and nullability of every field, dataset metric and model metric that
     /// could be typed, in document order (E0F-7.1).
     pub elements: Vec<TypedElement>,
@@ -22,7 +22,7 @@ pub struct Typing {
 
 /// What kind of element typing is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ElementKind {
+pub(crate) enum ElementKind {
     /// A field of a dataset.
     Field,
     /// A metric of the semantic model.
@@ -35,7 +35,7 @@ pub enum ElementKind {
 
 /// The result type of a field or metric expression.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TypedElement {
+pub(crate) struct TypedElement {
     /// [`ElementKind::Field`], [`ElementKind::Metric`] or [`ElementKind::DatasetMetric`].
     pub kind: ElementKind,
     /// Its JSON Pointer, such as `/semantic_model/0/metrics/2`.
@@ -46,7 +46,7 @@ pub struct TypedElement {
 
 /// An element marked unusable by a typing problem (E0-4.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnusableElement {
+pub(crate) struct UnusableElement {
     /// The kind of element.
     pub kind: ElementKind,
     /// Its JSON Pointer.

@@ -10,7 +10,7 @@ use crate::read::Location;
 /// The derived metrics of a model whose inputs resolve, and the metrics `E0C-37` makes
 /// unusable.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct DerivedMetrics {
+pub(crate) struct DerivedMetrics {
     /// Every derived metric whose formula parses, in document order.
     pub metrics: Vec<DerivedMetric>,
     /// The metrics with `AGG(…)` that are neither derived nor context metrics, in document
@@ -24,7 +24,7 @@ pub struct DerivedMetrics {
 impl DerivedMetrics {
     /// The derived metric at `pointer`, when it is one.
     #[must_use]
-    pub fn metric(&self, pointer: &JsonPointer) -> Option<&DerivedMetric> {
+    pub(crate) fn metric(&self, pointer: &JsonPointer) -> Option<&DerivedMetric> {
         self.metrics
             .iter()
             .find(|metric| metric.pointer == *pointer)
@@ -33,7 +33,7 @@ impl DerivedMetrics {
 
 /// The inputs of a derived metric do not resolve: the model is rejected (E0-4 table).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DerivedRejection {
+pub(crate) struct DerivedRejection {
     /// The `E0C-32` and `E0C-33` diagnostics, in document order then by code; never empty.
     pub errors: Vec<ExtensionDiagnostic>,
     /// The `E0C-37` diagnostics found with them, as in [`DerivedMetrics::warnings`].
@@ -42,7 +42,7 @@ pub struct DerivedRejection {
 
 /// One derived metric (DER-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DerivedMetric {
+pub(crate) struct DerivedMetric {
     /// The JSON Pointer of the metric.
     pub pointer: JsonPointer,
     /// Its name as written, for messages.
@@ -60,7 +60,7 @@ pub struct DerivedMetric {
 
 /// Why a metric is derived (DER-2.2, DER-5.1.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DerivedOrigin {
+pub(crate) enum DerivedOrigin {
     /// It is marked by the `derived` extension, with its `on_division_by_zero` when given.
     Declared(Option<DivisionByZero>),
     /// It is a development-line model metric whose `AGG(…)` terms all name dataset metrics
@@ -71,7 +71,7 @@ pub enum DerivedOrigin {
 
 /// One `AGG(…)` term of a derived formula and the metric it names (DER-5.1.2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DerivedInput {
+pub(crate) struct DerivedInput {
     /// The reference inside `AGG(…)`, as written.
     pub reference: Reference,
     /// The JSON Pointer of the metric it names: a model metric, or a dataset metric for

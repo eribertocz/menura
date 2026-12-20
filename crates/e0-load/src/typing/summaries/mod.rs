@@ -56,7 +56,7 @@ impl<'model, 'document> Fields<'model, 'document> {
 /// Returns at most one `E0C-52`, one `E0C-53` and one `E0C-57` diagnostic per summary, at the
 /// `data` member of its entry of ours (E0C-2.6), in document order then by code. Each rejects
 /// the model (E0-4).
-pub fn type_summaries(
+pub(crate) fn type_summaries(
     structure: &Structure<'_>,
     typing: &Typing,
     extensions: &Extensions,

@@ -13,7 +13,7 @@ use crate::typing::Typing;
 
 /// The results of E0.c to E0.f that classification reads.
 #[derive(Debug, Clone, Copy)]
-pub struct ClassificationInput<'earlier> {
+pub(crate) struct ClassificationInput<'earlier> {
     /// The extensions E0.c validated: additivity declarations, and the metrics marked
     /// `derived` or `context`.
     pub extensions: &'earlier Extensions,
