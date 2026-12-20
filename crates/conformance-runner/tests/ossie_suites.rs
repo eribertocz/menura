@@ -229,7 +229,7 @@ fn cs_3_1_the_suites_are_vendored_at_the_tracked_commit() {
     let text = fs::read_to_string(conformance_directory().join("ossie/upstream.json")).unwrap();
     let upstream: serde_json::Value = serde_json::from_str(&text).unwrap();
     let commit = upstream["tracked_commit"].as_str().unwrap();
-    assert!(commit.starts_with("d4a0393"));
+    assert!(commit.starts_with("c964cb7"));
     assert_eq!(commit.len(), 40);
 }
 
