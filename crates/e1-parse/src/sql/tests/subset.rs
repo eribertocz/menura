@@ -163,10 +163,10 @@ fn e1_4_8_an_item_mixing_fields_and_agg_is_rejected() {
 }
 
 #[test]
-fn e1_4_10_order_by_defaults_to_ascending_nulls_last() {
+fn e1_4_10_order_by_defaults_to_ascending_with_null_as_the_largest_value() {
     let tree = tree(
-        "SELECT region, channel, AGG(m) AS m FROM slice.sales GROUP BY ALL \
-         ORDER BY region, 2 DESC, m NULLS FIRST",
+        "SELECT region, channel, AGG(m) AS m, AGG(m) AS n FROM slice.sales GROUP BY ALL \
+         ORDER BY region, 2 DESC, m NULLS FIRST, n DESC NULLS LAST",
     );
     let order: Vec<_> = tree
         .order()
@@ -177,8 +177,9 @@ fn e1_4_10_order_by_defaults_to_ascending_nulls_last() {
         order,
         [
             ("region", Direction::Asc, NullsOrder::Last),
-            ("channel", Direction::Desc, NullsOrder::Last),
+            ("channel", Direction::Desc, NullsOrder::First),
             ("m", Direction::Asc, NullsOrder::First),
+            ("n", Direction::Desc, NullsOrder::Last),
         ]
     );
 }
