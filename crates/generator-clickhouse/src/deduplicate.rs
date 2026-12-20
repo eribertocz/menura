@@ -9,6 +9,7 @@ use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
 use crate::steps::{StepWriter, error, pass_through};
+use crate::window::holds_relation_join;
 
 impl<'input> StepWriter<'input> {
     /// The columns of `input`, keeping one row of each partition by the `group` expressions,
@@ -35,10 +36,11 @@ impl<'input> StepWriter<'input> {
         for expression in group {
             partition.push(self.expression(node, Columns::Input(input.schema()), expression)?);
         }
+        let joined = holds_relation_join(input);
         let mut padded = Vec::new();
         for name in identity {
             let column = input_column(node, input, name)?;
-            if is_nullable(input, name) {
+            if joined && is_nullable(input, name) {
                 padded.push(format!("{column} IS NOT NULL"));
             }
             partition.push(column);
@@ -59,9 +61,9 @@ impl<'input> StepWriter<'input> {
     }
 }
 
-/// Whether the identity column `name` of `input` can be NULL: the identity of an instance an
-/// outer join pads, whose padded rows derive from no source row and are removed (E4-3.5,
-/// SQJ-5.2).
+/// Whether the identity column `name` of `input` can be NULL: in a SQL-form query with a join,
+/// the identity of an instance an outer join pads, whose padded rows derive from no source row
+/// and are removed (E4-3.5, SQJ-5.2).
 fn is_nullable(input: &PlanNode, name: &ColumnName) -> bool {
     input
         .schema()

@@ -187,7 +187,7 @@ fn input_items(
 }
 
 /// Whether `node` or a node under it is a `RelationJoin`.
-fn holds_relation_join(node: &PlanNode) -> bool {
+pub(crate) fn holds_relation_join(node: &PlanNode) -> bool {
     matches!(node.operation(), Operation::RelationJoin { .. })
         || node.inputs().into_iter().any(holds_relation_join)
 }

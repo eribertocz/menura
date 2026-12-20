@@ -4,6 +4,7 @@
 //! them once (E6-4.12).
 
 mod branch;
+mod conditions;
 mod rules;
 mod shared;
 
