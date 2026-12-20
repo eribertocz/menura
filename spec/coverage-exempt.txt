@@ -73,7 +73,3 @@ WF-11.4 specification-session obligation: the version hand-over is checked by th
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
 DEV-11 covered by a conformance case of the 1.7.0 issue for the object source (#884); this exemption is removed when it lands
 SQJ-7.5 deferred to 1.7.0 (#893): until then a join branch is never considered for a summary; this exemption is removed when its cases land
-CI-3.3 until #903 lands the setup script and `ruleset-watch`; this exemption is removed when it lands
-CI-3.4 until #903 lands `check-catalogue`; this exemption is removed when it lands
-CI-3.5 until #903 runs `rule-coverage` from the base commit; this exemption is removed when it lands
-CS-2.6d until #903 reads the rule classes from `spec/README.md`; this exemption is removed when it lands
