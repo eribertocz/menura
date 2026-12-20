@@ -105,3 +105,14 @@ Every implementation pull request is reviewed twice:
 - **WF-9.1** English is the only language of the repository: code, identifiers, comments, documentation, commit messages, branch names, issues, pull requests, review comments and error messages.
 - **WF-9.2** The rule applies to every session and every account, whatever language the maintainer uses in conversation.
 - **WF-9.3** The issue and pull request templates are written in English. A CI check flags pull request titles, bodies and commit subjects containing characters outside ASCII letters, digits and punctuation, or common non-English stop words; it warns and does not block. The `review-pr` skill checks the language.
+
+## 6.10 Version hand-over
+
+A common rule of the platform (`ornis` FLU-14, request issue #850). The hand-over lives only in
+`.claude/handoff.md` and the recipe only in `.claude/lessons.md`; no other file repeats them.
+
+- **WF-11.1** **Next version ready.** When a version is released, the specification session leaves the next version specified before it leaves: its rules written and its issues created by area and type of work, medium or large, never small, each with every file checked (WF-4.1, WF-4.2).
+- **WF-11.2** **Hand-over.** It rewrites `.claude/handoff.md` whole, in at most one page: what was released, with its tag and date; the next version, with its dates of implementation, freeze and tag, and its issues in order; the neighbors read that day (WF-10.2) and the link of the dependency board (WF-10.7); open items; requests to other modules and their answers; the maintainer's decisions since the last hand-over; decisions pending; points to verify.
+- **WF-11.3** **Recipe.** It adds to `.claude/lessons.md`, which grows and is never rewritten whole, one rule per line: what made the work faster, every mistake with how to avoid it, how to work with implementation sessions and with the maintainer, the economy of tokens, and what is particular to this repository.
+- **WF-11.4** **Close everything.** No session left working, no pull request open without a written reason, no old scheduled task.
+- **WF-11.5** **Next author.** The next specification session reads `AGENTS.md`, `.claude/handoff.md` and `.claude/lessons.md`, reviews the version already specified, fixes its gaps and starts. It never redoes what is done.
