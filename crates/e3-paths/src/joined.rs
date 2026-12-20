@@ -28,34 +28,9 @@ pub(crate) fn joined_branches(
     joins: &BoundJoins,
     model: &InternalModel,
 ) -> Result<Branches, PathError> {
-    let mut measured: BTreeMap<usize, Vec<ComponentKey>> = BTreeMap::new();
-    for (position, metric) in query.columns().metrics().enumerate() {
-        let failed = |failure| match failure {
-            ExpansionFailure::UnknownMetric => InvariantViolation::UnclassifiedMetric {
-                origin: metric.origin.clone(),
-            },
-            ExpansionFailure::Cycle => InvariantViolation::DerivedCycle {
-                origin: metric.origin.clone(),
-            },
-        };
-        let formula =
-            metric_formula(&metric.kind).ok_or_else(|| InvariantViolation::UnclassifiedMetric {
-                origin: metric.origin.clone(),
-            })?;
-        let relations = joins
-            .metric_relations
-            .get(position)
-            .map_or(&[][..], Vec::as_slice);
-        let components = joined_components(&formula, relations, model).map_err(failed)?;
-        for (index, component) in components.iter().enumerate() {
-            let relation = component.relation.unwrap_or_default();
-            measured.entry(relation).or_default().push(ComponentKey {
-                metric: position,
-                component: index,
-            });
-        }
-    }
+    let measured = measured_components(query, joins, model)?;
     let mut branches = Vec::new();
+
     for (position, components) in &measured {
         branches.push(Branch {
             home: relation_dataset(joins, *position)?,
@@ -83,6 +58,43 @@ pub(crate) fn joined_branches(
         branches,
         followed_joins(query, joins, model),
     ))
+}
+
+/// The components of every metric of `query`, in [`ComponentKey`] order, by the position in
+/// `FROM` of the relation each is read through (SQJ-4.3).
+fn measured_components(
+    query: &BoundQuery,
+    joins: &BoundJoins,
+    model: &InternalModel,
+) -> Result<BTreeMap<usize, Vec<ComponentKey>>, PathError> {
+    let mut measured: BTreeMap<usize, Vec<ComponentKey>> = BTreeMap::new();
+    for (position, metric) in query.columns().metrics().enumerate() {
+        let failed = |failure| match failure {
+            ExpansionFailure::UnknownMetric => InvariantViolation::UnclassifiedMetric {
+                origin: metric.origin.clone(),
+            },
+            ExpansionFailure::Cycle => InvariantViolation::DerivedCycle {
+                origin: metric.origin.clone(),
+            },
+        };
+        let formula =
+            metric_formula(&metric.kind).ok_or_else(|| InvariantViolation::UnclassifiedMetric {
+                origin: metric.origin.clone(),
+            })?;
+        let relations = joins
+            .metric_relations
+            .get(position)
+            .map_or(&[][..], Vec::as_slice);
+        let components = joined_components(&formula, relations, model).map_err(failed)?;
+        for (index, component) in components.iter().enumerate() {
+            let relation = component.relation.unwrap_or_default();
+            measured.entry(relation).or_default().push(ComponentKey {
+                metric: position,
+                component: index,
+            });
+        }
+    }
+    Ok(measured)
 }
 
 /// The dataset of the relation at `position` of `FROM`.

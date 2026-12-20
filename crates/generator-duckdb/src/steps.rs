@@ -159,7 +159,7 @@ impl<'input> StepWriter<'input> {
         keys: &[NamedExpression],
         components: &[AggregateComponent],
     ) -> Result<SelectBody, GenerateError> {
-        let written = self.write_once(input)?;
+        let written = self.write_shared(input)?;
         self.parameters.start_node(node.origin());
         let columns = Columns::Input(input.schema());
         let mut items = Vec::new();

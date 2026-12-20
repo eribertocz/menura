@@ -187,7 +187,7 @@ impl Sources<'_> {
             left,
             right,
             followed.collect(),
-            condition.as_ref().map(columns_read).unwrap_or_default(),
+            &condition.as_ref().map(columns_read).unwrap_or_default(),
         ))
     }
 

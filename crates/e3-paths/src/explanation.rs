@@ -35,6 +35,25 @@ pub fn explanation(query: &BoundQuery, branches: &Branches) -> Vec<ExplanationEn
     entries
 }
 
+/// The part of the reason of a `SQJ-4.2` entry that names the relationships `follows`, each
+/// with its direction, or states that the join follows none.
+fn follows_text(follows: &[menura_representations::paths::FollowedRelationship]) -> String {
+    if follows.is_empty() {
+        return "it follows no relationship".to_owned();
+    }
+    let each: Vec<String> = follows
+        .iter()
+        .map(|followed| {
+            format!(
+                "{} {}",
+                followed.relationship.as_str(),
+                followed.direction()
+            )
+        })
+        .collect();
+    format!("it follows {}", each.join(", "))
+}
+
 /// The `SQJ-4.2` entry of each join of `joins`, in text order: its kind, the relationships it
 /// follows with their direction, and the relations it pads; never its `ON` condition (SQJ-6.1,
 /// PLN-4.2).
@@ -50,25 +69,12 @@ fn join_entries(joins: &BoundJoins, followed: &[FollowedJoin]) -> Vec<Explanatio
         .enumerate()
         .map(|(index, join)| {
             let joined = index + 1;
-            let follows = followed
-                .get(index)
-                .map(|followed| followed.relationships.as_slice())
-                .unwrap_or_default();
-            let follows = if follows.is_empty() {
-                "it follows no relationship".to_owned()
-            } else {
-                let each: Vec<String> = follows
-                    .iter()
-                    .map(|followed| {
-                        format!(
-                            "{} {}",
-                            followed.relationship.as_str(),
-                            followed.direction()
-                        )
-                    })
-                    .collect();
-                format!("it follows {}", each.join(", "))
-            };
+            let follows = follows_text(
+                followed
+                    .get(index)
+                    .map(|followed| followed.relationships.as_slice())
+                    .unwrap_or_default(),
+            );
             let mut padded: Vec<&str> = Vec::new();
             if join.kind.pads_earlier() {
                 padded.extend(names.iter().take(joined));

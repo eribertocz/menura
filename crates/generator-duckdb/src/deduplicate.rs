@@ -29,7 +29,7 @@ impl<'input> StepWriter<'input> {
         if identity.is_empty() {
             return Err(error(InvariantViolation::EmptyIdentity, node));
         }
-        let written = self.write_once(input)?;
+        let written = self.write_shared(input)?;
         self.parameters.start_node(node.origin());
         let mut partition = Vec::new();
         for expression in group {

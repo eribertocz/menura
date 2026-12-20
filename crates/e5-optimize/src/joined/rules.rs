@@ -1,6 +1,6 @@
 //! The rewrites of E5-3 for a SQL-form query with a join, in their order (SQJ-7), each recorded
 //! with its subject (SQJ-6.1, E5-3.8). A summary is never considered for a branch of such a
-//! query (SQJ-7.5 is not planned yet), so E5-3.5 records nothing.
+//! query until SQJ-7.5 is planned (issue #893), so E5-3.5 records nothing.
 
 use std::collections::BTreeSet;
 
@@ -217,23 +217,23 @@ impl<'input> Rewrites<'input> {
         }
         for (index, join) in self.shared.joins.iter().enumerate() {
             let joined = self.name(join.relation);
-            let followed = if join.relation == measured {
-                if index != 0 {
+            let followed = match join.relation.cmp(&measured) {
+                std::cmp::Ordering::Equal if index != 0 => {
                     return Some(format!(
                         "the join that names {name} is the first join (SQJ-7.2)"
                     ));
                 }
-                join.relationships
+                std::cmp::Ordering::Equal => join
+                    .relationships
                     .iter()
                     .filter(|followed| followed.joined_is_from && followed.earlier == 0)
-                    .find(|followed| self.unique(followed))
-            } else if join.relation > measured {
-                join.relationships
+                    .find(|followed| self.unique(followed)),
+                std::cmp::Ordering::Greater => join
+                    .relationships
                     .iter()
                     .filter(|followed| followed.forward)
-                    .find(|followed| self.unique(followed))
-            } else {
-                None
+                    .find(|followed| self.unique(followed)),
+                std::cmp::Ordering::Less => None,
             };
             if followed.is_none() {
                 return Some(format!(

@@ -106,30 +106,7 @@ impl SharedRows {
     pub(super) fn plan(&self) -> PlanNode {
         let mut node = self.base.clone();
         for join in &self.joins {
-            let mut columns = Vec::new();
-            for column in node.schema().columns() {
-                let mut column = column.clone();
-                column.nullable |= join.written_kind.pads_earlier();
-                columns.push(column);
-            }
-            for column in join.right.schema().columns() {
-                let mut column = column.clone();
-                column.nullable |= join.written_kind.pads_joined();
-                columns.push(column);
-            }
-            node = PlanNode::new(
-                Operation::RelationJoin {
-                    left: Box::new(node),
-                    right: Box::new(join.right.clone()),
-                    relation: join.relation,
-                    kind: join.kind,
-                    condition: join.condition.clone(),
-                    relationships: join.relationships.clone(),
-                    right_prefix: join.right_prefix.clone(),
-                },
-                OutputSchema::new(columns),
-                join.origin.clone(),
-            );
+            node = join.node(node);
         }
         if let Some((predicate, origin)) = &self.filter {
             let schema = node.schema().clone();
@@ -142,34 +119,77 @@ impl SharedRows {
                 origin.clone(),
             );
         }
-        if let Some((computed, computed_columns, origin)) = &self.computed {
-            let mut expressions: Vec<NamedExpression> = node
-                .schema()
-                .columns()
-                .iter()
-                .filter_map(|column| {
-                    Some(NamedExpression {
-                        name: column.name.clone(),
-                        expression: Expression::Reference(Reference {
-                            qualifier: None,
-                            name: Identifier::delimited(column.name.as_str())?,
-                        }),
-                        derived: None,
-                    })
-                })
-                .collect();
-            expressions.extend(computed.iter().cloned());
-            let mut columns = node.schema().columns().to_vec();
-            columns.extend(computed_columns.iter().cloned());
-            node = PlanNode::new(
-                Operation::Project {
-                    input: Box::new(node),
-                    expressions,
-                },
-                OutputSchema::new(columns),
-                origin.clone(),
-            );
+        match &self.computed {
+            Some((computed, computed_columns, origin)) => {
+                computed_node(node, computed, computed_columns, origin)
+            }
+            None => node,
         }
-        node
     }
+}
+
+impl JoinPart {
+    /// The `RelationJoin` of this join with `left`.
+    fn node(&self, left: PlanNode) -> PlanNode {
+        let mut columns = Vec::new();
+        for column in left.schema().columns() {
+            let mut column = column.clone();
+            column.nullable |= self.written_kind.pads_earlier();
+            columns.push(column);
+        }
+        for column in self.right.schema().columns() {
+            let mut column = column.clone();
+            column.nullable |= self.written_kind.pads_joined();
+            columns.push(column);
+        }
+        PlanNode::new(
+            Operation::RelationJoin {
+                left: Box::new(left),
+                right: Box::new(self.right.clone()),
+                relation: self.relation,
+                kind: self.kind,
+                condition: self.condition.clone(),
+                relationships: self.relationships.clone(),
+                right_prefix: self.right_prefix.clone(),
+            },
+            OutputSchema::new(columns),
+            self.origin.clone(),
+        )
+    }
+}
+
+/// The `Project` over `node` that passes its columns through and computes the expression
+/// dimensions `computed`, whose columns are `computed_columns`.
+fn computed_node(
+    node: PlanNode,
+    computed: &[NamedExpression],
+    computed_columns: &[SchemaColumn],
+    origin: &Origin,
+) -> PlanNode {
+    let mut expressions: Vec<NamedExpression> = node
+        .schema()
+        .columns()
+        .iter()
+        .filter_map(|column| {
+            Some(NamedExpression {
+                name: column.name.clone(),
+                expression: Expression::Reference(Reference {
+                    qualifier: None,
+                    name: Identifier::delimited(column.name.as_str())?,
+                }),
+                derived: None,
+            })
+        })
+        .collect();
+    expressions.extend(computed.iter().cloned());
+    let mut columns = node.schema().columns().to_vec();
+    columns.extend(computed_columns.iter().cloned());
+    PlanNode::new(
+        Operation::Project {
+            input: Box::new(node),
+            expressions,
+        },
+        OutputSchema::new(columns),
+        origin.clone(),
+    )
 }

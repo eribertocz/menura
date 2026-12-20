@@ -52,7 +52,7 @@ pub(super) fn relation_join(
     mut left: NodeLineage,
     mut right: NodeLineage,
     followed: Vec<NormalizedName>,
-    read: Vec<&str>,
+    read: &[&str],
 ) -> NodeLineage {
     let mut condition = left.provenance_of(read.iter().copied());
     condition.absorb(&right.provenance_of(read.iter().copied()));

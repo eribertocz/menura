@@ -370,15 +370,15 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
     /// The value of the input `key` of a derived metric, expanded once: one component column
     /// is read directly, and any other value is computed as an input column of its own.
     fn input(&mut self, key: MetricKey) -> Result<Value, InvariantViolation> {
-        let input_key = (key.clone(), self.relation);
+        let input_key = (key, self.relation);
         if self.chain.contains(&input_key) {
             return Err(InvariantViolation::DerivedCycle);
         }
         if let Some((_, value)) = self.expanded.iter().find(|(known, _)| known == &input_key) {
             return Ok(value.clone());
         }
-        let metric = find(&key, self.model).ok_or(InvariantViolation::UnknownMetric)?;
-        let value = self.expand(key.clone())?;
+        let metric = find(&input_key.0, self.model).ok_or(InvariantViolation::UnknownMetric)?;
+        let value = self.expand(input_key.0.clone())?;
         let value = if matches!(value.expression, Expression::Reference(_)) {
             value
         } else {
