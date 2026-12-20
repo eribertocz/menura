@@ -3,6 +3,7 @@ name = "menura-contracts"
 description = "Contract documents exchanged between modules and the types that represent them."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 

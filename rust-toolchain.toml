@@ -1,0 +1,7 @@
+# The Rust toolchain of every build (#797): the version CI installs (RUST_TOOLCHAIN in
+# .github/workflows/ci.yml, python.yml and release-distribution.yml) and the workspace's
+# `rust-version`. Change all of them together.
+[toolchain]
+channel = "1.97.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
