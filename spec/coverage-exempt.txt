@@ -71,3 +71,4 @@ PLN-9.3 covered by the conformance cases of the filter-terms implementation issu
 PLN-9.4 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
 PLN-9.5 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
 PLN-9.6 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
+ARC-5.11 covered by the CLI test of the release area's implementation issue (1.6.0); this exemption is removed when it lands
