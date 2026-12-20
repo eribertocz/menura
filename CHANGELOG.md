@@ -4,11 +4,14 @@ Every version of Menura, newest first. Each section is generated from the Conven
 subjects of the version (`scripts/release/changelog.py`), during the release checklist
 (`docs/release-checklist.md`). Versions before 1.6.0 are described by their GitHub releases.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-21
 
 ### Added
 
 - filter terms in the compiled plan (#869) (#876)
+- **e1**: NULL placement follows the direction; ClickHouse 26.3.80.13 (#881) (#890)
+- **conformance-runner**: check fixed_in versions against the roadmap (#900) (#902)
+- **ci**: required checks, catalogue check, rule classes from the specification, Linux aarch64 digests (#903) (#905)
 
 ### Specification
 
@@ -31,12 +34,23 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - **ossie**: track the Apache Ossie development line at c964cb7 (#736) (#883)
 - **security**: threat model and security release policy (#799) (#885)
 - **ci**: name the archive notices file NOTICES, as C6 requires (#886) (#887)
+- SQJ-4.2 reads relationships as stored; DEV-11 for the object source (#891, #884) (#892)
+- **coverage**: defer SQJ-7.5 to 1.7.0 (#893) (#895)
+- remove the ARC-5.11 coverage exemption (#898) (#899)
+- resolve three contradictions and require real fixed_in versions (#805) (#901)
+- the specification owns its checks (#801) (#904)
 
 ### Maintenance
 
 - shared runners, skip build jobs on text-only changes and order platforms (#855) (#856)
+- **conformance**: track the Apache Ossie development line at c964cb7 (#736) (#889)
+- **release**: pin the SHA-256 of ornis-delivery 0.1.0 (#906) (#907)
+- **spec**: move #800 from 1.6.0 to 1.7.0 (#908) (#909)
+- **spec**: 1.6.0 coverage gate and #903 exemptions removed (#910) (#911)
 
 ### Other
 
 - 1.6.0: quality checks (contract change check and code hygiene) (#864) (#873)
+- 1.6.0: release for users (CI-5, --version, JSON Lines stderr) (#880) (#896)
+- 1.6.0: Layer 2 joins in the SQL form (SQJ) (#879) (#897)
 
