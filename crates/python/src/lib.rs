@@ -2,7 +2,7 @@
 //! (ARC-6.3, A4).
 //!
 //! Each call converts its arguments (ARC-6.4), calls `core` with the interpreter lock released
-//! (ARC-6.5a) and returns the core's documents as a [`result::CallResult`] (ARC-6.5). The
+//! (ARC-6.5a) and returns the core's documents as a `CallResult` (ARC-6.5). The
 //! module functions are `validate`, `migrate` and `diff`; the class `Handle` holds a loaded
 //! model; `CompileError` is raised when `Handle.load` cannot load one.
 

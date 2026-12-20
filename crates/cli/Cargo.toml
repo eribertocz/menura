@@ -9,6 +9,9 @@ publish.workspace = true
 [[bin]]
 name = "menura"
 path = "src/main.rs"
+# D.17: the library of menura-python is also named `menura`; its documentation is the one built,
+# since a binary has no library interface to document.
+doc = false
 
 # CON-0.5: the former name, an alias with the same arguments and results until 1.0.0.
 [[bin]]
