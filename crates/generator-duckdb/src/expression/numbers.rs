@@ -114,7 +114,7 @@ impl ExpressionWriter<'_, '_> {
     ) -> Result<String, GenerateError> {
         let (value, digits) = match arguments {
             [value] => (value, 0),
-            [value, digits] => (value, self.literal_integer(digits)?),
+            [value, digits] => (value, self.inline_integer(digits)?),
             _ => return Err(self.error(InvariantViolation::MalformedFunctionCall)),
         };
         match self.type_of(value)? {

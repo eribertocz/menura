@@ -158,14 +158,21 @@ impl<'input> StepWriter<'input> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
         let items = pass_through(node, input.schema())?;
+        let over_rank = matches!(input.operation(), Operation::Rank { .. });
+        if !over_rank {
+            self.parameters.start_trace(node.origin(), predicate);
+        }
         let writer = self.writer(node, Columns::Input(input.schema()));
         // The `Filter` over a `Rank` compares rank columns with `keep` integers, which are
         // literals (E6-4.11, RNK-7.2).
-        let mut writer = match input.operation() {
-            Operation::Rank { .. } => writer.writing_literals(),
-            _ => writer,
+        let mut writer = if over_rank {
+            writer.writing_literals()
+        } else {
+            writer
         };
-        let condition = writer.write(predicate)?;
+        let condition = writer.write(predicate);
+        self.parameters.finish_trace();
+        let condition = condition?;
         Ok(SelectBody {
             items,
             from: written.name,

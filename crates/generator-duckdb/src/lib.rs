@@ -12,6 +12,7 @@ mod additivity_error;
 mod body;
 mod check;
 mod check_types;
+mod comparison_trace;
 mod coverage;
 mod day;
 mod deduplicate;
@@ -50,6 +51,7 @@ pub use check::{
     generate_validity_check_sql,
 };
 pub use check_types::check_column_type;
+pub use comparison_trace::{ComparisonBindings, FilterBindings, SideBindings};
 pub use error::{GenerateError, InvariantViolation};
 pub use output::GeneratedSql;
 
@@ -95,9 +97,11 @@ pub fn generate_sql(
         clauses: written.ordering.into_iter().collect(),
     };
     let result_schema = result_schema::result_schema(plan, query)?;
+    let filter_bindings = writer.parameters.take_filter_bindings();
     Ok(GeneratedSql {
         sql: statement(&writer.steps, &last),
         parameters: writer.parameters.into_list(),
         result_schema,
+        filter_bindings,
     })
 }
