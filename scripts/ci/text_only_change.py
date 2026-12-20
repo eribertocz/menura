@@ -1,10 +1,11 @@
 """Decide whether a pull request is a text-only change (CI-6.2).
 
 A pull request is a text-only change when every file it changes is a Markdown file (`*.md`),
-`spec/coverage-exempt.txt` or `spec/coverage-scope.txt`. On a text-only change the jobs that
-build or test the code skip their work; every check still reports under its own name. Any event
-other than a pull request, a push to main included, is never a text-only change, so it runs every
-job (CI-4.5). A pull request that changes no file is not a text-only change either.
+`spec/coverage-exempt.txt`, `spec/coverage-scope.txt` or `spec/required-checks.txt`. On a
+text-only change the jobs that build or test the code skip their work; every check still reports
+under its own name. Any event other than a pull request, a push to main included, is never a
+text-only change, so it runs every job (CI-4.5). A pull request that changes no file is not a
+text-only change either.
 
 The decision is written as the step output `text_only` (`true` or `false`) to the file named by
 GITHUB_OUTPUT, and printed.
@@ -18,7 +19,11 @@ import subprocess
 import sys
 
 TEXT_SUFFIX = ".md"
-TEXT_FILES = frozenset({"spec/coverage-exempt.txt", "spec/coverage-scope.txt"})
+TEXT_FILES = frozenset({
+    "spec/coverage-exempt.txt",
+    "spec/coverage-scope.txt",
+    "spec/required-checks.txt",
+})
 PULL_REQUEST_EVENT = "pull_request"
 
 

@@ -1,0 +1,41 @@
+# Check `ruleset-watch` of spec/09-continuous-integration.md CI-2: every day, compare the required
+# status checks of the live ruleset of main with spec/required-checks.txt (CI-3.3). On a
+# difference, open an `impl` issue titled "Required checks differ from the specification" with
+# the missing and the extra checks and the link to the run; while that issue is open, add a
+# comment to it instead. It only reads the rules of main and never changes the ruleset.
+#
+# A light job: no toolchain, no build, only the Python standard library.
+name: ruleset-watch
+
+on:
+  # CI-6.6: 06:47 UTC, beside `dependency-watch`, a minute no other module of the platform uses
+  # for its heaviest runs.
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ruleset-watch
+  cancel-in-progress: false
+
+jobs:
+  ruleset-watch:
+    name: ruleset-watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test the comparison
+        run: python3 -m unittest discover -s scripts/ci -p 'test_ruleset_watch.py' -v
+      - name: Compare the live required checks of main with spec/required-checks.txt (CI-3.3)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -I scripts/ci/ruleset_watch.py spec/required-checks.txt

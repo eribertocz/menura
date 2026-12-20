@@ -26,12 +26,16 @@ class TextOnlyPathsTest(unittest.TestCase):
         self.assertTrue(text_only_change.is_text_only(["spec/coverage-exempt.txt", "spec/coverage-scope.txt"]))
         self.assertTrue(text_only_change.is_text_only(["spec/coverage-exempt.txt", "spec/08-conformance-suite.md"]))
 
+    def test_ci_6_2_the_required_checks_list_is_text_only(self):
+        self.assertTrue(text_only_change.is_text_only(["spec/required-checks.txt"]))
+        self.assertTrue(text_only_change.is_text_only(["spec/required-checks.txt", "spec/09-continuous-integration.md"]))
+
     def test_ci_6_2_a_workflow_file_is_not_text_only(self):
         self.assertFalse(text_only_change.is_text_only(["README.md", ".github/workflows/ci.yml"]))
 
     def test_ci_6_2_another_text_file_is_not_text_only(self):
         for path in ("spec/other.txt", "coverage-exempt.txt", "conformance/cases/a/coverage-scope.txt",
-                     "README.MD", "docs/notes.markdown", "scripts/ci/check.md.py"):
+                     "required-checks.txt", "README.MD", "docs/notes.markdown", "scripts/ci/check.md.py"):
             with self.subTest(path=path):
                 self.assertFalse(text_only_change.is_text_only([path]))
 
