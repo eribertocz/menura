@@ -103,3 +103,5 @@ spec/extensions/window.md
 spec/extensions/ranking.md
 spec/extensions/id.md
 spec/extensions/business.md
+# 1.6.0 gate
+spec/stages/sql-joins.md
