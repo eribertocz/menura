@@ -16,6 +16,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use crate::compile::InternalError;
+use crate::filter_terms::{ComparisonBindings, FilterBindings, SideBindings};
 use crate::stop::Stop;
 
 /// The SQL of a query plan, its bound parameters and its result schema (PLN-1).
@@ -26,6 +27,7 @@ pub(crate) struct QuerySql {
     pub(crate) parameters: Vec<Parameter>,
     /// The output columns, in output order.
     pub(crate) result_schema: Vec<ResultColumn>,
+    pub(crate) filter_bindings: Vec<FilterBindings>,
 }
 
 /// The SQL of an integrity check and the parameters it binds (CHK-2, CHK-7.1).
@@ -80,6 +82,11 @@ pub(crate) fn query_sql(
                 sql: generated.sql,
                 parameters: generated.parameters,
                 result_schema: generated.result_schema,
+                filter_bindings: generated
+                    .filter_bindings
+                    .into_iter()
+                    .map(from_duckdb)
+                    .collect(),
             })
             .map_err(|error| internal(&error).into()),
         Dialect::Clickhouse => clickhouse::generate_sql(plan, catalog, model, query, security)
@@ -87,6 +94,11 @@ pub(crate) fn query_sql(
                 sql: generated.sql,
                 parameters: generated.parameters,
                 result_schema: generated.result_schema,
+                filter_bindings: generated
+                    .filter_bindings
+                    .into_iter()
+                    .map(from_clickhouse)
+                    .collect(),
             })
             .map_err(|error| clickhouse_stop(&error)),
     }
@@ -97,6 +109,48 @@ pub(crate) fn query_sql(
 /// # Errors
 ///
 /// As [`query_sql`].
+/// What `DuckDB` recorded for one query-filter predicate (PLN-9.3).
+fn from_duckdb(recorded: duckdb::FilterBindings) -> FilterBindings {
+    FilterBindings {
+        origin: recorded.origin,
+        comparisons: recorded
+            .comparisons
+            .into_iter()
+            .map(|comparison| ComparisonBindings {
+                sides: comparison
+                    .sides
+                    .into_iter()
+                    .map(|side| SideBindings {
+                        positions: side.positions,
+                        inlined: side.inlined,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    }
+}
+
+/// What `ClickHouse` recorded for one query-filter predicate (PLN-9.3).
+fn from_clickhouse(recorded: clickhouse::FilterBindings) -> FilterBindings {
+    FilterBindings {
+        origin: recorded.origin,
+        comparisons: recorded
+            .comparisons
+            .into_iter()
+            .map(|comparison| ComparisonBindings {
+                sides: comparison
+                    .sides
+                    .into_iter()
+                    .map(|side| SideBindings {
+                        positions: side.positions,
+                        inlined: side.inlined,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    }
+}
+
 pub(crate) fn check_sql(
     dialect: Dialect,
     shape: &CheckShape<'_>,

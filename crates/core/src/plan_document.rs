@@ -13,6 +13,7 @@ use crate::cache_key::{HashedPlan, cache_key};
 use crate::compile::InternalError;
 use crate::compile_options::CompileOptions;
 use crate::dialect_sql::QuerySql;
+use crate::filter_terms::filter_terms;
 use crate::handle::Handle;
 use crate::lineage::{LineageInputs, lineage};
 use crate::producer::producer;
@@ -26,7 +27,8 @@ pub(crate) struct PlanOutputs {
 }
 
 /// The compiled plan of `plan`, the final plan of `query`, whose SQL is `generated`, for the
-/// user of `context`, with its lineage (PLN-4) and the explanation and warnings of `outputs`.
+/// user of `context`, with its lineage (PLN-4), its filter terms (PLN-9) and the explanation
+/// and warnings of `outputs`.
 ///
 /// # Errors
 ///
@@ -42,6 +44,7 @@ pub(crate) fn plan_document(
     outputs: PlanOutputs,
 ) -> Result<CompiledPlanDocument, InternalError> {
     let data_source = data_source(handle);
+    let filter_terms = filter_terms(query, handle.model(), &generated.filter_bindings);
     let sources = relations_read(handle, plan)?;
     let lineage = lineage(
         plan,
@@ -79,6 +82,7 @@ pub(crate) fn plan_document(
             max_rows: options.max_rows.map(std::num::NonZeroU64::get),
         },
         lineage,
+        filter_terms,
         explanation: outputs.explanation,
         warnings: outputs.warnings,
     })

@@ -28,6 +28,7 @@ mod dialect_name;
 mod dialect_sql;
 mod explain;
 mod explanation;
+mod filter_terms;
 mod handle;
 mod integrity_checks;
 mod json;
@@ -61,7 +62,7 @@ pub use menura_contracts::types::catalog::{CatalogSchemaDocument, CatalogStateDo
 pub use menura_contracts::types::common::Dialect;
 pub use menura_contracts::types::compiled_plan::{
     CompileErrorContract, CompileErrorDocument, CompiledPlanDocument, Diagnostic,
-    DiagnosticLocation, InputDocument,
+    DiagnosticLocation, FilterOperator, FilterTerm, InputDocument,
 };
 pub use menura_contracts::types::dependencies::{
     ChangeKind, ElementDependencies, MetricDependencies, ModelChange, ModelDependenciesDocument,
