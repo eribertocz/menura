@@ -16,7 +16,7 @@ use super::stitch::two_facts_model;
 use super::{anyone, build_plan, located, metric_reference, name, query, tree};
 
 /// The 64-bit float of a division (E0F-5a).
-pub fn float() -> LogicalType {
+pub(crate) fn float() -> LogicalType {
     double()
 }
 
@@ -64,7 +64,7 @@ fn derived(
 /// - `SALES_TO_BUDGET_PERCENT`: `AGG(SALES_TO_BUDGET) * 100`, a derived metric over a derived
 ///   metric;
 /// - `GAP_SHARE`: `AGG(GAP) / AGG(BUDGET_TOTAL)`, whose first input has two components.
-pub fn derived_model() -> InternalModel {
+pub(crate) fn derived_model() -> InternalModel {
     let base = two_facts_model();
     let mut parts = base.parts().clone();
     parts.metrics.extend([
@@ -105,7 +105,7 @@ pub fn derived_model() -> InternalModel {
 
 /// The plan over [`derived_model`] of `dimensions`, the metrics `metric_names` and
 /// `branches`.
-pub fn derived_plan(
+pub(crate) fn derived_plan(
     branches: Vec<Branch>,
     dimensions: Vec<BoundDimension>,
     metric_names: &[&str],
@@ -114,7 +114,7 @@ pub fn derived_plan(
 }
 
 /// The plan over `model` of `dimensions`, the metrics `metric_names` and `branches`.
-pub fn plan_over(
+pub(crate) fn plan_over(
     model: &InternalModel,
     branches: Vec<Branch>,
     dimensions: Vec<BoundDimension>,
@@ -134,7 +134,7 @@ pub fn plan_over(
 }
 
 /// [`derived_model`] with the metric `metric_name` changed by `change`.
-pub fn changed_model(metric_name: &str, change: impl FnOnce(&mut Metric)) -> InternalModel {
+pub(crate) fn changed_model(metric_name: &str, change: impl FnOnce(&mut Metric)) -> InternalModel {
     let base = derived_model();
     let mut parts = base.parts().clone();
     let metric = parts

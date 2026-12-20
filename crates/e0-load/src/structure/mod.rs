@@ -44,7 +44,7 @@ use violations::schema_diagnostics;
 /// # Errors
 ///
 /// Returns every rejecting diagnostic, `E0B-01` to `E0B-07`, sorted; the list is never empty.
-pub fn validate_structure<'document>(
+pub(crate) fn validate_structure<'document>(
     document: &'document Node,
     format: OssieFormat,
     model_name: Option<&str>,

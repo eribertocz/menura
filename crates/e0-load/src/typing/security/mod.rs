@@ -63,7 +63,7 @@ impl Fields<'_, '_> {
 ///
 /// Returns at most one `E0C-46` and one `E0C-48` diagnostic per entry, at the entry's `data`
 /// member (E0C-2.6), in document order then by code. Both codes reject the model (E0-4).
-pub fn type_row_policies(
+pub(crate) fn type_row_policies(
     structure: &Structure<'_>,
     typing: &Typing,
     extensions: &Extensions,

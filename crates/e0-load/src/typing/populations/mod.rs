@@ -57,7 +57,7 @@ impl Fields<'_, '_> {
 /// Returns at most one `E0C-23`, one `E0C-24`, one `E0C-66` and one `E0C-72` diagnostic per
 /// entry, at the entry's `data` member (E0C-2.6), in document order then by code. Every one
 /// of these codes rejects the model (E0-4).
-pub fn type_populations(
+pub(crate) fn type_populations(
     structure: &Structure<'_>,
     typing: &Typing,
     extensions: &Extensions,

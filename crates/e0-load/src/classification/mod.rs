@@ -58,7 +58,7 @@ use rules::{MetricScope, Problem, components};
 ///
 /// Only the base metrics E0.f typed are classified: the others are unusable after E0.f
 /// (E0G-2.8). Classified and unusable metrics, and diagnostics, are in document order (E0-4.3).
-pub fn classify_metrics(
+pub(crate) fn classify_metrics(
     document: &Node,
     structure: &Structure<'_>,
     input: &ClassificationInput<'_>,

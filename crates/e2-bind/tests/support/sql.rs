@@ -12,10 +12,10 @@ use menura_representations::query_tree::{
 use super::query::{reference, utc};
 
 /// One output column of a SQL-form tree.
-pub type SqlColumn = OutputColumn<QueryDimension, QueryMetric>;
+pub(crate) type SqlColumn = OutputColumn<QueryDimension, QueryMetric>;
 
 /// The location `/sql`, line 1, at `column`.
-pub fn sql_at(column: usize) -> QueryLocation {
+pub(crate) fn sql_at(column: usize) -> QueryLocation {
     QueryLocation::new("/sql", TextPosition::new(1, column))
 }
 
@@ -24,7 +24,12 @@ fn identifier(text: &str) -> Identifier {
 }
 
 /// The relation `model.dataset [AS alias]`, written at `column`.
-pub fn relation(model: &str, dataset: &str, alias: Option<&str>, column: usize) -> QueryRelation {
+pub(crate) fn relation(
+    model: &str,
+    dataset: &str,
+    alias: Option<&str>,
+    column: usize,
+) -> QueryRelation {
     QueryRelation {
         model: identifier(model),
         dataset: identifier(dataset),
@@ -34,7 +39,7 @@ pub fn relation(model: &str, dataset: &str, alias: Option<&str>, column: usize) 
 }
 
 /// The plain field item `text`, written at `column`.
-pub fn field_item(text: &str, column: usize) -> SqlColumn {
+pub(crate) fn field_item(text: &str, column: usize) -> SqlColumn {
     let reference = reference(text);
     OutputColumn::Dimension(QueryDimension {
         output_name: OutputName::from_reference(&reference),
@@ -44,7 +49,7 @@ pub fn field_item(text: &str, column: usize) -> SqlColumn {
 }
 
 /// The scalar item `expression AS alias`, written at `column`.
-pub fn expression_item(expression: Expression, alias: &str, column: usize) -> SqlColumn {
+pub(crate) fn expression_item(expression: Expression, alias: &str, column: usize) -> SqlColumn {
     OutputColumn::Dimension(QueryDimension {
         output_name: OutputName::new(alias),
         kind: QueryDimensionKind::Expression(expression),
@@ -53,7 +58,7 @@ pub fn expression_item(expression: Expression, alias: &str, column: usize) -> Sq
 }
 
 /// The item `AGG(text) AS alias`, written at `column`.
-pub fn agg_item(text: &str, alias: &str, column: usize) -> SqlColumn {
+pub(crate) fn agg_item(text: &str, alias: &str, column: usize) -> SqlColumn {
     OutputColumn::Metric(QueryMetric {
         output_name: OutputName::new(alias),
         kind: QueryMetricKind::Reference(reference(text)),
@@ -63,7 +68,7 @@ pub fn agg_item(text: &str, alias: &str, column: usize) -> SqlColumn {
 }
 
 /// The item `expression AS alias` over `AGG(…)` terms, written at `column`.
-pub fn inline_item(expression: Expression, alias: &str, column: usize) -> SqlColumn {
+pub(crate) fn inline_item(expression: Expression, alias: &str, column: usize) -> SqlColumn {
     OutputColumn::Metric(QueryMetric {
         output_name: OutputName::new(alias),
         kind: QueryMetricKind::Inline(expression),
@@ -73,7 +78,7 @@ pub fn inline_item(expression: Expression, alias: &str, column: usize) -> SqlCol
 }
 
 /// The `WHERE` filter `expression`, written at `column`.
-pub fn where_filter(expression: Expression, column: usize) -> QueryFilter {
+pub(crate) fn where_filter(expression: Expression, column: usize) -> QueryFilter {
     QueryFilter {
         expression,
         windowed_calls: Vec::new(),
@@ -83,7 +88,7 @@ pub fn where_filter(expression: Expression, column: usize) -> QueryFilter {
 }
 
 /// `UPPER(argument)`.
-pub fn upper(argument: Expression) -> Expression {
+pub(crate) fn upper(argument: Expression) -> Expression {
     Expression::Function {
         function: ScalarFunction::Upper,
         arguments: vec![argument],
@@ -91,7 +96,7 @@ pub fn upper(argument: Expression) -> Expression {
 }
 
 /// The SQL-form tree over `relation` with `columns` in `SELECT` order and `parts`.
-pub fn sql_tree(
+pub(crate) fn sql_tree(
     relation: QueryRelation,
     columns: Vec<SqlColumn>,
     parts: QueryTreeParts,
@@ -100,12 +105,12 @@ pub fn sql_tree(
 }
 
 /// The SQL-form tree over `relation` with `columns` only.
-pub fn sql_columns(relation: QueryRelation, columns: Vec<SqlColumn>) -> QueryTree {
+pub(crate) fn sql_columns(relation: QueryRelation, columns: Vec<SqlColumn>) -> QueryTree {
     sql_tree(relation, columns, QueryTreeParts::default())
 }
 
 /// The SQL-form tree over `relation` with `columns` and the one `WHERE` filter `filter`.
-pub fn sql_where(
+pub(crate) fn sql_where(
     relation: QueryRelation,
     columns: Vec<SqlColumn>,
     filter: QueryFilter,

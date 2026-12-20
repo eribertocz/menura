@@ -8,7 +8,7 @@ use crate::read::Location;
 
 /// The context and window metrics of a model whose base and removed fields resolve.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ContextMetrics {
+pub(crate) struct ContextMetrics {
     /// Every context and window metric, in document order.
     pub metrics: Vec<ContextMetric>,
 }
@@ -16,7 +16,7 @@ pub struct ContextMetrics {
 impl ContextMetrics {
     /// The context metric at `pointer`, when it is one.
     #[must_use]
-    pub fn metric(&self, pointer: &JsonPointer) -> Option<&ContextMetric> {
+    pub(crate) fn metric(&self, pointer: &JsonPointer) -> Option<&ContextMetric> {
         self.metrics
             .iter()
             .find(|metric| metric.pointer == *pointer)
@@ -25,7 +25,7 @@ impl ContextMetrics {
 
 /// One context metric (CTX-2), or one window metric (WIN-2), whose modifier is a window.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ContextMetric {
+pub(crate) struct ContextMetric {
     /// The JSON Pointer of the metric.
     pub pointer: JsonPointer,
     /// Its name as written, for messages.
@@ -46,7 +46,7 @@ impl ContextMetric {
     /// The code of a problem of its time dimension: `E0C-75` for a window metric (WIN-8),
     /// `E0C-61` for a context metric (CTX-5.1.4).
     #[must_use]
-    pub fn time_dimension_code(&self) -> ExtensionCode {
+    pub(crate) fn time_dimension_code(&self) -> ExtensionCode {
         if self.modifier.is_window() {
             ExtensionCode::WindowTimeDimension
         } else {

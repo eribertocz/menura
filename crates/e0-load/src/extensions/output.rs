@@ -17,7 +17,7 @@ use crate::read::Location;
 
 /// The object types of the selected semantic model that carry extension entries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ObjectKind {
+pub(crate) enum ObjectKind {
     /// The semantic model itself.
     Model,
     /// A dataset.
@@ -35,7 +35,7 @@ pub enum ObjectKind {
 impl ObjectKind {
     /// The object type as the model contract names it (MDL-2), for diagnostics.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Model => "model",
             Self::Dataset => "dataset",
@@ -49,7 +49,7 @@ impl ObjectKind {
 
 /// The entries of ours of a model whose common extension rules hold, and the load warnings.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Extensions {
+pub(crate) struct Extensions {
     /// One entry per object that has an entry of ours, in document order.
     pub entries: Vec<OwnEntry>,
     /// Every population of the model, in document order (POP-2).
@@ -78,21 +78,21 @@ impl Extensions {
     /// Whether the metric at `metric` is marked `context`, whatever the value of the key: a
     /// context metric, which the context extension validates (DER-2.2, CTX-5.1.7).
     #[must_use]
-    pub fn is_context_metric(&self, metric: &JsonPointer) -> bool {
+    pub(crate) fn is_context_metric(&self, metric: &JsonPointer) -> bool {
         self.has_metric_key(metric, CONTEXT)
     }
 
     /// Whether the metric at `metric` is marked `window`, whatever the value of the key: a
     /// window metric, which the window extension validates (DER-2.2, WIN-8.1.4).
     #[must_use]
-    pub fn is_window_metric(&self, metric: &JsonPointer) -> bool {
+    pub(crate) fn is_window_metric(&self, metric: &JsonPointer) -> bool {
         self.has_metric_key(metric, WINDOW)
     }
 
     /// Whether the metric at `metric` is a modified metric: marked `context` or `window`. Such
     /// a metric is never derived, and it is not a base metric (DER-2.2, CTX-5.1.7, WIN-8.1.4).
     #[must_use]
-    pub fn is_modified_metric(&self, metric: &JsonPointer) -> bool {
+    pub(crate) fn is_modified_metric(&self, metric: &JsonPointer) -> bool {
         self.is_context_metric(metric) || self.is_window_metric(metric)
     }
 
@@ -108,7 +108,7 @@ impl Extensions {
     /// Whether the dataset at `dataset` is a summary: its entry of ours has the key
     /// `aggregate` (SUM-6.1.1).
     #[must_use]
-    pub fn is_summary(&self, dataset: &JsonPointer) -> bool {
+    pub(crate) fn is_summary(&self, dataset: &JsonPointer) -> bool {
         self.entries.iter().any(|entry| {
             entry.object == ObjectKind::Dataset
                 && entry.object_pointer == *dataset
@@ -118,7 +118,7 @@ impl Extensions {
 
     /// The derived-metric declaration of the metric at `metric`, when it has one.
     #[must_use]
-    pub fn derived_declaration(&self, metric: &JsonPointer) -> Option<&DerivedDeclaration> {
+    pub(crate) fn derived_declaration(&self, metric: &JsonPointer) -> Option<&DerivedDeclaration> {
         self.derived
             .iter()
             .find(|declaration| declaration.metric == *metric)
@@ -127,7 +127,10 @@ impl Extensions {
     /// The temporal declaration of the relationship at `relationship`, when it is a temporal
     /// relationship (VAL-2.1).
     #[must_use]
-    pub fn temporal_declaration(&self, relationship: &JsonPointer) -> Option<&TemporalDeclaration> {
+    pub(crate) fn temporal_declaration(
+        &self,
+        relationship: &JsonPointer,
+    ) -> Option<&TemporalDeclaration> {
         self.temporal
             .iter()
             .find(|declaration| declaration.relationship == *relationship)
@@ -142,7 +145,7 @@ impl Extensions {
         )
     )]
     #[must_use]
-    pub fn context_declaration(&self, metric: &JsonPointer) -> Option<&ContextDeclaration> {
+    pub(crate) fn context_declaration(&self, metric: &JsonPointer) -> Option<&ContextDeclaration> {
         self.context
             .iter()
             .find(|declaration| declaration.metric == *metric)
@@ -151,7 +154,7 @@ impl Extensions {
 
 /// The common extension rules do not hold: the model is rejected (E0-4.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExtensionsFailure {
+pub(crate) struct ExtensionsFailure {
     /// The rejecting diagnostics, `E0C-01` to `E0C-06`, `E0C-10`, `E0C-11`, `E0C-13` to
     /// `E0C-15`, `E0C-20`, `E0C-21`, `E0C-36`, `E0C-41` to `E0C-45`, `E0C-47`, `E0C-50`,
     /// `E0C-55`, `E0C-56`, `E0C-62`, `E0C-76` and `E0C-79` to `E0C-84`, in document order then
@@ -163,7 +166,7 @@ pub struct ExtensionsFailure {
 
 /// The entry of ours of one object, ready for the validation of each extension (E0C-2.5).
 #[derive(Debug, Clone, PartialEq)]
-pub struct OwnEntry {
+pub(crate) struct OwnEntry {
     /// The type of the object that carries the entry.
     pub object: ObjectKind,
     /// The JSON Pointer of that object, such as `/semantic_model/0/metrics/1`.

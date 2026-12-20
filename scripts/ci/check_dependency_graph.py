@@ -2,7 +2,7 @@
 
 Reads `cargo metadata` and fails when a dependency between workspace crates breaks the
 direction of spec/05-engineering-standards.md section 5.2 (S6, S7), when the graph has a
-cycle (S6), when a wrapper depends on a workspace crate other than `core` (S8), or when any
+cycle (S6), when a generator depends on a stage (S7), when a wrapper depends on a workspace crate other than `core` (S8), or when any
 crate depends on a tool. Tools (the test-tooling crates `conformance-runner`, ARC-5.3, and `benchmarks`, R4) are
 outside the layers of section 5.2: nothing may depend on them, and they depend only on the
 crates listed for them.
@@ -33,6 +33,9 @@ LAYERS = [
 ]
 
 WRAPPERS = ["cli", "python", "mcp"]
+# S7: the generators are stage E6, so they consume the optimized plan and never depend on another stage.
+STAGES = ["e0-load", "e1-parse", "e2-bind", "e3-paths", "e4-plan", "e5-optimize"]
+GENERATORS = ["generator-duckdb", "generator-clickhouse"]
 # ARC-5.3, R4: each tool and the only workspace crates it may depend on.
 TOOLS = {"conformance-runner": ["contracts", "core"], "benchmarks": ["core"]}
 WRAPPER_DEPENDENCY = "core"
@@ -124,6 +127,10 @@ def find_violations(graph):
                 violations.append(
                     f"S6/S7: `{dependent}` depends on `{dependency}`, which is not in a lower layer"
                 )
+        if dependent in GENERATORS:
+            for dependency in dependencies:
+                if dependency in STAGES:
+                    violations.append(f"S7: generator `{dependent}` depends on the stage `{dependency}`")
         if dependent in WRAPPERS:
             for dependency in dependencies:
                 if dependency != WRAPPER_DEPENDENCY:

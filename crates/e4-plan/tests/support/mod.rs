@@ -5,14 +5,14 @@
     reason = "each test file uses a different part of the shared support module"
 )]
 
-pub mod derived;
-pub mod join_plan;
-pub mod joins;
-pub mod plan;
-pub mod population;
-pub mod propagation;
-pub mod sql;
-pub mod stitch;
+pub(crate) mod derived;
+pub(crate) mod join_plan;
+pub(crate) mod joins;
+pub(crate) mod plan;
+pub(crate) mod population;
+pub(crate) mod propagation;
+pub(crate) mod sql;
+pub(crate) mod stitch;
 
 use menura_contracts::ContractKind;
 use menura_contracts::Sha256Hash;
@@ -46,18 +46,18 @@ use menura_representations::time::{QueryTime, TimeZoneName};
 use menura_security::{AdmittedSecurityContext, admit_security_context};
 
 /// The pointer of the `ORDERS` dataset in the model document.
-pub const DATASET_POINTER: &str = "/semantic_model/0/datasets/0";
+pub(crate) const DATASET_POINTER: &str = "/semantic_model/0/datasets/0";
 
 /// The pointer of the security extension entry of `ORDERS`.
-pub const POLICY_POINTER: &str = "/semantic_model/0/datasets/0/custom_extensions/0/data";
+pub(crate) const POLICY_POINTER: &str = "/semantic_model/0/datasets/0/custom_extensions/0/data";
 
 /// A normalized name.
-pub fn name(text: &str) -> NormalizedName {
+pub(crate) fn name(text: &str) -> NormalizedName {
     NormalizedName::new(text)
 }
 
 /// A location in the model document.
-pub fn located(pointer: &str) -> SourceLocation {
+pub(crate) fn located(pointer: &str) -> SourceLocation {
     SourceLocation {
         pointer: pointer.to_owned(),
         line: 1,
@@ -66,12 +66,12 @@ pub fn located(pointer: &str) -> SourceLocation {
 }
 
 /// A location in the query document.
-pub fn at(pointer: &str) -> QueryLocation {
+pub(crate) fn at(pointer: &str) -> QueryLocation {
     QueryLocation::new(pointer, None)
 }
 
 /// The parsed tree of `text`.
-pub fn tree(text: &str) -> Expression {
+pub(crate) fn tree(text: &str) -> Expression {
     parse(text).expect("an expression of the subset")
 }
 
@@ -83,7 +83,7 @@ fn timestamp_with_time_zone() -> LogicalType {
 }
 
 /// The fields of `ORDERS`, ordered by name: name, logical type, nullable.
-pub fn order_fields() -> Vec<(&'static str, LogicalType, bool)> {
+pub(crate) fn order_fields() -> Vec<(&'static str, LogicalType, bool)> {
     vec![
         ("AMOUNT", decimal(12, 2), true),
         ("ORDERED_AT", timestamp_with_time_zone(), false),
@@ -95,7 +95,7 @@ pub fn order_fields() -> Vec<(&'static str, LogicalType, bool)> {
 }
 
 /// A field of `ORDERS` that reads the source column of its lower-case name.
-pub fn field(name_text: &str, logical_type: LogicalType, nullable: bool) -> Field {
+pub(crate) fn field(name_text: &str, logical_type: LogicalType, nullable: bool) -> Field {
     Field {
         name: name(name_text),
         expression: Some(tree(&name_text.to_lowercase())),
@@ -111,7 +111,7 @@ pub fn field(name_text: &str, logical_type: LogicalType, nullable: bool) -> Fiel
 }
 
 /// The dataset `ORDERS` with `policies`.
-pub fn orders(policies: Vec<RowPolicy>) -> Dataset {
+pub(crate) fn orders(policies: Vec<RowPolicy>) -> Dataset {
     Dataset {
         name: name("ORDERS"),
         source: "main.orders".to_owned(),
@@ -133,7 +133,7 @@ pub fn orders(policies: Vec<RowPolicy>) -> Dataset {
 }
 
 /// A row policy of `ORDERS`.
-pub fn policy(
+pub(crate) fn policy(
     policy_name: &str,
     condition: &str,
     roles: Option<&[&str]>,
@@ -152,7 +152,7 @@ pub fn policy(
 
 /// A metric of the semantic model whose expression is `expression`, typed `logical_type`, with
 /// one component per aggregate, in written order.
-pub fn metric(metric_name: &str, expression: &str, logical_type: LogicalType) -> Metric {
+pub(crate) fn metric(metric_name: &str, expression: &str, logical_type: LogicalType) -> Metric {
     let expression = tree(expression);
     let mut components = Vec::new();
     collect_components(&expression, &mut components);
@@ -197,7 +197,7 @@ fn collect_components(expression: &Expression, components: &mut Vec<Component>) 
 }
 
 /// The metrics of the semantic model, ordered by name.
-pub fn metrics() -> Vec<Metric> {
+pub(crate) fn metrics() -> Vec<Metric> {
     vec![
         metric(
             "AVERAGE_AMOUNT",
@@ -215,7 +215,7 @@ pub fn metrics() -> Vec<Metric> {
 }
 
 /// The declarations of the security context.
-pub fn declarations() -> SecurityContext {
+pub(crate) fn declarations() -> SecurityContext {
     let attribute = |attribute_name: &str, attribute_type| SecurityAttribute {
         name: attribute_name.to_owned(),
         attribute_type,
@@ -234,12 +234,12 @@ pub fn declarations() -> SecurityContext {
 }
 
 /// The model with `ORDERS` (with `policies`) and the metrics of [`metrics`].
-pub fn model(policies: Vec<RowPolicy>) -> InternalModel {
+pub(crate) fn model(policies: Vec<RowPolicy>) -> InternalModel {
     model_with(vec![orders(policies)], metrics())
 }
 
 /// The model with `datasets` and the semantic-model `metrics`.
-pub fn model_with(datasets: Vec<Dataset>, metrics: Vec<Metric>) -> InternalModel {
+pub(crate) fn model_with(datasets: Vec<Dataset>, metrics: Vec<Metric>) -> InternalModel {
     let parts = ModelParts {
         name: name("SALES"),
         descriptions: Descriptions::default(),
@@ -258,7 +258,7 @@ pub fn model_with(datasets: Vec<Dataset>, metrics: Vec<Metric>) -> InternalModel
 }
 
 /// The admitted security context with `roles` and `attributes` (JSON texts).
-pub fn user(roles: &str, attributes: &str) -> AdmittedSecurityContext {
+pub(crate) fn user(roles: &str, attributes: &str) -> AdmittedSecurityContext {
     let text = format!(
         r#"{{"contract": "menura.security_context", "contract_version": "1.1.0",
             "subject": "user-1", "roles": {roles}, "attributes": {attributes}}}"#
@@ -267,12 +267,12 @@ pub fn user(roles: &str, attributes: &str) -> AdmittedSecurityContext {
 }
 
 /// A user without roles or attributes.
-pub fn anyone() -> AdmittedSecurityContext {
+pub(crate) fn anyone() -> AdmittedSecurityContext {
     user("[]", "{}")
 }
 
 /// The dimension `ORDERS.<field>` at `/query/dimensions/<index>`, with an optional grain.
-pub fn dimension(field: &str, grain: Option<Grain>, index: usize) -> BoundDimension {
+pub(crate) fn dimension(field: &str, grain: Option<Grain>, index: usize) -> BoundDimension {
     BoundDimension {
         kind: BoundDimensionKind::Field {
             field: field_path(field),
@@ -285,7 +285,7 @@ pub fn dimension(field: &str, grain: Option<Grain>, index: usize) -> BoundDimens
 }
 
 /// The field `ORDERS.<field>`.
-pub fn field_path(field: &str) -> FieldPath {
+pub(crate) fn field_path(field: &str) -> FieldPath {
     FieldPath {
         dataset: name("ORDERS"),
         field: name(field),
@@ -293,7 +293,7 @@ pub fn field_path(field: &str) -> FieldPath {
 }
 
 /// The metric `metric_name` of the semantic model at `/query/metrics/<index>`.
-pub fn metric_reference(metric_name: &str, index: usize) -> BoundMetric {
+pub(crate) fn metric_reference(metric_name: &str, index: usize) -> BoundMetric {
     BoundMetric {
         kind: BoundMetricKind::Reference(MetricPath::SemanticModel(name(metric_name))),
         output_name: OutputName::new(&metric_name.to_lowercase()),
@@ -302,7 +302,7 @@ pub fn metric_reference(metric_name: &str, index: usize) -> BoundMetric {
 }
 
 /// The filter `text` on `ORDERS` at `/query/filters/<index>`.
-pub fn filter(text: &str, index: usize) -> BoundFilter {
+pub(crate) fn filter(text: &str, index: usize) -> BoundFilter {
     BoundFilter {
         expression: tree(text),
         datasets: vec![name("ORDERS")],
@@ -311,12 +311,12 @@ pub fn filter(text: &str, index: usize) -> BoundFilter {
 }
 
 /// The date `year-month-day`.
-pub fn date(year: u16, month: u8, day: u8) -> DateValue {
+pub(crate) fn date(year: u16, month: u8, day: u8) -> DateValue {
     DateValue::new(year, month, day).expect("a valid date")
 }
 
 /// The date range `from`..=`to` on `ORDERS.<field>`.
-pub fn date_range(field: &str, from: DateValue, to: DateValue) -> BoundDateRange {
+pub(crate) fn date_range(field: &str, from: DateValue, to: DateValue) -> BoundDateRange {
     BoundDateRange {
         field: field_path(field),
         from,
@@ -326,7 +326,7 @@ pub fn date_range(field: &str, from: DateValue, to: DateValue) -> BoundDateRange
 }
 
 /// The ordering term on output column `column`.
-pub fn order(
+pub(crate) fn order(
     column: usize,
     direction: Direction,
     nulls: NullsOrder,
@@ -341,7 +341,7 @@ pub fn order(
 }
 
 /// The row limit `rows`.
-pub fn limit(rows: u64) -> QueryLimit {
+pub(crate) fn limit(rows: u64) -> QueryLimit {
     QueryLimit {
         rows,
         origin: at("/query/limit"),
@@ -349,7 +349,7 @@ pub fn limit(rows: u64) -> QueryLimit {
 }
 
 /// The wide-table query with `dimensions`, `metrics` and `parts`, in time zone `Europe/Madrid`.
-pub fn query(
+pub(crate) fn query(
     dimensions: Vec<BoundDimension>,
     metrics: Vec<BoundMetric>,
     parts: BoundQueryParts,
@@ -367,7 +367,7 @@ pub fn query(
 }
 
 /// The single branch on `ORDERS` of a query whose metrics have `component_counts` components.
-pub fn branches(component_counts: &[usize]) -> Branches {
+pub(crate) fn branches(component_counts: &[usize]) -> Branches {
     if component_counts.is_empty() {
         return Branches::dimension_only(name("ORDERS"), JoinTree::default());
     }
@@ -389,7 +389,7 @@ pub fn branches(component_counts: &[usize]) -> Branches {
 
 /// The catalog columns of `main.orders` that only dataset metrics read: name as the catalog
 /// spells it, logical type, nullable.
-pub fn source_columns() -> Vec<(&'static str, LogicalType, bool)> {
+pub(crate) fn source_columns() -> Vec<(&'static str, LogicalType, bool)> {
     vec![
         ("amount", decimal_amount(), true),
         ("amount_cents", big_integer(), false),
@@ -398,13 +398,13 @@ pub fn source_columns() -> Vec<(&'static str, LogicalType, bool)> {
 }
 
 /// The type of the source column `amount`.
-pub fn decimal_amount() -> LogicalType {
+pub(crate) fn decimal_amount() -> LogicalType {
     decimal(12, 2)
 }
 
 /// The admitted catalog schema: the relation `main.orders` of `ORDERS`, with the columns of
 /// [`source_columns`].
-pub fn catalog() -> CatalogSchemaDocument {
+pub(crate) fn catalog() -> CatalogSchemaDocument {
     let columns = source_columns()
         .into_iter()
         .map(|(column_name, logical_type, nullable)| Column {
@@ -433,7 +433,7 @@ pub fn catalog() -> CatalogSchemaDocument {
 }
 
 /// The plan of `query` over `model` and [`catalog`].
-pub fn build_plan(
+pub(crate) fn build_plan(
     branches: &Branches,
     query: &BoundQuery,
     security: &AdmittedSecurityContext,

@@ -110,7 +110,7 @@ fn relationship(name: &str, from: &str, to: &str, column: &str) -> Relationship 
 }
 
 /// The model of the three datasets and their two relationships.
-pub fn propagation_model() -> InternalModel {
+pub(crate) fn propagation_model() -> InternalModel {
     let parts = ModelParts {
         name: NormalizedName::new("SALES"),
         descriptions: Descriptions::default(),
@@ -180,7 +180,7 @@ fn field_type(dataset: &str, name: &str) -> LogicalType {
 }
 
 /// The `Scan` of `dataset` that projects `fields`.
-pub fn scan_fields(dataset: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn scan_fields(dataset: &str, fields: &[&str]) -> PlanNode {
     let columns = fields
         .iter()
         .map(|name| (*name, field_type(dataset, name)))
@@ -189,7 +189,7 @@ pub fn scan_fields(dataset: &str, fields: &[&str]) -> PlanNode {
 }
 
 /// The `Scan` of `dataset` that projects `columns`, each a field with the plan type given.
-pub fn scan_typed(dataset: &str, columns: &[(&str, LogicalType)]) -> PlanNode {
+pub(crate) fn scan_typed(dataset: &str, columns: &[(&str, LogicalType)]) -> PlanNode {
     let columns = columns
         .iter()
         .map(|(name, logical_type)| SchemaColumn {
@@ -209,12 +209,12 @@ pub fn scan_typed(dataset: &str, columns: &[(&str, LogicalType)]) -> PlanNode {
 }
 
 /// The `Scan` of `ORDERS` that projects `ORDER_ID` and `CUSTOMER_ID`.
-pub fn orders_scan() -> PlanNode {
+pub(crate) fn orders_scan() -> PlanNode {
     scan_fields("ORDERS", &["ORDER_ID", "CUSTOMER_ID"])
 }
 
 /// The `Filter` of `input` by the row policy `predicate`.
-pub fn policy(input: PlanNode, predicate: &str) -> PlanNode {
+pub(crate) fn policy(input: PlanNode, predicate: &str) -> PlanNode {
     super::filter(
         input,
         predicate,
@@ -224,7 +224,7 @@ pub fn policy(input: PlanNode, predicate: &str) -> PlanNode {
 
 /// The `SemiJoin` of `input` along `relationship`, whose key is `key` on both sides, against
 /// the rows `related_all` and the visible rows `related_visible`, with the schema of `input`.
-pub fn semi_join(
+pub(crate) fn semi_join(
     input: PlanNode,
     relationship: &str,
     key: &str,
@@ -240,7 +240,7 @@ pub fn semi_join(
 
 /// The `SemiJoin` of `input` along `relationship` by the key equalities `on`, against the rows
 /// `related_all` and the visible rows `related_visible`, with the schema of `input`.
-pub fn semi_join_on(
+pub(crate) fn semi_join_on(
     input: PlanNode,
     relationship: &str,
     on: Vec<JoinCondition>,
@@ -263,7 +263,7 @@ pub fn semi_join_on(
 }
 
 /// The SQL of `plan` over the propagation model, for `query`.
-pub fn generate_propagation(
+pub(crate) fn generate_propagation(
     plan: &PlanNode,
     query: &BoundQuery,
 ) -> Result<GeneratedSql, GenerateError> {

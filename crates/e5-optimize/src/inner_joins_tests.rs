@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use crate::context::RewriteContext;
 use crate::evidence::Evidence;
 use crate::rewrites::PIPELINE;
-use crate::test_support::{CURRENT_HASH, anyone, empty_query, shop_model, shop_schema};
+use crate::test_support::{CURRENT_HASH, empty_query, shop_model, shop_schema};
 use crate::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 
 const ORDERS_TO_CUSTOMERS: &str = "ORDERS_TO_CUSTOMERS";
@@ -267,13 +267,11 @@ fn run(
 ) -> (PlanNode, Vec<RewriteRecord>) {
     let query = empty_query();
     let schema = shop_schema();
-    let security = anyone();
     let context = RewriteContext {
         query: &query,
         model,
         schema: &schema,
         evidence: Evidence::new(model, state),
-        security: &security,
     };
     let mut records = Vec::new();
     let plan = PIPELINE

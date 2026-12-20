@@ -22,7 +22,7 @@ VALID_EDGES = [
     ("e3-paths", "security"),
     ("e4-plan", "security"),
     ("e5-optimize", "security"),
-    ("generator-duckdb", "e5-optimize"),
+    ("generator-duckdb", "representations"),
     ("core", "e0-load"),
     ("core", "generator-duckdb"),
     ("cli", "core"),
@@ -104,6 +104,10 @@ class DependencyGraphTest(unittest.TestCase):
     def test_s7_stage_depending_on_another_stage_fails(self):
         found = violations(metadata(VALID_EDGES + [("e1-parse", "e0-load")]))
         self.assertTrue(any("`e1-parse` depends on `e0-load`" in line for line in found), found)
+
+    def test_s7_generator_depending_on_a_stage_fails(self):
+        found = violations(metadata(VALID_EDGES + [("generator-duckdb", "e5-optimize")]))
+        self.assertTrue(any("S7: generator `generator-duckdb` depends on the stage `e5-optimize`" in line for line in found), found)
 
     def test_s6_layers_order_the_shared_crates(self):
         order = check_dependency_graph.crate_names()

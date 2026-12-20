@@ -33,7 +33,6 @@ use menura_model::explanation::ExplanationEntry;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::PlanNode;
-use menura_security::AdmittedSecurityContext;
 
 use crate::context::RewriteContext;
 use crate::evidence::Evidence;
@@ -87,8 +86,7 @@ impl OptimizedPlan {
 }
 
 /// Rewrites `plan`, the logical plan E4 built for `query`, into an equivalent plan that is
-/// cheaper to run (E5-1), using the evidence of the catalog `state` (CAT-7.3) and the security
-/// context `security`.
+/// cheaper to run (E5-1), using the evidence of the catalog `state` (CAT-7.3).
 ///
 /// `state` is the admitted catalog state, or `None` when there is none or the handle ignored
 /// it: E5 then applies only the rewrites that need no evidence (E5-2.1, CHK-4.1). The output
@@ -103,14 +101,12 @@ pub fn optimize(
     model: &InternalModel,
     schema: &CatalogSchemaDocument,
     state: Option<&CatalogStateDocument>,
-    security: &AdmittedSecurityContext,
 ) -> OptimizedPlan {
     let context = RewriteContext {
         query,
         model,
         schema,
         evidence: Evidence::new(model, state),
-        security,
     };
     let mut records = Vec::new();
     let mut explanation = Vec::new();

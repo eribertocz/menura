@@ -13,7 +13,7 @@ use menura_contracts::types::audit_record::OssieFormat;
     )
 )]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SchemaSource {
+pub(super) struct SchemaSource {
     /// The repository.
     pub repository: &'static str,
     /// The tag the file was read at, when it was read at a tag.
@@ -32,7 +32,7 @@ pub struct SchemaSource {
         reason = "the record of where the embedded schema comes from is checked only by the structure tests"
     )
 )]
-pub const OFFICIAL_SCHEMA_SOURCE: SchemaSource = SchemaSource {
+pub(super) const OFFICIAL_SCHEMA_SOURCE: SchemaSource = SchemaSource {
     repository: "https://github.com/apache/ossie",
     tag: Some("osi-0.1.1-rc1"),
     commit: "faf581054dcf7964d5fe0ceae7d6f415c8ce32a5",
@@ -48,7 +48,7 @@ pub const OFFICIAL_SCHEMA_SOURCE: SchemaSource = SchemaSource {
         reason = "the record of where the embedded schema comes from is checked only by the structure tests"
     )
 )]
-pub const DEVELOPMENT_SCHEMA_SOURCE: SchemaSource = SchemaSource {
+pub(super) const DEVELOPMENT_SCHEMA_SOURCE: SchemaSource = SchemaSource {
     repository: "https://github.com/apache/ossie",
     tag: None,
     commit: "d4a03935ed6a42d964ec9d0c1733201a180030b3",

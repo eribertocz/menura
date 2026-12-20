@@ -14,7 +14,6 @@ use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode, Sc
 use menura_representations::names::ColumnName;
 use menura_representations::origin::Origin;
 use menura_representations::time::{QueryTime, TimeZoneName};
-use menura_security::{AdmittedSecurityContext, admit_security_context};
 
 /// The relationship from `ORDERS` to `CUSTOMERS`.
 pub(crate) const RELATIONSHIP: &str = "ORDERS_TO_CUSTOMERS";
@@ -132,13 +131,6 @@ pub(crate) fn empty_query() -> BoundQuery {
         time,
         BoundQueryParts::default(),
     )
-}
-
-/// The admitted security context of a user with no role.
-pub(crate) fn anyone() -> AdmittedSecurityContext {
-    let text = r#"{"contract": "menura.security_context", "contract_version": "1.1.0",
-        "subject": "user-1", "roles": [], "attributes": {}}"#;
-    admit_security_context(text, None).expect("an admissible context")
 }
 
 /// The plan `Filter(Scan(ORDERS), TRUE)`: a home `Scan` with a row-policy filter.
