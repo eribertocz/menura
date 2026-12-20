@@ -35,7 +35,7 @@ const MAXIMUM_NESTING: usize = 255;
 /// when the YAML cannot be parsed, is nested deeper than 255 levels or its aliases pass the
 /// expansion bound (E0A-2.4), `E0A-03` when there is more than one document, `E0A-04` for a
 /// repeated key and `E0A-05` for a tag or value that cannot be constructed.
-pub fn read_document(bytes: &[u8]) -> Result<Node, ReadError> {
+pub(crate) fn read_document(bytes: &[u8]) -> Result<Node, ReadError> {
     let text = decode(bytes)?;
     let raw = compose::compose(text)?;
     construct::construct(&raw)

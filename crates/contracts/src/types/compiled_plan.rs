@@ -51,6 +51,11 @@ pub struct CompiledPlanDocument {
     pub limits: Limits,
     /// One entry per output column (PLN-4).
     pub lineage: Vec<Lineage>,
+    /// The comparisons of the query's filters against values (PLN-9). The compiler always
+    /// writes it, `[]` when the query has no term (PLN-9.5); `None` only for a document read
+    /// without it, such as one before contract version 1.5.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter_terms: Option<Vec<FilterTerm>>,
     /// Every decision with its stage and reason.
     pub explanation: Vec<Decision>,
     /// Non-blocking diagnostics.
@@ -135,6 +140,68 @@ pub struct Lineage {
     pub summary: Option<String>,
     /// Row policies applied to the rows behind the column.
     pub security_policies: Vec<String>,
+}
+
+/// One comparison of the query's filters against values (PLN-9).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FilterTerm {
+    /// The fields the side that is not the value side reads, written
+    /// `field:<dataset>.<field>` (PLN-9.2).
+    pub objects: Vec<String>,
+    /// The operator, with the field side on the left (PLN-9.3).
+    pub operator: FilterOperator,
+    /// The positions in `parameters`, from 1, of the value side's parameters (PLN-9.3).
+    pub parameters: Vec<u64>,
+    /// Whether the value side contains a literal generated inline (PLN-9.3, E6-4.11).
+    pub inlined: bool,
+}
+
+/// The operator of a filter term (PLN-9.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FilterOperator {
+    /// `=`.
+    #[serde(rename = "=")]
+    Equal,
+    /// `<>`.
+    #[serde(rename = "<>")]
+    NotEqual,
+    /// `<`.
+    #[serde(rename = "<")]
+    Less,
+    /// `<=`.
+    #[serde(rename = "<=")]
+    LessOrEqual,
+    /// `>`.
+    #[serde(rename = ">")]
+    Greater,
+    /// `>=`.
+    #[serde(rename = ">=")]
+    GreaterOrEqual,
+    /// `IN`.
+    #[serde(rename = "IN")]
+    In,
+    /// `NOT IN`.
+    #[serde(rename = "NOT IN")]
+    NotIn,
+    /// `BETWEEN`.
+    #[serde(rename = "BETWEEN")]
+    Between,
+    /// `NOT BETWEEN`.
+    #[serde(rename = "NOT BETWEEN")]
+    NotBetween,
+    /// `LIKE`.
+    #[serde(rename = "LIKE")]
+    Like,
+    /// `NOT LIKE`.
+    #[serde(rename = "NOT LIKE")]
+    NotLike,
+    /// `IS NULL`.
+    #[serde(rename = "IS NULL")]
+    IsNull,
+    /// `IS NOT NULL`.
+    #[serde(rename = "IS NOT NULL")]
+    IsNotNull,
 }
 
 /// One catalog column read.

@@ -9,7 +9,7 @@ use std::sync::Arc;
 ///
 /// Both numbers start at 1. Columns count Unicode scalar values, not bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Location {
+pub(crate) struct Location {
     /// The line, starting at 1.
     pub line: usize,
     /// The column, starting at 1.
@@ -18,7 +18,7 @@ pub struct Location {
 
 /// One node of the data tree, with the location of its content.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Node {
+pub(crate) struct Node {
     /// The value of the node.
     pub value: Value,
     /// Where the content of the node starts. An alias expands to the anchored node, which keeps
@@ -31,7 +31,7 @@ pub struct Node {
 /// Dates and timestamps are already converted to their ISO 8601 text (E0A-2.8), so every value
 /// is a JSON value, except the non-finite floats `.inf` and `.nan`.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Value {
+pub(crate) enum Value {
     /// `null`, `~` or an empty scalar.
     Null,
     /// A YAML 1.1 boolean, such as `true`, `yes` or `off`.
@@ -51,7 +51,7 @@ pub enum Value {
 
 /// One entry of a mapping.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Entry {
+pub(crate) struct Entry {
     /// The key. It is never a sequence or a mapping.
     pub key: Node,
     /// The value.
@@ -60,7 +60,7 @@ pub struct Entry {
 
 /// An integer of any size, kept as its canonical decimal digits.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct Integer {
+pub(crate) struct Integer {
     negative: bool,
     /// Decimal digits, most significant first, without leading zeros; zero is `"0"`.
     magnitude: String,
@@ -78,13 +78,13 @@ impl Integer {
 
     /// Whether the integer is below zero.
     #[must_use]
-    pub fn is_negative(&self) -> bool {
+    pub(crate) fn is_negative(&self) -> bool {
         self.negative
     }
 
     /// The decimal digits of the absolute value, without leading zeros.
     #[must_use]
-    pub fn magnitude(&self) -> &str {
+    pub(crate) fn magnitude(&self) -> &str {
         &self.magnitude
     }
 }

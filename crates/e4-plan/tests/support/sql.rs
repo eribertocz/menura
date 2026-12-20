@@ -12,16 +12,16 @@ use menura_representations::time::{QueryTime, TimeZoneName};
 use super::{name, tree};
 
 /// An output column of the SQL form.
-pub type SqlColumn = OutputColumn<BoundDimension, BoundMetric>;
+pub(crate) type SqlColumn = OutputColumn<BoundDimension, BoundMetric>;
 
 /// The location of the `SELECT` item that starts at `column` of the first line of the SQL text.
-pub fn select_item(column: usize) -> QueryLocation {
+pub(crate) fn select_item(column: usize) -> QueryLocation {
     QueryLocation::new("/sql", TextPosition::new(1, column))
 }
 
 /// The dimension `expression AS output`, over fields of `ORDERS` written as E2 writes them
 /// (`"ORDERS"."FIELD"`), at `column`.
-pub fn expression_dimension(expression: &str, output: &str, column: usize) -> SqlColumn {
+pub(crate) fn expression_dimension(expression: &str, output: &str, column: usize) -> SqlColumn {
     OutputColumn::Dimension(BoundDimension {
         kind: BoundDimensionKind::Expression {
             dataset: name("ORDERS"),
@@ -33,7 +33,7 @@ pub fn expression_dimension(expression: &str, output: &str, column: usize) -> Sq
 }
 
 /// The metric `AGG(metric_name) AS output` of the semantic model, at `column`.
-pub fn aggregated(metric_name: &str, output: &str, column: usize) -> SqlColumn {
+pub(crate) fn aggregated(metric_name: &str, output: &str, column: usize) -> SqlColumn {
     OutputColumn::Metric(BoundMetric {
         kind: BoundMetricKind::Reference(MetricPath::SemanticModel(name(metric_name))),
         output_name: OutputName::new(output),
@@ -43,7 +43,7 @@ pub fn aggregated(metric_name: &str, output: &str, column: usize) -> SqlColumn {
 
 /// The inline metric `formula AS output`, with its `AGG(…)` terms written as E2 writes them
 /// (`AGG("METRIC")` for a metric of the semantic model), at `column`.
-pub fn inline(formula: &str, output: &str, column: usize) -> SqlColumn {
+pub(crate) fn inline(formula: &str, output: &str, column: usize) -> SqlColumn {
     OutputColumn::Metric(BoundMetric {
         kind: BoundMetricKind::Inline(tree(formula)),
         output_name: OutputName::new(output),
@@ -52,7 +52,7 @@ pub fn inline(formula: &str, output: &str, column: usize) -> SqlColumn {
 }
 
 /// The SQL-form query with `columns` in `SELECT` order and `parts`, in time zone `UTC`.
-pub fn sql_query(columns: Vec<SqlColumn>, parts: BoundQueryParts) -> BoundQuery {
+pub(crate) fn sql_query(columns: Vec<SqlColumn>, parts: BoundQueryParts) -> BoundQuery {
     let time = QueryTime {
         time_zone: TimeZoneName::new("UTC"),
         reference_time: None,

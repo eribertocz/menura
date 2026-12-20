@@ -10,7 +10,7 @@ use crate::read::Node;
 /// declared datatype of each of its expressions, its `nonportable_extensions` entries and the
 /// load warnings.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Structure<'document> {
+pub(crate) struct Structure<'document> {
     /// The format the document was read in (load option `ossie_format`, MDL-1.1).
     pub format: OssieFormat,
     /// The semantic model to compile (E0B-3.2); the others are ignored.
@@ -27,7 +27,7 @@ pub struct Structure<'document> {
 
 /// The semantic model selected by the load option `model_name` (E0B-3.2, DEV-7).
 #[derive(Debug, Clone, PartialEq)]
-pub struct SelectedModel<'document> {
+pub(crate) struct SelectedModel<'document> {
     /// Its index in `semantic_model`; always 0 in the development format, whose flat root is the
     /// one semantic model (section 4.5).
     pub index: usize,
@@ -39,7 +39,7 @@ pub struct SelectedModel<'document> {
 
 /// What kind of element an expression belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ElementKind {
+pub(crate) enum ElementKind {
     /// A field of a dataset.
     Field,
     /// A metric of the semantic model.
@@ -50,7 +50,7 @@ pub enum ElementKind {
 
 /// The expression of one field or metric (E0B-3.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ElementExpression<'document> {
+pub(crate) struct ElementExpression<'document> {
     /// Whether the element is a field or a metric.
     pub kind: ElementKind,
     /// The JSON Pointer of the element, such as `/semantic_model/0/datasets/2/fields/1`.
@@ -63,20 +63,20 @@ pub struct ElementExpression<'document> {
 
 impl ElementExpression<'_> {
     /// The query error of an element without a single `ANSI_SQL` variant (E0-4 table).
-    pub const NO_SINGLE_ANSI_SQL_QUERY_ERROR: &'static str = "E0B-08";
+    pub(crate) const NO_SINGLE_ANSI_SQL_QUERY_ERROR: &'static str = "E0B-08";
     /// The query error of an element with an unknown `datatype` (E0-4 table).
-    pub const UNKNOWN_DATATYPE_QUERY_ERROR: &'static str = "E0B-09";
+    pub(crate) const UNKNOWN_DATATYPE_QUERY_ERROR: &'static str = "E0B-09";
 
     /// Whether the element can be compiled.
     #[must_use]
-    pub fn is_usable(&self) -> bool {
+    pub(crate) fn is_usable(&self) -> bool {
         self.query_error().is_none()
     }
 
     /// The error code of a query that names the element, when it is unusable (E0-4.1). When both
     /// causes apply, `E0B-08` comes first, in the order of E2 step 12a.
     #[must_use]
-    pub fn query_error(&self) -> Option<&'static str> {
+    pub(crate) fn query_error(&self) -> Option<&'static str> {
         if self.variant == CompiledVariant::Unusable {
             Some(Self::NO_SINGLE_ANSI_SQL_QUERY_ERROR)
         } else if matches!(self.datatype, DeclaredDatatype::Unknown(_)) {
@@ -89,7 +89,7 @@ impl ElementExpression<'_> {
 
 /// The variant of an expression that is compiled (E0B-3.3, section 4.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CompiledVariant<'document> {
+pub(crate) enum CompiledVariant<'document> {
     /// The text of the single `ANSI_SQL` variant.
     AnsiSql(&'document str),
     /// The text of a development-line `sql` expression, interpreted as `OSSIE_SQL_2026`. It is
@@ -102,7 +102,7 @@ pub enum CompiledVariant<'document> {
 
 /// The development-line `datatype` of a field or metric (OSS-5.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DeclaredDatatype<'document> {
+pub(crate) enum DeclaredDatatype<'document> {
     /// The element has no `datatype`; it is always so in the release format.
     NotDeclared,
     /// The logical kind the `datatype` maps to.
@@ -116,7 +116,7 @@ pub enum DeclaredDatatype<'document> {
 /// The logical kind of a development-line `datatype` (OSS-5.2). Widths, precisions, scales and
 /// timestamp precisions are not part of it: any of them matches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum LogicalKind {
+pub(crate) enum LogicalKind {
     /// `String`.
     Text,
     /// `Integer`, of any width.
@@ -140,7 +140,7 @@ pub enum LogicalKind {
 
 /// The kind of object that carries a `nonportable_extensions` entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ExtensionOwner {
+pub(crate) enum ExtensionOwner {
     /// The semantic model.
     Model,
     /// A dataset.
@@ -158,7 +158,7 @@ pub enum ExtensionOwner {
 /// One development-line `nonportable_extensions` entry, whose `data` is an object (MDL-2.4).
 /// Which entries are the compiler's own is decided by the common extension rules (E0.c).
 #[derive(Debug, Clone, PartialEq)]
-pub struct NonportableExtension<'document> {
+pub(crate) struct NonportableExtension<'document> {
     /// The kind of object that carries the entry.
     pub owner: ExtensionOwner,
     /// The JSON Pointer of that object, such as `/datasets/0`.

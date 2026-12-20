@@ -38,7 +38,6 @@ use menura_representations::time::{QueryTime, TimeZoneName};
 
 use crate::context::RewriteContext;
 use crate::evidence::Evidence;
-use crate::test_support::anyone;
 use expressions::{aggregate_of, cast, column, qualified};
 
 /// The base dataset.
@@ -345,13 +344,11 @@ pub(super) fn with_context<Output>(
     test: impl FnOnce(&RewriteContext<'_>) -> Output,
 ) -> Output {
     let catalog = schema();
-    let security = anyone();
     let context = RewriteContext {
         query: plan_query,
         model: plan_model,
         schema: &catalog,
         evidence: Evidence::new(plan_model, None),
-        security: &security,
     };
     test(&context)
 }

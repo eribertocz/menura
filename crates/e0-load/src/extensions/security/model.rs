@@ -7,7 +7,7 @@ use crate::read::Location;
 
 /// The `security_context` of the model (SCY-2), whose shape is valid (SCY-5.1.2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SecurityContextDeclaration {
+pub(crate) struct SecurityContextDeclaration {
     /// The declared roles, in the order written, without repeats.
     pub roles: Vec<Role>,
     /// The declared attributes, in the order written, without a repeated name.
@@ -17,7 +17,7 @@ pub struct SecurityContextDeclaration {
 impl SecurityContextDeclaration {
     /// The type of the attribute named `name`, compared as an exact string (SCY-5.1.1).
     #[must_use]
-    pub fn attribute(&self, name: &str) -> Option<AttributeType> {
+    pub(crate) fn attribute(&self, name: &str) -> Option<AttributeType> {
         self.attributes
             .iter()
             .find(|attribute| attribute.name == name)
@@ -27,7 +27,7 @@ impl SecurityContextDeclaration {
 
 /// One declared attribute of the security context (SCY-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Attribute {
+pub(crate) struct Attribute {
     /// The name, as written.
     pub name: String,
     /// The type (SCY-2.2).
@@ -36,7 +36,7 @@ pub struct Attribute {
 
 /// The `access` of one dataset, whose shape and roles are valid (SCY-5.1.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DeclaredAccess {
+pub(crate) struct DeclaredAccess {
     /// The JSON Pointer of the dataset.
     pub dataset: JsonPointer,
     /// The JSON Pointer of the `data` member of the dataset's entry of ours, where every
@@ -50,7 +50,7 @@ pub struct DeclaredAccess {
 
 /// One row policy of a dataset (SCY-4), whose shape and roles are valid (SCY-5.1.5).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RowPolicy {
+pub(crate) struct RowPolicy {
     /// The JSON Pointer of the dataset.
     pub dataset: JsonPointer,
     /// The JSON Pointer of the `data` member of the dataset's entry of ours (E0C-2.6).
@@ -71,7 +71,7 @@ pub struct RowPolicy {
 
 /// Every declaration of the security extension of a model.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Security {
+pub(crate) struct Security {
     /// The JSON Pointer of the semantic model, where `W0C-40` is located (SCY-5.1.7).
     pub model: JsonPointer,
     /// The `security_context`, when the model has one.
@@ -85,7 +85,7 @@ pub struct Security {
 impl Security {
     /// The declared access of the dataset at `dataset`, when it has one.
     #[must_use]
-    pub fn access(&self, dataset: &JsonPointer) -> Option<&DeclaredAccess> {
+    pub(crate) fn access(&self, dataset: &JsonPointer) -> Option<&DeclaredAccess> {
         self.accesses
             .iter()
             .find(|declared| declared.dataset == *dataset)

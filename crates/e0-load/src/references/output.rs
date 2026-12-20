@@ -6,7 +6,7 @@ use crate::pointer::JsonPointer;
 /// The references of a model that loads: the elements a missing reference or an unlisted
 /// reference form makes unusable, and their warnings.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct References {
+pub(crate) struct References {
     /// One entry per unusable element, in document order.
     pub unusable: Vec<UnusableElement>,
     /// One diagnostic per missing reference, unlisted reference form or restated key, in
@@ -18,7 +18,7 @@ pub struct References {
 /// Why the model does not load: the rejecting diagnostics, and the warnings found with them, so
 /// the compile error document can report both (E0-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReferenceRejection {
+pub(crate) struct ReferenceRejection {
     /// `E0D-01`, `E0D-02` and `E0D-08` diagnostics, in document order then by code; never
     /// empty.
     pub errors: Vec<ReferenceDiagnostic>,
@@ -28,7 +28,7 @@ pub struct ReferenceRejection {
 
 /// What kind of element a missing reference makes unusable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ElementKind {
+pub(crate) enum ElementKind {
     /// A dataset whose key cannot be resolved.
     Dataset,
     /// A field whose expression reads a missing column or has an unlisted reference form.
@@ -45,7 +45,7 @@ pub enum ElementKind {
 /// fields, metrics and relationships of an unusable dataset) is derived when the internal model
 /// is built.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnusableElement {
+pub(crate) struct UnusableElement {
     /// The kind of element.
     pub kind: ElementKind,
     /// Its JSON Pointer, such as `/semantic_model/0/metrics/2`.

@@ -13,11 +13,11 @@ use super::plan::node;
 use super::{anyone, build_plan, metric_reference, query};
 
 /// The name of the synthesized row identity when no field takes it.
-pub const IDENTITY: &str = "menura.row_identity";
+pub(crate) const IDENTITY: &str = "menura.row_identity";
 
 /// The plan over [`sales_model`] of `dimensions`, `metric_count` times `TOTAL_AMOUNT`, and
 /// `parts`.
-pub fn plan(
+pub(crate) fn plan(
     branches: &Branches,
     dimensions: Vec<BoundDimension>,
     metric_count: usize,
@@ -36,7 +36,7 @@ pub fn plan(
 }
 
 /// The plan of `CUSTOMERS.SEGMENT` and `TOTAL_AMOUNT`, through `ORDERS_TO_CUSTOMERS`.
-pub fn segment_plan() -> PlanNode {
+pub(crate) fn segment_plan() -> PlanNode {
     plan(
         &joined_branches(
             1,
@@ -49,7 +49,9 @@ pub fn segment_plan() -> PlanNode {
 }
 
 /// The left input, right input, conditions, right prefix and kind of a `Join`.
-pub fn join_parts(join: &PlanNode) -> (&PlanNode, &PlanNode, &[JoinCondition], &str, JoinKind) {
+pub(crate) fn join_parts(
+    join: &PlanNode,
+) -> (&PlanNode, &PlanNode, &[JoinCondition], &str, JoinKind) {
     match join.operation() {
         Operation::Join {
             left,
@@ -64,7 +66,7 @@ pub fn join_parts(join: &PlanNode) -> (&PlanNode, &PlanNode, &[JoinCondition], &
 }
 
 /// The condition `left = right`.
-pub fn condition(left: &str, right: &str) -> JoinCondition {
+pub(crate) fn condition(left: &str, right: &str) -> JoinCondition {
     JoinCondition {
         left: ColumnName::new(left),
         right: ColumnName::new(right),
@@ -72,7 +74,7 @@ pub fn condition(left: &str, right: &str) -> JoinCondition {
 }
 
 /// The key expressions of the first `Aggregate` of `plan`.
-pub fn aggregate_keys(plan: &PlanNode) -> Vec<Expression> {
+pub(crate) fn aggregate_keys(plan: &PlanNode) -> Vec<Expression> {
     match node(plan, "Aggregate").operation() {
         Operation::Aggregate { keys, .. } => {
             keys.iter().map(|key| key.expression.clone()).collect()
@@ -82,7 +84,7 @@ pub fn aggregate_keys(plan: &PlanNode) -> Vec<Expression> {
 }
 
 /// The group and identity of the first `Deduplicate` of `plan`.
-pub fn deduplicate_parts(plan: &PlanNode) -> (Vec<Expression>, Vec<&str>) {
+pub(crate) fn deduplicate_parts(plan: &PlanNode) -> (Vec<Expression>, Vec<&str>) {
     match node(plan, "Deduplicate").operation() {
         Operation::Deduplicate {
             group, identity, ..
@@ -95,7 +97,7 @@ pub fn deduplicate_parts(plan: &PlanNode) -> (Vec<Expression>, Vec<&str>) {
 }
 
 /// The type of the row identity.
-pub fn identity_type() -> LogicalType {
+pub(crate) fn identity_type() -> LogicalType {
     LogicalType::Integer {
         bits: IntegerBits::SixtyFour,
         signed: true,
@@ -103,7 +105,7 @@ pub fn identity_type() -> LogicalType {
 }
 
 /// The dataset a `Scan` reads.
-pub fn scan_dataset(scan: &PlanNode) -> &str {
+pub(crate) fn scan_dataset(scan: &PlanNode) -> &str {
     match scan.operation() {
         Operation::Scan { dataset, .. } => dataset.as_str(),
         _ => panic!("not a Scan"),
@@ -111,7 +113,7 @@ pub fn scan_dataset(scan: &PlanNode) -> &str {
 }
 
 /// The row identity a `Scan` synthesizes, when it does.
-pub fn row_identity(scan: &PlanNode) -> Option<&str> {
+pub(crate) fn row_identity(scan: &PlanNode) -> Option<&str> {
     match scan.operation() {
         Operation::Scan { row_identity, .. } => row_identity.as_ref().map(ColumnName::as_str),
         _ => panic!("not a Scan"),

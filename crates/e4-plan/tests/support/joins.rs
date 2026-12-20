@@ -29,7 +29,7 @@ fn dataset(dataset_name: &str, index: usize, fields: Fields) -> Dataset {
 }
 
 /// `ORDERS` with a customer and two dates.
-pub fn sales_orders() -> Dataset {
+pub(crate) fn sales_orders() -> Dataset {
     dataset(
         "ORDERS",
         0,
@@ -44,7 +44,7 @@ pub fn sales_orders() -> Dataset {
 }
 
 /// `CUSTOMERS`, with `policies`.
-pub fn customers(policies: Vec<RowPolicy>) -> Dataset {
+pub(crate) fn customers(policies: Vec<RowPolicy>) -> Dataset {
     let mut customers = dataset(
         "CUSTOMERS",
         1,
@@ -81,7 +81,7 @@ fn calendar() -> Dataset {
 }
 
 /// The location of the relationship at `index`.
-pub fn relationship_pointer(index: usize) -> String {
+pub(crate) fn relationship_pointer(index: usize) -> String {
     format!("/semantic_model/0/relationships/{index}")
 }
 
@@ -107,7 +107,7 @@ fn relationship(
 /// The model of `ORDERS`, `CUSTOMERS` (with `customer_policies`), `REGIONS` and `CALENDAR`,
 /// with the relationships `ORDERS_TO_CUSTOMERS`, `CUSTOMERS_TO_REGIONS`, `ORDERED_ON` and
 /// `SHIPPED_ON`, and the metrics of [`metrics`].
-pub fn sales_model_with(home: Dataset, customer_policies: Vec<RowPolicy>) -> InternalModel {
+pub(crate) fn sales_model_with(home: Dataset, customer_policies: Vec<RowPolicy>) -> InternalModel {
     let base = model_with(
         vec![calendar(), customers(customer_policies), home, regions()],
         metrics(),
@@ -143,12 +143,12 @@ pub fn sales_model_with(home: Dataset, customer_policies: Vec<RowPolicy>) -> Int
 }
 
 /// [`sales_model_with`] [`sales_orders`] and no customer policy.
-pub fn sales_model() -> InternalModel {
+pub(crate) fn sales_model() -> InternalModel {
     sales_model_with(sales_orders(), Vec::new())
 }
 
 /// The step across `relationship` from `from` to `to`.
-pub fn step(relationship: &str, from: &str, to: &str) -> JoinStep {
+pub(crate) fn step(relationship: &str, from: &str, to: &str) -> JoinStep {
     JoinStep {
         relationship: name(relationship),
         from: name(from),
@@ -157,33 +157,33 @@ pub fn step(relationship: &str, from: &str, to: &str) -> JoinStep {
 }
 
 /// `ORDERS` to `CUSTOMERS`.
-pub fn to_customers() -> JoinStep {
+pub(crate) fn to_customers() -> JoinStep {
     step("ORDERS_TO_CUSTOMERS", "ORDERS", "CUSTOMERS")
 }
 
 /// `CUSTOMERS` to `REGIONS`.
-pub fn to_regions() -> JoinStep {
+pub(crate) fn to_regions() -> JoinStep {
     step("CUSTOMERS_TO_REGIONS", "CUSTOMERS", "REGIONS")
 }
 
 /// `ORDERS` to `CALENDAR` by order date.
-pub fn ordered_on() -> JoinStep {
+pub(crate) fn ordered_on() -> JoinStep {
     step("ORDERED_ON", "ORDERS", "CALENDAR")
 }
 
 /// `ORDERS` to `CALENDAR` by ship date.
-pub fn shipped_on() -> JoinStep {
+pub(crate) fn shipped_on() -> JoinStep {
     step("SHIPPED_ON", "ORDERS", "CALENDAR")
 }
 
 /// The path of `element` through `steps`.
-pub fn path(element: QueryElement, steps: Vec<JoinStep>) -> ElementPath {
+pub(crate) fn path(element: QueryElement, steps: Vec<JoinStep>) -> ElementPath {
     ElementPath { element, steps }
 }
 
 /// The single branch on `ORDERS` with `components` components of the first metric (none for
 /// a dimension-only query) and the join tree of `paths`.
-pub fn joined_branches(components: usize, paths: Vec<ElementPath>) -> Branches {
+pub(crate) fn joined_branches(components: usize, paths: Vec<ElementPath>) -> Branches {
     let join_tree = JoinTree::from_paths(paths);
     if components == 0 {
         return Branches::dimension_only(name("ORDERS"), join_tree);
@@ -203,7 +203,7 @@ pub fn joined_branches(components: usize, paths: Vec<ElementPath>) -> Branches {
 }
 
 /// The dimension `<dataset>.<field>` at `/query/dimensions/<index>`, with an optional grain.
-pub fn joined_dimension(
+pub(crate) fn joined_dimension(
     dataset: &str,
     field: &str,
     grain: Option<Grain>,
@@ -224,7 +224,7 @@ pub fn joined_dimension(
 }
 
 /// The filter `text` reading `datasets`, at `/query/filters/<index>`.
-pub fn joined_filter(text: &str, datasets: &[&str], index: usize) -> BoundFilter {
+pub(crate) fn joined_filter(text: &str, datasets: &[&str], index: usize) -> BoundFilter {
     BoundFilter {
         expression: tree(text),
         datasets: datasets.iter().map(|dataset| name(dataset)).collect(),

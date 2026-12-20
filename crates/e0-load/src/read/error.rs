@@ -7,7 +7,7 @@ use super::tree::Location;
 
 /// The code of a reading error (E0A-3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ReadErrorCode {
+pub(crate) enum ReadErrorCode {
     /// `E0A-01`: the document is not valid UTF-8.
     InvalidEncoding,
     /// `E0A-02`: the YAML cannot be parsed.
@@ -23,7 +23,7 @@ pub enum ReadErrorCode {
 impl ReadErrorCode {
     /// The code as the specification writes it, such as `E0A-04`.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::InvalidEncoding => "E0A-01",
             Self::Unparsable => "E0A-02",
@@ -42,7 +42,7 @@ impl fmt::Display for ReadErrorCode {
 
 /// A document that cannot be read: its code, where the problem is, and a description.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReadError {
+pub(crate) struct ReadError {
     /// The specification code.
     pub code: ReadErrorCode,
     /// Where the problem is in the document text.

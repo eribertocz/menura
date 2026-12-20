@@ -13,9 +13,7 @@ use menura_representations::origin::{Origin, QueryLocation};
 use super::rewrite;
 use crate::context::RewriteContext;
 use crate::evidence::Evidence;
-use crate::test_support::{
-    RELATIONSHIP, anyone, empty_query, filtered_scan, shop_model, shop_schema,
-};
+use crate::test_support::{RELATIONSHIP, empty_query, filtered_scan, shop_model, shop_schema};
 use crate::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 
 fn model_origin() -> Origin {
@@ -165,13 +163,12 @@ fn applied(steps: Vec<usize>) -> RewriteRecord {
 
 /// The rewrite of `plan` alone, with its records, so that no other rewrite changes the plan.
 fn run(plan: &PlanNode) -> (PlanNode, Vec<RewriteRecord>) {
-    let (query, model, schema, security) = (empty_query(), shop_model(), shop_schema(), anyone());
+    let (query, model, schema) = (empty_query(), shop_model(), shop_schema());
     let context = RewriteContext {
         query: &query,
         model: &model,
         schema: &schema,
         evidence: Evidence::new(&model, None),
-        security: &security,
     };
     let mut records = Vec::new();
     let plan = rewrite(plan.clone(), &context, &mut records);

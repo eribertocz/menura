@@ -71,7 +71,7 @@ use scope::Scope;
 ///
 /// Returns a [`ReferenceRejection`] when any `E0D-01`, `E0D-02` or `E0D-08` diagnostic is
 /// found, with the warnings found with them.
-pub fn resolve_references(
+pub(crate) fn resolve_references(
     document: &Node,
     structure: &Structure<'_>,
     catalog: &CatalogSchemaDocument,

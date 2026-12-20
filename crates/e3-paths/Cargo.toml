@@ -10,7 +10,6 @@ publish.workspace = true
 menura-contracts.workspace = true
 menura-model.workspace = true
 menura-representations.workspace = true
-menura-security.workspace = true
 
 [lints]
 workspace = true

@@ -34,6 +34,8 @@ pub(crate) fn matches_pattern(pattern: &str, text: &str) -> Option<bool> {
         // One or more `/`-prefixed tokens of any characters: every text that starts with `/`.
         "^(/[^/]*)+$" => text.starts_with('/'),
         "^1\\.[01]\\." => text.starts_with("1.0.") || text.starts_with("1.1."),
+        // The `objects` of a filter term (PLN-9.2): any text that starts with `field:`.
+        "^field:" => text.starts_with("field:"),
         _ => return None,
     };
     Some(matched)
@@ -303,6 +305,15 @@ mod tests {
         assert_eq!(matches_pattern(prefix, "1.0.7"), Some(true));
         assert_eq!(matches_pattern(prefix, "1.2.0"), Some(false));
         assert_eq!(matches_pattern(prefix, "1.10.0"), Some(false));
+    }
+
+    #[test]
+    fn pln_9_2_filter_term_objects_start_with_field() {
+        let objects = "^field:";
+        assert_eq!(matches_pattern(objects, "field:ORDERS.AMOUNT"), Some(true));
+        assert_eq!(matches_pattern(objects, "field:"), Some(true));
+        assert_eq!(matches_pattern(objects, "metric:TOTAL"), Some(false));
+        assert_eq!(matches_pattern(objects, " field:A.B"), Some(false));
     }
 
     #[test]

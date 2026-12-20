@@ -4,7 +4,7 @@ use menura_contracts::types::catalog::CatalogStateDocument;
 use serde_json::json;
 
 use crate::rewrites::PIPELINE;
-use crate::test_support::{anyone, empty_query, filtered_scan, shop_model, shop_schema};
+use crate::test_support::{empty_query, filtered_scan, shop_model, shop_schema};
 use crate::{RewriteRule, optimize};
 
 /// A state with two relations, listed in reverse order when `reversed`; the members of the
@@ -59,14 +59,7 @@ fn e5_3_8_each_rewrite_rule_names_its_rule_id() {
 fn e5_1_e5_2_2_without_an_applicable_rewrite_the_plan_is_unchanged() {
     let plan = filtered_scan();
 
-    let optimized = optimize(
-        &plan,
-        &empty_query(),
-        &shop_model(),
-        &shop_schema(),
-        None,
-        &anyone(),
-    );
+    let optimized = optimize(&plan, &empty_query(), &shop_model(), &shop_schema(), None);
 
     assert_eq!(optimized.plan(), &plan);
     assert!(optimized.records().is_empty());
@@ -83,7 +76,6 @@ fn e5_2_1_a_state_is_optional() {
         &shop_model(),
         &shop_schema(),
         Some(&state),
-        &anyone(),
     );
 
     assert_eq!(optimized.plan(), &plan);
@@ -92,12 +84,12 @@ fn e5_2_1_a_state_is_optional() {
 #[test]
 fn e5_2_3_the_order_of_the_state_keys_does_not_change_the_output() {
     let plan = filtered_scan();
-    let (model, schema, query, security) = (shop_model(), shop_schema(), empty_query(), anyone());
+    let (model, schema, query) = (shop_model(), shop_schema(), empty_query());
     let first = state_in_order(false);
     let second = state_in_order(true);
 
-    let from_first = optimize(&plan, &query, &model, &schema, Some(&first), &security);
-    let from_second = optimize(&plan, &query, &model, &schema, Some(&second), &security);
+    let from_first = optimize(&plan, &query, &model, &schema, Some(&first));
+    let from_second = optimize(&plan, &query, &model, &schema, Some(&second));
 
     assert_eq!(from_first, from_second);
 }
@@ -106,14 +98,7 @@ fn e5_2_3_the_order_of_the_state_keys_does_not_change_the_output() {
 fn e5_3_7_a_row_policy_filter_is_kept() {
     let plan = filtered_scan();
 
-    let optimized = optimize(
-        &plan,
-        &empty_query(),
-        &shop_model(),
-        &shop_schema(),
-        None,
-        &anyone(),
-    );
+    let optimized = optimize(&plan, &empty_query(), &shop_model(), &shop_schema(), None);
 
     assert_eq!(optimized.into_plan(), plan);
 }

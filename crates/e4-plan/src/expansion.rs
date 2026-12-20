@@ -15,62 +15,21 @@
 //! base is expanded once more over the columns that the `Lookup` of its context query attaches
 //! (E4-8.7); its value combines the two as its modifier states (E4-8.3).
 
+mod metric_key;
+
 use menura_contracts::types::common::LogicalType;
-use menura_model::expression::{BinaryOperator, Expression, Reference};
-use menura_model::internal_model::{
-    Component, ContextModifier, InternalModel, Metric, NormalizedName, ValueType,
-};
+use menura_model::expression::{BinaryOperator, Expression};
+use menura_model::internal_model::{Component, ContextModifier, InternalModel, Metric, ValueType};
 use menura_representations::bound_query::MetricPath;
 use menura_representations::logical_plan::DerivedFormula;
 use menura_representations::names::ColumnName;
 use menura_representations::origin::QueryLocation;
 
-use crate::columns::{
-    column_reference, component_column, context_component_column, field_name, input_column,
-};
+use crate::columns::{column_reference, component_column, context_component_column, input_column};
 use crate::context::ContextRegistry;
 use crate::error::InvariantViolation;
 use crate::rewrite::rewrite;
-
-/// A metric as a query or an `AGG(…)` term names it: of the semantic model when `dataset` is
-/// `None`, of `dataset` otherwise (DER-5.1.2).
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct MetricKey {
-    dataset: Option<NormalizedName>,
-    metric: NormalizedName,
-}
-
-impl MetricKey {
-    fn of_path(path: &MetricPath) -> Self {
-        match path {
-            MetricPath::SemanticModel(metric) => Self {
-                dataset: None,
-                metric: metric.clone(),
-            },
-            MetricPath::Dataset { dataset, metric } => Self {
-                dataset: Some(dataset.clone()),
-                metric: metric.clone(),
-            },
-        }
-    }
-
-    fn of_term(reference: &Reference) -> Self {
-        Self {
-            dataset: reference.qualifier.as_ref().map(field_name),
-            metric: field_name(&reference.name),
-        }
-    }
-
-    fn path(&self) -> MetricPath {
-        match &self.dataset {
-            None => MetricPath::SemanticModel(self.metric.clone()),
-            Some(dataset) => MetricPath::Dataset {
-                dataset: dataset.clone(),
-                metric: self.metric.clone(),
-            },
-        }
-    }
-}
+use metric_key::{MetricKey, derived_formula, find, is_derived};
 
 /// Where the context queries of the metrics of a query are registered (E4-8.8), and where the
 /// query metric being expanded is written.
@@ -413,39 +372,5 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
             return Err(InvariantViolation::ComponentMismatch);
         }
         Ok(evaluated)
-    }
-}
-
-/// The derived formula of `metric`: its name and `on_division_by_zero`, when it is a derived
-/// metric that declares one (DER-3.1). A development-format metric that reads dataset metrics
-/// declares none, and its divisions follow E0F-6.1.
-fn derived_formula(metric: &Metric) -> Option<DerivedFormula> {
-    let rule = metric.derived.as_ref()?.on_division_by_zero?;
-    Some(DerivedFormula {
-        metric: metric.name.clone(),
-        on_division_by_zero: rule,
-    })
-}
-
-/// Whether `expression` reads another metric with `AGG(…)`: the formula of a derived metric.
-fn is_derived(expression: &Expression) -> bool {
-    let mut found = false;
-    let visited: Result<Expression, std::convert::Infallible> = rewrite(expression, &mut |node| {
-        found |= matches!(node, Expression::MetricAggregate(_));
-        Ok(None)
-    });
-    drop(visited);
-    found
-}
-
-/// The metric `key` names in `model`.
-fn find<'model>(key: &MetricKey, model: &'model InternalModel) -> Option<&'model Metric> {
-    match &key.dataset {
-        None => model.metric(&key.metric),
-        Some(dataset) => model
-            .dataset(dataset)?
-            .metrics
-            .iter()
-            .find(|candidate| candidate.name == key.metric),
     }
 }

@@ -6,8 +6,11 @@ use menura_contracts::types::common::{LogicalType, Parameter};
 use menura_contracts::types::descriptions::{
     Binding, BoundParameter, CheckParameter, TextLogicalType,
 };
+use menura_model::expression::Expression;
 use menura_representations::origin::Origin;
 use serde_json::Value;
+
+use crate::comparison_trace::{ComparisonTrace, FilterBindings};
 
 /// A value bound once and referenced wherever it appears: the query time zone, the reference
 /// date and time, an attribute, or a slot of a check.
@@ -46,6 +49,7 @@ pub(crate) struct Parameters {
     occurrences: BTreeMap<Occurrence, u64>,
     node_element: Option<Element>,
     node_literals: usize,
+    trace: ComparisonTrace,
 }
 
 impl Parameters {
@@ -57,7 +61,7 @@ impl Parameters {
             logical_type,
             value,
         });
-        placeholder(position)
+        self.used(position)
     }
 
     /// The placeholder of `shared`, bound to `logical_type` and `value` at its first
@@ -68,8 +72,8 @@ impl Parameters {
         logical_type: LogicalType,
         value: Value,
     ) -> String {
-        if let Some(position) = self.shared.get(&shared) {
-            return placeholder(*position);
+        if let Some(position) = self.shared.get(&shared).copied() {
+            return self.used(position);
         }
         self.shared.insert(shared, self.next_position());
         self.bind_new(logical_type, value)
@@ -83,8 +87,8 @@ impl Parameters {
             Binding::PeriodFrom => SharedValue::PeriodFrom,
             Binding::PeriodTo => SharedValue::PeriodTo,
         };
-        if let Some(position) = self.shared.get(&shared) {
-            return placeholder(*position);
+        if let Some(position) = self.shared.get(&shared).copied() {
+            return self.used(position);
         }
         let position = self.next_position();
         self.shared.insert(shared, position);
@@ -93,7 +97,7 @@ impl Parameters {
             logical_type: TextLogicalType,
             binding,
         });
-        placeholder(position)
+        self.used(position)
     }
 
     /// Starts the literals of a node that comes from `origin`: the next literal bound with
@@ -128,11 +132,47 @@ impl Parameters {
                     && parameter.value == value
             });
             if same {
-                return placeholder(position);
+                return self.used(position);
             }
         }
         self.occurrences.insert(occurrence, self.next_position());
         self.bind_new(logical_type, value)
+    }
+
+    /// Starts recording what each comparison of `predicate`, the predicate of a `Filter` from
+    /// the query element `origin`, binds (PLN-9.3).
+    pub(crate) fn start_trace(&mut self, origin: &Origin, predicate: &Expression) {
+        if let Origin::Query(location) = origin {
+            self.trace.start(location, predicate);
+        }
+    }
+
+    /// Ends the recording started by [`Parameters::start_trace`].
+    pub(crate) fn finish_trace(&mut self) {
+        self.trace.finish();
+    }
+
+    /// Notes that `expression` is being written; returns what to pass to
+    /// [`Parameters::leave_expression`].
+    pub(crate) fn enter_expression(&mut self, expression: &Expression) -> bool {
+        self.trace.enter(expression)
+    }
+
+    /// Notes that the expression whose [`Parameters::enter_expression`] returned `comparison`
+    /// is written.
+    pub(crate) fn leave_expression(&mut self, comparison: bool) {
+        self.trace.leave(comparison);
+    }
+
+    /// Notes that the SQL writes a literal (E6-4.11).
+    pub(crate) fn note_inlined(&mut self) {
+        self.trace.note_inlined();
+    }
+
+    /// What the comparisons of each recorded query-filter predicate bind, in the order
+    /// written (PLN-9.3).
+    pub(crate) fn take_filter_bindings(&mut self) -> Vec<FilterBindings> {
+        self.trace.take_finished()
     }
 
     /// The parameters with a value, by position. A query binds no slot.
@@ -153,6 +193,12 @@ impl Parameters {
             CheckParameter::Bound(slot) => slot.position,
         });
         parameters
+    }
+
+    /// The placeholder of `position`, noted as read by the expression being written.
+    fn used(&mut self, position: u64) -> String {
+        self.trace.note_position(position);
+        placeholder(position)
     }
 
     fn next_position(&self) -> u64 {

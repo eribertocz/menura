@@ -12,19 +12,19 @@ use crate::structure::SelectedModel;
 
 /// The JSON Pointers of the summary datasets of a model.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SummaryDatasets {
+pub(crate) struct SummaryDatasets {
     datasets: BTreeSet<JsonPointer>,
 }
 
 impl SummaryDatasets {
     /// Whether the dataset at `dataset` is a summary.
     #[must_use]
-    pub fn contains(&self, dataset: &JsonPointer) -> bool {
+    pub(crate) fn contains(&self, dataset: &JsonPointer) -> bool {
         self.datasets.contains(dataset)
     }
 
     /// The summary datasets, ordered by JSON Pointer.
-    pub fn iter(&self) -> impl Iterator<Item = &JsonPointer> {
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &JsonPointer> {
         self.datasets.iter()
     }
 }

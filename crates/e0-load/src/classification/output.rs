@@ -19,7 +19,7 @@ use menura_expressions::typing::TypingCode;
 /// conflict or an unusable input makes unusable, and their warnings. Classification never
 /// rejects the model: every problem makes its metric unusable (E0-4 table).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Classification {
+pub(crate) struct Classification {
     /// Every base metric usable after E0.f that breaks no E0G-2 rule and whose additivity
     /// declaration holds, and every derived metric typed in E0.f whose inputs are all usable,
     /// in document order (E0G-6).
@@ -34,7 +34,7 @@ pub struct Classification {
 
 /// What kind of metric a classification is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum MetricKind {
+pub(crate) enum MetricKind {
     /// A metric of the semantic model.
     Metric,
     /// A dataset-scoped metric of the development format (section 4.5).
@@ -43,7 +43,7 @@ pub enum MetricKind {
 
 /// One classified metric (E0G-6).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ClassifiedMetric {
+pub(crate) struct ClassifiedMetric {
     /// The kind of metric.
     pub kind: MetricKind,
     /// Its JSON Pointer, such as `/semantic_model/0/metrics/2`.
@@ -76,7 +76,7 @@ pub struct ClassifiedMetric {
 
 /// One aggregate of a metric expression (E0G-1.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Component {
+pub(crate) struct Component {
     /// The aggregate call.
     pub call: AggregateCall,
     /// Its `FILTER (WHERE …)` condition, if written.
@@ -89,7 +89,7 @@ pub struct Component {
 
 /// The decomposability class of an aggregate (E0G-3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum DecomposabilityClass {
+pub(crate) enum DecomposabilityClass {
     /// `SUM`, `COUNT`, `MIN`, `MAX`: recomposable with the same function.
     Distributive,
     /// `AVG`, `STDDEV*`, `VAR*`: computed from distributive parts.
@@ -101,7 +101,7 @@ pub enum DecomposabilityClass {
 /// Over which dimensions a metric may be re-aggregated (E0G-4). Only the additivity extension
 /// makes a metric semi-additive; without it, additivity is deduced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Additivity {
+pub(crate) enum Additivity {
     /// Every component is distributive.
     Additive,
     /// A component is algebraic or holistic, or the metric is declared `non_additive`: it is
@@ -114,7 +114,7 @@ pub enum Additivity {
 /// A metric marked unusable by an E0G-2 rule, an additivity conflict or an unusable input
 /// (E0-4.1, DER-5.1.5).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnusableMetric {
+pub(crate) struct UnusableMetric {
     /// The kind of metric.
     pub kind: MetricKind,
     /// Its JSON Pointer.
@@ -129,7 +129,7 @@ pub struct UnusableMetric {
 /// A derived metric with an unusable input takes the query error of its first unusable input
 /// in written order (DER-5.1.5), whichever substage made that input unusable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum QueryError {
+pub(crate) enum QueryError {
     /// `E0B-08` or `E0B-09`, from the structure of its expression (E0-4 table).
     Structure(&'static str),
     /// `E0F-01`, `E0F-02` or `E_DEFERRED_WINDOWED_METRIC`, from parsing its expression.
@@ -147,7 +147,7 @@ pub enum QueryError {
 impl QueryError {
     /// The code as the specification writes it.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Structure(code) => code,
             Self::Expression(code) => code.as_str(),

@@ -268,6 +268,58 @@
         }
       }
     },
+    "filter_terms": {
+      "description": "PLN-9: the comparisons of the query's filters against values, each pointing at its bound parameters, never a value (PLN-4.2). Present in every plan of contract 1.5.0 and later; absent before.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "objects",
+          "operator",
+          "parameters",
+          "inlined"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "objects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^field:"
+            }
+          },
+          "operator": {
+            "enum": [
+              "=",
+              "<>",
+              "<",
+              "<=",
+              ">",
+              ">=",
+              "IN",
+              "NOT IN",
+              "BETWEEN",
+              "NOT BETWEEN",
+              "LIKE",
+              "NOT LIKE",
+              "IS NULL",
+              "IS NOT NULL"
+            ]
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "inlined": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
     "explanation": {
       "type": "array",
       "items": {

@@ -51,7 +51,7 @@ impl<'model, 'document> Datasets<'model, 'document> {
 /// Returns at most one `E0C-50`, one `E0C-51` and one `E0C-54` diagnostic per summary, at the
 /// `data` member of its entry of ours (E0C-2.6), in document order then by code. Each rejects
 /// the model (E0-4).
-pub fn resolve_summary_references(
+pub(crate) fn resolve_summary_references(
     structure: &Structure<'_>,
     extensions: &Extensions,
 ) -> Result<(), Vec<ExtensionDiagnostic>> {

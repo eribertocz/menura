@@ -211,7 +211,7 @@ fn plan_column(name: &str, logical_type: LogicalType) -> SchemaColumn {
 }
 
 /// The `Scan` of `dataset` that projects `fields`.
-pub fn population_scan(dataset: &str, fields: &[&str]) -> PlanNode {
+pub(crate) fn population_scan(dataset: &str, fields: &[&str]) -> PlanNode {
     let (_, _, shape) = shapes()
         .into_iter()
         .find(|(name, _, _)| *name == dataset)
@@ -237,7 +237,7 @@ pub fn population_scan(dataset: &str, fields: &[&str]) -> PlanNode {
 }
 
 /// The validity membership of `CUSTOMERS` under `partial_period`.
-pub fn validity(partial_period: PartialPeriod) -> Membership {
+pub(crate) fn validity(partial_period: PartialPeriod) -> Membership {
     Membership::Validity {
         valid_from: ColumnName::new("VALID_FROM"),
         valid_to: ColumnName::new("VALID_TO"),
@@ -249,7 +249,7 @@ pub fn validity(partial_period: PartialPeriod) -> Membership {
 
 /// The `Population` of `CUSTOMER_ID` over the rows `input` of `dataset`, by `membership`
 /// and `required_when`, at `grain`, over the periods of `MONTHS`.
-pub fn population(
+pub(crate) fn population(
     input: PlanNode,
     dataset: &str,
     membership: Membership,
@@ -261,7 +261,7 @@ pub fn population(
 }
 
 /// The `Population` of `population`, over the `PERIOD` column of `periods` at `grain`.
-pub fn population_over(
+pub(crate) fn population_over(
     input: PlanNode,
     dataset: &str,
     membership: Membership,
@@ -300,12 +300,12 @@ pub fn population_over(
 }
 
 /// The SQL of `plan` over the population model, for a query of `CUSTOMER_ID` and `PERIOD`.
-pub fn generate_population(plan: &PlanNode) -> Result<GeneratedSql, GenerateError> {
+pub(crate) fn generate_population(plan: &PlanNode) -> Result<GeneratedSql, GenerateError> {
     generate_billing(plan, &query(&["CUSTOMER_ID", "PERIOD"], &[]))
 }
 
 /// The SQL of `plan` over the population model, for `query`.
-pub fn generate_billing(
+pub(crate) fn generate_billing(
     plan: &PlanNode,
     query: &BoundQuery,
 ) -> Result<GeneratedSql, GenerateError> {

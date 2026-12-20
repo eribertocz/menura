@@ -22,7 +22,7 @@ use crate::structure::Structure;
 /// Returns one `E0C-49` diagnostic per entry whose `access.fields` names a missing field or a
 /// role without access to the dataset, at the entry's `data` member (E0C-2.6), in document
 /// order. `E0C-49` rejects the model (E0-4).
-pub fn resolve_security_references(
+pub(crate) fn resolve_security_references(
     structure: &Structure<'_>,
     extensions: &Extensions,
 ) -> Result<(), Vec<ExtensionDiagnostic>> {

@@ -11,7 +11,7 @@ use crate::read::Location;
 /// Field names are kept as written: they are declared names (E0D-1.4) of fields of the
 /// dataset that declares the population, resolved by E0.d (POP-4.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Population {
+pub(crate) struct Population {
     /// The JSON Pointer of the dataset that declares the population.
     pub dataset: JsonPointer,
     /// The JSON Pointer of the `data` member of the dataset's entry of ours, where every
@@ -31,7 +31,7 @@ pub struct Population {
 
 /// The `mode` of a population, with the keys of that mode (POP-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum PopulationMode {
+pub(crate) enum PopulationMode {
     /// `validity`: validity intervals.
     Validity {
         /// The field of the start of validity, inclusive.
@@ -57,7 +57,7 @@ pub enum PopulationMode {
 
 /// The values of `partial_period` (POP-2, POP-3.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PartialPeriod {
+pub(crate) enum PartialPeriod {
     /// `any_day`: the validity covers at least one day of the period.
     AnyDay,
     /// `full_period`: the validity covers every day of the period.
@@ -70,7 +70,7 @@ impl Population {
     /// The time fields of the population, as written: `valid_from` and `valid_to`, or
     /// `period` (POP-4.5).
     #[must_use]
-    pub fn time_fields(&self) -> Vec<&str> {
+    pub(crate) fn time_fields(&self) -> Vec<&str> {
         match &self.mode {
             PopulationMode::Validity {
                 valid_from,
@@ -84,7 +84,7 @@ impl Population {
     /// Every field the population names outside `required_when`, as written: the fields of
     /// `entity`, then its time fields (POP-4.3).
     #[must_use]
-    pub fn named_fields(&self) -> Vec<&str> {
+    pub(crate) fn named_fields(&self) -> Vec<&str> {
         let mut fields: Vec<&str> = self.entity.iter().map(String::as_str).collect();
         fields.extend(self.time_fields());
         fields

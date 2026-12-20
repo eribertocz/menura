@@ -66,7 +66,7 @@ use scope::Scope;
 ///
 /// Typed elements and unusable elements are in document order; diagnostics are in document
 /// order, then by code (E0-4.3).
-pub fn type_expressions(
+pub(crate) fn type_expressions(
     document: &Node,
     structure: &Structure<'_>,
     catalog: &CatalogSchemaDocument,

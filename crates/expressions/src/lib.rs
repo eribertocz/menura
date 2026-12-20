@@ -1,7 +1,7 @@
 //! Turns expression text into the normalized expression tree of the model (S10).
 //!
 //! [`parse`] reads `ANSI_SQL` expression text (E0F-2.1), accepts exactly the subset of
-//! E0F-2.2 and returns the normalized tree of E0H-1.3; [`print`] writes a tree back as
+//! E0F-2.2 and returns the normalized tree of E0H-1.3; [`print()`] writes a tree back as
 //! canonical text that parses to the same tree. [`typing::type_expression`] types a tree
 //! (E0.f).
 //!

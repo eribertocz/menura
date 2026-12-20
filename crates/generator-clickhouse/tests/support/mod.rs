@@ -25,10 +25,10 @@ mod snapshot;
 mod stitch;
 mod summary;
 
-pub use expression::{
+pub(crate) use expression::{
     expression_sql, query_with_reference_time, query_without_reference_time, reference_time_query,
 };
-pub use joins::{
+pub(crate) use joins::{
     ROW_IDENTITY, deduplicate, home_scan, home_scan_with_identity, join_of, joined_scan, left_join,
 };
 use menura_model::expression::Expression;
@@ -47,26 +47,26 @@ use menura_representations::names::OutputName;
 use menura_representations::origin::{Origin, QueryLocation};
 use menura_representations::time::{QueryTime, TimeZoneName};
 use menura_security::{AdmittedSecurityContext, admit_security_context};
-pub use plan::{
+pub(crate) use plan::{
     aggregate, column, component, component_of, filter, limit, named, project, region_count, scan,
     scan_of, sort,
 };
-pub use population::{
+pub(crate) use population::{
     generate_billing, generate_population, population, population_over, population_scan, validity,
 };
-pub use propagation::{
+pub(crate) use propagation::{
     generate_propagation, orders_scan, policy, propagation_model, scan_fields, scan_typed,
     semi_join, semi_join_on,
 };
-pub use snapshot::{generate_snapshot, generate_snapshot_with};
-pub use stitch::{
+pub(crate) use snapshot::{generate_snapshot, generate_snapshot_with};
+pub(crate) use stitch::{
     TWO_METRICS, generated, huge_integer, region_amount, region_quantities, stitch,
     two_branch_columns, two_branches,
 };
-pub use summary::{generate_summary, physical_type, summary_generated, summary_scan};
+pub(crate) use summary::{generate_summary, physical_type, summary_generated, summary_scan};
 
 /// The `SETTINGS` clause every statement ends with (E6-7.8).
-pub const SETTINGS: &str = "SETTINGS
+pub(crate) const SETTINGS: &str = "SETTINGS
   join_use_nulls = 1,
   transform_null_in = 0,
   prefer_column_name_to_alias = 1,
@@ -78,7 +78,7 @@ pub const SETTINGS: &str = "SETTINGS
   use_variant_as_common_type = 0";
 
 /// The 64-bit signed integer.
-pub fn big_integer() -> LogicalType {
+pub(crate) fn big_integer() -> LogicalType {
     LogicalType::Integer {
         bits: IntegerBits::SixtyFour,
         signed: true,
@@ -86,12 +86,12 @@ pub fn big_integer() -> LogicalType {
 }
 
 /// `decimal(precision, scale)`.
-pub fn decimal(precision: u8, scale: u8) -> LogicalType {
+pub(crate) fn decimal(precision: u8, scale: u8) -> LogicalType {
     LogicalType::Decimal { precision, scale }
 }
 
 /// `timestamp with time zone`, precision `us`.
-pub fn instant() -> LogicalType {
+pub(crate) fn instant() -> LogicalType {
     LogicalType::Timestamp {
         precision: TimestampPrecision::Us,
         with_time_zone: true,
@@ -209,12 +209,12 @@ fn declarations() -> SecurityContext {
 }
 
 /// A model whose datasets are `ORDERS` over `source` and `STAGED` over a query.
-pub fn model_with_source(source: &str) -> InternalModel {
+pub(crate) fn model_with_source(source: &str) -> InternalModel {
     model_with_sources(source, "  select * from \"raw\".\"orders\"")
 }
 
 /// A model whose datasets are `ORDERS` over `orders` and `STAGED` over `staged`.
-pub fn model_with_sources(orders: &str, staged: &str) -> InternalModel {
+pub(crate) fn model_with_sources(orders: &str, staged: &str) -> InternalModel {
     let parts = ModelParts {
         name: NormalizedName::new("SALES"),
         descriptions: Descriptions::default(),
@@ -233,12 +233,12 @@ pub fn model_with_sources(orders: &str, staged: &str) -> InternalModel {
 }
 
 /// The model whose `ORDERS` reads `main.orders`.
-pub fn model() -> InternalModel {
+pub(crate) fn model() -> InternalModel {
     model_with_source("main.orders")
 }
 
 /// The security context with `attributes`, a JSON object text.
-pub fn security_with(attributes: &str) -> AdmittedSecurityContext {
+pub(crate) fn security_with(attributes: &str) -> AdmittedSecurityContext {
     let text = format!(
         r#"{{"contract": "menura.security_context", "contract_version": "1.1.0",
             "subject": "user-7f3a", "roles": [], "attributes": {attributes}}}"#
@@ -247,7 +247,7 @@ pub fn security_with(attributes: &str) -> AdmittedSecurityContext {
 }
 
 /// The security context with every attribute set.
-pub fn security() -> AdmittedSecurityContext {
+pub(crate) fn security() -> AdmittedSecurityContext {
     security_with(
         r#"{"max_amount": "100.50", "regions": ["north", "south"], "tenant": 7,
             "tenants": [1, 2]}"#,
@@ -255,22 +255,22 @@ pub fn security() -> AdmittedSecurityContext {
 }
 
 /// The expression `text`.
-pub fn parse(text: &str) -> Expression {
+pub(crate) fn parse(text: &str) -> Expression {
     menura_expressions::parse(text).expect("an expression")
 }
 
 /// A location in the query document.
-pub fn at(pointer: &str) -> QueryLocation {
+pub(crate) fn at(pointer: &str) -> QueryLocation {
     QueryLocation::new(pointer, None)
 }
 
 /// The origin of a query element.
-pub fn from_query(pointer: &str) -> Origin {
+pub(crate) fn from_query(pointer: &str) -> Origin {
     Origin::Query(at(pointer))
 }
 
 /// The origin of a model element.
-pub fn from_model(pointer: &str) -> Origin {
+pub(crate) fn from_model(pointer: &str) -> Origin {
     Origin::Model(location(pointer))
 }
 
@@ -298,7 +298,7 @@ fn metric(name: &str) -> BoundMetric {
 }
 
 /// The bound query with `dimensions` then `metrics`, in the time zone `time_zone`.
-pub fn query_in(dimensions: &[&str], metrics: &[&str], time_zone: &str) -> BoundQuery {
+pub(crate) fn query_in(dimensions: &[&str], metrics: &[&str], time_zone: &str) -> BoundQuery {
     let columns = Columns::dimensions_then_metrics(
         dimensions.iter().map(|name| dimension(name)).collect(),
         metrics.iter().map(|name| metric(name)).collect(),
@@ -312,7 +312,7 @@ pub fn query_in(dimensions: &[&str], metrics: &[&str], time_zone: &str) -> Bound
 }
 
 /// The bound query with `dimensions` then `metrics`, in `Europe/Madrid`.
-pub fn query(dimensions: &[&str], metrics: &[&str]) -> BoundQuery {
+pub(crate) fn query(dimensions: &[&str], metrics: &[&str]) -> BoundQuery {
     query_in(dimensions, metrics, "Europe/Madrid")
 }
 
@@ -343,7 +343,7 @@ fn catalog_columns() -> Vec<Column> {
 }
 
 /// The catalog schema with one relation, of the same columns, per dataset `source` of `model`.
-pub fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
+pub(crate) fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
     let relations = model
         .parts()
         .datasets
@@ -369,7 +369,7 @@ pub fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
 }
 
 /// The SQL of `plan` over `model` and its catalog (`catalog_for`).
-pub fn generate_sql(
+pub(crate) fn generate_sql(
     plan: &PlanNode,
     model: &InternalModel,
     query: &BoundQuery,
@@ -379,12 +379,12 @@ pub fn generate_sql(
 }
 
 /// The SQL of `plan` for the dimension-only `query`, with every attribute set.
-pub fn generate(plan: &PlanNode, query: &BoundQuery) -> Result<GeneratedSql, GenerateError> {
+pub(crate) fn generate(plan: &PlanNode, query: &BoundQuery) -> Result<GeneratedSql, GenerateError> {
     generate_sql(plan, &model(), query, &security())
 }
 
 /// Asserts that `actual` is the golden file `expected`, printing the actual text otherwise.
-pub fn assert_golden(actual: &str, expected: &str) {
+pub(crate) fn assert_golden(actual: &str, expected: &str) {
     assert!(
         actual == expected,
         "the SQL differs from its golden file; actual SQL:\n{actual}"
@@ -392,7 +392,7 @@ pub fn assert_golden(actual: &str, expected: &str) {
 }
 
 /// The SQL of `plan` for the dimension-only query whose columns are those of `plan`.
-pub fn generate_all(plan: &PlanNode) -> GeneratedSql {
+pub(crate) fn generate_all(plan: &PlanNode) -> GeneratedSql {
     let names: Vec<&str> = plan
         .schema()
         .columns()

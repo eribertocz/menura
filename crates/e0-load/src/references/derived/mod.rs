@@ -39,7 +39,7 @@ use crate::structure::{CompiledVariant, ElementKind, Structure};
 ///
 /// Returns a [`DerivedRejection`] when any `E0C-32` or `E0C-33` diagnostic is found, with the
 /// `E0C-37` warnings found with them.
-pub fn resolve_derived_references(
+pub(crate) fn resolve_derived_references(
     document: &Node,
     structure: &Structure<'_>,
     extensions: &Extensions,
