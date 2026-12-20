@@ -3,4 +3,4 @@ SELECT
   COUNT(sale_id) AS n
 FROM shop.sales
 GROUP BY channel
-ORDER BY channel DESC NULLS LAST
+ORDER BY channel DESC NULLS FIRST

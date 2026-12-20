@@ -195,7 +195,7 @@ fn e1_4_1_p5_the_sql_tree_equals_the_wide_table_tree_of_the_same_query() {
                 "filter": "sales.voided = FALSE",
                 "nonportable_extensions": [{"vendor_name": "COMMON", "data": {
                     "namespace": "menura", "version": 1,
-                    "order_by": [{"output": "total", "direction": "desc", "nulls": "last"}],
+                    "order_by": [{"output": "total", "direction": "desc", "nulls": "first"}],
                     "limit": 5
                 }}]
             }

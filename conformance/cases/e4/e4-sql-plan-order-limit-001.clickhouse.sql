@@ -30,21 +30,21 @@ WITH
       "n",
       "region"
     FROM "menura_4_project"
-    ORDER BY "region" DESC NULLS LAST
+    ORDER BY "region" DESC NULLS FIRST
   ),
   "menura_6_limit" AS (
     SELECT
       "n",
       "region"
     FROM "menura_5_sort"
-    ORDER BY "region" DESC NULLS LAST
+    ORDER BY "region" DESC NULLS FIRST
     LIMIT 2
   )
 SELECT
   "n",
   "region"
 FROM "menura_6_limit"
-ORDER BY "region" DESC NULLS LAST
+ORDER BY "region" DESC NULLS FIRST
 SETTINGS
   join_use_nulls = 1,
   transform_null_in = 0,
