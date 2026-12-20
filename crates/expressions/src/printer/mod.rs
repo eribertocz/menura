@@ -5,18 +5,20 @@
 //! the printed text gives back the same tree.
 
 mod constants;
+mod predicates;
 
 use std::fmt::{self, Display, Formatter};
 
 use menura_model::expression::{
-    AggregateCall, BinaryOperator, CaseBranch, DistinctAggregate, Expression, LikeCase,
-    PercentileFunction, ScalarFunction, SortDirection, UnaryOperator,
+    AggregateCall, BinaryOperator, CaseBranch, DistinctAggregate, Expression, PercentileFunction,
+    ScalarFunction, SortDirection, UnaryOperator,
 };
 
 use crate::vocabulary::{
     date_unit_name, extract_part_name, scalar_function_name, simple_aggregate_name,
 };
 use constants::{Quoted, write_cast_target, write_literal, write_reference};
+use predicates::{write_match_test, write_null_test};
 
 /// Writes `expression` as canonical text.
 ///
@@ -146,78 +148,6 @@ fn write_atom(output: &mut Formatter<'_>, expression: &Expression) -> fmt::Resul
         Expression::CurrentDate => output.write_str("CURRENT_DATE"),
         Expression::CurrentTime => output.write_str("CURRENT_TIME"),
         Expression::CurrentTimestamp => output.write_str("CURRENT_TIMESTAMP"),
-        other => write_expression(output, other),
-    }
-}
-
-/// `IS [NOT] NULL` and `IS [NOT] DISTINCT FROM`.
-fn write_null_test(output: &mut Formatter<'_>, expression: &Expression) -> fmt::Result {
-    match expression {
-        Expression::IsNull { operand, negated } => {
-            write!(output, "{} IS {}NULL", Operand(operand), not(*negated))
-        }
-        Expression::IsDistinctFrom {
-            left,
-            right,
-            negated,
-        } => write!(
-            output,
-            "{} IS {}DISTINCT FROM {}",
-            Operand(left),
-            not(*negated),
-            Operand(right)
-        ),
-        other => write_expression(output, other),
-    }
-}
-
-/// `[NOT] IN`, `[NOT] BETWEEN`, `[NOT] LIKE` and `[NOT] ILIKE`.
-fn write_match_test(output: &mut Formatter<'_>, expression: &Expression) -> fmt::Result {
-    match expression {
-        Expression::InList {
-            operand,
-            list,
-            negated,
-        } => {
-            write!(
-                output,
-                "{} {}IN {}",
-                Operand(operand),
-                not(*negated),
-                Arguments(list)
-            )
-        }
-        Expression::Between {
-            operand,
-            low,
-            high,
-            negated,
-        } => write!(
-            output,
-            "{} {}BETWEEN {} AND {}",
-            Operand(operand),
-            not(*negated),
-            Operand(low),
-            Operand(high)
-        ),
-        Expression::Like {
-            operand,
-            pattern,
-            case,
-            negated,
-        } => {
-            let keyword = match case {
-                LikeCase::Sensitive => "LIKE",
-                LikeCase::Insensitive => "ILIKE",
-            };
-            write!(
-                output,
-                "{} {}{keyword} {}",
-                Operand(operand),
-                not(*negated),
-                Operand(pattern)
-            )
-        }
         other => write_expression(output, other),
     }
 }
