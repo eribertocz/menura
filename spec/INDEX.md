@@ -146,8 +146,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L149) | 149 | rule | WF-10.7 |
 | [07-roadmap.md](07-roadmap.md#L150) | 150 | rule | WF-10.8 |
 | [07-roadmap.md](07-roadmap.md#L151) | 151 | rule | WF-10.9 |
-| [07-roadmap.md](07-roadmap.md#L163) | 163 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L186) | 186 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L164) | 164 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L187) | 187 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L22) | 22 | section | CS-2 Case format |
@@ -334,53 +334,60 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/catalog.md](contracts/catalog.md#L192) | 192 | rule | CAT-9.1 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L1) | 1 | section | Contract: compiled plan and compile error |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L7) | 7 | section | PLN-1 Compiled plan |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L25) | 25 | section | PLN-2 SQL rules |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L27) | 27 | rule | PLN-2.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L28) | 28 | rule | PLN-2.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L29) | 29 | rule | PLN-2.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L30) | 30 | rule | PLN-2.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L31) | 31 | rule | PLN-2.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L33) | 33 | section | PLN-3 Cache key |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L37) | 37 | rule | PLN-3.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L38) | 38 | rule | PLN-3.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L39) | 39 | rule | PLN-3.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L40) | 40 | rule | PLN-3.3a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L44) | 44 | section | PLN-4 Lineage |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L56) | 56 | rule | PLN-4.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L57) | 57 | rule | PLN-4.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L58) | 58 | rule | PLN-4.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L59) | 59 | rule | PLN-4.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L60) | 60 | rule | PLN-4.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L61) | 61 | rule | PLN-4.6 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L62) | 62 | rule | PLN-4.7 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L63) | 63 | rule | PLN-4.8 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L64) | 64 | rule | PLN-4.9 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L66) | 66 | section | PLN-5 Compile error |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L78) | 78 | rule | PLN-5.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L79) | 79 | rule | PLN-5.1a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L80) | 80 | rule | PLN-5.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L81) | 81 | rule | PLN-5.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L82) | 82 | rule | PLN-5.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L87) | 87 | rule | PLN-5.4a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L91) | 91 | section | PLN-6 Audit record |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L104) | 104 | rule | PLN-6.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L105) | 105 | rule | PLN-6.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L106) | 106 | rule | PLN-6.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L107) | 107 | rule | PLN-6.3a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L108) | 108 | rule | PLN-6.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L109) | 109 | rule | PLN-6.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L115) | 115 | rule | PLN-6.6 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L116) | 116 | rule | PLN-6.7 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L117) | 117 | rule | PLN-6.8 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L119) | 119 | section | PLN-7 Explanation |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L131) | 131 | rule | PLN-7.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L132) | 132 | rule | PLN-7.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L133) | 133 | rule | PLN-7.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L152) | 152 | rule | PLN-7.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L154) | 154 | section | PLN-8 Explain |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L156) | 156 | rule | PLN-8.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-8.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L26) | 26 | section | PLN-2 SQL rules |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L28) | 28 | rule | PLN-2.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L29) | 29 | rule | PLN-2.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L30) | 30 | rule | PLN-2.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L31) | 31 | rule | PLN-2.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L32) | 32 | rule | PLN-2.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L34) | 34 | section | PLN-3 Cache key |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L38) | 38 | rule | PLN-3.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L39) | 39 | rule | PLN-3.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L40) | 40 | rule | PLN-3.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L41) | 41 | rule | PLN-3.3a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L45) | 45 | section | PLN-4 Lineage |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L57) | 57 | rule | PLN-4.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L58) | 58 | rule | PLN-4.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L59) | 59 | rule | PLN-4.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L60) | 60 | rule | PLN-4.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L61) | 61 | rule | PLN-4.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L62) | 62 | rule | PLN-4.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L63) | 63 | rule | PLN-4.7 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L64) | 64 | rule | PLN-4.8 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L65) | 65 | rule | PLN-4.9 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L67) | 67 | section | PLN-5 Compile error |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L79) | 79 | rule | PLN-5.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L80) | 80 | rule | PLN-5.1a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L81) | 81 | rule | PLN-5.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L82) | 82 | rule | PLN-5.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L83) | 83 | rule | PLN-5.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L88) | 88 | rule | PLN-5.4a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L92) | 92 | section | PLN-6 Audit record |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L105) | 105 | rule | PLN-6.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L106) | 106 | rule | PLN-6.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L107) | 107 | rule | PLN-6.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L108) | 108 | rule | PLN-6.3a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L109) | 109 | rule | PLN-6.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L110) | 110 | rule | PLN-6.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L116) | 116 | rule | PLN-6.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L117) | 117 | rule | PLN-6.7 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L118) | 118 | rule | PLN-6.8 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L120) | 120 | section | PLN-7 Explanation |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L132) | 132 | rule | PLN-7.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L133) | 133 | rule | PLN-7.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L134) | 134 | rule | PLN-7.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L153) | 153 | rule | PLN-7.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L155) | 155 | section | PLN-8 Explain |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-8.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-8.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L159) | 159 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L161) | 161 | section | PLN-9 Filter terms |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L168) | 168 | rule | PLN-9.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L169) | 169 | rule | PLN-9.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L170) | 170 | rule | PLN-9.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L171) | 171 | rule | PLN-9.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L172) | 172 | rule | PLN-9.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L173) | 173 | rule | PLN-9.6 |
 | [contracts/executor.md](contracts/executor.md#L1) | 1 | section | Executor: running a compiled plan |
 | [contracts/executor.md](contracts/executor.md#L12) | 12 | section | EXE-1 Engine and connection |
 | [contracts/executor.md](contracts/executor.md#L16) | 16 | rule | EXE-1.1 |

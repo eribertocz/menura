@@ -65,3 +65,9 @@ CI-6.5 implementation-session obligation: how often a session pushes is not obse
 CI-6.7 specification-session obligation: cancelling stale runs is not observable by CI
 WF-4.1 specification-session obligation: how issues are cut is checked by the maintainer when an issue is opened
 WF-4.2 specification-session obligation: the Files list is checked by the implementation session and the scope check
+PLN-9.1 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
+PLN-9.2 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
+PLN-9.3 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
+PLN-9.4 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
+PLN-9.5 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
+PLN-9.6 covered by the conformance cases of the filter-terms implementation issue (1.6.0, for #863); this exemption is removed when they land
