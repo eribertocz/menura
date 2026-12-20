@@ -12,16 +12,15 @@ then [lessons.md](lessons.md). Implementation sessions do not read it.
 ## Next version: 1.6.0
 
 Implementation 2026-12-20 to 2026-12-24, freeze 2026-12-25, tag 2026-12-25 (7.2a rule 2;
-earlier if the work ends early). Needs Apache Ossie at development commit `d4a0393` (not
-published), DuckDB 2.0.1 (published), ClickHouse 26.3 (published), `ornis` 0.1.0 (promised
+earlier if the work ends early). Needs Apache Ossie at development commit `c964cb7` (not
+published; moved from `d4a0393` by #736), DuckDB 2.0.1 (published), ClickHouse 26.3 (published), `ornis` 0.1.0 (promised
 2026-12-23). Issues, in order:
-1. Filter terms for Accipiter, #869 (spec #866, #872): on `main` by 2026-12-23.
-2. Quality checks, #864 (groups #803, #804): pull request #873.
-3. Layer 2 joins: spec pull request #762, then its implementation issue (it must add the `SQJ`
-   prefix to `scripts/ci/check_rule_coverage.py`).
-4. Release for users: release workflows, `--version` (removes the ARC-5.11 exemption), JSON
-   Lines stderr, `docs/installation.md`, #797, #798, #799 (spec #775 merged).
-5. Neighbor alignment: E1-4.10 goldens (spec #870), ClickHouse image 26.3.80.13 with its digest.
+1. Filter terms for Accipiter: done (#876, spec #866, #872, #878).
+2. Quality checks: done (#873).
+3. Layer 2 joins: #879 (spec #762 merged).
+4. Release for users: #880 (groups #797, #798; spec #775 merged). Threat model #799: specification.
+5. Neighbor alignment: #881 (E1-4.10, ClickHouse 26.3.80.13); Apache Ossie `c964cb7`: #736, then
+   its implementation issue.
 
 ## Neighbors, read on 2026-12-19
 
@@ -35,6 +34,8 @@ Dependency board: https://github.com/eribertocz/ornis/issues/28 (no row waits fo
 
 ## Open items
 
+- SQJ-7.5 (summaries for join branches) deferred to 1.7.0, #893; exempt until then.
+- DEV-11 (object dataset source at `c964cb7`) to specify in 1.7.0 (#884); exempt until then.
 - #800 (property tests, fuzzing, coverage) needs specification and a `deny.toml` approval; may
   move to 1.7.0. #801, #805: specification work for 1.6.0. #802 is the maintainer's.
 - After #869 merges: add `"filter_terms": []` to the compiled-plan example and a valid corpus
@@ -55,8 +56,8 @@ never at the tag (CI-4.5); no change of plan, scope or release order without exp
 
 ## Pending decisions
 
-Whether moving the Apache Ossie commit past `d4a0393` (#736) goes to 1.7.0 with the filter
-migration (#809).
+Whether the filter list of the new Apache Ossie line (#809) also enters 1.6.0; the maintainer
+put #736 in 1.6.0 on 2026-12-20 and decides #809 once the failing cases are known.
 
 ## To verify
 

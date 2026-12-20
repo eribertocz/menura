@@ -5,7 +5,7 @@
 | Part | Normative source | Pinned at |
 |---|---|---|
 | Semantic model | Apache Ossie 0.1.1 | Tag `osi-0.1.1-rc1` of the Apache Ossie repository (`core-spec/osi-schema.json`, `core-spec/spec.md`) |
-| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); today `d4a0393` |
+| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); `d4a0393` until 1.5.0, `c964cb7` (`c964cb7114b843a04ddc38ee2bf9f1e40244570a`) from 1.6.0 (#736) |
 
 - **OSS-1.1** The model is read normatively at 0.1.1. The query interfaces are normative at the tracked commit, because no official release contains them yet. When an official release does, it replaces the tracked commit for those parts.
 - **OSS-1.2** A model document in the development-line format is accepted only with the explicit load option `ossie_format: development` (section 4.5). It is never accepted by default.
@@ -87,3 +87,4 @@ Each deviation is deliberate, justified, and reported with its own code.
 | DEV-8 | Layer 2 exposes only dataset-scoped metrics as measures | A 0.1.1 model metric whose every component has home dataset `D` is exposed as a measure of relation `D` in the SQL form (QRY-5.2) | 0.1.1 has no dataset-scoped metrics |
 | DEV-9 | 0.1.1 sets no identifier length | Identifiers longer than 128 characters are rejected (`E0D-01`), as in the development line | Portability across engines |
 | DEV-10 | `REGEXP_LIKE` and the `MILLISECOND` part of `EXTRACT` and `DATE_PART` are REQUIRED in `OSSIE_SQL_2026` | Outside the accepted subset (`E0F-02`, E0F-2.6) | Apache Ossie fixes neither the regular expression syntax nor whether milliseconds include the seconds, so engines return different results (P1) |
+| DEV-11 | At the tracked commit `c964cb7`, a dataset `source` may be an object `{kind: "table", identifier: [...]}` and the development-line schema uses `if`/`then`/`else` and type lists | The development-line model is validated against the schema of `d4a0393`; a `source` that is not a string is `E0B-03` (wrong type) | The object form and the codes of those schema keywords are not specified yet (#884); planned for 1.7.0 |

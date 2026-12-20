@@ -59,6 +59,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [04-ossie-conformance.md](04-ossie-conformance.md#L87) | 87 | rule | DEV-8 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L88) | 88 | rule | DEV-9 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L89) | 89 | rule | DEV-10 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L90) | 90 | rule | DEV-11 |
 | [05-engineering-standards.md](05-engineering-standards.md#L1) | 1 | section | 5. Engineering standards |
 | [05-engineering-standards.md](05-engineering-standards.md#L6) | 6 | section | 5.1 Single responsibility |
 | [05-engineering-standards.md](05-engineering-standards.md#L10) | 10 | rule | S1 |
@@ -232,9 +233,35 @@ Find a rule ID or a section here, then open only that file at that line.
 | [09-continuous-integration.md](09-continuous-integration.md#L91) | 91 | rule | CI-6.5 |
 | [09-continuous-integration.md](09-continuous-integration.md#L92) | 92 | rule | CI-6.6 |
 | [09-continuous-integration.md](09-continuous-integration.md#L93) | 93 | rule | CI-6.7 |
+| [10-threat-model.md](10-threat-model.md#L1) | 1 | section | 10. Threat model |
+| [10-threat-model.md](10-threat-model.md#L8) | 8 | section | THR-1 Assets |
+| [10-threat-model.md](10-threat-model.md#L10) | 10 | rule | THR-1.1 |
+| [10-threat-model.md](10-threat-model.md#L15) | 15 | rule | THR-1.2 |
+| [10-threat-model.md](10-threat-model.md#L19) | 19 | section | THR-2 Trust boundaries |
+| [10-threat-model.md](10-threat-model.md#L24) | 24 | rule | THR-2.1 |
+| [10-threat-model.md](10-threat-model.md#L27) | 27 | rule | THR-2.2 |
+| [10-threat-model.md](10-threat-model.md#L32) | 32 | rule | THR-2.3 |
+| [10-threat-model.md](10-threat-model.md#L36) | 36 | rule | THR-2.4 |
+| [10-threat-model.md](10-threat-model.md#L40) | 40 | rule | THR-2.5 |
+| [10-threat-model.md](10-threat-model.md#L43) | 43 | rule | THR-2.6 |
+| [10-threat-model.md](10-threat-model.md#L46) | 46 | section | THR-3 Attackers |
+| [10-threat-model.md](10-threat-model.md#L48) | 48 | rule | THR-3.1 |
+| [10-threat-model.md](10-threat-model.md#L51) | 51 | rule | THR-3.2 |
+| [10-threat-model.md](10-threat-model.md#L54) | 54 | rule | THR-3.3 |
+| [10-threat-model.md](10-threat-model.md#L57) | 57 | section | THR-4 Guarantees |
+| [10-threat-model.md](10-threat-model.md#L62) | 62 | rule | THR-4.1 |
+| [10-threat-model.md](10-threat-model.md#L69) | 69 | rule | THR-4.2 |
+| [10-threat-model.md](10-threat-model.md#L77) | 77 | rule | THR-4.3 |
+| [10-threat-model.md](10-threat-model.md#L83) | 83 | rule | THR-4.4 |
+| [10-threat-model.md](10-threat-model.md#L88) | 88 | rule | THR-4.5 |
+| [10-threat-model.md](10-threat-model.md#L94) | 94 | section | THR-5 Security fixes and reporting |
+| [10-threat-model.md](10-threat-model.md#L96) | 96 | rule | THR-5.1 |
+| [10-threat-model.md](10-threat-model.md#L98) | 98 | rule | THR-5.2 |
+| [10-threat-model.md](10-threat-model.md#L102) | 102 | rule | THR-5.3 |
+| [10-threat-model.md](10-threat-model.md#L107) | 107 | section | THR-6 Audit 2026-12-14 |
 | [README.md](README.md#L1) | 1 | section | Menura — Specification |
 | [README.md](README.md#L9) | 9 | section | Reading order |
-| [README.md](README.md#L28) | 28 | section | Conventions |
+| [README.md](README.md#L29) | 29 | section | Conventions |
 | [architecture/README.md](architecture/README.md#L1) | 1 | section | 3. Architecture |
 | [architecture/README.md](architecture/README.md#L3) | 3 | section | 3.1 Independent modules |
 | [architecture/README.md](architecture/README.md#L26) | 26 | section | 3.2 Contract ownership |
