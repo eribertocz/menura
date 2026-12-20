@@ -42,6 +42,10 @@ pub(crate) fn followed_joins(
                     };
                     let (a, b) = roles.matching(relationship)?;
                     let earlier = if a == joined { b } else { a };
+                    // E0 stores every relationship with its many side as `from`, a written
+                    // `OneToMany` one with its sides exchanged, so it always has the edge from
+                    // `from` to `to` (E0E-2.2, OSS-5.3); only a `OneToOne` one also has the edge
+                    // from `to` to `from`.
                     let toward_one = b == joined || one_to_one(model, relationship);
                     let forward = b == joined && !paddable.get(a).copied().unwrap_or(true);
                     Some(FollowedRelationship {
