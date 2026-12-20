@@ -108,6 +108,13 @@ pub fn optimize(
         schema,
         evidence: Evidence::new(model, state),
     };
+    if query.joins().is_some() {
+        return OptimizedPlan {
+            plan: plan.clone(),
+            records: Vec::new(),
+            explanation: Vec::new(),
+        };
+    }
     let mut records = Vec::new();
     let mut explanation = Vec::new();
     let plan = PIPELINE.iter().fold(plan.clone(), |plan, (_, rewrite)| {

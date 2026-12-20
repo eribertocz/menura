@@ -15,7 +15,9 @@ use crate::columns::{component_column, over_scan, source_prefix};
 use crate::context::{ContextQuery, ContextRegistry};
 use crate::dimensions::at;
 use crate::error::{InvariantViolation, PlanError};
-use crate::expansion::{ContextSite, ExpandedMetric, InputColumn, expand, expand_inline};
+use crate::expansion::{
+    ContextSite, ExpandedMetric, InputColumn, JoinedMetric, expand, expand_inline, expand_joined,
+};
 
 /// The model location of the first model metric of `metrics`, where the final `Project`
 /// comes from; `None` without model metrics.
@@ -89,19 +91,42 @@ pub(crate) fn planned_metrics_with_contexts<'input>(
                 registry: &mut registry,
                 origin: &bound.origin,
             };
-            planned_metric(bound, position, model, site)
+            let relations = query.joins().map(|joins| {
+                joins
+                    .metric_relations
+                    .get(position)
+                    .map_or(&[][..], Vec::as_slice)
+            });
+            planned_metric(bound, position, model, site, relations)
                 .map_err(|violation| at(violation, &bound.origin))
         })
         .collect::<Result<Vec<_>, _>>()?;
     Ok((metrics, registry.into_queries()))
 }
 
+/// The metric `bound` at `position`, expanded; in a query with a join, each `AGG(…)` term read
+/// through its relation of `relations` (SQJ-4.3).
 fn planned_metric<'input>(
     bound: &'input BoundMetric,
     position: usize,
     model: &'input InternalModel,
     site: ContextSite<'_, '_>,
+    relations: Option<&[usize]>,
 ) -> Result<PlannedMetric<'input>, InvariantViolation> {
+    if let Some(relations) = relations {
+        let (metric, model_metric) = match &bound.kind {
+            BoundMetricKind::Reference(path) => (
+                JoinedMetric::Reference(path),
+                Some(model_metric(path, model).ok_or(InvariantViolation::UnknownMetric)?),
+            ),
+            BoundMetricKind::Inline(formula) => (JoinedMetric::Inline(formula), None),
+        };
+        return Ok(PlannedMetric {
+            bound,
+            model: model_metric,
+            expanded: expand_joined(metric, relations, position, model, site)?,
+        });
+    }
     match &bound.kind {
         BoundMetricKind::Reference(path) => Ok(PlannedMetric {
             bound,

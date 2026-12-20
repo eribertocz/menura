@@ -1,0 +1,164 @@
+//! The rows of a SQL-form query with a join (SQJ-5): every branch reads the same joined rows,
+//! the `Scan` of each relation of `FROM` reading its visible rows, the `RelationJoin` of each
+//! join in text order, and the `WHERE` filter, then deduplicates them by the identity of its
+//! measured instance and aggregates its components; the key branch aggregates the dimension
+//! keys alone. Several branches are stitched by the dimension keys (E4-5).
+
+mod names;
+mod policies;
+mod rows;
+
+use menura_model::internal_model::Dataset;
+use menura_representations::bound_query::{BoundJoins, BoundQuery};
+use menura_representations::logical_plan::{AggregateComponent, NamedExpression, PlanNode};
+use menura_representations::origin::Origin;
+use menura_representations::paths::{Branch, BranchKind, Branches};
+
+use crate::dimensions::at;
+use crate::error::{InvariantViolation, PlanError};
+use crate::metrics::{PlannedMetric, branch_components};
+use crate::nodes::{aggregate, deduplicate};
+use crate::query_rows::RowSources;
+use crate::{slice, stitch};
+use names::RelationColumns;
+use rows::{JoinedRows, SharedRows};
+
+pub(crate) use policies::check_joined_policies;
+
+/// The rows of `query`, whose relations and joins are `joins`, from its `branches`: the plan of
+/// each branch up to its `Aggregate`, combined by a `Stitch` from `stitch_origin` when there are
+/// several (SQJ-5.1 to SQJ-5.4).
+///
+/// # Errors
+///
+/// `ESEC-02` and `EQRY-03` from the row policies, in the order of SQJ-5.7, and an internal
+/// error for an input the stages before E4 never produce.
+pub(crate) fn joined_rows(
+    branches: &Branches,
+    query: &BoundQuery,
+    joins: &BoundJoins,
+    metrics: &[PlannedMetric<'_>],
+    sources: &RowSources<'_>,
+    stitch_origin: &Origin,
+) -> Result<PlanNode, PlanError> {
+    let model = sources.model;
+    let has_reference_time = query.time().reference_time.is_some();
+    let filters =
+        check_joined_policies(branches, joins, model, sources.security, has_reference_time)?;
+    let columns = RelationColumns::new(joins, model);
+    let components = branches
+        .as_slice()
+        .iter()
+        .map(|branch| moved_components(branch, metrics, &columns, sources))
+        .collect::<Result<Vec<_>, _>>()?;
+    let rows = JoinedRows {
+        query,
+        joins,
+        branches,
+        columns: &columns,
+        sources,
+        filters: &filters,
+    };
+    let shared = rows.shared(&components)?;
+    let mut plans = Vec::new();
+    for (branch, components) in branches.as_slice().iter().zip(components) {
+        plans.push(branch_plan(branch, &shared, components, &columns, sources)?);
+    }
+    match plans.len() {
+        0 => Err(slice::no_branch()),
+        1 => plans.pop().ok_or_else(slice::no_branch),
+        _ => stitch::stitch(plans, stitch_origin.clone()),
+    }
+}
+
+/// The plan of `branch` over the `shared` rows, up to its `Aggregate`: for a measured instance,
+/// `Deduplicate` by the dimension keys and its identity, then the `Aggregate` of its
+/// `components`; for the key branch, the `Aggregate` of the keys alone (SQJ-5.1).
+fn branch_plan(
+    branch: &Branch,
+    shared: &SharedRows,
+    components: Vec<AggregateComponent>,
+    columns: &RelationColumns,
+    sources: &RowSources<'_>,
+) -> Result<PlanNode, PlanError> {
+    let home = slice::home_dataset(branch, sources.model)?;
+    let origin = Origin::Model(home.location.clone());
+    let keys: Vec<NamedExpression> = shared.keys.clone();
+    match branch.kind {
+        BranchKind::Relation { position } => {
+            let identity = columns
+                .identity(position)
+                .ok_or_else(|| PlanError::invariant(InvariantViolation::UnknownDataset, &origin))?;
+            let node = deduplicate(shared.node.clone(), &keys, identity.clone(), origin.clone());
+            aggregate(node, keys, components, &origin)
+        }
+        BranchKind::Keys => aggregate(shared.node.clone(), keys, Vec::new(), &origin),
+        BranchKind::Plain | BranchKind::SemiAdditive { .. } => Err(PlanError::invariant(
+            InvariantViolation::ContextMetric,
+            &origin,
+        )),
+    }
+}
+
+/// The components of `branch` over the columns of its measured instance: computed over the
+/// `Scan` of its dataset, then moved under the prefix of the instance (SQJ-5.1).
+fn moved_components(
+    branch: &Branch,
+    metrics: &[PlannedMetric<'_>],
+    columns: &RelationColumns,
+    sources: &RowSources<'_>,
+) -> Result<Vec<AggregateComponent>, PlanError> {
+    let BranchKind::Relation { position } = branch.kind else {
+        return Ok(Vec::new());
+    };
+    let home: &Dataset = slice::home_dataset(branch, sources.model)?;
+    let origin = Origin::Model(home.location.clone());
+    let fail = |violation| PlanError::invariant(violation, &origin);
+    branch_components(branch, metrics, home)?
+        .into_iter()
+        .map(|component| {
+            let call = moved_call(&component, position, columns).map_err(fail)?;
+            let filter = component
+                .filter
+                .as_ref()
+                .map(|filter| columns.moved(filter, position))
+                .transpose()
+                .map_err(fail)?;
+            Ok(AggregateComponent {
+                call,
+                filter,
+                ..component
+            })
+        })
+        .collect()
+}
+
+/// The aggregate call of `component` over the columns of the relation at `position`.
+fn moved_call(
+    component: &AggregateComponent,
+    position: usize,
+    columns: &RelationColumns,
+) -> Result<menura_model::expression::AggregateCall, InvariantViolation> {
+    let expression = menura_model::expression::Expression::Aggregate {
+        call: component.call.clone(),
+        filter: None,
+    };
+    match columns.moved(&expression, position)? {
+        menura_model::expression::Expression::Aggregate { call, .. } => Ok(call),
+        _ => Err(InvariantViolation::ComponentMismatch),
+    }
+}
+
+/// The dataset of the relation at `position` of `joins`.
+pub(super) fn relation_dataset<'model>(
+    joins: &BoundJoins,
+    position: usize,
+    model: &'model menura_model::internal_model::InternalModel,
+) -> Result<&'model Dataset, PlanError> {
+    let relation = joins.relations.get(position).ok_or_else(|| {
+        PlanError::invariant(InvariantViolation::UnknownDataset, &slice::query_root())
+    })?;
+    model
+        .dataset(&relation.dataset)
+        .ok_or_else(|| at(InvariantViolation::UnknownDataset, &relation.origin))
+}

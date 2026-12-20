@@ -40,6 +40,7 @@ mod expansion;
 mod explanation;
 mod followed;
 mod inline_output;
+mod joined;
 mod joins;
 mod layout;
 mod lookup;
@@ -175,14 +176,19 @@ pub fn build_plan_with_contexts(
         model,
         catalog,
     };
-    let rows = query_rows(
-        branches,
-        query,
-        &metrics,
-        &sources,
-        &project_origin,
-        ContextShape::default(),
-    )?;
+    let rows = match query.joins() {
+        Some(joins) => {
+            joined::joined_rows(branches, query, joins, &metrics, &sources, &project_origin)?
+        }
+        None => query_rows(
+            branches,
+            query,
+            &metrics,
+            &sources,
+            &project_origin,
+            ContextShape::default(),
+        )?,
+    };
     let rows = attach_contexts(rows, contexts, &sources)?;
     let with_inputs =
         derived_inputs::compute_inputs(rows, &metrics::input_columns(&metrics), &project_origin)?;
