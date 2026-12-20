@@ -149,7 +149,7 @@ impl Parser<'_> {
 
     fn in_list(&mut self, operand: Node, negated: bool) -> Parsed<Node> {
         self.expect_symbol(Symbol::LeftParenthesis)?;
-        let (list, list_depth) = self.expression_list()?;
+        let (list, list_depth) = self.list_of(Self::additive)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
         let depth = self.depth_over(operand.depth.max(list_depth))?;
         Ok(Node {
@@ -165,10 +165,20 @@ impl Parser<'_> {
     /// One or more expressions separated by commas, each a part of the construct that holds
     /// the list, and the depth of the deepest.
     pub(super) fn expression_list(&mut self) -> Parsed<(Vec<Expression>, usize)> {
+        self.list_of(Self::expression)
+    }
+
+    /// One or more operands read by `level`, separated by commas, each a part of the construct
+    /// that holds the list, and the depth of the deepest. The list of `IN` holds value
+    /// expressions only, as the grammar's `inListExpr` states (E0F-9.1).
+    fn list_of(
+        &mut self,
+        level: fn(&mut Self) -> Parsed<Node>,
+    ) -> Parsed<(Vec<Expression>, usize)> {
         let mut list = Vec::new();
         let mut depth = 0;
         loop {
-            let node = self.part(Self::expression)?;
+            let node = self.part(level)?;
             depth = depth.max(node.depth);
             list.push(*node.expression);
             if !self.eat_symbol(Symbol::Comma) {

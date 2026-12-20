@@ -22,7 +22,7 @@ pub(super) struct OrderEntry {
     target: OrderTarget,
     /// Its direction: `ASC` when not written (E1-4.10).
     direction: Direction,
-    /// Where NULLs go: `NULLS LAST` when not written, in either direction (E1-4.10).
+    /// Where NULLs go: when not written, NULL sorts as the largest value (E1-4.10).
     nulls: NullsOrder,
     /// The offset of its first byte.
     offset: usize,
@@ -56,12 +56,12 @@ pub(super) fn order_entry(
             .filter(|_| index.is_some_and(|index| index >= range.start))
             .is_some_and(|token| token.is_keyword(sql, word))
     };
-    let mut nulls = NullsOrder::Last;
+    let mut nulls = None;
     if word_at(stop.checked_sub(2), "NULLS") {
         nulls = if word_at(stop.checked_sub(1), "FIRST") {
-            NullsOrder::First
+            Some(NullsOrder::First)
         } else if word_at(stop.checked_sub(1), "LAST") {
-            NullsOrder::Last
+            Some(NullsOrder::Last)
         } else {
             let at = next_offset(tokens, stop - 1, end);
             return Err(unparsable(sql, at, "expected FIRST or LAST after NULLS"));
@@ -75,6 +75,7 @@ pub(super) fn order_entry(
     } else if word_at(stop.checked_sub(1), "ASC") {
         stop -= 1;
     }
+    let nulls = nulls.unwrap_or_else(|| default_nulls(direction));
     let target = match integer_literal(sql, tokens, range.start..stop) {
         Some(position) => OrderTarget::Position(position),
         None => OrderTarget::Expression(parse_expression(sql, tokens, range.start..stop, end)?),
@@ -85,6 +86,15 @@ pub(super) fn order_entry(
         nulls,
         offset,
     })
+}
+
+/// Where NULLs go in an `ORDER BY` item that does not say: NULL sorts as the largest value,
+/// so last for `ASC` and first for `DESC` (E1-4.10).
+fn default_nulls(direction: Direction) -> NullsOrder {
+    match direction {
+        Direction::Asc => NullsOrder::Last,
+        Direction::Desc => NullsOrder::First,
+    }
 }
 
 /// The ordering term of `entry`: the output it sorts by.
