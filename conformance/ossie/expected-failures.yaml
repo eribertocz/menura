@@ -2,9 +2,10 @@
 #
 # One entry per case, keyed by its identity (CS-4.4): `<suite>/<script>`, or
 # `<suite>/<script>#<case id>` for each case of a script with several cases. `reason` says why
-# the case does not pass; `fixed_in` is the version expected to make it pass (spec/07-roadmap.md): Layer 3 suites block
-# from 0.7.0 (OSS-2.3); the Layer 2 single-relation subset arrives in 0.5.0; joins, HAVING,
-# CTEs, subqueries and set operators arrive after 1.0.0, one construct per release (F28).
+# the case does not pass; `fixed_in` is the roadmap version expected to make it pass: a
+# MAJOR.MINOR.PATCH version with its own row in spec/07-roadmap.md, never a range such as `1.x`
+# (checked by every run). CTEs, subqueries, HAVING, subtotals, queries without AGG, USING,
+# NATURAL and parenthesized joins arrive in 1.8.0 (F28).
 # `issue` names the issue that will fix the case, once one exists.
 # A stale list fails the build: an entry that names no vendored case (checked by every run), or a
 # case that does not pass and is not listed (checked by `just conformance ossie`). Only the
@@ -12,35 +13,35 @@
 
 query/a04_having_on_unselected_measure:
   reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a09_rollup_not_average_of_averages:
   reason: subtotals are not supported in 1.0.0 (spec/07-roadmap.md 7.1b)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a10_cte_passes_measures_through:
   reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a11_agg_in_where_subquery:
   reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a12_aggregate_over_agg_values:
   reason: a derived table is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a13_nested_ctes_pass_measures_through:
   reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a14_agg_in_correlated_subquery:
   reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/a16_filtered_window_total:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/b03_top_n_join_as_filter:
   reason: a parenthesized join is outside the SQL subset until 1.8.0 (EQRY-05, SQJ-2.2, F28)
@@ -52,112 +53,115 @@ query/b19_nonunique_filter_no_fan_out:
   issue: "#691"
 query/b20_having_on_one_side_measure:
   reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/commission_percentiles:
   reason: an ordered-set aggregate (WITHIN GROUP) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/dayofweek_iso#1:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
+  issue: "#888"
 query/dayofweek_iso#2:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
+  issue: "#888"
 query/dayofweek_iso#3:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
+  issue: "#888"
 query/decimal_division:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/distinct_join:
   reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/greatest_least_null#1:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/greatest_least_null#2:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/greatest_least_null#3:
   reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/is_distinct_from#1:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/is_distinct_from#2:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/join_without_measures#1:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#3:
   reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#5:
   reason: NATURAL JOIN and a derived table are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#6:
   reason: WITH and NATURAL JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/join_without_measures#7:
   reason: the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#691"
 query/lag_lead:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/numeric_semantics#1:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/numeric_semantics#2:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/numeric_semantics#3:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/numeric_semantics#4:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/ranking#1:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/ranking#2:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/sample_population:
   reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/starts_with_ends_with:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/trim_spaces:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 query/try_cast:
   reason: TRY_CAST is outside the accepted expression subset (E0F-02)
-  fixed_in: "1.x"
+  fixed_in: "1.8.0"
   issue: "#888"
 wide_table/a04_filter_on_dimension:
   reason: the Layer 3 query member `filter` became the list `filters`, which the binding does not accept yet

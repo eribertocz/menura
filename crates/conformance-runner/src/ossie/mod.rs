@@ -13,13 +13,14 @@ mod outer_order;
 pub mod prepare;
 mod query_run;
 mod relation_models;
+mod roadmap;
 mod script_call;
 pub mod script_cases;
 mod script_text;
 pub mod suite;
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use menura_contracts::IncomingContract;
 use serde_json::Value;
@@ -29,10 +30,11 @@ use crate::error::{RunnerError, RunnerErrorKind};
 use crate::fixture::read_text;
 use crate::report::{CaseResult, CaseStatus};
 use expected_failures::{
-    ExpectedFailure, ExpectedFailures, check_entries, parse_expected_failures,
+    ExpectedFailure, ExpectedFailures, check_entries, check_fixed_in, parse_expected_failures,
 };
 use prepare::prepare_case;
 use query_run::query_mismatch;
+use roadmap::roadmap_versions;
 use suite::{OssieCase, Suite, discover_cases};
 
 /// The area name that selects the Apache Ossie suites (`just conformance ossie`).
@@ -62,13 +64,15 @@ struct Suites {
 }
 
 /// Checks the layout of `ossie_directory` without running any suite case (CS-4.1): the
-/// expected-failure list is well formed and every entry names a vendored case (OSS-2.4), and the
-/// runner security context is valid (CS-4.5).
+/// expected-failure list is well formed, every entry names a vendored case and has a `fixed_in`
+/// version with its own row in `spec/07-roadmap.md` (OSS-2.4), and the runner security context
+/// is valid (CS-4.5).
 ///
 /// # Errors
 ///
-/// Returns a [`RunnerError`] when the suites cannot be read, `expected-failures.yaml` is malformed
-/// or names a case that is not vendored, or `runner-context.json` is not a valid security context.
+/// Returns a [`RunnerError`] when the suites or the roadmap cannot be read,
+/// `expected-failures.yaml` is malformed, names a case that is not vendored or has a `fixed_in`
+/// that is not a roadmap version, or `runner-context.json` is not a valid security context.
 pub fn check_layout(ossie_directory: &Path) -> Result<(), RunnerError> {
     read_suites(ossie_directory).map(|_| ())
 }
@@ -110,11 +114,19 @@ fn read_suites(ossie_directory: &Path) -> Result<Suites, RunnerError> {
     let cases = discover_cases(ossie_directory)?;
     let keys: BTreeSet<String> = cases.iter().map(OssieCase::key).collect();
     check_entries(&failures, &keys).map_err(|kind| RunnerError::new(kind, &failures_path))?;
+    let versions = roadmap_versions(&read_text(&roadmap_path(ossie_directory))?);
+    check_fixed_in(&failures, &versions).map_err(|kind| RunnerError::new(kind, &failures_path))?;
     Ok(Suites {
         failures,
         security_context,
         cases,
     })
+}
+
+/// The roadmap of the repository whose suites are vendored in `ossie_directory`
+/// (`conformance/ossie/`): `spec/07-roadmap.md`, which gives the versions `fixed_in` may name.
+fn roadmap_path(ossie_directory: &Path) -> PathBuf {
+    ossie_directory.join("../../spec/07-roadmap.md")
 }
 
 /// Prepares `case` and runs it.
