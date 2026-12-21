@@ -3,15 +3,15 @@
 Rewritten whole at every hand-over (WF-11.2), at most one page. Read it after `AGENTS.md`,
 then [lessons.md](lessons.md). Implementation sessions do not read it.
 
-**Written on 2026-12-21, after the 1.6.1 release.**
+**Written on 2026-12-21, after the 1.6.2 release.**
 
 ## Released
 
-1.6.0, tag `v1.6.0` on `9ff29d35`, and 1.6.1, tag `v1.6.1` on `ac7b6433`, both 2026-12-21.
-1.6.0 attached no files: its static-link check rejected `statically linked`. 1.6.1 fixes that
-and the `ornis` archive extraction (#917); its build, signatures and checksums pass, but
-`ornis-delivery 0.1.0 check` fails DLV-4, so nothing is attached either (see Open items).
-Accipiter uses 1.6.1 from source. Content of 1.6.x:
+1.6.2, tag `v1.6.2` on `04a91693`, 2026-12-21: the first Menura release with its files
+attached (archives, wheels, sheet, checksums, Sigstore bundles); `ornis-delivery 0.1.1 check`
+passes. 1.6.0 (`9ff29d35`) and 1.6.1 (`ac7b6433`) attached no files: 1.6.0 failed its own
+static-link check, 1.6.1 failed DLV-4 because `ornis` 0.1.0 had no Menura signing identity
+(fixed in `ornis` 0.1.1, pinned by #919). Accipiter waits for 1.6.2. Content of 1.6.x:
 Layer 2 joins along `ManyToOne` (SQJ), filter terms in the compiled plan (PLN-9, for
 Accipiter), release archives, wheels, checksums, SBOM and signatures, `menura --version`,
 threat model, required checks owned by the specification, Apache Ossie line `c964cb7`.
@@ -36,14 +36,12 @@ Dependency board: https://github.com/eribertocz/ornis/issues/28 (DEP-4 met; DEP-
 | Apache Ossie | model `osi-0.1.1-rc1`; suites at `c964cb7` | `osi-0.1.1-rc1` |
 | DuckDB | 2.0.1 | 2.0.1, LTS to 2027-10-22 |
 | ClickHouse | 26.3.80.13 | 26.3.80.13 |
-| ornis | 0.1.0, archive SHA-256 pinned (#907) | 0.1.0 |
+| ornis | 0.1.1, archive SHA-256 pinned (#919) | 0.1.1 |
 
 ## Open items
 
-- **Release files.** `ornis` CMP-6 and `identity.rs` hold `release_workflow: None` for Menura,
-  so DLV-4.3 rejects every Menura signature. Asked on #850 (comment 7898512483) to record
-  `.github/workflows/release-distribution.yml` and publish the `ornis` release that carries it;
-  the next Menura version pins it. Never tag again before that `ornis` release is pinned.
+- **Releases.** Tag only after `main`'s CI on the tag commit has finished: `release-assets`
+  needs it (CI-4.5); on 1.6.2 it failed once for that reason and passed on its one re-run.
 
 - #797 (supply chain): implemented by #896 except two criteria not verified here (no
   `cargo deny` in the session container): no permanent `cargo deny` warning, and the baseline
@@ -55,13 +53,14 @@ Dependency board: https://github.com/eribertocz/ornis/issues/28 (DEP-4 met; DEP-
 
 ## Requests to other modules
 
-- `ornis` (#850): gave the archive SHA-256 of 0.1.0. A scheduled task checks #850 every 12 h.
+- `ornis` (#850): released 0.1.1 with Menura's signing identity; the 1.6.2 check result is
+  posted there. A scheduled task checks #850 every 12 h.
 - Accipiter (#863): `filter_terms` shipped in 1.6.0.
 
 ## Maintainer decisions since the last hand-over
 
-#800 moved to 1.7.0; tag 1.6.0 as soon as complete (after `ornis` 0.1.0); 1.6.1 patch for the
-release check; no 1.6.2 now (Accipiter works with 1.6.1); no 1.7.0 specification at this
+#800 moved to 1.7.0; tag 1.6.0 as soon as complete (after `ornis` 0.1.0); 1.6.1 and 1.6.2 patches
+for the release files; 1.6.2 tagged before `main`'s CI finished, by the maintainer's choice; no 1.7.0 specification at this
 hand-over. Standing: macOS may be pending at merge, never at the tag
 (CI-4.5); no change of plan, scope or release order without explicit approval.
 
@@ -71,4 +70,4 @@ Where #802 goes; the 1.7.0 plan; whether #809 (Apache Ossie `filters`) enters 1.
 
 ## To verify
 
-The `ornis` answer on #850 about DLV-4; `cargo deny --locked check` on `v1.6.1`.
+`cargo deny --locked check` on `v1.6.2` (release checklist step 12); install 1.6.2 as a user (step 11).
