@@ -30,10 +30,11 @@ env:
   CARGO_ABOUT_VERSION: "0.9.3"
   CARGO_CYCLONEDX_VERSION: "0.5.10"
   # CI-5.8: the pinned `ornis-delivery`, from the archive of an `ornis` release, by version and
-  # SHA-256: ornis 0.1.0 (roadmap 7.2b), the SHA-256 of `ornis-0.1.0-linux-x86-64.tar.gz` from
-  # the `ornis-0.1.0-sha256sums.txt` file of the ornis `v0.1.0` release.
-  ORNIS_VERSION: "0.1.0"
-  ORNIS_ARCHIVE_SHA256: "daf2f9c8b1dfc625d5576593eba7ec66e6712180ef8003e411983483aa337e15"
+  # SHA-256: ornis 0.1.1 (CMP-6 records this workflow, #850), the SHA-256 of
+  # `ornis-0.1.1-linux-x86-64.tar.gz` from the `ornis-0.1.1-sha256sums.txt` file of the ornis
+  # `v0.1.1` release.
+  ORNIS_VERSION: "0.1.1"
+  ORNIS_ARCHIVE_SHA256: "a439db2ae5880a16550d3aa91e88a7d369a253f3a7d832c43dccfc6c6b5d4b9a"
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
 
