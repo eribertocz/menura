@@ -4,6 +4,12 @@ Every version of Menura, newest first. Each section is generated from the Conven
 subjects of the version (`scripts/release/changelog.py`), during the release checklist
 (`docs/release-checklist.md`). Versions before 1.6.0 are described by their GitHub releases.
 
+## [1.6.2] - 2026-12-21
+
+### Fixed
+
+- **ci**: pin ornis 0.1.1 for the delivery check (#918)
+
 ## [1.6.1] - 2026-12-21
 
 ### Fixed
