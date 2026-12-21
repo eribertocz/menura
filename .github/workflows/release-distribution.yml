@@ -155,7 +155,7 @@ jobs:
         if: startsWith(matrix.platform, 'linux-')
         run: |
           for program in menura menura-mcp; do
-            file "target/${{ matrix.target }}/release/$program" | tee /dev/stderr | grep -Eq 'static(-pie)? linked'
+            python3 -I scripts/release/release_archive.py check-static "target/${{ matrix.target }}/release/$program"
           done
       - name: Check that each program prints exactly its name and the version (ARC-5.11)
         run: |
