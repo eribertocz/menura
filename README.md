@@ -4,12 +4,14 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.6.0**: the 1.5.0 feature set (window metrics, ranking and top N per group,
-> stable element ids and the `business` metadata extension, DuckDB 2.0.1), plus Layer 2 joins
-> along `ManyToOne` relationships in the SQL form (SQJ, #762, #897); filter terms in the
-> compiled plan (PLN-9, #876); release archives, wheels, checksums, SBOM and signatures
-> (#775, #896); `menura --version` (#798); and tracking of the Apache Ossie development line
-> `c964cb7` (#736, #883, #889).
+> Status: **1.6.1**: the 1.6.0 feature set, with the release distribution fixed so that the
+> archives, wheels, checksums, SBOM and signatures are attached (#916). 1.6.0 is the 1.5.0
+> feature set (window metrics, ranking and top N per group, stable element ids and the
+> `business` metadata extension, DuckDB 2.0.1), plus Layer 2 joins along `ManyToOne`
+> relationships in the SQL form (SQJ, #762, #897); filter terms in the compiled plan (PLN-9,
+> #876); release archives, wheels, checksums, SBOM and signatures (#775, #896);
+> `menura --version` (#798); and tracking of the Apache Ossie development line `c964cb7`
+> (#736, #883, #889).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
