@@ -99,6 +99,38 @@ class ArchiveTest(unittest.TestCase):
                 release_archive.archive_name("freebsd-x86-64", "1.6.0")
 
 
+class StaticLinkTest(unittest.TestCase):
+    """CI-5.2, DLV-2.3, DLV-2.4: the Linux programs are statically linked, in every wording of `file`."""
+
+    STATIC = (
+        "ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped",
+        "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, stripped",
+        "ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, "
+        "BuildID[sha1]=0123456789abcdef, not stripped",
+    )
+    DYNAMIC = (
+        "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, "
+        "interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped",
+        "ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), dynamically linked, "
+        "interpreter /lib/ld-musl-aarch64.so.1, stripped",
+        "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, stripped",
+        "ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), statically linked, "
+        "interpreter /lib64/ld-linux-x86-64.so.2, stripped",
+        "Mach-O 64-bit executable arm64",
+        "",
+    )
+
+    def test_dlv_2_3_every_wording_of_a_static_executable_is_accepted(self):
+        for description in self.STATIC:
+            with self.subTest(description=description):
+                self.assertTrue(release_archive.is_statically_linked(description))
+
+    def test_dlv_2_4_a_dynamically_linked_program_is_refused(self):
+        for description in self.DYNAMIC:
+            with self.subTest(description=description):
+                self.assertFalse(release_archive.is_statically_linked(description))
+
+
 class BomTest(unittest.TestCase):
     """CI-5.3: the joined bill of materials."""
 

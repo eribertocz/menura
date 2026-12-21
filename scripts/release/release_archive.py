@@ -7,11 +7,13 @@ The entries carry fixed times, owners and modes, so the same files give the same
 Usage:
   python3 -I scripts/release/release_archive.py pack <platform> <version> <staging> <output-directory>
   python3 -I scripts/release/release_archive.py check-version <program> <version>
+  python3 -I scripts/release/release_archive.py check-static <program>
 """
 import gzip
 import io
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tarfile
@@ -38,6 +40,13 @@ DOCUMENTS = ("LICENSE", NOTICES)
 # The time of every entry: 1980-01-01, the earliest a zip entry can carry.
 ENTRY_TIME = (1980, 1, 1, 0, 0, 0)
 ENTRY_EPOCH = 315532800
+
+# The wordings `file` prints for a statically linked executable: `statically linked`, and
+# `static-pie linked` for a position-independent one (DLV-2.3, DLV-2.4).
+STATIC_LINKING = re.compile(r"\b(?:statically|static-pie) linked\b")
+
+# The wordings `file` prints for an executable that needs a dynamic loader.
+DYNAMIC_LINKING = re.compile(r"\bdynamically linked\b|\binterpreter\b")
 
 
 class ArchiveError(Exception):
@@ -122,6 +131,21 @@ def check_version(program, version):
         )
 
 
+def is_statically_linked(description):
+    """Whether `description`, the output of `file`, describes a statically linked executable:
+    one of the static wordings, and no dynamic loader (DLV-2.3, DLV-2.4)."""
+    return bool(STATIC_LINKING.search(description)) and not DYNAMIC_LINKING.search(description)
+
+
+def check_static(program):
+    """Prints what `file` says of `program`; an ArchiveError unless it is statically linked."""
+    completed = subprocess.run(["file", "-b", str(program)], capture_output=True, text=True, check=False)
+    description = completed.stdout.strip()
+    print(f"{program}: {description}")
+    if completed.returncode != 0 or not is_statically_linked(description):
+        raise ArchiveError(f"{program} is not statically linked (DLV-2.3, DLV-2.4): {description!r}")
+
+
 def main(arguments):
     try:
         if len(arguments) == 5 and arguments[0] == "pack":
@@ -129,6 +153,9 @@ def main(arguments):
             return 0
         if len(arguments) == 3 and arguments[0] == "check-version":
             check_version(arguments[1], arguments[2])
+            return 0
+        if len(arguments) == 2 and arguments[0] == "check-static":
+            check_static(arguments[1])
             return 0
     except (ArchiveError, OSError) as error:
         print(f"release_archive: {error}", file=sys.stderr)
