@@ -9,6 +9,8 @@ The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never
 - Push once per round (CI-6.5); merge `main` into a branch only right before it is next to merge.
 - Prepare the next implementation issue while the current pull request waits for CI.
 - Specify a version before it starts, so implementation sessions never wait for answers.
+- After each merge, tell the next pull request's session to merge `main` at once, so its CI runs while the maintainer reviews.
+- Duplicate `cancelled` check runs on a head are superseded runs; look for a `success` run of the same name before acting.
 
 ## Mistakes and how to avoid them
 
@@ -22,6 +24,15 @@ The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never
   when the schema does not need to change.
 - Remove conflict markers after every merge, and run all local checks before pushing.
 - Name the source of a rule correctly (platform rules come from `ornis`).
+- A pull request with a merge conflict gets no `pull_request` CI at all; test with `git merge-tree --write-tree origin/main origin/<branch>` when CI does not start.
+- `gh api` calls whose text contains "merge" (for example `.merged`, `mergeable`) are denied; read `.draft`, `.head.sha` and `compare/main...<sha>` `.behind_by` instead.
+- Give the CI watcher the full SHA; a short SHA matches nothing.
+- Downloads with `curl` or `wget` are denied even with the maintainer's consent; ask the publishing module for a checksum on its request issue.
+- A release needs its own preparation pull request (`docs/release-checklist.md` steps 1 to 7: version, changelog, baseline, README status); plan it before the tag date.
+- Before tagging, the version row must list exactly what shipped (7.2a rule 11); move unfinished issues with the maintainer's approval before the tag, not after.
+- Before the first release of a new workflow, run its jobs on a branch end to end, delivery check included; a release workflow that never ran fails on the tag, and a published release cannot be changed.
+- Ask the neighbor that checks a release (`ornis` CMP-6) to record the signing identity before the first tag.
+- Never widen an issue's scope by a message to a session; edit the issue with the maintainer's written approval first.
 
 ## Working with implementation sessions
 
