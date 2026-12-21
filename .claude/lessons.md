@@ -30,6 +30,9 @@ The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never
 - Downloads with `curl` or `wget` are denied even with the maintainer's consent; ask the publishing module for a checksum on its request issue.
 - A release needs its own preparation pull request (`docs/release-checklist.md` steps 1 to 7: version, changelog, baseline, README status); plan it before the tag date.
 - Before tagging, the version row must list exactly what shipped (7.2a rule 11); move unfinished issues with the maintainer's approval before the tag, not after.
+- Before the first release of a new workflow, run its jobs on a branch end to end, delivery check included; a release workflow that never ran fails on the tag, and a published release cannot be changed.
+- Ask the neighbor that checks a release (`ornis` CMP-6) to record the signing identity before the first tag.
+- Never widen an issue's scope by a message to a session; edit the issue with the maintainer's written approval first.
 
 ## Working with implementation sessions
 

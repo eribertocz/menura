@@ -3,11 +3,15 @@
 Rewritten whole at every hand-over (WF-11.2), at most one page. Read it after `AGENTS.md`,
 then [lessons.md](lessons.md). Implementation sessions do not read it.
 
-**Written on 2026-12-21, after the 1.6.0 release.**
+**Written on 2026-12-21, after the 1.6.1 release.**
 
 ## Released
 
-1.6.0, tag `v1.6.0` on `9ff29d35`, 2026-12-21, four days before its target date (7.2a rule 2).
+1.6.0, tag `v1.6.0` on `9ff29d35`, and 1.6.1, tag `v1.6.1` on `ac7b6433`, both 2026-12-21.
+1.6.0 attached no files: its static-link check rejected `statically linked`. 1.6.1 fixes that
+and the `ornis` archive extraction (#917); its build, signatures and checksums pass, but
+`ornis-delivery 0.1.0 check` fails DLV-4, so nothing is attached either (see Open items).
+Accipiter uses 1.6.1 from source. Content of 1.6.x:
 Layer 2 joins along `ManyToOne` (SQJ), filter terms in the compiled plan (PLN-9, for
 Accipiter), release archives, wheels, checksums, SBOM and signatures, `menura --version`,
 threat model, required checks owned by the specification, Apache Ossie line `c964cb7`.
@@ -36,6 +40,11 @@ Dependency board: https://github.com/eribertocz/ornis/issues/28 (DEP-4 met; DEP-
 
 ## Open items
 
+- **Release files.** `ornis` CMP-6 and `identity.rs` hold `release_workflow: None` for Menura,
+  so DLV-4.3 rejects every Menura signature. Asked on #850 (comment 7898512483) to record
+  `.github/workflows/release-distribution.yml` and publish the `ornis` release that carries it;
+  the next Menura version pins it. Never tag again before that `ornis` release is pinned.
+
 - #797 (supply chain): implemented by #896 except two criteria not verified here (no
   `cargo deny` in the session container): no permanent `cargo deny` warning, and the baseline
   check against the last tag. Verify, then close or split.
@@ -51,8 +60,9 @@ Dependency board: https://github.com/eribertocz/ornis/issues/28 (DEP-4 met; DEP-
 
 ## Maintainer decisions since the last hand-over
 
-#800 moved to 1.7.0; tag 1.6.0 as soon as complete (after `ornis` 0.1.0); no 1.7.0
-specification at this hand-over. Standing: macOS may be pending at merge, never at the tag
+#800 moved to 1.7.0; tag 1.6.0 as soon as complete (after `ornis` 0.1.0); 1.6.1 patch for the
+release check; no 1.6.2 now (Accipiter works with 1.6.1); no 1.7.0 specification at this
+hand-over. Standing: macOS may be pending at merge, never at the tag
 (CI-4.5); no change of plan, scope or release order without explicit approval.
 
 ## Pending decisions
@@ -61,5 +71,4 @@ Where #802 goes; the 1.7.0 plan; whether #809 (Apache Ossie `filters`) enters 1.
 
 ## To verify
 
-`release-distribution` and `release-assets` of `v1.6.0` passed (release checklist steps 9 to
-12); `cargo deny --locked check` on the tag.
+The `ornis` answer on #850 about DLV-4; `cargo deny --locked check` on `v1.6.1`.
