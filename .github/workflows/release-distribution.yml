@@ -396,7 +396,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ornis"
           gh release download "v$ORNIS_VERSION" --repo eribertocz/ornis --pattern "$archive" --dir "$RUNNER_TEMP/ornis"
           echo "$ORNIS_ARCHIVE_SHA256  $RUNNER_TEMP/ornis/$archive" | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/ornis/$archive" -C "$RUNNER_TEMP/ornis" ornis-delivery
+          # ornis-delivery runs ornis-sigstore and reads trust/ from its own folder: extract all of it.
+          tar -xzf "$RUNNER_TEMP/ornis/$archive" -C "$RUNNER_TEMP/ornis"
       - name: Run the delivery check (CI-5.8, C6 DLV-14.8)
         run: |
           "$RUNNER_TEMP/ornis/ornis-delivery" --version
