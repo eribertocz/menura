@@ -4,8 +4,9 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.6.1**: the 1.6.0 feature set, with the release distribution fixed so that the
-> archives, wheels, checksums, SBOM and signatures are attached (#916). 1.6.0 is the 1.5.0
+> Status: **1.6.2**: the 1.6.0 feature set, with the release distribution fixed so that the
+> archives, wheels, checksums, SBOM and signatures are attached (#916) and the delivery check
+> pinned to the `ornis` release that records Menura's signing identity (#918). 1.6.0 is the 1.5.0
 > feature set (window metrics, ranking and top N per group, stable element ids and the
 > `business` metadata extension, DuckDB 2.0.1), plus Layer 2 joins along `ManyToOne`
 > relationships in the SQL form (SQJ, #762, #897); filter terms in the compiled plan (PLN-9,
