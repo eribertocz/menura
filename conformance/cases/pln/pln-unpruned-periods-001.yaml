@@ -17,4 +17,4 @@ expect:
   sql_clickhouse: pln-unpruned-periods-001.clickhouse.sql
   rows: pln-unpruned-periods-001.csv
   row_order: any
-  cache_key: "73e041365c5327af1889e833bb33a0b9371b25562f71a5fb9e272be5d0193feb"
+  cache_key: "79d6262724f3f95fdf316a209df622c1fd0fbd31beea712750043c28155bc194"
