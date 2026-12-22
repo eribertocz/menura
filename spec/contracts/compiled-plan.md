@@ -1,6 +1,6 @@
 # Contract: compiled plan and compile error
 
-**Contract version:** 1.6.0 (compile error 1.2.0; 1.3.0 with `removal` is published before #938, CON-6.2) · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
+**Contract version:** 1.6.0 (compile error 1.3.0) · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
 
 `compile` returns exactly one document: a compiled plan, or a compile error.
 
