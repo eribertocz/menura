@@ -1,0 +1,21 @@
+# A security context that ends early after a final line feed: the error is just after the last character, column 1 of the next line, never column 0.
+id: pln-5-5-end-of-text-001
+rules: [PLN-5.5, SEC-3.8]
+model: slice
+security_context: not-json.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.region"]
+    metrics:
+      - {"metric": "sale_count", "alias": "sale_count"}
+expect:
+  outcome: "error"
+  error: "ESEC-01"
+  location:
+    document: "security_context"
+    pointer: ""
+    line: 2
+    column: 1
