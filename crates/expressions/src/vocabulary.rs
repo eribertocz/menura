@@ -51,7 +51,7 @@ impl Arity {
 /// The scalar functions of E0F-10 with a plain argument list: name, function, arity. The first
 /// name of a function is the one [`scalar_function_name`] gives. `POSITION(a IN s)` has its
 /// own form and is reached here only as `CHARINDEX(a, s)`.
-const SCALAR_FUNCTIONS: [(&str, ScalarFunction, Arity); 52] = [
+const SCALAR_FUNCTIONS: [(&str, ScalarFunction, Arity); 53] = [
     ("YEAR", ScalarFunction::Year, Arity::Exactly(1)),
     ("QUARTER", ScalarFunction::Quarter, Arity::Exactly(1)),
     ("MONTH", ScalarFunction::Month, Arity::Exactly(1)),
@@ -82,6 +82,7 @@ const SCALAR_FUNCTIONS: [(&str, ScalarFunction, Arity); 52] = [
     ("CONTAINS", ScalarFunction::Contains, Arity::Exactly(2)),
     ("STARTSWITH", ScalarFunction::StartsWith, Arity::Exactly(2)),
     ("ENDSWITH", ScalarFunction::EndsWith, Arity::Exactly(2)),
+    ("REGEXP_LIKE", ScalarFunction::RegexpLike, Arity::Exactly(2)),
     ("ABS", ScalarFunction::Absolute, Arity::Exactly(1)),
     ("SIGN", ScalarFunction::Sign, Arity::Exactly(1)),
     ("FLOOR", ScalarFunction::Floor, Arity::Exactly(1)),

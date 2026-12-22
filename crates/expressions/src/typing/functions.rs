@@ -4,6 +4,9 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, Literal, ScalarFunction};
 
+use crate::pattern::check_pattern;
+
+use super::code::TypingCode;
 use super::numbers::number_function;
 use super::operators::case_rule;
 use super::stop::{Outcome, Stop, incompatible};
@@ -41,6 +44,7 @@ impl TypingScope<'_> {
             Function::Contains | Function::StartsWith | Function::EndsWith => {
                 text_function(&typed, LogicalType::Boolean)
             }
+            Function::RegexpLike => regexp_like(arguments, &typed),
             Function::Left | Function::Right | Function::Substring | Function::SplitPart => {
                 slice_function(function, arguments, &typed)
             }
@@ -111,6 +115,24 @@ fn text_function(typed: &[Typed], result: LogicalType) -> Outcome<Typed> {
         expect_text(argument, "an argument of a text function")?;
     }
     Ok(Typed::value(result, any_nullable(typed)))
+}
+
+/// `REGEXP_LIKE(s, pattern)` (E0F-12): `s` is text, `pattern` a text literal in the accepted
+/// regular expression syntax, located at the pattern when it is not (E0F-12.3, E0F-12.4).
+fn regexp_like(arguments: &[Expression], typed: &[Typed]) -> Outcome<Typed> {
+    let ([text, _], [_, pattern]) = (typed, arguments) else {
+        return Err(Stop::ReportedElsewhere);
+    };
+    expect_text(text, "the text argument of REGEXP_LIKE")?;
+    let Expression::Literal(Literal::Text(written)) = pattern else {
+        return incompatible("the pattern of REGEXP_LIKE must be a text literal".to_owned());
+    };
+    check_pattern(written).map_err(|reason| Stop::Problem {
+        code: TypingCode::InvalidPattern,
+        message: format!("the pattern of REGEXP_LIKE is not accepted: {reason}"),
+        literal: Some(std::ptr::from_ref(pattern).addr()),
+    })?;
+    Ok(Typed::value(LogicalType::Boolean, text.nullable))
 }
 
 /// `LEFT(s, n)`, `RIGHT(s, n)`, `SUBSTRING(s, start[, length])` and `SPLIT_PART(s, d, n)`:

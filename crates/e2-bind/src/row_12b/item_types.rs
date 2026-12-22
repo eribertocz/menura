@@ -1,8 +1,8 @@
 //! The first check of row 12b (E1-4.2): each SQL `SELECT` item that is a scalar expression over
 //! `AGG(…)` terms is typed as a derived metric expression is, with each `AGG(metric)` of the
 //! metric's result type. The first item in `SELECT` order with a typing problem (`E0F-03` to
-//! `E0F-08`) is reported at that item, with the E0.f code; a problem located at a number
-//! literal is reported where that literal is written (E0F-3.1).
+//! `E0F-09`) is reported at that item, with the E0.f code; a problem located at a located
+//! literal is reported where that literal is written (E0F-3.1, E0F-12.4).
 
 use menura_expressions::typing::{
     Aggregates, MetricAggregates, Outcome, Stop, Typed, TypingScope, type_expression,
@@ -22,7 +22,7 @@ use crate::names::identifier_name;
 /// problem.
 ///
 /// `written` holds the columns of the query tree: the item written where a metric's origin is
-/// gives where each of its number literals is written.
+/// gives where each of its located literals is written.
 pub(crate) fn check_item_types(
     model: &InternalModel,
     columns: &Columns<BoundDimension, BoundMetric>,
@@ -57,7 +57,7 @@ pub(crate) fn check_item_types(
     Ok(())
 }
 
-/// Where the number literal at position `literal`, in written order, of the item written at
+/// Where the located literal at position `literal`, in written order, of the item written at
 /// `origin` is written, when the tree knows it.
 fn written_literal<'tree>(
     written: &'tree Columns<QueryDimension, QueryMetric>,

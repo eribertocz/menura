@@ -42,6 +42,10 @@ pub(super) fn like_case(case: LikeCase) -> &'static str {
     }
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "a flat table with one arm per scalar function of E0F-10; splitting it would need a fallback arm for functions that cannot occur"
+)]
 pub(super) fn scalar_function(function: ScalarFunction) -> &'static str {
     match function {
         ScalarFunction::Year => "year",
@@ -70,6 +74,7 @@ pub(super) fn scalar_function(function: ScalarFunction) -> &'static str {
         ScalarFunction::Contains => "contains",
         ScalarFunction::StartsWith => "starts_with",
         ScalarFunction::EndsWith => "ends_with",
+        ScalarFunction::RegexpLike => "regexp_like",
         ScalarFunction::Absolute => "absolute",
         ScalarFunction::Sign => "sign",
         ScalarFunction::Floor => "floor",

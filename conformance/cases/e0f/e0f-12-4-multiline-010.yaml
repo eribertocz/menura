@@ -1,0 +1,18 @@
+id: e0f-12-4-multiline-010
+rules: [E0F-12.4]
+model: regexp-like
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.text_id, texts.start_default, texts.start_multiline]
+    metrics:
+      - {metric: text_count, alias: text_count}
+    filter: "texts.text_id = 5"
+expect:
+  outcome: plan
+  sql_clickhouse: e0f-12-4-multiline-010.clickhouse.sql
+  rows: e0f-12-4-multiline-010.csv
+  row_order: any

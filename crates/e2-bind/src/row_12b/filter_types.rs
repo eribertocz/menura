@@ -1,6 +1,6 @@
 //! The second check of row 12b (E2-3.6), after the SQL `SELECT` items: every filter is typed
 //! as in E0.f, and is boolean. The first filter in query order with a typing problem (`E0F-03`
-//! to `E0F-08`) is reported at that filter, with the E0.f code; a filter that is not boolean
+//! to `E0F-09`) is reported at that filter, with the E0.f code; a filter that is not boolean
 //! is `E0F-06`.
 
 use menura_contracts::types::common::LogicalType;
@@ -19,8 +19,9 @@ use crate::names::identifier_name;
 /// The first condition of `filters` whose type is not a boolean: a filter, or an `ON`
 /// condition, which is typed as a filter (SQJ-2.5).
 ///
-/// Each condition comes with where its number literals are written: a problem located at a
-/// number literal is reported where that literal is written, when the tree knows it (E0F-3.1).
+/// Each condition comes with where its located literals are written: a problem located at a
+/// located literal is reported where that literal is written, when the tree knows it (E0F-3.1,
+/// E0F-12.4).
 pub(crate) fn check_filter_types(
     model: &InternalModel,
     filters: &[(&BoundFilter, &[QueryLocation])],

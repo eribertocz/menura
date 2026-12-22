@@ -1,4 +1,4 @@
-id: e0-left-out-required-function-001
+id: dev-10-millisecond-001
 rules: [E0F-02, E0F-2.6, DEV-10]
 model: expressions
 security_context: analyst.json
@@ -10,7 +10,7 @@ query:
   query:
     dimensions: [orders.status]
     metrics:
-      - {metric: regexp_open_count, alias: regexp_open_count}
+      - {metric: millisecond_count, alias: millisecond_count}
 expect:
   outcome: error
   error: E0F-02

@@ -1,0 +1,16 @@
+id: e0f-12-3-null-pattern-013
+rules: [E0F-12.3, E0F-03, E2-3.6]
+model: regexp-like-invalid
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.null_pattern]
+    metrics:
+      - {metric: text_count, alias: text_count}
+expect:
+  outcome: error
+  error: E0F-03
+  warnings: [W0F-01]

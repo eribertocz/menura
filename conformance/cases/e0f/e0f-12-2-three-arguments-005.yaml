@@ -1,0 +1,16 @@
+id: e0f-12-2-three-arguments-005
+rules: [E0F-12.2, E0F-02, E0F-8]
+model: regexp-like-invalid
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.flagged]
+    metrics:
+      - {metric: text_count, alias: text_count}
+expect:
+  outcome: error
+  error: E0F-02
+  warnings: [W0F-01]
