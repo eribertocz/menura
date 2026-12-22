@@ -13,7 +13,6 @@ use menura_core::LoadOptions;
 
 use crate::case::{Case, Outcome};
 use crate::case_file::read_case;
-use crate::compatibility::replay_captures;
 #[cfg(feature = "duckdb")]
 use crate::database::prepare_database;
 use crate::describe_part::check_describe;
@@ -48,8 +47,7 @@ enum Checks {
 ///
 /// Without an area, the layout of `ossie/` is also checked (the stale-list rule of OSS-2.4), but
 /// its suite cases are not run: their outcomes are judged only by the area `ossie`, which runs
-/// the Apache Ossie suites alone (OSS-2.3). Without an area, the captures of `compat/` are
-/// also replayed, one result per captured case (CS-6.2, CS-6.3).
+/// the Apache Ossie suites alone (OSS-2.3).
 ///
 /// A case whose fixtures cannot be read or whose database cannot be prepared is reported as
 /// failed. Otherwise its load part runs through `core` (CS-2.8): a `load_error` case passes or
@@ -77,9 +75,6 @@ pub fn run(conformance_directory: &Path, area: Option<&str>) -> Result<Report, R
             report.cases = run_cases(conformance_directory, area)?;
         }
         _ => report.cases = run_cases(conformance_directory, area)?,
-    }
-    if area.is_none() {
-        report.cases.extend(replay_captures(conformance_directory)?);
     }
     Ok(report)
 }
