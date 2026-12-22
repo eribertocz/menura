@@ -1,6 +1,6 @@
 //! The benchmark binary (R4).
 //!
-//! - `wall-clock`: the R1 and R2 measures of R6, and R10 reported.
+//! - `wall-clock`: the R1 and R2 measures of R6, and R10.
 //! - `instructions <baseline>`: the Callgrind counts, the R3 sweep and the R7 regression check
 //!   against the baseline file.
 //! - `write-baseline <baseline>`: the Callgrind counts and the R3 sweep, written to the
@@ -9,12 +9,12 @@
 //! - `scenario <name> <compilations>`: one scenario, run under Callgrind by the two commands
 //!   above.
 //! - `sweep`: the model-size sweep of R8, one Callgrind process per size, with the checks of
-//!   R9 and the reports of R12 and R14.
+//!   R9 and R14 and the report of R12.
 //! - `memory`: two native processes per size and R11 on their peak memory: the one that only
-//!   loads is checked, the one that makes every call is reported.
+//!   loads, and the one that makes every call.
 //! - `sweep-run <f>` and `load-run <f>`: the process of one size, run by the two commands
-//!   above: every call that runs at that size, or `load` alone; each prints its measures and
-//!   its peak resident set size.
+//!   above: every call of R8, or `load` alone; each prints its measures and its peak resident
+//!   set size.
 //!
 //! Exit status `0` when every check passes, `1` when a check fails, `2` when the benchmarks
 //! cannot run.

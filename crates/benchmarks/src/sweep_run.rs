@@ -79,14 +79,14 @@ impl SweepRun {
 }
 
 /// Generates the inputs of `size` and makes, once each and in order, the calls of
-/// [`SweepCall::running_at`] within `scope`. Only the calls themselves go through the measured function;
+/// [`SweepCall::within`] `scope`. Only the calls themselves go through the measured function;
 /// generating the inputs does not.
 ///
 /// # Errors
 ///
 /// A model that does not load or a query that does not compile to a plan.
 pub fn run_sweep_calls(size: SweepSize, scope: SweepScope) -> Result<SweepRun, BenchmarkError> {
-    let calls = SweepCall::running_at(size, scope);
+    let calls = SweepCall::within(scope);
     let shape = ModelShape::sweep(size);
     let inputs = ModelInputs::of(&shape);
     let queries = reference_queries(&shape);

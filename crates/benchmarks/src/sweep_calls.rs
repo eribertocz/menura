@@ -1,6 +1,4 @@
-//! The measured calls of the model-size sweep (R8) and the sizes at which each one runs.
-
-use crate::model_shape::SweepSize;
+//! The measured calls of the model-size sweep (R8), each made at every size.
 
 /// One measured call of R8.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -43,43 +41,26 @@ impl SweepCall {
         }
     }
 
-    /// Whether the sweep makes this call at `size`. Until shared visible rows and pruning
-    /// (#945), `q16_chain_end` runs on M(1) and M(2) only, `q03_propagated_policy` and
-    /// `q04_star_dimensions` on M(1), M(2) and M(4), and no lattice call runs: their planning
-    /// and SQL do not finish on the larger sizes within the time and memory of the CI job
-    /// (audit of 2026-12-14, C.03, E.08; on M(10), `q03_propagated_policy` needs more than
-    /// 14 GiB natively and would take about 40 minutes under Callgrind). #945 turns them on
-    /// here.
-    #[must_use]
-    pub const fn runs_at(self, size: SweepSize) -> bool {
-        match self {
-            Self::Load | Self::DimensionOnly => true,
-            Self::PropagatedPolicy | Self::StarDimensions => !matches!(size, SweepSize::Ten),
-            Self::ChainEnd => matches!(size, SweepSize::One | SweepSize::Two),
-            Self::LatticeCount => false,
-        }
-    }
-
     /// Whether the call is a compilation, whose `sql` byte length R9 also measures.
     #[must_use]
     pub const fn compiles(self) -> bool {
         !matches!(self, Self::Load)
     }
 
-    /// Whether a failing R9 or R11 check of this call fails the build. Until shared visible
-    /// rows and pruning (#945) and the per-handle index (#953), only `load` and
-    /// `q01_dimension_only` are checked; the measures of the other calls are reported next to
-    /// R10, R12 and R14, without failing. #945 and #953 turn the others on here.
-    #[must_use]
-    pub const fn is_checked(self) -> bool {
-        matches!(self, Self::Load | Self::DimensionOnly)
-    }
-
-    /// Whether the R9 check of the byte length of its `sql` is the R14 check, reported and
-    /// not yet failing the build (#945): `q16_chain_end` and the lattice query.
+    /// Whether the R9 check of the byte length of its `sql` is the R14 check:
+    /// `q16_chain_end` and the lattice query.
     #[must_use]
     pub const fn sql_length_is_r14(self) -> bool {
         matches!(self, Self::ChainEnd | Self::LatticeCount)
+    }
+
+    /// Whether a failing R9 check of its instructions fails the build: for every call but the
+    /// lattice query, whose compilation copies the handle's load warnings, one `W0E-01` per
+    /// pair of datasets with more than one path (E0E-4.2), which grow with the square of the
+    /// layers. Its R9 check is reported until the specification settles that cost.
+    #[must_use]
+    pub const fn instructions_are_checked(self) -> bool {
+        !matches!(self, Self::LatticeCount)
     }
 
     /// The call named `name` (see [`SweepCall::name`]).
@@ -88,12 +69,11 @@ impl SweepCall {
         Self::ALL.into_iter().find(|call| call.name() == name)
     }
 
-    /// The calls the sweep makes at `size` within `scope`, in order.
+    /// The calls one sweep process of `scope` makes, at every size, in order.
     #[must_use]
-    pub fn running_at(size: SweepSize, scope: SweepScope) -> Vec<Self> {
+    pub fn within(scope: SweepScope) -> Vec<Self> {
         Self::ALL
             .into_iter()
-            .filter(|call| call.runs_at(size))
             .filter(|call| scope == SweepScope::AllCalls || *call == Self::Load)
             .collect()
     }
