@@ -38,8 +38,8 @@ impl Sources<'_> {
             Operation::Rank { input, rankings } => Ok(ranked(self.node(input, None)?, rankings)),
             Operation::Filter { .. }
             | Operation::ShiftedFilter { .. }
-            | Operation::RowPolicy(_) => self.filter(node, prefix),
-            Operation::SemiJoin(_) => self.semi_join(node, prefix),
+            | Operation::RowPolicy(_)
+            | Operation::SemiJoin(_) => self.row_nodes(node, prefix),
             Operation::ToDate { .. } | Operation::Window { .. } => {
                 self.repeated_to_date(node, prefix)
             }
@@ -189,38 +189,49 @@ impl Sources<'_> {
         ))
     }
 
-    /// The lineage of the `Filter`, `ShiftedFilter` or `RowPolicy` `node`, whose input `Scan`
-    /// columns are under `prefix`: its input, where every branch reads the columns of its
-    /// predicate. A `RowPolicy` reads as a `Filter` with the same predicate (E4-6.11).
-    fn filter(
+    /// The lineage of the chain of row nodes that ends at `node`: the `Filter`,
+    /// `ShiftedFilter`, `RowPolicy` and `SemiJoin` nodes stacked on one another, each the input
+    /// of the next, whose first input's `Scan` columns are under `prefix`. The chain is walked
+    /// down its inputs, then each node is applied from the first, so that a long chain, such
+    /// as the `SemiJoin` nodes of many propagated policies (E4-6.5), takes no stack in its
+    /// length.
+    fn row_nodes(
         &self,
         node: &PlanNode,
         prefix: Option<&ColumnPrefix>,
     ) -> Result<NodeLineage, InternalError> {
-        let input = node
-            .inputs()
-            .into_iter()
-            .next()
-            .ok_or_else(|| InternalError::new("core", "a filter lineage without input"))?;
-        let mut lineage = self.node(input, prefix)?;
-        let read = lineage.provenance_of(filter_columns(node.operation()));
-        lineage.read_in_every_branch(&read);
+        let mut chain = vec![node];
+        let mut first = row_node_input(node);
+        while let Some(input) = first {
+            match row_node_input(input) {
+                Some(below) => {
+                    chain.push(input);
+                    first = Some(below);
+                }
+                None => break,
+            }
+        }
+        let first = first.ok_or_else(|| InternalError::new("core", "a row node without input"))?;
+        let mut lineage = self.node(first, prefix)?;
+        for row_node in chain.into_iter().rev() {
+            lineage = self.row_node(row_node, lineage)?;
+        }
         Ok(lineage)
     }
 
-    /// The lineage of the `SemiJoin` `node`, whose input `Scan` columns are under `prefix`.
-    fn semi_join(
+    /// The lineage of the row node `node` over `input`, the lineage of its input: a filter or a
+    /// `RowPolicy` reads its predicate's columns in every branch (PLN-4.5); a `SemiJoin` as
+    /// [`semi_join`] states.
+    fn row_node(
         &self,
         node: &PlanNode,
-        prefix: Option<&ColumnPrefix>,
+        mut input: NodeLineage,
     ) -> Result<NodeLineage, InternalError> {
         let Operation::SemiJoin(semi_join_node) = node.operation() else {
-            return Err(InternalError::new(
-                "core",
-                "a semi-join lineage over another node",
-            ));
+            let read = input.provenance_of(filter_columns(node.operation()));
+            input.read_in_every_branch(&read);
+            return Ok(input);
         };
-        let input = self.node(semi_join_node.input(), prefix)?;
         let all = self.node(semi_join_node.related_all(), None)?;
         let related_visible = semi_join_node.related_visible();
         let visible = self
@@ -395,5 +406,16 @@ fn filter_columns(operation: &Operation) -> Vec<&str> {
             columns
         }
         _ => Vec::new(),
+    }
+}
+
+/// The input of `node` when it is a row node: a `Filter`, `ShiftedFilter`, `RowPolicy` or
+/// `SemiJoin`.
+fn row_node_input(node: &PlanNode) -> Option<&PlanNode> {
+    match node.operation() {
+        Operation::Filter { input, .. } | Operation::ShiftedFilter { input, .. } => Some(input),
+        Operation::RowPolicy(row_policy) => Some(row_policy.input()),
+        Operation::SemiJoin(semi_join_node) => Some(semi_join_node.input()),
+        _ => None,
     }
 }
