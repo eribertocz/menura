@@ -5,13 +5,13 @@ use menura_model::expression::{BinaryOperator, DateUnit, Expression, SimpleAggre
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{
     AggregateComponent, JoinCondition, JoinKind, NamedExpression, Operation, OutputSchema,
-    PlanNode, SchemaColumn,
+    PlanNode, PolicyNames, RowPolicyOperation, SchemaColumn, SemiJoinOperation,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
 use super::expressions::{binary, call, column, equals, text, truncated};
-use super::{ORDERS, at, big_integer, location, type_of};
+use super::{MONTHLY, ORDERS, at, big_integer, location, type_of};
 
 fn schema_column(name: &str, logical_type: LogicalType) -> SchemaColumn {
     SchemaColumn {
@@ -71,9 +71,24 @@ pub(in super::super) fn filter_from(
     )
 }
 
-/// The row-policy `Filter` of the home dataset.
+/// The `RowPolicy` of the dataset that `input`, a `Scan`, reads: of `ORDERS` over a `Scan` of
+/// its summary, whose policies are those of its base (E5-3.5a).
 pub(in super::super) fn policy(input: PlanNode, predicate: Expression) -> PlanNode {
-    filter_from(input, predicate, Origin::Model(location()))
+    let dataset = match input.operation() {
+        Operation::Scan { dataset, .. } if dataset.as_str() != MONTHLY => dataset.clone(),
+        _ => NormalizedName::new(ORDERS),
+    };
+    let schema = input.schema().clone();
+    PlanNode::new(
+        Operation::RowPolicy(RowPolicyOperation::new(
+            input,
+            dataset,
+            PolicyNames::default(),
+            predicate,
+        )),
+        schema,
+        Origin::Model(location()),
+    )
 }
 
 /// The query-filter `Filter`.
@@ -86,17 +101,17 @@ pub(in super::super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
     let schema = input.schema().clone();
     let related = scan("CUSTOMERS", &["CUSTOMER_ID", "COUNTRY"]);
     PlanNode::new(
-        Operation::SemiJoin {
-            input: Box::new(input),
-            relationship: NormalizedName::new("ORDERS_TO_CUSTOMERS"),
-            on: vec![JoinCondition {
+        Operation::SemiJoin(SemiJoinOperation::new(
+            input,
+            NormalizedName::new("ORDERS_TO_CUSTOMERS"),
+            vec![JoinCondition {
                 left: ColumnName::new(from),
                 right: ColumnName::new("CUSTOMER_ID"),
             }],
-            temporal: None,
-            related_all: Box::new(related.clone()),
-            related_visible: Box::new(policy(related, equals("COUNTRY", "FR"))),
-        },
+            None,
+            related.clone(),
+            policy(related, equals("COUNTRY", "FR")),
+        )),
         schema,
         Origin::Model(location()),
     )

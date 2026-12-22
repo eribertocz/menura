@@ -40,7 +40,7 @@ pub(super) fn branch_reads(shape: &BranchShape<'_>, query: &BoundQuery) -> Vec<R
                 .map(|column| Read { column, kind }),
         );
     };
-    if let Some(policy) = shape.policy_filter {
+    if let Some(policy) = shape.row_policy {
         add(policy.value, ReadKind::Policy);
     }
     let (filters, date_range) = shape.query_terms(query);

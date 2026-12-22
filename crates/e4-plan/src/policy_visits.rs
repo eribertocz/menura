@@ -5,20 +5,26 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use menura_model::expression::Expression;
-use menura_model::internal_model::{Dataset, InternalModel, NormalizedName, SourceLocation};
+use menura_model::internal_model::{
+    Dataset, InternalModel, NormalizedName, RowPolicy, SourceLocation,
+};
+use menura_representations::logical_plan::PolicyNames;
 use menura_representations::origin::Origin;
-use menura_security::{AdmittedSecurityContext, RowFilterError, row_filter};
+use menura_security::{AdmittedSecurityContext, RowFilterError, row_access};
 
 use crate::error::{InvariantViolation, PlanError};
 use crate::followed::PolicyGraph;
 use crate::policy::reads_now;
 
-/// The row filter `G AND R` of one dataset for the user, as E0 wrote it, with the location of
-/// its first policy.
+/// The row access of one dataset for the user, computed once (E4-6.13): the row filter
+/// `G AND R` as E0 wrote it, the applicable set, and the policies the `E4-6.10` entries name,
+/// with the location of its first policy.
 #[derive(Debug, Clone)]
 pub(crate) struct RowFilter {
     /// The filter, over the fields of its dataset.
     pub(crate) filter: Expression,
+    /// The applicable set and the policies the `E4-6.10` explanation entries name.
+    pub(crate) names: PolicyNames,
     /// Where the first policy of the dataset is declared.
     pub(crate) location: SourceLocation,
 }
@@ -78,18 +84,25 @@ pub(crate) fn row_filters_from<'model>(
     }
     let mut filters = BTreeMap::new();
     for dataset in order {
-        let filter = row_filter(dataset, context).map_err(|error| match error {
+        let access = row_access(dataset, context).map_err(|error| match error {
             RowFilterError::MissingAttribute { .. } => PlanError::MissingAttribute(error),
             RowFilterError::UnparsedCondition { location } => PlanError::invariant(
                 InvariantViolation::UnparsedCondition,
                 &Origin::Model(location),
             ),
         })?;
-        if let (Some(filter), Some(first)) = (filter, dataset.row_policies.first()) {
+        if let (Some(access), Some(first)) = (access, dataset.row_policies.first()) {
+            let names = |policies: &[&RowPolicy]| {
+                policies.iter().map(|policy| policy.name.clone()).collect()
+            };
             filters.insert(
                 dataset.name.clone(),
                 RowFilter {
-                    filter,
+                    filter: access.filter().clone(),
+                    names: PolicyNames {
+                        applicable: names(access.applicable()),
+                        explained: names(access.explained()),
+                    },
                     location: first.location.clone(),
                 },
             );

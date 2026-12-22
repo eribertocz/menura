@@ -107,20 +107,19 @@ fn e5_3_5a_the_summary_branch_reads_the_summary_with_mapped_fields() {
     assert_eq!(rewritten(&base_branch()), expected);
 }
 
-/// The row-policy nodes of `plan`: its `Filter` nodes of model origin and its `SemiJoin`
-/// nodes, with their inputs left out.
+/// The row-policy nodes of `plan`: its `RowPolicy` and `SemiJoin` nodes, with their inputs
+/// left out.
 fn policy_nodes(plan: &PlanNode) -> Vec<String> {
     use menura_representations::logical_plan::Operation;
-    use menura_representations::origin::Origin;
     let mut found = Vec::new();
     let mut pending = vec![plan];
     while let Some(node) = pending.pop() {
-        match (node.operation(), node.origin()) {
-            (Operation::Filter { predicate, .. }, Origin::Model(_)) => {
-                found.push(format!("Filter {predicate:?}"));
+        match node.operation() {
+            Operation::RowPolicy(row_policy) => {
+                found.push(format!("RowPolicy {:?}", row_policy.predicate()));
             }
-            (Operation::SemiJoin { relationship, .. }, _) => {
-                found.push(format!("SemiJoin {}", relationship.as_str()));
+            Operation::SemiJoin(semi_join) => {
+                found.push(format!("SemiJoin {}", semi_join.relationship().as_str()));
             }
             _ => {}
         }

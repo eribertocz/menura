@@ -12,8 +12,8 @@ use super::eligibility::SummaryUse;
 use super::expression_map::{column_reference, columns_read, renamed};
 
 /// The branch `branch` reading the summary of `summary_use` (E5-3.5a): a `Scan` of the
-/// summary, then the `Filter` of the base's applicable row policies and its propagation
-/// `SemiJoin` nodes, its `Join` nodes, its query filter and `date_range` predicate and its
+/// summary, then the `RowPolicy` of the base's applicable row policies and its propagation
+/// `SemiJoin` nodes, moved onto it (E4-6.12), its `Join` nodes, its query filter and `date_range` predicate and its
 /// computed dimensions, every reference to a base field mapped to the summary field of the
 /// dimension with that `base`, then the `Aggregate` of its keys, mapped, and the recomposed
 /// components (SUM-3.1). The `Aggregate` keeps the output schema of the base branch, whose
@@ -36,12 +36,8 @@ pub(crate) fn summary_branch(branch: &PlanNode, summary_use: &SummaryUse) -> Opt
         OutputSchema::new(summary_use.columns.clone()),
         summary_use.origin.clone(),
     );
-    if let Some(policy) = shape.policy_filter {
-        node = filter(
-            node,
-            mapping.expression(policy.value)?,
-            policy.node.origin(),
-        );
+    if let Some(policy) = shape.row_policy {
+        node = mapping.row_policy(node, policy.node)?;
     }
     for semi_join in &shape.semi_joins {
         node = mapping.semi_join(node, semi_join.node)?;
@@ -191,33 +187,31 @@ impl<'input> Mapping<'input> {
             .collect()
     }
 
-    /// The propagation `SemiJoin` `base` over `input`, its keys mapped; `None` along a
-    /// temporal relationship, which never uses a summary (VAL-2.19).
-    fn semi_join(&self, input: PlanNode, base: &PlanNode) -> Option<PlanNode> {
-        let Operation::SemiJoin {
-            relationship,
-            on,
-            temporal,
-            related_all,
-            related_visible,
-            ..
-        } = base.operation()
-        else {
+    /// The `RowPolicy` `base` moved onto `input`, its predicate mapped (E4-6.12); `None` when
+    /// it reads a column no summary field maps.
+    fn row_policy(&self, input: PlanNode, base: &PlanNode) -> Option<PlanNode> {
+        let Operation::RowPolicy(row_policy) = base.operation() else {
             return None;
         };
-        if temporal.is_some() {
-            return None;
-        }
+        let predicate = self.expression(row_policy.predicate())?;
         let schema = input.schema().clone();
         Some(PlanNode::new(
-            Operation::SemiJoin {
-                input: Box::new(input),
-                relationship: relationship.clone(),
-                on: self.conditions(on)?,
-                temporal: None,
-                related_all: related_all.clone(),
-                related_visible: related_visible.clone(),
-            },
+            Operation::RowPolicy(row_policy.mapped(input, predicate)),
+            schema,
+            base.origin().clone(),
+        ))
+    }
+
+    /// The propagation `SemiJoin` `base` moved onto `input`, its keys mapped (E4-6.12); `None`
+    /// along a temporal relationship, which never uses a summary (VAL-2.19).
+    fn semi_join(&self, input: PlanNode, base: &PlanNode) -> Option<PlanNode> {
+        let Operation::SemiJoin(semi_join) = base.operation() else {
+            return None;
+        };
+        let on = self.conditions(semi_join.on())?;
+        let schema = input.schema().clone();
+        Some(PlanNode::new(
+            Operation::SemiJoin(semi_join.mapped(input, on)?),
             schema,
             base.origin().clone(),
         ))

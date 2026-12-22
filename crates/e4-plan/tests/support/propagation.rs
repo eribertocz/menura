@@ -219,7 +219,7 @@ pub(crate) fn home_branch() -> Branches {
 }
 
 /// A one-line outline of the visible rows under `node`: each `Scan` with its dataset and
-/// columns, each `Filter`, and each `SemiJoin` with its relationship, keys, `related_all`,
+/// columns, each `RowPolicy`, and each `SemiJoin` with its relationship, keys, `related_all`,
 /// `related_visible` and input.
 pub(crate) fn outline(node: &PlanNode) -> String {
     match node.operation() {
@@ -228,16 +228,10 @@ pub(crate) fn outline(node: &PlanNode) -> String {
             dataset.as_str(),
             column_names(node).join(", ")
         ),
-        Operation::Filter { input, .. } => format!("Filter({})", outline(input)),
-        Operation::SemiJoin {
-            input,
-            relationship,
-            on,
-            related_all,
-            related_visible,
-            ..
-        } => {
-            let keys: Vec<String> = on
+        Operation::RowPolicy(row_policy) => format!("RowPolicy({})", outline(row_policy.input())),
+        Operation::SemiJoin(semi_join) => {
+            let keys: Vec<String> = semi_join
+                .on()
                 .iter()
                 .map(|condition| {
                     format!("{}={}", condition.left.as_str(), condition.right.as_str())
@@ -245,11 +239,11 @@ pub(crate) fn outline(node: &PlanNode) -> String {
                 .collect();
             format!(
                 "SemiJoin {} on {} all({}) visible({}) over({})",
-                relationship.as_str(),
+                semi_join.relationship().as_str(),
                 keys.join(", "),
-                outline(related_all),
-                outline(related_visible),
-                outline(input)
+                outline(semi_join.related_all()),
+                outline(semi_join.related_visible()),
+                outline(semi_join.input())
             )
         }
         _ => format!("{}({})", kind(node), outline_first_input(node)),
@@ -262,12 +256,12 @@ fn outline_first_input(node: &PlanNode) -> String {
         .map_or_else(String::new, |input| outline(input))
 }
 
-/// The predicates of every `Filter` under `node`, inputs before `related_all` before
+/// The predicates of every `RowPolicy` under `node`, inputs before `related_all` before
 /// `related_visible`, depth first.
 pub(crate) fn filter_predicates(node: &PlanNode) -> Vec<Expression> {
     let mut found = Vec::new();
-    if let Operation::Filter { predicate, .. } = node.operation() {
-        found.push(predicate.clone());
+    if let Operation::RowPolicy(row_policy) = node.operation() {
+        found.push(row_policy.predicate().clone());
     }
     for input in node.inputs() {
         found.extend(filter_predicates(input));
@@ -280,7 +274,7 @@ pub(crate) fn semi_join_relationships(plan: &PlanNode) -> Vec<String> {
     let mut found: Vec<String> = chain(plan)
         .into_iter()
         .filter_map(|node| match node.operation() {
-            Operation::SemiJoin { relationship, .. } => Some(relationship.as_str().to_owned()),
+            Operation::SemiJoin(semi_join) => Some(semi_join.relationship().as_str().to_owned()),
             _ => None,
         })
         .collect();

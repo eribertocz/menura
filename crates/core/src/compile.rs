@@ -29,9 +29,10 @@ use crate::compile_options::CompileOptions;
 use crate::dialect_sql::{Sources, query_sql};
 use crate::explanation::assemble;
 use crate::handle::Handle;
-use crate::lineage::{LineageInputs, row_policies};
+use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
 use crate::passed_document::PassedDocument;
 use crate::plan_document::{PlanOutputs, plan_document};
+use crate::policy_check::checked_generation;
 use crate::stop::{Stop, bind_stop, context_not_utf8, path_stop, plan_stop, query_not_utf8};
 
 /// What `compile` returns: a compiled plan or a compile error (PLN-1, PLN-5).
@@ -255,32 +256,35 @@ fn compile_stages(
     warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, model, context, options, trace)?;
-    let plan = logical_plan(handle, &bound, context, trace)?;
+    let planned = logical_plan(handle, &bound, context, trace)?;
+    let applicable = ApplicableSets::of(&planned);
     let optimized = optimize(
-        &plan,
+        &planned,
         &bound,
         model,
         handle.catalog_schema(),
         handle.catalog_state(),
     );
     trace.entries.extend_from_slice(optimized.explanation());
-    let plan = optimized.into_plan();
+    let plan = optimized.plan();
     let sources = Sources {
         catalog: handle.catalog_schema(),
         model,
     };
-    let generated = query_sql(options.dialect, &plan, sources, &bound, context)?;
+    let generated = checked_generation(&planned, &optimized, model, || {
+        query_sql(options.dialect, plan, sources, &bound, context)
+    })?;
     let lineage_inputs = LineageInputs {
         model,
         catalog: handle.catalog_schema(),
-        context,
+        applicable: &applicable,
     };
     if options.audit {
-        trace.row_policies = row_policies(&plan, lineage_inputs)?;
+        trace.row_policies = row_policies(plan, lineage_inputs)?;
     }
     Ok(plan_document(
         handle,
-        &plan,
+        plan,
         &bound,
         generated,
         context,
@@ -288,6 +292,7 @@ fn compile_stages(
         PlanOutputs {
             explanation: assemble(&trace.entries, &trace.rankings),
             warnings: std::mem::take(warnings),
+            applicable,
         },
     )?)
 }
@@ -325,7 +330,7 @@ fn logical_plan(
     let plan = build_plan_with_contexts(&inputs, context, model, handle.catalog_schema())
         .map_err(|error| plan_stop(&error))?;
     trace.entries.extend(
-        menura_e4_plan::explanation_with_contexts(&plan, &inputs, context, model)
+        menura_e4_plan::explanation_with_contexts(&plan, &inputs, model)
             .map_err(|error| plan_stop(&error))?,
     );
     trace.rankings = ranking_explanation(bound);

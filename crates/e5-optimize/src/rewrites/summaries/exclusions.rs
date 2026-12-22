@@ -34,9 +34,8 @@ pub(super) fn excluded(shape: &BranchShape<'_>, model: &InternalModel, query: &B
 /// relationship: a summary row has no single `from_time` value (VAL-2.19).
 fn joins_temporally(node: &PlanNode) -> bool {
     let temporal = match node.operation() {
-        Operation::Join { temporal, .. } | Operation::SemiJoin { temporal, .. } => {
-            temporal.is_some()
-        }
+        Operation::Join { temporal, .. } => temporal.is_some(),
+        Operation::SemiJoin(semi_join) => semi_join.temporal().is_some(),
         _ => false,
     };
     temporal || node.inputs().into_iter().any(joins_temporally)
@@ -205,7 +204,8 @@ mod tests {
     use menura_model::internal_model::{NormalizedName, SourceLocation, ValidToBound};
     use menura_representations::check_shapes::VersionRange;
     use menura_representations::logical_plan::{
-        JoinCondition, JoinKind, Operation, OutputSchema, PlanNode, TemporalCoverage,
+        JoinCondition, JoinKind, Operation, OutputSchema, PlanNode, SemiJoinOperation,
+        TemporalCoverage,
     };
     use menura_representations::names::{ColumnName, ColumnPrefix};
     use menura_representations::origin::Origin;
@@ -251,14 +251,14 @@ mod tests {
             left: ColumnName::new("REGION_ID"),
             right: ColumnName::new("REGION_ID"),
         }];
-        let visible = node(Operation::SemiJoin {
-            input: Box::new(scan("CUSTOMERS")),
-            relationship: NormalizedName::new("CUSTOMER_REGION"),
-            on: keys.clone(),
-            temporal: temporal.then(coverage),
-            related_all: Box::new(scan("REGIONS")),
-            related_visible: Box::new(scan("REGIONS")),
-        });
+        let visible = node(Operation::SemiJoin(SemiJoinOperation::new(
+            scan("CUSTOMERS"),
+            NormalizedName::new("CUSTOMER_REGION"),
+            keys.clone(),
+            temporal.then(coverage),
+            scan("REGIONS"),
+            scan("REGIONS"),
+        )));
         node(Operation::Join {
             left: Box::new(scan("SALES")),
             right: Box::new(visible),

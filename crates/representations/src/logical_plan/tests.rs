@@ -37,15 +37,15 @@ fn column_reference(text: &str) -> Expression {
     })
 }
 
-fn region_schema() -> OutputSchema {
+pub(super) fn region_schema() -> OutputSchema {
     OutputSchema::new(vec![column("region", LogicalType::Text, true)])
 }
 
-fn query_origin() -> Origin {
+pub(super) fn query_origin() -> Origin {
     Origin::Query(at("/query"))
 }
 
-fn scan(dataset: &str) -> PlanNode {
+pub(super) fn scan(dataset: &str) -> PlanNode {
     PlanNode::new(
         Operation::Scan {
             dataset: name(dataset),
@@ -157,52 +157,6 @@ fn e4_3_every_node_carries_its_output_schema_and_origin() {
         limit.origin(),
         &Origin::Query(at("/query/nonportable_extensions/0/data/limit"))
     );
-}
-
-#[test]
-fn e4_3_2_e4_3_4_join_and_semi_join_keep_their_relationships() {
-    let join = PlanNode::new(
-        Operation::Join {
-            left: Box::new(scan("ORDERS")),
-            right: Box::new(scan("CUSTOMERS")),
-            relationship: name("ORDERS_TO_CUSTOMERS"),
-            kind: JoinKind::Left,
-            on: vec![JoinCondition {
-                left: ColumnName::new("customer_id"),
-                right: ColumnName::new("ORDERS_TO_CUSTOMERS.customer_id"),
-            }],
-            temporal: None,
-            right_prefix: ColumnPrefix::new("ORDERS_TO_CUSTOMERS."),
-        },
-        region_schema(),
-        query_origin(),
-    );
-    let semi_join = PlanNode::new(
-        Operation::SemiJoin {
-            input: Box::new(join),
-            relationship: name("CUSTOMERS_TO_REGIONS"),
-            on: vec![JoinCondition {
-                left: ColumnName::new("ORDERS_TO_CUSTOMERS.region_id"),
-                right: ColumnName::new("region_id"),
-            }],
-            temporal: None,
-            related_all: Box::new(scan("REGIONS")),
-            related_visible: Box::new(scan("REGIONS")),
-        },
-        region_schema(),
-        in_model("/semantic_model/0/datasets/1/custom_extensions/0"),
-    );
-
-    assert_eq!(semi_join.inputs().len(), 3);
-    let join = semi_join.inputs().first().copied().expect("one input");
-    assert_eq!(join.inputs().len(), 2);
-    assert!(matches!(
-        join.operation(),
-        Operation::Join {
-            kind: JoinKind::Left,
-            ..
-        }
-    ));
 }
 
 /// The `Aggregate` of `input` that sums `orders.amount` with a filter.
