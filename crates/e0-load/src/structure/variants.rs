@@ -19,6 +19,8 @@ pub(crate) struct Variants<'document> {
     pub(crate) warnings: Vec<StructureDiagnostic>,
     /// The key of the list of dialect variants of an expression in the format read.
     dialects_key: &'static str,
+    /// The format read.
+    format: OssieFormat,
 }
 
 /// The key of the list of dialect variants of an expression: `dialects` in 0.1.1, and
@@ -44,6 +46,7 @@ pub(crate) fn pick_variants<'document>(
         expressions: Vec::new(),
         warnings: Vec::new(),
         dialects_key: dialects_key(format),
+        format,
     };
     let dataset_list = pointer.member("datasets");
     for (index, dataset) in items(member(model, "datasets")) {
@@ -74,7 +77,8 @@ impl<'document> Variants<'document> {
         let ansi_sql = self.dialect_variants(expression, &expression_pointer);
         let variant = if let Some(sql) = text(member(expression, "sql")) {
             CompiledVariant::OssieSql2026(sql)
-        } else if let [sql] = ansi_sql.as_slice() {
+        } else if let [(sql, entry)] = ansi_sql.as_slice() {
+            self.deprecated_entry(entry);
             CompiledVariant::AnsiSql(sql)
         } else {
             self.warnings.push(StructureDiagnostic {
@@ -98,13 +102,30 @@ impl<'document> Variants<'document> {
         });
     }
 
-    /// The text of every `ANSI_SQL` variant of `expression`, with a `W0B-01` warning for each
-    /// variant in another dialect.
+    /// The `W0B-04` of a development-line expression compiled from its single `ANSI_SQL` entry
+    /// of `nonportable_dialects`, located at that entry (DEV-12, CON-6.2). A 0.1.1 expression
+    /// is always compiled from its `ANSI_SQL` variant, with no warning (E0B-3.3).
+    fn deprecated_entry(&mut self, (pointer, node): &(JsonPointer, &'document Node)) {
+        if self.format == OssieFormat::Development {
+            self.warnings.push(StructureDiagnostic {
+                code: StructureCode::DeprecatedDialectEntry,
+                pointer: pointer.clone(),
+                location: node.location,
+                message: "an ANSI_SQL entry of nonportable_dialects compiled in place of the \
+                          missing `sql` is deprecated and opaque from 2.0.0; write the expression \
+                          in `sql`"
+                    .to_owned(),
+            });
+        }
+    }
+
+    /// The text of every `ANSI_SQL` variant of `expression`, with the pointer and node of its
+    /// entry, and a `W0B-01` warning for each variant in another dialect.
     fn dialect_variants(
         &mut self,
         expression: &'document Node,
         expression_pointer: &JsonPointer,
-    ) -> Vec<&'document str> {
+    ) -> Vec<(&'document str, (JsonPointer, &'document Node))> {
         let dialects_pointer = expression_pointer.member(self.dialects_key);
         let mut ansi_sql = Vec::new();
         for (index, variant) in items(member(expression, self.dialects_key)) {
@@ -112,7 +133,9 @@ impl<'document> Variants<'document> {
                 text(member(variant, "dialect")),
                 text(member(variant, "expression")),
             ) {
-                (Some(ANSI_SQL), Some(sql)) => ansi_sql.push(sql),
+                (Some(ANSI_SQL), Some(sql)) => {
+                    ansi_sql.push((sql, (dialects_pointer.item(index), variant)));
+                }
                 (Some(dialect), _) => self.warnings.push(StructureDiagnostic {
                     code: StructureCode::OtherDialect,
                     pointer: dialects_pointer.item(index),

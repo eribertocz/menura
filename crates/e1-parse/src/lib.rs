@@ -21,6 +21,6 @@ mod time_zone_database;
 mod tree;
 mod warnings;
 
-pub use error::{ParseError, ParseErrorCode, ParseWarning};
+pub use error::{ParseError, ParseErrorCode, ParseWarning, ParseWarningCode};
 pub use stage::{ParsedQuery, parse_query};
 pub use time_zone_database::time_zone_database_version;

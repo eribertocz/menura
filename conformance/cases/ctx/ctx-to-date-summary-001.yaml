@@ -12,7 +12,7 @@ query:
       - {"metric": "total_amount", "alias": "total_amount"}
       - {"metric": "total_amount_ytd", "alias": "total_amount_ytd"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: ctx-to-date-summary-001.clickhouse.sql

@@ -12,7 +12,7 @@ query:
       - {"metric": "paid_running", "alias": "paid_running"}
       - {"metric": "last_balance", "alias": "last_balance"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "balances.period", "grain": "week"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "balances.period", "grain": "week"}]}}
 expect:
   outcome: "error"
   error: "E4-03"

@@ -1,0 +1,8 @@
+id: mdl-2-6-vendor-both-003
+rules: [MDL-2.6, MDL-2.1, E0C-04]
+model: mdl-2-6-vendor-both
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0C-04
+  location: {document: model, pointer: /datasets/0/nonportable_extensions/1}

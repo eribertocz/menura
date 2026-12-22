@@ -1,6 +1,7 @@
 //! The vendored Apache Ossie suites of `conformance/ossie/` (CS-3): reads the cases of their
 //! `ost` scripts, prepares and runs each one as CS-4.4 and CS-4.6 say, and checks the results
 //! against the expected-failure list (OSS-2.4), which the Layer 3 suite blocks on (OSS-2.4b).
+//! It also runs the portability ladder against its expected outcomes (OSS-2.7).
 
 mod case_id;
 mod catalog_schema;
@@ -10,6 +11,7 @@ pub mod expected;
 pub mod expected_failures;
 mod ost_text;
 mod outer_order;
+pub mod portability;
 pub mod prepare;
 mod query_run;
 mod relation_models;
@@ -32,6 +34,7 @@ use crate::report::{CaseResult, CaseStatus};
 use expected_failures::{
     ExpectedFailure, ExpectedFailures, check_entries, check_fixed_in, parse_expected_failures,
 };
+use portability::{Ladder, read_ladder, run_ladder};
 use prepare::prepare_case;
 use query_run::query_mismatch;
 use roadmap::roadmap_versions;
@@ -61,18 +64,21 @@ struct Suites {
     failures: ExpectedFailures,
     security_context: Value,
     cases: Vec<OssieCase>,
+    ladder: Ladder,
 }
 
 /// Checks the layout of `ossie_directory` without running any suite case (CS-4.1): the
 /// expected-failure list is well formed, every entry names a vendored case and has a `fixed_in`
 /// version with its own row in `spec/07-roadmap.md` (OSS-2.4), and the runner security context
-/// is valid (CS-4.5).
+/// is valid (CS-4.5), and the expected outcomes of the portability ladder name every element
+/// of its manifest and nothing else (OSS-2.7b).
 ///
 /// # Errors
 ///
 /// Returns a [`RunnerError`] when the suites or the roadmap cannot be read,
 /// `expected-failures.yaml` is malformed, names a case that is not vendored or has a `fixed_in`
-/// that is not a roadmap version, or `runner-context.json` is not a valid security context.
+/// that is not a roadmap version, `runner-context.json` is not a valid security context, or
+/// `portability-outcomes.yaml` is out of step with the ladder's manifest.
 pub fn check_layout(ossie_directory: &Path) -> Result<(), RunnerError> {
     read_suites(ossie_directory).map(|_| ())
 }
@@ -84,14 +90,16 @@ pub fn check_layout(ossie_directory: &Path) -> Result<(), RunnerError> {
 /// case that does not pass, a case of a script that cannot be read included, is pending when it
 /// is listed in `expected-failures.yaml` and fails when it is not; a case whose fixtures cannot be
 /// prepared fails (OSS-2.4). A case of a suite that blocks fails when it passes while listed
-/// (OSS-2.4b).
+/// (OSS-2.4b). Then every element of the portability ladder is run through `migrate` and
+/// `describe` and compared with its expected outcome (OSS-2.7).
 ///
 /// # Errors
 ///
-/// Returns the errors of [`check_layout`].
+/// Returns the errors of [`check_layout`], and a [`RunnerError`] when a fixture of the ladder
+/// cannot be read.
 pub fn run_suites(ossie_directory: &Path) -> Result<Vec<CaseResult>, RunnerError> {
     let suites = read_suites(ossie_directory)?;
-    Ok(suites
+    let mut results: Vec<CaseResult> = suites
         .cases
         .iter()
         .map(|case| {
@@ -102,7 +110,13 @@ pub fn run_suites(ossie_directory: &Path) -> Result<Vec<CaseResult>, RunnerError
                 status: case_status(case.suite, outcome, suites.failures.get(&case.key())),
             }
         })
-        .collect())
+        .collect();
+    results.extend(run_ladder(
+        &suites.ladder,
+        ossie_directory,
+        &suites.security_context,
+    )?);
+    Ok(results)
 }
 
 /// Reads and checks the layout of `ossie_directory`.
@@ -116,10 +130,12 @@ fn read_suites(ossie_directory: &Path) -> Result<Suites, RunnerError> {
     check_entries(&failures, &keys).map_err(|kind| RunnerError::new(kind, &failures_path))?;
     let versions = roadmap_versions(&read_text(&roadmap_path(ossie_directory))?);
     check_fixed_in(&failures, &versions).map_err(|kind| RunnerError::new(kind, &failures_path))?;
+    let ladder = read_ladder(ossie_directory)?;
     Ok(Suites {
         failures,
         security_context,
         cases,
+        ladder,
     })
 }
 

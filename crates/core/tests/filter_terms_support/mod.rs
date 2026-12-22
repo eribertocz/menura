@@ -52,7 +52,7 @@ pub(crate) fn query_with(members: &Value, extension: &Value) -> String {
         for (name, value) in extension.as_object().into_iter().flatten() {
             data[name] = value.clone();
         }
-        query["nonportable_extensions"] = json!([{"vendor_name": "COMMON", "data": data}]);
+        query["nonportable_extensions"] = json!([{"vendor_name": "MENURA", "data": data}]);
     }
     json!({
         "contract": "menura.query",

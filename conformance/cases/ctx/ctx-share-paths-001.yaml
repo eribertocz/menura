@@ -12,7 +12,7 @@ query:
       - {"metric": "sales", "alias": "sales"}
       - {"metric": "sales_share_of_regions", "alias": "sales_share_of_regions"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "orders", "to": "customers", "relationships": ["orders_customers"]}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "orders", "to": "customers", "relationships": ["orders_customers"]}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: ctx-share-paths-001.clickhouse.sql

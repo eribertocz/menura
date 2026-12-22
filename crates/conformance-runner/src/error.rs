@@ -56,6 +56,9 @@ pub enum RunnerErrorKind {
     },
     /// `ossie/runner-context.json` is not the security context of CS-4.5.
     InvalidRunnerContext(String),
+    /// `ossie/portability-outcomes.yaml` is out of step with the manifest of the portability
+    /// ladder, or expects an outcome it may not (OSS-2.7b).
+    PortabilityOutcomes(String),
     /// A case names an `oracle` without `outcome: plan`, so it has no rows to compare (CS-4.8).
     DifferentialWithoutPlan,
     /// The reviewed file of divergences classifies the same case twice (CS-4.8).
@@ -96,6 +99,7 @@ impl RunnerErrorKind {
             | Self::FixedInNotAVersion { .. }
             | Self::FixedInWithoutRoadmapRow { .. } => "OSS-2.4",
             Self::InvalidRunnerContext(_) => "CS-4.5",
+            Self::PortabilityOutcomes(_) => "OSS-2.7b",
             Self::DifferentialWithoutPlan
             | Self::RepeatedDivergence(_)
             | Self::UnknownDivergence(_) => "CS-4.8",
@@ -146,6 +150,9 @@ impl fmt::Display for RunnerErrorKind {
             ),
             Self::InvalidRunnerContext(message) => {
                 write!(formatter, "invalid runner security context: {message}")
+            }
+            Self::PortabilityOutcomes(message) => {
+                write!(formatter, "portability outcomes: {message}")
             }
             Self::DifferentialWithoutPlan => {
                 formatter.write_str("`oracle` requires `outcome: plan`")

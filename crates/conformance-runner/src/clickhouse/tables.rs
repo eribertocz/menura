@@ -17,7 +17,7 @@ use super::copy_check::{CopiedColumn, CopiedTable};
 use super::parameters::escape;
 use super::server::{ServerFailure, Session};
 use crate::execution::execute_sql;
-use crate::fixture::read_text;
+use crate::fixture::{read_text, source_parts};
 
 /// The relations of a catalog schema, with what the loader needs of each column.
 #[derive(Deserialize)]
@@ -68,7 +68,7 @@ pub(crate) fn load_fixture(
         .iter()
         .filter(|relation| !is_query(&relation.source))
     {
-        let parts: Vec<&str> = relation.source.split('.').collect();
+        let parts = source_parts(&relation.source);
         let Some((database, table)) = clickhouse_name(&parts) else {
             loaded.not_created.push(format!(
                 "`{}`: ClickHouse names a table with at most two parts (E6-7.1)",
@@ -121,10 +121,10 @@ fn is_query(source: &str) -> bool {
 
 /// The `ClickHouse` database and table of a source of one part, `table` in the session's
 /// database `default`, or two parts, `database.table` (E6-7.1); `None` for more parts.
-fn clickhouse_name<'source>(parts: &[&'source str]) -> Option<(&'source str, &'source str)> {
+fn clickhouse_name<Part: AsRef<str>>(parts: &[Part]) -> Option<(&str, &str)> {
     match parts {
-        [table] => Some((DEFAULT_DATABASE, table)),
-        [database, table] => Some((database, table)),
+        [table] => Some((DEFAULT_DATABASE, table.as_ref())),
+        [database, table] => Some((database.as_ref(), table.as_ref())),
         _ => None,
     }
 }
@@ -273,7 +273,7 @@ fn fraction_digits(precision: TimestampPrecision) -> u8 {
 /// The rows `duckdb` holds for the relation `parts`, as `TabSeparated` data of `columns`.
 fn duckdb_rows(
     duckdb: &Connection,
-    parts: &[&str],
+    parts: &[String],
     columns: &[&Column],
 ) -> Result<Vec<u8>, String> {
     let selected: Vec<String> = columns

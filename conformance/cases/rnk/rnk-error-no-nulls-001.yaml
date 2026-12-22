@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc"}], "method": "rank"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc"}], "method": "rank"}]}}
 expect:
   outcome: "error"
   error: "E_INVALID_QUERY"

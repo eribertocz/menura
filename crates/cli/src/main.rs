@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 mod arguments;
+mod command_thread;
 mod files;
 mod run;
 mod usage;
@@ -16,5 +17,5 @@ mod usage;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    run::run()
+    command_thread::run_on_command_thread()
 }

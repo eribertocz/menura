@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "Region", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "Region", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
 expect:
   outcome: "error"
   error: "E_NAME_COLLISION"

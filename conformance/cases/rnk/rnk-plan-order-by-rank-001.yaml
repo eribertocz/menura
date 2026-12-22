@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "overall", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "rankings": [{"output": "overall", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "overall", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "rankings": [{"output": "overall", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank"}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-order-by-rank-001.sql

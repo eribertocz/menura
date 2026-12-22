@@ -13,7 +13,7 @@ query:
       - "nowhere"
     filter: "sales.quantity + 1"
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.region", "grain": "day"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.region", "grain": "day"}]}}
 expect:
   outcome: "error"
   error: "E_NAME_NOT_FOUND"

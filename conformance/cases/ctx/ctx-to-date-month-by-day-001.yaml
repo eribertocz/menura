@@ -12,7 +12,7 @@ query:
       - {"metric": "sales", "alias": "sales"}
       - {"metric": "sales_mtd", "alias": "sales_mtd"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "date_range": {"dimension": "orders.order_date", "from": "2026-01-01", "to": "2026-03-31"}}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "date_range": {"dimension": "orders.order_date", "from": "2026-01-01", "to": "2026-03-31"}}}
 expect:
   outcome: "plan"
   sql_clickhouse: ctx-to-date-month-by-day-001.clickhouse.sql

@@ -68,7 +68,7 @@ impl<'model, 'document> Scope<'model, 'document> {
     /// The column names of the catalog relation of `dataset`, if the catalog describes its
     /// `source`.
     pub(crate) fn columns(&self, dataset: &DatasetOutline<'_>) -> Option<&Columns<'model>> {
-        self.relations.get(dataset.source.as_ref()?.text)
+        self.relations.get(dataset.source.as_ref()?.text.as_ref())
     }
 
     /// The parsed expression of the field or metric at `pointer`, if it can be used.

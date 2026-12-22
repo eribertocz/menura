@@ -30,7 +30,6 @@ ALLOWED = {
     "crates/core/tests/dependencies.rs": (558, "test file: the model-dependency document and model diff tests (DEP-1 to DEP-4)"),
     "crates/core/tests/diff_stable_ids.rs": (505, "test file: the model diff tests with stable ids (SID-2, SID-3, SID-5)"),
     "crates/e0-load/src/read/tests.rs": (463, "test file: the tests of reading the model document (E0A-2)"),
-    "crates/e0-load/src/structure/tests.rs": (435, "test file: the tests of validating the structure (E0B)"),
     "crates/e2-bind/tests/authorization.rs": (417, "test file: the authorization tests (E2-4, PLN-5.2)"),
     "crates/e2-bind/tests/resolution.rs": (402, "test file: the resolution tests (E2-1 to E2-3)"),
     "crates/e4-plan/tests/derived.rs": (439, "test file: the derived metric tests (DER-4)"),
