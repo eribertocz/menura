@@ -12,11 +12,11 @@ pub(crate) fn source_findings(scope: &Scope<'_, '_>) -> Vec<Finding> {
         .datasets
         .iter()
         .filter_map(|dataset| dataset.source.as_ref())
-        .filter(|source| !scope.describes(source.text))
+        .filter(|source| !scope.describes(&source.text))
         .map(|source| {
             Finding::rejecting(
                 ReferenceCode::SourceNotInCatalog,
-                source,
+                &source.as_located(),
                 format!(
                     "the catalog schema describes no relation with the source `{}`",
                     source.text

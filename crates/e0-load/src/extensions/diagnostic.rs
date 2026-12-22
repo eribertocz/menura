@@ -200,6 +200,9 @@ pub(crate) enum ExtensionCode {
     /// `W0C-02`: an entry under the former namespace `semantic_compiler`, read as ours until
     /// 1.0.0 (CON-0.5).
     FormerNamespace,
+    /// `W0C-03`: a development-line entry of ours with the deprecated `vendor_name: COMMON`
+    /// instead of `MENURA`, read as ours until 2.0.0 (MDL-2.6, CON-6.2).
+    DeprecatedVendor,
     /// `W0C-40`: the model has no `security_context`; it declares no roles or attributes
     /// (SCY-2.1, SCY-5.1.7).
     NoSecurityContext,
@@ -291,6 +294,7 @@ impl ExtensionCode {
             Self::NonNumericUnit => "E0C-85",
             Self::NotJson => "W0C-01",
             Self::FormerNamespace => "W0C-02",
+            Self::DeprecatedVendor => "W0C-03",
             Self::NoSecurityContext => "W0C-40",
             Self::NoAccess => "W0C-41",
             Self::SharedSource => "W0C-42",
@@ -300,7 +304,8 @@ impl ExtensionCode {
     /// The load warning that `E0C-37` is reported as: the metric is unusable (E0-4 table).
     pub(crate) const UNUSABLE_WARNING: &'static str = "W0G-01";
 
-    /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-40`, `W0C-41`, `W0C-42`, and `E0C-37`, which
+    /// Whether the code is a load warning: `W0C-01`, `W0C-02`, `W0C-03`, `W0C-40`, `W0C-41`,
+    /// `W0C-42`, and `E0C-37`, which
     /// makes its metric unusable. Every other code rejects the model (E0-4.1).
     #[must_use]
     pub(crate) fn is_warning(self) -> bool {
@@ -308,6 +313,7 @@ impl ExtensionCode {
             self,
             Self::NotJson
                 | Self::FormerNamespace
+                | Self::DeprecatedVendor
                 | Self::NoSecurityContext
                 | Self::NoAccess
                 | Self::SharedSource

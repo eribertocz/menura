@@ -18,7 +18,7 @@ use crate::extensions::security::resolution::ResolvedAccess;
 use crate::extensions::summaries::SummaryDatasets;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions};
 use crate::names::Name;
-use crate::outline::{DatasetOutline, LocatedText, outline};
+use crate::outline::{DatasetOutline, LocatedSource, outline};
 use crate::pointer::JsonPointer;
 use crate::structure::Structure;
 
@@ -59,13 +59,13 @@ pub(crate) fn shared_source_warnings(
             continue;
         };
         let protection = declarations.protection(&scope, dataset);
-        match first_by_source.get(source.text) {
+        match first_by_source.get(source.text.as_ref()) {
             Some((first, first_protection)) if *first_protection != protection => {
                 warnings.push(warning(source, dataset, first));
             }
             Some(_) => {}
             None => {
-                first_by_source.insert(source.text, (dataset, protection));
+                first_by_source.insert(source.text.as_ref(), (dataset, protection));
             }
         }
     }
@@ -146,7 +146,7 @@ fn field_columns(
 
 /// The `W0C-42` of `dataset`, at its `source`, naming `first`.
 fn warning(
-    source: &LocatedText<'_>,
+    source: &LocatedSource<'_>,
     dataset: &DatasetOutline<'_>,
     first: &DatasetOutline<'_>,
 ) -> ExtensionDiagnostic {

@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_with_gaps", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}, {"output": "rank_without_gaps", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_with_gaps", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank"}, {"output": "rank_without_gaps", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank"}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-ties-001.sql

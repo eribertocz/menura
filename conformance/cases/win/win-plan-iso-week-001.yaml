@@ -13,7 +13,7 @@ query:
       - {"metric": "visits_trailing", "alias": "visits_trailing"}
       - {"metric": "visits_running", "alias": "visits_running"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "visits.visited_at", "grain": "week"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "visits.visited_at", "grain": "week"}]}}
 expect:
   outcome: "plan"
   sql: win-plan-iso-week-001.sql

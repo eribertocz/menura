@@ -10,7 +10,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "position", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-no-dimension-001.sql

@@ -12,7 +12,7 @@ query:
       - {"metric": "billed", "alias": "billed"}
       - {"metric": "billed_two_quarters", "alias": "billed_two_quarters"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
 expect:
   outcome: "error"
   error: "E4-04"

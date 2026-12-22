@@ -12,7 +12,7 @@ query:
       - {"metric": "sales", "alias": "sales"}
       - {"metric": "sales_placed_ytd", "alias": "sales_placed_ytd"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.placed_at", "grain": "quarter"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.placed_at", "grain": "quarter"}]}}
 expect:
   outcome: "plan"
   clickhouse: e6_01

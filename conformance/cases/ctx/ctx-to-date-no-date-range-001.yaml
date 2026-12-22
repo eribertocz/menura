@@ -12,7 +12,7 @@ query:
       - {"metric": "sales_qtd", "alias": "sales_qtd"}
     filter: "orders.amount > 5"
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: ctx-to-date-no-date-range-001.clickhouse.sql

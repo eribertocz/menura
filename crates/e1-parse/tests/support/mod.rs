@@ -26,7 +26,7 @@ pub(crate) fn wide_table_query() -> Value {
 pub(crate) fn with_extension(data: &Value) -> Value {
     let mut document = wide_table_query();
     document["query"]["nonportable_extensions"] =
-        json!([{ "vendor_name": "COMMON", "data": *data }]);
+        json!([{ "vendor_name": "MENURA", "data": *data }]);
     document
 }
 

@@ -59,6 +59,22 @@ query/commission_percentiles:
   reason: an ordered-set aggregate (WITHIN GROUP) is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#888"
+query/date_time_construction#1:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/date_time_construction#2:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/date_time_construction#3:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/date_time_construction#4:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
 query/dayofweek_iso#1:
   reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
@@ -89,6 +105,22 @@ query/greatest_least_null#2:
   issue: "#888"
 query/greatest_least_null#3:
   reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/integer_true_division#1:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/integer_true_division#2:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/integer_true_division#3:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
+  fixed_in: "1.8.0"
+  issue: "#888"
+query/integer_true_division#4:
+  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#888"
 query/is_distinct_from#1:

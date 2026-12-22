@@ -52,8 +52,9 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
 
 /// The Layer 2 cases the 0.5.0 slice compiles (issue #382), `a15`, which arrived at 4d70c2a
 /// and is in the same subset, the join cases of 1.6.0 (SQJ, issue #879), and the error cases
-/// that pass on any rejection (CS-4.4, "Errors"), which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 37] = [
+/// that pass on any rejection (CS-4.4, "Errors"), and the `MIN` and `MAX` cases that arrived at
+/// 5847888, which must pass (CS-4.6).
+const PASSING_QUERY_CASES: [&str; 39] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -91,6 +92,8 @@ const PASSING_QUERY_CASES: [&str; 37] = [
     "query/join_without_measures#2",
     "query/join_without_measures#4",
     "query/join_without_measures#8",
+    "query/min_max#1",
+    "query/min_max#2",
 ];
 
 #[test]
@@ -100,7 +103,9 @@ fn oss_2_3_every_vendored_case_is_reported() {
     assert!(suite_cases(report, "query") >= scripts("query"));
     assert_eq!(
         report.cases.len(),
-        suite_cases(report, "wide_table") + suite_cases(report, "query")
+        suite_cases(report, "wide_table")
+            + suite_cases(report, "query")
+            + suite_cases(report, "portability")
     );
     assert!(!report.has_failures(), "{}", report.render());
 }
@@ -161,7 +166,10 @@ fn oss_2_4_every_other_query_case_is_reported_pending() {
     let report = ossie_report().unwrap();
     for case in &report.cases {
         let id = case.id.as_str();
-        if PASSING_QUERY_CASES.contains(&id) || id.starts_with("wide_table/") {
+        if PASSING_QUERY_CASES.contains(&id)
+            || id.starts_with("wide_table/")
+            || id.starts_with("portability/")
+        {
             continue;
         }
         assert!(
@@ -170,6 +178,31 @@ fn oss_2_4_every_other_query_case_is_reported_pending() {
             case.id,
             case.status
         );
+    }
+}
+
+/// The number of elements under test of every variant of the portability ladder (OSS-2.7):
+/// 15 variants, 30 elements.
+const PORTABILITY_ELEMENTS: usize = 30;
+
+#[test]
+fn oss_2_7_every_element_of_the_ladder_is_run_through_migrate_and_describe() {
+    let report = ossie_report().unwrap();
+    let ladder: Vec<_> = report
+        .cases
+        .iter()
+        .filter(|case| case.id.as_str().starts_with("portability/"))
+        .collect();
+    assert_eq!(ladder.len(), 2 * PORTABILITY_ELEMENTS);
+    for function in ["/migrate", "/describe"] {
+        let count = ladder
+            .iter()
+            .filter(|case| case.id.as_str().ends_with(function))
+            .count();
+        assert_eq!(count, PORTABILITY_ELEMENTS, "{function}");
+    }
+    for case in ladder {
+        assert_eq!(case.status, CaseStatus::Passed, "{}", case.id);
     }
 }
 
@@ -254,7 +287,7 @@ fn cs_3_1_the_suites_are_vendored_at_the_tracked_commit() {
     let text = fs::read_to_string(conformance_directory().join("ossie/upstream.json")).unwrap();
     let upstream: serde_json::Value = serde_json::from_str(&text).unwrap();
     let commit = upstream["tracked_commit"].as_str().unwrap();
-    assert!(commit.starts_with("c964cb7"));
+    assert!(commit.starts_with("5847888"));
     assert_eq!(commit.len(), 40);
 }
 

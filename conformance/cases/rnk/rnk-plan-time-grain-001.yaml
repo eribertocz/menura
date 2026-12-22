@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}], "rankings": [{"output": "best", "partition_by": ["sold_on", "SOLD_ON"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}, {"output": "revenue", "direction": "asc", "nulls": "first"}], "method": "rank", "keep": 1}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}], "rankings": [{"output": "best", "partition_by": ["sold_on", "SOLD_ON"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}, {"output": "revenue", "direction": "asc", "nulls": "first"}], "method": "rank", "keep": 1}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-time-grain-001.sql

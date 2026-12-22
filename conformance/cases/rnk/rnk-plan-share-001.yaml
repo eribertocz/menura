@@ -12,7 +12,7 @@ query:
       - {"metric": "revenue", "alias": "revenue"}
       - {"metric": "revenue_share", "alias": "revenue_share"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 3}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 3}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-share-001.sql
