@@ -43,23 +43,25 @@ Find a rule ID or a section here, then open only that file at that line.
 | [04-ossie-conformance.md](04-ossie-conformance.md#L44) | 44 | rule | OSS-4.4 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L45) | 45 | rule | OSS-4.5 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L46) | 46 | rule | OSS-4.6 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L50) | 50 | section | 4.5 Development-line model reader |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L69) | 69 | rule | OSS-5.1 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L70) | 70 | rule | OSS-5.2 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L71) | 71 | rule | OSS-5.3 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L72) | 72 | rule | OSS-5.4 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L74) | 74 | section | 4.6 Declared deviations |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L80) | 80 | rule | DEV-1 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L81) | 81 | rule | DEV-2 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L82) | 82 | rule | DEV-3 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L83) | 83 | rule | DEV-4 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L84) | 84 | rule | DEV-5 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L85) | 85 | rule | DEV-6 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L86) | 86 | rule | DEV-7 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L87) | 87 | rule | DEV-8 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L88) | 88 | rule | DEV-9 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L89) | 89 | rule | DEV-10 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L90) | 90 | rule | DEV-11 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L47) | 47 | rule | OSS-4.7 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L48) | 48 | rule | OSS-4.8 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L52) | 52 | section | 4.5 Development-line model reader |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L71) | 71 | rule | OSS-5.1 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L72) | 72 | rule | OSS-5.2 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L73) | 73 | rule | OSS-5.3 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L74) | 74 | rule | OSS-5.4 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L76) | 76 | section | 4.6 Declared deviations |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L82) | 82 | rule | DEV-1 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L83) | 83 | rule | DEV-2 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L84) | 84 | rule | DEV-3 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L85) | 85 | rule | DEV-4 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L86) | 86 | rule | DEV-5 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L87) | 87 | rule | DEV-6 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L88) | 88 | rule | DEV-7 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L89) | 89 | rule | DEV-8 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L90) | 90 | rule | DEV-9 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L91) | 91 | rule | DEV-10 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L92) | 92 | rule | DEV-11 |
 | [05-engineering-standards.md](05-engineering-standards.md#L1) | 1 | section | 5. Engineering standards |
 | [05-engineering-standards.md](05-engineering-standards.md#L6) | 6 | section | 5.1 Single responsibility |
 | [05-engineering-standards.md](05-engineering-standards.md#L10) | 10 | rule | S1 |
@@ -1011,6 +1013,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/window.md](extensions/window.md#L103) | 103 | rule | WIN-8.1.5 |
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
+| [ossie-mapping.md](ossie-mapping.md#L30) | 30 | section | Inventory of `apache/ossie` (OSS-4.8) |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
 | [stages/E0/README.md](stages/E0/README.md#L3) | 3 | section | E0-1 Purpose |
 | [stages/E0/README.md](stages/E0/README.md#L8) | 8 | section | E0-2 Input and output |
