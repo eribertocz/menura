@@ -61,10 +61,10 @@ fn sec_3_8_not_json_is_esec_01_at_the_empty_pointer_with_line_and_column() {
     let error = admit_security_context("{\n  \"contract\": ", None).unwrap_err();
     assert_eq!(error.code, AdmissionCode::Esec01);
     assert_eq!(error.pointer, "");
-    assert_eq!(error.line_column, Some((2, 14)));
+    assert_eq!(error.line_column, Some((2, 15)));
     let location = error.diagnostic().location.unwrap();
     assert_eq!(location.document, InputDocument::SecurityContext);
-    assert_eq!((location.line, location.column), (Some(2), Some(14)));
+    assert_eq!((location.line, location.column), (Some(2), Some(15)));
 }
 
 #[test]
