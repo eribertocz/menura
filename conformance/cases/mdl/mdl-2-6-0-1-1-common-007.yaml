@@ -1,0 +1,18 @@
+id: mdl-2-6-0-1-1-common-007
+rules: [MDL-2.6]
+model: slice
+security_context: manager.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["sales.channel"]
+    metrics:
+      - {"metric": "sale_count", "alias": "sale_count"}
+expect:
+  outcome: plan
+  sql: mdl-2-6-0-1-1-common-007.sql
+  sql_clickhouse: mdl-2-6-0-1-1-common-007.clickhouse.sql
+  row_order: any
+  rows: mdl-2-6-0-1-1-common-007.csv

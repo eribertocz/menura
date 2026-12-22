@@ -12,7 +12,7 @@ query:
       - {"metric": "sale_count", "alias": "sale_count"}
     filter: "sales.quantity >= 1"
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "channel", "direction": "desc", "nulls": "last"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "channel", "direction": "desc", "nulls": "last"}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: cs-golden-sql-001.clickhouse.sql

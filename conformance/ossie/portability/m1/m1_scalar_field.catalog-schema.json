@@ -1,0 +1,29 @@
+{
+  "contract": "menura.catalog_schema",
+  "contract_version": "1.1.0",
+  "document_id": {
+    "origin": "conformance:ossie-portability",
+    "snapshot": "m1_scalar_field"
+  },
+  "engine": {
+    "name": "duckdb",
+    "version": "2.0.0"
+  },
+  "relations": [
+    {
+      "source": "samples.sales.orders",
+      "columns": [
+        {
+          "name": "amount",
+          "logical_type": {
+            "kind": "decimal",
+            "precision": 18,
+            "scale": 2
+          },
+          "physical_type": "DECIMAL(18,2)",
+          "nullable": true
+        }
+      ]
+    }
+  ]
+}

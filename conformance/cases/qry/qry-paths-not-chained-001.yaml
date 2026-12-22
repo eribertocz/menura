@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "total_target", "alias": "total_target"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "returns", "to": "targets", "relationships": ["sales_targets", "returns_sales"]}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "returns", "to": "targets", "relationships": ["sales_targets", "returns_sales"]}]}}
 expect:
   outcome: "error"
   error: "EQRY-12"

@@ -12,7 +12,7 @@ query:
       - {"metric": "sale_count", "alias": "sale_count"}
     filter: "sales.quantity >= 2"
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sale_date", "grain": "month"}], "order_by": [{"output": "sale_date", "direction": "asc", "nulls": "last"}], "limit": 2}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sale_date", "grain": "month"}], "order_by": [{"output": "sale_date", "direction": "asc", "nulls": "last"}], "limit": 2}}
 expect:
   outcome: "plan"
   sql_clickhouse: e6-literals-002.clickhouse.sql

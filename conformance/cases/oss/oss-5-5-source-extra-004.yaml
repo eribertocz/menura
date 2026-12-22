@@ -1,0 +1,8 @@
+id: oss-5-5-source-extra-004
+rules: [OSS-5.5]
+model: oss-5-5-source-extra-004
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0B-04
+  location: {document: model, pointer: /datasets/0/source/schema}

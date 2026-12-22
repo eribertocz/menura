@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: oss_cardinality
 description: Development-line model whose relationships declare cardinality, OneToMany and OneToOne (OSS-5.3)
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
 datasets:
   - name: customers
@@ -17,7 +17,7 @@ datasets:
       - name: customer_count
         expression: {sql: COUNT(*)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
   - name: visits
     source: shop.visits
@@ -31,7 +31,7 @@ datasets:
       - name: visit_count
         expression: {sql: COUNT(*)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
   - name: profiles
     source: shop.profiles
@@ -46,7 +46,7 @@ datasets:
       - name: total_points
         expression: {sql: SUM(points)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
 relationships:
   - name: customers_to_visits

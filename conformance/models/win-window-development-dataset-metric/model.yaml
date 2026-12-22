@@ -18,7 +18,7 @@ datasets:
       - name: total_billed
         expression: {sql: SUM(billed)}
         nonportable_extensions:
-          - vendor_name: COMMON
+          - vendor_name: MENURA
             data: {namespace: menura, version: 1, window: {base: billed, time_dimension: invoices.invoice_date, type: cumulative}}
 metrics:
   - name: billed

@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: multi_derived_development
 description: Development-line model whose model metric divides dataset metrics of two datasets with AGG(dataset.metric)
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
 datasets:
   - name: orders
@@ -17,7 +17,7 @@ datasets:
       - name: total_amount
         expression: {sql: SUM(amount)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
   - name: refunds
     source: shop.refunds
@@ -31,7 +31,7 @@ datasets:
       - name: total_amount
         expression: {sql: SUM(amount)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
 metrics:
   - name: refund_rate

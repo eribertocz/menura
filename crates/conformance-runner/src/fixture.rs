@@ -53,8 +53,8 @@ impl ModelFixture {
     /// The names of the databases to attach before `data.sql` runs (CS-4.2): the first part of
     /// every three-part source, sorted and without repetition.
     #[must_use]
-    pub fn attached_databases(&self) -> Vec<&str> {
-        let mut names: Vec<&str> = self
+    pub fn attached_databases(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
             .sources
             .iter()
             .filter_map(|source| database_of(source))
@@ -72,12 +72,36 @@ pub fn security_context_path(folder: &Path, file_name: &str) -> PathBuf {
 }
 
 /// The first part of a three-part source (`catalog.schema.table`), or `None` otherwise.
-fn database_of(source: &str) -> Option<&str> {
-    let parts: Vec<&str> = source.split('.').collect();
-    match parts.as_slice() {
-        [database, _, _] => Some(database),
-        _ => None,
+fn database_of(source: &str) -> Option<String> {
+    match <[String; 3]>::try_from(source_parts(source)) {
+        Ok([database, _, _]) => Some(database),
+        Err(_) => None,
     }
+}
+
+/// The parts of a relation `source` read as an SQL qualified name (E6-4.3): split at each `.`
+/// outside double quotes, each quoted part without its quotes and with every doubled `"` read
+/// as one, so the canonical text of a table source (OSS-5.6), `"main"."a.b"`, has the parts
+/// `main` and `a.b`.
+#[must_use]
+pub fn source_parts(source: &str) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut current = String::new();
+    let mut quoted = false;
+    let mut characters = source.chars().peekable();
+    while let Some(character) = characters.next() {
+        match character {
+            '"' if quoted && characters.peek() == Some(&'"') => {
+                characters.next();
+                current.push('"');
+            }
+            '"' => quoted = !quoted,
+            '.' if !quoted => parts.push(std::mem::take(&mut current)),
+            other => current.push(other),
+        }
+    }
+    parts.push(current);
+    parts
 }
 
 /// Reads a UTF-8 file of the conformance directory.
@@ -110,6 +134,15 @@ mod tests {
     fn cs_4_2_attaches_the_first_part_of_three_part_sources_once() {
         let fixture = fixture(&["shop.main.orders", "shop.main.balances", "hr.main.staff"]);
         assert_eq!(fixture.attached_databases(), vec!["hr", "shop"]);
+    }
+
+    #[test]
+    fn oss_5_6_reads_the_parts_of_a_canonical_text() {
+        assert_eq!(source_parts("\"main\".\"a.b\""), ["main", "a.b"]);
+        assert_eq!(source_parts("\"a\"\"q\".b"), ["a\"q", "b"]);
+        assert_eq!(source_parts("shop.main.orders"), ["shop", "main", "orders"]);
+        let fixture = fixture(&["\"a\".\"b\".\"c\""]);
+        assert_eq!(fixture.attached_databases(), vec!["a"]);
     }
 
     #[test]

@@ -147,21 +147,46 @@ impl From<AdmissionError> for ParseError {
     }
 }
 
-/// `WQRY-01`: the query uses the former contract name or the former extension namespace; it
-/// is read as the new name (E1-2.4, CON-0.5).
+/// What a [`ParseWarning`] is about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParseWarningCode {
+    /// `WQRY-01`: the former contract name or the former extension namespace (E1-2.4,
+    /// CON-0.5).
+    FormerName,
+    /// `WQRY-03`: the deprecated `vendor_name: COMMON` of the compiler's extension entry
+    /// (MDL-2.6).
+    DeprecatedVendor,
+}
+
+impl ParseWarningCode {
+    /// The code as the specification writes it, such as `WQRY-01`.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::FormerName => "WQRY-01",
+            Self::DeprecatedVendor => "WQRY-03",
+        }
+    }
+}
+
+/// A warning of an admitted query: a deprecated form, read as its replacement (E1-2.4,
+/// MDL-2.6).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseWarning {
-    /// JSON Pointer of the former name: `/contract` or an extension's `data/namespace`.
+    /// What the warning is about.
+    pub kind: ParseWarningCode,
+    /// JSON Pointer of the deprecated form: `/contract`, an extension's `data/namespace` or its
+    /// `vendor_name`.
     pub pointer: String,
-    /// English description naming the former name and its replacement.
+    /// English description naming the deprecated form and its replacement.
     pub message: String,
 }
 
 impl ParseWarning {
-    /// The code as the specification writes it, `WQRY-01`.
+    /// The code as the specification writes it, such as `WQRY-01`.
     #[must_use]
     pub fn code(&self) -> &'static str {
-        "WQRY-01"
+        self.kind.as_str()
     }
 
     /// The diagnostic of the compiled plan's `warnings` (PLN-1), located in the query.

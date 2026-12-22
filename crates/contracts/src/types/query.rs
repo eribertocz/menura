@@ -101,10 +101,13 @@ pub struct AliasedMetric {
     pub alias: Option<String>,
 }
 
-/// The `vendor_name` value `COMMON`.
+/// The `vendor_name` of the compiler's extension entry (MDL-2.6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum VendorName {
-    /// The only value.
+    /// The compiler's own token.
+    #[serde(rename = "MENURA")]
+    Menura,
+    /// The deprecated token, read as `MENURA` until 2.0.0 (`WQRY-03`).
     #[serde(rename = "COMMON")]
     Common,
 }
@@ -124,7 +127,7 @@ pub enum Namespace {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Extension {
-    /// Always `COMMON`.
+    /// `MENURA`, or the deprecated `COMMON` (MDL-2.6).
     pub vendor_name: VendorName,
     /// The compiler's extension data.
     pub data: CompilerExtension,

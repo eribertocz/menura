@@ -12,7 +12,7 @@ query:
       - {"metric": "billed", "alias": "billed"}
       - {"metric": "billed_running", "alias": "billed_running"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "order_by": [{"output": "invoice_date", "direction": "desc", "nulls": "last"}], "limit": 2}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "order_by": [{"output": "invoice_date", "direction": "desc", "nulls": "last"}], "limit": 2}}
 expect:
   outcome: "plan"
   sql: win-plan-order-limit-001.sql

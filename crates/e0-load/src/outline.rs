@@ -1,6 +1,8 @@
 //! The names and references declared by the selected semantic model, read from the data tree
 //! once so that every substage that checks them works on the same located values.
 
+use std::borrow::Cow;
+
 use crate::cardinality::{Cardinality, cardinality};
 use crate::names::{Name, is_delimited};
 use crate::nodes::{items, member, text};
@@ -16,6 +18,30 @@ pub(crate) struct LocatedText<'document> {
     pub(crate) pointer: JsonPointer,
     /// Where it starts in the document text.
     pub(crate) location: Location,
+}
+
+/// A dataset `source` with where it is: a string as written, or the canonical text of a table
+/// source object (OSS-5.6).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct LocatedSource<'document> {
+    /// The text the source is read as: the string as written, or the canonical text of a table
+    /// source.
+    pub(crate) text: Cow<'document, str>,
+    /// Its JSON Pointer.
+    pub(crate) pointer: JsonPointer,
+    /// Where it starts in the document text.
+    pub(crate) location: Location,
+}
+
+impl LocatedSource<'_> {
+    /// The source as a located string, borrowed.
+    pub(crate) fn as_located(&self) -> LocatedText<'_> {
+        LocatedText {
+            text: &self.text,
+            pointer: self.pointer.clone(),
+            location: self.location,
+        }
+    }
 }
 
 /// A declared name or a name reference: its text and its normalized form.
@@ -48,7 +74,7 @@ pub(crate) struct DatasetOutline<'document> {
     /// Its name.
     pub(crate) name: Option<DeclaredName<'document>>,
     /// Its `source`.
-    pub(crate) source: Option<LocatedText<'document>>,
+    pub(crate) source: Option<LocatedSource<'document>>,
     /// Its fields, in document order.
     pub(crate) fields: Vec<ElementOutline<'document>>,
     /// Its dataset-scoped metrics (development format, section 4.5), in document order.
@@ -156,7 +182,7 @@ fn dataset(node: &Node, pointer: JsonPointer) -> DatasetOutline<'_> {
     let unique_keys_pointer = pointer.member("unique_keys");
     DatasetOutline {
         name: declared(node, &pointer, "name"),
-        source: located(node, &pointer, "source"),
+        source: located_source(node, &pointer),
         fields: elements(node, &pointer, "fields"),
         metrics: elements(node, &pointer, "metrics"),
         primary_key: member(node, "primary_key")
@@ -222,6 +248,36 @@ fn located<'document>(
         pointer: pointer.member(key),
         location: value.location,
     })
+}
+
+/// The `source` of the dataset `node`, located at `pointer`.
+fn located_source<'document>(
+    node: &'document Node,
+    pointer: &JsonPointer,
+) -> Option<LocatedSource<'document>> {
+    let value = member(node, "source")?;
+    Some(LocatedSource {
+        text: source_text(value)?,
+        pointer: pointer.member("source"),
+        location: value.location,
+    })
+}
+
+/// The text a dataset `source` value is read as (OSS-5.6): a string as written; for a table
+/// source object, `{kind: table, identifier: […]}`, its canonical text, each part an SQL
+/// delimited identifier with every `"` inside it doubled, the parts joined by `.`. `None` for
+/// any other value, which E0.b rejects.
+pub(crate) fn source_text(value: &Node) -> Option<Cow<'_, str>> {
+    if let Some(written) = text(Some(value)) {
+        return Some(Cow::Borrowed(written));
+    }
+    if text(member(value, "kind")) != Some("table") {
+        return None;
+    }
+    let parts: Option<Vec<String>> = items(member(value, "identifier"))
+        .map(|(_, part)| text(Some(part)).map(|part| format!("\"{}\"", part.replace('"', "\"\""))))
+        .collect();
+    Some(Cow::Owned(parts?.join(".")))
 }
 
 /// The string member `key` of `node`, as a declared name.

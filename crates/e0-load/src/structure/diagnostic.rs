@@ -30,6 +30,9 @@ pub(crate) enum StructureCode {
     /// `W0B-03`: a development-line `datatype` without a logical kind (OSS-5.2); its element is
     /// unusable.
     UnknownDatatype,
+    /// `W0B-04`: deprecated, an expression without `sql` compiled from its single `ANSI_SQL`
+    /// entry of `nonportable_dialects` (DEV-12); removed in 2.0.0.
+    DeprecatedDialectEntry,
 }
 
 impl StructureCode {
@@ -47,6 +50,7 @@ impl StructureCode {
             Self::OtherDialect => "W0B-01",
             Self::NoSingleAnsiSql => "W0B-02",
             Self::UnknownDatatype => "W0B-03",
+            Self::DeprecatedDialectEntry => "W0B-04",
         }
     }
 
@@ -55,7 +59,10 @@ impl StructureCode {
     pub(crate) fn is_warning(self) -> bool {
         matches!(
             self,
-            Self::OtherDialect | Self::NoSingleAnsiSql | Self::UnknownDatatype
+            Self::OtherDialect
+                | Self::NoSingleAnsiSql
+                | Self::UnknownDatatype
+                | Self::DeprecatedDialectEntry
         )
     }
 }

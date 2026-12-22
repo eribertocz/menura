@@ -115,19 +115,26 @@ fn model_at(document: &Node, format: OssieFormat, index: usize) -> Option<Select
     })
 }
 
-/// Sorts diagnostics in document order then by code, without repeating a code at one node.
+/// Sorts diagnostics in document order then by code. Schema violations that two keywords both
+/// report are already reported once ([`violations::schema_diagnostics`], OSS-5.5).
 fn sorted(document: &Node, mut diagnostics: Vec<StructureDiagnostic>) -> Vec<StructureDiagnostic> {
     diagnostics.sort_by_cached_key(|diagnostic| {
         (position(document, &diagnostic.pointer), diagnostic.code)
     });
     diagnostics
-        .dedup_by(|later, earlier| later.pointer == earlier.pointer && later.code == earlier.code);
-    diagnostics
 }
 
 #[cfg(test)]
+mod development_model_name_tests;
+#[cfg(test)]
 mod development_tests;
 #[cfg(test)]
+mod dialect_entry_tests;
+#[cfg(test)]
+mod model_selection_tests;
+#[cfg(test)]
 mod nonportable_tests;
+#[cfg(test)]
+mod source_tests;
 #[cfg(test)]
 mod tests;

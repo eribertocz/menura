@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "total_amount", "alias": "total_amount"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "orders", "to": "calendar", "relationships": ["order_date"]}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "orders", "to": "calendar", "relationships": ["order_date"]}]}}
 expect:
   outcome: "error"
   error: "E_AMBIGUOUS_PATH"
