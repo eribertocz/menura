@@ -25,6 +25,9 @@ pub enum TypingCode {
     MisplacedAggregate,
     /// `E0F-08`: a decimal multiplication whose scale exceeds 38.
     DecimalScaleOverflow,
+    /// `E0F-09`: a `REGEXP_LIKE` pattern outside the accepted regular expression syntax
+    /// (E0F-12.4).
+    InvalidPattern,
 }
 
 impl TypingCode {
@@ -39,6 +42,7 @@ impl TypingCode {
             Self::NotBoolean => "E0F-06",
             Self::MisplacedAggregate => "E0F-07",
             Self::DecimalScaleOverflow => "E0F-08",
+            Self::InvalidPattern => "E0F-09",
         }
     }
 }

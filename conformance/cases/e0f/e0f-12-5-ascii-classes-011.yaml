@@ -1,0 +1,18 @@
+id: e0f-12-5-ascii-classes-011
+rules: [E0F-12.5]
+model: regexp-like
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.text_id, texts.word_character, texts.decimal_digit, texts.folded_e_acute]
+    metrics:
+      - {metric: text_count, alias: text_count}
+    filter: "texts.text_id IN (1, 6, 7, 8)"
+expect:
+  outcome: plan
+  sql_clickhouse: e0f-12-5-ascii-classes-011.clickhouse.sql
+  rows: e0f-12-5-ascii-classes-011.csv
+  row_order: any

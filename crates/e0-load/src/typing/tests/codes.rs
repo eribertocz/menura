@@ -1,4 +1,4 @@
-//! The typing codes `E0F-03` to `E0F-08`, `W0F-01`, CAT-4.3, E0F-4.1 and E0E-3.7.
+//! The typing codes `E0F-03` to `E0F-09`, `W0F-01`, CAT-4.3, E0F-4.1 and E0E-3.7.
 
 use super::*;
 use crate::typing::TYPING_WARNING;

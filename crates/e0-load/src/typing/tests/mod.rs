@@ -1,4 +1,4 @@
-//! Typing: E0F-3, E0F-4.1, E0F-5, E0F-5a, E0F-6.1, E0F-7.1, `E0F-03` to `E0F-08`, `W0F-01`,
+//! Typing: E0F-3, E0F-4.1, E0F-5, E0F-5a, E0F-6.1, E0F-7.1, `E0F-03` to `E0F-09`, `W0F-01`,
 //! CAT-4.3 and E0E-3.7.
 //!
 //! The model document and catalog schema of the `e0-typing` conformance model are read here at

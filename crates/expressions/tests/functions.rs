@@ -11,7 +11,7 @@ use menura_model::expression::{
 use support::{assert_code, assert_parses, call, column, integer, text, tree};
 
 /// Every plain function of E0F-10 with an accepted argument count.
-const PLAIN_CALLS: [&str; 52] = [
+const PLAIN_CALLS: [&str; 53] = [
     "YEAR(d)",
     "QUARTER(d)",
     "MONTH(d)",
@@ -40,6 +40,7 @@ const PLAIN_CALLS: [&str; 52] = [
     "CONTAINS(s, a)",
     "STARTSWITH(s, a)",
     "ENDSWITH(s, a)",
+    "REGEXP_LIKE(s, 'a')",
     "ABS(x)",
     "SIGN(x)",
     "FLOOR(x)",
@@ -217,13 +218,9 @@ fn e0f_11_1_other_targets_are_outside_the_subset() {
 }
 
 #[test]
-fn dev_10_regexp_like_and_millisecond_are_left_out() {
+fn dev_10_millisecond_is_left_out() {
     assert_code(
         ExpressionCode::OutsideSubset,
-        &[
-            "REGEXP_LIKE(s, '^a')",
-            "EXTRACT(MILLISECOND FROM t)",
-            "DATE_PART('millisecond', t)",
-        ],
+        &["EXTRACT(MILLISECOND FROM t)", "DATE_PART('millisecond', t)"],
     );
 }

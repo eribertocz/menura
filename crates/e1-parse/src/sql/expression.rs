@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_expressions::{
-    ExpressionCode, ExpressionError, ExpressionErrorKind, check_grammar, number_literals, parse,
+    ExpressionCode, ExpressionError, ExpressionErrorKind, check_grammar, located_literals, parse,
     parse_with_literal_spans,
 };
 use menura_model::expression::Expression;
@@ -31,7 +31,7 @@ pub(super) struct SqlExpression {
     pub(super) start: usize,
     /// The text as written.
     pub(super) text: String,
-    /// The offset in the SQL text of each number literal of the tree, in written order; empty
+    /// The offset in the SQL text of each located literal of the tree (E0F-3.1, E0F-12.4), in written order; empty
     /// when the tree has none or does not parse.
     pub(super) literal_offsets: Vec<usize>,
     /// The offset of the first reference of more than two parts, whose `E0F-02` is `EQRY-05`
@@ -134,14 +134,14 @@ pub(super) fn parse_expression(
     })
 }
 
-/// The offset in the SQL text of each number literal of `parsed`, a tree and the spans of its
+/// The offset in the SQL text of each located literal of `parsed`, a tree and the spans of its
 /// literals within a text that starts at byte `start`; empty when they do not match.
 fn literal_offsets(
     parsed: Option<&(Expression, Vec<menura_expressions::Span>)>,
     start: usize,
 ) -> Vec<usize> {
     match parsed {
-        Some((tree, spans)) if number_literals(tree).len() == spans.len() => {
+        Some((tree, spans)) if located_literals(tree).len() == spans.len() => {
             spans.iter().map(|span| start + span.start).collect()
         }
         _ => Vec::new(),

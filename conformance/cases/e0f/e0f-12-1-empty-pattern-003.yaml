@@ -1,0 +1,18 @@
+id: e0f-12-1-empty-pattern-003
+rules: [E0F-12.1, E0F-12.2]
+model: regexp-like
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.text_id]
+    metrics:
+      - {metric: text_count, alias: text_count}
+    filter: "REGEXP_LIKE(texts.name, '')"
+expect:
+  outcome: plan
+  sql_clickhouse: e0f-12-1-empty-pattern-003.clickhouse.sql
+  rows: e0f-12-1-empty-pattern-003.csv
+  row_order: any
