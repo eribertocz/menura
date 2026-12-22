@@ -7,8 +7,10 @@
 
 #![cfg(test)]
 
+mod internal_model;
 mod support;
 
+use internal_model::{internal_model, model_hash};
 use menura_core::{
     Compilation, CompileOptions, CompileResult, Dialect, Handle, LoadOptions, compile,
     dependencies, explain, integrity_checks, migrate,
@@ -60,7 +62,7 @@ fn compiled(handle: &Handle, text: &str) -> Compilation {
 #[test]
 fn sid_1_1_an_id_changes_no_compilation_result() {
     let (with, without) = handles();
-    assert_ne!(with.model().hash(), without.model().hash());
+    assert_ne!(model_hash(&with), model_hash(&without));
     let mut plans = 0;
     for (index, text) in QUERIES.iter().enumerate() {
         let (found, expected) = (compiled(&with, text), compiled(&without, text));
@@ -71,8 +73,8 @@ fn sid_1_1_an_id_changes_no_compilation_result() {
         let (Some(mut found_audit), Some(expected_audit)) = (found.audit, expected.audit) else {
             panic!("every compilation has an audit record");
         };
-        assert_eq!(found_audit.inputs.model, with.model().hash().clone());
-        assert_eq!(expected_audit.inputs.model, without.model().hash().clone());
+        assert_eq!(found_audit.inputs.model, model_hash(&with));
+        assert_eq!(expected_audit.inputs.model, model_hash(&without));
         found_audit.inputs.model = expected_audit.inputs.model.clone();
         assert_eq!(found_audit, expected_audit, "query {index}");
         let explained = |handle: &Handle| {
@@ -179,22 +181,21 @@ fn sid_3_4_an_id_is_outside_every_definition_hash() {
 fn biz_5_2_business_metadata_is_outside_every_definition_hash() {
     let (with, without) = handles();
     assert_eq!(definition_hashes(&with), definition_hashes(&without));
-    let summary_hashes = |handle: &Handle| -> Vec<String> {
-        handle
-            .model()
+    let summary_hashes = |model: &str| -> Vec<String> {
+        internal_model(model.as_bytes(), CATALOG.as_bytes())
             .parts()
             .summaries
             .iter()
             .map(|summary| summary.definition_hash.to_string())
             .collect()
     };
-    assert_eq!(summary_hashes(&with), summary_hashes(&without));
+    assert_eq!(summary_hashes(WITH), summary_hashes(WITHOUT));
 }
 
 #[test]
 fn biz_5_1_business_metadata_is_in_the_model_hash() {
     let (with, without) = handles();
-    assert_ne!(with.model().hash(), without.model().hash());
+    assert_ne!(model_hash(&with), model_hash(&without));
     let only_ids = WITH
         .split('\n')
         .map(|line| match line.find(r#", "business": "#) {
@@ -205,6 +206,6 @@ fn biz_5_1_business_metadata_is_in_the_model_hash() {
         .join("\n");
     assert!(!only_ids.contains(r#""business""#));
     let ids = handle_with(&only_ids, CATALOG, None, &LoadOptions::default());
-    assert_ne!(ids.model().hash(), with.model().hash());
-    assert_ne!(ids.model().hash(), without.model().hash());
+    assert_ne!(model_hash(&ids), model_hash(&with));
+    assert_ne!(model_hash(&ids), model_hash(&without));
 }

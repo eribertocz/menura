@@ -64,7 +64,7 @@ use temporal_checks::temporal_orphans_sql;
 ///
 /// let handle = load(model, catalog_schema, None, &LoadOptions::default()).unwrap();
 /// let document = integrity_checks(&handle, Dialect::Duckdb).unwrap();
-/// assert_eq!(document.model_hash, *handle.model().hash());
+/// assert_eq!(document.dialect, Dialect::Duckdb);
 /// ```
 pub fn integrity_checks(
     handle: &Handle,

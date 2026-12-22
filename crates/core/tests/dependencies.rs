@@ -3,8 +3,10 @@
 //! `cfg(test)` marks the helpers as test code, where `unwrap` and `panic!` are allowed
 //! (clippy.toml).
 
+mod internal_model;
 mod support;
 
+use internal_model::internal_model;
 use menura_contracts::{ContractKind, validate_structure};
 use menura_core::{
     ChangeKind, ElementDependencies, Handle, LoadOptions, MetricDependencies, MetricKind,
@@ -116,7 +118,10 @@ fn dep_1_the_document_follows_its_schema_and_round_trips() {
 fn dep_2_metrics_carry_their_kind_and_the_document_its_model_hash() {
     let handle = handle_with(CONTEXT_MODEL, CONTEXT_SCHEMA, None, &LoadOptions::default());
     let document = dependencies(&handle).unwrap();
-    assert_eq!(&document.model_hash, handle.model().hash());
+    assert_eq!(
+        &document.model_hash,
+        internal_model(CONTEXT_MODEL.as_bytes(), CONTEXT_SCHEMA.as_bytes()).hash()
+    );
     assert_eq!(metric(&document, "metric:BILLED").kind, MetricKind::Base);
     assert_eq!(
         metric(&document, "metric:BILLED_CHANGE").kind,
@@ -134,7 +139,10 @@ fn dep_3_1_every_element_is_listed_without_policy_conditions() {
     let document = dependencies(&handle).unwrap();
     assert_eq!(
         document.datasets.len(),
-        handle.model().parts().datasets.len()
+        internal_model(LINEAGE_MODEL.as_bytes(), LINEAGE_SCHEMA.as_bytes())
+            .parts()
+            .datasets
+            .len()
     );
     assert_eq!(objects(&document.policies), ["policy:STORES.NORTH_ONLY"]);
     let text = serde_json::to_string(&document).unwrap();

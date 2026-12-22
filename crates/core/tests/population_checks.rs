@@ -4,6 +4,9 @@
 
 #![cfg(test)]
 
+mod internal_model;
+
+use internal_model::internal_model;
 use menura_contracts::types::descriptions::{
     Binding, BoundParameter, CheckKind, CheckParameter, IntegrityCheck, TextLogicalType,
 };
@@ -71,9 +74,9 @@ fn e0h_4_3_population_and_semi_additive_checks_sorted_by_check_id() {
 fn chk_2_each_check_has_its_kind_target_and_recorded_hash() {
     let handle = handle();
     let document = integrity_checks(&handle, Dialect::Duckdb).unwrap();
+    let model = internal_model(MODEL.as_bytes(), CATALOG_SCHEMA.as_bytes());
     for generated in &document.checks {
-        let recorded = handle
-            .model()
+        let recorded = model
             .parts()
             .checks
             .iter()
@@ -207,16 +210,11 @@ fn chk_2_the_same_model_gives_the_same_document() {
 
 #[test]
 fn chk_6_5_a_metric_reading_over_or_entity_from_a_reached_dataset_has_no_check() {
-    let handle = load(
-        include_bytes!("fixtures/reached-snapshot/model.yaml"),
-        include_bytes!("fixtures/reached-snapshot/catalog-schema.json"),
-        None,
-        &LoadOptions::default(),
-    )
-    .unwrap();
+    let model = include_bytes!("fixtures/reached-snapshot/model.yaml");
+    let catalog_schema = include_bytes!("fixtures/reached-snapshot/catalog-schema.json");
+    let handle = load(model, catalog_schema, None, &LoadOptions::default()).unwrap();
     assert!(
-        handle
-            .model()
+        internal_model(model, catalog_schema)
             .parts()
             .checks
             .iter()
