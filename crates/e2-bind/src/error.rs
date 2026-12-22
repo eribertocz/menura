@@ -35,11 +35,11 @@ pub enum BindCode {
     /// The query error code of an element marked unusable in E0, such as `E0D-03` (row 12a,
     /// E0-4).
     Unusable(DiagnosticCode),
-    /// The E0.f code of a typing problem in a filter, `E0F-03` to `E0F-08`; `E0F-06` for a
+    /// The E0.f code of a typing problem in a filter, `E0F-03` to `E0F-09`; `E0F-06` for a
     /// filter that is not boolean (row 12b, E2-3.6).
     FilterType(TypingCode),
     /// The E0.f code of a typing problem in a SQL `SELECT` item over `AGG(…)` terms,
-    /// `E0F-03` to `E0F-08` (row 12b, E1-4.2).
+    /// `E0F-03` to `E0F-09` (row 12b, E1-4.2).
     ItemType(TypingCode),
     /// `E2-01`: a time grain or a date range on a field that is not a time field (E2-3.4).
     NotTimeField,

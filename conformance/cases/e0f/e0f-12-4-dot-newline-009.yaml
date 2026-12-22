@@ -1,0 +1,18 @@
+id: e0f-12-4-dot-newline-009
+rules: [E0F-12.4, E6-5.8, E6-7.18]
+model: regexp-like
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.text_id, texts.dot_default, texts.dot_all]
+    metrics:
+      - {metric: text_count, alias: text_count}
+    filter: "texts.text_id IN (1, 5)"
+expect:
+  outcome: plan
+  sql_clickhouse: e0f-12-4-dot-newline-009.clickhouse.sql
+  rows: e0f-12-4-dot-newline-009.csv
+  row_order: any

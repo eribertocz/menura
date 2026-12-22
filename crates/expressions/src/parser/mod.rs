@@ -123,8 +123,8 @@ pub fn parse_filter(text: &str) -> Result<FilterExpression, ExpressionError> {
 }
 
 /// Parses `ANSI_SQL` expression text as [`parse`] does, and returns with the tree the span of
-/// each of its number literals in the text, in written order: the order of
-/// [`number_literals`](crate::number_literals), so that a problem located at a literal can be
+/// each of its located literals in the text, in written order: the order of
+/// [`located_literals`](crate::located_literals), so that a problem located at a literal can be
 /// located in the text (E0F-3.1).
 ///
 /// # Errors
@@ -157,8 +157,12 @@ struct Parser<'text> {
     windowed_calls: Option<Vec<WindowedCall>>,
     /// Whether the constructs outside the subset are rejected or only read.
     reading: Reading,
-    /// The spans of the number literals read so far, in written order.
+    /// The spans of the located literals read so far, in written order: the number literals
+    /// and the patterns of `REGEXP_LIKE` (E0F-3.1, E0F-12.4).
     literal_spans: Vec<Span>,
+    /// The span of the last text literal read, which is a pattern when it ends a
+    /// `REGEXP_LIKE` call.
+    last_text_span: Option<Span>,
 }
 
 /// What the parser checks.
@@ -180,6 +184,7 @@ impl<'text> Parser<'text> {
             windowed_calls,
             reading: Reading::Subset,
             literal_spans: Vec::new(),
+            last_text_span: None,
         }
     }
 

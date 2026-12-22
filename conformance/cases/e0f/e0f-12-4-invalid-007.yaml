@@ -1,0 +1,16 @@
+id: e0f-12-4-invalid-007
+rules: [E0F-12.4, E0F-09, E0F-8]
+model: regexp-like-invalid
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.unclosed_group]
+    metrics:
+      - {metric: text_count, alias: text_count}
+expect:
+  outcome: error
+  error: E0F-09
+  warnings: [W0F-01]

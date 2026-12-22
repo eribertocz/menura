@@ -109,6 +109,10 @@ enum Family {
     Conditional,
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "a flat table with one arm per scalar function of E0F-10; a fallback arm would hide the family of a new function"
+)]
 fn family(function: ScalarFunction) -> Family {
     match function {
         ScalarFunction::Year
@@ -136,7 +140,8 @@ fn family(function: ScalarFunction) -> Family {
         | ScalarFunction::Position
         | ScalarFunction::Contains
         | ScalarFunction::StartsWith
-        | ScalarFunction::EndsWith => Family::Text,
+        | ScalarFunction::EndsWith
+        | ScalarFunction::RegexpLike => Family::Text,
         ScalarFunction::If
         | ScalarFunction::Nullif
         | ScalarFunction::Coalesce

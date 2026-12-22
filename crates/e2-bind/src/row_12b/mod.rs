@@ -1,5 +1,5 @@
 //! Row 12b of E2-5, in its order: the type of each SQL `SELECT` item over `AGG(…)` terms
-//! (`E0F-03` to `E0F-08`, E1-4.2), the type of each filter (`E0F-03` to `E0F-08`, E2-3.6),
+//! (`E0F-03` to `E0F-09`, E1-4.2), the type of each filter (`E0F-03` to `E0F-09`, E2-3.6),
 //! `E2-01`, `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, `E_INVALID_QUERY` (a relative
 //! range outside the years 0001–9999), `EQRY-04`, `EQRY-14`. Each check runs over every element
 //! before the next one.
@@ -36,7 +36,7 @@ pub(crate) struct Row12bBindings {
     pub(crate) rankings: Vec<BoundRanking>,
 }
 
-/// The conditions typed as filters, in query order, each with where its number literals are
+/// The conditions typed as filters, in query order, each with where its located literals are
 /// written: the `ON` condition of each join (SQJ-2.5, SQJ-3.5), then the filters (E2-3.6).
 fn typed_conditions<'query>(
     query: &'query AuthorizedQuery,
