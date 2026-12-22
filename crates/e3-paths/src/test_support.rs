@@ -4,8 +4,8 @@ use menura_contracts::Sha256Hash;
 use menura_model::expression::{AggregateCall, Expression, Literal};
 use menura_model::internal_model::{
     Additivity, Component, Dataset, DecomposabilityClass, Descriptions, FieldPath, GraphEdge,
-    InternalModel, Metric, MetricClassification, ModelParts, NormalizedName, RelationshipGraph,
-    SourceLocation,
+    InternalModel, Metric, MetricClassification, ModelParts, NormalizedName, PathCount,
+    Reachability, RelationshipGraph, SourceLocation,
 };
 use menura_representations::bound_query::{
     AuthorizedSubgraph, BoundDimension, BoundDimensionKind, BoundFilter, BoundMetric,
@@ -102,7 +102,7 @@ pub(crate) fn connected_model(
     metrics: Vec<Metric>,
     edges: &[(&str, &str, &str)],
 ) -> InternalModel {
-    let edges = edges
+    let edges: Vec<GraphEdge> = edges
         .iter()
         .map(|(relationship, from, to)| GraphEdge {
             relationship: name(relationship),
@@ -112,6 +112,7 @@ pub(crate) fn connected_model(
         })
         .collect();
     let graph = RelationshipGraph {
+        reachability: reachability(&datasets, &edges),
         edges,
         ..RelationshipGraph::default()
     };
@@ -207,4 +208,46 @@ pub(crate) fn subgraph(relationships: &[&str]) -> AuthorizedSubgraph {
             .map(|relationship| name(relationship))
             .collect(),
     )
+}
+
+/// The reachability of `edges` over `datasets` and the datasets the edges join, as E0 computes
+/// it (E0E-6); every path count is one, since E3 reads only whether a dataset is reached.
+fn reachability(datasets: &[Dataset], edges: &[GraphEdge]) -> Reachability {
+    let mut names: Vec<NormalizedName> = datasets
+        .iter()
+        .map(|dataset| dataset.name.clone())
+        .chain(
+            edges
+                .iter()
+                .flat_map(|edge| [edge.from.clone(), edge.to.clone()]),
+        )
+        .collect();
+    names.sort();
+    names.dedup();
+    let position = |name: &NormalizedName| names.binary_search(name).ok();
+    let reached: Vec<Vec<(usize, PathCount)>> = names
+        .iter()
+        .map(|source| {
+            let mut seen = vec![false; names.len()];
+            let mut pending = vec![source];
+            while let Some(dataset) = pending.pop() {
+                for edge in edges.iter().filter(|edge| &edge.from == dataset) {
+                    let unseen = position(&edge.to).and_then(|next| seen.get_mut(next));
+                    if let Some(slot) = unseen
+                        && !*slot
+                        && &edge.to != source
+                    {
+                        *slot = true;
+                        pending.push(&edge.to);
+                    }
+                }
+            }
+            seen.iter()
+                .enumerate()
+                .filter(|(_, reached)| **reached)
+                .map(|(index, _)| (index, PathCount::One))
+                .collect()
+        })
+        .collect();
+    Reachability::new(names, &reached)
 }

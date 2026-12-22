@@ -17,6 +17,7 @@ mod names;
 mod nodes;
 mod outline;
 mod pointer;
+mod pointer_positions;
 mod read;
 mod references;
 mod relationships;

@@ -57,22 +57,17 @@ pub(super) fn dataset(assembly: &Assembly<'_, '_>, outline: &DatasetOutline<'_>)
 
 fn access(assembly: &Assembly<'_, '_>, pointer: &JsonPointer) -> Option<DatasetAccess> {
     assembly
-        .input
-        .access
-        .datasets
-        .iter()
-        .find(|access| access.dataset == *pointer)
+        .dataset_access(pointer)
         .and_then(|access| access.access.as_ref())
         .map(dataset_access)
 }
 
 fn row_policies(assembly: &Assembly<'_, '_>, pointer: &JsonPointer) -> Vec<RowPolicy> {
-    let policies = &assembly.input.extensions.security.policies;
     by_name(
-        policies
+        assembly
+            .row_policies(pointer)
             .iter()
-            .filter(|policy| policy.dataset == *pointer)
-            .map(row_policy),
+            .map(|policy| row_policy(policy)),
         |policy| &policy.name,
     )
 }
@@ -83,11 +78,10 @@ fn populations(
     pointer: &JsonPointer,
     fields: &[Field],
 ) -> Vec<Population> {
-    let declared = &assembly.input.extensions.populations;
     by_name(
-        declared
+        assembly
+            .populations(pointer)
             .iter()
-            .filter(|population| population.dataset == *pointer)
             .map(|declared| population(declared, fields)),
         |population| &population.name,
     )

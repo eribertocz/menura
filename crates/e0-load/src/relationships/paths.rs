@@ -11,7 +11,11 @@
 //!
 //! So `v` has more than one path exactly when some dataset on its dominator chain, other than
 //! `s`, has two usable edges into it. With the dominator tree, each source costs O(E log V).
+//!
+//! A graph without a cycle gives the same result by sets of datasets, for every source at once
+//! (see [`super::acyclic`]); the dominator trees are built only for a graph with a cycle.
 
+use super::acyclic::{AcyclicReach, acyclic_reachability};
 use super::dominators::DominatorTree;
 use super::output::{DatasetIndex, DatasetPair, PathCount, Reachable, RelationshipGraph};
 
@@ -29,10 +33,14 @@ pub(crate) fn reachability(graph: &RelationshipGraph) -> (Vec<Vec<Reachable>>, V
             list.push(edge.from.0);
         }
     }
+    let acyclic = acyclic_reachability(&successors);
     let mut reachable = Vec::with_capacity(size);
     let mut several_paths = Vec::new();
     for source in 0..size {
-        let from_source = from(source, &successors, &predecessors);
+        let from_source = match acyclic.as_ref().and_then(|reach| reach.get(source)) {
+            Some(reach) => from_acyclic(reach),
+            None => by_dominators(source, &successors, &predecessors),
+        };
         several_paths.extend(
             from_source
                 .iter()
@@ -47,8 +55,17 @@ pub(crate) fn reachability(graph: &RelationshipGraph) -> (Vec<Vec<Reachable>>, V
     (reachable, several_paths)
 }
 
-/// The datasets reached from `source`, in graph order, with their path count.
-fn from(source: usize, successors: &[Vec<usize>], predecessors: &[Vec<usize>]) -> Vec<Reachable> {
+/// The datasets reached from `source`, in graph order, with their path count, read from the
+/// dominator tree of `source`, which holds with or without a cycle. A source with no edge
+/// reaches nothing, without building a dominator tree over every dataset.
+pub(super) fn by_dominators(
+    source: usize,
+    successors: &[Vec<usize>],
+    predecessors: &[Vec<usize>],
+) -> Vec<Reachable> {
+    if successors.get(source).is_none_or(Vec::is_empty) {
+        return Vec::new();
+    }
     let tree = DominatorTree::new(source, successors, predecessors);
     let mut several = vec![false; successors.len()];
     for &vertex in tree.reached().iter().skip(1) {
@@ -84,4 +101,20 @@ fn from(source: usize, successors: &[Vec<usize>], predecessors: &[Vec<usize>]) -
         .collect();
     reached.sort_by_key(|reached| reached.dataset);
     reached
+}
+
+/// The datasets `reach` reaches, in graph order, with their path count.
+fn from_acyclic(reach: &AcyclicReach) -> Vec<Reachable> {
+    reach
+        .reached
+        .members()
+        .map(|vertex| Reachable {
+            dataset: DatasetIndex(vertex),
+            paths: if reach.several.contains(vertex) {
+                PathCount::Several
+            } else {
+                PathCount::One
+            },
+        })
+        .collect()
 }
