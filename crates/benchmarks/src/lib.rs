@@ -30,6 +30,7 @@ mod catalog_document;
 mod datasets;
 mod error;
 mod inputs;
+mod lattice;
 mod metrics;
 mod model_document;
 mod model_shape;
@@ -44,8 +45,9 @@ pub use callgrind::{count_compilation, total_instructions};
 pub use catalog_document::catalog_schema_document;
 pub use error::BenchmarkError;
 pub use inputs::{ModelInputs, compile_query};
+pub use lattice::{lattice_inputs, lattice_query};
 pub use model_document::model_document;
-pub use model_shape::ModelShape;
+pub use model_shape::{ModelShape, SweepSize};
 pub use queries::{
     BenchmarkQuery, SWEEP_ITEMS, reference_queries, security_context_document, sweep_query,
 };

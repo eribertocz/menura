@@ -7,13 +7,17 @@ use crate::model_shape::ModelShape;
 /// field, sorted by source. The same shape always gives the same bytes (R4).
 #[must_use]
 pub fn catalog_schema_document(shape: &ModelShape) -> Vec<u8> {
-    let mut all = datasets(shape);
+    render_catalog_schema(shape.name, datasets(shape))
+}
+
+/// The catalog schema document of the model `name` with these datasets, as bytes: one
+/// relation per dataset, sorted by source.
+pub(crate) fn render_catalog_schema(name: &str, mut all: Vec<Dataset>) -> Vec<u8> {
     all.sort_by(|left, right| left.name.cmp(&right.name));
     let relations: Vec<String> = all.iter().map(relation).collect();
     format!(
         r#"{{"contract": "menura.catalog_schema", "contract_version": "1.1.0", "document_id": {{"origin": "benchmarks:{name}", "snapshot": "{name}"}}, "engine": {{"name": "duckdb", "version": "2.0.0"}}, "relations": [{}]}}"#,
         relations.join(", "),
-        name = shape.name
     )
     .into_bytes()
 }

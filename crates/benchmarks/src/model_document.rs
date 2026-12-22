@@ -7,18 +7,34 @@ use crate::model_shape::ModelShape;
 /// The model document of `shape`, as bytes. The same shape always gives the same bytes (R4).
 #[must_use]
 pub fn model_document(shape: &ModelShape) -> Vec<u8> {
-    let mut text = header(shape);
+    render_model(
+        shape.name,
+        &datasets(shape),
+        &relationships(shape),
+        &metrics(shape),
+    )
+}
+
+/// The model document named `name` with these datasets, many-to-one relationships
+/// (`from`, `to`, joined on the key column of `to`) and metrics, as bytes.
+pub(crate) fn render_model(
+    name: &str,
+    datasets: &[Dataset],
+    relationships: &[(String, String)],
+    metrics: &[Metric],
+) -> Vec<u8> {
+    let mut text = header(name);
     text.push_str("    datasets:\n");
-    for dataset in datasets(shape) {
-        text.push_str(&dataset_text(&dataset));
+    for dataset in datasets {
+        text.push_str(&dataset_text(dataset));
     }
     text.push_str("    relationships:\n");
-    for (from, to) in relationships(shape) {
-        text.push_str(&relationship_text(&from, &to));
+    for (from, to) in relationships {
+        text.push_str(&relationship_text(from, to));
     }
     text.push_str("    metrics:\n");
-    for metric in metrics(shape) {
-        text.push_str(&metric_text(&metric));
+    for metric in metrics {
+        text.push_str(&metric_text(metric));
     }
     text.into_bytes()
 }
@@ -28,11 +44,11 @@ fn quoted(text: &str) -> String {
     format!("'{}'", text.replace('\'', "''"))
 }
 
-fn header(shape: &ModelShape) -> String {
+fn header(name: &str) -> String {
     let security = r#"{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": [{"name": "regions", "type": "list<text>"}]}}"#;
     format!(
         "version: \"0.1.1\"\nsemantic_model:\n  - name: {}\n    description: 'A generated benchmark model (R5)'\n    custom_extensions:\n      - vendor_name: COMMON\n        data: {}\n",
-        shape.name,
+        name,
         quoted(security)
     )
 }

@@ -65,6 +65,25 @@ impl ModelShape {
         }
     }
 
+    /// The sweep model M(f) of R8: every count of the R1 model multiplied by the factor of
+    /// `size`, so M(1) is the R1 model and M(10) has 5,000 datasets.
+    #[must_use]
+    pub const fn sweep(size: SweepSize) -> Self {
+        let r1 = Self::r1();
+        let factor = size.factor();
+        Self {
+            name: size.model_name(),
+            star_datasets: r1.star_datasets * factor,
+            chain_datasets: r1.chain_datasets * factor,
+            total_fields: r1.total_fields * factor,
+            base_metrics: r1.base_metrics * factor,
+            derived_metrics: r1.derived_metrics * factor,
+            semi_additive_metrics: r1.semi_additive_metrics * factor,
+            context_metrics: r1.context_metrics * factor,
+            row_policy_datasets: r1.row_policy_datasets * factor,
+        }
+    }
+
     /// Every dataset of the model, summaries included.
     #[must_use]
     pub const fn datasets(&self) -> usize {
@@ -75,5 +94,77 @@ impl ModelShape {
     #[must_use]
     pub const fn metrics(&self) -> usize {
         self.base_metrics + self.derived_metrics + self.semi_additive_metrics + self.context_metrics
+    }
+}
+
+/// One size f of the model-size sweep of R8: the factor every R1 count is multiplied by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SweepSize {
+    /// f = 1: the R1 model.
+    One,
+    /// f = 2.
+    Two,
+    /// f = 4.
+    Four,
+    /// f = 10.
+    Ten,
+}
+
+impl SweepSize {
+    /// Every size of the sweep, in increasing order (R9 compares consecutive ones).
+    pub const ALL: [Self; 4] = [Self::One, Self::Two, Self::Four, Self::Ten];
+
+    /// The factor f.
+    #[must_use]
+    pub const fn factor(self) -> usize {
+        match self {
+            Self::One => 1,
+            Self::Two => 2,
+            Self::Four => 4,
+            Self::Ten => 10,
+        }
+    }
+
+    /// The size whose factor is `factor`, if the sweep has one.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use menura_benchmarks::SweepSize;
+    ///
+    /// assert_eq!(SweepSize::of_factor(4), Some(SweepSize::Four));
+    /// assert_eq!(SweepSize::of_factor(3), None);
+    /// ```
+    #[must_use]
+    pub fn of_factor(factor: usize) -> Option<Self> {
+        Self::ALL.into_iter().find(|size| size.factor() == factor)
+    }
+
+    /// The name of the semantic model M(f): the R1 model's name for f = 1.
+    #[must_use]
+    pub const fn model_name(self) -> &'static str {
+        match self {
+            Self::One => "benchmark_r1",
+            Self::Two => "benchmark_m02",
+            Self::Four => "benchmark_m04",
+            Self::Ten => "benchmark_m10",
+        }
+    }
+
+    /// The name of the lattice model L(16f).
+    #[must_use]
+    pub const fn lattice_name(self) -> &'static str {
+        match self {
+            Self::One => "lattice_016",
+            Self::Two => "lattice_032",
+            Self::Four => "lattice_064",
+            Self::Ten => "lattice_160",
+        }
+    }
+
+    /// The number of layers k = 16f of the lattice model L(16f).
+    #[must_use]
+    pub const fn lattice_layers(self) -> usize {
+        16 * self.factor()
     }
 }
