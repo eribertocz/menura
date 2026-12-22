@@ -10,6 +10,7 @@
 
 mod additivity_error;
 mod body;
+mod catalog_index;
 mod check;
 mod check_types;
 mod comparison_trace;
@@ -64,6 +65,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use crate::body::{SelectBody, statement};
+use crate::catalog_index::CatalogIndex;
 use crate::expression::Environment;
 use crate::steps::{StepWriter, pass_through};
 
@@ -86,7 +88,7 @@ pub fn generate_sql(
     security: &AdmittedSecurityContext,
 ) -> Result<GeneratedSql, GenerateError> {
     let environment = Environment {
-        catalog,
+        catalog: CatalogIndex::new(catalog),
         model,
         security: Some(security),
         time: Some(query.time()),

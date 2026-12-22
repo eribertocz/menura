@@ -18,7 +18,7 @@ use menura_representations::bound_query::{
     BoundDimensionKind, BoundMetricKind, BoundQuery, MetricPath,
 };
 use menura_representations::columns::OutputColumn;
-use menura_representations::logical_plan::{Operation, PlanNode};
+use menura_representations::logical_plan::{Operation, PlanNode, VisitedNodes};
 use menura_representations::origin::{Origin, QueryLocation};
 
 use crate::error::GenerateError;
@@ -67,8 +67,7 @@ fn check_outer_joins(plan: &PlanNode, query: &BoundQuery) -> Result<(), Generate
         return Ok(());
     };
     let mut refused: Option<(usize, &PlanNode)> = None;
-    let mut pending = vec![plan];
-    while let Some(node) = pending.pop() {
+    for node in plan.distinct_nodes() {
         if let Operation::RelationJoin {
             left,
             right,
@@ -89,7 +88,6 @@ fn check_outer_joins(plan: &PlanNode, query: &BoundQuery) -> Result<(), Generate
                 refused = Some((*relation, node));
             }
         }
-        pending.extend(node.inputs());
     }
     match refused {
         Some((relation, node)) => Err(GenerateError::InexpressibleJoin {
@@ -252,7 +250,7 @@ fn metric_subject(kind: &BoundMetricKind) -> Option<String> {
 /// (VAL-2.23); then at the origin of the first node that returns a column of such a type.
 fn check_plan(plan: &PlanNode, needs: &Needs<'_>) -> Result<(), GenerateError> {
     let mut nodes = Vec::new();
-    post_order(plan, &mut nodes);
+    post_order(plan, &mut VisitedNodes::default(), &mut nodes);
     for node in &nodes {
         check_node_open_end(node, needs.model)?;
         let Operation::Scan { dataset, .. } = node.operation() else {
@@ -303,10 +301,18 @@ fn dataset_needs(needs: &Needs<'_>, dataset: &Dataset, node: &PlanNode) -> bool 
         })
 }
 
-/// The nodes of `plan` in depth-first post-order, inputs in operand order (E6-4.12).
-fn post_order<'plan>(plan: &'plan PlanNode, nodes: &mut Vec<&'plan PlanNode>) {
+/// The nodes of `plan` in depth-first post-order, inputs in operand order, a node read twice
+/// at its first reader only, as its steps are emitted (E6-4.12).
+fn post_order<'plan>(
+    plan: &'plan PlanNode,
+    visited: &mut VisitedNodes,
+    nodes: &mut Vec<&'plan PlanNode>,
+) {
+    if !visited.first_visit(plan) {
+        return;
+    }
     for input in plan.inputs() {
-        post_order(input, nodes);
+        post_order(input, visited, nodes);
     }
     nodes.push(plan);
 }

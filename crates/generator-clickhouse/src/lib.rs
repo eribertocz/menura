@@ -31,6 +31,7 @@
 
 mod additivity_error;
 mod body;
+mod catalog_index;
 mod check;
 mod comparison_trace;
 mod coverage;
@@ -88,6 +89,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use crate::body::{SelectBody, statement};
+use crate::catalog_index::CatalogIndex;
 use crate::expressible::check_query;
 use crate::expression::Environment;
 use crate::steps::{StepWriter, pass_through};
@@ -116,7 +118,7 @@ pub fn generate_sql(
 ) -> Result<GeneratedSql, GenerateError> {
     check_query(plan, query, model, catalog)?;
     let environment = Environment {
-        catalog,
+        catalog: CatalogIndex::new(catalog),
         model,
         security: Some(security),
         time: Some(query.time()),

@@ -19,15 +19,16 @@ mod text;
 mod time;
 
 use menura_contracts::normalize_unquoted_identifier;
-use menura_contracts::types::catalog::{CatalogSchemaDocument, Column, RelationSchema};
+use menura_contracts::types::catalog::{Column, RelationSchema};
 use menura_contracts::types::common::LogicalType;
-use menura_model::expression::{Expression, Identifier, Literal, Reference};
+use menura_model::expression::{Expression, Literal, Reference};
 use menura_model::internal_model::InternalModel;
 use menura_representations::logical_plan::OutputSchema;
 use menura_representations::origin::Origin;
 use menura_representations::time::QueryTime;
 use menura_security::AdmittedSecurityContext;
 
+use crate::catalog_index::{CatalogIndex, IndexedRelation};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::parameters::Parameters;
@@ -39,7 +40,7 @@ use division::ZeroDivisor;
 /// context and the time settings of the query.
 pub(crate) struct Environment<'input> {
     /// The admitted catalog schema, for the columns of each dataset `source`.
-    pub(crate) catalog: &'input CatalogSchemaDocument,
+    pub(crate) catalog: CatalogIndex<'input>,
     /// The internal model, for attribute declarations.
     pub(crate) model: &'input InternalModel,
     /// The admitted security context, for attribute values; `None` for a statement that no
@@ -79,7 +80,7 @@ pub(crate) enum Columns<'input> {
     /// A column of the input node.
     Input(&'input OutputSchema),
     /// A column of the catalog relation of the dataset `source`, in a field expression.
-    Catalog(&'input RelationSchema),
+    Catalog(&'input IndexedRelation<'input>),
 }
 
 /// Writes the expressions of one plan node.
@@ -243,14 +244,10 @@ impl<'input, 'statement> ExpressionWriter<'input, 'statement> {
         }
         let name = reference.name.text();
         let known = match self.columns {
-            Columns::Input(schema) => schema
-                .columns()
-                .iter()
-                .any(|column| column.name.as_str() == name)
-                .then(|| name.to_owned()),
-            Columns::Catalog(relation) => {
-                catalog_column(relation, &reference.name).map(|column| column.name.clone())
-            }
+            Columns::Input(schema) => schema.column(name).map(|_| name.to_owned()),
+            Columns::Catalog(relation) => relation
+                .column(reference.name.text())
+                .map(|column| column.name.clone()),
         };
         known
             .map(|name| quote(&name))
@@ -280,17 +277,6 @@ impl<'input, 'statement> ExpressionWriter<'input, 'statement> {
             subject: None,
         }
     }
-}
-
-/// The column of `relation` that `name` matches: the column whose name, normalized as E0D-1.1,
-/// equals the normalized text of `name`. E0 has already resolved the reference (E0D-1.5) and
-/// stores it as the delimited identifier of its normalized text, and CAT-8.2 makes the
-/// normalized match unique.
-pub(crate) fn catalog_column<'relation>(
-    relation: &'relation RelationSchema,
-    name: &Identifier,
-) -> Option<&'relation Column> {
-    catalog_column_named(relation, name.text())
 }
 
 /// The column of `relation` whose name, normalized as E0D-1.1, equals `name` normalized the
