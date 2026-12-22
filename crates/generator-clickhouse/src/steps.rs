@@ -268,46 +268,6 @@ impl<'input> StepWriter<'input> {
         })
     }
 
-    fn sort(
-        &mut self,
-        node: &'input PlanNode,
-        input: &'input PlanNode,
-        items: &[SortItem],
-    ) -> Result<(SelectBody, String), GenerateError> {
-        let written = self.write(input)?;
-        self.parameters.start_node(node.origin());
-        let terms = items
-            .iter()
-            .map(|item| sort_term(node, input.schema(), item))
-            .collect::<Result<Vec<_>, _>>()?;
-        let ordering = format!("ORDER BY {}", terms.join(", "));
-        let body = SelectBody {
-            items: pass_through(node, input.schema())?,
-            from: written.name,
-            clauses: vec![ordering.clone()],
-        };
-        Ok((body, ordering))
-    }
-
-    /// `LIMIT n`, after the order of the `Sort` below it, restated (E6-4.11: `n` is a literal).
-    fn limit(
-        &mut self,
-        node: &'input PlanNode,
-        input: &'input PlanNode,
-        rows: u64,
-    ) -> Result<(SelectBody, Option<String>), GenerateError> {
-        let written = self.write(input)?;
-        self.parameters.start_node(node.origin());
-        let mut clauses: Vec<String> = written.ordering.iter().cloned().collect();
-        clauses.push(format!("LIMIT {rows}"));
-        let body = SelectBody {
-            items: pass_through(node, input.schema())?,
-            from: written.name,
-            clauses,
-        };
-        Ok((body, written.ordering))
-    }
-
     pub(crate) fn writer<'step>(
         &'step mut self,
         node: &'input PlanNode,
@@ -383,7 +343,7 @@ pub(crate) fn carried_through(
 
 /// `"column" ASC NULLS FIRST`: the NULL order is always written (E6-4.8, E6-7.15); a float or
 /// a `uuid` sorts as E6-7.14 states.
-fn sort_term(
+pub(crate) fn sort_term(
     node: &PlanNode,
     input: &OutputSchema,
     item: &SortItem,

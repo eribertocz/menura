@@ -26,6 +26,7 @@ mod instant;
 mod join;
 mod join_keys;
 mod lookup;
+mod ordered_rows;
 mod output;
 mod parameters;
 mod period_range;

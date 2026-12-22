@@ -47,6 +47,7 @@ mod join;
 mod join_keys;
 mod lookup;
 mod null_safe;
+mod ordered_rows;
 mod ordering;
 mod output;
 mod parameters;
