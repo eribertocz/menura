@@ -78,6 +78,10 @@ pub enum RunnerErrorKind {
     Unwritable(io::Error),
     /// The `ClickHouse` server cannot be reached or does not run as E6-7.10 requires.
     ClickhouseServer(String),
+    /// A capture of `conformance/compat/` is not as the capture writes it (CS-6.1).
+    MalformedCapture(String),
+    /// `conformance/compat/changes.yaml` is not a list of intended changes (CS-6.4).
+    MalformedChanges(String),
 }
 
 impl RunnerErrorKind {
@@ -103,6 +107,8 @@ impl RunnerErrorKind {
             Self::MissingDocument => "CS-2.15",
             Self::UnknownCase(_) | Self::Unwritable(_) => "CS-2.10a",
             Self::ClickhouseServer(_) => "E6-7.10",
+            Self::MalformedCapture(_) => "CS-6.1",
+            Self::MalformedChanges(_) => "CS-6.4",
         }
     }
 }
@@ -164,6 +170,10 @@ impl fmt::Display for RunnerErrorKind {
             Self::Unwritable(error) => write!(formatter, "cannot be written: {error}"),
             Self::ClickhouseServer(message) => {
                 write!(formatter, "the ClickHouse server: {message}")
+            }
+            Self::MalformedCapture(message) => write!(formatter, "malformed capture: {message}"),
+            Self::MalformedChanges(message) => {
+                write!(formatter, "malformed intended changes: {message}")
             }
         }
     }
