@@ -29,8 +29,8 @@
       "branch": 92.0
     },
     "menura-e4-plan": {
-      "line": 95.7,
-      "branch": 85.9
+      "line": 95.8,
+      "branch": 86.4
     },
     "menura-e5-optimize": {
       "line": 90.6,
@@ -70,11 +70,6 @@
     }
   },
   "branch_exemptions": [
-    {
-      "file": "crates/e4-plan/src/lib.rs",
-      "function": "check_contexts",
-      "reason": "Reports E_INTERNAL (UnplannedContextQuery) when the context branches differ from the context queries of the bound query. core builds those branches from context_queries of the same query and model, so no model, query or security context can make them differ."
-    },
     {
       "file": "crates/e4-plan/src/visibility.rs",
       "function": "own_filter",
