@@ -144,15 +144,22 @@ fn has_column(schema: &OutputSchema, name: &ColumnName) -> bool {
     schema.columns().iter().any(|column| &column.name == name)
 }
 
-/// The columns of `node`, which are those of its input (E4-3.4): every column of the input
-/// row, as one item, so that the text of a chain of `SemiJoin` steps does not grow with the
-/// number of columns each one keeps (R14).
+/// The columns of `node`, each read from the input row by name. `ClickHouse` does not keep the
+/// name of a dotted column, such as `menura.row_identity`, through `row.*` over a join, so each
+/// column is named; the list is as wide as the input, so a chain of `SemiJoin` steps still
+/// grows linearly (R14).
 fn kept_columns(node: &PlanNode, input: &OutputSchema) -> Result<Vec<String>, GenerateError> {
-    if node.schema().is_shared_with(input) || node.schema() == input {
-        Ok(vec![format!("{ROW}.*")])
-    } else {
-        Err(error(InvariantViolation::UnknownColumn, node))
-    }
+    node.schema()
+        .columns()
+        .iter()
+        .map(|column| {
+            if has_column(input, &column.name) {
+                Ok(format!("{ROW}.{}", quote(column.name.as_str())))
+            } else {
+                Err(error(InvariantViolation::UnknownColumn, node))
+            }
+        })
+        .collect()
 }
 
 /// The grouped step of `related`: its key columns, in the order of `on`, and the number of
