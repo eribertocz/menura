@@ -2,7 +2,7 @@
 //! `USER_ATTRIBUTE('name')`, and the detection of calls outside the subset and of windowed
 //! calls (E0F-2.4, E0F-2.6, E0F-9.4).
 
-use menura_model::expression::{Expression, ScalarFunction};
+use menura_model::expression::{Expression, Literal, ScalarFunction};
 
 use super::{Node, Parsed, Parser, Reading};
 use crate::error::{ExpressionError, ExpressionErrorKind, Span};
@@ -130,8 +130,18 @@ impl Parser<'_> {
         };
         self.position += 2;
         let (arguments, depth) = self.plain_arguments()?;
+        self.locate_pattern(function, &arguments);
         let call = function_call(function, arity, arguments, start.to(self.previous_span()))?;
         Ok(Some((call, depth)))
+    }
+
+    /// Records where the pattern of a `REGEXP_LIKE` call is written, when it is a text literal:
+    /// the last text literal read, since the pattern is the last argument (E0F-12.4).
+    fn locate_pattern(&mut self, function: ScalarFunction, arguments: &[Expression]) {
+        let literal_pattern = matches!(arguments, [_, Expression::Literal(Literal::Text(_))]);
+        if function == ScalarFunction::RegexpLike && literal_pattern {
+            self.literal_spans.extend(self.last_text_span);
+        }
     }
 
     /// The arguments after `(`, through the closing `)`: `*`, or an optional `DISTINCT` and

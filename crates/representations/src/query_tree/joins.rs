@@ -58,7 +58,7 @@ pub struct QueryJoinCondition {
     pub expression: Expression,
     /// Where it is written.
     pub origin: QueryLocation,
-    /// Where each number literal of the condition is written, in written order (E0F-3.1).
+    /// Where each located literal (E0F-3.1, E0F-12.4) of the condition is written, in written order (E0F-3.1).
     pub literal_origins: Vec<QueryLocation>,
 }
 

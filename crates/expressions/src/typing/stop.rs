@@ -14,8 +14,8 @@ pub enum Stop {
         code: TypingCode,
         /// What the problem is, in English.
         message: String,
-        /// The number literal the problem is located at, when it is one (E0F-3.1): its
-        /// position, from 0, among the number literals of the expression
+        /// The located literal the problem is at, when it is one (E0F-3.1, E0F-12.4): its
+        /// position, from 0, among the located literals of the expression
         /// [`type_expression`] typed, in written order ([`located_literals`]).
         ///
         /// [`type_expression`]: super::type_expression

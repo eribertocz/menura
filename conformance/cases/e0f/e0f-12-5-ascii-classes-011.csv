@@ -1,0 +1,5 @@
+text_id,word_character,decimal_digit,folded_e_acute,text_count
+1,true,false,false,1
+6,false,false,true,1
+7,false,false,false,1
+8,false,false,true,1

@@ -17,6 +17,7 @@
 mod error;
 mod lexer;
 mod parser;
+mod pattern;
 mod printer;
 pub mod typing;
 mod vocabulary;

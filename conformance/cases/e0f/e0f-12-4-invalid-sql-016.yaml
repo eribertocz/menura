@@ -1,0 +1,13 @@
+id: e0f-12-4-invalid-sql-016
+rules: [E0F-12.4, E0F-09, E2-3.6, PLN-5]
+model: regexp-like
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  sql: "SELECT text_id, AGG(text_count) AS text_count\nFROM regexp_like.texts\nWHERE text_id > 0 AND REGEXP_LIKE(name, 'a{2}{3}')\nGROUP BY text_id"
+expect:
+  outcome: error
+  error: E0F-09
+  location: {document: query, pointer: /sql, line: 3, column: 41}
