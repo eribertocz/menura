@@ -6,7 +6,10 @@
 //! unless `conformance/compat/changes.yaml` lists the case with a later release (CS-6.4); the
 //! current output must validate against the consumer schema of the captured output's contract
 //! version (CS-6.2); and the captured output must validate against the consumer schema of the
-//! current version of its contract (CS-6.3), each when both have the same major version.
+//! current version of its contract (CS-6.3), each when both have the same major version. A
+//! captured output that fails CS-6.3 because its release broke a rule of its own contract (it
+//! also fails the schema of that release) is excused when `changes.yaml` lists its case with a
+//! later release (CS-6.4); the capture itself is never edited.
 
 mod capture;
 mod changes;

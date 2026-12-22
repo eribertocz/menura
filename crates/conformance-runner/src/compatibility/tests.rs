@@ -122,11 +122,7 @@ fn cs_6_4_a_listed_change_explains_a_changed_first_code() {
         output["errors"][0]["code"] = json!("E0C-01");
         output
     });
-    fs::write(
-        conformance.join("compat/changes.yaml"),
-        format!("- {{case: {CASE}, release: 1.7.0, rule: BIZ-1.2}}\n"),
-    )
-    .unwrap();
+    list_change(&conformance, "BIZ-1.2");
     let results = replay_captures(&conformance).unwrap();
     assert_eq!(results[0].status, CaseStatus::Passed);
 }
@@ -140,6 +136,55 @@ fn cs_6_3_a_captured_output_failing_the_current_consumer_schema_fails() {
     let results = replay_captures(&conformance).unwrap();
     let CaseStatus::Failed(reason) = &results[0].status else {
         panic!("an invalid captured output passed");
+    };
+    assert!(reason.contains("(CS-6.3)"), "{reason}");
+}
+
+/// The captured output with its first error at column 0, against PLN-5.5.
+fn at_column_0(mut output: Value) -> Value {
+    output["errors"][0]["location"]["line"] = json!(2);
+    output["errors"][0]["location"]["column"] = json!(0);
+    output
+}
+
+fn list_change(conformance: &Path, rule: &str) {
+    fs::write(
+        conformance.join("compat/changes.yaml"),
+        format!("- {{case: {CASE}, release: 1.7.0, rule: {rule}}}\n"),
+    )
+    .unwrap();
+}
+
+#[test]
+fn cs_6_4_a_listed_change_excuses_an_output_that_broke_its_own_contract() {
+    let conformance = capture("menura-cs-6-4-own-contract", at_column_0);
+    let results = replay_captures(&conformance).unwrap();
+    assert!(matches!(results[0].status, CaseStatus::Failed(_)));
+    list_change(&conformance, "PLN-5.5");
+    let results = replay_captures(&conformance).unwrap();
+    assert_eq!(results[0].status, CaseStatus::Passed);
+}
+
+#[test]
+fn cs_6_4_a_listed_change_does_not_excuse_an_output_valid_in_its_own_release() {
+    let conformance = capture("menura-cs-6-4-valid-then", at_column_0);
+    let own = conformance
+        .join("compat")
+        .join(VERSION)
+        .join("schemas/compile-error.schema.json");
+    let text = fs::read_to_string(&own).unwrap();
+    let column =
+        "\"column\": {\n              \"type\": \"integer\",\n              \"minimum\": 1";
+    assert!(text.contains(column));
+    fs::write(
+        &own,
+        text.replace(column, &column.replace("\"minimum\": 1", "\"minimum\": 0")),
+    )
+    .unwrap();
+    list_change(&conformance, "PLN-5.5");
+    let results = replay_captures(&conformance).unwrap();
+    let CaseStatus::Failed(reason) = &results[0].status else {
+        panic!("an output valid in its own release was excused");
     };
     assert!(reason.contains("(CS-6.3)"), "{reason}");
 }

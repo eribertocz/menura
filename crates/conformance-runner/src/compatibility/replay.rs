@@ -83,14 +83,12 @@ pub(crate) fn replay_call(
     let mut problems: Vec<String> = [Some(&captured), captured_audit.as_ref()]
         .into_iter()
         .flatten()
-        .filter_map(|document| old_output_problem(context.current_schemas, document))
+        .filter_map(|document| old_output_problem(context, &call.case, document))
         .collect();
     let (outcome, current, current_audit) = current_output(capture, call)?;
     let captured_outcome = Outcome::of(&captured, call.output.is_error);
     if outcome != captured_outcome {
-        let version = ContractVersion::parse(&capture.version);
-        let explained = version.and_then(|version| context.changes.explaining(&call.case, version));
-        if explained.is_none() {
+        if !is_explained(context, &call.case) {
             problems.push(format!(
                 "outcome changed from {captured_outcome:?} to {outcome:?} (CS-6.2)"
             ));
@@ -128,21 +126,36 @@ fn current_output(capture: &Capture, call: &CapturedCall) -> Result<CurrentOutpu
     })
 }
 
+/// Whether `changes.yaml` lists `case` with a release later than the capture (CS-6.4).
+fn is_explained(context: &ReplayContext<'_>, case: &str) -> bool {
+    ContractVersion::parse(&context.capture.version)
+        .and_then(|version| context.changes.explaining(case, version))
+        .is_some()
+}
+
 /// CS-6.3: a captured output validates against the consumer schema of the current version of
-/// its contract, when both have the same major version.
-fn old_output_problem(current: &SchemaSet, captured: &Value) -> Option<String> {
+/// its contract, when both have the same major version. CS-6.4: a captured output that also
+/// fails the schema of its own release broke its own contract, and a change listed for its case
+/// excuses it; the capture stays unedited.
+fn old_output_problem(context: &ReplayContext<'_>, case: &str, captured: &Value) -> Option<String> {
     let kind = contract_of(captured)?;
-    let schema = current.of(kind)?;
+    let schema = context.current_schemas.of(kind)?;
     let version = version_of(captured)?;
-    (version.major == schema.version.major)
+    let reason = (version.major == schema.version.major)
         .then(|| schema.consumer_violation(captured))
-        .flatten()
-        .map(|reason| {
-            format!(
-                "the captured {kind} fails the current consumer schema {}: {reason} (CS-6.3)",
-                schema.version
-            )
-        })
+        .flatten()?;
+    let broke_its_own_contract = context
+        .captured_schemas
+        .of(kind)
+        .and_then(|own| own.producer_violation(captured))
+        .is_some();
+    if broke_its_own_contract && is_explained(context, case) {
+        return None;
+    }
+    Some(format!(
+        "the captured {kind} fails the current consumer schema {}: {reason} (CS-6.3)",
+        schema.version
+    ))
 }
 
 /// CS-6.2: the current output validates against the consumer schema of the captured output's

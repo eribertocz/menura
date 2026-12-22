@@ -57,6 +57,13 @@ impl ContractSchema {
         Ok(Self { schema, version })
     }
 
+    /// The first reason `document` does not validate against the schema as published, if any.
+    pub(crate) fn producer_violation(&self, document: &Value) -> Option<String> {
+        validate_against_schema(&self.schema, document)
+            .err()
+            .map(|violation| format!("{} at `{}`", violation.message, violation.pointer))
+    }
+
     /// The first reason `document` does not validate against the consumer schema, if any.
     pub(crate) fn consumer_violation(&self, document: &Value) -> Option<String> {
         validate_against_schema(&consumer_schema(&self.schema), document)
