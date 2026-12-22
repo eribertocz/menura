@@ -33,6 +33,10 @@ exceptions = [
     # build-time download of the prebuilt DuckDB library, which only the conformance runner uses
     # (#46, ARC-5.3).
     { crate = "webpki-roots", allow = ["CDLA-Permissive-2.0"] },
+    # NCSA (the LLVM license of the libFuzzer sources it builds) is allowed for this one crate
+    # only: the libFuzzer runtime of the `fuzz/` package, test tooling never shipped and never a
+    # dependency of the workspace (T11, T17), approved by the maintainer on 2026-12-22 (#946).
+    { crate = "libfuzzer-sys", allow = ["NCSA"] },
 ]
 
 [bans]
@@ -66,6 +70,9 @@ allow = [
     "menura-mcp",
     "menura-conformance-runner",
     "menura-benchmarks",
+    # The fuzz targets (T11): a package outside the workspace, checked with
+    # `--manifest-path fuzz/Cargo.toml` (T17).
+    "menura-fuzz",
     # Contracts (#5): JSON (de)serialization and the SHA-256 of CON-2, with their dependencies.
     "serde",
     "serde_core",
@@ -102,6 +109,11 @@ allow = [
     # built without its `std` feature, so it has no clock API (A2); allowed here at its exact
     # version only (cargo-deny rejects the same entry in both).
     "jiff@=1.0.1",
+    # Fuzzing (T11, T17), approved by the maintainer on 2026-12-22 (#946) for the `fuzz/` package
+    # only: the libFuzzer runtime at its exact version, and `arbitrary`, its one dependency not
+    # listed above (its build dependency `cc` is).
+    "libfuzzer-sys@=0.4.13",
+    "arbitrary",
     "jiff-core",
     "jiff-tzdb",
     # `jiff` dependencies only on targets without pointer-sized atomics, never built on ours;
