@@ -2,8 +2,9 @@
 //! generator of T9 and its documents, the reference evaluation of V(D) that T6 compares with,
 //! the property checks, and the failure corpus of T10.
 //!
-//! [`input`], [`random`], [`generate`], [`render`] and [`reference`] use no code of the
-//! compiler's crates (T6, T9): they depend on the standard library and `serde` only.
+//! [`input`], [`random`], [`generate`](mod@generate), [`render`](mod@render) and
+//! [`reference`](mod@reference) use no code of the compiler's crates (T6, T9): they depend on
+//! the standard library and `serde` only.
 
 #[cfg(feature = "duckdb")]
 pub mod check;
