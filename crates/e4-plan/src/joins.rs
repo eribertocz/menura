@@ -51,28 +51,9 @@ pub(crate) fn join_instances(
             .transpose()
             .map_err(|violation| PlanError::invariant(violation, &instance.origin))?;
         later.consume(instance);
-        let carried = |column: &&SchemaColumn| {
-            above.contains(column.name.as_str()) || later.reads(column.name.as_str())
-        };
-        let mut columns: Vec<SchemaColumn> = node
-            .schema()
-            .columns()
-            .iter()
-            .filter(carried)
-            .cloned()
-            .collect();
-        columns.extend(
-            right
-                .schema()
-                .columns()
-                .iter()
-                .filter(carried)
-                .cloned()
-                .map(|mut column| {
-                    column.nullable = true;
-                    column
-                }),
-        );
+        let columns = joined_columns(&node, &right, |name| {
+            above.contains(name) || later.reads(name)
+        });
         node = PlanNode::new(
             Operation::Join {
                 left: Box::new(node),
@@ -88,6 +69,36 @@ pub(crate) fn join_instances(
         );
     }
     Ok(node)
+}
+
+/// The columns of a `Join` of `left` and `right` that `carried` keeps: those of `left`, then
+/// those of `right`, nullable, since a home row without a match fills them with NULL (E4-4.1).
+fn joined_columns(
+    left: &PlanNode,
+    right: &PlanNode,
+    carried: impl Fn(&str) -> bool,
+) -> Vec<SchemaColumn> {
+    let kept = |column: &&SchemaColumn| carried(column.name.as_str());
+    let mut columns: Vec<SchemaColumn> = left
+        .schema()
+        .columns()
+        .iter()
+        .filter(kept)
+        .cloned()
+        .collect();
+    columns.extend(
+        right
+            .schema()
+            .columns()
+            .iter()
+            .filter(kept)
+            .cloned()
+            .map(|mut column| {
+                column.nullable = true;
+                column
+            }),
+    );
+    columns
 }
 
 /// The columns that the `Join` conditions of the instances not yet joined read from their

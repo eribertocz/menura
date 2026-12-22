@@ -147,6 +147,23 @@ fn input_reads<'plan>(
             group,
             identity,
         } => vec![(input.as_ref(), kept(deduplicate_reads(group, identity)))],
+        Operation::Join { .. } | Operation::RelationJoin { .. } => join_input_reads(node, read),
+        _ => node
+            .inputs()
+            .into_iter()
+            .map(|input| (input, None))
+            .collect(),
+    }
+}
+
+/// Each input of the `Join` or `RelationJoin` `node` with the columns read after it, as
+/// [`input_reads`] states: those read after `node`, `read`, with those of its condition.
+fn join_input_reads<'plan>(
+    node: &'plan PlanNode,
+    read: Option<&Names>,
+) -> Vec<(&'plan PlanNode, Option<Names>)> {
+    let kept = |own: Names| read.map(|read| read.union(&own).cloned().collect::<Names>());
+    match node.operation() {
         Operation::Join {
             left,
             right,

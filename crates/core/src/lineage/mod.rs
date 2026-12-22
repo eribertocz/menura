@@ -27,7 +27,7 @@ use metrics::{metrics_read, window_time_dimensions};
 use names::{model_inputs, written_name};
 pub(crate) use policies::ApplicableSets;
 use policies::applied_policies;
-use provenance::{NodeLineage, Provenance};
+use provenance::{NodeLineage, Provenance, Reads};
 use scan::{SharedLineage, Sources};
 
 /// An output column of the query.
@@ -56,14 +56,7 @@ pub(crate) fn lineage(
     query: &BoundQuery,
     inputs: LineageInputs<'_>,
 ) -> Result<Vec<Lineage>, InternalError> {
-    let shared = SharedLineage::default();
-    let catalog = CatalogIndex::of(inputs.catalog);
-    let sources = Sources {
-        model: inputs.model,
-        catalog: &catalog,
-        shared: &shared,
-    };
-    let root = sources.node(plan, None)?;
+    let root = root_lineage(plan, inputs)?;
     let columns = plan.schema().columns();
     let outputs: Vec<&QueryColumn> = query.columns().iter().collect();
     if columns.len() != outputs.len() + query.rankings().len() {
@@ -141,6 +134,34 @@ fn behind(root: &NodeLineage, provenance: &Provenance, output: &QueryColumn) -> 
     }
 }
 
+/// The lineage of the final node of `plan`, each shared node walked once (E4-6.5c).
+fn root_lineage(plan: &PlanNode, inputs: LineageInputs<'_>) -> Result<NodeLineage, InternalError> {
+    let shared = SharedLineage::default();
+    let catalog = CatalogIndex::of(inputs.catalog);
+    let sources = Sources {
+        model: inputs.model,
+        catalog: &catalog,
+        shared: &shared,
+    };
+    sources.node(plan, None)
+}
+
+/// The catalog columns that `provenance` and the reads of every branch behind it, `shared`,
+/// read, each once, in order.
+fn physical_inputs(provenance: &Provenance, shared: &Reads) -> Vec<PhysicalInput> {
+    provenance
+        .catalog_columns
+        .iter()
+        .chain(&shared.catalog_columns)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|read| PhysicalInput {
+            source: read.source.clone(),
+            column: read.column.clone(),
+        })
+        .collect()
+}
+
 /// The lineage entry of the output column `name`, over the lineage `root` of the final plan
 /// node: that of the query column it holds, or, for a rank output, the union of the entries of
 /// the output columns it reads, with the summary of PLN-4.6 over the branches behind them
@@ -171,17 +192,6 @@ fn entry(
         }
     }
     let shared = shared.flattened();
-    let physical_inputs = provenance
-        .catalog_columns
-        .iter()
-        .chain(&shared.catalog_columns)
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .map(|read| PhysicalInput {
-            source: read.source.clone(),
-            column: read.column.clone(),
-        })
-        .collect();
     let mut fields = provenance.fields.clone();
     fields.extend(window_time_dimensions(&metrics, inputs.model));
     let mut relationships = provenance.relationships.names();
@@ -189,7 +199,7 @@ fn entry(
     Ok(Lineage {
         output: name.to_owned(),
         model_inputs: model_inputs(&fields, &metrics, &relationships),
-        physical_inputs,
+        physical_inputs: physical_inputs(&provenance, &shared),
         summary: shared
             .summary
             .as_ref()

@@ -47,6 +47,9 @@ pub(crate) struct StepWriter<'input> {
     pub(crate) carried: CarriedColumns,
 }
 
+/// A step: its body, the `ORDER BY` its rows keep, and its kind.
+pub(crate) type Step = (SelectBody, Option<String>, &'static str);
+
 impl<'input> StepWriter<'input> {
     /// A writer with no step yet.
     pub(crate) fn new(environment: &'input Environment<'input>) -> Self {
@@ -86,10 +89,7 @@ impl<'input> StepWriter<'input> {
 
     /// The step of `node`, after the steps of its inputs: its body, the `ORDER BY` its rows
     /// keep, and its kind.
-    fn step(
-        &mut self,
-        node: &'input PlanNode,
-    ) -> Result<(SelectBody, Option<String>, &'static str), GenerateError> {
+    fn step(&mut self, node: &'input PlanNode) -> Result<Step, GenerateError> {
         let step = match node.operation() {
             Operation::Filter { input, predicate } => {
                 (self.filter(node, input, predicate)?, None, "filter")
@@ -125,14 +125,8 @@ impl<'input> StepWriter<'input> {
             Operation::Rank { input, rankings } => {
                 (self.rank(node, input, rankings)?, None, "rank")
             }
-            Operation::Sort { input, items } => {
-                let (body, ordering) = self.sort(node, input, items)?;
-                (body, Some(ordering), "sort")
-            }
-            Operation::Limit { input, rows } => {
-                let (body, ordering) = self.limit(node, input, *rows)?;
-                (body, ordering, "limit")
-            }
+            Operation::Sort { input, items } => self.sort(node, input, items)?,
+            Operation::Limit { input, rows } => self.limit(node, input, *rows)?,
             _ => {
                 let (body, kind) = self.relation_step(node)?;
                 (body, None, kind)

@@ -127,12 +127,7 @@ impl<'model> Layout<'model> {
             return Err(fail(InvariantViolation::UnknownRelationship));
         }
         let names = instance_names(dataset, keys);
-        let prefix = self.unique_prefix(&names, taken);
-        taken.extend(
-            names
-                .iter()
-                .map(|name| prefix.column(name.as_str()).as_str().to_owned()),
-        );
+        let prefix = self.claimed_prefix(&names, taken);
         let on = self
             .key_pairs(instance, parent_dataset, dataset, &prefix, relationship)
             .map_err(fail)?;
@@ -174,6 +169,22 @@ impl<'model> Layout<'model> {
                 })
             })
             .collect()
+    }
+
+    /// The prefix of [`Self::unique_prefix`] for the columns `names`, whose columns under it are
+    /// then `taken`.
+    fn claimed_prefix(
+        &self,
+        names: &[NormalizedName],
+        taken: &mut BTreeSet<String>,
+    ) -> ColumnPrefix {
+        let prefix = self.unique_prefix(names, taken);
+        taken.extend(
+            names
+                .iter()
+                .map(|name| prefix.column(name.as_str()).as_str().to_owned()),
+        );
+        prefix
     }
 
     /// The short name of the next instance (E6-4.12), of bounded length whatever the length of

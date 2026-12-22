@@ -41,6 +41,48 @@ pub(super) struct SharedRows {
     pub(super) keys: Vec<NamedExpression>,
 }
 
+/// The expressions the shared rows evaluate, whose columns they read.
+struct SharedExpressions<'expressions> {
+    keys: &'expressions [NamedExpression],
+    computed: Option<&'expressions ComputedDimensions>,
+    components: &'expressions [Vec<AggregateComponent>],
+    predicate: Option<&'expressions Expression>,
+    conditions: &'expressions [Option<Expression>],
+}
+
+impl SharedExpressions<'_> {
+    /// The fields the expressions read: those of the keys, but not an expression dimension
+    /// computed over the rows, then those the computed dimensions, the components, the `WHERE`
+    /// filter and the `ON` conditions read.
+    fn reads(&self) -> Vec<NormalizedName> {
+        let mut read = Vec::new();
+        for key in self.keys {
+            read_fields(&key.expression, &mut read);
+        }
+        if let Some(computed) = self.computed {
+            read.retain(|name| {
+                !computed
+                    .expressions
+                    .iter()
+                    .any(|dimension| dimension.name.as_str() == name.as_str())
+            });
+            for dimension in &computed.expressions {
+                read_fields(&dimension.expression, &mut read);
+            }
+        }
+        for component in self.components.iter().flatten() {
+            read_fields(&component_expression(component), &mut read);
+        }
+        if let Some(expression) = self.predicate {
+            read_fields(expression, &mut read);
+        }
+        for condition in self.conditions.iter().flatten() {
+            read_fields(condition, &mut read);
+        }
+        read
+    }
+}
+
 impl JoinedRows<'_> {
     /// The shared rows, which read every column the keys, `components`, the `WHERE` filter,
     /// the `ON` conditions and the row policies need.
@@ -59,30 +101,14 @@ impl JoinedRows<'_> {
             catalog: self.sources.catalog,
             shared: self.sources.shared,
         };
-        let mut read = Vec::new();
-        for key in &keys {
-            read_fields(&key.expression, &mut read);
-        }
-        if let Some(computed) = &computed {
-            read.retain(|name| {
-                !computed
-                    .expressions
-                    .iter()
-                    .any(|dimension| dimension.name.as_str() == name.as_str())
-            });
-            for dimension in &computed.expressions {
-                read_fields(&dimension.expression, &mut read);
-            }
-        }
-        for component in components.iter().flatten() {
-            read_fields(&component_expression(component), &mut read);
-        }
-        for expression in predicate.iter().map(|(expression, _)| expression) {
-            read_fields(expression, &mut read);
-        }
-        for condition in conditions.iter().flatten() {
-            read_fields(condition, &mut read);
-        }
+        let expressions = SharedExpressions {
+            keys: &keys,
+            computed: computed.as_ref(),
+            components,
+            predicate: predicate.as_ref().map(|(expression, _)| expression),
+            conditions: &conditions,
+        };
+        let mut read = expressions.reads();
         read.extend(self.policy_reads(&visibility)?);
         let mut node = self.relation_rows(0, &read, &visibility)?;
         for (index, condition) in conditions.into_iter().enumerate() {

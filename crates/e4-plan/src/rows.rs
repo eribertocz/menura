@@ -86,25 +86,21 @@ pub(crate) fn branch_rows(
     source: &BranchSource<'_>,
     request: RowsRequest<'_>,
 ) -> Result<PlanNode, PlanError> {
-    let BranchSource {
-        branch,
-        home,
-        layout,
-        security,
-        model,
-        catalog,
-        has_reference_time,
-        shared,
-    } = *source;
+    let (home, layout, model, catalog) = (source.home, source.layout, source.model, source.catalog);
     let graph = followed::PolicyGraph::new(model);
-    let row_filters =
-        policy_visits::row_filters(home, model, &graph, security, has_reference_time)?;
+    let row_filters = policy_visits::row_filters(
+        home,
+        model,
+        &graph,
+        source.security,
+        source.has_reference_time,
+    )?;
     let visibility = visibility::Visibility {
         model,
         graph: &graph,
         filters: &row_filters,
         catalog,
-        shared,
+        shared: source.shared,
     };
     let (above, read) = rows_read(&request, layout, home, &visibility)?;
     let reads = InstanceReads::split(layout, &read);
@@ -112,7 +108,7 @@ pub(crate) fn branch_rows(
     let (mut node, identity) = if let Some(replaced) = request.replaced_home {
         (replaced(home_reads)?, None)
     } else {
-        let deduplicated = !branch.join_tree.is_empty() && !request.components.is_empty();
+        let deduplicated = !source.branch.join_tree.is_empty() && !request.components.is_empty();
         let identity = deduplicated.then(|| layout.identity());
         let scan = scan::scan(home, home_reads, catalog, identity)?;
         (visibility.visible_rows(scan, home, None)?, identity)

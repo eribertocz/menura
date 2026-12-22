@@ -7,15 +7,16 @@ use menura_representations::logical_plan::{OutputSchema, PlanNode, SortItem};
 use crate::body::SelectBody;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
-use crate::steps::{StepWriter, error, pass_through};
+use crate::steps::{Step, StepWriter, error, pass_through};
 
 impl<'input> StepWriter<'input> {
+    /// The `ORDER BY` of the `Sort` `node` (E6-4.8), which the steps above it restate.
     pub(crate) fn sort(
         &mut self,
         node: &'input PlanNode,
         input: &'input PlanNode,
         items: &[SortItem],
-    ) -> Result<(SelectBody, String), GenerateError> {
+    ) -> Result<Step, GenerateError> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
         let terms = items
@@ -28,7 +29,7 @@ impl<'input> StepWriter<'input> {
             from: written.name,
             clauses: vec![ordering.clone()],
         };
-        Ok((body, ordering))
+        Ok((body, Some(ordering), "sort"))
     }
 
     /// `LIMIT n`, after the order of the `Sort` below it, restated (E6-4.11: `n` is a literal).
@@ -37,7 +38,7 @@ impl<'input> StepWriter<'input> {
         node: &'input PlanNode,
         input: &'input PlanNode,
         rows: u64,
-    ) -> Result<(SelectBody, Option<String>), GenerateError> {
+    ) -> Result<Step, GenerateError> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
         let mut clauses: Vec<String> = written.ordering.iter().cloned().collect();
@@ -47,7 +48,7 @@ impl<'input> StepWriter<'input> {
             from: written.name,
             clauses,
         };
-        Ok((body, written.ordering))
+        Ok((body, written.ordering, "limit"))
     }
 }
 

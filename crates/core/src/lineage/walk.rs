@@ -59,13 +59,7 @@ impl Sources<'_> {
                 branches,
                 keys,
                 columns,
-            } => {
-                let branches = branches
-                    .iter()
-                    .map(|branch| self.node(branch, None))
-                    .collect::<Result<Vec<_>, _>>()?;
-                Ok(stitch(branches, keys, columns))
-            }
+            } => Ok(stitch(self.branches(branches)?, keys, columns)),
             Operation::Lookup { .. } => self.lookup(node),
             Operation::Population { .. } | Operation::Snapshot { .. } => self.semi_additive(node),
             Operation::Periods { .. } => Ok(reads_nothing(node)),
@@ -74,6 +68,14 @@ impl Sources<'_> {
                 "a compiled plan holds an operation of the integrity checks",
             )),
         }
+    }
+
+    /// The lineage of each branch of a `Stitch`, in order.
+    fn branches(&self, branches: &[PlanNode]) -> Result<Vec<NodeLineage>, InternalError> {
+        branches
+            .iter()
+            .map(|branch| self.node(branch, None))
+            .collect()
     }
 
     /// The lineage of the `ToDate` or `Window` `node`: its period comes from the time value it

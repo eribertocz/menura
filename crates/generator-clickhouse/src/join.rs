@@ -94,16 +94,7 @@ impl<'input> StepWriter<'input> {
         if temporal.is_some() {
             return self.temporal_join(node, join, &left_step.name, &right_step.name);
         }
-        let mut items = node
-            .schema()
-            .columns()
-            .iter()
-            .filter(|column| self.carried.carries(node, &column.name))
-            .map(|column| joined_item(node, left.schema(), right.schema(), kind, column))
-            .collect::<Result<Vec<_>, _>>()?;
-        if items.is_empty() {
-            items.push(EMPTY_STEP_ITEM.to_owned());
-        }
+        let items = self.carried_join_items(node, join)?;
         let conditions = keys
             .iter()
             .map(|key| {
@@ -126,6 +117,34 @@ impl<'input> StepWriter<'input> {
                 conjunction(&conditions)
             )],
         })
+    }
+    /// The items of the step of the `Join` `node`: each column its step carries (E6-4.14),
+    /// a column of the right side of a left join nullable (PLN-1), or the empty item when it
+    /// carries none.
+    fn carried_join_items(
+        &self,
+        node: &PlanNode,
+        join: &JoinInputs<'input>,
+    ) -> Result<Vec<String>, GenerateError> {
+        let mut items = node
+            .schema()
+            .columns()
+            .iter()
+            .filter(|column| self.carried.carries(node, &column.name))
+            .map(|column| {
+                joined_item(
+                    node,
+                    join.left.schema(),
+                    join.right.schema(),
+                    join.kind,
+                    column,
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        if items.is_empty() {
+            items.push(EMPTY_STEP_ITEM.to_owned());
+        }
+        Ok(items)
     }
 }
 
