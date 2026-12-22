@@ -1,5 +1,5 @@
 //! The visible rows V(D) of a dataset over its `Scan` (E4-6.1, E4-6.5, E4-6.5a, E4-6.5b,
-//! E4-6.5c): a `Filter` for its own applicable policies, directly over the `Scan`, then one
+//! E4-6.5c): a `RowPolicy` for its own applicable policies (E4-3.17), directly over the `Scan`, then one
 //! `SemiJoin` per relationship E4-6.5 follows, by relationship name. Each `SemiJoin` holds the
 //! unfiltered `Scan` of the related dataset D' and the plan of V(D'), built the same way with
 //! D' added to the current chain, so cycles are cut where they come back.
@@ -9,7 +9,9 @@ use menura_model::expression::Expression;
 use menura_model::internal_model::{
     Dataset, GraphEdge, InternalModel, NormalizedName, Relationship,
 };
-use menura_representations::logical_plan::{JoinCondition, Operation, PlanNode};
+use menura_representations::logical_plan::{
+    JoinCondition, Operation, PlanNode, RowPolicyOperation, SemiJoinOperation,
+};
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
@@ -127,10 +129,12 @@ impl Visibility<'_> {
                 .map_err(|violation| PlanError::invariant(violation, &origin))?;
             let schema = node.schema().clone();
             node = PlanNode::new(
-                Operation::Filter {
-                    input: Box::new(node),
+                Operation::RowPolicy(RowPolicyOperation::new(
+                    node,
+                    dataset.name.clone(),
+                    own.names.clone(),
                     predicate,
-                },
+                )),
                 schema,
                 origin,
             );
@@ -225,14 +229,14 @@ impl Visibility<'_> {
             .map_err(|violation| PlanError::invariant(violation, &origin))?;
         let schema = input.schema().clone();
         Ok(PlanNode::new(
-            Operation::SemiJoin {
-                input: Box::new(input),
-                relationship: relationship.name.clone(),
+            Operation::SemiJoin(SemiJoinOperation::new(
+                input,
+                relationship.name.clone(),
                 on,
                 temporal,
-                related_all: Box::new(related_all),
-                related_visible: Box::new(related_visible),
-            },
+                related_all,
+                related_visible,
+            )),
             schema,
             origin,
         ))

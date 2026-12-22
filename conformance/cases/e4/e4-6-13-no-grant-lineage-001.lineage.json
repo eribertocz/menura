@@ -1,0 +1,56 @@
+[
+  {
+    "model_inputs": [
+      "field:CUSTOMERS.SEGMENT",
+      "relationship:ORDERS_CUSTOMERS"
+    ],
+    "output": "segment",
+    "physical_inputs": [
+      {
+        "column": "customer_id",
+        "source": "shop.customers"
+      },
+      {
+        "column": "segment",
+        "source": "shop.customers"
+      },
+      {
+        "column": "customer_id",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [
+      "CUSTOMERS.KNOWN_SEGMENT"
+    ],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.ORDER_ID",
+      "metric:ORDER_COUNT"
+    ],
+    "output": "order_count",
+    "physical_inputs": [
+      {
+        "column": "customer_id",
+        "source": "shop.customers"
+      },
+      {
+        "column": "segment",
+        "source": "shop.customers"
+      },
+      {
+        "column": "customer_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [
+      "CUSTOMERS.KNOWN_SEGMENT"
+    ],
+    "summary": null
+  }
+]

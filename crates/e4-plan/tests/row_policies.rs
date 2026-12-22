@@ -37,7 +37,7 @@ fn plan_for(
 }
 
 fn policy_filter(plan: &PlanNode) -> &PlanNode {
-    nodes(plan, "Filter")
+    nodes(plan, "RowPolicy")
         .last()
         .copied()
         .expect("a policy filter")
@@ -57,11 +57,13 @@ fn e4_6_1_the_policy_filter_is_directly_over_the_scan_and_below_the_query_filter
     .expect("a plan");
     assert_eq!(
         kinds(&plan),
-        ["Project", "Aggregate", "Filter", "Filter", "Scan"]
+        ["Project", "Aggregate", "Filter", "RowPolicy", "Scan"]
     );
-    let filters = nodes(&plan, "Filter");
-    assert_eq!(predicate(filters[0]), &tree(r#""STATUS" = 'paid'"#));
-    let policy_filter = filters[1];
+    assert_eq!(
+        predicate(node(&plan, "Filter")),
+        &tree(r#""STATUS" = 'paid'"#)
+    );
+    let policy_filter = node(&plan, "RowPolicy");
     assert_eq!(
         predicate(policy_filter),
         &tree(r#"TRUE AND "TEAM" = USER_ATTRIBUTE('team')"#)

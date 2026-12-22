@@ -79,7 +79,7 @@ const CHAIN_OUTLINE: &str = concat!(
     "all(Scan CUSTOMERS [CUSTOMER_ID]) ",
     "visible(SemiJoin CUSTOMERS_TO_STORES on STORE_ID=STORE_ID ",
     "all(Scan STORES [STORE_ID]) ",
-    "visible(Filter(Scan STORES [REGION, STORE_ID])) ",
+    "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
     "over(Scan CUSTOMERS [CUSTOMER_ID, STORE_ID])) ",
     "over(Scan ORDERS [AMOUNT, CUSTOMER_ID])"
 );
@@ -105,16 +105,13 @@ fn e4_6_5_a_two_step_chain_nests_the_visible_rows_of_each_related_dataset() {
 fn e4_6_5a_the_keys_pair_the_input_columns_with_the_related_columns() {
     let plan = chain_plan(&analyst(), &[]);
 
-    let Operation::SemiJoin {
-        relationship, on, ..
-    } = node(&plan, "SemiJoin").operation()
-    else {
+    let Operation::SemiJoin(semi_join) = node(&plan, "SemiJoin").operation() else {
         panic!("not a SemiJoin");
     };
-    assert_eq!(relationship, &name("ORDERS_TO_CUSTOMERS"));
+    assert_eq!(semi_join.relationship(), &name("ORDERS_TO_CUSTOMERS"));
     assert_eq!(
-        on,
-        &[JoinCondition {
+        semi_join.on(),
+        [JoinCondition {
             left: ColumnName::new("CUSTOMER_ID"),
             right: ColumnName::new("CUSTOMER_ID"),
         }]
@@ -141,10 +138,10 @@ fn e4_6_1_the_own_policy_filter_is_directly_over_the_scan_and_below_the_semi_joi
 
     assert_eq!(
         kinds(&plan),
-        ["Project", "Aggregate", "SemiJoin", "Filter", "Scan"]
+        ["Project", "Aggregate", "SemiJoin", "RowPolicy", "Scan"]
     );
     assert_eq!(
-        predicate(node(&plan, "Filter")),
+        predicate(node(&plan, "RowPolicy")),
         &tree(r#"TRUE AND "REGION" IN (USER_ATTRIBUTE('regions'))"#)
     );
 }
@@ -207,8 +204,8 @@ fn e4_6_5b_a_cycle_through_the_home_dataset_is_cut_at_the_home_dataset() {
         concat!(
             "SemiJoin CUSTOMERS_TO_STORES on STORE_ID=STORE_ID ",
             "all(Scan STORES [STORE_ID]) ",
-            "visible(Filter(Scan STORES [REGION, STORE_ID])) ",
-            "over(Filter(Scan CUSTOMERS [REGION, STORE_ID]))"
+            "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
+            "over(RowPolicy(Scan CUSTOMERS [REGION, STORE_ID]))"
         )
     );
 }
@@ -368,13 +365,13 @@ fn e4_6_5c_a_joined_scan_reads_the_visible_rows_of_its_dataset() {
         concat!(
             "SemiJoin CUSTOMERS_TO_STORES on ORDERS_TO_CUSTOMERS.STORE_ID=STORE_ID ",
             "all(Scan STORES [STORE_ID]) ",
-            "visible(Filter(Scan STORES [REGION, STORE_ID])) ",
-            "over(Filter(Scan CUSTOMERS [ORDERS_TO_CUSTOMERS.CUSTOMER_ID, ",
+            "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
+            "over(RowPolicy(Scan CUSTOMERS [ORDERS_TO_CUSTOMERS.CUSTOMER_ID, ",
             "ORDERS_TO_CUSTOMERS.REGION, ORDERS_TO_CUSTOMERS.STORE_ID, ORDERS_TO_CUSTOMERS.TEAM]))"
         )
     );
     assert_eq!(
-        predicate(node(right, "Filter")),
+        predicate(node(right, "RowPolicy")),
         &tree(r#""ORDERS_TO_CUSTOMERS.REGION" IN (USER_ATTRIBUTE('regions')) AND TRUE"#)
     );
     assert_eq!(semi_join_relationships(&plan), ["ORDERS_TO_CUSTOMERS"]);

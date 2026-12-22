@@ -18,11 +18,11 @@ use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::{BoundDimension, BoundMetric, BoundQuery};
 use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::PlanNode;
-use menura_security::AdmittedSecurityContext;
 
 use crate::compile::InternalError;
 use metrics::{metrics_read, window_time_dimensions};
 use names::{model_inputs, written_name};
+pub(crate) use policies::ApplicableSets;
 use policies::applied_policies;
 use provenance::{NodeLineage, Provenance};
 use scan::Sources;
@@ -37,8 +37,8 @@ pub(crate) struct LineageInputs<'input> {
     pub(crate) model: &'input InternalModel,
     /// The admitted catalog schema.
     pub(crate) catalog: &'input CatalogSchemaDocument,
-    /// The admitted security context of the user.
-    pub(crate) context: &'input AdmittedSecurityContext,
+    /// The applicable sets of the plan E4 built (E4-6.13).
+    pub(crate) applicable: &'input ApplicableSets,
 }
 
 /// The lineage of `plan`, the final optimized plan of `query` (PLN-4.3): one entry per output
@@ -116,11 +116,7 @@ pub(crate) fn row_policies(
     for branch in root.branches {
         reads.absorb(branch);
     }
-    Ok(applied_policies(
-        &reads.datasets,
-        inputs.model,
-        inputs.context,
-    ))
+    Ok(applied_policies(&reads.datasets, inputs.applicable))
 }
 
 /// The positions of the branches behind the output column `output` of provenance
@@ -185,6 +181,6 @@ fn entry(
             .summary
             .as_ref()
             .map(|summary| written_name(summary).to_owned()),
-        security_policies: applied_policies(&shared.datasets, inputs.model, inputs.context),
+        security_policies: applied_policies(&shared.datasets, inputs.applicable),
     })
 }

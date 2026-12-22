@@ -1,5 +1,6 @@
-//! The row filter of one dataset for one user: `G AND R` (E4-6.2 to E4-6.4), and the check
-//! that every applicable policy has its attributes (E4-6.9, SEC-3.4).
+//! The row access of one dataset for one user, computed once (E4-6.13): the row filter
+//! `G AND R` (E4-6.2 to E4-6.4), the applicable set, and the check that every applicable
+//! policy has its attributes (E4-6.9, SEC-3.4).
 
 mod error;
 
@@ -12,17 +13,50 @@ use crate::context::AdmittedSecurityContext;
 use crate::role::Role;
 use crate::walk::children;
 
-/// The row filter of `dataset` for the user of `context`: `G AND R` (E4-6.2), or `None` when
-/// the dataset has no policy.
+/// The row access of one dataset for one user, computed once per compilation (E4-6.13): the
+/// row filter `G AND R` and the applicable set, together.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RowAccess<'model> {
+    filter: Expression,
+    applicable: Vec<&'model RowPolicy>,
+    explained: Vec<&'model RowPolicy>,
+}
+
+impl<'model> RowAccess<'model> {
+    /// The row filter `G AND R` of the dataset for the user (E4-6.2 to E4-6.4).
+    #[must_use]
+    pub fn filter(&self) -> &Expression {
+        &self.filter
+    }
+
+    /// The applicable set (E4-6.13): the policies that remain after exemption and either have
+    /// no `roles` or list one of the user's roles, in CON-5 order of their names. Under no
+    /// grant (E4-6.4) it holds only the policies without `roles`.
+    #[must_use]
+    pub fn applicable(&self) -> &[&'model RowPolicy] {
+        &self.applicable
+    }
+
+    /// The policies the `E4-6.10` explanation entries name (E4-6.13, PLN-7.3), in CON-5 order of
+    /// their names: the applicable set, and under no grant (E4-6.4) also the role-scoped
+    /// policies the user is not exempt from, which make `G` the constant `FALSE`.
+    #[must_use]
+    pub fn explained(&self) -> &[&'model RowPolicy] {
+        &self.explained
+    }
+}
+
+/// The row access of `dataset` for the user of `context` (E4-6.13), or `None` when the dataset
+/// has no policy.
 ///
 /// The policies are read in CON-5 order of their names (E4-6.9), the order E0.h stores
-/// `dataset.row_policies` in (E0H-1.4). The policies the user is
-/// exempt from are dropped (E4-6.3); `R` is the AND of the remaining policies without
-/// `roles`, TRUE if none; `G` is the OR of the remaining policies that grant one of the
-/// user's roles, TRUE when the dataset has no role-scoped policy or the user is exempt from
-/// all of them, and the constant FALSE when none grants (E4-6.4). Conditions keep
-/// `USER_ATTRIBUTE('name')`: values reach SQL only as bound parameters (SEC-3.5), so an empty
-/// list stays `x IN (USER_ATTRIBUTE('a'))` (E4-6.9a).
+/// `dataset.row_policies` in (E0H-1.4). The policies the user is exempt from are dropped
+/// (E4-6.3); `R` is the AND of the remaining policies without `roles`, TRUE if none; `G` is
+/// the OR of the remaining policies that grant one of the user's roles, TRUE when the dataset
+/// has no role-scoped policy or the user is exempt from all of them, and the constant FALSE
+/// when none grants (E4-6.4). Conditions keep `USER_ATTRIBUTE('name')`: values reach SQL only
+/// as bound parameters (SEC-3.5), so an empty list stays `x IN (USER_ATTRIBUTE('a'))`
+/// (E4-6.9a).
 ///
 /// # Errors
 ///
@@ -30,10 +64,10 @@ use crate::walk::children;
 /// policy reads that the context does not provide, in policy name order and then in order of
 /// appearance (E4-6.9); [`RowFilterError::UnparsedCondition`] for a policy whose condition E0
 /// did not parse, which no loaded model holds.
-pub fn row_filter(
-    dataset: &Dataset,
+pub fn row_access<'model>(
+    dataset: &'model Dataset,
     context: &AdmittedSecurityContext,
-) -> Result<Option<Expression>, RowFilterError> {
+) -> Result<Option<RowAccess<'model>>, RowFilterError> {
     if dataset.row_policies.is_empty() {
         return Ok(None);
     }
@@ -57,46 +91,22 @@ pub fn row_filter(
     check_attributes(&applicable, context)?;
     let restrictions = conditions(applicable.iter().filter(|policy| policy.roles.is_none()))?;
     let grants = conditions(applicable.iter().filter(|policy| policy.roles.is_some()))?;
-    let scoped_remain = remaining.iter().any(|policy| policy.roles.is_some());
+    let no_grant = grants.is_empty() && remaining.iter().any(|policy| policy.roles.is_some());
     let grant = match combine(BinaryOperator::Or, grants) {
         Some(grant) => grant,
-        None if scoped_remain => boolean(false),
-        None => boolean(true),
+        None => boolean(!no_grant),
     };
     let restriction = combine(BinaryOperator::And, restrictions).unwrap_or_else(|| boolean(true));
-    Ok(Some(binary(BinaryOperator::And, grant, restriction)))
-}
-
-/// The row policies of `dataset` that take part in its row filter `G AND R` for the user of
-/// `context` (E4-6.2 to E4-6.4), in CON-5 order of their names: the policies the user is not
-/// exempt from, except the role-scoped ones that grant none of the user's roles while another
-/// one grants. When no role-scoped policy grants, every remaining role-scoped policy is kept:
-/// together they make `G` the constant FALSE.
-#[must_use]
-pub fn policies_in_filter<'model>(
-    dataset: &'model Dataset,
-    context: &AdmittedSecurityContext,
-) -> Vec<&'model RowPolicy> {
-    let user_roles = context.roles();
-    let mut remaining: Vec<&RowPolicy> = dataset
-        .row_policies
-        .iter()
-        .filter(|policy| !holds_any(user_roles, policy.exempt_roles.as_deref()))
-        .collect();
-    remaining.sort_by(|left, right| left.name.cmp(&right.name));
-    let grants = |policy: &RowPolicy| {
-        policy
-            .roles
-            .as_deref()
-            .is_none_or(|granted| holds_any(user_roles, Some(granted)))
+    let explained = if no_grant {
+        remaining
+    } else {
+        applicable.clone()
     };
-    let some_scoped_grant = remaining
-        .iter()
-        .any(|policy| policy.roles.is_some() && grants(policy));
-    remaining
-        .into_iter()
-        .filter(|policy| !some_scoped_grant || grants(policy))
-        .collect()
+    Ok(Some(RowAccess {
+        filter: binary(BinaryOperator::And, grant, restriction),
+        applicable,
+        explained,
+    }))
 }
 
 /// Whether the user holds one of `roles`.

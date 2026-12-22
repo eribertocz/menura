@@ -49,13 +49,15 @@ pub(super) fn same_rows(first: &PlanNode, other: &PlanNode, model: &InternalMode
             Operation::Join {
                 left: other_left, ..
             },
-        )
-        | (
-            Operation::SemiJoin { input: left, .. },
-            Operation::SemiJoin {
-                input: other_left, ..
-            },
         ) => same_except_first_input(first, other) && same_rows(left, other_left, model),
+        (Operation::RowPolicy(row_policy), Operation::RowPolicy(other_policy)) => {
+            row_policy.same_except_input(other_policy)
+                && same_rows(row_policy.input(), other_policy.input(), model)
+        }
+        (Operation::SemiJoin(semi_join), Operation::SemiJoin(other_semi_join)) => {
+            semi_join.same_except_input(other_semi_join)
+                && same_rows(semi_join.input(), other_semi_join.input(), model)
+        }
         _ => false,
     }
 }
@@ -68,8 +70,8 @@ fn known_home(scan: &PlanNode, model: &InternalModel) -> bool {
     }
 }
 
-/// Whether the `Join` or `SemiJoin` nodes `first` and `other` are equal in everything but
-/// their first input.
+/// Whether the `Join` nodes `first` and `other` are equal in everything but their first
+/// input.
 fn same_except_first_input(first: &PlanNode, other: &PlanNode) -> bool {
     match (first.operation(), other.operation()) {
         (
@@ -95,27 +97,6 @@ fn same_except_first_input(first: &PlanNode, other: &PlanNode) -> bool {
                 && kind == other_kind
                 && on == other_on
                 && right_prefix == other_prefix
-        }
-        (
-            Operation::SemiJoin {
-                relationship,
-                on,
-                related_all,
-                related_visible,
-                ..
-            },
-            Operation::SemiJoin {
-                relationship: other_relationship,
-                on: other_on,
-                related_all: other_all,
-                related_visible: other_visible,
-                ..
-            },
-        ) => {
-            relationship == other_relationship
-                && on == other_on
-                && related_all == other_all
-                && related_visible == other_visible
         }
         _ => false,
     }
@@ -173,15 +154,14 @@ pub(super) fn with_columns_of(
     )
 }
 
-/// The first input of a `Filter`, `Deduplicate`, `SemiJoin` or `Join` node: the one whose
+/// The first input of a `Filter`, `Deduplicate`, row-policy or `Join` node: the one whose
 /// columns its output starts with.
 fn first_input(node: &PlanNode) -> Option<&PlanNode> {
     match node.operation() {
         Operation::Filter { input, .. }
         | Operation::Deduplicate { input, .. }
-        | Operation::SemiJoin { input, .. }
         | Operation::Join { left: input, .. } => Some(input),
-        _ => None,
+        _ => node.row_policy_input(),
     }
 }
 
@@ -192,8 +172,9 @@ fn replaced_first_input(operation: &Operation, replacement: PlanNode) -> Operati
     match &mut operation {
         Operation::Filter { input, .. }
         | Operation::Deduplicate { input, .. }
-        | Operation::SemiJoin { input, .. }
         | Operation::Join { left: input, .. } => **input = replacement,
+        Operation::RowPolicy(row_policy) => *row_policy.input_mut() = replacement,
+        Operation::SemiJoin(semi_join) => *semi_join.input_mut() = replacement,
         _ => {}
     }
     operation

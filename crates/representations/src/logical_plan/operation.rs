@@ -10,6 +10,7 @@ use super::items::{
     AggregateComponent, JoinCondition, JoinKind, NamedExpression, SortItem, StitchColumn,
 };
 use super::lookup::{LookupColumn, LookupKey};
+use super::policy_nodes::{RowPolicyOperation, SemiJoinOperation};
 use super::population::PopulationRule;
 use super::rank::RankColumn;
 use super::shift::{PeriodShift, ShiftedRange};
@@ -71,7 +72,8 @@ pub enum Operation {
         /// The prefix of every column of `right` (E6-4.12).
         right_prefix: ColumnPrefix,
     },
-    /// `Filter(input, predicate)`: keep the rows where the predicate is TRUE.
+    /// `Filter(input, predicate)`: keep the rows where the predicate is TRUE. It never applies
+    /// a row policy (E4-3.3, E4-6.11).
     Filter {
         /// The input.
         input: Box<PlanNode>,
@@ -90,29 +92,12 @@ pub enum Operation {
         /// The shifted `date_range`.
         range: ShiftedRange,
     },
-    /// `SemiJoin`: keep the rows of `input` that are visible along one relationship to D'
-    /// (E4-3.4, E4-6.5a): a row is kept only if it has at least one match in `related_all`,
-    /// and its number of matches in `related_visible` equals its number of matches in
-    /// `related_all`. A NULL key never matches; along a temporal relationship, a match is a
-    /// version that also covers the row's `from_time` (VAL-2.17). Its output is the columns of `input`.
-    SemiJoin {
-        /// The rows of the dataset D.
-        input: Box<PlanNode>,
-        /// The relationship of the step from D to D'.
-        relationship: NormalizedName,
-        /// The key equalities: `left` is a column of `input`, `right` the paired column of
-        /// `related_all` and of `related_visible`, in the order written.
-        on: Vec<JoinCondition>,
-        /// Along a temporal relationship, the coverage a related version must also meet:
-        /// `from_time` over `input`, the range over `related_all` and `related_visible`
-        /// (VAL-2.8, VAL-2.17); `None` for a plain one.
-        temporal: Option<TemporalCoverage>,
-        /// The unfiltered `Scan` of D'.
-        related_all: Box<PlanNode>,
-        /// The plan of the visible rows of D': its own `Filter` and `SemiJoin` nodes over a
-        /// `Scan` of D'.
-        related_visible: Box<PlanNode>,
-    },
+    /// `SemiJoin(input, path, predicate)`: keep the rows of `input` that are visible along one
+    /// relationship (E4-3.4, E4-6.5a). A row-policy node (E4-6.11).
+    SemiJoin(SemiJoinOperation),
+    /// `RowPolicy(input, dataset, policies, predicate)`: keep the rows of a `Scan` that pass
+    /// the row filter of its dataset (E4-3.17). A row-policy node (E4-6.11).
+    RowPolicy(RowPolicyOperation),
     /// `Deduplicate(input, group, identity)`: keep one row per (`group` values, `identity`)
     /// pair, NULLs compared equal (E4-3.5). Its output is the columns of `input`.
     Deduplicate {
@@ -210,8 +195,7 @@ pub enum Operation {
     /// of `population` at `grain` over `periods` (E4-3.12, POP-3), one row per pair. Its
     /// output is the `entity` columns of `rule`, then `period`.
     Population {
-        /// The visible rows V(D) of `dataset`: its `Scan` under its own row-policy `Filter`
-        /// and `SemiJoin` nodes (E4-6.5, E2-4.9).
+        /// The visible rows V(D) of `dataset`: its `Scan` under its own row-policy nodes (E4-6.5, E2-4.9).
         input: Box<PlanNode>,
         /// The dataset that declares the population.
         dataset: NormalizedName,

@@ -48,7 +48,7 @@ pub(super) struct BranchShape<'plan> {
     /// The home dataset.
     pub(super) home: &'plan NormalizedName,
     /// The `Filter` of the home dataset's own applicable row policies (E4-4.0b).
-    pub(super) policy_filter: Option<Part<'plan, Expression>>,
+    pub(super) row_policy: Option<Part<'plan, Expression>>,
     /// The propagation `SemiJoin` nodes of the home dataset, in plan order (E4-4.0b).
     pub(super) semi_joins: Vec<Part<'plan, [JoinCondition]>>,
     /// The `Join` nodes, in path order (E4-4.0c).
@@ -84,14 +84,14 @@ impl<'plan> BranchShape<'plan> {
         let (node, deduplicate, project, filters) = upper_layers(input);
         let (query_filter, shifted_filter) = filters;
         let (node, joins) = joined(node);
-        let (node, semi_joins, policy_filter) = policy_layers(node);
+        let (node, semi_joins, row_policy) = policy_layers(node);
         let Operation::Scan { dataset, .. } = node.operation() else {
             return None;
         };
         Some(Self {
             scan: node,
             home: dataset,
-            policy_filter,
+            row_policy,
             semi_joins,
             joins,
             query_filter,
@@ -255,8 +255,9 @@ fn joined(top: &PlanNode) -> (&PlanNode, Vec<Part<'_, [JoinCondition]>>) {
     (node, joins)
 }
 
-/// The row-policy nodes of the home dataset from `top` down: its propagation `SemiJoin`
-/// nodes, in plan order, and its own `Filter`; with the node below them.
+/// The row-policy nodes of the home dataset from `top` down, recognized by their kind
+/// (E4-6.11): its propagation `SemiJoin` nodes, in plan order, and its own `RowPolicy`; with
+/// the node below them.
 #[expect(
     clippy::type_complexity,
     reason = "a private tuple of the layers, read once by `BranchShape::of`"
@@ -270,21 +271,21 @@ fn policy_layers(
 ) {
     let mut node = top;
     let mut semi_joins = Vec::new();
-    while let Operation::SemiJoin { input, on, .. } = node.operation() {
+    while let Operation::SemiJoin(semi_join) = node.operation() {
         semi_joins.push(Part {
             node,
-            value: on.as_slice(),
+            value: semi_join.on(),
         });
-        node = input;
+        node = semi_join.input();
     }
     semi_joins.reverse();
-    let mut policy_filter = None;
-    if let Operation::Filter { input, predicate } = node.operation() {
-        policy_filter = Some(Part {
+    let mut row_policy = None;
+    if let Operation::RowPolicy(operation) = node.operation() {
+        row_policy = Some(Part {
             node,
-            value: predicate,
+            value: operation.predicate(),
         });
-        node = input;
+        node = operation.input();
     }
-    (node, semi_joins, policy_filter)
+    (node, semi_joins, row_policy)
 }

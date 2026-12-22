@@ -5,7 +5,7 @@
 //! each propagated row policy (E4-6.5, E4-6.10). The branches of
 //! the context queries follow those of the query (E4-8.8).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use menura_contracts::types::common::Step;
 use menura_model::explanation::{ExplanationEntry, Subject};
@@ -13,7 +13,6 @@ use menura_model::internal_model::{Dataset, InternalModel, NormalizedName};
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::paths::{Branch, Branches, QueryElement};
-use menura_security::{AdmittedSecurityContext, policies_in_filter};
 
 use crate::PlanInputs;
 use crate::context::ContextQuery;
@@ -25,7 +24,8 @@ use crate::policy_visits::visit_order;
 use crate::query_policies::visit_roots;
 
 /// The entries of E4 for `plan`, the plan [`crate::build_plan`] built from `branches` and
-/// `query` for the user of `security` over `model`.
+/// `query` over `model`. The policies an entry names are those of the `RowPolicy` nodes of
+/// `plan`, never computed again (E4-6.13).
 ///
 /// # Errors
 ///
@@ -34,7 +34,6 @@ pub fn explanation<'input>(
     plan: &PlanNode,
     branches: &'input Branches,
     query: &'input BoundQuery,
-    security: &AdmittedSecurityContext,
     model: &'input InternalModel,
 ) -> Result<Vec<ExplanationEntry>, PlanError> {
     let inputs = PlanInputs {
@@ -42,11 +41,11 @@ pub fn explanation<'input>(
         query,
         contexts: &[],
     };
-    explanation_with_contexts(plan, &inputs, security, model)
+    explanation_with_contexts(plan, &inputs, model)
 }
 
 /// The entries of E4 for `plan`, the plan [`crate::build_plan_with_contexts`] built from
-/// `inputs` for the user of `security` over `model`.
+/// `inputs` over `model`, its policies read from the `RowPolicy` nodes of `plan` (E4-6.13).
 ///
 /// # Errors
 ///
@@ -55,13 +54,12 @@ pub fn explanation<'input>(
 pub fn explanation_with_contexts(
     plan: &PlanNode,
     inputs: &PlanInputs<'_>,
-    security: &AdmittedSecurityContext,
     model: &InternalModel,
 ) -> Result<Vec<ExplanationEntry>, PlanError> {
     if let Some(joins) = inputs.query.joins() {
         let mut entries = joined_explanation::entries(inputs.branches, joins);
         let roots = joined_explanation::policy_roots(inputs.branches, joins, model)?;
-        entries.extend(propagated_policies(roots, security, model));
+        entries.extend(propagated_policies(roots, plan, model));
         return Ok(entries);
     }
     let mut entries = deduplications(plan);
@@ -98,7 +96,7 @@ pub fn explanation_with_contexts(
     );
     let metrics = planned_metrics(inputs.query, model)?;
     let roots = visit_roots(inputs.branches, &metrics, model)?;
-    entries.extend(propagated_policies(roots, security, model));
+    entries.extend(propagated_policies(roots, plan, model));
     Ok(entries)
 }
 
@@ -276,9 +274,11 @@ fn temporal_followed(
 /// order of SQJ-5.7. Its reason names every such dataset it reaches.
 fn propagated_policies(
     roots: Vec<&Dataset>,
-    security: &AdmittedSecurityContext,
+    plan: &PlanNode,
     model: &InternalModel,
 ) -> Vec<ExplanationEntry> {
+    let mut explained = BTreeMap::new();
+    explained_policies(plan, &mut explained);
     let graph = PolicyGraph::new(model);
     let mut reached: Vec<(&NormalizedName, Vec<&NormalizedName>)> = Vec::new();
     for root in roots {
@@ -297,13 +297,14 @@ fn propagated_policies(
         };
         let reached_names: Vec<&str> = roots.iter().map(|root| root.as_str()).collect();
         let followed = temporal_followed(&roots, name, &graph, model);
-        for policy in policies_in_filter(dataset, security) {
+        let policies = explained.get(&dataset.name).copied().unwrap_or_default();
+        for policy in policies {
             entries.push(ExplanationEntry {
                 code: "E4-6.10",
                 step: Step::E4,
                 subject: Subject::Policy {
                     dataset: name.clone(),
-                    policy: policy.name.clone(),
+                    policy: policy.clone(),
                 },
                 decision: "row policy propagated".to_owned(),
                 reason: format!(
@@ -316,4 +317,20 @@ fn propagated_policies(
         }
     }
     entries
+}
+
+/// Adds to `explained`, for the dataset of every `RowPolicy` node of `plan`, the policies its
+/// `E4-6.10` entries name (E4-6.13). Every `RowPolicy` of one dataset names the same ones.
+fn explained_policies<'plan>(
+    plan: &'plan PlanNode,
+    explained: &mut BTreeMap<&'plan NormalizedName, &'plan [String]>,
+) {
+    if let Operation::RowPolicy(row_policy) = plan.operation() {
+        explained
+            .entry(row_policy.dataset())
+            .or_insert(row_policy.explained());
+    }
+    for input in plan.inputs() {
+        explained_policies(input, explained);
+    }
 }
