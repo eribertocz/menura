@@ -280,21 +280,22 @@ fn propagated_policies(
     let mut explained = BTreeMap::new();
     explained_policies(plan, &mut explained);
     let graph = PolicyGraph::new(model);
-    let mut reached: Vec<(&NormalizedName, Vec<&NormalizedName>)> = Vec::new();
+    let mut reached: Vec<(&Dataset, Vec<&NormalizedName>)> = Vec::new();
     for root in roots {
         for dataset in visit_order(root, model, &graph).into_iter().skip(1) {
-            match reached.iter_mut().find(|(name, _)| *name == &dataset.name) {
+            match reached
+                .iter_mut()
+                .find(|(known, _)| known.name == dataset.name)
+            {
                 Some((_, roots)) if !roots.contains(&&root.name) => roots.push(&root.name),
                 Some(_) => {}
-                None => reached.push((&dataset.name, vec![&root.name])),
+                None => reached.push((dataset, vec![&root.name])),
             }
         }
     }
     let mut entries = Vec::new();
-    for (name, roots) in reached {
-        let Some(dataset) = model.dataset(name) else {
-            continue;
-        };
+    for (dataset, roots) in reached {
+        let name = &dataset.name;
         let reached_names: Vec<&str> = roots.iter().map(|root| root.as_str()).collect();
         let followed = temporal_followed(&roots, name, &graph, model);
         let policies = explained.get(&dataset.name).copied().unwrap_or_default();
