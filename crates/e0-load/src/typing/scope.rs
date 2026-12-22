@@ -91,7 +91,7 @@ impl<'model, 'document> Scope<'model, 'document> {
 
     /// The catalog relation of `dataset`, if the catalog describes its `source`.
     pub(crate) fn relation(&self, dataset: &DatasetOutline<'_>) -> Option<&Relation<'model>> {
-        self.relations.get(dataset.source.as_ref()?.text)
+        self.relations.get(dataset.source.as_ref()?.text.as_ref())
     }
 
     /// The parsed expression of the field or metric at `pointer`, if it parses.

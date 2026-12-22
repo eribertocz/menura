@@ -47,12 +47,12 @@ pub(crate) fn query_source_findings(scope: &Scope<'_, '_>) -> Vec<Finding> {
         .datasets
         .iter()
         .filter_map(|dataset| dataset.source.as_ref())
-        .filter(|source| is_query(source.text))
+        .filter(|source| is_query(&source.text))
         .filter_map(|source| {
-            let problem = problem(source.text)?;
+            let problem = problem(&source.text)?;
             Some(Finding::rejecting(
                 ReferenceCode::UnsafeQuerySource,
-                source,
+                &source.as_located(),
                 format!("the query source is not a single read-only SELECT: {problem}"),
             ))
         })

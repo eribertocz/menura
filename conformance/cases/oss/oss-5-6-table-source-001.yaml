@@ -1,0 +1,19 @@
+id: oss-5-6-table-source-001
+rules: [OSS-5.6, E6-4.3, CAT-4, E0D-2]
+model: oss-table-source
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: [orders.region]
+    metrics:
+      - {metric: orders.total_amount, alias: total_amount}
+load_options: {ossie_format: development}
+expect:
+  outcome: plan
+  sql: oss-5-6-table-source-001.sql
+  sql_clickhouse: oss-5-6-table-source-001.clickhouse.sql
+  row_order: any
+  rows: oss-5-6-table-source-001.csv

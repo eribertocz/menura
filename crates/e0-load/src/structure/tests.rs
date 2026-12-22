@@ -333,6 +333,7 @@ fn e0b_3_6_diagnostics_are_in_document_order_then_by_code() {
             pair("E0B-02", "/semantic_model/0"),
             pair("E0B-06", "/semantic_model/0/datasets"),
             pair("E0B-02", "/semantic_model/1"),
+            pair("E0B-02", "/semantic_model/1"),
             pair("E0B-04", "/extra"),
         ]
     );

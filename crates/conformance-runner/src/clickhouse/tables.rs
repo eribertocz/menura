@@ -17,7 +17,7 @@ use super::copy_check::{CopiedColumn, CopiedTable};
 use super::parameters::escape;
 use super::server::{ServerFailure, Session};
 use crate::execution::execute_sql;
-use crate::fixture::read_text;
+use crate::fixture::{read_text, source_parts};
 
 /// The relations of a catalog schema, with what the loader needs of each column.
 #[derive(Deserialize)]
@@ -68,7 +68,8 @@ pub(crate) fn load_fixture(
         .iter()
         .filter(|relation| !is_query(&relation.source))
     {
-        let parts: Vec<&str> = relation.source.split('.').collect();
+        let owned_parts = source_parts(&relation.source);
+        let parts: Vec<&str> = owned_parts.iter().map(String::as_str).collect();
         let Some((database, table)) = clickhouse_name(&parts) else {
             loaded.not_created.push(format!(
                 "`{}`: ClickHouse names a table with at most two parts (E6-7.1)",

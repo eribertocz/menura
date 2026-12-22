@@ -12,8 +12,12 @@ use super::objects::{DataForm, EntryNode, member};
 use crate::pointer::JsonPointer;
 use crate::read::{Node, Value};
 
-/// The vendor of the entries that may be ours (E0C-1, condition 1).
+/// The vendor of the entries that may be ours in a 0.1.1 model (E0C-1, condition 1), and its
+/// deprecated form in the development line (MDL-2.6).
 const COMMON: &str = "COMMON";
+
+/// The vendor of the entries that may be ours in a development-line model (MDL-2.6).
+const MENURA: &str = "MENURA";
 
 /// What one extension entry is.
 pub(crate) enum EntryKind<'document> {
@@ -43,6 +47,9 @@ pub(crate) struct OwnData<'document> {
     /// Whether the entry is ours only through the former namespace, which reports `W0C-02`
     /// (CON-0.5).
     pub(crate) former_namespace: bool,
+    /// The `vendor_name` node of a development-line entry of ours written `COMMON` instead of
+    /// `MENURA`, which reports `W0C-03` there (MDL-2.6).
+    pub(crate) deprecated_vendor: Option<(JsonPointer, &'document Node)>,
     /// The text order of the member names of every object inside `data` (E0-4.3).
     pub(crate) key_order: KeyOrder,
 }
@@ -72,7 +79,8 @@ fn namespace_match(values: &[Option<&str>], namespace: &str) -> Option<Namespace
 
 /// What `entry` is, for the configured `namespace` (E0C-1, MDL-2.3).
 ///
-/// An entry is ours only when its vendor is `COMMON`, its `data` is a JSON object and
+/// An entry is ours only when its vendor is `COMMON`, or `MENURA` in the development format
+/// (MDL-2.6), its `data` is a JSON object and
 /// `data.namespace` equals `namespace` or, until 1.0.0, the former namespace `semantic_compiler`
 /// (CON-0.5). A JSON `data` that is not an object has no namespace,
 /// so it is someone else's. When `namespace` is repeated in `data`, the entry is ours if any of
@@ -82,7 +90,10 @@ pub(crate) fn classify<'document>(
     entry: &EntryNode<'document>,
     namespace: &str,
 ) -> EntryKind<'document> {
-    if !is_text(member(entry.node, "vendor_name"), COMMON) {
+    let vendor = member(entry.node, "vendor_name");
+    let common = is_text(vendor, COMMON);
+    let menura = entry.form == DataForm::Object && is_text(vendor, MENURA);
+    if !common && !menura {
         return EntryKind::Foreign;
     }
     let Some(node) = member(entry.node, "data") else {
@@ -91,7 +102,13 @@ pub(crate) fn classify<'document>(
     let pointer = entry.pointer.member("data");
     match entry.form {
         DataForm::Text => classify_text(node, pointer, namespace),
-        DataForm::Object => classify_object(node, pointer, namespace),
+        DataForm::Object => {
+            let mut kind = classify_object(node, pointer, namespace);
+            if let (EntryKind::Ours(data), true, Some(vendor)) = (&mut kind, common, vendor) {
+                data.deprecated_vendor = Some((entry.pointer.member("vendor_name"), vendor));
+            }
+            kind
+        }
     }
 }
 
@@ -132,6 +149,7 @@ fn classify_text<'document>(
         without_json_form: None,
         key_order: parsed.order,
         former_namespace: matches!(matched, NamespaceMatch::Former),
+        deprecated_vendor: None,
     })
 }
 
@@ -163,6 +181,7 @@ fn classify_object<'document>(
         without_json_form,
         key_order: node_order(node),
         former_namespace: matches!(matched, NamespaceMatch::Former),
+        deprecated_vendor: None,
     })
 }
 

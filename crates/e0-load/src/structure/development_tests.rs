@@ -62,7 +62,7 @@ fn oss_5_1_the_development_schema_is_embedded_with_its_source() {
     assert_eq!(DEVELOPMENT_SCHEMA_SOURCE.tag, None);
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.commit,
-        "d4a03935ed6a42d964ec9d0c1733201a180030b3"
+        "58478883eb6e9e2bd99dacda30a116de0c269cbb"
     );
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.path,
@@ -111,6 +111,10 @@ fn mdl_1_1_oss_5_1_a_development_format_model_loads() {
     assert_eq!(
         summary(&structure.warnings),
         [
+            pair(
+                "W0B-04",
+                "/datasets/0/fields/1/expression/nonportable_dialects/0"
+            ),
             pair(
                 "W0B-01",
                 "/datasets/0/fields/1/expression/nonportable_dialects/1"
@@ -342,6 +346,7 @@ fn mdl_1_1_a_release_document_fails_with_the_development_option() {
     assert_eq!(
         errors(text, OssieFormat::Development),
         [
+            pair("E0B-02", ""),
             pair("E0B-02", ""),
             pair("E0B-01", "/version"),
             pair("E0B-04", "/semantic_model"),
