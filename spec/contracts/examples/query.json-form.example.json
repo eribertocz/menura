@@ -14,12 +14,10 @@
         "alias": "billed"
       }
     ],
-    "filters": [
-      "customers.segment = 'RESIDENTIAL'"
-    ],
+    "filter": "customers.segment = 'RESIDENTIAL'",
     "nonportable_extensions": [
       {
-        "vendor_name": "MENURA",
+        "vendor_name": "COMMON",
         "data": {
           "namespace": "menura",
           "version": 1,
