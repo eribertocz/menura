@@ -140,3 +140,75 @@ fn assert_plan(handle: &Handle, query: &str, context: &str) {
         CompileResult::Error(error) => panic!("{:?}", error.errors),
     }
 }
+
+/// The model `e5-summary-join` with a role-scoped policy on `sales` that grants only the role
+/// `manager`, so the branch of `analyst` folds (E5-3.6), and a policy on `customers`, so the
+/// home rows of `sales` carry a propagation `SemiJoin` (E4-6.5).
+fn summary_join_with_policies() -> String {
+    let (model, _) = conformance!("e5-summary-join");
+    let sales_access = r#""access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: customers"#;
+    let customers_access = r#""access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: sales_by_customer_day"#;
+    model
+        .replace(
+            r#""roles": ["analyst"], "attributes": []"#,
+            r#""roles": ["analyst", "manager"], "attributes": []"#,
+        )
+        .replacen(
+            sales_access,
+            &sales_access.replacen(
+                "}}'",
+                r#"}, "row_access": [{"name": "managers", "condition": "TRUE", "roles": ["manager"]}]}'"#,
+                1,
+            ),
+            1,
+        )
+        .replacen(
+            customers_access,
+            &customers_access.replacen(
+                "}}'",
+                r#"}, "row_access": [{"name": "segment_a", "condition": "segment = ''A''"}]}'"#,
+                1,
+            ),
+            1,
+        )
+}
+
+#[test]
+fn e5_6_1_a_folded_summary_branch_passes_the_check() {
+    let (_, schema) = conformance!("e5-summary-join");
+    let model = summary_join_with_policies();
+    assert!(model.contains("segment_a") && model.contains("\"managers\""));
+    let handle = handle_with(
+        &model,
+        schema,
+        Some(include_str!(
+            "../../../conformance/models/e5-summary-join/catalog-state.json"
+        )),
+        &LoadOptions::default(),
+    );
+    let by_month = query(
+        r#"{"dimensions": ["sales.sold_on"],
+            "metrics": [{"metric": "total_amount", "alias": "total_amount"}],
+            "nonportable_extensions": [{"vendor_name": "COMMON", "data": {"namespace": "menura",
+              "version": 1, "time_grains": [{"dimension": "sales.sold_on",
+              "grain": "month"}]}}]}"#,
+    );
+    let compilation = compile_audited(
+        &handle,
+        &by_month,
+        context!("e5-summary-join", "analyst.json"),
+    );
+    let compiled = plan(compilation.result);
+    let applied: Vec<&str> = compiled
+        .explanation
+        .iter()
+        .filter(|decision| decision.decision == "applied")
+        .filter_map(|decision| decision.code.as_deref())
+        .collect();
+    assert!(
+        applied.contains(&"E5-3.5") && applied.contains(&"E5-3.6"),
+        "E5-3.5 uses the summary, then E5-3.6 folds its branch: {applied:?}"
+    );
+}

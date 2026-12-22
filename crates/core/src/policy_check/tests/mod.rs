@@ -1,6 +1,9 @@
 //! The tests of the row-policy check (E5-6.1, E5-6.2), over plans built by hand: `ORDERS`
 //! under its `RowPolicy` and a propagation `SemiJoin` to `CUSTOMERS`, joined to `CUSTOMERS`.
 
+mod chains;
+mod records;
+
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{BinaryOperator, Expression, Identifier, Literal, Reference};
@@ -15,12 +18,13 @@ use menura_representations::logical_plan::{
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
-use super::{check_policy_chains, checked_generation};
-use crate::stop::Stop;
+use menura_e5_optimize::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 
-const SUMMARY: &str = "ORDERS_BY_CUSTOMER";
+use super::{CheckedPlans, check_policy_chains};
 
-fn location() -> SourceLocation {
+pub(super) const SUMMARY: &str = "ORDERS_BY_CUSTOMER";
+
+pub(super) fn location() -> SourceLocation {
     SourceLocation {
         pointer: "/semantic_model/0/datasets/0".to_owned(),
         line: 1,
@@ -28,11 +32,11 @@ fn location() -> SourceLocation {
     }
 }
 
-fn origin() -> Origin {
+pub(super) fn origin() -> Origin {
     Origin::Model(location())
 }
 
-fn schema(columns: &[&str]) -> OutputSchema {
+pub(super) fn schema(columns: &[&str]) -> OutputSchema {
     OutputSchema::new(
         columns
             .iter()
@@ -45,11 +49,11 @@ fn schema(columns: &[&str]) -> OutputSchema {
     )
 }
 
-fn node(operation: Operation, columns: &[&str]) -> PlanNode {
+pub(super) fn node(operation: Operation, columns: &[&str]) -> PlanNode {
     PlanNode::new(operation, schema(columns), origin())
 }
 
-fn scan(dataset: &str, columns: &[&str]) -> PlanNode {
+pub(super) fn scan(dataset: &str, columns: &[&str]) -> PlanNode {
     node(
         Operation::Scan {
             dataset: NormalizedName::new(dataset),
@@ -59,19 +63,19 @@ fn scan(dataset: &str, columns: &[&str]) -> PlanNode {
     )
 }
 
-fn column(name: &str) -> Expression {
+pub(super) fn column(name: &str) -> Expression {
     Expression::Reference(Reference {
         qualifier: None,
         name: Identifier::delimited(name).expect("a name"),
     })
 }
 
-fn boolean(value: bool) -> Expression {
+pub(super) fn boolean(value: bool) -> Expression {
     Expression::Literal(Literal::Boolean(value))
 }
 
 /// `G AND "column" IS NOT NULL`, with the grant `G` given or not.
-fn predicate(granted: bool, over: &str) -> Expression {
+pub(super) fn predicate(granted: bool, over: &str) -> Expression {
     Expression::Binary {
         operator: BinaryOperator::And,
         left: Box::new(boolean(granted)),
@@ -82,7 +86,7 @@ fn predicate(granted: bool, over: &str) -> Expression {
     }
 }
 
-fn row_policy(input: PlanNode, dataset: &str, predicate: Expression) -> PlanNode {
+pub(super) fn row_policy(input: PlanNode, dataset: &str, predicate: Expression) -> PlanNode {
     let columns = input.schema().clone();
     PlanNode::new(
         Operation::RowPolicy(RowPolicyOperation::new(
@@ -99,7 +103,7 @@ fn row_policy(input: PlanNode, dataset: &str, predicate: Expression) -> PlanNode
     )
 }
 
-fn semi_join(input: PlanNode, from: &str) -> PlanNode {
+pub(super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
     let columns = input.schema().clone();
     let related = scan("CUSTOMERS", &["CUSTOMER_ID", "SEGMENT"]);
     PlanNode::new(
@@ -121,24 +125,38 @@ fn semi_join(input: PlanNode, from: &str) -> PlanNode {
 
 /// The visible rows of `ORDERS` over `home`, a `Scan` of it or of its summary, whose columns
 /// `region` and `customer` hold the base fields `REGION` and `CUSTOMER_ID`.
-fn visible_orders(home: PlanNode, region: &str, customer: &str, granted: bool) -> PlanNode {
+pub(super) fn visible_orders(
+    home: PlanNode,
+    region: &str,
+    customer: &str,
+    granted: bool,
+) -> PlanNode {
     semi_join(
         row_policy(home, "ORDERS", predicate(granted, region)),
         customer,
     )
 }
 
-fn orders_scan() -> PlanNode {
+pub(super) fn orders_scan() -> PlanNode {
     scan("ORDERS", &["CUSTOMER_ID", "REGION"])
 }
 
 /// The branch over `rows`, joined to `CUSTOMERS`, under an `Aggregate`.
-fn branch(rows: PlanNode) -> PlanNode {
-    let right = row_policy(
+pub(super) fn branch(rows: PlanNode) -> PlanNode {
+    joined_branch(rows, customers(true))
+}
+
+/// The joined rows of `CUSTOMERS` under their `RowPolicy`, whose grant is `granted`.
+pub(super) fn customers(granted: bool) -> PlanNode {
+    row_policy(
         scan("CUSTOMERS", &["J.CUSTOMER_ID", "J.SEGMENT"]),
         "CUSTOMERS",
-        predicate(true, "J.SEGMENT"),
-    );
+        predicate(granted, "J.SEGMENT"),
+    )
+}
+
+/// The branch over `rows`, joined to the rows `right` of `CUSTOMERS`, under an `Aggregate`.
+pub(super) fn joined_branch(rows: PlanNode, right: PlanNode) -> PlanNode {
     let join = node(
         Operation::Join {
             left: Box::new(rows),
@@ -157,7 +175,19 @@ fn branch(rows: PlanNode) -> PlanNode {
     aggregate(join)
 }
 
-fn aggregate(input: PlanNode) -> PlanNode {
+/// The `Stitch` of `branches`, with no key and no column.
+pub(super) fn stitch(branches: Vec<PlanNode>) -> PlanNode {
+    node(
+        Operation::Stitch {
+            branches,
+            keys: Vec::new(),
+            columns: Vec::new(),
+        },
+        &[],
+    )
+}
+
+pub(super) fn aggregate(input: PlanNode) -> PlanNode {
     node(
         Operation::Aggregate {
             input: Box::new(input),
@@ -169,7 +199,7 @@ fn aggregate(input: PlanNode) -> PlanNode {
 }
 
 /// The plan E4 builds.
-fn planned(granted: bool) -> PlanNode {
+pub(super) fn planned(granted: bool) -> PlanNode {
     branch(visible_orders(
         orders_scan(),
         "REGION",
@@ -180,7 +210,7 @@ fn planned(granted: bool) -> PlanNode {
 
 /// A model with `ORDERS_BY_CUSTOMER`, a summary of `ORDERS` whose dimensions map `REGION` to
 /// `S_REGION` and `CUSTOMER_ID` to `S_CUSTOMER`.
-fn model() -> InternalModel {
+pub(super) fn model() -> InternalModel {
     let dimension = |field: &str, base: &str| SummaryDimension {
         field: NormalizedName::new(field),
         base: NormalizedName::new(base),
@@ -213,120 +243,30 @@ fn model() -> InternalModel {
     InternalModel::new(parts, hash())
 }
 
-fn hash() -> Sha256Hash {
+pub(super) fn hash() -> Sha256Hash {
     Sha256Hash::try_from("0".repeat(64)).expect("a hash")
 }
 
-fn passes(optimized: &PlanNode) -> bool {
-    check_policy_chains(&planned(true), optimized, &model()).is_ok()
+/// The applied record of `rule` for the node at `steps` of its input plan.
+pub(super) fn applied(rule: RewriteRule, steps: &[usize]) -> RewriteRecord {
+    RewriteRecord {
+        rule,
+        subject: RewriteSubject::Node(NodePath::new(steps.to_vec())),
+        outcome: RewriteOutcome::Applied,
+    }
 }
 
-#[test]
-fn e5_6_1_unchanged_chain_passes() {
-    assert!(passes(&planned(true)));
-    let without_join = aggregate(visible_orders(orders_scan(), "REGION", "CUSTOMER_ID", true));
-    assert!(passes(&without_join), "E5-3.1 drops a Join with its chain");
-    let wider_scan = scan("ORDERS", &["AMOUNT", "CUSTOMER_ID", "REGION"]);
-    let merged = branch(visible_orders(wider_scan, "REGION", "CUSTOMER_ID", true));
-    assert!(
-        passes(&merged),
-        "E5-3.4 widens the home Scan under the same chain"
-    );
-    let summary = scan(SUMMARY, &["S_CUSTOMER", "S_REGION"]);
-    let summary_branch = branch(visible_orders(summary, "S_REGION", "S_CUSTOMER", true));
-    assert!(
-        passes(&summary_branch),
-        "E5-3.5 maps the chain onto the summary"
-    );
-}
-
-#[test]
-fn e5_6_1_folded_branch_keeps_its_row_policy_alone() {
-    let folded = branch(row_policy(
-        orders_scan(),
-        "ORDERS",
-        predicate(false, "REGION"),
-    ));
-    assert!(check_policy_chains(&planned(false), &folded, &model()).is_ok());
-    let granted = branch(row_policy(
-        orders_scan(),
-        "ORDERS",
-        predicate(true, "REGION"),
-    ));
-    assert!(
-        check_policy_chains(&planned(true), &granted, &model()).is_err(),
-        "only a FALSE grant folds"
-    );
-}
-
-#[test]
-fn e5_6_1_removed_policy_fails() {
-    let without_policy = branch(semi_join(orders_scan(), "CUSTOMER_ID"));
-    assert!(!passes(&without_policy));
-    let without_any = branch(orders_scan());
-    assert!(!passes(&without_any));
-}
-
-#[test]
-fn e5_6_1_semijoin_removed_fails() {
-    let without_semi_join = branch(row_policy(
-        orders_scan(),
-        "ORDERS",
-        predicate(true, "REGION"),
-    ));
-    assert!(!passes(&without_semi_join));
-}
-
-#[test]
-fn e5_6_1_reordered_chain_fails() {
-    let reordered = branch(row_policy(
-        semi_join(orders_scan(), "CUSTOMER_ID"),
-        "ORDERS",
-        predicate(true, "REGION"),
-    ));
-    assert!(!passes(&reordered));
-}
-
-#[test]
-fn e5_6_1_orphan_policy_node_fails() {
-    let rows = visible_orders(orders_scan(), "REGION", "CUSTOMER_ID", true);
-    let Operation::Aggregate { input, .. } = planned(true).operation().clone() else {
-        panic!("an Aggregate");
+/// Whether `optimized`, with `records`, passes the check against `planned`.
+pub(super) fn check(planned: &PlanNode, optimized: &PlanNode, records: &[RewriteRecord]) -> bool {
+    let plans = CheckedPlans {
+        planned,
+        optimized,
+        records,
     };
-    let over_join = aggregate(row_policy(*input, "ORDERS", predicate(true, "REGION")));
-    assert!(!passes(&over_join), "a RowPolicy above a Join");
-    let over_aggregate = row_policy(aggregate(rows), "ORDERS", predicate(true, "REGION"));
-    assert!(!passes(&over_aggregate), "a RowPolicy above an Aggregate");
+    check_policy_chains(plans, &model()).is_ok()
 }
 
-#[test]
-fn e5_6_1_summary_chain_unmapped_fails() {
-    let summary = || scan(SUMMARY, &["S_CUSTOMER", "S_REGION"]);
-    let unmapped_policy = branch(visible_orders(summary(), "REGION", "S_CUSTOMER", true));
-    assert!(
-        !passes(&unmapped_policy),
-        "the RowPolicy reads a base field"
-    );
-    let unmapped_key = branch(visible_orders(summary(), "S_REGION", "CUSTOMER_ID", true));
-    assert!(!passes(&unmapped_key), "the SemiJoin keys a base field");
-    let lost_semi_join = branch(row_policy(summary(), "ORDERS", predicate(true, "S_REGION")));
-    assert!(!passes(&lost_semi_join), "the SemiJoin is dropped");
-}
-
-#[test]
-fn e5_6_2_internal_before_e6() {
-    let without_policy = branch(semi_join(orders_scan(), "CUSTOMER_ID"));
-    let mut generated = false;
-    let result = checked_generation(&planned(true), &without_policy, &model(), || {
-        generated = true;
-        Ok(())
-    });
-    assert!(!generated, "no E6 check runs after the check fails");
-    let Err(stop @ Stop::Internal(_)) = result else {
-        panic!("an internal error");
-    };
-    let diagnostic = stop.into_diagnostic();
-    assert_eq!(diagnostic.code, "E_INTERNAL");
-    assert_eq!(diagnostic.location, None);
-    assert!(diagnostic.message.contains("stage E5"));
+/// Whether `optimized`, with no record, passes the check against the plan E4 builds.
+pub(super) fn passes(optimized: &PlanNode) -> bool {
+    check(&planned(true), optimized, &[])
 }

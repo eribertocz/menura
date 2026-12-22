@@ -256,24 +256,23 @@ fn compile_stages(
     warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, model, context, options, trace)?;
-    let plan = logical_plan(handle, &bound, context, trace)?;
-    let applicable = ApplicableSets::of(&plan);
+    let planned = logical_plan(handle, &bound, context, trace)?;
+    let applicable = ApplicableSets::of(&planned);
     let optimized = optimize(
-        &plan,
+        &planned,
         &bound,
         model,
         handle.catalog_schema(),
         handle.catalog_state(),
     );
     trace.entries.extend_from_slice(optimized.explanation());
-    let planned = plan;
-    let plan = optimized.into_plan();
+    let plan = optimized.plan();
     let sources = Sources {
         catalog: handle.catalog_schema(),
         model,
     };
-    let generated = checked_generation(&planned, &plan, model, || {
-        query_sql(options.dialect, &plan, sources, &bound, context)
+    let generated = checked_generation(&planned, &optimized, model, || {
+        query_sql(options.dialect, plan, sources, &bound, context)
     })?;
     let lineage_inputs = LineageInputs {
         model,
@@ -281,11 +280,11 @@ fn compile_stages(
         applicable: &applicable,
     };
     if options.audit {
-        trace.row_policies = row_policies(&plan, lineage_inputs)?;
+        trace.row_policies = row_policies(plan, lineage_inputs)?;
     }
     Ok(plan_document(
         handle,
-        &plan,
+        plan,
         &bound,
         generated,
         context,

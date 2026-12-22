@@ -9,6 +9,8 @@ use menura_representations::logical_plan::{Operation, PlanNode};
 pub(super) struct Site<'plan> {
     /// The dataset the `Scan` reads.
     pub(super) dataset: &'plan NormalizedName,
+    /// The `Scan` itself.
+    pub(super) scan: &'plan PlanNode,
     /// The row-policy nodes directly above the `Scan`, from the `Scan` up.
     pub(super) chain: &'plan [&'plan PlanNode],
 }
@@ -16,8 +18,8 @@ pub(super) struct Site<'plan> {
 /// The policy chains of a plan, and whether a row-policy node is in none (E5-6.1 (4)).
 #[derive(Debug, Default)]
 pub(super) struct Chains<'plan> {
-    /// Each `Scan` outside a row-policy node, with its chain, in plan order.
-    sites: Vec<(&'plan NormalizedName, Vec<&'plan PlanNode>)>,
+    /// Each `Scan` outside a row-policy node, with its dataset and its chain, in plan order.
+    sites: Vec<(&'plan NormalizedName, &'plan PlanNode, Vec<&'plan PlanNode>)>,
     /// Whether a row-policy node is not directly over a `Scan` through row-policy nodes.
     pub(super) orphan: bool,
 }
@@ -33,8 +35,9 @@ impl<'plan> Chains<'plan> {
 
     /// Every site, in plan order.
     pub(super) fn sites(&self) -> impl Iterator<Item = Site<'_>> {
-        self.sites.iter().map(|(dataset, chain)| Site {
+        self.sites.iter().map(|(dataset, scan, chain)| Site {
             dataset,
+            scan,
             chain: chain.as_slice(),
         })
     }
@@ -45,7 +48,7 @@ impl<'plan> Chains<'plan> {
             return;
         }
         if let Operation::Scan { dataset, .. } = node.operation() {
-            self.sites.push((dataset, Vec::new()));
+            self.sites.push((dataset, node, Vec::new()));
             return;
         }
         for input in node.inputs() {
@@ -69,7 +72,7 @@ impl<'plan> Chains<'plan> {
         chain.reverse();
         match below.operation() {
             Operation::Scan { dataset, .. } if is_chain_shape(&chain) => {
-                self.sites.push((dataset, chain));
+                self.sites.push((dataset, below, chain));
             }
             _ => {
                 self.orphan = true;
