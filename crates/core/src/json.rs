@@ -6,7 +6,7 @@ use menura_contracts::types::audit_record::AuditRecordDocument;
 use menura_contracts::types::compiled_plan::{CompileErrorDocument, CompiledPlanDocument};
 use menura_contracts::types::dependencies::{ModelDependenciesDocument, ModelDiffDocument};
 use menura_contracts::types::descriptions::{IntegrityChecksDocument, ModelDescriptionDocument};
-use menura_contracts::types::migration_report::MigrationReportDocument;
+use menura_contracts::types::migration_report::{MigrationReportDocument, MigrationReportMembers};
 use menura_contracts::types::ordered_json::{OrderedJson, OrderedObject};
 
 use crate::ordered_text::pretty_text;
@@ -84,13 +84,13 @@ pub fn diff_json(document: &ModelDiffDocument) -> Result<String, OutputError> {
 pub fn migration_report_json(document: &MigrationReportDocument) -> Result<String, OutputError> {
     // Every member but `model` is written by its type, then read back in order; the model is
     // left empty there and put in place as it is.
-    let header = MigrationReportDocument {
+    let header = MigrationReportDocument::from(MigrationReportMembers {
         contract: document.contract,
         contract_version: document.contract_version,
         producer: document.producer.clone(),
         changes: document.changes.clone(),
         model: OrderedObject::default(),
-    };
+    });
     let text = serde_json::to_string(&header).map_err(OutputError)?;
     let mut members = serde_json::from_str::<OrderedObject>(&text)
         .map_err(OutputError)?

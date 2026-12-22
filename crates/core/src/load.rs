@@ -3,7 +3,7 @@
 
 use menura_contracts::ContractKind;
 use menura_contracts::types::compiled_plan::{
-    CompileErrorContract, CompileErrorDocument, Diagnostic,
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers, Diagnostic,
 };
 use menura_e0_load::{LoadRejection, LoadedModel, load_model};
 
@@ -99,10 +99,10 @@ fn document(
     errors: Vec<Diagnostic>,
     warnings: Vec<Diagnostic>,
 ) -> CompileErrorDocument {
-    CompileErrorDocument {
+    CompileErrorDocument::from(CompileErrorMembers {
         contract,
         contract_version: ContractKind::CompileError.latest_version(),
         errors,
         warnings,
-    }
+    })
 }

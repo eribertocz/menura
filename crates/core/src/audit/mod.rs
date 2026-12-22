@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use menura_contracts::ContractKind;
 use menura_contracts::types::audit_record::{
-    AuditInputs, AuditRecordContract, AuditRecordDocument, CompileOptions as AuditCompileOptions,
-    ErrorOutcome, LoadOptions, Outcome, PlanOutcome,
+    AuditInputs, AuditRecordContract, AuditRecordDocument, AuditRecordMembers,
+    CompileOptions as AuditCompileOptions, ErrorOutcome, LoadOptions, Outcome, PlanOutcome,
 };
 use menura_contracts::types::common::Decision;
 use menura_representations::bound_query::AuthorizationDecision;
@@ -51,7 +51,7 @@ pub(crate) fn audit_record(
     facts: AuditFacts<'_>,
 ) -> Result<AuditRecordDocument, InternalError> {
     let contract_versions = contract_versions(handle, &facts);
-    Ok(AuditRecordDocument {
+    Ok(AuditRecordDocument::from(AuditRecordMembers {
         contract: AuditRecordContract::AuditRecord,
         contract_version: ContractKind::AuditRecord.latest_version(),
         subject: facts.context.map(|context| context.subject().to_owned()),
@@ -73,7 +73,7 @@ pub(crate) fn audit_record(
         }),
         contract_versions,
         actor: options.actor.clone(),
-    })
+    }))
 }
 
 /// The outcome of a compiled plan whose `plan_hash` is `plan_hash`.

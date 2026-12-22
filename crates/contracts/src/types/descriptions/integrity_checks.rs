@@ -20,6 +20,7 @@ pub enum IntegrityChecksContract {
 /// The integrity checks generated for a model (CHK-2).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct IntegrityChecksDocument {
     /// `menura.integrity_checks`, or its former name.
     pub contract: IntegrityChecksContract,
@@ -31,6 +32,41 @@ pub struct IntegrityChecksDocument {
     pub dialect: Dialect,
     /// The checks.
     pub checks: Vec<IntegrityCheck>,
+}
+
+/// The members of [`IntegrityChecksDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct IntegrityChecksMembers {
+    /// `menura.integrity_checks`, or its former name.
+    pub contract: IntegrityChecksContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// Model the checks were generated from.
+    pub model_hash: Sha256Hash,
+    /// Dialect of the check queries.
+    pub dialect: Dialect,
+    /// The checks.
+    pub checks: Vec<IntegrityCheck>,
+}
+
+impl From<IntegrityChecksMembers> for IntegrityChecksDocument {
+    fn from(members: IntegrityChecksMembers) -> Self {
+        let IntegrityChecksMembers {
+            contract,
+            contract_version,
+            model_hash,
+            dialect,
+            checks,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            model_hash,
+            dialect,
+            checks,
+        }
+    }
 }
 
 /// Kind of integrity check.

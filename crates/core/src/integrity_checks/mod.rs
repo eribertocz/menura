@@ -15,10 +15,12 @@ mod typed_columns;
 
 use menura_contracts::ContractKind;
 use menura_contracts::types::common::{Dialect, Grain};
-use menura_contracts::types::compiled_plan::{CompileErrorContract, CompileErrorDocument};
+use menura_contracts::types::compiled_plan::{
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers,
+};
 use menura_contracts::types::descriptions::{
     BuildQuery, CheckKind as ContractCheckKind, CheckParameter, IntegrityCheck,
-    IntegrityChecksContract, IntegrityChecksDocument,
+    IntegrityChecksContract, IntegrityChecksDocument, IntegrityChecksMembers,
 };
 use menura_model::internal_model::{CheckKind, NormalizedName, RecordedCheck, Relationship};
 use menura_representations::logical_plan::PlanNode;
@@ -70,11 +72,13 @@ pub fn integrity_checks(
     handle: &Handle,
     dialect: Dialect,
 ) -> Result<IntegrityChecksDocument, CompileErrorDocument> {
-    generated_checks(handle, dialect).map_err(|error| CompileErrorDocument {
-        contract: CompileErrorContract::CompileError,
-        contract_version: ContractKind::CompileError.latest_version(),
-        errors: vec![error.into_diagnostic()],
-        warnings: handle.warnings().cloned().collect(),
+    generated_checks(handle, dialect).map_err(|error| {
+        CompileErrorDocument::from(CompileErrorMembers {
+            contract: CompileErrorContract::CompileError,
+            contract_version: ContractKind::CompileError.latest_version(),
+            errors: vec![error.into_diagnostic()],
+            warnings: handle.warnings().cloned().collect(),
+        })
     })
 }
 
@@ -86,13 +90,13 @@ fn generated_checks(handle: &Handle, dialect: Dialect) -> Result<IntegrityChecks
         .iter()
         .filter_map(|recorded| generated_check(handle, dialect, recorded).transpose())
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(IntegrityChecksDocument {
+    Ok(IntegrityChecksDocument::from(IntegrityChecksMembers {
         contract: IntegrityChecksContract::IntegrityChecks,
         contract_version: ContractKind::IntegrityChecks.latest_version(),
         model_hash: handle.model().hash().clone(),
         dialect,
         checks,
-    })
+    }))
 }
 
 /// The check `recorded` with its query in `dialect`; `None` for a `semi_additive` check that

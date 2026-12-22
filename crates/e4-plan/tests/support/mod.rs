@@ -17,7 +17,8 @@ pub(crate) mod stitch;
 use menura_contracts::ContractKind;
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::catalog::{
-    CatalogSchemaContract, CatalogSchemaDocument, Column, Engine, RelationSchema,
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
+    RelationSchema,
 };
 use menura_contracts::types::common::Token;
 use menura_contracts::types::common::{Grain, LogicalType, TimestampPrecision};
@@ -414,7 +415,7 @@ pub(crate) fn catalog() -> CatalogSchemaDocument {
             nullable,
         })
         .collect();
-    CatalogSchemaDocument {
+    CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
         document_id: Token {
@@ -429,7 +430,7 @@ pub(crate) fn catalog() -> CatalogSchemaDocument {
             source: "main.orders".to_owned(),
             columns,
         }],
-    }
+    })
 }
 
 /// The plan of `query` over `model` and [`catalog`].

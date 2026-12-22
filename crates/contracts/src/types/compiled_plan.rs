@@ -7,6 +7,10 @@ use crate::contract::ContractVersion;
 use crate::deprecation::{RemovalVersion, removal_of};
 use crate::hash::Sha256Hash;
 
+mod members;
+
+pub use members::{CompileErrorMembers, CompiledPlanMembers};
+
 /// The `contract` value of a compiled plan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CompiledPlanContract {
@@ -29,6 +33,7 @@ pub enum CompiledPlanContract {
 /// A compiled plan (PLN-1).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CompiledPlanDocument {
     /// `menura.compiled_plan` or `menura.explanation`, or a former name (CON-0.5).
     pub contract: CompiledPlanContract,
@@ -237,6 +242,7 @@ pub enum CompileErrorContract {
 /// A compile error (PLN-5).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CompileErrorDocument {
     /// `menura.compile_error` or `menura.validation_report`, or a former name (CON-0.5).
     pub contract: CompileErrorContract,

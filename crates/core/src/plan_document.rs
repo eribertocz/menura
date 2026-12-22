@@ -3,7 +3,7 @@
 use menura_contracts::ContractKind;
 use menura_contracts::types::common::Decision;
 use menura_contracts::types::compiled_plan::{
-    CompiledPlanContract, CompiledPlanDocument, Diagnostic, Limits,
+    CompiledPlanContract, CompiledPlanDocument, CompiledPlanMembers, Diagnostic, Limits,
 };
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::{Operation, PlanNode};
@@ -67,7 +67,7 @@ pub(crate) fn plan_document(
         handle.catalog_state(),
         &sources,
     );
-    Ok(CompiledPlanDocument {
+    Ok(CompiledPlanDocument::from(CompiledPlanMembers {
         contract: CompiledPlanContract::CompiledPlan,
         contract_version: ContractKind::CompiledPlan.latest_version(),
         producer: producer()?,
@@ -85,7 +85,7 @@ pub(crate) fn plan_document(
         filter_terms: Some(filter_terms),
         explanation: outputs.explanation,
         warnings: outputs.warnings,
-    })
+    }))
 }
 
 /// The `data_source` load option, or the catalog schema's `document_id.origin`.

@@ -6,10 +6,12 @@ mod pairing;
 use std::cmp::Ordering;
 
 use menura_contracts::ContractKind;
-use menura_contracts::types::compiled_plan::{CompileErrorContract, CompileErrorDocument};
+use menura_contracts::types::compiled_plan::{
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers,
+};
 use menura_contracts::types::dependencies::{
     ChangeKind, ElementDependencies, MetricDependencies, ModelChange, ModelDependenciesDocument,
-    ModelDiffContract, ModelDiffDocument,
+    ModelDiffContract, ModelDiffDocument, ModelDiffMembers,
 };
 
 use crate::producer::producer;
@@ -35,11 +37,13 @@ pub fn diff(
     old: &ModelDependenciesDocument,
     new: &ModelDependenciesDocument,
 ) -> Result<ModelDiffDocument, CompileErrorDocument> {
-    let producer = producer().map_err(|error| CompileErrorDocument {
-        contract: CompileErrorContract::CompileError,
-        contract_version: ContractKind::CompileError.latest_version(),
-        errors: vec![Stop::from(error).into_diagnostic()],
-        warnings: Vec::new(),
+    let producer = producer().map_err(|error| {
+        CompileErrorDocument::from(CompileErrorMembers {
+            contract: CompileErrorContract::CompileError,
+            contract_version: ContractKind::CompileError.latest_version(),
+            errors: vec![Stop::from(error).into_diagnostic()],
+            warnings: Vec::new(),
+        })
     })?;
     let mut changes: Vec<ModelChange> = [
         kind_changes(&elements(&old.datasets), &elements(&new.datasets)),
@@ -50,14 +54,14 @@ pub fn diff(
     ]
     .concat();
     changes.sort_by(compare_changes);
-    Ok(ModelDiffDocument {
+    Ok(ModelDiffDocument::from(ModelDiffMembers {
         contract: ModelDiffContract::ModelDiff,
         contract_version: ContractKind::ModelDiff.latest_version(),
         producer,
         old_model_hash: old.model_hash.clone(),
         new_model_hash: new.model_hash.clone(),
         changes,
-    })
+    }))
 }
 
 fn elements(entries: &[ElementDependencies]) -> Vec<Entry<'_>> {
