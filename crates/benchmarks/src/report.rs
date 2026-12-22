@@ -44,6 +44,12 @@ impl Report {
             .push(format!("| {rule} | {name} | {value} | {verdict} |"));
     }
 
+    /// Adds a value that no check compares with a limit, such as one point of a series.
+    pub(crate) fn value(&mut self, rule: &str, name: &str, value: &str) {
+        self.lines
+            .push(format!("| {rule} | {name} | {value} | measured |"));
+    }
+
     /// Adds a measure that was not made, with the reason.
     pub(crate) fn not_run(&mut self, rule: &str, name: &str, reason: &str) {
         self.lines

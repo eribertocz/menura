@@ -156,11 +156,10 @@ fn growth_checks(
     (rule, checked): (&str, bool),
 ) {
     for (size, cost) in points {
-        report.reported(
+        report.value(
             rule,
             &format!("{what} of {}", call_at(call, *size)),
             &format!("{cost} {unit}"),
-            true,
         );
     }
     for pair in points.windows(2) {
