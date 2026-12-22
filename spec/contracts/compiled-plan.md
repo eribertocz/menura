@@ -1,6 +1,6 @@
 # Contract: compiled plan and compile error
 
-**Contract version:** 1.6.0 (compile error 1.2.0; 1.3.0 with `removal` is published before #938, CON-6.2) · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
+**Contract version:** 1.6.0 (compile error 1.3.0) · **Owner:** `menura` · **Producer:** compiler · **Consumers:** hosts, executors
 
 `compile` returns exactly one document: a compiled plan, or a compile error.
 
@@ -87,6 +87,7 @@ carries `removal`, the Menura version that removes the deprecated form (CON-6.2)
   3. A candidate is kept when the Levenshtein distance between its normalized name (E0D-1; for a field, `<dataset>.<field>`) and the normalized reference as written, counted in Unicode code points, is at most 2, and its written entry is at most 256 code points long.
   4. Kept candidates are ordered by distance, then in CON-5 order of the normalized name; at most the first 5 are written, each as `field:<dataset>.<field>`, `metric:<name>` (a dataset-scoped metric `metric:<dataset>.<metric>`, its distance taken on `<dataset>.<metric>`) or `dataset:<name>`, with normalized names (E0H-1.1).
 - **PLN-5.4a** Candidates come only from authorized objects, so a reference to a hidden object and a reference to a nonexistent one with the same spelling get the same `alternatives`, as they get the same message (PLN-5.2).
+- **PLN-5.5** **Line and column.** `line` and `column` count from 1, columns in Unicode code points. A diagnostic located at the end of the text, such as a document that ends early, takes the position just after its last character: when the text ends with a line feed, that is column 1 of the line after it. Column 0 is never written.
 
 Schema: [`schemas/compile-error.schema.json`](schemas/compile-error.schema.json) · Example: [`examples/compile-error.example.json`](examples/compile-error.example.json)
 
