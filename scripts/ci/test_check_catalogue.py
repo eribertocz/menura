@@ -36,6 +36,13 @@ Text after the table that names `examples` in code.
 | `not-a-row` | in another section |
 """
 
+PENDING = """
+## CI-7 Test rigor jobs
+
+- **CI-7.1** **`properties`.** A job of `ci`.
+- **CI-7.4** **`generated-inputs`.** A scheduled workflow.
+"""
+
 CI = """\
 name: ci
 on:
@@ -155,6 +162,26 @@ class CatalogueTest(unittest.TestCase):
             (root / "notes.txt").write_text("not a workflow", encoding="utf-8")
             parsed = check_catalogue.read_workflows(root)
         self.assertEqual(check_catalogue.differences(catalogue(), parsed), [])
+
+    def test_ci_7_6_a_check_of_ci_7_needs_no_row_until_ci_1_and_ci_2_list_it(self):
+        specification = SPECIFICATION + PENDING
+        pending = check_catalogue.pending_checks(specification)
+        self.assertEqual(pending, {"properties", "generated-inputs"})
+        job = CI + "  properties:\n    name: properties\n    runs-on: ubuntu-latest\n"
+        scheduled = WATCH.replace("dependency-watch", "generated-inputs")
+        found = workflows(job, GUARDS, WATCH, scheduled)
+        self.assertEqual(check_catalogue.differences(catalogue(specification), found, pending), [])
+        self.assertEqual(
+            check_catalogue.differences(catalogue(specification), found),
+            [
+                "job `properties` of a pull request workflow has no row in CI-1",
+                "workflow `generated-inputs` has no row in CI-2",
+            ],
+        )
+
+    def test_ci_7_6_only_the_items_of_ci_7_are_pending(self):
+        elsewhere = SPECIFICATION.replace("## CI-3 Rules", "## CI-3 Rules\n\n- **CI-7.1** **`other`.** Not in CI-7.")
+        self.assertEqual(check_catalogue.pending_checks(elsewhere), set())
 
     def test_ci_3_4_a_specification_without_its_table_fails(self):
         with self.assertRaises(check_catalogue.CatalogueError):

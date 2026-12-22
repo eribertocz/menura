@@ -1,0 +1,67 @@
+# Check `generated-inputs` of spec/09-continuous-integration.md CI-7.4: every day, every fuzz
+# target (T11) for its fixed number of runs with libFuzzer `-seed` the UTC date `YYYYMMDD`, then
+# T6, T7 and T8 on 4,096 input sets from the same seed (T9). It never blocks a pull request.
+#
+# A failure fails the run, which prints only the target or property, the seed, the commit, the
+# SHA-256 of the minimized input or the index of the input set, and the first error code or
+# `abort`: scripts/ci/generated_inputs.py writes every tool's output to a temporary file and never
+# prints it, and the run stores no artifact and opens no issue, because a finding can be a
+# vulnerability reported only privately (THR-5.3). The maintainer reproduces it with
+# `just fuzz <target> <seed>` or `just property-input <seed> <index> <directory>`.
+#
+# Tools (T17): the nightly toolchain pinned by date (FUZZ_TOOLCHAIN, the same as
+# scripts/ci/generated_inputs.py) builds the fuzz targets only; cargo-fuzz is pinned by version
+# (cargo checks each crate against the checksum of the registry index, and `--locked` uses the
+# tool's own Cargo.lock); everything else keeps the toolchain of rust-toolchain.toml. Not yet in
+# CI-2 (CI-7.6).
+name: generated-inputs
+
+on:
+  # CI-6.6: 03:11 UTC, a minute no other module of the platform uses for its heaviest runs.
+  schedule:
+    - cron: "11 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: generated-inputs
+  cancel-in-progress: false
+
+env:
+  RUST_TOOLCHAIN: "1.97.0"
+  FUZZ_TOOLCHAIN: "nightly-2026-12-15"
+  CARGO_FUZZ_VERSION: "0.13.2"
+  DUCKDB_DOWNLOAD_LIB: "0"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  generated-inputs:
+    name: generated-inputs
+    runs-on: ubuntu-latest
+    # Five targets of about 10 minutes each (CI-7.4), the builds (about 10 minutes) and the
+    # properties on 4,096 input sets (about 5 minutes), measured locally (#946).
+    timeout-minutes: 120
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test the reporting (CI-7.4)
+        run: python3 -m unittest discover -s scripts/ci -p 'test_generated_inputs.py' -v
+      - name: Install the Rust toolchains
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+          rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
+      - name: Install cargo-fuzz (T17)
+        run: cargo install cargo-fuzz --locked --version "$CARGO_FUZZ_VERSION"
+      - name: Check that the script fuzzes with the pinned nightly toolchain (T17)
+        run: grep -qx "FUZZ_TOOLCHAIN = \"$FUZZ_TOOLCHAIN\"" scripts/ci/generated_inputs.py
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
+      - name: Fuzz every target, then T6, T7 and T8 on 4,096 input sets, seed the UTC date (CI-7.4)
+        run: python3 -I scripts/ci/generated_inputs.py scheduled
