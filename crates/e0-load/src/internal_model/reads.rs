@@ -8,7 +8,7 @@ use super::trees::{compiled, parse};
 use super::usability::read_names;
 use crate::expressions::ExpressionPlace;
 use crate::extensions::Population;
-use crate::extensions::additivity::FieldReference;
+use crate::extensions::additivity::{DeclaredAdditivity, FieldReference};
 use crate::extensions::temporal::TemporalDeclaration;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ModelOutline, RelationshipOutline};
@@ -29,6 +29,12 @@ pub(super) fn reads(
         .map(|expression| (&expression.pointer, expression.variant))
         .collect();
     let populations = PopulationNodes::new(input);
+    let mut additivity: HashMap<&JsonPointer, &DeclaredAdditivity> = HashMap::new();
+    for declaration in &input.extensions.additivity {
+        additivity
+            .entry(&declaration.metric)
+            .or_insert(&declaration.additivity);
+    }
     let mut pairs = population_reads(input, model);
     for dataset in &model.datasets {
         for field in &dataset.fields {
@@ -55,7 +61,8 @@ pub(super) fn reads(
         let tree = variants
             .get(&metric.pointer)
             .and_then(|variant| compiled(*variant, ExpressionPlace::Metric));
-        for read in metric_reads(input, index, &populations, &metric.pointer, tree.as_ref()) {
+        let lookups = (index, &populations, &additivity);
+        for read in metric_reads(input, lookups, &metric.pointer, tree.as_ref()) {
             pairs.push((metric.pointer.clone(), read));
         }
     }
@@ -180,12 +187,20 @@ fn population_reads(
     pairs
 }
 
+/// What [`metric_reads`] looks elements up in.
+type MetricLookups<'lookup, 'model, 'document> = (
+    &'lookup ModelIndex<'model, 'document>,
+    &'lookup PopulationNodes,
+    &'lookup HashMap<&'lookup JsonPointer, &'lookup DeclaredAdditivity>,
+);
+
 /// The fields and metrics the metric at `pointer` reads: its expression, its context base and
-/// time fields, the fields of its additivity declaration and the population it names.
+/// time fields, the fields of its additivity declaration and the population it names. The
+/// lookups are the model index, the population nodes and the additivity declarations by the
+/// pointer of their metric.
 fn metric_reads(
     input: &ModelInput<'_, '_>,
-    index: &ModelIndex<'_, '_>,
-    populations: &PopulationNodes,
+    (index, populations, additivity): MetricLookups<'_, '_, '_>,
     pointer: &JsonPointer,
     tree: Option<&menura_model::expression::Expression>,
 ) -> Vec<JsonPointer> {
@@ -214,12 +229,9 @@ fn metric_reads(
         fields.extend(context.modifier.time_dimension());
         fields.extend(context.modifier.removed_fields());
     }
-    if let Some(semi) = input
-        .extensions
-        .additivity
-        .iter()
-        .find(|declaration| declaration.metric == *pointer)
-        .and_then(|declaration| declaration.additivity.semi_additive())
+    if let Some(semi) = additivity
+        .get(pointer)
+        .and_then(|declared| declared.semi_additive())
     {
         fields.push(&semi.over);
         fields.extend(&semi.entity);

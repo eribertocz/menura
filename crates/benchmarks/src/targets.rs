@@ -1,4 +1,4 @@
-//! The pass conditions of R1, R2 and R3 (R6).
+//! The pass conditions of R1, R2, R3 (R6) and R10.
 
 use std::time::Duration;
 
@@ -6,6 +6,15 @@ use std::time::Duration;
 pub const R1_LOAD_LIMIT: Duration = Duration::from_secs(2);
 /// The 99th-percentile compile time every reference query must stay under (R2, R6).
 pub const R2_COMPILE_LIMIT: Duration = Duration::from_millis(10);
+
+/// The compile time every reference query on the R1 model must stay under (R10).
+pub const R10_COMPILE_LIMIT: Duration = Duration::from_millis(100);
+
+/// Whether a reference query compiled on the R1 model in `time` meets R10.
+#[must_use]
+pub fn r10_passes(time: Duration) -> bool {
+    time < R10_COMPILE_LIMIT
+}
 
 /// Whether `load` of the R1 model in `time` meets R1.
 #[must_use]

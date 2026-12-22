@@ -1,9 +1,10 @@
 //! The model hash (E0H-3.2): the CON-2 hash of the whole internal model except source
 //! locations and warnings, with each unusable element and its query error codes.
 
-use menura_contracts::{Sha256Hash, hash_value};
+use menura_contracts::{Sha256Hash, canonical_json, hash_bytes};
 use menura_model::internal_model::{
-    DatasetPair, ModelParts, PathCount, RecordedCheck, RelationshipGraph, Summary, UnusableElement,
+    DatasetPair, ModelParts, PathCount, Reachability, RecordedCheck, RelationshipGraph, Summary,
+    UnusableElement,
 };
 use serde_json::Value as Json;
 
@@ -12,97 +13,133 @@ use super::documents::{
     text, tree,
 };
 
-/// The model hash of `parts` (E0H-3.2, MDL-3.1).
+/// The model hash of `parts` (E0H-3.2, MDL-3.1): the hash of the RFC 8785 canonical JSON of
+/// its hashed document, written member by member. The reachability of the graph, whose size
+/// grows with the square of the number of datasets, is written as canonical text directly,
+/// without building its JSON value (R11, R13); the text is the one the value would give.
 pub(crate) fn model_hash(parts: &ModelParts) -> Sha256Hash {
-    hash_value(&document(parts))
+    hash_bytes(canonical_document(parts).as_bytes())
 }
 
-fn document(parts: &ModelParts) -> Json {
-    object([
-        ("name", name(&parts.name)),
-        ("descriptions", descriptions(&parts.descriptions)),
-        (
-            "datasets",
-            Json::Array(parts.datasets.iter().map(dataset).collect()),
-        ),
-        (
-            "relationships",
-            Json::Array(parts.relationships.iter().map(relationship).collect()),
-        ),
-        ("graph", graph(&parts.graph)),
-        (
-            "metrics",
-            Json::Array(parts.metrics.iter().map(metric).collect()),
-        ),
-        (
-            "security_context",
-            parts
-                .security_context
-                .as_ref()
-                .map_or(Json::Null, security_context),
-        ),
-        (
-            "summaries",
-            Json::Array(parts.summaries.iter().map(summary).collect()),
-        ),
-        (
-            "checks",
-            Json::Array(parts.checks.iter().map(check).collect()),
-        ),
-        (
-            "unusable",
-            Json::Array(parts.unusable.iter().map(unusable).collect()),
-        ),
-    ])
+/// The canonical JSON of the hashed document of `parts`: its members in the order of their
+/// names (RFC 8785 §3.2.3), each serialized and dropped before the next is built.
+fn canonical_document(parts: &ModelParts) -> String {
+    let canonical = |value: Json| canonical_json(&value);
+    let members: [(&str, &dyn Fn() -> String); 10] = [
+        ("checks", &|| {
+            canonical(Json::Array(parts.checks.iter().map(check).collect()))
+        }),
+        ("datasets", &|| {
+            canonical(Json::Array(parts.datasets.iter().map(dataset).collect()))
+        }),
+        ("descriptions", &|| {
+            canonical(descriptions(&parts.descriptions))
+        }),
+        ("graph", &|| canonical_graph(&parts.graph)),
+        ("metrics", &|| {
+            canonical(Json::Array(parts.metrics.iter().map(metric).collect()))
+        }),
+        ("name", &|| canonical(name(&parts.name))),
+        ("relationships", &|| {
+            canonical(Json::Array(
+                parts.relationships.iter().map(relationship).collect(),
+            ))
+        }),
+        ("security_context", &|| {
+            canonical(
+                parts
+                    .security_context
+                    .as_ref()
+                    .map_or(Json::Null, security_context),
+            )
+        }),
+        ("summaries", &|| {
+            canonical(Json::Array(parts.summaries.iter().map(summary).collect()))
+        }),
+        ("unusable", &|| {
+            canonical(Json::Array(parts.unusable.iter().map(unusable).collect()))
+        }),
+    ];
+    let mut document = String::from("{");
+    for (position, (member, value)) in members.iter().enumerate() {
+        if position > 0 {
+            document.push(',');
+        }
+        document.push_str(&canonical(text(member)));
+        document.push(':');
+        document.push_str(&value());
+    }
+    document.push('}');
+    document
 }
 
-fn graph(graph: &RelationshipGraph) -> Json {
-    let edges = graph
-        .edges
+/// The canonical JSON of the hashed form of `graph`: its edges, its reachability and its pairs
+/// with several paths.
+fn canonical_graph(graph: &RelationshipGraph) -> String {
+    let mut text = String::from("{\"edges\":");
+    text.push_str(&canonical_json(&edges(graph)));
+    text.push_str(",\"reachability\":");
+    write_reachability(&graph.reachability, &mut text);
+    text.push_str(",\"several_paths\":");
+    text.push_str(&canonical_json(&Json::Array(
+        graph.several_paths.iter().map(pair).collect(),
+    )));
+    text.push('}');
+    text
+}
+
+fn edges(graph: &RelationshipGraph) -> Json {
+    Json::Array(
+        graph
+            .edges
+            .iter()
+            .map(|edge| {
+                object([
+                    ("relationship", name(&edge.relationship)),
+                    ("from", name(&edge.from)),
+                    ("to", name(&edge.to)),
+                    ("one_to_one", Json::Bool(edge.one_to_one)),
+                ])
+            })
+            .collect(),
+    )
+}
+
+/// Writes the canonical JSON of the reachability: for each dataset, ordered by name,
+/// `{"dataset": <name>, "reached": [{"dataset": <name>, "paths": "one" | "several"}, …]}`,
+/// with the datasets it reaches ordered by name. Each name is serialized once.
+fn write_reachability(reachability: &Reachability, text: &mut String) {
+    let quoted: Vec<String> = reachability
+        .datasets()
         .iter()
-        .map(|edge| {
-            object([
-                ("relationship", name(&edge.relationship)),
-                ("from", name(&edge.from)),
-                ("to", name(&edge.to)),
-                ("one_to_one", Json::Bool(edge.one_to_one)),
-            ])
-        })
+        .map(|dataset| canonical_json(&name(dataset)))
         .collect();
-    let reachability = graph
-        .reachability
-        .iter()
-        .map(|reach| {
-            let reached = reach
-                .reached
-                .iter()
-                .map(|target| {
-                    object([
-                        ("dataset", name(&target.dataset)),
-                        (
-                            "paths",
-                            text(match target.paths {
-                                PathCount::One => "one",
-                                PathCount::Several => "several",
-                            }),
-                        ),
-                    ])
-                })
-                .collect();
-            object([
-                ("dataset", name(&reach.dataset)),
-                ("reached", Json::Array(reached)),
-            ])
-        })
-        .collect();
-    object([
-        ("edges", Json::Array(edges)),
-        ("reachability", Json::Array(reachability)),
-        (
-            "several_paths",
-            Json::Array(graph.several_paths.iter().map(pair).collect()),
-        ),
-    ])
+    text.push('[');
+    for (position, dataset) in reachability.datasets().iter().enumerate() {
+        if position > 0 {
+            text.push(',');
+        }
+        text.push_str("{\"dataset\":");
+        text.push_str(quoted.get(position).map_or("null", String::as_str));
+        text.push_str(",\"reached\":[");
+        let reached = reachability
+            .index_of(dataset)
+            .into_iter()
+            .flat_map(|from| reachability.reached(from));
+        for (count, (target, paths)) in reached.enumerate() {
+            if count > 0 {
+                text.push(',');
+            }
+            text.push_str("{\"dataset\":");
+            text.push_str(quoted.get(target.position()).map_or("null", String::as_str));
+            text.push_str(match paths {
+                PathCount::One => ",\"paths\":\"one\"}",
+                PathCount::Several => ",\"paths\":\"several\"}",
+            });
+        }
+        text.push_str("]}");
+    }
+    text.push(']');
 }
 
 fn pair(pair: &DatasetPair) -> Json {
@@ -142,3 +179,6 @@ fn unusable(element: &UnusableElement) -> Json {
         ("query_errors", codes(&element.query_errors)),
     ])
 }
+
+#[cfg(test)]
+mod reference;

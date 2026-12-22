@@ -6,6 +6,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use super::diagnostic::ClassificationDiagnostic;
 use super::input::ClassificationInput;
+use super::lookups::Lookups;
 use super::output::{
     Additivity, Classification, ClassifiedMetric, MetricKind, QueryError, UnusableMetric,
 };
@@ -38,6 +39,7 @@ pub(super) fn classify_derived(
         document,
         structure,
         input,
+        lookups: Lookups::new(structure, input, classification),
         statuses: HashMap::new(),
     };
     for metric in &input.derived.metrics {
@@ -53,6 +55,7 @@ pub(super) struct Classifier<'run, 'document> {
     document: &'document Node,
     structure: &'run Structure<'document>,
     pub(super) input: &'run ClassificationInput<'run>,
+    lookups: Lookups,
     statuses: HashMap<JsonPointer, Status>,
 }
 
@@ -67,14 +70,17 @@ impl Classifier<'_, '_> {
         if let Some(status) = self.statuses.get(pointer) {
             return *status;
         }
-        let status = if let Some(error) = self.input.earlier_error(self.structure, pointer) {
+        let status = if let Some(error) =
+            self.input
+                .earlier_error(self.structure, &self.lookups, pointer)
+        {
             Status::Unusable(error)
         } else if let Some(metric) = self.input.derived.metric(pointer) {
             self.classify(metric, classification)
         } else if let Some(metric) = self.input.context.metric(pointer) {
             self.classify_context(metric, classification)
         } else {
-            base_status(pointer, classification)
+            base_status(&self.lookups, pointer, classification)
         };
         self.statuses.insert(pointer.clone(), status);
         status
@@ -101,11 +107,10 @@ impl Classifier<'_, '_> {
             })
             .collect();
         let typed = self
-            .input
-            .derived_typing
-            .elements
-            .iter()
-            .find(|element| element.pointer == metric.pointer);
+            .lookups
+            .derived_typed
+            .position(&metric.pointer)
+            .and_then(|position| self.input.derived_typing.elements.get(position));
         let (Some(typed), true) = (typed, classified.len() == inputs.len()) else {
             return Status::Unknown;
         };
@@ -192,18 +197,18 @@ pub(super) struct Reading<'metric> {
 }
 
 /// What classification found for the base metric at `pointer`.
-fn base_status(pointer: &JsonPointer, classification: &Classification) -> Status {
-    if let Some(index) = classification
-        .metrics
-        .iter()
-        .position(|metric| metric.pointer == *pointer)
-    {
+fn base_status(
+    lookups: &Lookups,
+    pointer: &JsonPointer,
+    classification: &Classification,
+) -> Status {
+    if let Some(index) = lookups.base_metrics.position(pointer) {
         return Status::Classified(index);
     }
-    classification
-        .unusable
-        .iter()
-        .find(|metric| metric.pointer == *pointer)
+    lookups
+        .base_unusable
+        .position(pointer)
+        .and_then(|position| classification.unusable.get(position))
         .map_or(Status::Unknown, |metric| {
             Status::Unusable(metric.query_error)
         })

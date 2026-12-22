@@ -25,6 +25,7 @@ pub(crate) mod derived;
 mod diagnostic;
 mod entry;
 mod envelope;
+mod index;
 mod key_order;
 mod keys;
 mod members;
@@ -42,6 +43,7 @@ pub(crate) mod window;
 pub(crate) use diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use entry::{EntryKind, classify};
 use envelope::extension_keys;
+pub(crate) use index::ExtensionIndex;
 pub(crate) use key_order::KeyOrder;
 use objects::{EntryNode, extension_entries};
 use output::ExtensionsFailure;
@@ -120,6 +122,7 @@ pub(crate) fn validate_extensions(
             warnings,
         });
     }
+    let index = ExtensionIndex::new(&entries, &derived.declarations, &temporal.declarations);
     Ok(Extensions {
         entries,
         populations: populations.populations,
@@ -131,6 +134,7 @@ pub(crate) fn validate_extensions(
         summaries: summaries.declarations,
         temporal: temporal.declarations,
         warnings,
+        index,
     })
 }
 

@@ -21,7 +21,7 @@ pub fn security_context_document() -> Vec<u8> {
     br#"{"contract": "menura.security_context", "contract_version": "1.1.0", "subject": "benchmark-analyst", "roles": ["analyst"], "attributes": {"regions": ["region_1", "region_2"]}}"#.to_vec()
 }
 
-fn wide_table(dimensions: &[String], metrics: &[String], members: &str) -> Vec<u8> {
+pub(crate) fn wide_table(dimensions: &[String], metrics: &[String], members: &str) -> Vec<u8> {
     let dimensions: Vec<String> = dimensions
         .iter()
         .map(|name| format!("\"{name}\""))

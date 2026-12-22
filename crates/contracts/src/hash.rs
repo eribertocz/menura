@@ -97,7 +97,21 @@ pub fn document_hash(bytes: &[u8]) -> Sha256Hash {
 }
 
 /// SHA-256 of raw bytes, as 64 lowercase hex digits.
-pub(crate) fn hash_bytes(bytes: &[u8]) -> Sha256Hash {
+///
+/// [`hash_value`] is this hash of the RFC 8785 canonical JSON of a value
+/// ([`crate::canonical_json`]): a producer that writes that canonical text itself, without
+/// building the value, gets the same hash from this function (CON-2).
+///
+/// # Example
+///
+/// ```
+/// use menura_contracts::{canonical_json, hash_bytes, hash_value};
+///
+/// let value = serde_json::json!({"b": 1, "a": [true]});
+/// assert_eq!(hash_bytes(canonical_json(&value).as_bytes()), hash_value(&value));
+/// ```
+#[must_use]
+pub fn hash_bytes(bytes: &[u8]) -> Sha256Hash {
     let digest = Sha256::digest(bytes);
     let mut text = String::with_capacity(64);
     for byte in digest {

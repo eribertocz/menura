@@ -54,10 +54,11 @@ pub(crate) fn resolve_access(
             "the model has no `security_context`; it declares no roles or attributes".to_owned(),
         ));
     }
+    let declarations = security.accesses_by_dataset();
     let mut datasets = Vec::new();
     for dataset in outline(model.node, &model.pointer).datasets {
-        let declared = security
-            .access(&dataset.pointer)
+        let declared = declarations
+            .get(&dataset.pointer)
             .map(|declared| declared.access.clone());
         let access = match declared {
             Some(access) => Some(access),

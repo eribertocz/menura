@@ -4,6 +4,7 @@
 use crate::extensions::ExtensionCode;
 use crate::extensions::context::Modifier;
 use crate::pointer::JsonPointer;
+use crate::pointer_positions::PointerPositions;
 use crate::read::Location;
 
 /// The context and window metrics of a model whose base and removed fields resolve.
@@ -11,15 +12,26 @@ use crate::read::Location;
 pub(crate) struct ContextMetrics {
     /// Every context and window metric, in document order.
     pub metrics: Vec<ContextMetric>,
+    /// The position of each metric of `metrics` by its pointer, built by
+    /// [`Self::indexed`]; [`Self::metric`] reads it.
+    pub index: PointerPositions,
 }
 
 impl ContextMetrics {
+    /// These metrics with [`Self::index`] built from `metrics`, once they are complete and
+    /// in their final order.
+    #[must_use]
+    pub(crate) fn indexed(mut self) -> Self {
+        self.index = PointerPositions::of(self.metrics.iter().map(|metric| &metric.pointer));
+        self
+    }
+
     /// The context metric at `pointer`, when it is one.
     #[must_use]
     pub(crate) fn metric(&self, pointer: &JsonPointer) -> Option<&ContextMetric> {
-        self.metrics
-            .iter()
-            .find(|metric| metric.pointer == *pointer)
+        self.index
+            .position(pointer)
+            .and_then(|position| self.metrics.get(position))
     }
 }
 

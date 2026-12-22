@@ -22,18 +22,12 @@ pub(super) fn metric(assembly: &Assembly<'_, '_>, element: &ElementOutline<'_>) 
         name: declared(element.name.as_ref()),
         expression: assembly.tree(pointer, ExpressionPlace::Metric),
         typed: assembly.typed(pointer),
-        classification: input
-            .classification
-            .metrics
-            .iter()
-            .find(|metric| metric.pointer == *pointer)
+        classification: assembly
+            .classified(pointer)
             .map(|metric| classified(assembly, metric)),
-        declared_additivity: input
-            .extensions
-            .additivity
-            .iter()
-            .find(|declaration| declaration.metric == *pointer)
-            .map(|declaration| declared_additivity(&declaration.additivity)),
+        declared_additivity: assembly
+            .declared_additivity(pointer)
+            .map(declared_additivity),
         derived: derived(assembly, pointer),
         context: input.context.metric(pointer).and_then(|context| {
             Some(ContextMetric {

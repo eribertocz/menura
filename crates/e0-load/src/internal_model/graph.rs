@@ -5,7 +5,7 @@
 //! remaining edges with the E0.e algorithm.
 
 use menura_model::internal_model::{
-    DatasetPair, DatasetReach, GraphEdge, NormalizedName, PathCount, ReachedDataset, Relationship,
+    DatasetPair, GraphEdge, NormalizedName, PathCount, Reachability, Relationship,
     RelationshipGraph, TemporalJoin,
 };
 
@@ -15,7 +15,7 @@ use super::located::{declared, location_of, normalized, written};
 use crate::cardinality::Cardinality;
 use crate::outline::RelationshipOutline;
 use crate::relationships::paths::reachability;
-use crate::relationships::{self, PathCount as Paths};
+use crate::relationships::{self, PathCount as Paths, Reachable};
 
 /// The relationship `outline`, usable or not. A `OneToMany` relationship is recorded with its
 /// sides and their columns exchanged, so that `from` is its many side (OSS-5.3); a `OneToOne`
@@ -65,15 +65,26 @@ pub(super) fn relationship(
     }
 }
 
-/// The graph of the relationships that are still usable (E0H-2.3).
+/// The graph of the relationships that are still usable (E0H-2.3). Reachability is
+/// recomputed with the E0.e algorithm only when an edge was dropped after E0.e; otherwise the
+/// graph is the E0.e graph and its reachability is reused.
 pub(super) fn graph(assembly: &Assembly<'_, '_>) -> RelationshipGraph {
+    let analyzed = &assembly.input.relationships;
     let remaining = remaining_graph(assembly);
-    let (reachable, several_paths) = reachability(&remaining);
+    let recomputed;
+    let (reachable, several_paths) = if remaining.edges.len() == analyzed.graph.edges.len() {
+        (&analyzed.reachable, &analyzed.several_paths)
+    } else {
+        recomputed = reachability(&remaining);
+        (&recomputed.0, &recomputed.1)
+    };
+    let names: Vec<NormalizedName> = remaining
+        .datasets
+        .iter()
+        .map(|dataset| normalized(&dataset.name))
+        .collect();
     let node = |index: usize| -> NormalizedName {
-        remaining
-            .datasets
-            .get(index)
-            .map_or_else(|| declared(None), |dataset| normalized(&dataset.name))
+        names.get(index).cloned().unwrap_or_else(|| declared(None))
     };
     let edges = remaining.edges.iter().map(|edge| GraphEdge {
         relationship: normalized(&edge.name),
@@ -81,22 +92,6 @@ pub(super) fn graph(assembly: &Assembly<'_, '_>) -> RelationshipGraph {
         to: node(edge.to.0),
         one_to_one: edge.one_to_one,
     });
-    let reach = reachable
-        .iter()
-        .enumerate()
-        .map(|(index, reached)| DatasetReach {
-            dataset: node(index),
-            reached: by_name(
-                reached.iter().map(|target| ReachedDataset {
-                    dataset: node(target.dataset.0),
-                    paths: match target.paths {
-                        Paths::One => PathCount::One,
-                        Paths::Several => PathCount::Several,
-                    },
-                }),
-                |target| &target.dataset,
-            ),
-        });
     let mut pairs: Vec<DatasetPair> = several_paths
         .iter()
         .map(|pair| DatasetPair {
@@ -107,9 +102,43 @@ pub(super) fn graph(assembly: &Assembly<'_, '_>) -> RelationshipGraph {
     pairs.sort();
     RelationshipGraph {
         edges: by_name(edges, |edge| &edge.relationship),
-        reachability: by_name(reach, |reach| &reach.dataset),
+        reachability: by_name_reachability(names, reachable),
         several_paths: pairs,
     }
+}
+
+/// The reachability of the graph whose datasets, in graph order, are `names`, with `reachable`
+/// by graph order, as a [`Reachability`] over the datasets ordered by name.
+fn by_name_reachability(names: Vec<NormalizedName>, reachable: &[Vec<Reachable>]) -> Reachability {
+    let mut order: Vec<usize> = (0..names.len()).collect();
+    order.sort_by(|left, right| names.get(*left).cmp(&names.get(*right)));
+    let mut rank = vec![0; names.len()];
+    for (position, index) in order.iter().enumerate() {
+        if let Some(slot) = rank.get_mut(*index) {
+            *slot = position;
+        }
+    }
+    let reached: Vec<Vec<(usize, PathCount)>> = order
+        .iter()
+        .map(|index| {
+            reachable
+                .get(*index)
+                .into_iter()
+                .flatten()
+                .filter_map(|target| {
+                    let paths = match target.paths {
+                        Paths::One => PathCount::One,
+                        Paths::Several => PathCount::Several,
+                    };
+                    rank.get(target.dataset.0)
+                        .map(|position| (*position, paths))
+                })
+                .collect()
+        })
+        .collect();
+    let mut sorted = names;
+    sorted.sort();
+    Reachability::new(sorted, &reached)
 }
 
 /// The E0.e graph without the edges made unusable after E0.e.

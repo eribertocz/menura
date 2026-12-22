@@ -6,6 +6,7 @@ use super::additivity::AdditivityDeclaration;
 use super::context::{CONTEXT, ContextDeclaration};
 use super::derived::DerivedDeclaration;
 use super::diagnostic::ExtensionDiagnostic;
+use super::index::ExtensionIndex;
 use super::key_order::KeyOrder;
 use super::populations::Population;
 use super::security::Security;
@@ -72,6 +73,9 @@ pub(crate) struct Extensions {
     /// `W0C-01` warnings, in document order. `W0C-40` and `W0C-41` come from
     /// [`super::security::resolution::resolve_access`], which needs a load option.
     pub warnings: Vec<ExtensionDiagnostic>,
+    /// `entries`, `derived` and `temporal` by the pointer of their object, built from them by
+    /// [`ExtensionIndex::new`].
+    pub index: ExtensionIndex,
 }
 
 impl Extensions {
@@ -98,30 +102,32 @@ impl Extensions {
 
     /// Whether the entry of ours of the metric at `metric` has the extension key `key`.
     fn has_metric_key(&self, metric: &JsonPointer, key: &str) -> bool {
-        self.entries.iter().any(|entry| {
-            entry.object == ObjectKind::Metric
-                && entry.object_pointer == *metric
-                && entry.extensions.contains_key(key)
-        })
+        self.entry(ObjectKind::Metric, metric)
+            .is_some_and(|entry| entry.extensions.contains_key(key))
+    }
+
+    /// The entry of ours of the object of `kind` at `pointer`, when it has one.
+    fn entry(&self, kind: ObjectKind, pointer: &JsonPointer) -> Option<&OwnEntry> {
+        self.index
+            .entry(pointer)
+            .and_then(|position| self.entries.get(position))
+            .filter(|entry| entry.object == kind)
     }
 
     /// Whether the dataset at `dataset` is a summary: its entry of ours has the key
     /// `aggregate` (SUM-6.1.1).
     #[must_use]
     pub(crate) fn is_summary(&self, dataset: &JsonPointer) -> bool {
-        self.entries.iter().any(|entry| {
-            entry.object == ObjectKind::Dataset
-                && entry.object_pointer == *dataset
-                && entry.extensions.contains_key(AGGREGATE)
-        })
+        self.entry(ObjectKind::Dataset, dataset)
+            .is_some_and(|entry| entry.extensions.contains_key(AGGREGATE))
     }
 
     /// The derived-metric declaration of the metric at `metric`, when it has one.
     #[must_use]
     pub(crate) fn derived_declaration(&self, metric: &JsonPointer) -> Option<&DerivedDeclaration> {
-        self.derived
-            .iter()
-            .find(|declaration| declaration.metric == *metric)
+        self.index
+            .derived(metric)
+            .and_then(|position| self.derived.get(position))
     }
 
     /// The temporal declaration of the relationship at `relationship`, when it is a temporal
@@ -131,9 +137,9 @@ impl Extensions {
         &self,
         relationship: &JsonPointer,
     ) -> Option<&TemporalDeclaration> {
-        self.temporal
-            .iter()
-            .find(|declaration| declaration.relationship == *relationship)
+        self.index
+            .temporal(relationship)
+            .and_then(|position| self.temporal.get(position))
     }
 
     /// The context declaration of the metric at `metric`, when it has one.

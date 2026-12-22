@@ -2,8 +2,8 @@
 
 use menura_contracts::types::common::{IntegerBits, LogicalType};
 use menura_model::internal_model::{
-    AccessMode, Additivity, DatasetPair, DiagnosticCode, GraphEdge, PathCount, ReachedDataset,
-    RoleName, TypedValue, ValueType,
+    AccessMode, Additivity, DatasetPair, DiagnosticCode, GraphEdge, PathCount, RoleName,
+    TypedValue, ValueType,
 };
 
 use super::{CATALOG, edited, fixture, load, name};
@@ -94,19 +94,15 @@ fn e0h_2_3_the_graph_excludes_a_relationship_made_unusable_after_e0e() {
             one_to_one: false,
         }]
     );
-    let orders = parts
-        .graph
-        .reachability
-        .iter()
-        .find(|reach| reach.dataset == name("orders"))
+    let reachability = &parts.graph.reachability;
+    let orders = reachability
+        .index_of(&name("orders"))
         .expect("orders is a node");
-    assert_eq!(
-        orders.reached,
-        vec![ReachedDataset {
-            dataset: name("customers"),
-            paths: PathCount::One,
-        }]
-    );
+    let reached: Vec<_> = reachability
+        .reached(orders)
+        .map(|(target, paths)| (reachability.name_of(target).cloned(), paths))
+        .collect();
+    assert_eq!(reached, vec![(Some(name("customers")), PathCount::One)]);
     assert_eq!(parts.graph.several_paths, Vec::<DatasetPair>::new());
 }
 
