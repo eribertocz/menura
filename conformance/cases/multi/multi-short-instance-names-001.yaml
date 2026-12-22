@@ -1,0 +1,19 @@
+id: multi-short-instance-names-001
+rules: [E6-4.12]
+model: multi-shared-rows
+security_context: north.json
+oracle: "multi-short-instance-names-001.oracle.sql"
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["k6.label"]
+    metrics:
+      - {"metric": "k0_count", "alias": "k0_count"}
+expect:
+  outcome: "plan"
+  sql: multi-short-instance-names-001.sql
+  sql_clickhouse: multi-short-instance-names-001.clickhouse.sql
+  row_order: "any"
+  rows: "multi-short-instance-names-001.csv"
