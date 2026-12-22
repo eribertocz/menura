@@ -1,0 +1,42 @@
+[
+  {
+    "period": "*",
+    "source": "shop.customers",
+    "version": {
+      "origin": "conformance:sqj-summary",
+      "snapshot": "customers-1"
+    }
+  },
+  {
+    "period": "2026-01-10",
+    "source": "shop.orders_by_customer_day",
+    "version": {
+      "origin": "conformance:sqj-summary",
+      "snapshot": "orders-2026-01-10"
+    }
+  },
+  {
+    "period": "2026-02-05",
+    "source": "shop.orders_by_customer_day",
+    "version": {
+      "origin": "conformance:sqj-summary",
+      "snapshot": "orders-2026-02-05"
+    }
+  },
+  {
+    "period": "2026-03-01",
+    "source": "shop.orders_by_customer_day",
+    "version": {
+      "origin": "conformance:sqj-summary",
+      "snapshot": "orders-2026-03-01"
+    }
+  },
+  {
+    "period": "*",
+    "source": "shop.shipments",
+    "version": {
+      "origin": "conformance:sqj-summary",
+      "snapshot": "shipments-1"
+    }
+  }
+]

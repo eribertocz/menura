@@ -1,0 +1,18 @@
+id: sqj-7-8-self-join-001
+rules: [SQJ-7.8, SQJ-7.9, PLN-3.3, PLN-3.3a, PLN-4.5, PLN-4.6]
+model: sqj-summary
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT p.status, AGG(o.revenue) AS revenue FROM sqj_summary.orders AS o LEFT JOIN sqj_summary.orders AS p ON o.parent_id = p.order_id GROUP BY p.status ORDER BY p.status"
+expect:
+  outcome: "plan"
+  sql: "sqj-7-8-self-join-001.sql"
+  sql_clickhouse: "sqj-7-8-self-join-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-7-8-self-join-001.csv"
+  lineage: "sqj-7-8-self-join-001.lineage.json"
+  data_versions: "sqj-7-8-self-join-001.data-versions.json"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E5-3.2, E5-3.5, E5-4]

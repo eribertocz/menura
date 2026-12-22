@@ -1,0 +1,105 @@
+[
+  {
+    "model_inputs": [
+      "field:CUSTOMERS.REGION",
+      "relationship:ORDER_CUSTOMER"
+    ],
+    "output": "region",
+    "physical_inputs": [
+      {
+        "column": "id",
+        "source": "shop.customers"
+      },
+      {
+        "column": "region",
+        "source": "shop.customers"
+      },
+      {
+        "column": "customer_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "customer_id",
+        "source": "shop.orders_by_customer_day"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.orders_by_customer_day"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.shipments"
+      }
+    ],
+    "security_policies": [],
+    "summary": "ORDERS_BY_CUSTOMER_DAY"
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.AMOUNT",
+      "metric:REVENUE",
+      "relationship:ORDER_CUSTOMER"
+    ],
+    "output": "revenue",
+    "physical_inputs": [
+      {
+        "column": "id",
+        "source": "shop.customers"
+      },
+      {
+        "column": "customer_id",
+        "source": "shop.orders_by_customer_day"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.orders_by_customer_day"
+      },
+      {
+        "column": "revenue_sum",
+        "source": "shop.orders_by_customer_day"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.shipments"
+      }
+    ],
+    "security_policies": [],
+    "summary": "ORDERS_BY_CUSTOMER_DAY"
+  },
+  {
+    "model_inputs": [
+      "field:CUSTOMERS.CREDIT_LIMIT",
+      "metric:CREDIT",
+      "relationship:ORDER_CUSTOMER"
+    ],
+    "output": "credit",
+    "physical_inputs": [
+      {
+        "column": "credit_limit",
+        "source": "shop.customers"
+      },
+      {
+        "column": "id",
+        "source": "shop.customers"
+      },
+      {
+        "column": "customer_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_id",
+        "source": "shop.shipments"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  }
+]

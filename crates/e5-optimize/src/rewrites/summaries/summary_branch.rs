@@ -165,6 +165,32 @@ impl<'input> Mapping<'input> {
         self.home.contains(column) && self.column(column.as_str()).is_none()
     }
 
+    /// The visible rows of the summary in place of `visible`, the visible rows of the home
+    /// dataset: a `Scan` of the summary under the policy chain of the home `Scan`, every base
+    /// field mapped (E5-3.5a, E5-6.1 (2)); `None` when `visible` is not a policy chain over a
+    /// `Scan`, or a node of it reads a column no summary field maps.
+    pub(crate) fn visible_rows(&self, visible: &PlanNode) -> Option<PlanNode> {
+        let mut chain = Vec::new();
+        let mut node = visible;
+        while node.is_row_policy_node() {
+            chain.push(node);
+            node = node.row_policy_input()?;
+        }
+        if !matches!(node.operation(), Operation::Scan { .. }) {
+            return None;
+        }
+        chain
+            .into_iter()
+            .rev()
+            .try_fold(
+                summary_scan(self.summary_use),
+                |input, policy| match policy.operation() {
+                    Operation::RowPolicy(_) => self.row_policy(input, policy),
+                    _ => self.semi_join(input, policy),
+                },
+            )
+    }
+
     /// `expression` with its home columns mapped; `None` when one has no summary field.
     pub(crate) fn expression(&self, expression: &Expression) -> Option<Expression> {
         if columns_read(expression)
