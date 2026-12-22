@@ -37,5 +37,6 @@ An entry of `custom_extensions` is a compiler extension only if all of these hol
 | `E0C-06` | Member name repeated inside `data` of an entry of ours |
 | `W0C-01` | `COMMON` entry whose `data` is not valid JSON; kept, not interpreted |
 | `W0C-02` | Entry under the former namespace `semantic_compiler`; read as ours through major version 1 (CON-0.5) |
+| `W0C-03` | Deprecated: a development-line entry of ours with `vendor_name: COMMON` instead of `MENURA` (MDL-2.6); removed in 2.0.0 |
 
 Extension-specific codes are defined in each extension chapter.

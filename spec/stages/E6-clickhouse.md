@@ -22,6 +22,8 @@ From 1.1.0 the dialect `clickhouse` generates SQL for ClickHouse. It uses the pl
 | E6-7.14 | **Floats, text and UUIDs.** Comparisons, grouping and ordering treat a float NaN as DuckDB does: NaN equals NaN and sorts after every other value. Text functions count and change characters, not bytes, as DuckDB does (ClickHouse's `UTF8` variants). `uuid` values compare and sort as their canonical text, not as ClickHouse's internal order. |
 | E6-7.15 | **Ordering.** Every `ORDER BY` key writes `NULLS FIRST` or `NULLS LAST` explicitly (E6-4.8). |
 | E6-7.16 | **Time-zone database.** E6-5.5 applies to the plan's `producer`. ClickHouse uses its own embedded time-zone data, whose version the compatibility matrix records for the pinned release and the executor checks before it executes a plan (EXE-6.1). |
+| E6-7.17 | **Equal output names.** ClickHouse cannot return two result columns of the same name, so the `clickhouse` dialect declines a wide-table query with two equal output names (QRY-8.1, compared as E2-5.5 states) with `E_UNSUPPORTED_QUERY` (Apache Ossie Layer 3 sections 3.8.1 and 9), located at the later output of the first such pair in column order. It is reported only for a query that raises no other compile error, after `E6-01` (E6-7.12). It never renames a column. |
+| E6-7.18 | **`REGEXP_LIKE`.** `REGEXP_LIKE(s, pattern)` (E0F-12) is generated as `match(s, concat('(?-s)', pattern))`. ClickHouse `match` is RE2 with a partial match over UTF-8, like DuckDB `regexp_matches` (E6-5.8), but makes `.` match a line feed by default; the leading `(?-s)` restores RE2's default of E0F-12.4, and an inline `(?s)` in the pattern still turns it back on. A NULL `s` gives NULL (E0F-12.2). |
 
 | ClickHouse type | Logical type (CAT-4.1) |
 |---|---|
@@ -44,3 +46,4 @@ From 1.1.0 the dialect `clickhouse` generates SQL for ClickHouse. It uses the pl
 | Code | Condition |
 |---|---|
 | `E6-01` | The plan reads a relation, or reads or returns a value, that the target dialect cannot express (E6-7.1, E6-7.12, VAL-2.23), or has an outer join that the pinned release cannot execute with the settings of E6-7.8 (SQJ-8.2). |
+| `E_UNSUPPORTED_QUERY` | A wide-table query with two equal output names (E6-7.17) |

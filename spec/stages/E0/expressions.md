@@ -24,7 +24,7 @@ an extension (population conditions, row policies, summary definitions).
 - **E0F-2.3** Forbidden everywhere: subqueries, non-deterministic functions and engine-specific functions. `CURRENT_DATE` and `CURRENT_TIMESTAMP` are allowed and are resolved at compilation from the query's `reference_time` and `time_zone`, never from a clock; a query that needs them without `reference_time` fails with `EQRY-03`.
 - **E0F-2.4** Window functions are part of `OSSIE_SQL_2026` but not of version 1; in metrics they produce `E_DEFERRED_WINDOWED_METRIC`, and in query filters `E_WINDOW_IN_WHERE` (E1-3.2, E2-5 row 7), as in Apache Ossie Layer 3. The `OVER` clause itself is never `E0F-02` in either place; the rest of the call still follows E0F-9.4 and E0F-10, so a call form they reject, such as `MEDIAN(DISTINCT x) OVER ()`, stays `E0F-02`.
 - **E0F-2.5** Numeric semantics follow Apache Ossie: `/` is true division, also between integers; `ROUND` rounds half away from zero.
-- **E0F-2.6** Everything else the language allows is outside the subset (`E0F-02`): `TRY_CAST`, the RECOMMENDED and EXPERIMENTAL functions, dialect functions, and any function or form E0F-10 does not list. The REQUIRED functions the subset leaves out are deviation DEV-10. A call to `METRIC`, in any capitalization, is also `E0F-02`, unless it carries `OVER`, which is a windowed call like any other (E0F-2.4): Apache Ossie reserves the name for metric definition and forbids `OSSIE_SQL_2026` expressions to call it. The reservation covers only the call: a field, metric or column named `metric` stays valid.
+- **E0F-2.6** Everything else the language allows is outside the subset (`E0F-02`): `TRY_CAST`, the RECOMMENDED and EXPERIMENTAL functions, dialect functions, and any function or form E0F-10 does not list. The REQUIRED functions the subset leaves out are deviation DEV-10 (from 1.7.0, only the `MILLISECOND` date part). A call to `METRIC`, in any capitalization, is also `E0F-02`, unless it carries `OVER`, which is a windowed call like any other (E0F-2.4): Apache Ossie reserves the name for metric definition and forbids `OSSIE_SQL_2026` expressions to call it. The reservation covers only the call: a field, metric or column named `metric` stays valid.
 
 The source of E0F-9 to E0F-11 is Apache Ossie `core-spec/expression_language.md`,
 `core-spec/grammar/OssieExpression.g4` and `compliance/expressions/` at the tracked commit
@@ -90,6 +90,7 @@ otherwise, a NULL argument gives NULL.
 | `POSITION(a IN s)`, `CHARINDEX(a, s)` | text, text | 64-bit integer | 1-based position of the first occurrence; 0 when absent; 1 when `a` is empty |
 | `CONTAINS(s, a)`, `STARTSWITH(s, a)`, `ENDSWITH(s, a)` | text, text | boolean | |
 | `LIKE`, `ILIKE` (operators) | text, text | boolean | `%` and `_` wildcards, no escape character; `ILIKE` compares both sides after the simple lowercase mapping of `LOWER` |
+| `REGEXP_LIKE(s, pattern)` | text, text literal | boolean | True when some substring of `s` matches `pattern` (E0F-12) |
 
 ### E0F-10.3 Numbers
 
@@ -136,6 +137,19 @@ and have no effect, because these aggregates ignore NULLs.
 
 - **E0F-11.1** Any other type name, `DECIMAL` without precision, and parameters on any other type are `E0F-02`.
 - **E0F-11.2** Text converts only from the ISO forms of E0F-9.3. For a number, that is a number literal form of E0F-9.3, optionally preceded by one `-` and with no spaces. A conversion that fails, or a value that does not fit, is an execution error, never NULL. A conversion to fewer fractional digits rounds half away from zero, like `ROUND`.
+
+## E0F-12 `REGEXP_LIKE`
+
+Apache Ossie lists `REGEXP_LIKE(str, pattern)` as REQUIRED with the description "Regular
+expression match" (`core-spec/expression_language.md`, Pattern Matching) and fixes neither the
+syntax nor whether the whole text must match. These rules are Menura's reading. They follow RE2,
+the library of both target engines: DuckDB `regexp_matches` and ClickHouse `match`.
+
+- **E0F-12.1** **Partial match.** `REGEXP_LIKE(s, pattern)` is true when some substring of `s`, the empty one included, matches `pattern`, and false otherwise. A match of the whole text is written with anchors: `REGEXP_LIKE(s, '^[0-9]+$')`. So the empty pattern is true for every text that is not NULL.
+- **E0F-12.2** **NULL.** The result is NULL when `s` is NULL. The function has exactly two arguments; a third argument (match flags) or a call with one argument is `E0F-02`.
+- **E0F-12.3** **Literal pattern.** `pattern` MUST be a text literal written in the expression (E0F-9.3), in a model or in a query filter; any other argument, such as a column, an expression or `NULL`, is `E0F-03`. `s` MUST be text (`E0F-03`). The pattern is checked when the expression is typed, so a model never compiles a pattern an engine rejects at run time, and every target reads the same pattern the compiler checked.
+- **E0F-12.4** **Syntax.** The pattern is read in the RE2 syntax (`https://github.com/google/re2/wiki/Syntax`) over Unicode code points, with RE2's default flags: case-sensitive, `.` does not match a line feed (U+000A), `^` and `$` match only at the start and end of the text. Inline flags `(?i)`, `(?m)`, `(?s)` and `(?U)` and their negations are accepted and change these defaults as RE2 states. A pattern RE2 rejects is `E0F-09`, located at the pattern. So is a pattern that contains one of these forms, which RE2 accepts but other common regular expression engines read differently, so the pattern would not mean the same to every reader: U+0000; `\C` (one byte); `\Q` or `\E` (quoting); `\<`, `\>` or `\b{` (RE2 reads a literal `<`, `>` or `{`, others a word boundary); and, inside a character class, `[` other than the start of a POSIX class `[:name:]`, `&&`, `--` or `~~` (RE2 reads literal characters, others nesting or set operations).
+- **E0F-12.5** **Classes.** `\d`, `\w`, `\s`, `\b` and the POSIX classes `[[:name:]]` are ASCII, as in RE2: `REGEXP_LIKE('é', '\w')` is false and `REGEXP_LIKE('٣', '\d')` is false. The Unicode classes `\pL`, `\p{Greek}` and their negations follow RE2's Unicode tables. Under `(?i)`, letters match by Unicode simple case folding, as RE2 does: `REGEXP_LIKE('É', '(?i)é')` is true.
 
 ## E0F-3 Implicit conversions
 
@@ -195,6 +209,7 @@ The compiler fixes these types, and E6 enforces them with casts, whatever the en
 | `ROUND(x, n)` | integer, literal `n ≤ 0` | 128-bit integer |
 | `ROUND(x, n)` | non-literal `n`; decimal with `n > s` or `n < 0`; integer with `n > 0` | `E0F-03` |
 | `SPLIT_PART`, `PERCENTILE_*` | a non-literal or out-of-range `n` or fraction (E0F-10.2, E0F-10.5) | `E0F-03` |
+| `REGEXP_LIKE` | a `pattern` that is not a text literal (E0F-12.3) | `E0F-03` |
 | unary `-` | any numeric | Operand type (integers widen to 128-bit) |
 | Scalar functions | As E0F-10 | As E0F-10 |
 
@@ -218,4 +233,5 @@ The compiler fixes these types, and E6 enforces them with casts, whatever the en
 | `E0F-06` | Expression that must be boolean is not |
 | `E0F-07` | Aggregate where none is allowed, or nested aggregate |
 | `E0F-08` | Decimal multiplication whose scale exceeds 38 |
+| `E0F-09` | `REGEXP_LIKE` pattern outside the accepted regular expression syntax (E0F-12.4) |
 | `W0F-01` | An `E0F` problem; the element is unusable (E0-4.1) |

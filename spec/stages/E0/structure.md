@@ -50,5 +50,6 @@ Name uniqueness and existence of references are checked in E0.d, not here.
 | `W0B-01` | Variant in a dialect other than `ANSI_SQL`; not compiled |
 | `W0B-02` | No single `ANSI_SQL` variant; the field or metric is unusable |
 | `W0B-03` | Unknown development-line `datatype`; the element is unusable |
+| `W0B-04` | Deprecated: an expression without `sql` compiled from its single `ANSI_SQL` entry of `nonportable_dialects` (DEV-12); removed in 2.0.0 |
 | `E0B-08` | Query names an element without a single `ANSI_SQL` variant |
 | `E0B-09` | Query names an element with an unknown `datatype` |

@@ -18,8 +18,8 @@ lowering, with row policies, additivity rules and context modifiers applied.
 |---|---|---|
 | E4-3.1 | `Scan(relation)` | Read a catalog relation. Every `Scan` reads only the visible rows of its dataset (E4-6.5c). |
 | E4-3.2 | `Join(left, right, relationships, kind, condition)` | Join two inputs. Wide-table form: along one relationship, `relationships` that relationship and `condition` its key equality; `kind` is `left` unless evidence allows `inner` (set only in E5). Along a temporal relationship, rows match as VAL-2.8 states. SQL form with joins: the join as the query writes it (SQJ-5.3): `kind` `inner`, `left`, `right`, `full` or `cross`, `condition` its `ON` condition (none for `cross`), and `relationships` the relationships it follows, possibly none (SQJ-4.2). |
-| E4-3.3 | `Filter(input, predicate)` | Keep rows where the predicate is TRUE |
-| E4-3.4 | `SemiJoin(input, path, predicate)` | Keep the rows of `input` for which at least one related row exists along `path` and every related row along it satisfies `predicate` (used for policy propagation, E4-6.5a). A row with a NULL foreign key never matches. Along a temporal relationship, the related rows are the versions that cover the row's `from_time` (VAL-2.8), and a row whose `from_time` is NULL never matches. |
+| E4-3.3 | `Filter(input, predicate)` | Keep rows where the predicate is TRUE. A `Filter` never applies a row policy (E4-6.11). |
+| E4-3.4 | `SemiJoin(input, path, predicate)` | Keep the rows of `input` for which at least one related row exists along `path` and every related row along it satisfies `predicate` (used only for policy propagation, E4-6.5a; a row-policy node, E4-6.11). A row with a NULL foreign key never matches. Along a temporal relationship, the related rows are the versions that cover the row's `from_time` (VAL-2.8), and a row whose `from_time` is NULL never matches. |
 | E4-3.5 | `Deduplicate(input, group, identity)` | Keep one row per (`group`, `identity`) pair: `group` is the `Aggregate` key values after time-grain truncation, NULLs compared equal, and `identity` is the home row identity (E4-4.0f). In a SQL-form query with a join, a row whose `identity` is NULL is removed (SQJ-5.2), because an outer join can pad the instance the identity belongs to. |
 | E4-3.6 | `Aggregate(input, keys, components)` | Group and evaluate components |
 | E4-3.7 | `Stitch(branches, keys)` | Combine branches by dimension keys (E4-5) |
@@ -31,6 +31,7 @@ lowering, with row policies, additivity rules and context modifiers applied.
 | E4-3.14 | `Periods(from, to, grain)` | One row per period start at `grain`, from the period of `from` to the period of `to`, both included, truncated as POP-3.5 states; the unit of periods of a semi-additive branch with a `date_range` on `over` (E4-7.6) |
 | E4-3.15 | `ToDate(input, dimension, grain, range)` | Repeat each row of `input` once for each query-grain period of `dimension` whose to-date interval contains the row (E4-8.5) |
 | E4-3.16 | `Lookup(result, value, mapping)` | Attach to each row of `result` the components of the row of `value` that `mapping` selects, or their empty-input values (E4-8.7) |
+| E4-3.17 | `RowPolicy(input, dataset, policies, predicate)` | Keep the rows of `input`, a `Scan` of `dataset` (or, after E5-3.5, of a summary of it), for which `predicate`, the row filter `G AND R` of `dataset` for the user (E4-6.2 to E4-6.4), is TRUE; `policies` is the applicable set of `dataset` (E4-6.13). A row-policy node (E4-6.11). |
 
 The window extension adds the node `Window(input, dimension, window, keys)`, defined by WIN-6.2.
 
@@ -43,7 +44,7 @@ The ranking extension adds the node `Rank(input, rankings)`, defined by RNK-6.2.
 For each branch, in order (for a SQL-form query with a join, as SQJ-5.1 states):
 
 1. **E4-4.0a** `Scan` the home dataset.
-2. **E4-4.0b** Apply the row policies so that the home `Scan` reads its visible rows (E4-6.5): a `Filter` for its own applicable policies, then a `SemiJoin` for each relationship that E4-6.5 follows.
+2. **E4-4.0b** Apply the row policies so that the home `Scan` reads its visible rows (E4-6.5): a `RowPolicy` for its own applicable policies (E4-3.17), then a `SemiJoin` for each relationship that E4-6.5 follows.
 3. **E4-4.0c** `Join` the join tree with `left` joins, in path order, one `Join` per join instance (E3-4.2a). Each joined `Scan` reads the visible rows of its dataset (E4-6.5c).
 4. **E4-4.0d** `Filter` with the query filters, as one conjunction, followed by the `date_range` predicate of QRY-4.2 when the query has one. FALSE and NULL remove the row.
 5. **E4-4.0e** If the branch has at least one `Join` and at least one metric component, insert `Deduplicate(group, identity)` before its `Aggregate`, whatever keys the model declares: a home row counts once in **each** group it matches, as Apache Ossie Layer 3 section 4 requires. Only E5 may remove it, with evidence (E5-3.2). A dimension-only branch never gets one.
@@ -68,14 +69,14 @@ With two or more branches, the plan MUST equal Apache Ossie Layer 3 section 5.5:
 
 | ID | Rule |
 |---|---|
-| E4-6.1 | Row policies are injected here, before E5, as `Filter` and `SemiJoin` nodes directly over the `Scan` of their dataset, so that every `Scan` reads only the visible rows of its dataset (E4-6.5). No later stage may remove, weaken or move them above an aggregate. |
+| E4-6.1 | Row policies are injected here, before E5, as `RowPolicy` and `SemiJoin` nodes (E4-6.11) directly over the `Scan` of their dataset, so that every `Scan` reads only the visible rows of its dataset (E4-6.5). No later stage may remove, weaken or move them above an aggregate. |
 | E4-6.2 | **Evaluation.** For a dataset and a user, the row filter is `G AND R`, computed in this order: (1) drop every policy the user is exempt from (`exempt_roles`); (2) `R` is the AND of the remaining policies without `roles` (TRUE if none); (3) `G` is the OR of the conditions of the remaining policies whose `roles` include one of the user's roles. If the dataset has no policy with `roles`, `G` is TRUE. |
 | E4-6.3 | **Exemption.** An exemption removes only that policy. If the user is exempt from **every** role-scoped policy of the dataset, `G` is TRUE. |
 | E4-6.4 | **No grant.** Otherwise, if no remaining role-scoped policy lists one of the user's roles, `G` is the constant `FALSE`: the user sees no rows. Access is denied by a false predicate, never by an error that reveals data exists. |
 | E4-6.5 | **Visibility.** The visible rows V(D) of a dataset D are defined recursively: the rows of D that pass its own applicable policies (E4-6.2–E4-6.4) and that, for each usable many-to-one relationship from D to a dataset D' that has row policies or reaches one, satisfy E4-6.5a against V(D'). A row that is not visible is removed, never kept with NULL dimensions. |
 | E4-6.5a | **Propagation step.** Along a many-to-one relationship from D to D', a row of D is visible only if at least one related row exists in D' and every related row is in V(D'). A row with a NULL foreign key is never visible, because it cannot be proven allowed (deny by default). Along a temporal relationship, the related rows are those of VAL-2.8, and a row whose `from_time` is NULL or covered by no version is never visible (VAL-2.17). |
 | E4-6.5b | **Cycles.** While V(D) is computed, a relationship that leads back to a dataset already on the current chain of relationships is not followed. |
-| E4-6.5c | **Every scan.** Every `Scan` of a plan, home or joined, including the anchor of a dimension-only branch, reads V(D) of its dataset. Joined dimension values from rows that are not visible never appear. |
+| E4-6.5c | **Every scan.** Every `Scan` of a plan, home or joined, including the anchor of a dimension-only branch, reads V(D) of its dataset. Joined dimension values from rows that are not visible never appear. **Shared visible rows.** V(D) is planned once per plan for each pair (D, A), where A is the set of datasets on the current chain of E4-6.5b that are reachable from D (E0E-6); every `Scan` and every `SemiJoin` (E4-3.4) that reads V(D) for the same pair reads that one node, and E6 emits it once (E6-4.12). In a model whose relationship graph has no cycle, A is always empty, so V(D) is planned once per dataset. Sharing changes neither which rows are visible nor the explanation (E4-6.10): it bounds planning by R13 and the SQL by R14. |
 | E4-6.6 | **Several relationships.** E4-6.5 applies to each such relationship of D separately, including several relationships to the same dataset: the row must be visible along each. |
 | E4-6.7 | **Dimension listing.** Dimension-only queries are governed by their own datasets' access and policies. "Own" means only that the policies of metric home datasets that are not on the branch do not apply. Propagation (E4-6.5) applies to the anchor, as to every `Scan` (E4-6.5c). |
 | E4-6.8 | **Context modifiers never remove policies.** A modifier that removes a dimension or filter from a metric's context (E4-8, WIN-6.1) applies only to query filters and dimensions, never to row policies. |
@@ -83,6 +84,9 @@ With two or more branches, the plan MUST equal Apache Ossie Layer 3 section 5.5:
 | E4-6.9a | **Empty list attribute.** `x IN (USER_ATTRIBUTE('a'))` is FALSE and `x NOT IN (USER_ATTRIBUTE('a'))` is TRUE when `a` is an empty list, whatever `x` is, NULL included, as SQL `= ANY` over an empty set. |
 | E4-6.9b | **Now in a row policy.** An applicable policy (E4-6.9) whose condition uses `CURRENT_DATE`, `CURRENT_TIME` or `CURRENT_TIMESTAMP` needs `reference_time` (QRY-2). Without it, compilation fails with `EQRY-03`, located at `/query`, its message naming neither the policy nor its dataset (SCY-4a.1). Policies are visited as in E4-6.9, after every `ESEC-02` check. |
 | E4-6.10 | Joins added only for propagation never add output columns, and the explanation names the policies without showing any value. |
+| E4-6.11 | **Row-policy nodes.** The `RowPolicy` (E4-3.17) and `SemiJoin` (E4-3.4) nodes are the *row-policy nodes*, and no other node applies a row policy. In the logical plan representation (P5) they are node kinds of their own, distinct from a `Filter` of a query predicate, so that no stage can take one for the other. The `Scan` of the related rows inside a `SemiJoin` (E4-3.4) is part of that node. The node kind is internal: E6 generates a `RowPolicy` exactly as a `Filter` with the same predicate over the same input, and no output names the node kind, so the SQL, `parameters`, lineage, explanation, audit record and `data_versions` are those of a plan that applies the same policies with a `Filter`, byte for byte. |
+| E4-6.12 | **Only E4 builds them.** Row-policy nodes are built only by E4, over a `Scan` (E4-4.0b, E4-6.5c), including the `Scan` that a `Population` reads (E4-3.12). E5 never builds, removes, reorders or changes one, except as E5-6.1 allows: it drops them only together with the `Scan` they read, and it moves them onto a summary `Scan` with every base field mapped (E5-3.5a). |
+| E4-6.13 | **One applicable set.** For each dataset read by the plan, the *applicable set* is the policies of E4-6.9 that are applicable to the user (they remain after exemption and have no `roles` or list one of the user's roles), in CON-5 order of their names. It is computed once per compilation, together with the row filter `G AND R` of E4-6.2 to E4-6.4, and that one computation gives the `predicate` and `policies` of the dataset's `RowPolicy`, the `ESEC-02` and `EQRY-03` checks (E4-6.9, E4-6.9b), the `E4-6.10` explanation entries, the `security_policies` of lineage (PLN-4.7) and the `row_policies` of the audit record (PLN-6.6). No other stage recomputes which policies apply. When no applicable policy has `roles` but the dataset has a role-scoped policy that the user is not exempt from (E4-6.4), the applicable set holds only the policies without `roles`, and `G` is the constant `FALSE`. |
 
 ## E4-7 Additivity
 
@@ -126,11 +130,13 @@ With `rankings`, `Rank` and its `Filter` precede `Sort` and `Limit` (RNK-6.1), a
 
 - **E4-9.1** `Sort` uses the query's explicit items only; ties are impossible because a limit requires a total order (QRY-4.6).
 - **E4-9.2** Without `order_by`, the row order is undefined, as in Apache Ossie.
+- **E4-9.3** **Output names.** E4 names each output column as the result binding states (QRY-8.1, QRY-8.3). With `result_binding: json`, before any other E4 check, it reports `E_NAME_COLLISION` for the first pair of equal names (QRY-8.4, E2-5 row 17a).
 
 ## E4-10 Diagnostics
 
 | Code | Condition |
 |---|---|
+| `E_NAME_COLLISION` | With the JSON result binding, two equal output names (E4-9.3) |
 | `ESEC-02` | An applicable row policy needs an absent attribute |
 | `EQRY-03` | An applicable row policy needs `reference_time` and the query has none (E4-6.9b) |
 | `E4-02` | A context modifier needs a time dimension the query lacks, at a coarser grain, or a `timestamp` without a time grain (E4-8.6) |

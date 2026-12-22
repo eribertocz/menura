@@ -7,6 +7,9 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 |---|---|---|---|---|
 | 0.1.1 | Schema | Document structure | E0B-2, E0B-3 | — |
 | dev (tracked) | Layer 3 §3 | Query parts and validation | QRY-3, E1-3 | — |
+| dev (tracked) | Layer 3 §3.4, §3.7 | `filters`, at most one entry; an empty list is no filter | QRY-3.4, QRY-3.5, E1-3.4 | — |
+| dev (tracked) | Layer 3 §3.8 | SQL and JSON result bindings; equal names in the SQL binding, `E_NAME_COLLISION` in the JSON binding | QRY-8, E6-4.16, E6-7.17, EXE-3.5 | — |
+| dev (tracked) | Layer 3 §8 | Error order | E2-5 | — |
 | dev (tracked) | Layer 3 §4, §5.3 | Paths and reachability | E3-3 | — |
 | dev (tracked) | Layer 3 §5.4–5.5 | Branches and stitching | E4-4, E4-5 | — |
 | dev (tracked) | Layer 3 §5.6 | Dimension-only queries | E3-5 | — |
@@ -26,25 +29,31 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 | dev (tracked) | Core §Cardinality; Layer 3 §4 | A relationship may declare `ManyToOne` (default), `OneToMany` or `OneToOne`; a step crosses it in each direction its cardinality allows | OSS-5.3, E0E-3.2, E3-3.1 | `wide_table/a22_step_from_to_side`, `wide_table/e26_no_step_from_one_side` |
 | dev (tracked) | Core §Extended Metadata | `display_name` and `extended_metadata` never change query results | OSS-5.4 | — |
 | dev (tracked) | Expression language §Date parts | `DAYOFWEEK` is the ISO 8601 day number, Monday 1 to Sunday 7 | E0F-10 (date parts) | `query/dayofweek_iso` |
+| dev (tracked) | Core §Source; schema `Source`, `TableSource` | A `source` is a string or an object with a `kind`; `kind: table` names one table or view by its `identifier` parts; a consumer rejects a kind it does not support | OSS-5.5, OSS-5.6, OSS-5.7, CAT-4, E6-4.3 (DEV-11 removed in 1.7.0) | planned in #920 |
+| dev (tracked) | Expression language §Pattern Matching: `REGEXP_LIKE` (REQUIRED) | Regular expression match; syntax and anchoring not fixed by Ossie | E0F-12 (Menura's reading: RE2, partial match), E6-5.8, E6-7.18 | planned in #920 |
+| dev (tracked) | Expression language §Date/Time Extraction: `MILLISECOND` (REQUIRED) | A date part of `EXTRACT` and `DATE_PART` | DEV-10 (outside the subset until Ossie fixes whether it includes the seconds) | — |
+| dev (tracked) | Core §Expression Object (#868) | An entry of `nonportable_dialects`, `ANSI_SQL` included, never stands in for the top-level `sql` | DEV-12 | — |
+| dev (tracked) | Compliance `compliance/portability` (M0–M8) | Fixtures and outcome vocabulary for model portability | OSS-2.7, OSS-2.7a, OSS-2.7b (through `migrate` and `describe`) | planned in #920 |
+| dev (tracked) | `extensions/` (registry, not normative) | Dialect and vendor tokens, function mappings, NULL placement by engine | OSS-4.9, OSS-4.9a | — |
 
 ## Inventory of `apache/ossie` (OSS-4.8)
 
-Read at `ac32edbe3ba1a3c888a22d1eb8a8268a85307860` (2026-12-21); latest release tag `osi-0.1.1-rc1`. Core specification and ontology on that commit: `0.3.0.dev0` (draft).
+Read at `58478883eb6e9e2bd99dacda30a116de0c269cbb` (2026-12-22); latest release tag `osi-0.1.1-rc1`. Core specification and ontology on that commit: `0.3.0.dev0` (draft). Since `c964cb7`, `core-spec/`, `extensions/`, `ontology/` and `rest/` are unchanged; the changes are suites (`compliance/expressions`, three new `compliance/query` scripts, four `compliance/wide_table` scripts no longer skipped) and Ossie's own tooling (`validation/`, `ost/`).
 
 | Directory or document | Status | Rule, reason or plan |
 |---|---|---|
-| `core-spec/spec.md`, `ossie-schema.json`, `spec.yaml`, `extended_metadata.md` | Implemented | Layer 1, section 4.1 and the rows above |
-| `core-spec/expression_language.md`, `grammar/` | Implemented, with deviations | E0F; DEV-10; the RECOMMENDED and EXPERIMENTAL functions are outside the subset (E0F-2.6) |
+| `core-spec/spec.md`, `ossie-schema.json`, `spec.yaml`, `extended_metadata.md` | Implemented, with deviations | Layer 1, section 4.1 and the rows above; the object `source` in 1.7.0 (OSS-5.6, #920); DEV-12 |
+| `core-spec/expression_language.md`, `grammar/` | Implemented, with deviations | E0F; `REGEXP_LIKE` in 1.7.0 (E0F-12, #920); DEV-10 (`MILLISECOND`); the RECOMMENDED and EXPERIMENTAL functions and `TRY_CAST` are outside the subset (E0F-2.6) |
 | `core-spec/relational_semantics.md` | Partly implemented | Layer 2: SQJ; the rest in 1.8.0 (F28) |
 | `core-spec/wide_table_semantics.md` | Implemented except `filters` | Layer 3; `filters` in 1.7.0 (#809) |
 | `core-spec/spec_layers.md` | Not applicable | Informational overview |
-| `compliance/query`, `compliance/wide_table`, `compliance/expressions` | Implemented | Vendored suites (OSS-2.3, OSS-2.4) |
-| `compliance/portability` | Planned | 1.7.0, #920: run the M0–M8 fixtures through `migrate` and `describe` |
-| `extensions/dialects`, `function_mappings.md`, `vendors.md`, `nonportable_dialects.md`, `nonportable_extensions.md` | Planned | 1.7.0, #920: follow the dialect and function registry in the generators |
-| `ontology/` | Planned | Layer 4, 1.13.0 to 1.15.0, decision 0008, after an official release |
+| `compliance/query`, `compliance/wide_table`, `compliance/expressions` | Implemented | Vendored suites (OSS-2.3, OSS-2.4, E0F-9.1); the new scripts `date_time_construction`, `integer_true_division` and `min_max`, and the unskipped `a16`, `a19`, `a20` and `a21`, are vendored with the tracked commit (#920) |
+| `compliance/portability` | Planned | 1.7.0, #920: OSS-2.7 to OSS-2.7b |
+| `extensions/README.md`, `dialects/`, `function_mappings.md`, `vendors.md`, `nonportable_dialects.md`, `nonportable_extensions.md` | Implemented as a registry | OSS-4.9, OSS-4.9a: not normative; the E6 rules agree with its DuckDB and ClickHouse entries. Difference: Menura's extensions use `vendor_name: COMMON` (MDL-2), which the registry does not list and which it describes as no shared token |
+| `ontology/` | Planned | Layer 4, 1.13.0 to 1.15.0, decision 0008, after an official release; unchanged since `c964cb7` |
 | `rest/openapi.yaml` | Not applicable | Served by Accipiter (Accipiter decision 0122); Menura gives the validation it needs (#935) |
 | `validation/` | Not applicable | Ossie's reference validator; Menura compares against it (OSS-2.1) |
 | `bi-sql-examples/`, `examples/`, `docs/` | Not applicable | Informational |
-| `ost/`, `python/`, `scripts/`, `dev/` | Not applicable | Ossie's own tooling; `ost` scripts are read through the suites (CS-4.4) |
+| `ost/`, `python/`, `scripts/`, `dev/`, `Makefile` | Not applicable | Ossie's own tooling; `ost` scripts are read through the suites (CS-4.4) |
+| `README.md`, `CONTRIBUTING.md`, `DISCLAIMER`, `LICENSE`, `NOTICE` | Not applicable | Project documents; `LICENSE` and `NOTICE` are vendored with the suites |
 | `ROADMAP.md` | Not applicable | Read at every update to plan extensions in the form Ossie is most likely to adopt (OSS-3.1) |
-

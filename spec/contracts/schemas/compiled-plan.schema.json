@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eribertocz.github.io/menura/spec/contracts/compiled-plan/1.5.0",
+  "$id": "https://eribertocz.github.io/menura/spec/contracts/compiled-plan/1.6.0",
   "title": "Compiled plan document",
   "type": "object",
   "required": [
@@ -127,6 +127,10 @@
           },
           "nullable": {
             "type": "boolean"
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -423,6 +427,10 @@
               "minimum": 1
             }
           }
+        },
+        "removal": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.0\\.0$"
         },
         "alternatives": {
           "type": "array",
