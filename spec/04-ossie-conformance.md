@@ -44,6 +44,8 @@ Every capability outside Apache Ossie is an extension under the `menura` namespa
 | OSS-4.4 | A development-line change updates the tracked commit in its own pull request, with the suite results and the updated expected-failure list. |
 | OSS-4.5 | `spec/ossie-mapping.md` lists each Apache Ossie rule with the specification rule and conformance cases that implement it, and is updated first on every change. |
 | OSS-4.6 | The procedure is the `ossie-update` skill (`.claude/skills/ossie-update`). |
+| OSS-4.7 | **Always the latest Apache Ossie.** Every decision about Apache Ossie, in a specification session, an `ossie-watch` issue or an Ossie update, reads `apache/ossie` at the head of its default branch, fetched at that moment, and its latest release tag; never a copy from memory or an older checkout. The issue or pull request names the commit and its date. |
+| OSS-4.8 | **Whole-repository inventory.** Every Ossie update (OSS-4.2, OSS-4.4) reviews every top-level directory of `apache/ossie`, not only the conformance suites, and records each specification document, schema, suite, registry, API and example in the inventory of `spec/ossie-mapping.md` as implemented (with its rule), not applicable (with the reason and, when another project owns it, that project), or planned (with its roadmap version and issue). |
 
 Watching is a project duty, not a runtime behavior: compilation stays a pure function (P2).
 
