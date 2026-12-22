@@ -115,3 +115,4 @@ SQJ-7.7 deferred to 1.7.0 (#893): this exemption is removed when its cases land
 SQJ-7.8 deferred to 1.7.0 (#893): this exemption is removed when its cases land
 SQJ-7.9 deferred to 1.7.0 (#893): this exemption is removed when its cases land
 MDL-2.6 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
+PLN-5.5 deferred to 1.7.0 (#938): specified before its implementation; this exemption is removed when its cases land
