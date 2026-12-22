@@ -98,13 +98,6 @@ OSS-5.5 deferred to 1.7.0 (#920): specified before its implementation; this exem
 OSS-5.6 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
 OSS-5.7 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
 DEV-12 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E0F-12.1 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E0F-12.2 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E0F-12.3 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E0F-12.4 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E0F-12.5 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E6-5.8 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-E6-7.18 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
 E4-3.17 deferred to 1.7.0 (#808): the RowPolicy node lands with its cases and tests; this exemption is removed when they land
 E4-6.11 deferred to 1.7.0 (#808): row-policy node kinds land with their tests; this exemption is removed when they land
 E4-6.12 deferred to 1.7.0 (#808): this exemption is removed when its tests land
