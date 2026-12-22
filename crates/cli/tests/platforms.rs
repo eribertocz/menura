@@ -23,12 +23,13 @@ const CONTEXT: &str = r#"{"contract": "menura.security_context", "contract_versi
 /// line break interrupts: the carriage return is the control character the error points at.
 const CRLF_CATALOG_SCHEMA: &[u8] = b"{\r\n  \"relations\": \"x\r\n\"}\r\n";
 
-/// The report of [`CRLF_CATALOG_SCHEMA`] on every platform. Its error is at line 2, column
-/// 18, the carriage return; were the line endings translated to line feeds, it would be at
-/// line 3, column 0.
+/// The report of [`CRLF_CATALOG_SCHEMA`] on every platform, with `@schema` in place of the
+/// version of the published compile error schema. Its error is at line 2, column 18, the
+/// carriage return; were the line endings translated to line feeds, it would be at line 3,
+/// column 0.
 const CRLF_REPORT: &str = r#"{
   "contract": "menura.validation_report",
-  "contract_version": "1.2.0",
+  "contract_version": "@schema",
   "errors": [
     {
       "code": "ECAT-01",
@@ -47,6 +48,18 @@ const CRLF_REPORT: &str = r#"{
 
 /// A file name outside ASCII (PLT-1.5).
 const NON_ASCII_FOLDER: &str = "modèle-ñandú-模型";
+
+/// The contract version of the published schema `file`: the last segment of its `$id`
+/// (CON-0.3), so that a new contract version needs no change here.
+fn published_version(file: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../spec/contracts/schemas")
+        .join(file);
+    let schema: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    let identifier = schema["$id"].as_str().unwrap();
+    identifier.rsplit('/').next().unwrap().to_owned()
+}
 
 fn shop(file: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -185,7 +198,8 @@ fn plt_1_3_a_carriage_return_in_a_document_is_read_and_reported_as_given() {
         schema.into(),
     ]);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
-    assert_eq!(String::from_utf8(output.stdout).unwrap(), CRLF_REPORT);
+    let expected = CRLF_REPORT.replace("@schema", &published_version("compile-error.schema.json"));
+    assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
 }
 
 /// The output of `dependencies` over the shop model copied to `model` and `schema`.

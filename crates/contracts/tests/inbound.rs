@@ -19,6 +19,13 @@ fn admit(contract: IncomingContract, document: &Value) -> Result<(), AdmissionCo
     contract.validate(document).map_err(|error| error.code)
 }
 
+/// The version one minor above the latest version of `kind`, read from its published schema
+/// (CON-0.3): a version the crate does not accept yet, whatever the latest version is.
+fn newer_minor_version(kind: ContractKind) -> String {
+    let latest = kind.latest_version();
+    format!("{}.{}.0", latest.major, latest.minor + 1)
+}
+
 #[test]
 fn a3_every_incoming_example_is_admitted_and_decoded() {
     let incoming = [
@@ -93,7 +100,8 @@ fn cat_3_catalog_schema_errors() {
         ),
         Ok(())
     );
-    for version in ["2.0.0", "1.2.0", "0.9.0", "1.0"] {
+    let newer = newer_minor_version(ContractKind::CatalogSchema);
+    for version in ["2.0.0", newer.as_str(), "0.9.0", "1.0"] {
         let unsupported = with(document.clone(), "/contract_version", json!(version));
         assert_eq!(
             admit(contract, &unsupported),
@@ -222,7 +230,8 @@ fn sec_2_security_context_errors() {
     let contract = IncomingContract::SecurityContext;
     let document = example("security-context.example.json");
     assert_eq!(admit(contract, &document), Ok(()));
-    let unsupported = with(document.clone(), "/contract_version", json!("1.2.0"));
+    let newer = newer_minor_version(ContractKind::SecurityContext);
+    let unsupported = with(document.clone(), "/contract_version", json!(newer));
     assert_eq!(admit(contract, &unsupported), Err(AdmissionCode::Esec03));
     assert_eq!(
         admit(contract, &without(document.clone(), "/roles")),
