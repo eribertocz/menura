@@ -1,7 +1,7 @@
 {
   "coverage": {
     "menura-cli": {
-      "line": 96.6,
+      "line": 97.0,
       "branch": 100.0
     },
     "menura-contracts": {
@@ -10,14 +10,14 @@
     },
     "menura-core": {
       "line": 92.5,
-      "branch": 82.8
+      "branch": 83.1
     },
     "menura-e0-load": {
       "line": 98.2,
-      "branch": 89.1
+      "branch": 89.2
     },
     "menura-e1-parse": {
-      "line": 97.0,
+      "line": 97.1,
       "branch": 87.6
     },
     "menura-e2-bind": {
@@ -37,8 +37,8 @@
       "branch": 78.9
     },
     "menura-expressions": {
-      "line": 97.5,
-      "branch": 94.2
+      "line": 97.6,
+      "branch": 94.3
     },
     "menura-generator-clickhouse": {
       "line": 64.6,
@@ -53,7 +53,7 @@
       "branch": 80.9
     },
     "menura-model": {
-      "line": 84.2,
+      "line": 86.0,
       "branch": 68.9
     },
     "menura-python": {
@@ -65,7 +65,7 @@
       "branch": 68.7
     },
     "menura-security": {
-      "line": 98.2,
+      "line": 98.3,
       "branch": 100.0
     }
   },
