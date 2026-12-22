@@ -27,4 +27,4 @@ pub use error::{ExpressionCode, ExpressionError, ExpressionErrorKind, Span};
 pub use parser::{check_grammar, parse, parse_filter, parse_with_literal_spans};
 pub use printer::print;
 pub use windowed::{FilterExpression, WindowedCall};
-pub use written_order::number_literals;
+pub use written_order::located_literals;

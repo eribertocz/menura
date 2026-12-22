@@ -43,7 +43,7 @@ pub use value_type::{
 
 use menura_model::expression::Expression;
 
-use crate::written_order::number_literals;
+use crate::written_order::located_literals;
 
 /// The type and nullability of `expression` in `scope`, or why it has none: the first typing
 /// problem in written order, with its code (E0F-8), or [`Stop::ReportedElsewhere`] when it
@@ -71,7 +71,7 @@ pub fn type_expression(expression: &Expression, scope: &TypingScope<'_>) -> Outc
 /// The position, in written order, of the number literal of `expression` at `address`, which
 /// the typer gives a problem located at a literal (E0F-3.1).
 fn literal_ordinal(expression: &Expression, address: usize) -> Option<usize> {
-    number_literals(expression)
+    located_literals(expression)
         .iter()
         .position(|literal| std::ptr::from_ref(*literal).addr() == address)
 }

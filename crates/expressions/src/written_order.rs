@@ -6,12 +6,12 @@ use menura_model::expression::{AggregateCall, Expression, Literal};
 /// order in which they appear in the text the tree was parsed from.
 ///
 /// ```
-/// use menura_expressions::{number_literals, parse};
+/// use menura_expressions::{located_literals, parse};
 /// let tree = parse("CASE WHEN a > 1 THEN 2.5 ELSE CAST(b AS DECIMAL(10, 2)) END").unwrap();
-/// assert_eq!(number_literals(&tree).len(), 2);
+/// assert_eq!(located_literals(&tree).len(), 2);
 /// ```
 #[must_use]
-pub fn number_literals(expression: &Expression) -> Vec<&Expression> {
+pub fn located_literals(expression: &Expression) -> Vec<&Expression> {
     let mut found = Vec::new();
     let mut pending = vec![expression];
     while let Some(node) = pending.pop() {

@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_expressions::{
-    ExpressionCode, ExpressionError, ExpressionErrorKind, check_grammar, number_literals, parse,
+    ExpressionCode, ExpressionError, ExpressionErrorKind, check_grammar, located_literals, parse,
     parse_with_literal_spans,
 };
 use menura_model::expression::Expression;
@@ -141,7 +141,7 @@ fn literal_offsets(
     start: usize,
 ) -> Vec<usize> {
     match parsed {
-        Some((tree, spans)) if number_literals(tree).len() == spans.len() => {
+        Some((tree, spans)) if located_literals(tree).len() == spans.len() => {
             spans.iter().map(|span| start + span.start).collect()
         }
         _ => Vec::new(),

@@ -124,7 +124,7 @@ pub fn parse_filter(text: &str) -> Result<FilterExpression, ExpressionError> {
 
 /// Parses `ANSI_SQL` expression text as [`parse`] does, and returns with the tree the span of
 /// each of its number literals in the text, in written order: the order of
-/// [`number_literals`](crate::number_literals), so that a problem located at a literal can be
+/// [`located_literals`](crate::located_literals), so that a problem located at a literal can be
 /// located in the text (E0F-3.1).
 ///
 /// # Errors
