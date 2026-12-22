@@ -33,12 +33,13 @@ pub(crate) use output::{
     Classification, ClassifiedMetric, Component, DecomposabilityClass, MetricKind, UnusableMetric,
 };
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 use menura_model::expression::Expression;
 
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::additivity::DeclaredAdditivity;
+use crate::hashing::HashMap;
 use crate::outline::{ElementOutline, ModelOutline, outline};
 use crate::pointer::{JsonPointer, position, resolve};
 use crate::read::Node;

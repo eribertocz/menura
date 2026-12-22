@@ -5,10 +5,11 @@
 //! normalization (E0D-1.3), in both formats: the development-line schema's `uniqueItems` on
 //! these lists is this rule, checked here and never by the structure stage (OSS-5.1).
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::BTreeSet;
 
 use super::diagnostic::ReferenceCode;
 use super::finding::Finding;
+use crate::hashing::{HashMap, HashSet};
 use crate::names::{Name, is_malformed};
 use crate::outline::{DatasetOutline, KeyOutline, ModelOutline};
 use crate::pointer::JsonPointer;
@@ -33,7 +34,7 @@ pub(crate) fn key_findings(model: &ModelOutline<'_>) -> Vec<Finding> {
 /// The `E0D-01` findings of the names of `key` equal to an earlier name of it, each located at
 /// the later name.
 fn repeated_names(key: &KeyOutline<'_>) -> Vec<Finding> {
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     key.names
         .iter()
         .filter(|name| !is_malformed(name.written.text))
@@ -56,7 +57,7 @@ fn repeated_names(key: &KeyOutline<'_>) -> Vec<Finding> {
 /// rejected with `E0D-01`, is not tested (E0D-3.1); it is still a key a later entry can
 /// restate.
 fn restated_keys(dataset: &DatasetOutline<'_>) -> Vec<Finding> {
-    let mut earlier: HashMap<BTreeSet<&Name>, &JsonPointer> = HashMap::new();
+    let mut earlier: HashMap<BTreeSet<&Name>, &JsonPointer> = HashMap::default();
     if let Some(primary_key) = &dataset.primary_key
         && let Some(names) = name_set(primary_key)
     {

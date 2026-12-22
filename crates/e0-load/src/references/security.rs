@@ -5,10 +5,9 @@
 //! when it is listed in `access.roles` or the mode is `authenticated`, as the `security` crate
 //! decides (S5).
 
-use std::collections::HashMap;
-
 use crate::extensions::security::DeclaredAccess;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Problems, report_at};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;

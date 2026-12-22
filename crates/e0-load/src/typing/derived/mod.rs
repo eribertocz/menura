@@ -13,8 +13,6 @@
 mod formula;
 mod graph;
 
-use std::collections::HashMap;
-
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::expression::Reference;
 
@@ -23,6 +21,7 @@ use super::output::{ElementKind, TypedElement, Typing, UnusableElement};
 use super::scope::Scope;
 use crate::extensions::context::Modifier;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{ElementOutline, outline};
 use crate::pointer::{JsonPointer, position};

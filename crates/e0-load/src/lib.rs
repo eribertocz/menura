@@ -12,6 +12,7 @@ mod columns;
 mod expression_tree;
 mod expressions;
 mod extensions;
+mod hashing;
 mod internal_model;
 mod names;
 mod nodes;

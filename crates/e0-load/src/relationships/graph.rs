@@ -1,10 +1,9 @@
 //! Builds the relationship graph (E0E-2) from the datasets and the checked relationships.
 
-use std::collections::{HashMap, HashSet};
-
 use super::declarations::{DatasetDeclaration, RelationshipDeclaration};
 use super::output::{DatasetIndex, Edge, GraphDataset, RelationshipGraph};
 use super::validation::Verdict;
+use crate::hashing::{HashMap, HashSet};
 use crate::pointer::JsonPointer;
 
 /// The datasets that are nodes of the graph: every dataset except `summaries`, in document

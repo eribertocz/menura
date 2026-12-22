@@ -6,7 +6,7 @@
 //! (S5); this check gathers, for each dataset, its access as E0.c resolved it, the source
 //! columns of the fields its `access.fields` names, and its row policies.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_contracts::types::catalog::CatalogSchemaDocument;
@@ -17,6 +17,7 @@ use super::walk::references;
 use crate::extensions::security::resolution::ResolvedAccess;
 use crate::extensions::summaries::SummaryDatasets;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, LocatedSource, outline};
 use crate::pointer::JsonPointer;
@@ -49,7 +50,7 @@ pub(crate) fn shared_source_warnings(
     let scope = Scope::new(&model, catalog, &structure.expressions);
     let declarations = Declarations::new(inputs);
     let mut first_by_source: HashMap<&str, (&DatasetOutline<'_>, DatasetProtection<String>)> =
-        HashMap::new();
+        HashMap::default();
     let mut warnings = Vec::new();
     for dataset in &model.datasets {
         if inputs.summaries.contains(&dataset.pointer) {
@@ -89,7 +90,7 @@ impl<'inputs> Declarations<'inputs> {
             .iter()
             .filter_map(|item| Some((&item.dataset, item.access.as_ref()?)))
             .collect();
-        let mut policies: HashMap<&JsonPointer, Vec<RowPolicyProtection>> = HashMap::new();
+        let mut policies: HashMap<&JsonPointer, Vec<RowPolicyProtection>> = HashMap::default();
         for policy in &inputs.extensions.security.policies {
             policies
                 .entry(&policy.dataset)

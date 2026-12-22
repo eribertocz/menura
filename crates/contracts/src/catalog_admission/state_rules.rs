@@ -3,10 +3,9 @@
 //! CAT-8.8 needs the model's summaries and is checked by the caller. CAT-8.9 is a producer
 //! guarantee (CAT-7.1.5): a period that is not listed has no rows, so there is nothing to check.
 
-use std::collections::HashMap;
-
 use super::period::canonical_grain;
 use super::{RuleViolation, first_repeated};
+use crate::hashing::HashMap;
 use crate::types::catalog::{
     AggregateBuild, CatalogSchemaDocument, CatalogStateDocument, CheckResult, Partitions,
     PeriodVersion, RelationData, RelationSchema,

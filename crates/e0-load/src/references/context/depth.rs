@@ -7,14 +7,13 @@
 //! `period_to_date` base that is semi-additive, or reads a semi-additive metric through derived
 //! metrics, is `E0C-65`, and any such window base is `E0C-78`.
 
-use std::collections::HashSet;
-
 use menura_model::expression::Reference;
 
 use super::Model;
 use crate::extensions::additivity::DeclaredAdditivity;
 use crate::extensions::context::{ContextDeclaration, Modifier};
 use crate::extensions::{ExtensionCode, Extensions};
+use crate::hashing::HashSet;
 use crate::names::Name;
 use crate::outline::ElementOutline;
 use crate::pointer::JsonPointer;
@@ -27,7 +26,7 @@ pub(super) fn read_metrics<'model, 'document>(
     model: &Model<'model, 'document>,
     base: &'model ElementOutline<'document>,
 ) -> Vec<&'model ElementOutline<'document>> {
-    let mut seen: HashSet<&JsonPointer> = HashSet::from([&base.pointer]);
+    let mut seen: HashSet<&JsonPointer> = HashSet::from_iter([&base.pointer]);
     let mut read = vec![base];
     let mut pending = vec![base];
     while let Some(metric) = pending.pop() {

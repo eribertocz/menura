@@ -5,10 +5,11 @@
 //! not valid JSON (RFC 7493 section 2.3); this module finds the first such name in text order.
 //! Names are compared after unescaping, code point by code point.
 
-use std::collections::HashSet;
 use std::fmt;
 
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+
+use crate::hashing::HashSet;
 
 /// Checks that `text` is JSON in which no object repeats a member name.
 ///
@@ -69,7 +70,7 @@ impl<'de> Visitor<'de> for UniqueMembersVisitor {
     }
 
     fn visit_map<A: MapAccess<'de>>(self, mut members: A) -> Result<UniqueMembers, A::Error> {
-        let mut names = HashSet::new();
+        let mut names = HashSet::default();
         while let Some(name) = members.next_key::<String>()? {
             if names.contains(&name) {
                 return Err(de::Error::custom(format!(
