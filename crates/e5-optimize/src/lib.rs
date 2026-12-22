@@ -13,6 +13,7 @@ mod evidence;
 mod explanation;
 mod joined;
 mod plan_inputs;
+mod rebuilt;
 mod record;
 mod rewrites;
 

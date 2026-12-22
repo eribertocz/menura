@@ -4,20 +4,29 @@
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{Operation, PlanNode, SnapshotMissing, SnapshotOver};
 
+use crate::rebuilt::rebuilt;
+
 /// `node` with each of its inputs replaced by `map(index, input)`, where `index` is the
-/// position of the input in `PlanNode::inputs`. The operation, schema and origin of `node` are
-/// kept.
+/// position of the input in `PlanNode::inputs`, in that order. The operation, schema and
+/// origin of `node` are kept; its old inputs are not copied.
 pub(crate) fn map_inputs(
     node: &PlanNode,
-    mut map: impl FnMut(usize, &PlanNode) -> PlanNode,
+    map: impl FnMut(usize, &PlanNode) -> PlanNode,
 ) -> PlanNode {
-    let mut operation = node.operation().clone();
-    for index in 0..node.inputs().len() {
-        if let Some(input) = input_mut(&mut operation, index) {
-            *input = map(index, input);
-        }
-    }
+    let operation = rebuilt(node.operation(), map);
     PlanNode::new(operation, node.schema().clone(), node.origin().clone())
+}
+
+/// The inputs of `node` that a rewrite may replace, with their index in `PlanNode::inputs`:
+/// every input but the related rows of a `SemiJoin`, which are part of the node (E4-6.11) and
+/// shared by every reader of the same visible rows (E4-6.5c).
+pub(crate) fn rewritable_inputs(node: &PlanNode) -> Vec<(usize, &PlanNode)> {
+    let inputs = node.inputs();
+    let count = match node.operation() {
+        Operation::SemiJoin(_) => 1,
+        _ => inputs.len(),
+    };
+    inputs.into_iter().enumerate().take(count).collect()
 }
 
 /// The input of `operation` at `index`, in the order of `PlanNode::inputs`, or `None` when

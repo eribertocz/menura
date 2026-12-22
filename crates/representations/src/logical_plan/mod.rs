@@ -21,6 +21,7 @@ mod test_kinds;
 #[cfg(test)]
 mod tests;
 mod to_date;
+mod visits;
 mod window;
 
 pub use coverage::{TemporalCoverage, comparison_type};
@@ -37,6 +38,7 @@ pub use schema::{OutputSchema, SchemaColumn};
 pub use shift::{PeriodShift, ShiftedRange};
 pub use snapshot::{SnapshotMissing, SnapshotOver, SnapshotRule, TimeSnapshot, UnitKey};
 pub use to_date::{ToDateGrains, ToDateRange};
+pub use visits::VisitedNodes;
 pub use window::{WindowExtent, WindowPeriods};
 
 use crate::origin::Origin;
@@ -103,10 +105,12 @@ impl PlanNode {
     /// `Lookup` and no `Deduplicate` node (E4-4.2).
     #[must_use]
     pub fn is_simple_plan(&self) -> bool {
-        !matches!(
-            self.operation,
-            Operation::Stitch { .. } | Operation::Lookup { .. } | Operation::Deduplicate { .. }
-        ) && self.inputs().into_iter().all(PlanNode::is_simple_plan)
+        self.distinct_nodes().into_iter().all(|node| {
+            !matches!(
+                node.operation,
+                Operation::Stitch { .. } | Operation::Lookup { .. } | Operation::Deduplicate { .. }
+            )
+        })
     }
 
     /// The input nodes, in order: none for `Scan` and `Periods`, `left` then `right` for `Join`,
