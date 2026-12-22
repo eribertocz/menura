@@ -56,6 +56,13 @@ impl<'input> StepWriter<'input> {
             Operation::Filter { input, predicate } => {
                 (self.filter(node, input, predicate)?, None, "filter")
             }
+            // A `RowPolicy` is written exactly as a `Filter` with the same predicate over the
+            // same input (E4-6.11).
+            Operation::RowPolicy(row_policy) => (
+                self.filter(node, row_policy.input(), row_policy.predicate())?,
+                None,
+                "filter",
+            ),
             Operation::ShiftedFilter {
                 input,
                 predicate,

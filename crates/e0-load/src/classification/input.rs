@@ -1,10 +1,12 @@
 //! What classification reads from the substages before it, and the query error each of them
 //! records for a metric it made unusable.
 
+use super::lookups::Lookups;
 use super::output::QueryError;
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::{ExtensionCode, Extensions};
 use crate::pointer::JsonPointer;
+use crate::pointer_positions::PointerPositions;
 use crate::references::References;
 use crate::references::context::ContextMetrics;
 use crate::references::derived::DerivedMetrics;
@@ -39,34 +41,37 @@ impl ClassificationInput<'_> {
     pub(super) fn earlier_error(
         &self,
         structure: &Structure<'_>,
+        lookups: &Lookups,
         pointer: &JsonPointer,
     ) -> Option<QueryError> {
-        if let Some(expression) = structure
+        if let Some(expression) = lookups
             .expressions
-            .iter()
-            .find(|expression| expression.pointer == *pointer)
+            .position(pointer)
+            .and_then(|position| structure.expressions.get(position))
             && let Some(error) = expression_error(expression)
         {
             return Some(error);
         }
-        if let Some(element) = self
-            .references
-            .unusable
-            .iter()
-            .find(|element| element.pointer == *pointer)
+        if let Some(element) = lookups
+            .reference_unusable
+            .position(pointer)
+            .and_then(|position| self.references.unusable.get(position))
         {
             return Some(QueryError::Reference(element.query_error));
         }
-        if self.derived.unusable.contains(pointer) {
+        if lookups.outside_derived.position(pointer).is_some() {
             return Some(QueryError::Extension(
                 ExtensionCode::AggregateOutsideDerived,
             ));
         }
-        [self.typing, self.derived_typing]
-            .iter()
-            .flat_map(|typing| &typing.unusable)
-            .find(|element| element.pointer == *pointer)
-            .map(|element| QueryError::Typing(element.query_error))
+        let typing = |typing: &Typing, positions: &PointerPositions| {
+            positions
+                .position(pointer)
+                .and_then(|position| typing.unusable.get(position))
+                .map(|element| QueryError::Typing(element.query_error))
+        };
+        typing(self.typing, &lookups.typing_unusable)
+            .or_else(|| typing(self.derived_typing, &lookups.derived_typing_unusable))
     }
 }
 

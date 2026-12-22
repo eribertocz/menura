@@ -88,12 +88,14 @@ pub(super) fn check_node_open_end(
             right,
             ..
         } => (coverage, relationship, right.schema()),
-        Operation::SemiJoin {
-            temporal: Some(coverage),
-            relationship,
-            related_all,
-            ..
-        } => (coverage, relationship, related_all.schema()),
+        Operation::SemiJoin(semi_join) => match semi_join.temporal() {
+            Some(coverage) => (
+                coverage,
+                semi_join.relationship(),
+                semi_join.related_all().schema(),
+            ),
+            None => return Ok(()),
+        },
         Operation::Population {
             input,
             dataset,

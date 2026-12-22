@@ -8,137 +8,21 @@
 mod support;
 
 use menura_contracts::types::compiled_plan::InputDocument;
-use menura_model::expression::{BinaryOperator, Expression, Identifier, Literal, Reference};
-use menura_model::internal_model::{
-    Dataset, Descriptions, NormalizedName, RoleName, RowPolicy, ScalarType, SecurityContext,
-    SourceLocation,
+use menura_model::expression::Expression;
+use menura_model::internal_model::Dataset;
+use menura_security::{AdmittedSecurityContext, RowFilterError, row_access};
+use support::policies::{
+    and, attribute, boolean, dataset, equals, field, in_list, or, policy, region_policy, roles,
+    team_policy, user,
 };
-use menura_security::{
-    AdmittedSecurityContext, RowFilterError, admit_security_context, row_filter,
-};
-use support::{declarations, document, list, scalar};
 
-fn location() -> SourceLocation {
-    SourceLocation {
-        pointer: "/semantic_model/0/datasets/0/custom_extensions/0/data".to_owned(),
-        line: 1,
-        column: 1,
-    }
-}
-
-fn roles(names: &[&str]) -> Vec<RoleName> {
-    names.iter().map(|name| RoleName::new(name)).collect()
-}
-
-fn policy(
-    name: &str,
-    condition: Expression,
-    granted: Option<Vec<RoleName>>,
-    exempt: Option<Vec<RoleName>>,
-) -> RowPolicy {
-    RowPolicy {
-        name: name.to_owned(),
-        condition: Some(condition),
-        roles: granted,
-        exempt_roles: exempt,
-        id: None,
-        location: location(),
-    }
-}
-
-fn dataset(policies: Vec<RowPolicy>) -> Dataset {
-    Dataset {
-        name: NormalizedName::new("ORDERS"),
-        source: "main.orders".to_owned(),
-        fields: Vec::new(),
-        metrics: Vec::new(),
-        primary_key: Vec::new(),
-        unique_keys: Vec::new(),
-        access: None,
-        row_policies: policies,
-        populations: Vec::new(),
-        summary: false,
-        descriptions: Descriptions::default(),
-        query_errors: Vec::new(),
-        location: location(),
-    }
-}
-
-fn field(name: &str) -> Expression {
-    Expression::Reference(Reference {
-        qualifier: None,
-        name: Identifier::regular(name).expect("a regular identifier"),
-    })
-}
-
-fn attribute(name: &str) -> Expression {
-    Expression::UserAttribute(name.to_owned())
-}
-
-fn equals(left: Expression, right: Expression) -> Expression {
-    binary(BinaryOperator::Equal, left, right)
-}
-
-fn binary(operator: BinaryOperator, left: Expression, right: Expression) -> Expression {
-    Expression::Binary {
-        operator,
-        left: Box::new(left),
-        right: Box::new(right),
-    }
-}
-
-fn and(left: Expression, right: Expression) -> Expression {
-    binary(BinaryOperator::And, left, right)
-}
-
-fn or(left: Expression, right: Expression) -> Expression {
-    binary(BinaryOperator::Or, left, right)
-}
-
-fn boolean(value: bool) -> Expression {
-    Expression::Literal(Literal::Boolean(value))
-}
-
-fn in_list(operand: Expression, item: Expression, negated: bool) -> Expression {
-    Expression::InList {
-        operand: Box::new(operand),
-        list: vec![item],
-        negated,
-    }
-}
-
-fn model_declarations() -> SecurityContext {
-    declarations(
-        &["admin", "analyst", "auditor", "manager"],
-        &[
-            ("region", scalar(ScalarType::Text)),
-            ("regions", list(ScalarType::Text)),
-            ("team", scalar(ScalarType::Text)),
-        ],
-    )
-}
-
-fn user(roles: &str, attributes: &str) -> AdmittedSecurityContext {
-    admit_security_context(&document(roles, attributes), Some(&model_declarations()))
-        .expect("an admissible security context")
-}
-
-fn region_policy(granted: Option<Vec<RoleName>>, exempt: Option<Vec<RoleName>>) -> RowPolicy {
-    policy(
-        "region_scope",
-        equals(field("region"), attribute("region")),
-        granted,
-        exempt,
-    )
-}
-
-fn team_policy(granted: Option<Vec<RoleName>>) -> RowPolicy {
-    policy(
-        "team_scope",
-        equals(field("team"), attribute("team")),
-        granted,
-        None,
-    )
+/// The row filter `G AND R` that [`row_access`] computes for `dataset` and the user of
+/// `context`.
+fn row_filter(
+    dataset: &Dataset,
+    context: &AdmittedSecurityContext,
+) -> Result<Option<Expression>, RowFilterError> {
+    row_access(dataset, context).map(|access| access.map(|access| access.filter().clone()))
 }
 
 #[test]

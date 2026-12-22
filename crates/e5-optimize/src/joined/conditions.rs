@@ -55,7 +55,7 @@ fn scan_of(node: &PlanNode) -> Option<&PlanNode> {
     }
 }
 
-/// Whether the row-policy `Filter` directly over the `Scan` of `visible` is the constant
+/// Whether the `RowPolicy` directly over the `Scan` of `visible` is the constant
 /// `FALSE`, alone or as an operand of `AND` (E5-3.6).
 pub(super) fn filters_everything(visible: &PlanNode) -> bool {
     let mut current = visible;
@@ -64,7 +64,10 @@ pub(super) fn filters_everything(visible: &PlanNode) -> bool {
             return false;
         };
         if matches!(input.operation(), Operation::Scan { .. }) {
-            return matches!(current.operation(), Operation::Filter { predicate, .. } if is_constant_false(predicate));
+            return matches!(
+                current.operation(),
+                Operation::RowPolicy(row_policy) if is_constant_false(row_policy.predicate())
+            );
         }
         current = input;
     }

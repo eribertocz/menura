@@ -5,6 +5,9 @@ mod coverage;
 mod items;
 mod lookup;
 mod operation;
+mod policy_nodes;
+#[cfg(test)]
+mod policy_nodes_tests;
 mod population;
 mod rank;
 mod schema;
@@ -27,6 +30,7 @@ pub use items::{
 };
 pub use lookup::{LookupColumn, LookupKey};
 pub use operation::Operation;
+pub use policy_nodes::{PolicyNames, RowPolicyOperation, SemiJoinOperation};
 pub use population::{Membership, PopulationRule};
 pub use rank::RankColumn;
 pub use schema::{OutputSchema, SchemaColumn};
@@ -74,6 +78,27 @@ impl PlanNode {
         &self.origin
     }
 
+    /// Whether this node is a row-policy node, a `RowPolicy` or a `SemiJoin` (E4-6.11),
+    /// recognized by its kind, never by its position or origin.
+    #[must_use]
+    pub fn is_row_policy_node(&self) -> bool {
+        matches!(
+            self.operation,
+            Operation::RowPolicy(_) | Operation::SemiJoin(_)
+        )
+    }
+
+    /// The input of a row-policy node (E4-6.11): the rows it keeps some of; `None` for any
+    /// other node.
+    #[must_use]
+    pub fn row_policy_input(&self) -> Option<&PlanNode> {
+        match &self.operation {
+            Operation::RowPolicy(row_policy) => Some(row_policy.input()),
+            Operation::SemiJoin(semi_join) => Some(semi_join.input()),
+            _ => None,
+        }
+    }
+
     /// Whether the plan rooted at this node is a **simple plan**: it has no `Stitch`, no
     /// `Lookup` and no `Deduplicate` node (E4-4.2).
     #[must_use]
@@ -84,8 +109,8 @@ impl PlanNode {
         ) && self.inputs().into_iter().all(PlanNode::is_simple_plan)
     }
 
-    /// The input nodes, in order: none for `Scan` and `Periods`, `left` then `right` for `Join`, `RelationJoin` and
-    /// `FullJoin`, `input`,
+    /// The input nodes, in order: none for `Scan` and `Periods`, `left` then `right` for `Join`,
+    /// `RelationJoin` and `FullJoin`, `input`,
     /// `related_all` then `related_visible` for `SemiJoin`, `input` then `periods` for
     /// `Population`, `input` then the plans of its rule for `Snapshot` (`SnapshotRule::inputs`),
     /// the branches for `Stitch`, `result` then `value` for `Lookup`, `input` then `keys` for
@@ -98,12 +123,12 @@ impl PlanNode {
             Operation::Join { left, right, .. }
             | Operation::RelationJoin { left, right, .. }
             | Operation::FullJoin { left, right, .. } => vec![left, right],
-            Operation::SemiJoin {
-                input,
-                related_all,
-                related_visible,
-                ..
-            } => vec![input, related_all, related_visible],
+            Operation::SemiJoin(semi_join) => vec![
+                semi_join.input(),
+                semi_join.related_all(),
+                semi_join.related_visible(),
+            ],
+            Operation::RowPolicy(row_policy) => vec![row_policy.input()],
             Operation::Population { input, periods, .. } => vec![input, periods],
             Operation::Snapshot { input, rule } => {
                 let mut inputs = vec![input.as_ref()];

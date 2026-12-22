@@ -38,7 +38,7 @@ pub use catalog_admission::{
 };
 pub use contract::{ContractKind, ContractVersion, FORMER_NAMESPACE, NAMESPACE};
 pub use deprecation::{REMOVAL_IN_MENURA_2, RemovalVersion, removal_of};
-pub use hash::{InvalidSha256Hash, Sha256Hash, document_hash, hash_value};
+pub use hash::{InvalidSha256Hash, Sha256Hash, document_hash, hash_bytes, hash_value};
 pub use identifier::normalize_unquoted_identifier;
 pub use ordering::compare_names;
 pub use schema::{

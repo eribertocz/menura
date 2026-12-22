@@ -5,6 +5,8 @@
     reason = "each test file uses a different part of the shared support module"
 )]
 
+pub(crate) mod policies;
+
 use menura_model::internal_model::{
     AttributeType, RoleName, ScalarType, SecurityAttribute, SecurityContext,
 };

@@ -74,7 +74,7 @@ pub(crate) fn resolve_derived_references(
         }
     }
     if errors.is_empty() {
-        return Ok(found);
+        return Ok(found.indexed());
     }
     errors.sort_by_cached_key(|diagnostic| {
         (position(document, &diagnostic.pointer), diagnostic.code)

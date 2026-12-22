@@ -31,8 +31,9 @@ use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::context::ContextDeclaration;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Problems, report_at};
 use crate::names::Name;
-use crate::outline::{DatasetOutline, DeclaredName, ElementOutline, ModelOutline, outline};
+use crate::outline::{DatasetOutline, DeclaredName, ElementOutline, outline};
 use crate::pointer::{JsonPointer, position};
+use crate::pointer_positions::PointerPositions;
 use crate::read::Node;
 use crate::structure::Structure;
 
@@ -89,10 +90,7 @@ pub(crate) fn resolve_context_references(
     };
     let mut found = ContextMetrics::default();
     let mut errors = Vec::new();
-    for declaration in extensions.context.iter().chain(&extensions.window) {
-        let Some(metric) = metric_of(&outline, declaration) else {
-            continue;
-        };
+    for (metric, declaration) in declared_metrics(&outline.metrics, extensions) {
         match context_metric(&model, extensions, metric, declaration) {
             Ok(context) => found.metrics.push(context),
             Err(diagnostics) => errors.extend(diagnostics),
@@ -102,7 +100,7 @@ pub(crate) fn resolve_context_references(
         found
             .metrics
             .sort_by_cached_key(|metric| position(document, &metric.pointer));
-        return Ok(found);
+        return Ok(found.indexed());
     }
     errors.sort_by_cached_key(|diagnostic| {
         (position(document, &diagnostic.pointer), diagnostic.code)
@@ -123,15 +121,28 @@ fn first_by_name<'model, Element>(
     found
 }
 
-/// The model metric that declares `declaration`.
-fn metric_of<'model, 'document>(
-    outline: &'model ModelOutline<'document>,
-    declaration: &ContextDeclaration,
-) -> Option<&'model ElementOutline<'document>> {
-    outline
-        .metrics
+/// Each context and window declaration of `extensions` with the model metric of `metrics`
+/// that declares it, found by pointer; a declaration whose metric is not there is skipped.
+fn declared_metrics<'model, 'document>(
+    metrics: &'model [ElementOutline<'document>],
+    extensions: &'model Extensions,
+) -> impl Iterator<
+    Item = (
+        &'model ElementOutline<'document>,
+        &'model ContextDeclaration,
+    ),
+> {
+    let positions = PointerPositions::of(metrics.iter().map(|metric| &metric.pointer));
+    extensions
+        .context
         .iter()
-        .find(|metric| metric.pointer == declaration.metric)
+        .chain(&extensions.window)
+        .filter_map(move |declaration| {
+            positions
+                .position(&declaration.metric)
+                .and_then(|position| metrics.get(position))
+                .map(|metric| (metric, declaration))
+        })
 }
 
 /// The context or window metric `metric` declared by `declaration`, or its diagnostics.

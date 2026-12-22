@@ -16,7 +16,8 @@ use menura_model::internal_model::{
 };
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::{
-    JoinCondition, Operation, OutputSchema, PlanNode, SchemaColumn,
+    JoinCondition, Operation, OutputSchema, PlanNode, PolicyNames, RowPolicyOperation,
+    SchemaColumn, SemiJoinOperation,
 };
 use menura_representations::names::ColumnName;
 
@@ -214,11 +215,21 @@ pub(crate) fn orders_scan() -> PlanNode {
     scan_fields("ORDERS", &["ORDER_ID", "CUSTOMER_ID"])
 }
 
-/// The `Filter` of `input` by the row policy `predicate`.
+/// The `RowPolicy` of `input`, a `Scan`, by the row filter `predicate` (E4-3.17).
 pub(crate) fn policy(input: PlanNode, predicate: &str) -> PlanNode {
-    super::filter(
-        input,
-        predicate,
+    let dataset = match input.operation() {
+        Operation::Scan { dataset, .. } => dataset.clone(),
+        _ => NormalizedName::new("ORDERS"),
+    };
+    let schema = input.schema().clone();
+    PlanNode::new(
+        Operation::RowPolicy(RowPolicyOperation::new(
+            input,
+            dataset,
+            PolicyNames::default(),
+            parse(predicate),
+        )),
+        schema,
         from_model("/semantic_model/0/datasets/0/row_policies/0"),
     )
 }
@@ -250,14 +261,14 @@ pub(crate) fn semi_join_on(
 ) -> PlanNode {
     let schema = input.schema().clone();
     PlanNode::new(
-        Operation::SemiJoin {
-            input: Box::new(input),
-            relationship: NormalizedName::new(relationship),
+        Operation::SemiJoin(SemiJoinOperation::new(
+            input,
+            NormalizedName::new(relationship),
             on,
-            temporal: None,
-            related_all: Box::new(related_all),
-            related_visible: Box::new(related_visible),
-        },
+            None,
+            related_all,
+            related_visible,
+        )),
         schema,
         from_model("/semantic_model/0/relationships/0"),
     )

@@ -2,9 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use menura_model::internal_model::{GraphEdge, NormalizedName, RelationshipGraph};
+use menura_model::internal_model::{GraphEdge, NormalizedName, Reachability, RelationshipGraph};
 use menura_representations::bound_query::AuthorizedSubgraph;
 use menura_representations::paths::JoinStep;
+
+use crate::reachability::model_reaches;
 
 /// How many paths lead from one dataset to another, with the path when there is one.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +26,8 @@ pub(crate) enum PathsFound {
 pub(crate) struct AuthorizedEdges<'model> {
     by_relationship: BTreeMap<(&'model NormalizedName, &'model NormalizedName), &'model GraphEdge>,
     leaving: BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
+    /// What each dataset reaches in the whole graph (E0E-6), which prunes the searches.
+    reachability: &'model Reachability,
 }
 
 impl<'model> AuthorizedEdges<'model> {
@@ -42,6 +46,7 @@ impl<'model> AuthorizedEdges<'model> {
         Self {
             by_relationship,
             leaving,
+            reachability: &graph.reachability,
         }
     }
 
@@ -72,6 +77,9 @@ impl<'model> AuthorizedEdges<'model> {
     /// that is at most `d + 1` breadth-first searches, `O(d · (d + e) · log d)`, whatever
     /// cycles the graph has.
     pub(crate) fn paths(&self, from: &NormalizedName, to: &NormalizedName) -> PathsFound {
+        if !model_reaches(self.reachability, from, to) {
+            return PathsFound::None;
+        }
         let Some(first) = self.shortest(from, to, &BTreeSet::new(), None) else {
             return PathsFound::None;
         };
@@ -89,7 +97,9 @@ impl<'model> AuthorizedEdges<'model> {
     }
 
     /// A shortest path from `from` to `to` that enters no dataset of `avoided` and crosses no
-    /// edge named `avoided_edge`, taking the edges of each dataset in relationship order.
+    /// edge named `avoided_edge`, taking the edges of each dataset in relationship order. It
+    /// enters only `to` and datasets from which `to` is reachable in the whole graph (R13):
+    /// no path to `to` goes through any other.
     fn shortest(
         &self,
         from: &NormalizedName,
@@ -104,6 +114,9 @@ impl<'model> AuthorizedEdges<'model> {
                 let next = &edge.to;
                 let taken = next == from || arrived_by.contains_key(next);
                 if taken || avoided.contains(next) || avoided_edge == Some(&edge.relationship) {
+                    continue;
+                }
+                if next != to && !model_reaches(self.reachability, next, to) {
                     continue;
                 }
                 arrived_by.insert(next, edge);

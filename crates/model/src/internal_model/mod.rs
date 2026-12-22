@@ -28,7 +28,7 @@ pub use metric::{
     StaleHandling, UnexpectedHandling, WindowFrame, WindowMetric,
 };
 pub use relationship::{
-    DatasetPair, DatasetReach, GraphEdge, PathCount, ReachedDataset, Relationship,
+    DatasetPair, GraphDatasetIndex, GraphEdge, PathCount, Reachability, Relationship,
     RelationshipGraph, TemporalJoin, TemporalRange,
 };
 pub use security::{

@@ -22,6 +22,7 @@ mod decomposability;
 mod derived;
 mod diagnostic;
 mod input;
+mod lookups;
 mod output;
 mod parts;
 mod rules;

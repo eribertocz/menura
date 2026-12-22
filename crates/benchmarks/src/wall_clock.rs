@@ -68,3 +68,20 @@ pub fn time_compile(
     }
     Ok(percentile_99(&times))
 }
+
+/// The wall-clock time of one compilation of `query`, after one warm-up compilation (R10,
+/// reported until #945).
+///
+/// # Errors
+///
+/// [`BenchmarkError::QueryRejected`] when the query does not compile to a plan.
+pub fn time_one_compile(
+    handle: &Handle,
+    query: &BenchmarkQuery,
+    context: &[u8],
+) -> Result<Duration, BenchmarkError> {
+    compile_query(handle, query, context)?;
+    let start = Instant::now();
+    compile_query(handle, query, context)?;
+    Ok(start.elapsed())
+}

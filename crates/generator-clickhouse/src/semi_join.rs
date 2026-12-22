@@ -49,20 +49,13 @@ struct SemiJoinInputs<'input> {
 /// The operands of `node`, when it is a `SemiJoin`.
 fn operands(node: &PlanNode) -> Option<SemiJoinInputs<'_>> {
     match node.operation() {
-        Operation::SemiJoin {
-            input,
-            relationship,
-            on,
-            temporal,
-            related_all,
-            related_visible,
-        } => Some(SemiJoinInputs {
-            input,
-            relationship,
-            on,
-            temporal: temporal.as_ref(),
-            related_all,
-            related_visible,
+        Operation::SemiJoin(semi_join) => Some(SemiJoinInputs {
+            input: semi_join.input(),
+            relationship: semi_join.relationship(),
+            on: semi_join.on(),
+            temporal: semi_join.temporal(),
+            related_all: semi_join.related_all(),
+            related_visible: semi_join.related_visible(),
         }),
         _ => None,
     }

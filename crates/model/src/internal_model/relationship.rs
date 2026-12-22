@@ -98,8 +98,8 @@ pub struct RelationshipGraph {
     /// One edge per usable relationship between two different datasets, and two for a
     /// `OneToOne` relationship, one in each direction (OSS-5.3), ordered by relationship name.
     pub edges: Vec<GraphEdge>,
-    /// For each dataset of the graph, ordered by name, the datasets it reaches.
-    pub reachability: Vec<DatasetReach>,
+    /// What each dataset of the graph reaches, and with how many paths (E0E-6).
+    pub reachability: Reachability,
     /// Every pair of datasets with more than one path, ordered by `from`, then `to`.
     pub several_paths: Vec<DatasetPair>,
 }
@@ -118,22 +118,149 @@ pub struct GraphEdge {
     pub one_to_one: bool,
 }
 
-/// The datasets one dataset reaches.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DatasetReach {
-    /// The dataset paths start from.
-    pub dataset: NormalizedName,
-    /// The datasets reached, ordered by name.
-    pub reached: Vec<ReachedDataset>,
+/// The position of a dataset among the datasets of a [`Reachability`], which are ordered by
+/// name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct GraphDatasetIndex(usize);
+
+impl GraphDatasetIndex {
+    /// The position, counted from 0.
+    #[must_use]
+    pub fn position(self) -> usize {
+        self.0
+    }
 }
 
-/// A dataset reached, with how many paths lead there.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReachedDataset {
-    /// The dataset reached.
-    pub dataset: NormalizedName,
-    /// How many paths lead there.
-    pub paths: PathCount,
+/// What each dataset of the graph reaches, and whether one path or more lead there (E0E-6).
+///
+/// The datasets of the graph are ordered by name (E0H-1.4); each one has two sets of
+/// datasets, one bit per dataset: those it reaches, and those it reaches by more than one
+/// path. So whether one dataset reaches another is decided in constant time (R13).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Reachability {
+    datasets: Vec<NormalizedName>,
+    reached: Vec<DatasetSet>,
+    several: Vec<DatasetSet>,
+}
+
+impl Reachability {
+    /// The reachability of the graph whose datasets are `datasets`, ordered by name without
+    /// repeats, where the dataset at position `i` reaches each dataset `reached[i]` lists by
+    /// position, with its path count. A position past the end of `datasets` is ignored.
+    #[must_use]
+    pub fn new(datasets: Vec<NormalizedName>, reached: &[Vec<(usize, PathCount)>]) -> Self {
+        let size = datasets.len();
+        let mut all = vec![DatasetSet::empty(size); size];
+        let mut several = vec![DatasetSet::empty(size); size];
+        for (source, targets) in reached.iter().enumerate().take(size) {
+            for (target, paths) in targets {
+                if let Some(set) = all.get_mut(source) {
+                    set.insert(*target);
+                }
+                if *paths == PathCount::Several
+                    && let Some(set) = several.get_mut(source)
+                {
+                    set.insert(*target);
+                }
+            }
+        }
+        Self {
+            datasets,
+            reached: all,
+            several,
+        }
+    }
+
+    /// The datasets of the graph, ordered by name.
+    #[must_use]
+    pub fn datasets(&self) -> &[NormalizedName] {
+        &self.datasets
+    }
+
+    /// The position of the dataset `name`, when it is a dataset of the graph.
+    #[must_use]
+    pub fn index_of(&self, name: &NormalizedName) -> Option<GraphDatasetIndex> {
+        self.datasets
+            .binary_search(name)
+            .ok()
+            .map(GraphDatasetIndex)
+    }
+
+    /// The name of the dataset at `index`.
+    #[must_use]
+    pub fn name_of(&self, index: GraphDatasetIndex) -> Option<&NormalizedName> {
+        self.datasets.get(index.0)
+    }
+
+    /// How many paths lead from `from` to `to`, a different dataset; `None` when `to` is not
+    /// reached from `from`. Constant time.
+    #[must_use]
+    pub fn paths(&self, from: GraphDatasetIndex, to: GraphDatasetIndex) -> Option<PathCount> {
+        let reached = self.reached.get(from.0)?.contains(to.0);
+        let several = self
+            .several
+            .get(from.0)
+            .is_some_and(|set| set.contains(to.0));
+        match (reached, several) {
+            (false, _) => None,
+            (true, false) => Some(PathCount::One),
+            (true, true) => Some(PathCount::Several),
+        }
+    }
+
+    /// The datasets `from` reaches, ordered by name, each with its path count.
+    pub fn reached(
+        &self,
+        from: GraphDatasetIndex,
+    ) -> impl Iterator<Item = (GraphDatasetIndex, PathCount)> + '_ {
+        self.reached
+            .get(from.0)
+            .into_iter()
+            .flat_map(DatasetSet::members)
+            .filter_map(move |position| {
+                let to = GraphDatasetIndex(position);
+                self.paths(from, to).map(|paths| (to, paths))
+            })
+    }
+}
+
+/// A set of datasets of a [`Reachability`], one bit per position.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct DatasetSet(Vec<u64>);
+
+impl DatasetSet {
+    const BITS: usize = 64;
+
+    fn empty(size: usize) -> Self {
+        Self(vec![0; size.div_ceil(Self::BITS)])
+    }
+
+    fn insert(&mut self, position: usize) {
+        if let Some(word) = self.0.get_mut(position / Self::BITS) {
+            *word |= 1 << (position % Self::BITS);
+        }
+    }
+
+    fn contains(&self, position: usize) -> bool {
+        self.0
+            .get(position / Self::BITS)
+            .is_some_and(|word| word & (1 << (position % Self::BITS)) != 0)
+    }
+
+    /// The positions in the set, in increasing order.
+    fn members(&self) -> impl Iterator<Item = usize> + '_ {
+        self.0.iter().enumerate().flat_map(|(index, word)| {
+            let mut rest = *word;
+            std::iter::from_fn(move || {
+                if rest == 0 {
+                    return None;
+                }
+                let bit = rest.trailing_zeros() as usize;
+                rest &= rest - 1;
+                Some(index * Self::BITS + bit)
+            })
+        })
+    }
 }
 
 /// How many paths lead from one dataset to another (E0E-6).

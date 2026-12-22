@@ -45,14 +45,14 @@ pub(crate) fn attribute_name(dataset: &str, index: usize) -> String {
     format!("{dataset}_attribute_{index:02}")
 }
 
-fn field(name: &str, kind: ColumnKind) -> Field {
+pub(crate) fn field(name: &str, kind: ColumnKind) -> Field {
     Field {
         name: name.to_owned(),
         kind,
     }
 }
 
-fn key_field(dataset: &str) -> Field {
+pub(crate) fn key_field(dataset: &str) -> Field {
     field(&format!("{dataset}_id"), ColumnKind::Integer)
 }
 
@@ -103,11 +103,11 @@ fn attribute_counts(shape: &ModelShape) -> Vec<usize> {
     counts
 }
 
-fn roles_access() -> &'static str {
+pub(crate) fn roles_access() -> &'static str {
     r#""access": {"mode": "roles", "roles": ["analyst"]}"#
 }
 
-fn extension(members: &str) -> String {
+pub(crate) fn extension(members: &str) -> String {
     format!(r#"{{"namespace": "menura", "version": 1, {members}}}"#)
 }
 

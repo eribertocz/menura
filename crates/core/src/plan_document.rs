@@ -15,7 +15,7 @@ use crate::compile_options::CompileOptions;
 use crate::dialect_sql::QuerySql;
 use crate::filter_terms::filter_terms;
 use crate::handle::Handle;
-use crate::lineage::{LineageInputs, lineage};
+use crate::lineage::{ApplicableSets, LineageInputs, lineage};
 use crate::producer::producer;
 
 /// The members of the compiled plan that the stages gathered, besides the SQL.
@@ -24,6 +24,8 @@ pub(crate) struct PlanOutputs {
     pub(crate) explanation: Vec<Decision>,
     /// The warnings.
     pub(crate) warnings: Vec<Diagnostic>,
+    /// The applicable sets of the plan E4 built, which lineage names (E4-6.13, PLN-4.7).
+    pub(crate) applicable: ApplicableSets,
 }
 
 /// The compiled plan of `plan`, the final plan of `query`, whose SQL is `generated`, for the
@@ -52,7 +54,7 @@ pub(crate) fn plan_document(
         LineageInputs {
             model: handle.model(),
             catalog: handle.catalog_schema(),
-            context,
+            applicable: &outputs.applicable,
         },
     )?;
     let cache_key = cache_key(

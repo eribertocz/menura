@@ -17,10 +17,10 @@ pub(crate) type ColumnNames = BTreeSet<String>;
 /// `Population` read their own rules, which this does not cover.
 pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNames) {
     match operation {
-        Operation::Join { on, temporal, .. } | Operation::SemiJoin { on, temporal, .. } => {
-            add_join_reads(on, temporal.as_ref(), columns);
-        }
-        Operation::FullJoin { on, .. } => add_join_reads(on, None, columns),
+        Operation::Join { .. }
+        | Operation::FullJoin { .. }
+        | Operation::SemiJoin(_)
+        | Operation::RowPolicy(_) => add_condition_reads(operation, columns),
         Operation::RelationJoin { condition, .. } => {
             if let Some(condition) = condition {
                 add_expression_reads(condition, columns);
@@ -65,6 +65,20 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         | Operation::Periods { .. }
         | Operation::Snapshot { .. }
         | Operation::Limit { .. } => {}
+    }
+}
+
+/// Adds the columns the condition of a `Join`, `FullJoin` or row-policy node (E4-6.11) reads:
+/// its keys and coverage condition, or the predicate of a `RowPolicy`.
+fn add_condition_reads(operation: &Operation, columns: &mut ColumnNames) {
+    match operation {
+        Operation::Join { on, temporal, .. } => add_join_reads(on, temporal.as_ref(), columns),
+        Operation::FullJoin { on, .. } => add_join_reads(on, None, columns),
+        Operation::SemiJoin(semi_join) => {
+            add_join_reads(semi_join.on(), semi_join.temporal(), columns);
+        }
+        Operation::RowPolicy(row_policy) => add_expression_reads(row_policy.predicate(), columns),
+        _ => {}
     }
 }
 

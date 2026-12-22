@@ -25,6 +25,14 @@ pub struct ModelInputs {
 }
 
 impl ModelInputs {
+    /// The byte length of the model and catalog schema documents (R11).
+    #[must_use]
+    pub fn byte_length(&self) -> usize {
+        self.model.len() + self.catalog_schema.len()
+    }
+}
+
+impl ModelInputs {
     /// The documents of the model of `shape`.
     #[must_use]
     pub fn of(shape: &ModelShape) -> Self {
@@ -63,7 +71,8 @@ fn codes(error: &CompileErrorDocument) -> Vec<String> {
 }
 
 /// Compiles `query` once with the security context document `context` (see
-/// [`security_context_document`]) and the default options.
+/// [`security_context_document`]) and the default options, and returns the byte length of
+/// the plan's `sql` (R9).
 ///
 /// # Errors
 ///
@@ -72,9 +81,9 @@ pub fn compile_query(
     handle: &Handle,
     query: &BenchmarkQuery,
     context: &[u8],
-) -> Result<(), BenchmarkError> {
+) -> Result<usize, BenchmarkError> {
     match compile(handle, &query.document, context, &CompileOptions::default()).result {
-        CompileResult::Plan(_) => Ok(()),
+        CompileResult::Plan(plan) => Ok(plan.sql.len()),
         CompileResult::Error(error) => Err(BenchmarkError::QueryRejected {
             query: query.name.clone(),
             codes: codes(&error),

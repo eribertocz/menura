@@ -5,7 +5,7 @@ use std::fmt;
 use menura_contracts::types::compiled_plan::{Diagnostic, DiagnosticLocation, InputDocument};
 use menura_model::internal_model::SourceLocation;
 
-/// Why [`super::row_filter`] failed.
+/// Why [`super::row_access`] failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RowFilterError {
     /// `ESEC-02`: an applicable policy reads an attribute the security context does not

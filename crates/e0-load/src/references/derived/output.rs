@@ -5,6 +5,7 @@ use menura_model::expression::Reference;
 use crate::extensions::ExtensionDiagnostic;
 use crate::extensions::derived::DivisionByZero;
 use crate::pointer::JsonPointer;
+use crate::pointer_positions::PointerPositions;
 use crate::read::Location;
 
 /// The derived metrics of a model whose inputs resolve, and the metrics `E0C-37` makes
@@ -13,6 +14,9 @@ use crate::read::Location;
 pub(crate) struct DerivedMetrics {
     /// Every derived metric whose formula parses, in document order.
     pub metrics: Vec<DerivedMetric>,
+    /// The position of each metric of `metrics` by its pointer, built by
+    /// [`Self::indexed`]; [`Self::metric`] reads it.
+    pub index: PointerPositions,
     /// The metrics with `AGG(…)` that are neither derived nor context metrics, in document
     /// order: each is unusable, and a query that names it fails with `E0C-37` (E0-4 table).
     pub unusable: Vec<JsonPointer>,
@@ -22,12 +26,20 @@ pub(crate) struct DerivedMetrics {
 }
 
 impl DerivedMetrics {
+    /// These metrics with [`Self::index`] built from `metrics`, once they are complete and
+    /// in their final order.
+    #[must_use]
+    pub(crate) fn indexed(mut self) -> Self {
+        self.index = PointerPositions::of(self.metrics.iter().map(|metric| &metric.pointer));
+        self
+    }
+
     /// The derived metric at `pointer`, when it is one.
     #[must_use]
     pub(crate) fn metric(&self, pointer: &JsonPointer) -> Option<&DerivedMetric> {
-        self.metrics
-            .iter()
-            .find(|metric| metric.pointer == *pointer)
+        self.index
+            .position(pointer)
+            .and_then(|position| self.metrics.get(position))
     }
 }
 

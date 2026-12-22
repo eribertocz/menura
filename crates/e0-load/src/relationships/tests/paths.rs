@@ -4,7 +4,7 @@
 use super::super::output::{
     DatasetIndex, DatasetPair, Edge, GraphDataset, PathCount, Reachable, RelationshipGraph,
 };
-use super::super::paths::reachability;
+use super::super::paths::{by_dominators, reachability};
 use crate::names::Name;
 use crate::pointer::JsonPointer;
 
@@ -149,5 +149,67 @@ fn e0e_4_2_path_counts_match_an_enumeration_of_every_path() {
             .filter(|reached| reached.paths == PathCount::Several)
             .count();
         assert_eq!(pairs.len(), expected_pairs);
+    }
+}
+
+/// A graph without a cycle: `size` datasets and about `density` edges per dataset, each from a
+/// dataset to one of higher index, some of them repeated.
+fn acyclic_edges(numbers: &mut Numbers, size: usize, density: usize) -> Vec<(usize, usize)> {
+    let mut edges = Vec::new();
+    for _ in 0..numbers.below(density * size + 1) {
+        let (left, right) = (numbers.below(size), numbers.below(size));
+        if left != right {
+            edges.push((left.min(right), left.max(right)));
+        }
+    }
+    edges
+}
+
+#[test]
+fn e0e_4_2_path_counts_without_a_cycle_match_an_enumeration_of_every_path() {
+    let mut numbers = Numbers(7);
+    for _ in 0..2_000 {
+        let size = 1 + numbers.below(8);
+        let edges = acyclic_edges(&mut numbers, size, 2);
+        let acyclic = graph(size, &edges);
+        let (reachable, _) = reachability(&acyclic);
+        for (from, reached) in reachable.iter().enumerate() {
+            let counts = enumerated(&acyclic, from);
+            let expected: Vec<(usize, bool)> = counts
+                .iter()
+                .enumerate()
+                .filter(|(to, count)| *to != from && **count > 0)
+                .map(|(to, count)| (to, *count > 1))
+                .collect();
+            let found: Vec<(usize, bool)> = reached
+                .iter()
+                .map(|reached| (reached.dataset.0, reached.paths == PathCount::Several))
+                .collect();
+            assert_eq!(found, expected, "graph {edges:?} from {from}");
+        }
+    }
+}
+
+#[test]
+fn e0e_4_2_sets_and_dominator_trees_agree_on_large_graphs_without_a_cycle() {
+    let mut numbers = Numbers(91);
+    for _ in 0..40 {
+        let size = 60 + numbers.below(150);
+        let edges = acyclic_edges(&mut numbers, size, 2);
+        let acyclic = graph(size, &edges);
+        let mut successors = vec![Vec::new(); size];
+        let mut predecessors = vec![Vec::new(); size];
+        for &(from, to) in &edges {
+            successors[from].push(to);
+            predecessors[to].push(from);
+        }
+        let (reachable, _) = reachability(&acyclic);
+        for (source, reached) in reachable.iter().enumerate() {
+            assert_eq!(
+                *reached,
+                by_dominators(source, &successors, &predecessors),
+                "source {source} of a graph of {size} datasets"
+            );
+        }
     }
 }

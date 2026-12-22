@@ -1,6 +1,6 @@
 //! Unit tests of the path search (E3-3.1, E3-3.2), named after the rule they check.
 
-use menura_model::internal_model::InternalModel;
+use menura_model::internal_model::{InternalModel, Reachability};
 
 use super::search::{AuthorizedEdges, PathsFound};
 use super::test_support::{graph_model, step, whole_subgraph};
@@ -97,4 +97,21 @@ fn e3_3_2_the_search_stays_polynomial_on_a_dense_cyclic_graph() {
 
     assert_eq!(found(&edges, "N00", "TARGET"), PathsFound::Several);
     assert_eq!(found(&edges, "TARGET", "N00"), PathsFound::None);
+}
+
+#[test]
+fn r13_the_search_reads_the_reachability_of_e0() {
+    let edges = [("A_B", "A", "B"), ("B_C", "B", "C")];
+    let model: InternalModel = graph_model(Vec::new(), &edges);
+    let subgraph = whole_subgraph(&model);
+    let mut graph = model.parts().graph.clone();
+    assert_eq!(
+        AuthorizedEdges::new(&graph, &subgraph).paths(&name("A"), &name("C")),
+        PathsFound::One(vec![step("A_B", "A", "B"), step("B_C", "B", "C")])
+    );
+    graph.reachability = Reachability::default();
+    assert_eq!(
+        AuthorizedEdges::new(&graph, &subgraph).paths(&name("A"), &name("C")),
+        PathsFound::None
+    );
 }

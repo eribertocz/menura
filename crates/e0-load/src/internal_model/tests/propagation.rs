@@ -61,14 +61,12 @@ fn e0_4_2a_a_relationship_naming_an_unusable_field_is_unusable_and_out_of_the_gr
             .contains(&DiagnosticCode::new("E0D-03"))
     );
     assert!(model.parts().graph.edges.is_empty());
-    assert!(
-        model
-            .parts()
-            .graph
-            .reachability
-            .iter()
-            .all(|reach| reach.reached.is_empty())
-    );
+    let reachability = &model.parts().graph.reachability;
+    assert!(reachability.datasets().iter().all(|dataset| {
+        reachability
+            .index_of(dataset)
+            .is_some_and(|from| reachability.reached(from).next().is_none())
+    }));
 }
 
 #[test]

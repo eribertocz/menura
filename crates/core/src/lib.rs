@@ -67,6 +67,7 @@ mod migrate;
 mod ordered_text;
 mod passed_document;
 mod plan_document;
+mod policy_check;
 mod producer;
 mod stop;
 mod usage;

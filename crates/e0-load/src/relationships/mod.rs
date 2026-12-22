@@ -14,6 +14,7 @@
 //! ADD-5.1.6), and the time dimension of context metrics by
 //! [`context::check_context_reachability`] (`E0C-61`, CTX-5.1.4).
 
+mod acyclic;
 pub(crate) mod additivity;
 pub(crate) mod context;
 mod declarations;
@@ -27,7 +28,7 @@ mod reach;
 mod validation;
 
 pub(crate) use diagnostic::{RelationshipCode, RelationshipDiagnostic};
-pub(crate) use output::{PathCount, RelationshipGraph, Relationships};
+pub(crate) use output::{PathCount, Reachable, RelationshipGraph, Relationships};
 
 use std::collections::HashSet;
 

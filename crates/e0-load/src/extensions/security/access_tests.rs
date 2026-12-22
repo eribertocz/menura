@@ -60,7 +60,8 @@ fn scy_5_e0c_44_internal_only_on_a_summary() {
     let notes = JsonPointer::from_text(NOTES);
     assert_eq!(
         security
-            .access(&notes)
+            .accesses_by_dataset()
+            .get(&notes)
             .map(|declared| &declared.access.mode),
         Some(&AccessMode::Internal)
     );

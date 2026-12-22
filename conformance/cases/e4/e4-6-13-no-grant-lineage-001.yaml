@@ -1,0 +1,18 @@
+id: e4-6-13-no-grant-lineage-001
+rules: [E4-6.13, E4-6.4, PLN-4.7]
+model: e4-no-grant
+security_context: guest.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.segment"]
+    metrics:
+      - {"metric": "order_count", "alias": "order_count"}
+expect:
+  outcome: "plan"
+  sql_clickhouse: "e4-6-13-no-grant-lineage-001.clickhouse.sql"
+  rows: "e4-6-13-no-grant-lineage-001.csv"
+  row_order: "any"
+  lineage: "e4-6-13-no-grant-lineage-001.lineage.json"
