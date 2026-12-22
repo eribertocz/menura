@@ -31,6 +31,7 @@ impl ExpressionWriter<'_, '_> {
             ScalarFunction::Contains => self.call("contains", arguments),
             ScalarFunction::StartsWith => self.call("prefix", arguments),
             ScalarFunction::EndsWith => self.call("suffix", arguments),
+            ScalarFunction::RegexpLike => self.regexp_like(arguments),
             _ => Err(self.error(InvariantViolation::MalformedFunctionCall)),
         }
     }
@@ -53,6 +54,15 @@ impl ExpressionWriter<'_, '_> {
             (LikeCase::Insensitive, true) => "NOT ILIKE",
         };
         Ok(format!("{operand} {keyword} {pattern}"))
+    }
+
+    /// `REGEXP_LIKE(s, pattern)` as `regexp_matches(s, pattern)`: RE2 with its default flags
+    /// and a partial match, never `regexp_full_match` and never an options argument (E6-5.8).
+    fn regexp_like(&mut self, arguments: &[Expression]) -> Result<String, GenerateError> {
+        let [text, pattern] = self.exactly(arguments)?;
+        let text = self.write(text)?;
+        let pattern = self.write(pattern)?;
+        Ok(format!("regexp_matches({text}, {pattern})"))
     }
 
     /// `name(a, b, …)`.

@@ -42,8 +42,8 @@ semantic_model:
         expression: {dialects: [{dialect: ANSI_SQL, expression: "SUM(EPOCH(orders.ordered_on))"}]}
       - name: try_cast_amount
         expression: {dialects: [{dialect: ANSI_SQL, expression: "SUM(TRY_CAST(orders.status AS INTEGER))"}]}
-      - name: regexp_open_count
-        expression: {dialects: [{dialect: ANSI_SQL, expression: "COUNT(*) FILTER (WHERE REGEXP_LIKE(orders.status, '^O'))"}]}
+      - name: millisecond_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: "COUNT(*) FILTER (WHERE EXTRACT(MILLISECOND FROM orders.ordered_on) > 0)"}]}
       - name: escaped_like_count
         expression: {dialects: [{dialect: ANSI_SQL, expression: "COUNT(*) FILTER (WHERE orders.status LIKE 'O!%' ESCAPE '!')"}]}
       - name: rounded_halves

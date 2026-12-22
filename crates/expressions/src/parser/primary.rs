@@ -50,6 +50,7 @@ impl Parser<'_> {
                 Ok(Node::leaf(Expression::Literal(literal)))
             }
             Some(TokenKind::Text(text)) => {
+                self.last_text_span = Some(self.next_span());
                 self.position += 1;
                 Ok(Node::leaf(Expression::Literal(Literal::Text(text))))
             }

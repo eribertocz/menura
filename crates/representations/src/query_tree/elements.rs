@@ -66,7 +66,7 @@ pub struct QueryMetric {
     pub output_name: OutputName,
     /// Where it is written.
     pub origin: QueryLocation,
-    /// Where each number literal of an inline expression is written, in written order, so
+    /// Where each located literal (E0F-3.1, E0F-12.4) of an inline expression is written, in written order, so
     /// that a problem located at a literal gives its line and column (E0F-3.1); empty for a
     /// reference, and when the text gives no line and column.
     pub literal_origins: Vec<QueryLocation>,
@@ -93,7 +93,7 @@ pub struct QueryFilter {
     pub windowed_calls: Vec<QueryWindowedCall>,
     /// Where it is written.
     pub origin: QueryLocation,
-    /// Where each number literal of the expression is written, in written order, so that a
+    /// Where each located literal (E0F-3.1, E0F-12.4) of the expression is written, in written order, so that a
     /// problem located at a literal gives its line and column (E0F-3.1); empty when the text
     /// gives no line and column, as in the wide-table form.
     pub literal_origins: Vec<QueryLocation>,

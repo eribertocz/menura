@@ -1,0 +1,17 @@
+id: e0f-12-3-number-text-014
+rules: [E0F-12.3, E0F-03, E2-3.6]
+model: regexp-like
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    dimensions: [texts.text_id]
+    metrics:
+      - {metric: text_count, alias: text_count}
+    filter: "REGEXP_LIKE(texts.text_id, 'a')"
+expect:
+  outcome: error
+  error: E0F-03
+  location: {document: query, pointer: /query/filter}

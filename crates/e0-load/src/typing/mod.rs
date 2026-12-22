@@ -5,7 +5,7 @@
 //! are typed too (section 4.5).
 //!
 //! Each expression gets a result type (E0F-5, E0F-5a, E0F-10) and whether it can be NULL
-//! (E0F-7.1). A typing problem (`E0F-03` to `E0F-08`) makes its element unusable and is
+//! (E0F-7.1). A typing problem (`E0F-03` to `E0F-09`) makes its element unusable and is
 //! reported as `W0F-01` (E0-4.1); typing never rejects the model.
 //!
 //! An expression that does not parse, a reference that does not resolve and the reference

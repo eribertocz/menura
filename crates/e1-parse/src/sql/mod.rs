@@ -329,7 +329,7 @@ fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
     })
 }
 
-/// Where each number literal of `expression` is written.
+/// Where each located literal (E0F-3.1, E0F-12.4) of `expression` is written.
 fn literal_origins(
     sql: &str,
     expression: &SqlExpression,

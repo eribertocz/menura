@@ -30,6 +30,7 @@ impl ExpressionWriter<'_, '_> {
             ScalarFunction::Contains => self.contains(arguments),
             ScalarFunction::StartsWith => self.call("startsWith", arguments),
             ScalarFunction::EndsWith => self.call("endsWith", arguments),
+            ScalarFunction::RegexpLike => self.regexp_like(arguments),
             _ => Err(self.error(InvariantViolation::MalformedFunctionCall)),
         }
     }
@@ -55,6 +56,17 @@ impl ExpressionWriter<'_, '_> {
         Ok(format!(
             "{operand} {keyword} replaceAll({pattern}, '\\\\', '\\\\\\\\')"
         ))
+    }
+
+    /// `REGEXP_LIKE(s, pattern)` as `match(s, concat('(?-s)', pattern))` (E6-7.18):
+    /// `ClickHouse`'s `match` is RE2 with a partial match, but lets `.` match a line feed, and
+    /// the leading `(?-s)` restores RE2's default; an inline `(?s)` in the pattern still turns
+    /// it back on.
+    fn regexp_like(&mut self, arguments: &[Expression]) -> Result<String, GenerateError> {
+        let [text, pattern] = self.exactly(arguments)?;
+        let text = self.write(text)?;
+        let pattern = self.write(pattern)?;
+        Ok(format!("match({text}, concat('(?-s)', {pattern}))"))
     }
 
     /// `name(a, b, …)`.

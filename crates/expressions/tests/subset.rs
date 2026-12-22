@@ -228,7 +228,6 @@ fn e0f_2_6_everything_else_is_outside_the_subset() {
         ExpressionCode::OutsideSubset,
         &[
             "TRY_CAST(a AS INTEGER)",
-            "REGEXP_LIKE(a, 'x')",
             "EXTRACT(MILLISECOND FROM a)",
             "DATE_PART('millisecond', a)",
             "SOUNDEX(a)",

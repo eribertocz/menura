@@ -43,12 +43,9 @@ fn check(document: &IntegrityChecksDocument, id: &str) -> IntegrityCheck {
 }
 
 #[test]
-fn chk_5_6_the_document_is_written_at_contract_version_1_5_0() {
+fn chk_5_6_the_document_is_written_at_the_latest_version_from_1_5_0() {
     let document = document(SUMMARIES_MODEL, SUMMARIES_CATALOG);
-    assert_eq!(
-        document.contract_version,
-        ContractVersion::parse("1.5.0").unwrap()
-    );
+    assert!(document.contract_version >= ContractVersion::parse("1.5.0").unwrap());
     assert_eq!(
         document.contract_version,
         ContractKind::IntegrityChecks.latest_version()

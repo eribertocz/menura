@@ -62,6 +62,8 @@ pub enum ScalarFunction {
     StartsWith,
     /// `ENDSWITH(s, a)`.
     EndsWith,
+    /// `REGEXP_LIKE(s, pattern)`: a partial match of an RE2 pattern (E0F-12).
+    RegexpLike,
     /// `ABS(x)`.
     Absolute,
     /// `SIGN(x)`.
