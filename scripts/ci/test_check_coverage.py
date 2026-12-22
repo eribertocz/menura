@@ -104,6 +104,26 @@ class FloorFailuresTest(unittest.TestCase):
         )
 
 
+class MutationFailuresTest(unittest.TestCase):
+    def test_t15_a_lowered_mutation_floor_fails(self):
+        messages = check_coverage.mutation_failures(
+            {"mutation": decimal.Decimal("50.0")}, {"mutation": decimal.Decimal("91.9")}
+        )
+        self.assertEqual(messages, ["the `mutation` floor is lowered from 91.9 % to 50.0 %"])
+
+    def test_t15_a_removed_mutation_floor_fails(self):
+        messages = check_coverage.mutation_failures({}, {"mutation": decimal.Decimal("91.9")})
+        self.assertEqual(messages, ["the `mutation` floor of the base commit's quality-floors.json is removed"])
+
+    def test_t15_a_kept_or_raised_mutation_floor_passes(self):
+        base = {"mutation": decimal.Decimal("91.9")}
+        self.assertEqual(check_coverage.mutation_failures({"mutation": decimal.Decimal("91.9")}, base), [])
+        self.assertEqual(check_coverage.mutation_failures({"mutation": decimal.Decimal("92.0")}, base), [])
+
+    def test_t15_a_base_without_a_mutation_floor_sets_no_limit(self):
+        self.assertEqual(check_coverage.mutation_failures({}, {}), [])
+
+
 class RaisableTest(unittest.TestCase):
     def test_t13_a_value_one_point_above_its_floor_is_reported(self):
         measures = {"menura-core": {"line": 910, "branch": 909}}

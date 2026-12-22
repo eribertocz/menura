@@ -999,7 +999,6 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
@@ -1007,7 +1006,8 @@ jobs:
             echo "rust=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git diff "$BASE_SHA...$HEAD_SHA" -- '*.rs' > "$RUNNER_TEMP/rust.diff"
+          # Against the merge commit checked out, so that the line numbers match the mutated tree.
+          git diff "$BASE_SHA" HEAD -- '*.rs' > "$RUNNER_TEMP/rust.diff"
           if [ -s "$RUNNER_TEMP/rust.diff" ]; then
             echo "rust=true" >> "$GITHUB_OUTPUT"
           else

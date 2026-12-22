@@ -9,6 +9,7 @@ conformance suite, and `quality-floors.json` of the commit judged and of its bas
   to one decimal, are not below them (T13);
 - no floor of the base commit's file is lowered, and no entry of a crate that still exists is
   removed; no floor is above the value measured on the commit judged (T13);
+- the `mutation` floor of the base commit's file is not lowered or removed (T15);
 - every branch of a file of the security scope (`security_scope.py`) is covered, unless its
   function is listed under `branch_exemptions` with its file and a reason (T14).
 
@@ -182,6 +183,20 @@ def floor_failures(measures, floors, base_floors):
     return messages
 
 
+def mutation_failures(document, base_document):
+    """One message when the `mutation` floor of the base commit's file is lowered or removed
+    (T15). A base without it (the commit that adds the file) sets no limit."""
+    if MUTATION not in base_document:
+        return []
+    base_floor = floor_tenths(base_document[MUTATION], f"the base commit's {FLOORS_FILE}: {MUTATION}")
+    if MUTATION not in document:
+        return [f"the `{MUTATION}` floor of the base commit's {FLOORS_FILE} is removed"]
+    floor = floor_tenths(document[MUTATION], f"{FLOORS_FILE}: {MUTATION}")
+    if floor < base_floor:
+        return [f"the `{MUTATION}` floor is lowered from {percent(base_floor)} % to {percent(floor)} %"]
+    return []
+
+
 def raisable(measures, floors):
     """One message per measured value that exceeds its floor by one point or more."""
     messages = []
@@ -287,10 +302,11 @@ def check(coverage_path, floors_path, base_path, root):
     files = read_coverage(read_text(coverage_path), root)
     measures = measured(files, names)
     floors, document = read_floors(read_text(floors_path), str(floors_path))
-    base_floors = {}
+    base_floors, base_document = {}, {}
     if base_path is not None and pathlib.Path(base_path).exists():
-        base_floors, _ = read_floors(read_text(base_path), f"the base commit's {FLOORS_FILE}")
+        base_floors, base_document = read_floors(read_text(base_path), f"the base commit's {FLOORS_FILE}")
     failures = floor_failures(measures, floors, base_floors)
+    failures += mutation_failures(document, base_document)
     scope = security_scope.security_scope(root)
     failures += scope_failures(files, scope, read_exemptions(document), lambda path: read_text(root / path))
     return failures, raisable(measures, floors)
