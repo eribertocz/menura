@@ -245,10 +245,10 @@ fn temporal_joins(branch: &Branch, model: &InternalModel) -> Vec<ExplanationEntr
 
 /// The part of the reason of an `E4-6.10` entry that names the temporal relationships the
 /// visible rows of `roots` follow to `name` (VAL-2.17); empty when they follow none.
-fn temporal_followed(
-    roots: &[&NormalizedName],
+fn temporal_followed<'model>(
+    roots: &[&'model NormalizedName],
     name: &NormalizedName,
-    graph: &PolicyGraph<'_>,
+    graph: &PolicyGraph<'model>,
     model: &InternalModel,
 ) -> String {
     let temporal: BTreeSet<&NormalizedName> = roots

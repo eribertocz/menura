@@ -3,6 +3,7 @@
 //! except a relationship back to a dataset already on the current chain. The usable graph is
 //! indexed once per plan.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use menura_model::internal_model::{GraphEdge, InternalModel, NormalizedName};
@@ -16,9 +17,11 @@ pub(crate) struct PolicyGraph<'model> {
     /// The relationships that leave each dataset, ordered by relationship name.
     outgoing: BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
     /// The relationships that reach each dataset, ordered by relationship name.
-    arriving: BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
+    arriving: OnceCell<BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>>,
     /// The datasets that lie on a cycle, by strongly connected component.
-    cycles: Cycles<'model>,
+    cycles: OnceCell<Cycles<'model>>,
+    /// The model, whose relationships `arriving` indexes when a plan first reads it.
+    model: &'model InternalModel,
     /// The datasets that have row policies or reach, along usable relationships, a dataset
     /// that has some.
     governed: BTreeSet<&'model NormalizedName>,
@@ -28,17 +31,14 @@ impl<'model> PolicyGraph<'model> {
     /// The index of the usable graph of `model`.
     pub(crate) fn new(model: &'model InternalModel) -> Self {
         let mut outgoing: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
-        let mut arriving: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
         let mut incoming: BTreeMap<&NormalizedName, Vec<&NormalizedName>> = BTreeMap::new();
         for edge in &model.parts().graph.edges {
             outgoing.entry(&edge.from).or_default().push(edge);
-            arriving.entry(&edge.to).or_default().push(edge);
             incoming.entry(&edge.to).or_default().push(&edge.from);
         }
-        for edges in outgoing.values_mut().chain(arriving.values_mut()) {
+        for edges in outgoing.values_mut() {
             edges.sort_by(|left, right| left.relationship.cmp(&right.relationship));
         }
-        let cycles = Cycles::new(&outgoing);
         let mut governed: BTreeSet<&NormalizedName> = model
             .parts()
             .datasets
@@ -56,10 +56,17 @@ impl<'model> PolicyGraph<'model> {
         }
         Self {
             outgoing,
-            arriving,
-            cycles,
+            arriving: OnceCell::new(),
+            cycles: OnceCell::new(),
+            model,
             governed,
         }
+    }
+
+    /// The datasets that lie on a cycle, found when a plan first asks: most plans follow no
+    /// relationship of a cycle and never do.
+    fn cycles(&self) -> &Cycles<'model> {
+        self.cycles.get_or_init(|| Cycles::new(&self.outgoing))
     }
 
     /// The relationships that reach `dataset`, ordered by relationship name: those along which
@@ -68,7 +75,12 @@ impl<'model> PolicyGraph<'model> {
         &self,
         dataset: &NormalizedName,
     ) -> impl Iterator<Item = &'model GraphEdge> {
-        self.arriving.get(dataset).into_iter().flatten().copied()
+        self.arriving
+            .get_or_init(|| arriving_edges(self.model))
+            .get(dataset)
+            .into_iter()
+            .flatten()
+            .copied()
     }
 
     /// The set A of E4-6.5c for `dataset`, the last dataset of `chain`: the datasets of `chain`
@@ -78,7 +90,7 @@ impl<'model> PolicyGraph<'model> {
         dataset: &NormalizedName,
         chain: &[NormalizedName],
     ) -> Vec<NormalizedName> {
-        self.cycles.reached_on_chain(dataset, chain)
+        self.cycles().reached_on_chain(dataset, chain)
     }
 
     /// The chain of E4-6.5b after `chain`, whose last dataset is `dataset`, steps on to
@@ -93,7 +105,7 @@ impl<'model> PolicyGraph<'model> {
         dataset: &NormalizedName,
         next: &NormalizedName,
     ) -> Vec<NormalizedName> {
-        let mut stepped = if self.cycles.same_cycle(dataset, next) {
+        let mut stepped = if self.cycles().same_cycle(dataset, next) {
             chain.to_vec()
         } else {
             Vec::new()
@@ -206,4 +218,16 @@ impl<'model> TemporalWalk<'_, 'model> {
         self.known.insert(key, found.clone());
         found
     }
+}
+
+/// The relationships of `model` that reach each dataset, ordered by relationship name.
+fn arriving_edges(model: &InternalModel) -> BTreeMap<&NormalizedName, Vec<&GraphEdge>> {
+    let mut arriving: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
+    for edge in &model.parts().graph.edges {
+        arriving.entry(&edge.to).or_default().push(edge);
+    }
+    for edges in arriving.values_mut() {
+        edges.sort_by(|left, right| left.relationship.cmp(&right.relationship));
+    }
+    arriving
 }
