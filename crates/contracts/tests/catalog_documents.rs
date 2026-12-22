@@ -3,7 +3,9 @@
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_contracts::types::common::{LogicalType, Token};
-use menura_contracts::{AdmissionCode, AdmissionError, admit_catalog_schema, admit_catalog_state};
+use menura_contracts::{
+    AdmissionCode, AdmissionError, ContractKind, admit_catalog_schema, admit_catalog_state,
+};
 use serde_json::{Value, json};
 
 // `cfg(test)` marks the helpers as test code, where `expect` is allowed (clippy.toml).
@@ -81,6 +83,13 @@ fn pointer(text: &str) -> String {
     text.to_owned()
 }
 
+/// The version one minor above the latest version of `kind`, read from its published schema
+/// (CON-0.3): a version the crate does not accept yet, whatever the latest version is.
+fn newer_minor_version(kind: ContractKind) -> String {
+    let latest = kind.latest_version();
+    format!("{}.{}.0", latest.major, latest.minor + 1)
+}
+
 // CAT-2: two documents.
 
 #[test]
@@ -135,7 +144,8 @@ fn cat_3_1_structure_is_checked_before_the_semantic_rules() {
 
 #[test]
 fn cat_3_2_a_newer_minor_version_is_rejected_with_ecat_02_and_wcat_02() {
-    let schema = with(schema_example(), "/contract_version", json!("1.2.0"));
+    let newer = newer_minor_version(ContractKind::CatalogSchema);
+    let schema = with(schema_example(), "/contract_version", json!(newer));
     assert_eq!(
         schema_failure(&schema),
         (AdmissionCode::Ecat02, pointer("/contract_version"))
