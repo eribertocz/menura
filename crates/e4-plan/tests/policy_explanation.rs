@@ -63,7 +63,8 @@ fn balance() -> Metric {
     }
 }
 
-/// [`chain`] with the metric [`balance`], and `ORDERS_TO_CUSTOMERS` temporal.
+/// [`chain`] with the metric [`balance`], and `CUSTOMERS_TO_STORES` temporal: it comes after
+/// `CUSTOMERS`, so only the reason of `STORES` names it.
 fn explained_model() -> InternalModel {
     let base = chain();
     let mut parts = base.parts().clone();
@@ -72,9 +73,9 @@ fn explained_model() -> InternalModel {
         .metrics
         .sort_by(|left, right| left.name.cmp(&right.name));
     for relationship in &mut parts.relationships {
-        if relationship.name == name("ORDERS_TO_CUSTOMERS") {
+        if relationship.name == name("CUSTOMERS_TO_STORES") {
             relationship.temporal = Some(TemporalJoin {
-                from_time: name("ORDER_DATE"),
+                from_time: name("STORE_ID"),
                 population: name("ACTIVE"),
             });
         }
@@ -154,7 +155,7 @@ fn e4_6_13_each_propagated_policy_names_each_root_once_and_the_temporal_relation
         &explained_model(),
     )
     .expect("an explanation");
-    let temporal = "; follows the temporal relationships ORDERS_TO_CUSTOMERS, through the \
+    let temporal = "; follows the temporal relationships CUSTOMERS_TO_STORES, through the \
                     versions that cover each row's time";
     assert_eq!(
         propagated(&entries),
@@ -168,10 +169,8 @@ fn e4_6_13_each_propagated_policy_names_each_root_once_and_the_temporal_relation
             ),
             (
                 "CUSTOMERS".to_owned(),
-                format!(
-                    "a row is visible only if its related rows of CUSTOMERS are visible; \
-                     reaches ORDERS{temporal}"
-                ),
+                "a row is visible only if its related rows of CUSTOMERS are visible; reaches ORDERS"
+                    .to_owned(),
             ),
         ]
     );

@@ -320,6 +320,7 @@ fn scy_5_1_8_a_dataset_context_metric_reads_the_metric_of_its_own_dataset_first(
     orders
         .metrics
         .push(orders_share("REVENUE_SHARE", "REVENUE"));
+    orders.metrics.push(orders_share("COST_SHARE", "COST"));
     orders
         .metrics
         .sort_by(|left, right| left.name.cmp(&right.name));
@@ -338,5 +339,10 @@ fn scy_5_1_8_a_dataset_context_metric_reads_the_metric_of_its_own_dataset_first(
     assert_eq!(
         analyst.metric(&of_orders("REVENUE_SHARE")).access,
         Access::Granted
+    );
+    // ORDERS has no metric COST: the base is the model metric COST, which reads UNIT_COST.
+    assert_eq!(
+        analyst.metric(&of_orders("COST_SHARE")).access,
+        Access::Denied
     );
 }
