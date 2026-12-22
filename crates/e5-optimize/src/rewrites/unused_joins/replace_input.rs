@@ -72,10 +72,11 @@ pub(super) fn replace_input(operation: &Operation, input: PlanNode) -> Operation
         | Operation::Sort { .. }
         | Operation::Limit { .. }
         | Operation::Rank { .. } => replace_output_input(operation, input),
-        Operation::ToDate { .. }
-        | Operation::Window { .. }
-        | Operation::RowPolicy(_)
-        | Operation::SemiJoin(_) => {
+        // A row-policy node keeps everything but its input, without a copy of the input it
+        // loses (E4-6.12).
+        Operation::RowPolicy(row_policy) => Operation::RowPolicy(row_policy.with_input(*input)),
+        Operation::SemiJoin(semi_join) => Operation::SemiJoin(semi_join.with_input(*input)),
+        Operation::ToDate { .. } | Operation::Window { .. } => {
             let mut operation = operation.clone();
             if let Some(slot) = input_mut(&mut operation, 0) {
                 *slot = *input;

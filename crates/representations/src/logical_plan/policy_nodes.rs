@@ -5,6 +5,8 @@
 //! E4 built it: it may only place it over a new input with `with_input`, as a rewrite that
 //! changes the `Scan` below does, or, for E5-3.5a, move it onto a summary `Scan` with `mapped`.
 
+use std::sync::Arc;
+
 use menura_model::expression::Expression;
 use menura_model::internal_model::NormalizedName;
 
@@ -30,7 +32,8 @@ pub struct PolicyNames {
 pub struct RowPolicyOperation {
     input: Box<PlanNode>,
     dataset: NormalizedName,
-    policies: PolicyNames,
+    /// Shared, so that cloning the node, which E5 does at each rewrite, copies no name.
+    policies: Arc<PolicyNames>,
     predicate: Expression,
 }
 
@@ -48,7 +51,7 @@ impl RowPolicyOperation {
         Self {
             input: Box::new(input),
             dataset,
-            policies,
+            policies: Arc::new(policies),
             predicate,
         }
     }
