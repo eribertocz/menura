@@ -6,6 +6,8 @@ mod items;
 mod lookup;
 mod operation;
 mod policy_nodes;
+#[cfg(test)]
+mod policy_nodes_tests;
 mod population;
 mod rank;
 mod schema;

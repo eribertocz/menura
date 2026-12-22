@@ -8,15 +8,13 @@
 mod support;
 
 use menura_contracts::types::compiled_plan::InputDocument;
-use menura_model::expression::{BinaryOperator, Expression, Identifier, Literal, Reference};
-use menura_model::internal_model::{
-    Dataset, Descriptions, NormalizedName, RoleName, RowPolicy, ScalarType, SecurityContext,
-    SourceLocation,
+use menura_model::expression::Expression;
+use menura_model::internal_model::Dataset;
+use menura_security::{AdmittedSecurityContext, RowFilterError, row_access};
+use support::policies::{
+    and, attribute, boolean, dataset, equals, field, in_list, or, policy, region_policy, roles,
+    team_policy, user,
 };
-use menura_security::{
-    AdmittedSecurityContext, RowFilterError, admit_security_context, row_access,
-};
-use support::{declarations, document, list, scalar};
 
 /// The row filter `G AND R` that [`row_access`] computes for `dataset` and the user of
 /// `context`.
@@ -25,139 +23,6 @@ fn row_filter(
     context: &AdmittedSecurityContext,
 ) -> Result<Option<Expression>, RowFilterError> {
     row_access(dataset, context).map(|access| access.map(|access| access.filter().clone()))
-}
-
-/// The names of the applicable set and of the explained policies of `dataset` for `context`.
-fn policy_sets(dataset: &Dataset, context: &AdmittedSecurityContext) -> (Vec<String>, Vec<String>) {
-    let access = row_access(dataset, context)
-        .expect("a row access")
-        .expect("a dataset with policies");
-    let names =
-        |policies: &[&RowPolicy]| policies.iter().map(|policy| policy.name.clone()).collect();
-    (names(access.applicable()), names(access.explained()))
-}
-
-fn location() -> SourceLocation {
-    SourceLocation {
-        pointer: "/semantic_model/0/datasets/0/custom_extensions/0/data".to_owned(),
-        line: 1,
-        column: 1,
-    }
-}
-
-fn roles(names: &[&str]) -> Vec<RoleName> {
-    names.iter().map(|name| RoleName::new(name)).collect()
-}
-
-fn policy(
-    name: &str,
-    condition: Expression,
-    granted: Option<Vec<RoleName>>,
-    exempt: Option<Vec<RoleName>>,
-) -> RowPolicy {
-    RowPolicy {
-        name: name.to_owned(),
-        condition: Some(condition),
-        roles: granted,
-        exempt_roles: exempt,
-        id: None,
-        location: location(),
-    }
-}
-
-fn dataset(policies: Vec<RowPolicy>) -> Dataset {
-    Dataset {
-        name: NormalizedName::new("ORDERS"),
-        source: "main.orders".to_owned(),
-        fields: Vec::new(),
-        metrics: Vec::new(),
-        primary_key: Vec::new(),
-        unique_keys: Vec::new(),
-        access: None,
-        row_policies: policies,
-        populations: Vec::new(),
-        summary: false,
-        descriptions: Descriptions::default(),
-        query_errors: Vec::new(),
-        location: location(),
-    }
-}
-
-fn field(name: &str) -> Expression {
-    Expression::Reference(Reference {
-        qualifier: None,
-        name: Identifier::regular(name).expect("a regular identifier"),
-    })
-}
-
-fn attribute(name: &str) -> Expression {
-    Expression::UserAttribute(name.to_owned())
-}
-
-fn equals(left: Expression, right: Expression) -> Expression {
-    binary(BinaryOperator::Equal, left, right)
-}
-
-fn binary(operator: BinaryOperator, left: Expression, right: Expression) -> Expression {
-    Expression::Binary {
-        operator,
-        left: Box::new(left),
-        right: Box::new(right),
-    }
-}
-
-fn and(left: Expression, right: Expression) -> Expression {
-    binary(BinaryOperator::And, left, right)
-}
-
-fn or(left: Expression, right: Expression) -> Expression {
-    binary(BinaryOperator::Or, left, right)
-}
-
-fn boolean(value: bool) -> Expression {
-    Expression::Literal(Literal::Boolean(value))
-}
-
-fn in_list(operand: Expression, item: Expression, negated: bool) -> Expression {
-    Expression::InList {
-        operand: Box::new(operand),
-        list: vec![item],
-        negated,
-    }
-}
-
-fn model_declarations() -> SecurityContext {
-    declarations(
-        &["admin", "analyst", "auditor", "manager"],
-        &[
-            ("region", scalar(ScalarType::Text)),
-            ("regions", list(ScalarType::Text)),
-            ("team", scalar(ScalarType::Text)),
-        ],
-    )
-}
-
-fn user(roles: &str, attributes: &str) -> AdmittedSecurityContext {
-    admit_security_context(&document(roles, attributes), Some(&model_declarations()))
-        .expect("an admissible security context")
-}
-
-fn region_policy(granted: Option<Vec<RoleName>>, exempt: Option<Vec<RoleName>>) -> RowPolicy {
-    policy(
-        "region_scope",
-        equals(field("region"), attribute("region")),
-        granted,
-        exempt,
-    )
-}
-
-fn team_policy(granted: Option<Vec<RoleName>>) -> RowPolicy {
-    policy(
-        "team_scope",
-        equals(field("team"), attribute("team")),
-        granted,
-        None,
-    )
 }
 
 #[test]
@@ -387,40 +252,4 @@ fn e4_6_9_the_policy_first_by_name_reports_its_missing_attribute() {
             attribute: "team".to_owned()
         })
     );
-}
-
-#[test]
-fn e4_6_13_no_grant_applicable_set_holds_only_the_policies_without_roles() {
-    let dataset = dataset(vec![
-        region_policy(Some(roles(&["manager"])), None),
-        team_policy(None),
-    ]);
-    let (applicable, explained) = policy_sets(&dataset, &user("[\"analyst\"]", r#"{"team": "a"}"#));
-    assert_eq!(applicable, vec!["team_scope".to_owned()]);
-    assert_eq!(
-        explained,
-        vec!["region_scope".to_owned(), "team_scope".to_owned()]
-    );
-}
-
-#[test]
-fn e4_6_13_with_a_grant_the_explained_policies_are_the_applicable_set() {
-    let dataset = dataset(vec![
-        region_policy(Some(roles(&["manager"])), None),
-        team_policy(Some(roles(&["analyst"]))),
-    ]);
-    let (applicable, explained) = policy_sets(&dataset, &user("[\"analyst\"]", r#"{"team": "a"}"#));
-    assert_eq!(applicable, vec!["team_scope".to_owned()]);
-    assert_eq!(explained, applicable);
-}
-
-#[test]
-fn e4_6_13_an_exempt_policy_is_in_neither_set() {
-    let dataset = dataset(vec![
-        region_policy(None, Some(roles(&["auditor"]))),
-        team_policy(None),
-    ]);
-    let (applicable, explained) = policy_sets(&dataset, &user("[\"auditor\"]", r#"{"team": "a"}"#));
-    assert_eq!(applicable, vec!["team_scope".to_owned()]);
-    assert_eq!(explained, applicable);
 }
