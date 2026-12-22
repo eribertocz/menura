@@ -144,11 +144,13 @@ def workflow_checks(workflows):
 
 def differences(rows, workflows, pending=frozenset()):
     """One message per difference between the catalogue rows and the workflows, sorted; a job
-    or workflow named in `pending` (CI-7) needs no row."""
+    or workflow named in `pending` (CI-7) needs no row while neither CI-1 nor CI-2 lists it
+    (CI-7.6): once either table lists the name, it is checked like any other."""
     pull_request_rows, scheduled_rows = rows
     jobs, others = workflow_checks(workflows)
-    jobs -= set(pending)
-    others -= set(pending)
+    still_pending = set(pending) - pull_request_rows - scheduled_rows
+    jobs -= still_pending
+    others -= still_pending
     messages = [f"job `{name}` of a pull request workflow has no row in {PULL_REQUEST_TABLE}"
                 for name in sorted(jobs - pull_request_rows)]
     messages += [f"row `{name}` of {PULL_REQUEST_TABLE} names no job of a pull request workflow"

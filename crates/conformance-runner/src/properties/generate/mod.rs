@@ -45,7 +45,7 @@ mod tests {
     use sha2::{Digest, Sha256};
 
     use super::*;
-    use crate::properties::input::{Condition, Query};
+    use crate::properties::input::{Condition, FieldKind, Policy, Query, Value};
     use crate::properties::render::render;
 
     /// The SHA-256 of the documents of the 256 input sets of seed `1`, each file preceded by
@@ -75,20 +75,48 @@ mod tests {
     }
 
     #[test]
-    fn t9_seed_1_covers_the_families_of_the_generator() {
-        let inputs: Vec<InputSet> = (0..256).map(|index| generate(1, index)).collect();
+    fn t9_seed_1_covers_the_shapes_and_data_of_the_generator() {
+        let inputs = seed_1_input_sets();
         let any = |test: &dyn Fn(&InputSet) -> bool| inputs.iter().any(test);
-        let policies = |input: &InputSet| {
-            input
-                .datasets
-                .iter()
-                .flat_map(|dataset| dataset.policies.clone())
-                .collect::<Vec<_>>()
-        };
         assert!(any(&|input| input.datasets.len() == 1));
         assert!(any(&|input| input.datasets.len() == 6));
         assert!(any(&|input| has_cycle(input)));
+        assert!(any(&|input| has_chain(input)));
+        assert!(any(&|input| has_diamond(input)));
         assert!(any(&|input| repeats_a_pair(input)));
+        for function in ["SUM", "COUNT", "MIN", "MAX"] {
+            assert!(
+                any(&|input| input
+                    .metrics
+                    .iter()
+                    .any(|metric| metric.function == function)),
+                "{function}"
+            );
+        }
+        for kind in [
+            FieldKind::Integer,
+            FieldKind::Decimal,
+            FieldKind::Text,
+            FieldKind::Date,
+        ] {
+            assert!(any(&|input| holds_null(input, kind)), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn t9_seed_1_covers_the_policies_and_queries_of_the_generator() {
+        let inputs = seed_1_input_sets();
+        let any = |test: &dyn Fn(&InputSet) -> bool| inputs.iter().any(test);
+        assert!(any(&|input| {
+            policies(input)
+                .iter()
+                .any(|policy| matches!(policy.condition, Condition::Literal { .. }))
+        }));
+        assert!(any(&|input| {
+            policies(input)
+                .iter()
+                .any(|policy| matches!(policy.condition, Condition::InList { .. }))
+        }));
         assert!(any(&|input| policies(input)
             .iter()
             .any(|policy| policy.roles.is_empty())));
@@ -121,6 +149,75 @@ mod tests {
             )
         }));
         assert!(any(&|input| input.context.roles.is_empty()));
+    }
+
+    /// The 256 input sets of seed 1.
+    fn seed_1_input_sets() -> Vec<InputSet> {
+        (0..256).map(|index| generate(1, index)).collect()
+    }
+
+    /// Every policy of every dataset of `input`.
+    fn policies(input: &InputSet) -> Vec<Policy> {
+        input
+            .datasets
+            .iter()
+            .flat_map(|dataset| dataset.policies.clone())
+            .collect()
+    }
+
+    /// Whether a data field of `kind` holds NULL in some row.
+    fn holds_null(input: &InputSet, kind: FieldKind) -> bool {
+        input.datasets.iter().any(|dataset| {
+            dataset.fields.iter().enumerate().any(|(index, field)| {
+                field.kind == kind
+                    && field.name.starts_with('f')
+                    && dataset.rows.iter().any(|row| row[index] == Value::Null)
+            })
+        })
+    }
+
+    /// The datasets reachable from `start` along one or more relationships.
+    fn reachable<'input>(input: &'input InputSet, start: &str) -> Vec<&'input str> {
+        let mut reached: Vec<&str> = Vec::new();
+        let mut pending = vec![start];
+        while let Some(current) = pending.pop() {
+            for edge in input
+                .relationships
+                .iter()
+                .filter(|edge| edge.from == current)
+            {
+                if !reached.contains(&edge.to.as_str()) {
+                    reached.push(&edge.to);
+                    pending.push(&edge.to);
+                }
+            }
+        }
+        reached
+    }
+
+    /// Whether relationships `a -> b -> c` join three different datasets.
+    fn has_chain(input: &InputSet) -> bool {
+        input.relationships.iter().any(|first| {
+            input.relationships.iter().any(|second| {
+                second.from == first.to && second.to != first.from && first.from != first.to
+            })
+        })
+    }
+
+    /// Whether two relationships leave one dataset for two different datasets from which a
+    /// third dataset is reached.
+    fn has_diamond(input: &InputSet) -> bool {
+        input.relationships.iter().any(|left| {
+            input.relationships.iter().any(|right| {
+                left.from == right.from
+                    && left.to != right.to
+                    && reachable(input, &left.to).iter().any(|target| {
+                        *target != left.from
+                            && *target != right.to
+                            && reachable(input, &right.to).contains(target)
+                    })
+            })
+        })
     }
 
     fn repeats_a_pair(input: &InputSet) -> bool {

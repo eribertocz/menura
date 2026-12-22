@@ -110,10 +110,10 @@ allow = [
     # version only (cargo-deny rejects the same entry in both).
     "jiff@=1.0.1",
     # Fuzzing (T11, T17), approved by the maintainer on 2026-12-22 (#946) for the `fuzz/` package
-    # only: the libFuzzer runtime at its exact version, and `arbitrary`, its one dependency not
-    # listed above (its build dependency `cc` is).
+    # only: the libFuzzer runtime and `arbitrary`, its one dependency not listed above (its build
+    # dependency `cc` is), each at its exact version.
     "libfuzzer-sys@=0.4.13",
-    "arbitrary",
+    "arbitrary@=1.5.0",
     "jiff-core",
     "jiff-tzdb",
     # `jiff` dependencies only on targets without pointer-sized atomics, never built on ours;

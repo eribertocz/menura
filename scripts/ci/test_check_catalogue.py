@@ -179,6 +179,22 @@ class CatalogueTest(unittest.TestCase):
             ],
         )
 
+    def test_ci_7_6_the_exception_ends_once_ci_1_or_ci_2_lists_the_name(self):
+        specification = (SPECIFICATION + PENDING).replace(
+            "| `scope` | Branch name prefix | WF-6.3 | Yes |",
+            "| `scope` | Branch name prefix | WF-6.3 | Yes |\n| `generated-inputs` | Misplaced | CI-7.4 | No |",
+        )
+        pending = check_catalogue.pending_checks(specification)
+        scheduled = WATCH.replace("dependency-watch", "generated-inputs")
+        found = workflows(CI, GUARDS, WATCH, scheduled)
+        self.assertEqual(
+            check_catalogue.differences(catalogue(specification), found, pending),
+            [
+                "row `generated-inputs` of CI-1 names no job of a pull request workflow",
+                "workflow `generated-inputs` has no row in CI-2",
+            ],
+        )
+
     def test_ci_7_6_only_the_items_of_ci_7_are_pending(self):
         elsewhere = SPECIFICATION.replace("## CI-3 Rules", "## CI-3 Rules\n\n- **CI-7.1** **`other`.** Not in CI-7.")
         self.assertEqual(check_catalogue.pending_checks(elsewhere), set())
