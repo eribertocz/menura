@@ -1,6 +1,6 @@
 //! The benchmark binary (R4).
 //!
-//! - `wall-clock`: the R1 and R2 measures of R6.
+//! - `wall-clock`: the R1 and R2 measures of R6, and R10 reported.
 //! - `instructions <baseline>`: the Callgrind counts, the R3 sweep and the R7 regression check
 //!   against the baseline file.
 //! - `write-baseline <baseline>`: the Callgrind counts and the R3 sweep, written to the
@@ -8,6 +8,13 @@
 //!   may do this).
 //! - `scenario <name> <compilations>`: one scenario, run under Callgrind by the two commands
 //!   above.
+//! - `sweep`: the model-size sweep of R8, one Callgrind process per size, with the checks of
+//!   R9 and the reports of R12 and R14.
+//! - `memory`: two native processes per size and R11 on their peak memory: the one that only
+//!   loads is checked, the one that makes every call is reported.
+//! - `sweep-run <f>` and `load-run <f>`: the process of one size, run by the two commands
+//!   above: every call that runs at that size, or `load` alone; each prints its measures and
+//!   its peak resident set size.
 //!
 //! Exit status `0` when every check passes, `1` when a check fails, `2` when the benchmarks
 //! cannot run.
@@ -24,7 +31,9 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use menura_benchmarks::{
-    BenchmarkError, InstructionCounts, Report, instruction_report, run_scenario, wall_clock_report,
+    BenchmarkError, InstructionCounts, Report, SweepScope, SweepSize, instruction_report,
+    memory_report, peak_resident_bytes, run_scenario, run_sweep_calls, sweep_report,
+    wall_clock_report,
 };
 
 fn main() -> ExitCode {
@@ -66,6 +75,10 @@ fn run(arguments: &[String]) -> Result<Option<Report>, BenchmarkError> {
                 .map_err(|error| BenchmarkError::Io(format!("cannot write {baseline}: {error}")))?;
             Ok(Some(report))
         }
+        ["sweep"] => sweep_report(&executable()?, &output_directory()?).map(Some),
+        ["memory"] => memory_report(&executable()?).map(Some),
+        ["sweep-run", factor] => sweep_process(factor, SweepScope::AllCalls),
+        ["load-run", factor] => sweep_process(factor, SweepScope::LoadOnly),
         ["scenario", name, compilations] => {
             let compilations = compilations
                 .parse()
@@ -73,19 +86,36 @@ fn run(arguments: &[String]) -> Result<Option<Report>, BenchmarkError> {
             run_scenario(name, compilations).map(|()| None)
         }
         _ => Err(BenchmarkError::Usage(
-            "usage: menura-benchmarks wall-clock | instructions <baseline> | write-baseline <baseline> | scenario <name> <compilations>".to_owned(),
+            "usage: menura-benchmarks wall-clock | instructions <baseline> | write-baseline <baseline> | scenario <name> <compilations> | sweep | memory | sweep-run <f> | load-run <f>".to_owned(),
         )),
     }
+}
+
+/// The process of one size of the sweep: makes the calls of `scope` and prints their measures
+/// and its peak resident set size.
+fn sweep_process(factor: &str, scope: SweepScope) -> Result<Option<Report>, BenchmarkError> {
+    let run = run_sweep_calls(size(factor)?, scope)?;
+    print!("{}", run.render(Some(peak_resident_bytes()?)));
+    Ok(None)
 }
 
 fn count(
     baseline: Option<&InstructionCounts>,
 ) -> Result<(Report, InstructionCounts), BenchmarkError> {
-    let executable = std::env::current_exe().map_err(|error| {
-        BenchmarkError::Io(format!("cannot find the benchmark binary: {error}"))
-    })?;
-    let directory = output_directory()?;
-    instruction_report(&executable, &directory, baseline)
+    instruction_report(&executable()?, &output_directory()?, baseline)
+}
+
+fn executable() -> Result<PathBuf, BenchmarkError> {
+    std::env::current_exe()
+        .map_err(|error| BenchmarkError::Io(format!("cannot find the benchmark binary: {error}")))
+}
+
+fn size(factor: &str) -> Result<SweepSize, BenchmarkError> {
+    factor
+        .parse()
+        .ok()
+        .and_then(SweepSize::of_factor)
+        .ok_or_else(|| BenchmarkError::Usage(format!("not a sweep size (1, 2, 4, 10): {factor}")))
 }
 
 fn output_directory() -> Result<PathBuf, BenchmarkError> {

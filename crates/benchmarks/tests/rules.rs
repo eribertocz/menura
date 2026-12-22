@@ -1,12 +1,14 @@
-//! One test per rule of section 5.6 (R1–R7), on the generated inputs and the pass conditions.
+//! One test per rule of section 5.6 (R1–R12), on the generated inputs and the pass conditions.
 
 use std::time::Duration;
 
 use menura_benchmarks::{
-    InstructionCounts, MEASURED_COMPILATIONS, ModelInputs, ModelShape, Regression,
-    WARM_UP_COMPILATIONS, catalog_schema_document, compile_query, model_document, percentile_99,
-    r1_passes, r2_passes, r3_violations, reference_queries, scenario_queries,
-    security_context_document, sweep_query, total_instructions,
+    CallOutcome, InstructionCounts, MEASURED_COMPILATIONS, ModelInputs, ModelShape, Regression,
+    Report, SweepCall, SweepMeasure, SweepMeasures, SweepRun, SweepScope, SweepSize,
+    WARM_UP_COMPILATIONS, catalog_schema_document, compile_query, lattice_inputs, model_document,
+    percentile_99, r1_passes, r2_passes, r3_violations, r9_range_passes, r9_step_passes,
+    r10_passes, r11_budget, r11_passes, r12_passes, reference_queries, scenario_queries,
+    security_context_document, sweep_checks, sweep_query, total_instructions,
 };
 
 fn model_text(shape: &ModelShape) -> String {
@@ -153,4 +155,157 @@ fn r7_baseline_counts_every_scenario() {
     expected.sort();
     assert_eq!(counted, expected);
     assert!(baseline.0.values().all(|count| *count > 0));
+}
+
+#[test]
+fn r8_sweep_models_multiply_r1_and_lattices_have_2k_plus_2_datasets() {
+    let r1 = ModelShape::r1();
+    for size in SweepSize::ALL {
+        let shape = ModelShape::sweep(size);
+        let factor = size.factor();
+        assert_eq!(shape.star_datasets, r1.star_datasets * factor);
+        assert_eq!(shape.chain_datasets, r1.chain_datasets * factor);
+        assert_eq!(shape.total_fields, r1.total_fields * factor);
+        assert_eq!(shape.metrics(), r1.metrics() * factor);
+        assert_eq!(shape.row_policy_datasets, r1.row_policy_datasets * factor);
+        let lattice = String::from_utf8(lattice_inputs(size).model).unwrap();
+        let layers = size.lattice_layers();
+        assert_eq!(layers, 16 * factor);
+        assert_eq!(count_lines(&lattice, "        source: "), 2 * layers + 2);
+        assert_eq!(count_text(&lattice, "row_access"), 1);
+    }
+    assert_eq!(ModelShape::sweep(SweepSize::One), r1);
+    lattice_inputs(SweepSize::One).load().unwrap();
+}
+
+#[test]
+fn r8_calls_not_run_until_945_are_reported() {
+    assert_eq!(
+        SweepCall::running_at(SweepSize::Four, SweepScope::AllCalls),
+        vec![
+            SweepCall::Load,
+            SweepCall::DimensionOnly,
+            SweepCall::PropagatedPolicy,
+            SweepCall::StarDimensions
+        ]
+    );
+    assert_eq!(
+        SweepCall::running_at(SweepSize::Ten, SweepScope::AllCalls),
+        vec![SweepCall::Load, SweepCall::DimensionOnly]
+    );
+    assert_eq!(
+        SweepCall::running_at(SweepSize::Two, SweepScope::LoadOnly),
+        vec![SweepCall::Load]
+    );
+    let report = sweep_checks(&SweepMeasures::new());
+    assert!(report.failures.is_empty());
+    assert!(
+        report.lines.contains(
+            &"| R8 | lattice_count on L(160) | not run until #945 | not run |".to_owned()
+        )
+    );
+    assert!(report.lines.contains(
+        &"| R8 | q03_propagated_policy on M(10) | not run until #945 | not run |".to_owned()
+    ));
+}
+
+/// The measures of `call` at every size, with `instructions(f)` instructions and no `sql`.
+fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasures {
+    SweepSize::ALL
+        .into_iter()
+        .map(|size| {
+            let factor = u64::try_from(size.factor()).unwrap_or(u64::MAX);
+            let measure = SweepMeasure {
+                instructions: instructions(factor),
+                sql_bytes: call.compiles().then_some(600),
+            };
+            ((call, size), measure)
+        })
+        .collect()
+}
+
+fn failures(report: &Report) -> Vec<&str> {
+    report.failures.iter().map(String::as_str).collect()
+}
+
+#[test]
+fn r9_cost_grows_at_most_linearly_plus_ten_percent() {
+    assert!(r9_step_passes((1, 100), (2, 220)));
+    assert!(!r9_step_passes((1, 100), (2, 221)));
+    assert!(r9_step_passes((4, 400), (10, 1100)));
+    assert!(!r9_step_passes((4, 400), (10, 1101)));
+    assert!(r9_range_passes(100, 1200));
+    assert!(!r9_range_passes(100, 1201));
+    let linear = measures_of(SweepCall::Load, |factor| 1000 * factor);
+    assert!(sweep_checks(&linear).failures.is_empty());
+    let steep = measures_of(SweepCall::Load, |factor| 1000 * factor * factor);
+    assert_eq!(
+        failures(&sweep_checks(&steep)),
+        vec![
+            "R9: instructions of load, M(1) to M(2) (x4.00 (limit x2.20))",
+            "R9: instructions of load, M(2) to M(4) (x4.00 (limit x2.20))",
+            "R9: instructions of load, M(4) to M(10) (x6.25 (limit x2.75))",
+            "R9: instructions of load, M(1) to M(10) (x100.00 (limit x12.00))",
+        ]
+    );
+    let reported = measures_of(SweepCall::PropagatedPolicy, |factor| 1000 * factor * factor);
+    let report = sweep_checks(&reported);
+    assert!(report.failures.is_empty());
+    assert!(
+        report
+            .lines
+            .iter()
+            .any(|line| line.ends_with("over (reported) |"))
+    );
+}
+
+#[test]
+fn r10_compile_on_r1_passes_under_100_milliseconds() {
+    assert!(r10_passes(Duration::from_micros(99_999)));
+    assert!(!r10_passes(Duration::from_millis(100)));
+}
+
+#[test]
+fn r11_peak_stays_under_64_mib_plus_64_times_the_input() {
+    assert_eq!(r11_budget(1), 64 * 1024 * 1024 + 64);
+    assert!(r11_passes(64 * 1024 * 1024 + 63, 1));
+    assert!(!r11_passes(64 * 1024 * 1024 + 64, 1));
+    let run = SweepRun {
+        outcomes: vec![
+            CallOutcome {
+                call: SweepCall::Load,
+                sql_bytes: None,
+            },
+            CallOutcome {
+                call: SweepCall::DimensionOnly,
+                sql_bytes: Some(626),
+            },
+        ],
+        input_bytes: 1_715_984,
+    };
+    let text = run.render(Some(64_438_272));
+    assert_eq!(
+        text,
+        "input_bytes 1715984\nload -\nq01_dimension_only 626\npeak_bytes 64438272\n"
+    );
+    assert_eq!(SweepRun::parse(&text).unwrap(), (run, Some(64_438_272)));
+}
+
+#[test]
+fn r12_q01_on_m10_is_reported_against_one_and_a_half_times_m1() {
+    assert!(r12_passes(1000, 1500));
+    assert!(!r12_passes(1000, 1501));
+    let flat = measures_of(SweepCall::DimensionOnly, |_| 1000);
+    let report = sweep_checks(&flat);
+    assert!(report.lines.contains(
+        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.00 (limit x1.50) | pass (reported) |"
+            .to_owned()
+    ));
+    let steep = measures_of(SweepCall::DimensionOnly, |factor| 1000 * factor);
+    let report = sweep_checks(&steep);
+    assert!(report.failures.is_empty());
+    assert!(report.lines.contains(
+        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x10.00 (limit x1.50) | over (reported) |"
+            .to_owned()
+    ));
 }
