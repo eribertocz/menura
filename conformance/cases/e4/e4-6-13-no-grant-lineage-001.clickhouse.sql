@@ -40,9 +40,7 @@ WITH
   ),
   "menura_7_semijoin" AS (
     SELECT
-      "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
-      "menura_row"."ORDER_ID" AS "ORDER_ID",
-      "menura_row"."menura.row_identity" AS "menura.row_identity"
+      "menura_row".*
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_5_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_6_visible" AS "menura_visible" ON "menura_row"."CUSTOMER_ID" = "menura_visible"."menura.key_1"
@@ -50,40 +48,35 @@ WITH
   ),
   "menura_8_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "segment" AS "ORDERS_CUSTOMERS.SEGMENT"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "segment" AS "J1.SEGMENT"
     FROM "shop"."customers"
   ),
   "menura_9_filter" AS (
     SELECT
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT"
+      "J1.CUSTOMER_ID",
+      "J1.SEGMENT"
     FROM "menura_8_scan"
-    WHERE FALSE AND ("ORDERS_CUSTOMERS.SEGMENT" IS NOT NULL)
+    WHERE FALSE AND ("J1.SEGMENT" IS NOT NULL)
   ),
   "menura_10_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "ORDER_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT"
+      "J1.SEGMENT"
     FROM "menura_7_semijoin"
-    LEFT JOIN "menura_9_filter" ON "menura_7_semijoin"."CUSTOMER_ID" = "menura_9_filter"."ORDERS_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_9_filter" ON "menura_7_semijoin"."CUSTOMER_ID" = "menura_9_filter"."J1.CUSTOMER_ID"
   ),
   "menura_11_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
       "ORDER_ID",
-      "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT"
+      "J1.SEGMENT"
     FROM "menura_10_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_CUSTOMERS.SEGMENT", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.SEGMENT", "menura.row_identity") = 1
   ),
   "menura_12_aggregate" AS (
     SELECT
-      "ORDERS_CUSTOMERS.SEGMENT" AS "dimension_1",
+      "J1.SEGMENT" AS "dimension_1",
       accurateCast(coalesce(count("ORDER_ID"), 0), 'Nullable(Int64)') AS "metric_1_component_1"
     FROM "menura_11_deduplicate"
     GROUP BY 1

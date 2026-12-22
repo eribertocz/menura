@@ -18,9 +18,7 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "AMOUNT",
       "REGION",
-      "SALE_DATE",
       "SALE_ID"
     FROM "menura_2_filter"
     WHERE ("AMOUNT" >= {p1:Decimal(4, 2)}) AND ("SALE_DATE" >= {p2:Date32})

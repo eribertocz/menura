@@ -18,10 +18,8 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "QUANTITY",
       "SALE_DATE",
-      "SALE_ID",
-      "VOIDED"
+      "SALE_ID"
     FROM "menura_2_filter"
     WHERE "QUANTITY" >= {p1:Int64}
   ),

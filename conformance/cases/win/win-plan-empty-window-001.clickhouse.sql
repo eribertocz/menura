@@ -9,32 +9,29 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "day" AS "INVOICES_DAYS.DAY"
+      "day" AS "J1.DAY"
     FROM "shop"."days"
   ),
   "menura_3_join" AS (
     SELECT
       "BILLED",
-      "INVOICE_DATE",
       "INVOICE_ID",
       "menura.row_identity",
-      "INVOICES_DAYS.DAY"
+      "J1.DAY"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."INVOICE_DATE" = "menura_2_scan"."INVOICES_DAYS.DAY"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."INVOICE_DATE" = "menura_2_scan"."J1.DAY"
   ),
   "menura_4_deduplicate" AS (
     SELECT
       "BILLED",
-      "INVOICE_DATE",
       "INVOICE_ID",
-      "menura.row_identity",
-      "INVOICES_DAYS.DAY"
+      "J1.DAY"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY toDate32(toStartOfMonth("INVOICES_DAYS.DAY")), "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY toDate32(toStartOfMonth("J1.DAY")), "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      toDate32(toStartOfMonth("INVOICES_DAYS.DAY")) AS "dimension_1",
+      toDate32(toStartOfMonth("J1.DAY")) AS "dimension_1",
       accurateCast(sumOrNull(toInt256("BILLED")), 'Nullable(Int128)') AS "metric_2_component_1",
       accurateCast(coalesce(count("INVOICE_ID"), 0), 'Nullable(Int64)') AS "metric_3_component_1"
     FROM "menura_4_deduplicate"
@@ -49,30 +46,27 @@ WITH
   ),
   "menura_7_scan" AS (
     SELECT
-      "day" AS "REFUNDS_DAYS.DAY"
+      "day" AS "J1.DAY"
     FROM "shop"."days"
   ),
   "menura_8_join" AS (
     SELECT
       "AMOUNT",
-      "REFUND_DATE",
       "menura.row_identity",
-      "REFUNDS_DAYS.DAY"
+      "J1.DAY"
     FROM "menura_6_scan"
-    LEFT JOIN "menura_7_scan" ON "menura_6_scan"."REFUND_DATE" = "menura_7_scan"."REFUNDS_DAYS.DAY"
+    LEFT JOIN "menura_7_scan" ON "menura_6_scan"."REFUND_DATE" = "menura_7_scan"."J1.DAY"
   ),
   "menura_9_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "REFUND_DATE",
-      "menura.row_identity",
-      "REFUNDS_DAYS.DAY"
+      "J1.DAY"
     FROM "menura_8_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY toDate32(toStartOfMonth("REFUNDS_DAYS.DAY")), "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY toDate32(toStartOfMonth("J1.DAY")), "menura.row_identity") = 1
   ),
   "menura_10_aggregate" AS (
     SELECT
-      toDate32(toStartOfMonth("REFUNDS_DAYS.DAY")) AS "dimension_1",
+      toDate32(toStartOfMonth("J1.DAY")) AS "dimension_1",
       accurateCast(sumOrNull(toInt256("AMOUNT")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_9_deduplicate"
     GROUP BY 1
@@ -120,35 +114,30 @@ WITH
   ),
   "menura_16_scan" AS (
     SELECT
-      "day" AS "INVOICES_DAYS.DAY"
+      "day" AS "J1.DAY"
     FROM "shop"."days"
   ),
   "menura_17_join" AS (
     SELECT
       "BILLED",
-      "INVOICE_DATE",
       "menura.row_identity",
-      "INVOICES_DAYS.DAY"
+      "J1.DAY"
     FROM "menura_15_scan"
-    LEFT JOIN "menura_16_scan" ON "menura_15_scan"."INVOICE_DATE" = "menura_16_scan"."INVOICES_DAYS.DAY"
+    LEFT JOIN "menura_16_scan" ON "menura_15_scan"."INVOICE_DATE" = "menura_16_scan"."J1.DAY"
   ),
   "menura_18_window" AS (
     SELECT
       "menura_rows"."BILLED" AS "BILLED",
-      "menura_rows"."INVOICE_DATE" AS "INVOICE_DATE",
       "menura_rows"."menura.row_identity" AS "menura.row_identity",
-      "menura_rows"."INVOICES_DAYS.DAY" AS "INVOICES_DAYS.DAY",
+      "menura_rows"."J1.DAY" AS "J1.DAY",
       "menura_keys"."menura_key" AS "menura.period"
     FROM "menura_17_join" AS "menura_rows"
     CROSS JOIN (SELECT DISTINCT "dimension_1" AS "menura_key", toDate32(toStartOfMonth("dimension_1")) AS "menura_key_start" FROM "menura_14_stitch" WHERE "dimension_1" IS NOT NULL) AS "menura_keys"
-    WHERE "menura_rows"."INVOICES_DAYS.DAY" IS NOT NULL AND dateDiff('month', toDate32(toStartOfMonth("menura_rows"."INVOICES_DAYS.DAY")), "menura_keys"."menura_key_start") BETWEEN 0 AND 1
+    WHERE "menura_rows"."J1.DAY" IS NOT NULL AND dateDiff('month', toDate32(toStartOfMonth("menura_rows"."J1.DAY")), "menura_keys"."menura_key_start") BETWEEN 0 AND 1
   ),
   "menura_19_deduplicate" AS (
     SELECT
       "BILLED",
-      "INVOICE_DATE",
-      "menura.row_identity",
-      "INVOICES_DAYS.DAY",
       "menura.period"
     FROM "menura_18_window"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY toDate32(toStartOfMonth("menura.period")), "menura.row_identity") = 1
@@ -186,35 +175,30 @@ WITH
   ),
   "menura_24_scan" AS (
     SELECT
-      "day" AS "INVOICES_DAYS.DAY"
+      "day" AS "J1.DAY"
     FROM "shop"."days"
   ),
   "menura_25_join" AS (
     SELECT
-      "INVOICE_DATE",
       "INVOICE_ID",
       "menura.row_identity",
-      "INVOICES_DAYS.DAY"
+      "J1.DAY"
     FROM "menura_23_scan"
-    LEFT JOIN "menura_24_scan" ON "menura_23_scan"."INVOICE_DATE" = "menura_24_scan"."INVOICES_DAYS.DAY"
+    LEFT JOIN "menura_24_scan" ON "menura_23_scan"."INVOICE_DATE" = "menura_24_scan"."J1.DAY"
   ),
   "menura_26_window" AS (
     SELECT
-      "menura_rows"."INVOICE_DATE" AS "INVOICE_DATE",
       "menura_rows"."INVOICE_ID" AS "INVOICE_ID",
       "menura_rows"."menura.row_identity" AS "menura.row_identity",
-      "menura_rows"."INVOICES_DAYS.DAY" AS "INVOICES_DAYS.DAY",
+      "menura_rows"."J1.DAY" AS "J1.DAY",
       "menura_keys"."menura_key" AS "menura.period"
     FROM "menura_25_join" AS "menura_rows"
     CROSS JOIN (SELECT DISTINCT "dimension_1" AS "menura_key", toDate32(toStartOfMonth("dimension_1")) AS "menura_key_start" FROM "menura_14_stitch" WHERE "dimension_1" IS NOT NULL) AS "menura_keys"
-    WHERE "menura_rows"."INVOICES_DAYS.DAY" IS NOT NULL AND dateDiff('month', toDate32(toStartOfMonth("menura_rows"."INVOICES_DAYS.DAY")), "menura_keys"."menura_key_start") BETWEEN 0 AND 1
+    WHERE "menura_rows"."J1.DAY" IS NOT NULL AND dateDiff('month', toDate32(toStartOfMonth("menura_rows"."J1.DAY")), "menura_keys"."menura_key_start") BETWEEN 0 AND 1
   ),
   "menura_27_deduplicate" AS (
     SELECT
-      "INVOICE_DATE",
       "INVOICE_ID",
-      "menura.row_identity",
-      "INVOICES_DAYS.DAY",
       "menura.period"
     FROM "menura_26_window"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY toDate32(toStartOfMonth("menura.period")), "menura.row_identity") = 1

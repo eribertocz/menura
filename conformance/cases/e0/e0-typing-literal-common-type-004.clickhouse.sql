@@ -9,7 +9,6 @@ WITH
   "menura_2_filter" AS (
     SELECT
       "AMOUNT",
-      "CENTS_AMOUNT",
       "STATUS"
     FROM "menura_1_scan"
     WHERE "CENTS_AMOUNT" BETWEEN {p1:Decimal(5, 4)} AND {p2:Decimal(34, 0)}

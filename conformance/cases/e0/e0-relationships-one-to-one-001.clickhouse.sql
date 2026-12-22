@@ -8,49 +8,41 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMER_ID"
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID"
+      "J1.CUSTOMER_ID"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."ORDERS_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID"
   ),
   "menura_4_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.CUSTOMER_ID",
-      "segment" AS "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.SEGMENT"
+      "customer_id" AS "J2.CUSTOMER_ID",
+      "segment" AS "J2.SEGMENT"
     FROM "shop"."customer_profiles"
   ),
   "menura_5_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.SEGMENT"
+      "J2.SEGMENT"
     FROM "menura_3_join"
-    LEFT JOIN "menura_4_scan" ON "menura_3_join"."ORDERS_CUSTOMERS.CUSTOMER_ID" = "menura_4_scan"."ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.CUSTOMER_ID"
+    LEFT JOIN "menura_4_scan" ON "menura_3_join"."J1.CUSTOMER_ID" = "menura_4_scan"."J2.CUSTOMER_ID"
   ),
   "menura_6_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.SEGMENT"
+      "J2.SEGMENT"
     FROM "menura_5_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.SEGMENT", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J2.SEGMENT", "menura.row_identity") = 1
   ),
   "menura_7_aggregate" AS (
     SELECT
-      "ORDERS_CUSTOMERS.CUSTOMERS_PROFILES.SEGMENT" AS "dimension_1",
+      "J2.SEGMENT" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("AMOUNT")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_6_deduplicate"
     GROUP BY 1

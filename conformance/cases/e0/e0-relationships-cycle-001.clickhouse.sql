@@ -8,33 +8,28 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "store_id" AS "EMPLOYEES_STORES.STORE_ID",
-      "name" AS "EMPLOYEES_STORES.STORE_NAME"
+      "store_id" AS "J1.STORE_ID",
+      "name" AS "J1.STORE_NAME"
     FROM "shop"."stores"
   ),
   "menura_3_join" AS (
     SELECT
       "EMPLOYEE_ID",
-      "STORE_ID",
       "menura.row_identity",
-      "EMPLOYEES_STORES.STORE_ID",
-      "EMPLOYEES_STORES.STORE_NAME"
+      "J1.STORE_NAME"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."STORE_ID" = "menura_2_scan"."EMPLOYEES_STORES.STORE_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."STORE_ID" = "menura_2_scan"."J1.STORE_ID"
   ),
   "menura_4_deduplicate" AS (
     SELECT
       "EMPLOYEE_ID",
-      "STORE_ID",
-      "menura.row_identity",
-      "EMPLOYEES_STORES.STORE_ID",
-      "EMPLOYEES_STORES.STORE_NAME"
+      "J1.STORE_NAME"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "EMPLOYEES_STORES.STORE_NAME", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.STORE_NAME", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "EMPLOYEES_STORES.STORE_NAME" AS "dimension_1",
+      "J1.STORE_NAME" AS "dimension_1",
       accurateCast(coalesce(count("EMPLOYEE_ID"), 0), 'Nullable(Int64)') AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

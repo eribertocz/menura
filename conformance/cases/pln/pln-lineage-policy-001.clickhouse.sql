@@ -41,10 +41,7 @@ WITH
   ),
   "menura_7_semijoin" AS (
     SELECT
-      "menura_row"."AMOUNT" AS "AMOUNT",
-      "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
-      "menura_row"."STORE_ID" AS "STORE_ID",
-      "menura_row"."menura.row_identity" AS "menura.row_identity"
+      "menura_row".*
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_5_related" AS "menura_related" ON "menura_row"."STORE_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_6_visible" AS "menura_visible" ON "menura_row"."STORE_ID" = "menura_visible"."menura.key_1"
@@ -52,76 +49,59 @@ WITH
   ),
   "menura_8_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "segment" AS "ORDERS_CUSTOMERS.SEGMENT"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "segment" AS "J1.SEGMENT"
     FROM "shop"."customers"
   ),
   "menura_9_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
       "STORE_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT"
+      "J1.SEGMENT"
     FROM "menura_7_semijoin"
-    LEFT JOIN "menura_8_scan" ON "menura_7_semijoin"."CUSTOMER_ID" = "menura_8_scan"."ORDERS_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_8_scan" ON "menura_7_semijoin"."CUSTOMER_ID" = "menura_8_scan"."J1.CUSTOMER_ID"
   ),
   "menura_10_scan" AS (
     SELECT
-      "region" AS "ORDERS_STORES.REGION",
-      "store_id" AS "ORDERS_STORES.STORE_ID"
+      "region" AS "J2.REGION",
+      "store_id" AS "J2.STORE_ID"
     FROM "shop"."stores"
   ),
   "menura_11_filter" AS (
     SELECT
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J2.REGION",
+      "J2.STORE_ID"
     FROM "menura_10_scan"
-    WHERE ("ORDERS_STORES.REGION" = 'NORTH') AND TRUE
+    WHERE ("J2.REGION" = 'NORTH') AND TRUE
   ),
   "menura_12_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "STORE_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT",
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J1.SEGMENT",
+      "J2.REGION"
     FROM "menura_9_join"
-    LEFT JOIN "menura_11_filter" ON "menura_9_join"."STORE_ID" = "menura_11_filter"."ORDERS_STORES.STORE_ID"
+    LEFT JOIN "menura_11_filter" ON "menura_9_join"."STORE_ID" = "menura_11_filter"."J2.STORE_ID"
   ),
   "menura_13_filter" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "STORE_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT",
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J2.REGION"
     FROM "menura_12_join"
-    WHERE "ORDERS_CUSTOMERS.SEGMENT" = {p1:String}
+    WHERE "J1.SEGMENT" = {p1:String}
   ),
   "menura_14_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "STORE_ID",
-      "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.SEGMENT",
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J2.REGION"
     FROM "menura_13_filter"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_STORES.REGION", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J2.REGION", "menura.row_identity") = 1
   ),
   "menura_15_aggregate" AS (
     SELECT
-      "ORDERS_STORES.REGION" AS "dimension_1",
+      "J2.REGION" AS "dimension_1",
       CAST(sumOrNull("AMOUNT") AS Nullable(Decimal(38, 2))) AS "metric_1_component_1"
     FROM "menura_14_deduplicate"
     GROUP BY 1

@@ -38,9 +38,7 @@ WITH
   ),
   "menura_7_semijoin" AS (
     SELECT
-      "menura_row"."REFUND" AS "REFUND",
-      "menura_row"."SALE_ID" AS "SALE_ID",
-      "menura_row"."menura.row_identity" AS "menura.row_identity"
+      "menura_row".*
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_5_related" AS "menura_related" ON "menura_row"."SALE_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_6_visible" AS "menura_visible" ON "menura_row"."SALE_ID" = "menura_visible"."menura.key_1"
@@ -48,40 +46,35 @@ WITH
   ),
   "menura_8_scan" AS (
     SELECT
-      "region" AS "RETURNS_SALES.REGION",
-      "sale_id" AS "RETURNS_SALES.SALE_ID"
+      "region" AS "J1.REGION",
+      "sale_id" AS "J1.SALE_ID"
     FROM "shop"."sales"
   ),
   "menura_9_filter" AS (
     SELECT
-      "RETURNS_SALES.REGION",
-      "RETURNS_SALES.SALE_ID"
+      "J1.REGION",
+      "J1.SALE_ID"
     FROM "menura_8_scan"
     WHERE TRUE AND TRUE
   ),
   "menura_10_join" AS (
     SELECT
       "REFUND",
-      "SALE_ID",
       "menura.row_identity",
-      "RETURNS_SALES.REGION",
-      "RETURNS_SALES.SALE_ID"
+      "J1.REGION"
     FROM "menura_7_semijoin"
-    LEFT JOIN "menura_9_filter" ON "menura_7_semijoin"."SALE_ID" = "menura_9_filter"."RETURNS_SALES.SALE_ID"
+    LEFT JOIN "menura_9_filter" ON "menura_7_semijoin"."SALE_ID" = "menura_9_filter"."J1.SALE_ID"
   ),
   "menura_11_deduplicate" AS (
     SELECT
       "REFUND",
-      "SALE_ID",
-      "menura.row_identity",
-      "RETURNS_SALES.REGION",
-      "RETURNS_SALES.SALE_ID"
+      "J1.REGION"
     FROM "menura_10_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "RETURNS_SALES.REGION", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.REGION", "menura.row_identity") = 1
   ),
   "menura_12_aggregate" AS (
     SELECT
-      "RETURNS_SALES.REGION" AS "dimension_1",
+      "J1.REGION" AS "dimension_1",
       CAST(sumOrNull("REFUND") AS Nullable(Decimal(38, 2))) AS "metric_1_component_1"
     FROM "menura_11_deduplicate"
     GROUP BY 1

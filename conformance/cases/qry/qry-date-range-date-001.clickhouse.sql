@@ -17,7 +17,6 @@ WITH
   "menura_3_filter" AS (
     SELECT
       "REGION",
-      "SALE_DATE",
       "SALE_ID"
     FROM "menura_2_filter"
     WHERE ("SALE_DATE" >= {p1:Date32}) AND ("SALE_DATE" <= {p2:Date32})

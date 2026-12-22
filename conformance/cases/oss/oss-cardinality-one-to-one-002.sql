@@ -7,31 +7,26 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "CUSTOMER_PROFILE.CUSTOMER_ID",
-      "tier" AS "CUSTOMER_PROFILE.TIER"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "tier" AS "J1.TIER"
     FROM "shop"."profiles"
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "CUSTOMER_PROFILE.CUSTOMER_ID",
-      "CUSTOMER_PROFILE.TIER"
+      "J1.TIER"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."CUSTOMER_PROFILE.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID"
   ),
   "menura_4_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "CUSTOMER_PROFILE.CUSTOMER_ID",
-      "CUSTOMER_PROFILE.TIER"
+      "J1.TIER"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "CUSTOMER_PROFILE.TIER", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.TIER", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "CUSTOMER_PROFILE.TIER" AS "dimension_1",
+      "J1.TIER" AS "dimension_1",
       CAST(COUNT(*) AS BIGINT) AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

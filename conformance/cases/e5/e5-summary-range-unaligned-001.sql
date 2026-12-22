@@ -17,7 +17,6 @@ WITH
   "menura_3_filter" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DATE",
       "REGION"
     FROM "menura_2_filter"
     WHERE ("ORDER_DATE" >= CAST($1 AS DATE)) AND ("ORDER_DATE" <= CAST($2 AS DATE))

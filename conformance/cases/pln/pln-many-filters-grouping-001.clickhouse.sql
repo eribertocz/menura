@@ -20,11 +20,8 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "AMOUNT",
-      "QUANTITY",
       "REGION",
-      "SALE_ID",
-      "VOIDED"
+      "SALE_ID"
     FROM "menura_2_filter"
     WHERE (("QUANTITY" >= {p1:Int64}) AND ("AMOUNT" < {p2:Int64})) AND (("VOIDED" = {p3:Bool}) AND ("AMOUNT" > {p4:Int64}))
   ),

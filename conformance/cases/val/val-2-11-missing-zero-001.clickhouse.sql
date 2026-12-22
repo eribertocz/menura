@@ -9,10 +9,10 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "BALANCE_SEGMENT.CUSTOMER_ID",
-      "segment" AS "BALANCE_SEGMENT.SEGMENT",
-      "segment_from" AS "BALANCE_SEGMENT.SEGMENT_FROM",
-      "segment_to" AS "BALANCE_SEGMENT.SEGMENT_TO"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "segment" AS "J1.SEGMENT",
+      "segment_from" AS "J1.SEGMENT_FROM",
+      "segment_to" AS "J1.SEGMENT_TO"
     FROM "shop"."segments"
   ),
   "menura_3_rows" AS (
@@ -31,13 +31,13 @@ WITH
       "menura_row"."PERIOD" AS "PERIOD",
       "menura_row"."menura.row_identity" AS "menura.row_identity",
       "menura_row"."menura.row" AS "menura.row",
-      "menura_version"."BALANCE_SEGMENT.CUSTOMER_ID" AS "BALANCE_SEGMENT.CUSTOMER_ID",
-      "menura_version"."BALANCE_SEGMENT.SEGMENT" AS "BALANCE_SEGMENT.SEGMENT",
-      "menura_version"."BALANCE_SEGMENT.SEGMENT_FROM" AS "BALANCE_SEGMENT.SEGMENT_FROM",
-      "menura_version"."BALANCE_SEGMENT.SEGMENT_TO" AS "BALANCE_SEGMENT.SEGMENT_TO",
-      CASE WHEN "menura_version"."BALANCE_SEGMENT.SEGMENT_FROM" IS NOT NULL AND "menura_version"."BALANCE_SEGMENT.SEGMENT_FROM" <= "menura_row"."PERIOD" AND ("menura_version"."BALANCE_SEGMENT.SEGMENT_TO" IS NULL OR "menura_row"."PERIOD" < "menura_version"."BALANCE_SEGMENT.SEGMENT_TO") THEN 1 ELSE 0 END AS "menura.covers"
+      "menura_version"."J1.CUSTOMER_ID" AS "J1.CUSTOMER_ID",
+      "menura_version"."J1.SEGMENT" AS "J1.SEGMENT",
+      "menura_version"."J1.SEGMENT_FROM" AS "J1.SEGMENT_FROM",
+      "menura_version"."J1.SEGMENT_TO" AS "J1.SEGMENT_TO",
+      CASE WHEN "menura_version"."J1.SEGMENT_FROM" IS NOT NULL AND "menura_version"."J1.SEGMENT_FROM" <= "menura_row"."PERIOD" AND ("menura_version"."J1.SEGMENT_TO" IS NULL OR "menura_row"."PERIOD" < "menura_version"."J1.SEGMENT_TO") THEN 1 ELSE 0 END AS "menura.covers"
     FROM "menura_3_rows" AS "menura_row"
-    LEFT JOIN "menura_2_scan" AS "menura_version" ON "menura_row"."CUSTOMER_ID" = "menura_version"."BALANCE_SEGMENT.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" AS "menura_version" ON "menura_row"."CUSTOMER_ID" = "menura_version"."J1.CUSTOMER_ID"
   ),
   "menura_5_covered" AS (
     SELECT
@@ -45,10 +45,10 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCE_SEGMENT.CUSTOMER_ID",
-      "BALANCE_SEGMENT.SEGMENT",
-      "BALANCE_SEGMENT.SEGMENT_FROM",
-      "BALANCE_SEGMENT.SEGMENT_TO",
+      "J1.CUSTOMER_ID",
+      "J1.SEGMENT",
+      "J1.SEGMENT_FROM",
+      "J1.SEGMENT_TO",
       "menura.covers",
       MAX("menura.covers") OVER (PARTITION BY "menura.row") AS "menura.covered",
       ROW_NUMBER() OVER (PARTITION BY "menura.row") AS "menura.rank"
@@ -60,10 +60,7 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.CUSTOMER_ID" ELSE NULL END AS "BALANCE_SEGMENT.CUSTOMER_ID",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.SEGMENT" ELSE NULL END AS "BALANCE_SEGMENT.SEGMENT",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.SEGMENT_FROM" ELSE NULL END AS "BALANCE_SEGMENT.SEGMENT_FROM",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.SEGMENT_TO" ELSE NULL END AS "BALANCE_SEGMENT.SEGMENT_TO"
+      CASE WHEN "menura.covers" = 1 THEN "J1.SEGMENT" ELSE NULL END AS "J1.SEGMENT"
     FROM "menura_5_covered"
     WHERE "menura.covers" = 1 OR ("menura.covered" = 0 AND "menura.rank" = 1)
   ),
@@ -73,10 +70,7 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCE_SEGMENT.CUSTOMER_ID",
-      "BALANCE_SEGMENT.SEGMENT",
-      "BALANCE_SEGMENT.SEGMENT_FROM",
-      "BALANCE_SEGMENT.SEGMENT_TO"
+      "J1.SEGMENT"
     FROM "menura_6_join"
     WHERE ("PERIOD" >= {p1:Date32}) AND ("PERIOD" <= {p2:Date32})
   ),
@@ -86,12 +80,9 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCE_SEGMENT.CUSTOMER_ID",
-      "BALANCE_SEGMENT.SEGMENT",
-      "BALANCE_SEGMENT.SEGMENT_FROM",
-      "BALANCE_SEGMENT.SEGMENT_TO"
+      "J1.SEGMENT"
     FROM "menura_7_filter"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "BALANCE_SEGMENT.SEGMENT", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.SEGMENT", "menura.row_identity") = 1
   ),
   "menura_9_scan" AS (
     SELECT
@@ -144,10 +135,10 @@ WITH
   ),
   "menura_16_scan" AS (
     SELECT
-      "customer_id" AS "BALANCE_SEGMENT.CUSTOMER_ID",
-      "segment" AS "BALANCE_SEGMENT.SEGMENT",
-      "segment_from" AS "BALANCE_SEGMENT.SEGMENT_FROM",
-      "segment_to" AS "BALANCE_SEGMENT.SEGMENT_TO"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "segment" AS "J1.SEGMENT",
+      "segment_from" AS "J1.SEGMENT_FROM",
+      "segment_to" AS "J1.SEGMENT_TO"
     FROM "shop"."segments"
   ),
   "menura_17_rows" AS (
@@ -164,23 +155,23 @@ WITH
       "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
       "menura_row"."PERIOD" AS "PERIOD",
       "menura_row"."menura.row" AS "menura.row",
-      "menura_version"."BALANCE_SEGMENT.CUSTOMER_ID" AS "BALANCE_SEGMENT.CUSTOMER_ID",
-      "menura_version"."BALANCE_SEGMENT.SEGMENT" AS "BALANCE_SEGMENT.SEGMENT",
-      "menura_version"."BALANCE_SEGMENT.SEGMENT_FROM" AS "BALANCE_SEGMENT.SEGMENT_FROM",
-      "menura_version"."BALANCE_SEGMENT.SEGMENT_TO" AS "BALANCE_SEGMENT.SEGMENT_TO",
-      CASE WHEN "menura_version"."BALANCE_SEGMENT.SEGMENT_FROM" IS NOT NULL AND "menura_version"."BALANCE_SEGMENT.SEGMENT_FROM" <= "menura_row"."PERIOD" AND ("menura_version"."BALANCE_SEGMENT.SEGMENT_TO" IS NULL OR "menura_row"."PERIOD" < "menura_version"."BALANCE_SEGMENT.SEGMENT_TO") THEN 1 ELSE 0 END AS "menura.covers"
+      "menura_version"."J1.CUSTOMER_ID" AS "J1.CUSTOMER_ID",
+      "menura_version"."J1.SEGMENT" AS "J1.SEGMENT",
+      "menura_version"."J1.SEGMENT_FROM" AS "J1.SEGMENT_FROM",
+      "menura_version"."J1.SEGMENT_TO" AS "J1.SEGMENT_TO",
+      CASE WHEN "menura_version"."J1.SEGMENT_FROM" IS NOT NULL AND "menura_version"."J1.SEGMENT_FROM" <= "menura_row"."PERIOD" AND ("menura_version"."J1.SEGMENT_TO" IS NULL OR "menura_row"."PERIOD" < "menura_version"."J1.SEGMENT_TO") THEN 1 ELSE 0 END AS "menura.covers"
     FROM "menura_17_rows" AS "menura_row"
-    LEFT JOIN "menura_16_scan" AS "menura_version" ON "menura_row"."CUSTOMER_ID" = "menura_version"."BALANCE_SEGMENT.CUSTOMER_ID"
+    LEFT JOIN "menura_16_scan" AS "menura_version" ON "menura_row"."CUSTOMER_ID" = "menura_version"."J1.CUSTOMER_ID"
   ),
   "menura_19_covered" AS (
     SELECT
       "BALANCE",
       "CUSTOMER_ID",
       "PERIOD",
-      "BALANCE_SEGMENT.CUSTOMER_ID",
-      "BALANCE_SEGMENT.SEGMENT",
-      "BALANCE_SEGMENT.SEGMENT_FROM",
-      "BALANCE_SEGMENT.SEGMENT_TO",
+      "J1.CUSTOMER_ID",
+      "J1.SEGMENT",
+      "J1.SEGMENT_FROM",
+      "J1.SEGMENT_TO",
       "menura.covers",
       MAX("menura.covers") OVER (PARTITION BY "menura.row") AS "menura.covered",
       ROW_NUMBER() OVER (PARTITION BY "menura.row") AS "menura.rank"
@@ -191,10 +182,7 @@ WITH
       "BALANCE",
       "CUSTOMER_ID",
       "PERIOD",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.CUSTOMER_ID" ELSE NULL END AS "BALANCE_SEGMENT.CUSTOMER_ID",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.SEGMENT" ELSE NULL END AS "BALANCE_SEGMENT.SEGMENT",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.SEGMENT_FROM" ELSE NULL END AS "BALANCE_SEGMENT.SEGMENT_FROM",
-      CASE WHEN "menura.covers" = 1 THEN "BALANCE_SEGMENT.SEGMENT_TO" ELSE NULL END AS "BALANCE_SEGMENT.SEGMENT_TO"
+      CASE WHEN "menura.covers" = 1 THEN "J1.SEGMENT" ELSE NULL END AS "J1.SEGMENT"
     FROM "menura_19_covered"
     WHERE "menura.covers" = 1 OR ("menura.covered" = 0 AND "menura.rank" = 1)
   ),
@@ -203,16 +191,13 @@ WITH
       "BALANCE",
       "CUSTOMER_ID",
       "PERIOD",
-      "BALANCE_SEGMENT.CUSTOMER_ID",
-      "BALANCE_SEGMENT.SEGMENT",
-      "BALANCE_SEGMENT.SEGMENT_FROM",
-      "BALANCE_SEGMENT.SEGMENT_TO"
+      "J1.SEGMENT"
     FROM "menura_20_join"
     WHERE ("PERIOD" >= {p1:Date32}) AND ("PERIOD" <= {p2:Date32})
   ),
   "menura_22_values" AS (
     SELECT
-      "BALANCE_SEGMENT.SEGMENT" AS "dimension_1",
+      "J1.SEGMENT" AS "dimension_1",
       "CUSTOMER_ID" AS "entity_1",
       toDate32(toStartOfMonth("PERIOD")) AS "menura.period",
       minOrNull("BALANCE") AS "metric_1_component_1"
@@ -246,7 +231,7 @@ WITH
   ),
   "menura_26_added" AS (
     SELECT
-      "BALANCE_SEGMENT.SEGMENT" AS "dimension_1",
+      "J1.SEGMENT" AS "dimension_1",
       "CUSTOMER_ID" AS "entity_1",
       toDate32(toStartOfMonth("PERIOD")) AS "menura.period"
     FROM "menura_21_filter"
