@@ -55,9 +55,10 @@ impl SweepCall {
     }
 
     /// Whether a failing R9 check of its instructions fails the build: for every call but the
-    /// lattice query, whose compilation copies the handle's load warnings, one `W0E-01` per
-    /// pair of datasets with more than one path (E0E-4.2), which grow with the square of the
-    /// layers. Its R9 check is reported until the specification settles that cost.
+    /// lattice query, whose instruction count R9 reports and fails nothing on. Every compile
+    /// result carries the handle's load warnings, and those of L(16f) hold one `W0E-01` per
+    /// pair of datasets with more than one path (E0E-6), quadratic by definition; the `sql`
+    /// length (R14) and peak memory (R11) of the lattice query are checked like every call's.
     #[must_use]
     pub const fn instructions_are_checked(self) -> bool {
         !matches!(self, Self::LatticeCount)
