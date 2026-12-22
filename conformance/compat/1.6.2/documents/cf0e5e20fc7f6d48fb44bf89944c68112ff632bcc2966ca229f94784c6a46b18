@@ -1,0 +1,125 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "36892dee352f57b9ad9cdcf9740c765e11c2e94692420a0b9103634f888185a0",
+  "datasets": [
+    {
+      "object": "dataset:PAYMENTS",
+      "definition_hash": "33cf95d2b1332cc0b391f544fd693b637d48af54580a2e9d0d94bf0693c12a1e",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.payments"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:PAYMENTS.AMOUNT_EXACT",
+      "definition_hash": "f3d8edef820e813a22fe27c107abd325877b0561b674e63b82812046b8e412a6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PAYMENTS.AMOUNT_LOWER",
+      "definition_hash": "e73504c4e867ed5e0212021dab2e30459004dc28c7e2605ea5b3898dcbab7cba",
+      "usable": false,
+      "query_error_code": "E0D-03",
+      "model_inputs": [
+        "dataset:PAYMENTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PAYMENTS.AMOUNT_REGULAR",
+      "definition_hash": "349bb347b8b8c71d9fc2ac6f1c9ab8a3d777642f6509cbc01cc309d13b243888",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PAYMENTS.PAYMENT_ID",
+      "definition_hash": "a66ae227c36aab546fcdb90b4c02fa2b9e6957ae32efc38dc048684c044c1182",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "payment_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:TOTAL_EXACT",
+      "kind": "base",
+      "definition_hash": "a65988cfb5e4e0e1a8555aeacb431ce7ceb497e54737124f1e03dd0fdf2761fe",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS",
+        "field:PAYMENTS.AMOUNT_EXACT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_REGULAR",
+      "kind": "base",
+      "definition_hash": "3010938a7e3e2159602e49ffe269947d9e6090b77b2714302c5b42ed9b770f2c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS",
+        "field:PAYMENTS.AMOUNT_REGULAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

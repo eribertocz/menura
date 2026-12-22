@@ -1,0 +1,108 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:current-date",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"ordered_on\" AS \"ORDERED_ON\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDERED_ON\",\n      \"STATUS\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND (\"ORDERED_ON\" <= CAST($1 AS DATE))\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STATUS\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"status\",\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"status\",\n  \"total_amount\"\nFROM \"menura_4_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-11-15"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "31f4573e44d85472034b395872c4567c740746d53a365ee478a6e7c92c3e8aa3",
+    "plan_hash": "60f883c2c15ffad05e9698cb5d03abc3315ed17f78ce24046d8ca55f83c3213b",
+    "security_fingerprint": "a508ee2a5c1cc7cb3993b4e3c245261048781ce133eccdbc6c6f542d4b1bcb51",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.PAST_ONLY"
+      ]
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.PAST_ONLY"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

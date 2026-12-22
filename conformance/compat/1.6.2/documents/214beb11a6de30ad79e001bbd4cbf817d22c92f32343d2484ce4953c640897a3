@@ -1,0 +1,558 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "b082ef42aadecaf3484c3736615e2a1f4758599a78de8462815e6f4e3a66cc38",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "1858d7e0716eddb8606febbfb92206bcd6563cba327d008f58f5ed9e9456f842",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "8370f6f5e3cd3f67252d096de6f7aaf9788fb5441ed89f70ce92d3bedf65cd96",
+      "usable": true,
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ],
+      "sources": [
+        "shop.orders"
+      ]
+    },
+    {
+      "object": "dataset:RETURNS",
+      "definition_hash": "997c8ad308043bf6dd218da52bacaa06f460588e3c72530dbaaa6352ea0fc454",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.returns"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:RETURNS_CUSTOMERS",
+      "definition_hash": "e2cf4dde04e9857c4b77859f4136164d7f36d7eebc64764fb51715858fcd0623",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:RETURNS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:RETURNS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.returns",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "field:RETURNS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "definition_hash": "1aee6be406dee0643caaf63b0240f3cf36f7a08c44bf949f48f67555a6af62d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "definition_hash": "737995f1baf9eac0a6b07d1485f80c868af5b6e55b134e6dc82008b02e67b91e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "return_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:NET_SALES",
+      "kind": "derived",
+      "definition_hash": "dd1b229cbef60c54621162d6cd6bcd94c659d47a6bdafce4b3673ae7cff11042",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:RETURNS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "field:RETURNS.REFUND",
+        "metric:REFUNDS",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:NET_SALES_SHARE_OF_REGIONS",
+      "kind": "context",
+      "definition_hash": "ec550a60f4c5fe14f54771ee8a26107604264858f8ea9263cee131a7017ae0c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:RETURNS",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "field:RETURNS.REFUND",
+        "metric:NET_SALES",
+        "metric:REFUNDS",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:ORDER_COUNT_SHARE_OF_ALL",
+      "kind": "context",
+      "definition_hash": "df8a59b8bf6d8be2cccde332f1fdaea8b48ea91d7facd9c74ed5aab84d2d5db3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "metric:ORDER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:REFUNDS",
+      "kind": "base",
+      "definition_hash": "9efd16373c34d4a4e409cb72dd70649310c10ba5568f0bb9deaecde075b7d25c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "field:RETURNS.REFUND"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES",
+      "kind": "base",
+      "definition_hash": "29b011be9cf2fc84099e62461767c14074630ee0e3d572f6e41fc12b769b70ce",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION",
+      "kind": "context",
+      "definition_hash": "8a82806f93613070bbd50b9e427a8785568ecd8a6c686a661077450c16923087",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION_TOO",
+      "kind": "context",
+      "definition_hash": "b690e3a4113d66c5b7379446fce760397ae73eecf109ca2e3d5518318be70e4f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_ALL",
+      "kind": "context",
+      "definition_hash": "f899d1cf0d1a63ce5fabcf0604e986e52500c0fdb43b6229d238787d91e5b34f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_REGIONS",
+      "kind": "context",
+      "definition_hash": "040ec81e9663dd38ccfb65b9bab534de743a85c1a8d0c82efd774dee7964c7c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:ORDERS.NOT_VOID",
+      "definition_hash": "64655bc7e22274ce6509e0216f37fc002a64a526679069effdeadc3d48113967",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

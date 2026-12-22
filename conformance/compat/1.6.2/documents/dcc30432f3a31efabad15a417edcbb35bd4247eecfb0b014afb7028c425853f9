@@ -1,0 +1,46 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "3145d331cd5623928b59303bdb4fd71b3dbbf8118fc18471103f8c26d860246b",
+  "new_model_hash": "55c5fcc54563cdc051844ca9d7a5816689fdc7e50a430f9ddcbe81bef8d717a8",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:CUSTOMERS.MANAGER_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.STAFF_SCOPE",
+      "change": "added"
+    }
+  ]
+}

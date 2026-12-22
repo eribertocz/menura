@@ -1,0 +1,141 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "amount",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "9acc87e496210fc0a25e8403677b9a2acd047d3a6850dc2f0ff4a62e6f079685",
+    "plan_hash": "b598e038ec1c1183a69c3fae67e842c13124a9812f55121c707472c63c3d11e2",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.orders",
+        "period": "2026-10-05",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-10-05"
+        }
+      },
+      {
+        "source": "shop.orders",
+        "period": "2026-10-20",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-10-20"
+        }
+      },
+      {
+        "source": "shop.orders",
+        "period": "2026-11-01",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-11-01"
+        }
+      },
+      {
+        "source": "shop.orders",
+        "period": "2026-11-02",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-11-02"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_MONTH",
+      "decision": "rejected",
+      "reason": "condition not met: SUM-3.3"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_REGION_MONTH",
+      "decision": "rejected",
+      "reason": "condition not met: SUM-3.3"
+    }
+  ],
+  "warnings": []
+}

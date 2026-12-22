@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-05",
+      "message": "the SQL text does not parse at line 1, column 32: expected an operator or the end of the expression, found AS",
+      "location": {
+        "document": "query",
+        "pointer": "/sql"
+      }
+    }
+  ],
+  "warnings": []
+}

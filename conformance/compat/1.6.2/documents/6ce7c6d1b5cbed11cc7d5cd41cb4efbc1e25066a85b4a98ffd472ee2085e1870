@@ -1,0 +1,204 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-relationships",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"ship_date\" AS \"SHIP_DATE\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"date_key\" AS \"ORDERS_SHIP_DATE.DATE_KEY\"\n    FROM \"shop\".\"calendar\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"SHIP_DATE\",\n      \"menura.row_identity\",\n      \"ORDERS_SHIP_DATE.DATE_KEY\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"SHIP_DATE\" = \"menura_2_scan\".\"ORDERS_SHIP_DATE.DATE_KEY\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"SHIP_DATE\",\n      \"menura.row_identity\",\n      \"ORDERS_SHIP_DATE.DATE_KEY\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"ORDERS_SHIP_DATE.DATE_KEY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"ORDERS_SHIP_DATE.DATE_KEY\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"date_key\",\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"date_key\",\n  \"total_amount\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "date_key",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "c7046874703e2dc9921f9d12871165d44c14df30110675a04e5f872d0486fa53",
+    "plan_hash": "0ba89dc7614eb4bd10f8860952745552a03b70611636aa38629644f30c1d8a7d",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "date_key",
+      "model_inputs": [
+        "field:CALENDAR.DATE_KEY",
+        "relationship:ORDERS_SHIP_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ship_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ship_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E3-3.3",
+      "step": "E3",
+      "subject": "path:ORDERS->CALENDAR",
+      "decision": "path chosen by the query",
+      "reason": "the query names the path, which chains correctly from a home dataset to a dataset a branch needs"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_SHIP_DATE",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CALENDAR falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_SHIP_DATE (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_SHIP_DATE",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_DAY",
+      "decision": "rejected",
+      "reason": "condition not met: SUM-3.2"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `regions`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `calendar`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `orders_promotions` are not a declared key of `promotions`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/6/to_columns",
+        "line": 207,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0E-03",
+      "message": "relationship `employees_managers` relates `employees` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/10",
+        "line": 223,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_customers_wide` has 2 `from_columns` and 1 `to_columns`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/11",
+        "line": 228,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_by_day_calendar` refers to the summary dataset `orders_by_day`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/12/from",
+        "line": 234,
+        "column": 15
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "9b59c901cf8643cd30ff7741ee8634d85760712d3fc3def6acf0c48e1d11d79b",
+  "new_model_hash": "7b5409fcc438e96b2ba3bc9a60135ab87a0b0d65014041ea21ef03048f3bfbeb",
+  "changes": [
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS_BY_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_REGION_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.REGION",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT_PRIOR_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_CHANGE_ON_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_MONTH",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_QUARTER",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR_AT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_PRIOR_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.EVERY_REGION",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NORTH_ONLY",
+      "change": "added"
+    }
+  ]
+}

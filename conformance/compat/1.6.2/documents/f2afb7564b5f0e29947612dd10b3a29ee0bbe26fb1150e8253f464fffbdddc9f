@@ -1,0 +1,230 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "21db52da77f797c143421f0683a3d5ec7b1bbf72d61a8d36d204ac01326ecaf6",
+  "new_model_hash": "12d1ba4509472a3025ef8528592ab797c15ccdd141e44e5dbe22bacea5628a4e",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_BY_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.IS_OPEN",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PAIR_MARKER",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PAYLOAD",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PRICE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PRICE_BAND",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.RATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS_PLUS_ONE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.TOTAL_QUANTITY_FIELD",
+      "change": "added"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:DOUBLE_PRECISION_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ENGINE_SPECIFIC_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ESCAPED_LIKE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:HALF_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LATE_ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LEFT_ASSOCIATIVE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:MEDIAN_DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:NOTHING",
+      "change": "added"
+    },
+    {
+      "object": "metric:OPEN_PREFIX_ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PADDED_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:POSITIVE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:QUANTITY_AT_DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:QUANTITY_PER_NOTHING",
+      "change": "added"
+    },
+    {
+      "object": "metric:QUANTITY_PER_ORDER",
+      "change": "added"
+    },
+    {
+      "object": "metric:RANDOM_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REGEXP_OPEN_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ROUNDED_HALF_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ROUNDED_HALVES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:RUNNING_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SQUARED_RATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:STAR_SUM",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STATUS_PART_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:SUBQUERY_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_REFORMATTED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_LINE_PRICE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_OF_NULL",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_PRICE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_ROUNDED_TO_TENS",
+      "change": "added"
+    },
+    {
+      "object": "metric:TRY_CAST_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:UNPARSABLE_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

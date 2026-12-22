@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-54",
+      "message": "`coverage_field` `region` is not the field of a dimension with `grain`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/custom_extensions/0/data",
+        "line": 38,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

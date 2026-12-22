@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-76",
+      "message": "`periods` is 0, not a positive integer",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/4/custom_extensions/0/data",
+        "line": 48,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

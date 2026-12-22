@@ -1,0 +1,114 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "21db52da77f797c143421f0683a3d5ec7b1bbf72d61a8d36d204ac01326ecaf6",
+  "new_model_hash": "a10d513976e4146f12a709f3d270f8cc7c57afa06347409d825c888b47cc8e3d",
+  "changes": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ROUNDED_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:DOUBLE_PRECISION_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ENGINE_SPECIFIC_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ESCAPED_LIKE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:HALF_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LATE_ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LEFT_ASSOCIATIVE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:OPEN_PREFIX_ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:POSITIVE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:RANDOM_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REGEXP_OPEN_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ROUNDED_HALF_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ROUNDED_HALVES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:RUNNING_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STAR_SUM",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SUBQUERY_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_REFORMATTED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TRY_CAST_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:UNPARSABLE_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

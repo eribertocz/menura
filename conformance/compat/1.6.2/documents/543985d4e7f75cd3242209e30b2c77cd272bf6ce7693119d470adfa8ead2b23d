@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0D-01",
+      "message": "the name \"amount\\u{1}copy\" contains a control character (U+0000 to U+001F, or U+007F), which no identifier may contain",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/4/name",
+        "line": 21,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

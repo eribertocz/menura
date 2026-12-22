@@ -1,0 +1,194 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:expressions",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "positive_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "98253896fffa8426c505b8cd78eafa1b0a1658819e8abbe9c7608e0d7636271c",
+    "plan_hash": "3dc380a196d396ef94e8906771aa130a51c9589c01c3dd6abdf1c0b0bf1340e5",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "positive_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "metric:POSITIVE_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount` cannot be used (E0F-01): E0F-01 at bytes 17..17: expected ), found the end of the expression; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/5/expression",
+        "line": 36,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount * RANDOM())` cannot be used (E0F-02): E0F-02 at bytes 20..26: function RANDOM is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/6/expression",
+        "line": 38,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) + (SELECT 1)` cannot be used (E0F-01): E0F-01 at bytes 29..30: expected ), found 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/7/expression",
+        "line": 40,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(EPOCH(orders.ordered_on))` cannot be used (E0F-02): E0F-02 at bytes 4..9: function EPOCH is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/8/expression",
+        "line": 42,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(TRY_CAST(orders.status AS INTEGER))` cannot be used (E0F-02): E0F-02 at bytes 4..12: function TRY_CAST is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/9/expression",
+        "line": 44,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `COUNT(*) FILTER (WHERE REGEXP_LIKE(orders.status, '^O'))` cannot be used (E0F-02): E0F-02 at bytes 23..34: function REGEXP_LIKE is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/10/expression",
+        "line": 46,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `COUNT(*) FILTER (WHERE orders.status LIKE 'O!%' ESCAPE '!')` cannot be used (E0F-01): E0F-01 at bytes 48..54: expected ), found ESCAPE; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/11/expression",
+        "line": 48,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(*)` cannot be used (E0F-02): E0F-02 at bytes 0..6: * outside COUNT(*) is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/16/expression",
+        "line": 58,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(CAST(orders.amount AS DOUBLE PRECISION))` cannot be used (E0F-02): E0F-02 at bytes 26..42: CAST target type DOUBLE PRECISION is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/17/expression",
+        "line": 60,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) OVER (ORDER BY orders.order_id)` cannot be used (E_DEFERRED_WINDOWED_METRIC): E0F-02 at bytes 0..50: window functions are not part of version 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/18/expression",
+        "line": 62,
+        "column": 21
+      }
+    }
+  ]
+}

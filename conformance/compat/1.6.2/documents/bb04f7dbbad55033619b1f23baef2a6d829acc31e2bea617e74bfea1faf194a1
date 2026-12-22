@@ -1,0 +1,67 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `regions`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `calendar`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `orders_promotions` are not a declared key of `promotions`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/6/to_columns",
+        "line": 207,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0E-03",
+      "message": "relationship `employees_managers` relates `employees` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/10",
+        "line": 223,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_customers_wide` has 2 `from_columns` and 1 `to_columns`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/11",
+        "line": 228,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_by_day_calendar` refers to the summary dataset `orders_by_day`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/12/from",
+        "line": 234,
+        "column": 15
+      }
+    }
+  ]
+}

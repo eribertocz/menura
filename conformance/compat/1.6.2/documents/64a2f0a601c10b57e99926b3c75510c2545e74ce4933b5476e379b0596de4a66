@@ -1,0 +1,117 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-security-development",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"REGION\"\n    FROM \"menura_1_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"total_amount\"\nFROM \"menura_4_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "list",
+        "element": {
+          "kind": "text"
+        }
+      },
+      "value": [
+        "NORTH",
+        "SOUTH"
+      ]
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "aaaa7bdbe1d54972b970a4c4fc916d21c51ae7e6ce510cf37bebea3a3743c930",
+    "plan_hash": "e79be69e2df344079c711b5b78a521e0ced1f98282ac8b48c6b8a5222dded7a8",
+    "security_fingerprint": "efd594d3873bd80b69b778514e22973a8d31c8c16fbfdc49806f3c23ceeed55f",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SEC-3.2a",
+      "step": "E2",
+      "subject": "attribute:area_id",
+      "decision": "attribute ignored",
+      "reason": "the model does not declare the attribute, so no policy reads it"
+    }
+  ],
+  "warnings": []
+}

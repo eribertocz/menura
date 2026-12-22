@@ -1,0 +1,111 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-validity-range",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "date_open_end_balance",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ebf079d762c2aeb6b45c3d6a5cbca65b9d8f469c0779c0e2236862efac1f1d4c",
+    "plan_hash": "9fee6de28d559e4f2c8613a5458307e9467d91cbe4f2761ef031cfd3c34fa40f",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "date_open_end_balance",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:DATE_RANGES.CUSTOMER_ID",
+        "field:DATE_RANGES.VALID_FROM",
+        "field:DATE_RANGES.VALID_TO",
+        "metric:DATE_OPEN_END_BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

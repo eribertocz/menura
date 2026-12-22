@@ -1,0 +1,22 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "541580d8195428ee05f2d908f5d81a07b18fb0992f0c55d1d9382c951abb3838",
+  "new_model_hash": "8db2c75ed02dadb20ef50c1f21825c40b4ea3ef9dce91c117a79aa1dd4ccb381",
+  "changes": [
+    {
+      "object": "metric:AVERAGE_POSITIVE_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BALANCE_ABOVE_AVERAGE",
+      "change": "added"
+    }
+  ]
+}

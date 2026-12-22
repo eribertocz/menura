@@ -1,0 +1,15 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "WCAT-05",
+      "message": "`semantic_compiler.catalog_schema` is the former contract name; it is read as `menura.catalog_schema` until 1.0.0, so write `menura.catalog_schema` instead",
+      "location": {
+        "document": "catalog_schema",
+        "pointer": "/contract"
+      }
+    }
+  ]
+}

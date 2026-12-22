@@ -1,0 +1,186 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "389cbedb7ec8d7476bb43fbf3e168397e3c0669d7513169c79a15b5c6da83e66",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMER_TIERS",
+      "definition_hash": "6645ff0613292c48fd963d95b197da98f1440184136f1605c096dfc178fd5f42",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customer_tiers"
+      ]
+    },
+    {
+      "object": "dataset:VISITS",
+      "definition_hash": "fa0471ef27e9ddf4a6e99c491422ab641f7def36f02de433803157f1ff3948ee",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.visits"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:VISIT_TIER",
+      "definition_hash": "4da23cd5a46d153c55bcb3d3fc3cb621c6540f2bd4a35c777213f8049c0b77a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_TIERS",
+        "dataset:VISITS",
+        "field:CUSTOMER_TIERS.CUSTOMER_ID",
+        "field:VISITS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMER_TIERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_TIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER",
+      "definition_hash": "ce7744b7189a69dd7dcbd9eddca202fe0381e4f2a0437ff823bbb726bc21b31f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_TIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_FROM",
+      "definition_hash": "4c5eed1f704774383a7b394feb66f4e1571305ac5202fdaaae31ee08302b6862",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_TIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_TO",
+      "definition_hash": "86da69f4ebf09d0c1dd01eec500c11543625be972ee97278b6c5e4bdea324f1c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_TIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "definition_hash": "9ed4835819b8ec7f0b719e6ca28eb0af2a707b940536aff542bc4ce78cf98bfc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "definition_hash": "03eac96f7f3b4ddc084054dfea7533f8b809a38f7054e21dd882c31546fd13f5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:VISIT_COUNT",
+      "kind": "base",
+      "definition_hash": "81bf89b347f9e9809c60276d0edb201da765f469a2840b924dbcd1668569f067",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS",
+        "field:VISITS.VISIT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

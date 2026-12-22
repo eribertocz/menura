@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-01",
+      "message": "the filter `sales.quantity >` is not accepted: expected an expression, found the end of the expression",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": []
+}

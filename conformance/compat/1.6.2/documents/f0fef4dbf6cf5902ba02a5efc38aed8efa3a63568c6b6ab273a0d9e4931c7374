@@ -1,0 +1,56 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-37",
+      "message": "`twice_share` cannot be used: the model marks it unusable (E0C-37); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the metric reads another metric with AGG(…), but it is marked neither `derived`, `context` nor `window`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1",
+        "line": 21,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "AGG(total_billed) reads a metric, which only a model metric may do (DER-5.1.2)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/3/expression",
+        "line": 17,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the derived metric `twice_share` reads the metric at `/semantic_model/0/metrics/1`, which is unusable (E0C-37)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/2",
+        "line": 23,
+        "column": 9
+      }
+    }
+  ]
+}

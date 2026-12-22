@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_INVALID_QUERY",
+      "message": "the required member `nulls` is missing",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/rankings/0/order_by/0"
+      }
+    }
+  ],
+  "warnings": []
+}

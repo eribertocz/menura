@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-80",
+      "message": "the id \"orders\" is already declared by `dataset:CUSTOMERS` as \"Orders\"; ids are unique in the model, whatever their case",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/custom_extensions/0/data",
+        "line": 62,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

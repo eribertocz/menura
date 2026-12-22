@@ -1,0 +1,90 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "e642e10c42fb0b081fd01ec4c014786695beefdb5c75b7d6e178518c8a68206d",
+  "new_model_hash": "82852645f2880edbe8dad3e58029b15522e2f7954ddfbea88d4ccabc97ba7406",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_STORES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_SUPPLIERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.SUPPLIER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SUPPLIERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_REGION",
+      "change": "added"
+    },
+    {
+      "object": "policy:STORES.STORE_REGION",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SUPPLIERS.SUPPLIER_REGION",
+      "change": "removed"
+    }
+  ]
+}

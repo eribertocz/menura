@@ -1,0 +1,98 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "62bba1d6e9cd6befeb13ea42dbf2720e32da55222cac2c20f7968c0adc5b30f7",
+  "new_model_hash": "7cd6fcff57594e0441134c5145e5db2849ea42306b311a00fb2f35b61508d6f3",
+  "changes": [
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SCORES",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.PRODUCT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.RATING",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.UNITS",
+      "change": "added"
+    },
+    {
+      "object": "field:SCORES.PLAYER",
+      "change": "removed"
+    },
+    {
+      "object": "field:SCORES.SCORE",
+      "change": "removed"
+    },
+    {
+      "object": "field:SCORES.SCORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SCORES.TEAM",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BEST_SCORE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REVENUE",
+      "change": "added"
+    },
+    {
+      "object": "metric:REVENUE_PER_UNIT",
+      "change": "added"
+    },
+    {
+      "object": "metric:REVENUE_ROUNDED",
+      "change": "added"
+    },
+    {
+      "object": "metric:REVENUE_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:REVENUE_SHARE",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNITS",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.NOT_EAST",
+      "change": "added"
+    }
+  ]
+}

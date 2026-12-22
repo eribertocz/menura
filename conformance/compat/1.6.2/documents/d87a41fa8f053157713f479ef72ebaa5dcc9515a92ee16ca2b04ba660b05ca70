@@ -1,0 +1,151 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-context",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"billed\" AS \"BILLED\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"INVOICES_CUSTOMERS.CUSTOMER_ID\",\n      \"region\" AS \"INVOICES_CUSTOMERS.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"BILLED\",\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"INVOICES_CUSTOMERS.CUSTOMER_ID\",\n      \"INVOICES_CUSTOMERS.REGION\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"INVOICES_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"BILLED\",\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"INVOICES_CUSTOMERS.CUSTOMER_ID\",\n      \"INVOICES_CUSTOMERS.REGION\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"INVOICES_CUSTOMERS.REGION\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"INVOICES_CUSTOMERS.REGION\" AS \"dimension_1\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"billed\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"billed\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "billed",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "1f2595fb95ce23f99b90c57ed10497643752303c4f8ae0a356bb053fc1588339",
+    "plan_hash": "b29ab66cfd19acd9c9c26df18540c2529aeb1c1d5462bad92194a1428bba3d38",
+    "security_fingerprint": "faceca80cb17680ed7e76414ca277a3367877d395538ce9d3db1a1b82b7a6ed0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:INVOICES_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "billed",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are read as authenticated",
+      "reason": "grant_authenticated_to_all is true"
+    },
+    {
+      "code": "SEC-3.2",
+      "step": "E2",
+      "subject": "role:analyst",
+      "decision": "role ignored",
+      "reason": "the model does not declare the role, so it grants nothing"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:INVOICES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:INVOICES_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of INVOICES without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:INVOICES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship INVOICES_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:INVOICES_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    }
+  ]
+}

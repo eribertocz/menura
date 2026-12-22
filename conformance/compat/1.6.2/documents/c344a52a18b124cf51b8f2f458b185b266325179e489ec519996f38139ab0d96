@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0C-02",
+      "message": "the entry uses the former namespace `semantic_compiler`; it is read as ours until 1.0.0, so write `\"namespace\": \"menura\"` instead",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/0/data",
+        "line": 21,
+        "column": 19
+      }
+    }
+  ]
+}

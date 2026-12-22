@@ -1,0 +1,178 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"invoice_date\" AS \"INVOICE_DATE\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"INVOICE_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"INVOICE_DATE\"\n    FROM \"menura_2_filter\"\n    WHERE (\"INVOICE_DATE\" >= CAST($1 AS DATE)) AND (\"INVOICE_DATE\" <= CAST($2 AS DATE))\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"INVOICE_DATE\") AS DATE) AS \"dimension_1\",\n      CAST(COUNT(DISTINCT \"CUSTOMER_ID\") AS BIGINT) AS \"metric_1_component_1\",\n      CAST(COUNT(DISTINCT \"CUSTOMER_ID\") AS BIGINT) AS \"metric_2_component_1\"\n    FROM \"menura_3_filter\"\n    GROUP BY 1\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"invoice_date\" AS \"INVOICE_DATE\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_6_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"INVOICE_DATE\"\n    FROM \"menura_5_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_7_window\" AS (\n    SELECT\n      \"menura_rows\".\"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura_rows\".\"INVOICE_DATE\" AS \"INVOICE_DATE\",\n      \"menura_keys\".\"menura.key\" AS \"menura.period\"\n    FROM \"menura_6_filter\" AS \"menura_rows\"\n    CROSS JOIN (SELECT DISTINCT \"dimension_1\" AS \"menura.key\", CAST(date_trunc('month', \"dimension_1\") AS DATE) AS \"menura.key_start\" FROM \"menura_4_aggregate\" WHERE \"dimension_1\" IS NOT NULL) AS \"menura_keys\"\n    WHERE \"menura_rows\".\"INVOICE_DATE\" IS NOT NULL AND ((date_part('year', \"menura_keys\".\"menura.key_start\") * 12 + date_part('month', \"menura_keys\".\"menura.key_start\")) - (date_part('year', CAST(date_trunc('month', \"menura_rows\".\"INVOICE_DATE\") AS DATE)) * 12 + date_part('month', CAST(date_trunc('month', \"menura_rows\".\"INVOICE_DATE\") AS DATE)))) BETWEEN 0 AND 2\n  ),\n  \"menura_8_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"menura.period\") AS DATE) AS \"dimension_1\",\n      CAST(COUNT(DISTINCT \"CUSTOMER_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_7_window\"\n    GROUP BY 1\n  ),\n  \"menura_9_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_8_aggregate\"\n  ),\n  \"menura_10_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE CAST(0 AS BIGINT) END AS \"context_1_component_1\"\n    FROM \"menura_4_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_9_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_11_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"invoice_date\",\n      \"metric_1_component_1\" AS \"buyer_count\",\n      \"context_1_component_1\" AS \"buyers_trailing\"\n    FROM \"menura_10_lookup\"\n  )\nSELECT\n  \"invoice_date\",\n  \"buyer_count\",\n  \"buyers_trailing\"\nFROM \"menura_11_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2025-01-01"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-12-31"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "invoice_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "buyer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "buyers_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "535587d40716057d35d4b3ae9a87bede0644059a187307402249c11a3ba72f4e",
+    "plan_hash": "cb9a266dd08ad62611d43d6829feeeea36918fd9fdb1727267ddb6ad72f5aead",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "invoice_date",
+      "model_inputs": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "buyer_count",
+      "model_inputs": [
+        "field:INVOICES.CUSTOMER_ID",
+        "metric:BUYER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "buyers_trailing",
+      "model_inputs": [
+        "field:INVOICES.CUSTOMER_ID",
+        "field:INVOICES.INVOICE_DATE",
+        "metric:BUYERS_TRAILING",
+        "metric:BUYER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:BUYERS_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of BUYER_COUNT over 3 periods of grain month: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `invoices_segments` are not a declared key of `segments`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 73,
+        "column": 21
+      }
+    }
+  ]
+}

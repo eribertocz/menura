@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-03",
+      "message": "`on_division_by_zero` is null, not the string `null` or `error`",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics/2/nonportable_extensions/0/data",
+        "line": 40,
+        "column": 15
+      }
+    }
+  ],
+  "warnings": []
+}

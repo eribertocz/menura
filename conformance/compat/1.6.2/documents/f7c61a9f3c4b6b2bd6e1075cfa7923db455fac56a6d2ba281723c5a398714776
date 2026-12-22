@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0C-01",
+      "message": "the COMMON entry is kept and not interpreted: its data is not valid JSON (EOF while parsing a value at line 1 column 37)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/0/custom_extensions/0/data",
+        "line": 40,
+        "column": 19
+      }
+    }
+  ]
+}

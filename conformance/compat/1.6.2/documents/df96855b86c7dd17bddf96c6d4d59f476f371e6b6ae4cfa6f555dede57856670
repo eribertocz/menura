@@ -1,0 +1,70 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "1cbd20b5de783fa76bcb0bd16633ed5cf4ab19c9d24fdffa86920cfad672d59e",
+  "new_model_hash": "17da977fad546cf574355a436199d3db9a345407e51304d5b31dcbdeb8201ccd",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "changed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_BY_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_CONDITION",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_TO",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_MISSING",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.BROKEN_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.BROKEN_FLAG",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.BROKEN_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.BROKEN_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_DAY",
+      "change": "removed"
+    }
+  ]
+}

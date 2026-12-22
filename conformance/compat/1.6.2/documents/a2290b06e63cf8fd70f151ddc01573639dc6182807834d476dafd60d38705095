@@ -1,0 +1,20 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_NAME_NOT_FOUND",
+      "message": "`FILE` does not name a field or metric of the model; check the name and how it is written",
+      "location": {
+        "document": "query",
+        "pointer": "/sql",
+        "line": 1,
+        "column": 8
+      },
+      "alternatives": [
+        "field:SALES.ﬁLE"
+      ]
+    }
+  ],
+  "warnings": []
+}

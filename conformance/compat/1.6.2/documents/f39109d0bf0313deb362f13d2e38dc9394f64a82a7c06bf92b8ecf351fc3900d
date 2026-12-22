@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0D-01",
+      "message": "`ORDER_ID` is named earlier in this key; a key names each field once, and names equal after normalization are the same name",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/unique_keys/0/1",
+        "line": 12,
+        "column": 34
+      }
+    }
+  ],
+  "warnings": []
+}

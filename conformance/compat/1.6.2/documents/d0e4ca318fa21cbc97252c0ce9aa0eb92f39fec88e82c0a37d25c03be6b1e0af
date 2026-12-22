@@ -1,0 +1,27 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-02",
+      "message": "no window type defines the key `size`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/4/custom_extensions/0/data",
+        "line": 48,
+        "column": 19
+      }
+    },
+    {
+      "code": "E0C-03",
+      "message": "`type` is \"rolling\", not `cumulative` or `trailing`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/4/custom_extensions/0/data",
+        "line": 48,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

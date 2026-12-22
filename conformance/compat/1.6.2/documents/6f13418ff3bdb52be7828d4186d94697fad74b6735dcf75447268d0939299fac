@@ -1,0 +1,22 @@
+version: "0.3.0.dev0"
+name: e0_references_development_key_names_a_field_twice_001
+description: Development-line model whose primary key names the field order_id twice with the same spelling, which the schema's uniqueItems also forbids
+nonportable_extensions:
+  - vendor_name: COMMON
+    data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
+datasets:
+  - name: orders
+    source: shop.orders
+    primary_key: [order_id, order_id]
+    fields:
+      - name: order_id
+        expression: {sql: order_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: status
+        expression: {sql: status}
+      - name: amount
+        expression: {sql: amount}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}

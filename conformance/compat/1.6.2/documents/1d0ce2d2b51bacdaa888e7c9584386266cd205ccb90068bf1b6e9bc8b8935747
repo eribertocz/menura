@@ -1,0 +1,135 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:ctx-share",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"STATUS\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND (\"STATUS\" <> 'void')\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STATUS\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"STATUS\"\n    FROM \"menura_4_scan\"\n    WHERE TRUE AND (\"STATUS\" <> 'void')\n  ),\n  \"menura_6_aggregate\" AS (\n    SELECT\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_5_filter\"\n  ),\n  \"menura_7_present\" AS (\n    SELECT\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_6_aggregate\"\n  ),\n  \"menura_8_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_3_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_7_present\" AS \"menura_context\" ON TRUE\n  ),\n  \"menura_9_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"status\",\n      \"metric_1_component_1\" AS \"sales\",\n      CAST(CASE WHEN CAST(\"context_1_component_1\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_2_component_1\" AS DOUBLE) / CAST(\"context_1_component_1\" AS DOUBLE) END AS DOUBLE) AS \"sales_share_of_all\"\n    FROM \"menura_8_lookup\"\n  )\nSELECT\n  \"status\",\n  \"sales\",\n  \"sales_share_of_all\"\nFROM \"menura_9_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_share_of_all",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "2562f453de219a7dd6be758b52ce8918c75320188b27480a3d4069f466ea882e",
+    "plan_hash": "75ba61edb4ce412f7bf7541daabe72225bbaeeee24f285aa794cb7da487fc3ed",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "output": "sales_share_of_all",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_SHARE_OF_ALL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_SHARE_OF_ALL",
+      "decision": "context query",
+      "reason": "share_of_total of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,54 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "a3afeefa12da567ac2a6bbd3e88c39f3fd2fee5b2e89e1523e50c8a4eabb2a89",
+  "new_model_hash": "bed2967644a4d68c18dd9fa66f72cd89b05ac731c50335d1065b663d2dbdce21",
+  "changes": [
+    {
+      "object": "dataset:OPEN_ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:OPEN_ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:OPEN_ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:OPEN_ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_LOWER_QUOTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_MIXED_CASE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_QUOTED",
+      "change": "added"
+    }
+  ]
+}

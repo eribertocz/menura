@@ -1,0 +1,26 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-02",
+      "message": "`overflowing_amount` cannot be used: the model marks it unusable (E0F-02); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) * 1e400` cannot be used (E0F-02): E0F-02 at bytes 21..26: number 1e400 is not a finite float; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1/expression",
+        "line": 30,
+        "column": 21
+      }
+    }
+  ]
+}

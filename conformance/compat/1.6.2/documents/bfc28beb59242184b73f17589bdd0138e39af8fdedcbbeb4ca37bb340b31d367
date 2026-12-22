@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_NAME_NOT_FOUND",
+      "message": "`other.sales` does not name a dataset of the model; check the name and how it is written",
+      "location": {
+        "document": "query",
+        "pointer": "/sql",
+        "line": 1,
+        "column": 42
+      }
+    }
+  ],
+  "warnings": []
+}

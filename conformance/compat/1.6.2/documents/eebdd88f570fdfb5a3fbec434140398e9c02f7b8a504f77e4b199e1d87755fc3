@@ -1,0 +1,98 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "total_refund",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "5e9e69dc2b3f7a4dae843d5a872d6a66526b5e9a27da873493744d05b7c19bc0",
+    "plan_hash": "8d20ee03fdda8a2a94da8712ec1e3f3a71ba2b991fd54ad6d8fc84116410ca06",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "total_refund",
+      "model_inputs": [
+        "field:RETURNS.REFUND",
+        "metric:TOTAL_REFUND"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        },
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:SALES.not_voided",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of SALES are visible; reaches RETURNS"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:SALES.region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of SALES are visible; reaches RETURNS"
+    }
+  ],
+  "warnings": []
+}

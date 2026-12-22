@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "ESEC-01",
+      "message": "attribute `regions`, item 1: the value is not a JSON string, as `text` requires",
+      "location": {
+        "document": "security_context",
+        "pointer": "/attributes/regions/1"
+      }
+    }
+  ],
+  "warnings": []
+}

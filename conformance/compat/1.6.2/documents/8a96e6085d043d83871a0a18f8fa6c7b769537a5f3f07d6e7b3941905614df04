@@ -1,0 +1,128 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"region\" AS \"REGION\",\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_6_filter\" AS (\n    SELECT\n      \"REGION\",\n      \"STORE_ID\"\n    FROM \"menura_5_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_7_related\" AS (\n    SELECT\n      \"STORE_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_4_scan\"\n    GROUP BY 1\n  ),\n  \"menura_8_visible\" AS (\n    SELECT\n      \"STORE_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_6_filter\"\n    GROUP BY 1\n  ),\n  \"menura_9_semijoin\" AS (\n    SELECT\n      \"menura_row\".\"CUSTOMER_ID\",\n      \"menura_row\".\"STORE_ID\"\n    FROM \"menura_3_scan\" AS \"menura_row\"\n    JOIN \"menura_7_related\" AS \"menura_related\" ON \"menura_row\".\"STORE_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_8_visible\" AS \"menura_visible\" ON \"menura_row\".\"STORE_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_10_related\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_2_scan\"\n    GROUP BY 1\n  ),\n  \"menura_11_visible\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_9_semijoin\"\n    GROUP BY 1\n  ),\n  \"menura_12_semijoin\" AS (\n    SELECT\n      \"menura_row\".\"AMOUNT\",\n      \"menura_row\".\"CUSTOMER_ID\"\n    FROM \"menura_1_scan\" AS \"menura_row\"\n    JOIN \"menura_10_related\" AS \"menura_related\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_11_visible\" AS \"menura_visible\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_13_aggregate\" AS (\n    SELECT\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_12_semijoin\"\n  ),\n  \"menura_14_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"order_total\"\n    FROM \"menura_13_aggregate\"\n  )\nSELECT\n  \"order_total\"\nFROM \"menura_14_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "list",
+        "element": {
+          "kind": "text"
+        }
+      },
+      "value": [
+        "SOUTH"
+      ]
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "order_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "77c1b7d80b93a83c76446d653b576c23a4ec6c53ecf7d8ab02530a6a229bc453",
+    "plan_hash": "11cdd0ed2227cd41e8d54176b618347a609717178e40e9883d4dc38776d387dc",
+    "security_fingerprint": "868274818bbf80ad9e312bc89fe83d9bcbe4f518488744e0c3af8376bd26ddd9",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "order_total",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:ORDER_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:STORES.stores_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of STORES are visible; reaches ORDERS"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `lines` to `suppliers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/6",
+        "line": 79,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `visits_zones` are not a declared key of `zones`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/9/to_columns",
+        "line": 224,
+        "column": 21
+      }
+    }
+  ]
+}

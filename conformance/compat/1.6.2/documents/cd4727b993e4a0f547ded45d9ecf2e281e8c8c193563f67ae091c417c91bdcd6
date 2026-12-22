@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_NO_ANCHOR",
+      "message": "no dataset of the dimensions reaches the datasets of all the others through the relationships you may use; query dimensions of datasets that one of them reaches",
+      "location": {
+        "document": "query",
+        "pointer": "/query/dimensions"
+      }
+    }
+  ],
+  "warnings": []
+}

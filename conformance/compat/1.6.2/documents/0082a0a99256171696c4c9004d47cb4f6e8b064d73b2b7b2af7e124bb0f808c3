@@ -1,0 +1,547 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "4054a252c70983d961fa4939ba68174e13c3b693b16c5ae96f304e514de6eda9",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "1858d7e0716eddb8606febbfb92206bcd6563cba327d008f58f5ed9e9456f842",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "8243299225116c893fb20c630a732613a47dd4d6972d07e6bae185b6e36e0e50",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders",
+        "shop.orders_monthly"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_MONTHLY",
+      "definition_hash": "0f0bb1780e1e8206fcb293fa1e8b040f8c454f34181689dfb5d4075d080e06e1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DAY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_day"
+        }
+      ],
+      "security_policies": [],
+      "sources": [
+        "shop.orders_monthly"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "95bb5e1f2133b7cfd1d9b8a11b2611ad81cff0130b1045919d26e9498557172a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "definition_hash": "6c238f23c2bb1f981b171a9e47ba727ca34f34b52c535ce461de77e6d3a89d55",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.suppliers"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:CUSTOMERS_STORES",
+      "definition_hash": "583c3e4e8e2928c90c8d3c69d76023b7f2870319326030ff191fe2dfac89cac2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_PICKUP_STORES",
+      "definition_hash": "c6de091628281e6fecc6ac6633578964dc423176d33e90df379d6c6af3b343d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:ORDERS.PICKUP_STORE_ID",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "pickup_store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_STORES",
+      "definition_hash": "ff4663ad879adf136858876de8b48ed4c40820ad81da7d7e6ff79907b364f7d8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:ORDERS.STORE_ID",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "definition_hash": "f20876bcd5cb513869f20eec86eee7e38f8dbaed8ec54dce7cc57efbb0f1348b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "9ca6dd50e398492626cbd5886188ca7d9f5aac13f28eae2fb90e240047839141",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "definition_hash": "c5c030cff340753117b293b50b4613bd6f356da066bd63949cfdab8d7c2dc954",
+      "usable": false,
+      "query_error_code": "E0D-03",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.MARGIN",
+      "definition_hash": "9b9771c536a13f8a579fb64a4e9f8ae284c780ae5dea89273a43ed7bc9555ea9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "margin"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_DAY",
+      "definition_hash": "adcb9e0a1e090cfbc66bda5c67283d85ee617354c18490c07340034e79ebb3cb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.PAYLOAD",
+      "definition_hash": "a7276828fbb9f058392c7c139062184ad3c6f264fd408aa87866f118e8c39a6d",
+      "usable": false,
+      "query_error_code": "E0F-04",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "payload"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.PICKUP_STORE_ID",
+      "definition_hash": "b2e8e810d053a06bdbf786e5ec999a0126854c415bdac5e8b53c7fc68d555b44",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "pickup_store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.SHIPPED_AT",
+      "definition_hash": "9574c511aa957cd8952b9168316e79802c18ca7296e4a16df97e27ff781d78cc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "shipped_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.ORDER_MONTH",
+      "definition_hash": "66f8f6ab65040b5b412609d7adf5a72b6a9872f80b8f2a0ef84c3172434573f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_MONTHLY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DAY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_day"
+        },
+        {
+          "source": "shop.orders_monthly",
+          "column": "order_month"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.TOTAL_AMOUNT",
+      "definition_hash": "198112e45f9efc58a85da50d6727e21fad5691f20283c99023e6cbec27973eac",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_MONTHLY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DAY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_day"
+        },
+        {
+          "source": "shop.orders_monthly",
+          "column": "total_amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.CITY",
+      "definition_hash": "e8173c89b09bc33a149b6049128418892bd6ae311f4992e27ca5127faf068c87",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "city"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "definition_hash": "bc928a9e0698793e474eb4e66b2878b0e11e8a2868bcf3f0665ddfabc3d111a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:STORE_COUNT",
+      "kind": "base",
+      "definition_hash": "032076e5d2660ead61862fdaf31e2dbb3bf34adda28fdc63bfcf2e4f6bc61535",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SUPPLIER_COUNT",
+      "kind": "base",
+      "definition_hash": "ff8ca1e9717f8f0903aa919634dee44445b470d860a3dcf59d9967a34b8fc10d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.SUPPLIER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_DISCOUNT",
+      "kind": "base",
+      "definition_hash": "a15cf760c15540b577ac6fb4a9fa11be43f202743103129129c5c49449d1443f",
+      "usable": false,
+      "query_error_code": "E0D-03",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.DISCOUNT"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_MARGIN",
+      "kind": "base",
+      "definition_hash": "45f0411f43c86973287507652854b9b0d88b429857e0f1e99ddd7a5e33abf125",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.MARGIN"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "margin"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

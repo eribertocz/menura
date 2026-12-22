@@ -1,1 +1,4 @@
-[]
+- {case: cat-state-not-json-001, release: 1.7.0, rule: PLN-5.5}
+- {case: e0-left-out-required-function-001, release: 1.7.0, rule: E0F-12.1}
+- {case: pln-audit-not-admitted-001, release: 1.7.0, rule: PLN-5.5}
+- {case: sec-not-json-001, release: 1.7.0, rule: PLN-5.5}

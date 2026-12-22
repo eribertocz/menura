@@ -1,0 +1,242 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+  "new_model_hash": "87063f3a133a56c0a2eaa11727f6306416652ae052ec3cb47c0f0baf1ec01693",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:TARGETS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:RETURNS_SALES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALES_TARGETS",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PAID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PAID_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CHANNEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.ENTERED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.TEAM_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.TARGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_YEAR_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:PAID_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TEAM_PER_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_PAID",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_TARGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:INVOICES.REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.CHANNEL_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.NOT_VOIDED",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.TEAM_SCOPE",
+      "change": "removed"
+    }
+  ]
+}

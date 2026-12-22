@@ -1,0 +1,102 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "f313a307da7f3701222ac2b4699801e928495022b5068397e810f0549566ecd9",
+  "new_model_hash": "475a5085508abd079fec99bcd02e73381b41169af4e1b849d381fe4f3ad190b3",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LOWEST_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

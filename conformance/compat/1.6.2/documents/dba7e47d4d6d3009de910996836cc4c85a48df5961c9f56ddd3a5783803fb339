@@ -1,0 +1,115 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"channel\" AS \"CHANNEL\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CHANNEL\",\n      \"REGION\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CHANNEL\",\n      \"REGION\"\n    FROM \"menura_2_filter\"\n    WHERE \"REGION\" = CAST($1 AS VARCHAR)\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"AMOUNT\" AS \"AMOUNT\",\n      \"CHANNEL\" AS \"CHANNEL\",\n      \"REGION\" AS \"REGION\",\n      CAST(CAST(upper(\"CHANNEL\") AS VARCHAR) AS VARCHAR) AS \"menura.dimension_1\"\n    FROM \"menura_3_filter\"\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"menura.dimension_1\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_4_project\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"c\",\n      \"metric_1_component_1\" AS \"amount\"\n    FROM \"menura_5_aggregate\"\n  ),\n  \"menura_7_sort\" AS (\n    SELECT\n      \"c\",\n      \"amount\"\n    FROM \"menura_6_project\"\n    ORDER BY \"c\" ASC NULLS LAST\n  )\nSELECT\n  \"c\",\n  \"amount\"\nFROM \"menura_7_sort\"\nORDER BY \"c\" ASC NULLS LAST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "NORTH"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "c",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "b3c011b6d40b83a6aeff8002ad672887cc07d1b7bf97f3e8cf53310b6fcea3fd",
+    "plan_hash": "63bc953e649df47867039d2fd42c227b25eaa2e1de0be4ede30ec41485867239",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "c",
+      "model_inputs": [
+        "field:SALES.CHANNEL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "amount",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:SALES.REGION"
+      ],
+      "operator": "=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

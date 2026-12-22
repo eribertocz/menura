@@ -1,0 +1,130 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "eacfc6ccfb485e58b004bc196485e44c6c62edb178e2f46fba1e82d8339d49f6",
+  "new_model_hash": "1a389a503f226ed9921a84d72c676d587a152290cff80d621985854d4320ecff",
+  "changes": [
+    {
+      "object": "dataset:DAILY_VIEW",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_DAILY",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_SOUTH",
+      "change": "removed"
+    },
+    {
+      "object": "field:DAILY_VIEW.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:DAILY_VIEW.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_DAILY.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_DAILY.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_DAILY.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_DAILY.TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_SOUTH.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_SOUTH.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_SOUTH.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_SOUTH.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.ALL_ROWS",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.NORTH_ONLY",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES_SOUTH.SOUTH_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES_SOUTH.SOUTH_ONLY",
+      "change": "removed"
+    }
+  ]
+}

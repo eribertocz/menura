@@ -1,0 +1,205 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-overlap",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"visited_at\" AS \"VISITED_AT\",\n      \"visit_id\" AS \"VISIT_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"VISIT_TIER.CUSTOMER_ID\",\n      \"tier\" AS \"VISIT_TIER.TIER\",\n      \"tier_from\" AS \"VISIT_TIER.TIER_FROM\",\n      \"tier_to\" AS \"VISIT_TIER.TIER_TO\"\n    FROM \"shop\".\"customer_tiers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      \"menura.row_identity\",\n      \"VISIT_TIER.CUSTOMER_ID\",\n      \"VISIT_TIER.TIER\",\n      \"VISIT_TIER.TIER_FROM\",\n      \"VISIT_TIER.TIER_TO\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON (\"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"VISIT_TIER.CUSTOMER_ID\") AND (\"menura_2_scan\".\"VISIT_TIER.TIER_FROM\" IS NOT NULL) AND (\"menura_2_scan\".\"VISIT_TIER.TIER_FROM\" <= \"menura_1_scan\".\"VISITED_AT\") AND ((\"menura_2_scan\".\"VISIT_TIER.TIER_TO\" IS NULL OR \"menura_1_scan\".\"VISITED_AT\" <= \"menura_2_scan\".\"VISIT_TIER.TIER_TO\"))\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      \"menura.row_identity\",\n      \"VISIT_TIER.CUSTOMER_ID\",\n      \"VISIT_TIER.TIER\",\n      \"VISIT_TIER.TIER_FROM\",\n      \"VISIT_TIER.TIER_TO\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"VISIT_ID\", \"VISIT_TIER.TIER\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"VISIT_ID\" AS \"dimension_1\",\n      \"VISIT_TIER.TIER\" AS \"dimension_2\",\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1, 2\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"visit_id\",\n      \"dimension_2\" AS \"tier\",\n      \"metric_1_component_1\" AS \"visit_count\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"visit_id\",\n  \"tier\",\n  \"visit_count\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "visit_id",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "tier",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "visit_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "42bc601f4069f16a9ddc0a2069e00df85be1a7f08d5ad8ba2476f9f0310be891",
+    "plan_hash": "a171f30b6b010fcf41aade784bb26d418bd502b3a6023247a0e7929ca9945f32",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "visit_id",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "tier",
+      "model_inputs": [
+        "field:CUSTOMER_TIERS.TIER",
+        "field:CUSTOMER_TIERS.TIER_FROM",
+        "field:CUSTOMER_TIERS.TIER_TO",
+        "field:VISITS.VISITED_AT",
+        "relationship:VISIT_TIER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visit_count",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:VISITS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:VISIT_TIER",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of VISITS without a visible match in CUSTOMER_TIERS falls into the NULL group of the dimensions read through it, and so does a row whose time no version covers (VAL-2.10)"
+    },
+    {
+      "code": "VAL-2.8",
+      "step": "E4",
+      "subject": "relationship:VISIT_TIER",
+      "decision": "temporal join",
+      "reason": "a row of VISITS matches the versions of CUSTOMER_TIERS in population TIER_HISTORY that cover its field VISITED_AT"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:VISITS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing population evidence for population TIER_HISTORY of temporal relationship VISIT_TIER (E5-3.2a, VAL-2.14)"
+    }
+  ],
+  "warnings": []
+}

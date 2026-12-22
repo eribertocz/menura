@@ -1,0 +1,322 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "2fe67837ba0478bc6921d8d5d4f130e047de9c88151384e19d9b9778f44947a5",
+  "new_model_hash": "438baee847069256e8d6e2c6423e2b2f8559253fdf2daf2b635376d54a57e9df",
+  "changes": [
+    {
+      "object": "dataset:CITIES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:EVENTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:LINES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:PEOPLE",
+      "change": "added"
+    },
+    {
+      "object": "dataset:PRODUCTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:REFUNDS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:TEAMS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:VENUES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:WAREHOUSES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ZONES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CUSTOMERS_STORES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:EVENTS_VENUES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:LINES_PRODUCTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:LINES_WAREHOUSES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:PEOPLE_TEAMS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:PRODUCTS_SUPPLIERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:REFUNDS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:TEAMS_LEADS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:VENUES_CITIES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:VISITS_ZONES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:WAREHOUSES_SUPPLIERS",
+      "change": "added"
+    },
+    {
+      "object": "field:CITIES.CITY_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CITIES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.STORE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:EVENTS.EVENT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:EVENTS.VENUE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.LINE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.PRODUCT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.WAREHOUSE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "field:PEOPLE.PERSON_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:PEOPLE.TEAM_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:PRODUCTS.PRODUCT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:PRODUCTS.SUPPLIER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:REFUNDS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:REFUNDS.REFUND_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SUPPLIERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:TEAMS.LEAD_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:TEAMS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:TEAMS.TEAM_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VENUES.CITY_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VENUES.OPENED_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:VENUES.VENUE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.ZONE_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:WAREHOUSES.SUPPLIER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:WAREHOUSES.WAREHOUSE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ZONES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ZONES.ZONE_CODE",
+      "change": "added"
+    },
+    {
+      "object": "metric:CUSTOMER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:EVENT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:LINE_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:PERSON_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:REFUND_TOTAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:CITIES.CITIES_CITY_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMERS_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.ORDERS_NOT_VOID",
+      "change": "removed"
+    },
+    {
+      "object": "policy:STORES.STORES_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SUPPLIERS.SUPPLIERS_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:TEAMS.TEAMS_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:VENUES.VENUES_OPENED_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:ZONES.ZONES_REGION_SCOPE",
+      "change": "added"
+    }
+  ]
+}

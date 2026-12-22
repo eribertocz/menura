@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-02",
+      "message": "the filter `SUM(sales.quantity) OVER (PARTITION BY sales.region) > 1 AND RANDOM() > 0` is not accepted: function RANDOM is outside the accepted subset",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": []
+}

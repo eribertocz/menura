@@ -1,0 +1,92 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"quantity\" AS \"QUANTITY\",\n      \"region\" AS \"REGION\",\n      \"team_id\" AS \"TEAM_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"QUANTITY\",\n      \"REGION\",\n      \"TEAM_ID\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(SUM(\"TEAM_ID\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"QUANTITY\") AS HUGEINT) AS \"metric_1_component_2\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      CAST(CASE WHEN CAST(\"metric_1_component_2\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_1_component_1\" AS DOUBLE) / CAST(\"metric_1_component_2\" AS DOUBLE) END AS DOUBLE) AS \"team_per_quantity\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"team_per_quantity\"\nFROM \"menura_4_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "team_per_quantity",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ec5cde414bbf404a132bcc70691da9a01dd8d008352fe25a4b20872055672a01",
+    "plan_hash": "aa76e8231d578ecc47e34de61f94576c4d31a71734a69278a6abdc5295b8c0e6",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "team_per_quantity",
+      "model_inputs": [
+        "field:SALES.QUANTITY",
+        "field:SALES.TEAM_ID",
+        "metric:TEAM_PER_QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,133 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "e0_references_identifiers",
+        "description": "Model whose metric expressions refer to datasets and fields with quoted and unquoted names, and a metric named like a dataset",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"analyst\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "orders",
+            "source": "shop.orders",
+            "primary_key": [
+              "order_id"
+            ],
+            "fields": [
+              {
+                "name": "order_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "order_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "status",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "status"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "amount",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "amount"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "total_quoted",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(\"ORDERS\".\"AMOUNT\")"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total_mixed_case",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(Orders.Amount)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total_lower_quoted",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(\"orders\".amount)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "orders",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(orders.order_id)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

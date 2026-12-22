@@ -1,0 +1,48 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-34",
+      "message": "the derived metrics depend on each other: collection_rate → uncollected_rate → collection_rate",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/2/custom_extensions/0/data",
+        "line": 44,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    },
+    {
+      "code": "W0C-41",
+      "message": "the dataset `invoices` has no `access`; it is inaccessible",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 6,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0C-41",
+      "message": "the dataset `customers` has no `access`; it is inaccessible",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 18,
+        "column": 9
+      }
+    }
+  ]
+}

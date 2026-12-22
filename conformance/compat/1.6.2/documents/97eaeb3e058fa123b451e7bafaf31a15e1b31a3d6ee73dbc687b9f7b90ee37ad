@@ -1,0 +1,94 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "8f79af5be381b4082379572b7cea81147748aa6b4ecbd393d0f74d68680305b6",
+  "new_model_hash": "eacfc6ccfb485e58b004bc196485e44c6c62edb178e2f46fba1e82d8339d49f6",
+  "changes": [
+    {
+      "object": "dataset:REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_MIRROR",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_OPEN",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_SOUTH",
+      "change": "added"
+    },
+    {
+      "object": "field:REGIONS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_OPEN.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_OPEN.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_OPEN.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_OPEN.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_SOUTH.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_SOUTH.COST",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_SOUTH.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_SOUTH.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES_SOUTH.SOUTH_ALL",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES_SOUTH.SOUTH_ONLY",
+      "change": "added"
+    }
+  ]
+}

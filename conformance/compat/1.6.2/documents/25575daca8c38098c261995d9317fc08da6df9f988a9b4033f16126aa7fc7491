@@ -1,0 +1,37 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-05",
+      "message": "extension key on a model: `business` is valid only on a dataset or a field or a dataset metric or a metric",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/custom_extensions/0/data",
+        "line": 7,
+        "column": 15
+      }
+    },
+    {
+      "code": "E0C-47",
+      "message": "`access.roles` lists the role `analyst`, which security_context does not declare",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/0/data",
+        "line": 30,
+        "column": 19
+      }
+    },
+    {
+      "code": "E0C-47",
+      "message": "`access.roles` lists the role `analyst`, which security_context does not declare; the `roles` of item 0 of `row_access` lists the role `analyst`, which security_context does not declare",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/custom_extensions/0/data",
+        "line": 62,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

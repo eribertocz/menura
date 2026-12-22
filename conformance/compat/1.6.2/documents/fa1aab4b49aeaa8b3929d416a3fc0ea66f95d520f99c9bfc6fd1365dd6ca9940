@@ -1,0 +1,184 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:ctx-prior",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"ordered_at\" AS \"ORDERED_AT\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDERED_AT\"\n    FROM \"menura_1_scan\"\n    WHERE (\"ORDERED_AT\" >= CAST(CAST($1 AS DATE) AS TIMESTAMP) AT TIME ZONE CAST($2 AS VARCHAR)) AND (\"ORDERED_AT\" < CAST(CAST($3 AS DATE) AS TIMESTAMP) AT TIME ZONE CAST($2 AS VARCHAR))\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      date_trunc('quarter', \"ORDERED_AT\" AT TIME ZONE CAST($2 AS VARCHAR)) AT TIME ZONE CAST($2 AS VARCHAR) AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"metric_2_component_1\" AS \"metric_2_component_1\",\n      CAST(CAST(((\"dimension_1\" AT TIME ZONE CAST($2 AS VARCHAR)) + to_years(CAST(-CAST(1 AS HUGEINT) AS INTEGER))) AT TIME ZONE CAST($2 AS VARCHAR) AS TIMESTAMP WITH TIME ZONE) AS TIMESTAMP WITH TIME ZONE) AS \"context_1_shifted_time\",\n      CAST(TRUE AS BOOLEAN) AS \"context_1_time_present\"\n    FROM \"menura_3_aggregate\"\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"ordered_at\" AS \"ORDERED_AT\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_6_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDERED_AT\"\n    FROM \"menura_5_scan\"\n    WHERE ((\"ORDERED_AT\" >= CAST(CAST(CAST(date_trunc('quarter', CAST($1 AS DATE)) AS DATE) + to_years(CAST(-CAST(1 AS HUGEINT) AS INTEGER)) AS DATE) AS TIMESTAMP) AT TIME ZONE CAST($2 AS VARCHAR)) AND (\"ORDERED_AT\" < CAST(CAST(CAST(CAST(date_trunc('quarter', CAST($4 AS DATE)) AS DATE) + to_years(CAST(-CAST(1 AS HUGEINT) AS INTEGER)) AS DATE) + to_months(CAST(1 AS INTEGER) * 3) AS DATE) AS TIMESTAMP) AT TIME ZONE CAST($2 AS VARCHAR)))\n  ),\n  \"menura_7_aggregate\" AS (\n    SELECT\n      date_trunc('quarter', \"ORDERED_AT\" AT TIME ZONE CAST($2 AS VARCHAR)) AT TIME ZONE CAST($2 AS VARCHAR) AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_6_filter\"\n    GROUP BY 1\n  ),\n  \"menura_8_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      CAST(\"dimension_1\" IS NOT NULL AS BOOLEAN) AS \"context_1_time_present\"\n    FROM \"menura_7_aggregate\"\n  ),\n  \"menura_9_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      \"context_1_time_present\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_8_project\"\n  ),\n  \"menura_10_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"menura_result\".\"context_1_shifted_time\" AS \"context_1_shifted_time\",\n      \"menura_result\".\"context_1_time_present\" AS \"context_1_time_present\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_4_project\" AS \"menura_result\"\n    LEFT JOIN \"menura_9_present\" AS \"menura_context\" ON \"menura_result\".\"context_1_shifted_time\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\" AND \"menura_result\".\"context_1_time_present\" IS NOT DISTINCT FROM \"menura_context\".\"context_1_time_present\"\n  ),\n  \"menura_11_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"ordered_at\",\n      \"metric_1_component_1\" AS \"sales\",\n      \"context_1_component_1\" AS \"sales_prior_year_at\"\n    FROM \"menura_10_lookup\"\n  )\nSELECT\n  \"ordered_at\",\n  \"sales\",\n  \"sales_prior_year_at\"\nFROM \"menura_11_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2024-01-01"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "UTC"
+    },
+    {
+      "position": 3,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2024-04-01"
+    },
+    {
+      "position": 4,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2024-03-31"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "ordered_at",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "timestamp",
+        "precision": "us",
+        "with_time_zone": true
+      },
+      "physical_type": "TIMESTAMP WITH TIME ZONE",
+      "nullable": true
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_prior_year_at",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "45815283aeea76fbb5a2a7750b288fe043c76d71d9d829d44b633e18040a0cdc",
+    "plan_hash": "a53b757f16c7c13271d5f5dca0b62c9a084b92ce6c1d3bba2e016ad3147104c6",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "ordered_at",
+      "model_inputs": [
+        "field:ORDERS.ORDERED_AT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_prior_year_at",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_PRIOR_YEAR_AT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:ORDERS.ORDERED_AT"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1,
+        2
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:ORDERS.ORDERED_AT"
+      ],
+      "operator": "<",
+      "parameters": [
+        3,
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_PRIOR_YEAR_AT",
+      "decision": "context query",
+      "reason": "prior_period of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": []
+}

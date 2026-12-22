@@ -1,0 +1,27 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0G-01",
+      "message": "the reference `amount` is outside every aggregate (E0G-2.1)",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/metrics/3",
+        "line": 25,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the base metric has no aggregate (E0G-2.7)",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/metrics/4",
+        "line": 27,
+        "column": 9
+      }
+    }
+  ]
+}

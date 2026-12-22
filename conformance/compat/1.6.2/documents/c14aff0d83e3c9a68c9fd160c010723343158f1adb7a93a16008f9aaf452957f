@@ -1,0 +1,76 @@
+{
+  "contract": "menura.audit_record",
+  "contract_version": "1.3.0",
+  "subject": "analyst-north",
+  "inputs": {
+    "model": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+    "catalog_schema": "464ab161675964467fa6511f388a1695880288aab54fcf6b5467c47b4d4635ed",
+    "catalog_state": null,
+    "query": "2efeb78aae42408e183e0bf7e3e1e37d25c306a3dcd787d1f476f849373ada54",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5"
+  },
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "outcome": {
+    "plan_hash": "ab4079cb26978d44071a02657585c03824cd8bff7e94a3936cd8e32768adfb52"
+  },
+  "authorization": [
+    {
+      "object": "dataset:SALES",
+      "decision": "granted",
+      "rule": "access:roles"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "decision": "granted",
+      "rule": "no_field_restriction"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "decision": "granted",
+      "rule": "metric_components"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "decision": "granted",
+      "rule": "metric_components"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "decision": "granted",
+      "rule": "metric_components"
+    }
+  ],
+  "row_policies": [
+    "SALES.NOT_VOIDED",
+    "SALES.REGION_SCOPE"
+  ],
+  "decisions": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "load_options": {
+    "grant_authenticated_to_all": false,
+    "ossie_format": "release",
+    "namespace": "menura",
+    "data_source": "conformance:slice"
+  },
+  "compile_options": {
+    "dialect": "duckdb"
+  },
+  "contract_versions": {
+    "catalog_schema": "1.1.0",
+    "model": "0.1.1",
+    "query": "1.1.0",
+    "security_context": "1.1.0"
+  }
+}

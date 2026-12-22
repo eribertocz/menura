@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_INVALID_QUERY",
+      "message": "the alias contains a control character (U+0000 to U+001F, or U+007F), which no output name may contain",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0/alias"
+      }
+    }
+  ],
+  "warnings": []
+}

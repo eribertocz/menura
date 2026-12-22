@@ -1,0 +1,178 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "68b543f297ba2c5d2a64852cf2c8a767e4d8feea054a07f32dd173968059c370",
+  "new_model_hash": "21db52da77f797c143421f0683a3d5ec7b1bbf72d61a8d36d204ac01326ecaf6",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.AGE",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "added"
+    },
+    {
+      "object": "metric:AGE_SPREAD",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_PER_CUSTOMER",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_PLUS_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_RANGE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TIMES_AGE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_AGE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:CONSTANT_TOTAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:DOUBLE_PRECISION_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ENGINE_SPECIFIC_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ESCAPED_LIKE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:LATE_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:LEFT_ASSOCIATIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:MEDIAN_AGE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NESTED_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NORTH_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:OPEN_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:OPEN_ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:OPEN_PREFIX_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDERING_CUSTOMER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:POSITIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:RANDOM_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:RAW_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REGEXP_OPEN_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALVES",
+      "change": "added"
+    },
+    {
+      "object": "metric:RUNNING_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:STAR_SUM",
+      "change": "added"
+    },
+    {
+      "object": "metric:SUBQUERY_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_REFORMATTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TRY_CAST_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNPARSABLE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:WINDOWED_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

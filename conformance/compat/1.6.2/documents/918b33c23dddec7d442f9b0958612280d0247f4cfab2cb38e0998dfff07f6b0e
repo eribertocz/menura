@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-10",
+      "message": "`channel` is not an output name of the query; order by a dimension or a metric of the query",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/order_by/0"
+      }
+    }
+  ],
+  "warnings": []
+}

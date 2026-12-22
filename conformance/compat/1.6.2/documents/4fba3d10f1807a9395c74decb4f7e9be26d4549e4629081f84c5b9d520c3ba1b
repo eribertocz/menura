@@ -1,0 +1,370 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "1e34c6084445c94cfdcbc1c7fd231b2cebb95cd76a720db0fa814c9b2fd14f04",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders",
+        "shop.orders_created_by_month",
+        "shop.orders_price_by_month"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_CREATED_BY_MONTH",
+      "definition_hash": "9a6dd3234e5dc72984d65f9aef5350a219f6cf6289cd623e157e81156f717b26",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.CREATED_AT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "created_at"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [],
+      "sources": [
+        "shop.orders_created_by_month"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_PRICE_BY_MONTH",
+      "definition_hash": "4f5a6cafa8826dd48ee9b72a4a26e1fc6cdee53916eddea460bec8f48e5359a8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PRICE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "price"
+        }
+      ],
+      "security_policies": [],
+      "sources": [
+        "shop.orders_price_by_month"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.CREATED_AT",
+      "definition_hash": "b765e6e4178e34efc445a25f1cd27f54bc211559b59d7b10002ed6fd8c872852",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "created_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "definition_hash": "8666b8934d9af4715043f7410278ed6fe3b8971953cf87ab92132758220ab7c7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.PRICE",
+      "definition_hash": "8b283e10c1f4b60a4f99c59688f7a166f670e2a6a1bae02f0e50c49d00ff0653",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "price"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_CREATED_BY_MONTH.CREATED_COUNT",
+      "definition_hash": "708404cc3dd0cc24b595ea4cd68667812814972d4fd32b77b04fa210a42e6a8f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_CREATED_BY_MONTH",
+        "field:ORDERS.CREATED_AT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "created_at"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders_created_by_month",
+          "column": "created_count"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_CREATED_BY_MONTH.ORDER_COUNT",
+      "definition_hash": "55d1f7e1529051b09f39c802bd610b43fc20f124c4f3c908526ec61933ef0d06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_CREATED_BY_MONTH",
+        "field:ORDERS.CREATED_AT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "created_at"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders_created_by_month",
+          "column": "order_count"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_CREATED_BY_MONTH.ORDER_MONTH",
+      "definition_hash": "66f8f6ab65040b5b412609d7adf5a72b6a9872f80b8f2a0ef84c3172434573f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_CREATED_BY_MONTH",
+        "field:ORDERS.CREATED_AT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "created_at"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders_created_by_month",
+          "column": "order_month"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_PRICE_BY_MONTH.ORDER_COUNT",
+      "definition_hash": "55d1f7e1529051b09f39c802bd610b43fc20f124c4f3c908526ec61933ef0d06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_PRICE_BY_MONTH",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PRICE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "price"
+        },
+        {
+          "source": "shop.orders_price_by_month",
+          "column": "order_count"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_PRICE_BY_MONTH.ORDER_MONTH",
+      "definition_hash": "66f8f6ab65040b5b412609d7adf5a72b6a9872f80b8f2a0ef84c3172434573f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_PRICE_BY_MONTH",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PRICE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "price"
+        },
+        {
+          "source": "shop.orders_price_by_month",
+          "column": "order_month"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_PRICE_BY_MONTH.PRICE_SUM",
+      "definition_hash": "9e0a8b858ba73a4f30d2229c75f67ebffd4bda7aa22fda0196c53397cda83607",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_PRICE_BY_MONTH",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PRICE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "price"
+        },
+        {
+          "source": "shop.orders_price_by_month",
+          "column": "price_sum"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_PRICE",
+      "kind": "base",
+      "definition_hash": "c308040fca35ba1afaa0a83036cf5946cad8aa733c9d8904fb136559b96f6544",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.PRICE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "price"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}
