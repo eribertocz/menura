@@ -17,14 +17,20 @@ const COMMAND_STACK_BYTES: usize = 8 * 1024 * 1024;
 /// command had run there. When the operating system cannot start the thread, the command runs
 /// on the main thread.
 pub(crate) fn run_on_command_thread() -> ExitCode {
-    let command = thread::Builder::new()
+    let builder = thread::Builder::new()
         .name("command".to_owned())
-        .stack_size(COMMAND_STACK_BYTES)
-        .spawn(run);
-    match command {
-        Ok(command) => command
+        .stack_size(COMMAND_STACK_BYTES);
+    run_on_thread(builder, run)
+}
+
+/// Runs `command` on the thread of `builder` and returns its exit status; a panic of that
+/// thread continues on the calling thread. When the thread cannot start, `command` runs on the
+/// calling thread.
+fn run_on_thread(builder: thread::Builder, command: fn() -> ExitCode) -> ExitCode {
+    match builder.spawn(command) {
+        Ok(handle) => handle
             .join()
             .unwrap_or_else(|panic| std::panic::resume_unwind(panic)),
-        Err(_) => run(),
+        Err(_) => command(),
     }
 }
