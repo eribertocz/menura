@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use super::common::{Decision, Dialect, LogicalType, Parameter, Producer, Token};
 use crate::contract::ContractVersion;
+use crate::deprecation::{RemovalVersion, removal_of};
 use crate::hash::Sha256Hash;
 
 /// The `contract` value of a compiled plan.
@@ -248,8 +249,13 @@ pub struct CompileErrorDocument {
 }
 
 /// One diagnostic (PLN-5).
+///
+/// Its JSON form also has `removal` on a deprecation warning: the Menura version that removes
+/// the deprecated form (CON-6.2). It is derived from the code ([`Diagnostic::removal`]), so a
+/// diagnostic cannot carry a removal its code does not have; a `removal` read from JSON is
+/// checked by the schema and then derived again.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(into = "DiagnosticMembers", from = "DiagnosticMembers")]
 pub struct Diagnostic {
     /// Specification code.
     pub code: String,
@@ -259,8 +265,52 @@ pub struct Diagnostic {
     pub location: Option<DiagnosticLocation>,
     /// For `E_NAME_NOT_FOUND`, the names the user may write instead (PLN-5.4); absent when
     /// there are none. Boxed, because it is rare and diagnostics travel in `Err` values.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub alternatives: Option<Box<Alternatives>>,
+}
+
+impl Diagnostic {
+    /// The Menura version that removes the deprecated form this warning reports (CON-6.2);
+    /// `None` when the diagnostic is not a deprecation warning.
+    #[must_use]
+    pub fn removal(&self) -> Option<RemovalVersion> {
+        removal_of(&self.code)
+    }
+}
+
+/// The members of a diagnostic in its JSON form, in the order of the schema.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DiagnosticMembers {
+    code: String,
+    message: String,
+    location: Option<DiagnosticLocation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    removal: Option<RemovalVersion>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    alternatives: Option<Box<Alternatives>>,
+}
+
+impl From<Diagnostic> for DiagnosticMembers {
+    fn from(diagnostic: Diagnostic) -> Self {
+        Self {
+            removal: diagnostic.removal(),
+            code: diagnostic.code,
+            message: diagnostic.message,
+            location: diagnostic.location,
+            alternatives: diagnostic.alternatives,
+        }
+    }
+}
+
+impl From<DiagnosticMembers> for Diagnostic {
+    fn from(members: DiagnosticMembers) -> Self {
+        Self {
+            code: members.code,
+            message: members.message,
+            location: members.location,
+            alternatives: members.alternatives,
+        }
+    }
 }
 
 /// The names a user may write instead of an unknown one (PLN-5.4), each `field:`, `metric:` or
