@@ -5,7 +5,8 @@ use menura_model::expression::{
 };
 use menura_model::internal_model::{NormalizedName, SourceLocation};
 use menura_representations::logical_plan::{
-    AggregateComponent, JoinCondition, JoinKind, NamedExpression, Operation, PlanNode, StitchColumn,
+    AggregateComponent, JoinCondition, JoinKind, NamedExpression, Operation, PlanNode, PolicyNames,
+    RowPolicyOperation, SemiJoinOperation, StitchColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::{Origin, QueryLocation};
@@ -42,16 +43,18 @@ fn row_filter(granted: bool) -> Expression {
     }
 }
 
-/// The visible rows of `dataset` under its row-policy `Filter`, granted or not.
+/// The visible rows of `dataset` under its `RowPolicy`, granted or not.
 fn policy(dataset: &str, granted: bool) -> PlanNode {
     let scan = node(Operation::Scan {
         dataset: NormalizedName::new(dataset),
         row_identity: None,
     });
-    node(Operation::Filter {
-        input: Box::new(scan),
-        predicate: row_filter(granted),
-    })
+    node(Operation::RowPolicy(RowPolicyOperation::new(
+        scan,
+        NormalizedName::new(dataset),
+        PolicyNames::default(),
+        row_filter(granted),
+    )))
 }
 
 fn key_condition() -> Vec<JoinCondition> {
@@ -63,14 +66,14 @@ fn key_condition() -> Vec<JoinCondition> {
 
 /// The propagation `SemiJoin` of `input` towards `CUSTOMERS`.
 fn semi_join(input: PlanNode) -> PlanNode {
-    node(Operation::SemiJoin {
-        input: Box::new(input),
-        relationship: NormalizedName::new(RELATIONSHIP),
-        on: key_condition(),
-        temporal: None,
-        related_all: Box::new(policy("CUSTOMERS", true)),
-        related_visible: Box::new(policy("CUSTOMERS", true)),
-    })
+    node(Operation::SemiJoin(SemiJoinOperation::new(
+        input,
+        NormalizedName::new(RELATIONSHIP),
+        key_condition(),
+        None,
+        policy("CUSTOMERS", true),
+        policy("CUSTOMERS", true),
+    )))
 }
 
 fn join(left: PlanNode, right: PlanNode) -> PlanNode {

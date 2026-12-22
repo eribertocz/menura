@@ -14,9 +14,28 @@ use menura_model::internal_model::{
     SourceLocation,
 };
 use menura_security::{
-    AdmittedSecurityContext, RowFilterError, admit_security_context, row_filter,
+    AdmittedSecurityContext, RowFilterError, admit_security_context, row_access,
 };
 use support::{declarations, document, list, scalar};
+
+/// The row filter `G AND R` that [`row_access`] computes for `dataset` and the user of
+/// `context`.
+fn row_filter(
+    dataset: &Dataset,
+    context: &AdmittedSecurityContext,
+) -> Result<Option<Expression>, RowFilterError> {
+    row_access(dataset, context).map(|access| access.map(|access| access.filter().clone()))
+}
+
+/// The names of the applicable set and of the explained policies of `dataset` for `context`.
+fn policy_sets(dataset: &Dataset, context: &AdmittedSecurityContext) -> (Vec<String>, Vec<String>) {
+    let access = row_access(dataset, context)
+        .expect("a row access")
+        .expect("a dataset with policies");
+    let names =
+        |policies: &[&RowPolicy]| policies.iter().map(|policy| policy.name.clone()).collect();
+    (names(access.applicable()), names(access.explained()))
+}
 
 fn location() -> SourceLocation {
     SourceLocation {
@@ -368,4 +387,40 @@ fn e4_6_9_the_policy_first_by_name_reports_its_missing_attribute() {
             attribute: "team".to_owned()
         })
     );
+}
+
+#[test]
+fn e4_6_13_no_grant_applicable_set_holds_only_the_policies_without_roles() {
+    let dataset = dataset(vec![
+        region_policy(Some(roles(&["manager"])), None),
+        team_policy(None),
+    ]);
+    let (applicable, explained) = policy_sets(&dataset, &user("[\"analyst\"]", r#"{"team": "a"}"#));
+    assert_eq!(applicable, vec!["team_scope".to_owned()]);
+    assert_eq!(
+        explained,
+        vec!["region_scope".to_owned(), "team_scope".to_owned()]
+    );
+}
+
+#[test]
+fn e4_6_13_with_a_grant_the_explained_policies_are_the_applicable_set() {
+    let dataset = dataset(vec![
+        region_policy(Some(roles(&["manager"])), None),
+        team_policy(Some(roles(&["analyst"]))),
+    ]);
+    let (applicable, explained) = policy_sets(&dataset, &user("[\"analyst\"]", r#"{"team": "a"}"#));
+    assert_eq!(applicable, vec!["team_scope".to_owned()]);
+    assert_eq!(explained, applicable);
+}
+
+#[test]
+fn e4_6_13_an_exempt_policy_is_in_neither_set() {
+    let dataset = dataset(vec![
+        region_policy(None, Some(roles(&["auditor"]))),
+        team_policy(None),
+    ]);
+    let (applicable, explained) = policy_sets(&dataset, &user("[\"auditor\"]", r#"{"team": "a"}"#));
+    assert_eq!(applicable, vec!["team_scope".to_owned()]);
+    assert_eq!(explained, applicable);
 }

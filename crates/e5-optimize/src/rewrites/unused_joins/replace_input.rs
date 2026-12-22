@@ -24,12 +24,33 @@ fn replace_filter_input(operation: &Operation, input: Box<PlanNode>) -> Operatio
     }
 }
 
+/// The `Project`, `Sort`, `Limit` or `Rank` `operation` with `input` in place of its input;
+/// another operation is returned unchanged.
+fn replace_output_input(operation: &Operation, input: Box<PlanNode>) -> Operation {
+    match operation {
+        Operation::Project { expressions, .. } => Operation::Project {
+            input,
+            expressions: expressions.clone(),
+        },
+        Operation::Sort { items, .. } => Operation::Sort {
+            input,
+            items: items.clone(),
+        },
+        Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
+        Operation::Rank { rankings, .. } => Operation::Rank {
+            input,
+            rankings: rankings.clone(),
+        },
+        _ => operation.clone(),
+    }
+}
+
 /// `operation` with its first input, `left` for a `Join`, replaced by `input`. An operation
 /// without one is returned unchanged.
 pub(super) fn replace_input(operation: &Operation, input: PlanNode) -> Operation {
     let input = Box::new(input);
     match operation {
-        Operation::Join { .. } | Operation::SemiJoin { .. } => replace_left(operation, input),
+        Operation::Join { .. } => replace_left(operation, input),
         Operation::Filter { .. } | Operation::ShiftedFilter { .. } => {
             replace_filter_input(operation, input)
         }
@@ -47,20 +68,14 @@ pub(super) fn replace_input(operation: &Operation, input: PlanNode) -> Operation
             keys: keys.clone(),
             components: components.clone(),
         },
-        Operation::Project { expressions, .. } => Operation::Project {
-            input,
-            expressions: expressions.clone(),
-        },
-        Operation::Sort { items, .. } => Operation::Sort {
-            input,
-            items: items.clone(),
-        },
-        Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
-        Operation::Rank { rankings, .. } => Operation::Rank {
-            input,
-            rankings: rankings.clone(),
-        },
-        Operation::ToDate { .. } | Operation::Window { .. } => {
+        Operation::Project { .. }
+        | Operation::Sort { .. }
+        | Operation::Limit { .. }
+        | Operation::Rank { .. } => replace_output_input(operation, input),
+        Operation::ToDate { .. }
+        | Operation::Window { .. }
+        | Operation::RowPolicy(_)
+        | Operation::SemiJoin(_) => {
             let mut operation = operation.clone();
             if let Some(slot) = input_mut(&mut operation, 0) {
                 *slot = *input;
@@ -79,7 +94,7 @@ pub(super) fn replace_input(operation: &Operation, input: PlanNode) -> Operation
     }
 }
 
-/// The `Join` or `SemiJoin` `operation` with `input` in place of its left input. Another
+/// The `Join` `operation` with `input` in place of its left input. Another
 /// operation is returned unchanged.
 fn replace_left(operation: &Operation, input: Box<PlanNode>) -> Operation {
     match operation {
@@ -99,21 +114,6 @@ fn replace_left(operation: &Operation, input: Box<PlanNode>) -> Operation {
             on: on.clone(),
             temporal: temporal.clone(),
             right_prefix: right_prefix.clone(),
-        },
-        Operation::SemiJoin {
-            relationship,
-            on,
-            temporal,
-            related_all,
-            related_visible,
-            ..
-        } => Operation::SemiJoin {
-            input,
-            relationship: relationship.clone(),
-            on: on.clone(),
-            temporal: temporal.clone(),
-            related_all: related_all.clone(),
-            related_visible: related_visible.clone(),
         },
         _ => operation.clone(),
     }

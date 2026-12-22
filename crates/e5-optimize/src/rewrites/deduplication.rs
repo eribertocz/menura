@@ -161,7 +161,8 @@ fn branch_joins(input: &PlanNode) -> Option<Vec<BranchJoin<'_>>> {
                 });
                 node = left;
             }
-            Operation::Filter { input, .. } | Operation::SemiJoin { input, .. } => node = input,
+            Operation::Filter { input, .. } => node = input,
+            Operation::RowPolicy(_) | Operation::SemiJoin(_) => node = node.row_policy_input()?,
             Operation::Scan { .. } => {
                 joins.reverse();
                 return Some(joins);
@@ -171,15 +172,12 @@ fn branch_joins(input: &PlanNode) -> Option<Vec<BranchJoin<'_>>> {
     }
 }
 
-/// The dataset of the `Scan` under the `Filter` and `SemiJoin` nodes of the joined input
+/// The dataset of the `Scan` under the row-policy nodes of the joined input
 /// `node` (E4-6.5c), or `None` when `node` is not of that form.
 fn scanned_dataset(node: &PlanNode) -> Option<&NormalizedName> {
     match node.operation() {
         Operation::Scan { dataset, .. } => Some(dataset),
-        Operation::Filter { input, .. } | Operation::SemiJoin { input, .. } => {
-            scanned_dataset(input)
-        }
-        _ => None,
+        _ => scanned_dataset(node.row_policy_input()?),
     }
 }
 
@@ -206,14 +204,18 @@ fn without_identity(node: &PlanNode, identity: &[ColumnName]) -> PlanNode {
             dataset: dataset.clone(),
             row_identity: None,
         },
-        Operation::Filter { input, .. }
-        | Operation::SemiJoin { input, .. }
-        | Operation::Join { left: input, .. } => {
+        Operation::Filter { input, .. } | Operation::Join { left: input, .. } => {
             let mut operation = node.operation().clone();
             if let Some(slot) = input_mut(&mut operation, 0) {
                 *slot = without_identity(input, identity);
             }
             operation
+        }
+        Operation::RowPolicy(row_policy) => Operation::RowPolicy(
+            row_policy.with_input(without_identity(row_policy.input(), identity)),
+        ),
+        Operation::SemiJoin(semi_join) => {
+            Operation::SemiJoin(semi_join.with_input(without_identity(semi_join.input(), identity)))
         }
         other => other.clone(),
     };

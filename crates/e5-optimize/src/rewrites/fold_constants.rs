@@ -3,8 +3,8 @@
 //! The folded branch keeps its `Aggregate`, its `Project` of expression dimensions, its query
 //! filter and its `Join` nodes with their joined rows unchanged, so every column the
 //! `Aggregate` reads keeps its name and type. The `Deduplicate` over the joins is dropped, and
-//! below the first `Join` only the home `Scan` and its row-policy `Filter` remain: the
-//! propagation `SemiJoin` nodes over that `Filter` are dropped too. Neither can change an input
+//! below the first `Join` only the home `Scan` and its `RowPolicy` remain: the propagation
+//! `SemiJoin` nodes over that `RowPolicy` are dropped too (E5-6.1 condition 3a). Neither can change an input
 //! that has no row. The
 //! `Aggregate` then yields no row when it has keys and one row of empty-input values when it
 //! has none (E4-5.0b), as the base plan does over no rows. The `FALSE` filter itself stays
@@ -12,7 +12,6 @@
 
 use menura_model::expression::{BinaryOperator, Expression, Literal};
 use menura_representations::logical_plan::{Operation, PlanNode};
-use menura_representations::origin::Origin;
 
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
@@ -122,7 +121,7 @@ fn fold_stitch(
 }
 
 /// The folded rows of a branch, whose plan below its `Aggregate` is `node`, when its home
-/// row-policy `Filter` is `FALSE`; `None` otherwise. On success `steps` ends at that `Filter`.
+/// `RowPolicy` is `FALSE`; `None` otherwise. On success `steps` ends at that `RowPolicy`.
 ///
 /// The rows are followed from the `Aggregate` to the home `Scan` through the nodes E4-4 puts
 /// between them: `Deduplicate`, `Project`, the query-filter `Filter`, the `left` input of each
@@ -130,13 +129,16 @@ fn fold_stitch(
 /// `Snapshot`, is not folded.
 fn fold_rows(node: &PlanNode, steps: &mut Vec<usize>) -> Option<PlanNode> {
     match node.operation() {
-        Operation::Filter { input, predicate } if is_scan(input) => {
-            let row_policy = matches!(node.origin(), Origin::Model(_));
-            (row_policy && is_constant_false(predicate)).then(|| node.clone())
+        Operation::RowPolicy(row_policy) if is_scan(row_policy.input()) => {
+            is_constant_false(row_policy.predicate()).then(|| node.clone())
         }
-        Operation::Deduplicate { input, .. } | Operation::SemiJoin { input, .. } => {
+        Operation::Deduplicate { input, .. } => {
             steps.push(0);
             fold_rows(input, steps)
+        }
+        Operation::SemiJoin(semi_join) => {
+            steps.push(0);
+            fold_rows(semi_join.input(), steps)
         }
         Operation::Filter { input, .. } | Operation::Project { input, .. } => {
             steps.push(0);
@@ -221,7 +223,7 @@ fn with_input(node: &PlanNode, input: PlanNode) -> PlanNode {
     PlanNode::new(operation, node.schema().clone(), node.origin().clone())
 }
 
-/// The record of a branch folded at the home row-policy `Filter` at `steps`.
+/// The record of a branch folded at the home `RowPolicy` at `steps`.
 fn applied(steps: Vec<usize>) -> RewriteRecord {
     RewriteRecord {
         rule: RewriteRule::FoldConstants,

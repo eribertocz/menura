@@ -155,7 +155,7 @@ fn e2_4_9_the_population_read_applies_the_row_policies_of_its_dataset() {
         plan("ACTIVE", &model, &user("[]", r#"{"team": "north"}"#)).expect("a population plan");
 
     let visible = visible_input(&node);
-    assert_eq!(kinds(visible), ["Filter", "Scan"]);
+    assert_eq!(kinds(visible), ["RowPolicy", "Scan"]);
     assert!(column_names(visible).contains(&"TEAM"));
     assert_eq!(
         node.schema().columns().len(),

@@ -8,7 +8,7 @@ use menura_model::expression::{
 use menura_model::internal_model::{NormalizedName, SourceLocation};
 use menura_representations::logical_plan::{
     AggregateComponent, JoinCondition, JoinKind, NamedExpression, Operation, OutputSchema,
-    PlanNode, SchemaColumn, SortItem,
+    PlanNode, PolicyNames, RowPolicyOperation, SchemaColumn, SemiJoinOperation, SortItem,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
@@ -442,19 +442,28 @@ fn e5_3_7_the_semi_joins_and_filters_of_row_policies_are_kept() {
     let home = |with_identity: bool| {
         let scan = home_scan(with_identity);
         let columns = names(&scan);
-        let policy = filter(scan, Expression::Literal(Literal::Boolean(true)));
+        let policy = PlanNode::new(
+            Operation::RowPolicy(RowPolicyOperation::new(
+                scan,
+                NormalizedName::new("ORDERS"),
+                PolicyNames::default(),
+                Expression::Literal(Literal::Boolean(true)),
+            )),
+            schema(&columns),
+            origin(),
+        );
         PlanNode::new(
-            Operation::SemiJoin {
-                input: Box::new(policy),
-                relationship: NormalizedName::new("ORDERS_TO_CUSTOMERS"),
-                on: vec![JoinCondition {
+            Operation::SemiJoin(SemiJoinOperation::new(
+                policy,
+                NormalizedName::new("ORDERS_TO_CUSTOMERS"),
+                vec![JoinCondition {
                     left: ColumnName::new("CUSTOMER_ID"),
                     right: ColumnName::new("CUSTOMER_ID"),
                 }],
-                temporal: None,
-                related_all: Box::new(related.clone()),
-                related_visible: Box::new(related.clone()),
-            },
+                None,
+                related.clone(),
+                related.clone(),
+            )),
             schema(&columns),
             origin(),
         )

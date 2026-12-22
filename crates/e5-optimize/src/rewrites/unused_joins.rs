@@ -67,7 +67,6 @@ fn visit(
         Operation::Rank { .. } => visit_rank(node, path, &reads, records),
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
-        | Operation::SemiJoin { input, .. }
         | Operation::ToDate { input, .. }
         | Operation::Aggregate { input, .. }
         | Operation::Project { input, .. }
@@ -75,6 +74,9 @@ fn visit(
         | Operation::Limit { input, .. } => {
             let input = visit(input, &child(path, 0), &reads, records);
             rebuild(node, input)
+        }
+        Operation::RowPolicy(_) | Operation::SemiJoin(_) => {
+            visit_row_policy(node, path, &reads, records)
         }
         // The operations of integrity checks never occur in a query plan.
         Operation::Scan { .. }
@@ -84,6 +86,20 @@ fn visit(
         | Operation::PeriodRange { .. }
         | Operation::RelationJoin { .. }
         | Operation::FullJoin { .. } => node.clone(),
+    }
+}
+
+/// The rewrite of the row-policy node `node` (E4-6.11): its input is rewritten, and the node
+/// itself is kept as E4 built it (E5-3.7).
+fn visit_row_policy(
+    node: &PlanNode,
+    path: &[usize],
+    reads: &ColumnNames,
+    records: &mut Vec<RewriteRecord>,
+) -> PlanNode {
+    match node.row_policy_input() {
+        Some(input) => rebuild(node, visit(input, &child(path, 0), reads, records)),
+        None => node.clone(),
     }
 }
 
@@ -233,12 +249,15 @@ fn without_columns(node: &PlanNode, removed: &ColumnNames) -> PlanNode {
                 .filter(|identity| !removed.contains(identity.as_str())),
         },
         Operation::Filter { input, .. }
-        | Operation::SemiJoin { input, .. }
         | Operation::ToDate { input, .. }
         | Operation::Window { input, .. }
         | Operation::Join { left: input, .. } => {
             replace_input(node.operation(), without_columns(input, removed))
         }
+        Operation::RowPolicy(_) | Operation::SemiJoin(_) => match node.row_policy_input() {
+            Some(input) => replace_input(node.operation(), without_columns(input, removed)),
+            None => node.operation().clone(),
+        },
         _ => node.operation().clone(),
     };
     PlanNode::new(operation, schema, node.origin().clone())
@@ -249,9 +268,11 @@ fn without_columns(node: &PlanNode, removed: &ColumnNames) -> PlanNode {
 fn rebuild(node: &PlanNode, input: PlanNode) -> PlanNode {
     let operation = replace_input(node.operation(), input);
     let available: Option<ColumnNames> = match &operation {
-        Operation::Filter { input, .. }
-        | Operation::SemiJoin { input, .. }
-        | Operation::Deduplicate { input, .. } => Some(column_names(&[input])),
+        Operation::Filter { input, .. } | Operation::Deduplicate { input, .. } => {
+            Some(column_names(&[input]))
+        }
+        Operation::RowPolicy(row_policy) => Some(column_names(&[row_policy.input()])),
+        Operation::SemiJoin(semi_join) => Some(column_names(&[semi_join.input()])),
         Operation::Join { left, right, .. } => Some(column_names(&[left, right])),
         Operation::ToDate { input, period, .. } | Operation::Window { input, period, .. } => {
             let mut available = column_names(&[input]);

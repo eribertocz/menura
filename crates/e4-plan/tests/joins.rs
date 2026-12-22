@@ -303,7 +303,7 @@ fn e4_4_0b_the_home_row_policy_filters_the_home_scan_before_the_joins() {
             "Aggregate",
             "Deduplicate",
             "Join",
-            "Filter",
+            "RowPolicy",
             "Scan"
         ]
     );

@@ -13,7 +13,8 @@ pub(crate) fn kind(node: &PlanNode) -> &'static str {
         Operation::RelationJoin { .. } => "RelationJoin",
         Operation::Filter { .. } => "Filter",
         Operation::ShiftedFilter { .. } => "ShiftedFilter",
-        Operation::SemiJoin { .. } => "SemiJoin",
+        Operation::SemiJoin(_) => "SemiJoin",
+        Operation::RowPolicy(_) => "RowPolicy",
         Operation::Deduplicate { .. } => "Deduplicate",
         Operation::Aggregate { .. } => "Aggregate",
         Operation::Population { .. } => "Population",
@@ -68,7 +69,8 @@ pub(crate) fn nodes<'plan>(plan: &'plan PlanNode, wanted: &str) -> Vec<&'plan Pl
 pub(crate) fn predicate(filter: &PlanNode) -> &Expression {
     match filter.operation() {
         Operation::Filter { predicate, .. } => predicate,
-        _ => panic!("not a Filter"),
+        Operation::RowPolicy(row_policy) => row_policy.predicate(),
+        _ => panic!("not a Filter or a RowPolicy"),
     }
 }
 

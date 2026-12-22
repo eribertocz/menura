@@ -8,8 +8,8 @@ use menura_model::internal_model::{PartialPeriod, ValidToBound};
 use super::test_kinds::kind_of;
 use super::{
     AggregateComponent, JoinCondition, JoinKind, LookupColumn, LookupKey, Membership,
-    NamedExpression, Operation, OutputSchema, PlanNode, PopulationRule, SchemaColumn, SortItem,
-    StitchColumn,
+    NamedExpression, Operation, OutputSchema, PlanNode, PolicyNames, PopulationRule,
+    RowPolicyOperation, SchemaColumn, SemiJoinOperation, SortItem, StitchColumn,
 };
 use crate::names::{ColumnName, ColumnPrefix};
 use crate::origin::Origin;
@@ -178,17 +178,17 @@ fn e4_3_2_e4_3_4_join_and_semi_join_keep_their_relationships() {
         query_origin(),
     );
     let semi_join = PlanNode::new(
-        Operation::SemiJoin {
-            input: Box::new(join),
-            relationship: name("CUSTOMERS_TO_REGIONS"),
-            on: vec![JoinCondition {
+        Operation::SemiJoin(SemiJoinOperation::new(
+            join,
+            name("CUSTOMERS_TO_REGIONS"),
+            vec![JoinCondition {
                 left: ColumnName::new("ORDERS_TO_CUSTOMERS.region_id"),
                 right: ColumnName::new("region_id"),
             }],
-            temporal: None,
-            related_all: Box::new(scan("REGIONS")),
-            related_visible: Box::new(scan("REGIONS")),
-        },
+            None,
+            scan("REGIONS"),
+            scan("REGIONS"),
+        )),
         region_schema(),
         in_model("/semantic_model/0/datasets/1/custom_extensions/0"),
     );
@@ -203,6 +203,56 @@ fn e4_3_2_e4_3_4_join_and_semi_join_keep_their_relationships() {
             ..
         }
     ));
+}
+
+#[test]
+fn e4_3_17_row_policy_keeps_its_dataset_applicable_set_and_predicate() {
+    let row_policy = PlanNode::new(
+        Operation::RowPolicy(RowPolicyOperation::new(
+            scan("ORDERS"),
+            name("ORDERS"),
+            PolicyNames {
+                applicable: vec!["region_scope".to_owned()],
+                explained: vec!["region_scope".to_owned()],
+            },
+            true_literal(),
+        )),
+        region_schema(),
+        in_model("/semantic_model/0/datasets/0/custom_extensions/0"),
+    );
+    let Operation::RowPolicy(operation) = row_policy.operation() else {
+        panic!("a RowPolicy");
+    };
+    assert_eq!(operation.dataset(), &name("ORDERS"));
+    assert_eq!(operation.policies(), ["region_scope".to_owned()]);
+    assert_eq!(operation.predicate(), &true_literal());
+    assert_eq!(row_policy.inputs().len(), 1);
+    assert_eq!(kind_of(row_policy.operation()), "RowPolicy");
+}
+
+#[test]
+fn e4_6_11_row_policy_nodes_are_recognized_by_kind_never_by_origin() {
+    let origin = in_model("/semantic_model/0/datasets/0/custom_extensions/0");
+    let policy = PlanNode::new(
+        Operation::RowPolicy(RowPolicyOperation::new(
+            scan("ORDERS"),
+            name("ORDERS"),
+            PolicyNames::default(),
+            true_literal(),
+        )),
+        region_schema(),
+        origin.clone(),
+    );
+    let filter = PlanNode::new(
+        Operation::Filter {
+            input: Box::new(scan("ORDERS")),
+            predicate: true_literal(),
+        },
+        region_schema(),
+        origin,
+    );
+    assert!(policy.is_row_policy_node());
+    assert!(!filter.is_row_policy_node());
 }
 
 /// The `Aggregate` of `input` that sums `orders.amount` with a filter.
