@@ -10,11 +10,16 @@ item reference written as `<crate>::<name>`. It then checks that:
 - no root item exposes the internal model (a type of the crate `menura_model`);
 - no item of the surface at the latest release tag is removed or changed: a removed item, field,
   variant, method or trait implementation, a changed kind, a changed signature, or a changed
-  field or variant type fails. Additions pass. An item of the tag that exposes the internal model
-  is not part of the supported surface and is left out of the comparison.
+  field or variant type fails. Additions pass, except a field or variant added to an exhaustive
+  struct or enum (one that is not `#[non_exhaustive]` and whose fields are all public), which
+  breaks code that builds or matches it, even in the release where it becomes
+  `#[non_exhaustive]`; becoming `#[non_exhaustive]` alone passes. An item
+  of the tag that exposes the internal model is not part of the supported surface and is left out
+  of the comparison.
 
-rustdoc JSON is built with the toolchain of the commit under test for both trees (RUSTC_BOOTSTRAP,
-`--output-format json`), so both use one JSON format.
+rustdoc JSON (`--output-format json`) needs a nightly toolchain: both trees are documented with
+the nightly pinned by date in the workflow, given in the environment variable SURFACE_TOOLCHAIN
+(T17), so both use one JSON format. Nothing built with it is shipped.
 
 Usage:
   python3 scripts/ci/rust_surface.py compare BASE        build HEAD and BASE (a commit or tag)
@@ -37,6 +42,8 @@ LIB = pathlib.Path("crates/core/src/lib.rs")
 SURFACE_HEADING = "//! # Supported surface"
 DOCUMENTED_LINK = re.compile(r"\[`([A-Za-z_][A-Za-z0-9_]*)`\]")
 RELEASE_TAG_PATTERN = "v[0-9]*.[0-9]*.[0-9]*"
+TOOLCHAIN_VARIABLE = "SURFACE_TOOLCHAIN"
+PINNED_NIGHTLY = re.compile(r"nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}")
 NOISE = {"span", "docs", "links", "attrs", "deprecation", "crate_id", "id", "path"}
 
 
@@ -139,12 +146,34 @@ def implementations(document, identifiers):
     return methods, sorted(traits)
 
 
+def is_non_exhaustive(item):
+    """Whether a struct or enum is `#[non_exhaustive]`, in either form of rustdoc JSON attributes."""
+    return any(attribute in ("non_exhaustive", "#[non_exhaustive]") for attribute in item["attrs"])
+
+
+def exhaustive(item):
+    """Whether code outside the crate can build a struct, or match an enum, naming every member."""
+    if is_non_exhaustive(item):
+        return False
+    inner = item["inner"]
+    if "enum" in inner:
+        return not inner["enum"]["has_stripped_variants"]
+    kind = inner["struct"]["kind"]
+    if "plain" in kind:
+        return not kind["plain"]["has_stripped_fields"]
+    if "tuple" in kind:
+        return None not in kind["tuple"]
+    return True
+
+
 def describe(document, item):
     """Return the description of one surface item; `origin` names where it is defined, and is not compared."""
     kind = next(iter(item["inner"]))
     inner = item["inner"][kind]
     description = {"kind": kind, "origin": reference(document, item["id"])}
     if kind in ("struct", "enum"):
+        description["exhaustive"] = exhaustive(item)
+        description["non_exhaustive"] = is_non_exhaustive(item)
         description["generics"] = normalized(document, inner["generics"])
         if kind == "struct":
             description["fields"] = struct_fields(document, inner)
@@ -224,6 +253,21 @@ def member_changes(before, after):
                 found.append(f"{part[:-1]} {member} changed")
     for trait in sorted(set(before.get("traits", [])) - set(after.get("traits", []))):
         found.append(f"implementation of {trait} removed")
+    return found + exhaustive_additions(before, after)
+
+
+def exhaustive_additions(before, after):
+    """Return the fields and variants added to a struct or enum that was exhaustive, including a
+    private field, which makes it no longer buildable outside the crate; becoming
+    `#[non_exhaustive]` is the one allowed way to stop being exhaustive."""
+    if not before.get("exhaustive"):
+        return []
+    found = []
+    if not after.get("exhaustive") and not after.get("non_exhaustive"):
+        found.append(f"private member added to an exhaustive {before['kind']}")
+    for part in ("fields", "variants"):
+        for member in sorted(set(after.get(part, {})) - set(before.get(part, {}))):
+            found.append(f"{part[:-1]} {member} added to an exhaustive {before['kind']}")
     return found
 
 
@@ -258,9 +302,9 @@ def head_problems(items, lib_text):
 
 def build(tree, target):
     """Build the rustdoc JSON of the documented crates of a tree; return them by crate name."""
-    environment = dict(os.environ, RUSTC_BOOTSTRAP="1", RUSTDOCFLAGS="-Z unstable-options --output-format json")
+    environment = dict(os.environ, RUSTDOCFLAGS="-Z unstable-options --output-format json")
     environment["CARGO_TARGET_DIR"] = str(target)
-    environment.setdefault("RUSTUP_TOOLCHAIN", toolchain())
+    environment["RUSTUP_TOOLCHAIN"] = toolchain()
     command = ["cargo", "doc", "--quiet", "--locked", "--no-deps"]
     for crate in DOCUMENTED_CRATES:
         command += ["--package", crate]
@@ -273,9 +317,11 @@ def build(tree, target):
 
 
 def toolchain():
-    """The toolchain channel of the commit under test (rust-toolchain.toml)."""
-    text = (ROOT / "rust-toolchain.toml").read_text(encoding="utf-8")
-    return re.search(r'^channel\s*=\s*"([^"]+)"', text, re.MULTILINE).group(1)
+    """The nightly toolchain pinned by date in the workflow (T17), from SURFACE_TOOLCHAIN."""
+    channel = os.environ.get(TOOLCHAIN_VARIABLE, "")
+    if not PINNED_NIGHTLY.fullmatch(channel):
+        raise SystemExit(f"{TOOLCHAIN_VARIABLE} must name a nightly pinned by date, nightly-YYYY-MM-DD")
+    return channel
 
 
 def git(*arguments):

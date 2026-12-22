@@ -549,6 +549,10 @@ jobs:
     name: contracts
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # T17: rustdoc JSON needs a nightly, pinned by date and used by this job only to document
+      # the Rust surface (CON-6.6); nothing built with it is shipped.
+      SURFACE_TOOLCHAIN: nightly-2026-12-15
     steps:
       - name: Check out the commit with its full history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -570,10 +574,8 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'HEAD^1' }}
         run: '"$RUNNER_TEMP/venv/bin/python" -I scripts/ci/check_contract_changes.py "$BASE"'
-      - name: Install the Rust toolchain
-        run: |
-          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
-          rustup default "$RUST_TOOLCHAIN"
+      - name: Install the pinned nightly toolchain of the Rust surface check (T17)
+        run: rustup toolchain install "$SURFACE_TOOLCHAIN" --profile minimal
       - name: Test the Rust surface check
         run: python3 -m unittest discover -s scripts/ci -p 'test_rust_surface.py' -v
       # The checkout above has the full history and every tag, so the latest release tag is found.
