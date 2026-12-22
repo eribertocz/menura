@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eribertocz.github.io/menura/spec/contracts/query/1.3.0",
+  "$id": "https://eribertocz.github.io/menura/spec/contracts/query/1.4.0",
   "title": "Query document",
   "type": "object",
   "required": [
@@ -121,6 +121,13 @@
           "type": "string",
           "minLength": 1
         },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "nonportable_extensions": {
           "type": "array",
           "maxItems": 1,
@@ -139,7 +146,10 @@
       "additionalProperties": false,
       "properties": {
         "vendor_name": {
-          "const": "COMMON"
+          "enum": [
+            "MENURA",
+            "COMMON"
+          ]
         },
         "data": {
           "$ref": "#/$defs/compiler_extension"

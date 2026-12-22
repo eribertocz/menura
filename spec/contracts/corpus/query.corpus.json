@@ -258,17 +258,108 @@
       ]
     },
     {
-      "name": "empty filter",
+      "name": "empty filter text (QRY-3.4)",
       "valid": false,
       "keywords": [
         "minLength",
+        "items",
         "properties"
       ],
       "patch": [
         {
           "op": "replace",
-          "path": "/query/filter",
+          "path": "/query/filters/0",
           "value": ""
+        }
+      ]
+    },
+    {
+      "name": "empty filters list (QRY-3.4)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/filters",
+          "value": []
+        }
+      ]
+    },
+    {
+      "name": "two filters, rejected later by E2-5 row 1a (QRY-3.4)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/filters",
+          "value": [
+            "customers.segment = 'RESIDENTIAL'",
+            "invoices.billed > 0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deprecated filter member (QRY-3.5)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/query/filters"
+        },
+        {
+          "op": "add",
+          "path": "/query/filter",
+          "value": "customers.segment = 'RESIDENTIAL'"
+        }
+      ]
+    },
+    {
+      "name": "deprecated filter with version 1.3.0 (QRY-3.5)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/contract_version",
+          "value": "1.3.0"
+        },
+        {
+          "op": "remove",
+          "path": "/query/filters"
+        },
+        {
+          "op": "add",
+          "path": "/query/filter",
+          "value": "customers.segment = 'RESIDENTIAL'"
+        }
+      ]
+    },
+    {
+      "name": "null filters (QRY-3.1)",
+      "valid": false,
+      "keywords": [
+        "type",
+        "properties"
+      ],
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/filters",
+          "value": null
+        }
+      ]
+    },
+    {
+      "name": "filters as a string (QRY-3.4)",
+      "valid": false,
+      "keywords": [
+        "type",
+        "properties"
+      ],
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/filters",
+          "value": "customers.segment = 'RESIDENTIAL'"
         }
       ]
     },

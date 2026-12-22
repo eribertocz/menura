@@ -65,21 +65,24 @@ check says which issue adds one.
   tree is built (E0F-2.2, E0A-2.4, E1-4.5). Content problems, invalid UTF-8 included, are
   diagnostics (ARC-5.10, E1-2.2), and the MCP session survives a malformed line (ARC-6.6).
   Checks: `lint` (Q2), `unsafe` (Q1), `conformance` (cases at and beyond each bound) and
-  `conformance-wrappers` (ARC-6.6). Fuzz targets that require "no abort" are added by #800.
+  `conformance-wrappers` (ARC-6.6); from 1.7.0 the fuzz targets of T11 and T12, run by
+  `generated-inputs` and replayed by `properties`.
 - **THR-4.2** **Bounded time and memory.** The core bounds expression depth at 256 (E0F-2.2),
   YAML alias expansion at 1,000,000 added nodes and nesting at 255 levels (E0A-2.4), identifiers
   at 128 characters (E0D-1.2) and MCP input lines at 64 MiB (ARC-6.6). Compile time grows at
-  most linearly with the query (R3) and meets R1 and R2 on the reference model. Checks:
-  `conformance` (the bounds) and `benchmarks` (R1 to R3). The core sets no other bound: a host
-  that accepts documents from untrusted parties limits their size before it calls the core. Cost
-  that grows faster than the model, and the size of SQL produced by row policies over diamonds
-  of relationships, are not yet bounded (#811); catalog schemas are read whole (#815).
+  most linearly with the query (R3), meets R1 and R2 on the reference model, and from 1.7.0 grows
+  linearly with model size within the memory budget (R8 to R14). Checks:
+  `conformance` (the bounds) and `benchmarks` (R1 to R3, R8 to R14). The core sets no other bound: a host
+  that accepts documents from untrusted parties limits their size before it calls the core. Until
+  1.7.0, cost that grows faster than the model, and the size of SQL produced by row policies over
+  diamonds of relationships, are not bounded (#811); catalog schemas are read whole (#815).
 - **THR-4.3** **No row or field outside policy.** Nothing is accessible without authorization
   (P9, SCY-1). Every referenced dataset, field and metric is authorized (E2-4.1 to E2-4.3);
   restrictions protect source columns (SCY-3.1a). Row policies are injected over every `Scan`
   before E5 and never removed, weakened or moved (E4-6.1), evaluated as E4-6.2 states and
   propagated through relationships (E4-6.5), for every read (E2-4.9). Checks: `conformance` and
-  `rule-coverage`; a post-condition after E5 that recognizes policy nodes by type comes with #808.
+  `rule-coverage`; from 1.7.0 `properties` and `generated-inputs` (T6, T7), and the row-policy
+  check after E5, which recognizes policy nodes by type (E4-6.11, E5-6.1).
 - **THR-4.4** **No value concatenated into SQL.** Every value from the query or the security
   context is a bound parameter (PLN-2.1, SEC-3.5, E4-6.9, E6-4.2, SQJ-8.1); literals come only
   from closed or validated sets (E6-4.11); identifiers are always quoted (E6-4.3) and contain no
@@ -118,8 +121,8 @@ covers it and the issue that fixes it.
 | E.07 (repeated members; last role wins) | THR-2.2, THR-4.3 | #784, #785 (CON-1) |
 | E.06 (second dataset over one source opens rows) | THR-2.3 | #787, #788 (SCY-3.1a, `W0C-42`) |
 | E.10 (control character in an alias) | THR-4.4 | #790, #791 (E1-2.2) |
-| B.12, B.16 (policy nodes recognized by position) | THR-4.3 | #808 |
-| C.03, C.04, E.08 (cost grows faster than the model) | THR-4.2 | #811 |
+| B.12, B.16 (policy nodes recognized by position) | THR-4.3 | #808 (E4-6.11 to E4-6.13, E5-6) |
+| C.03, C.04, E.08 (cost grows faster than the model) | THR-4.2 | #811 (R8–R14, E4-6.5c, E6-4.12, E6-4.14) |
 | E.14 (catalog schema memory) | THR-4.2 | #815 |
 | A.01, C.08 (no fuzzing; security mutants survive) | THR-4.1, THR-4.3 | #800 |
 | D.02 (no threat model) | THR-1 to THR-4 | this chapter (#799) |

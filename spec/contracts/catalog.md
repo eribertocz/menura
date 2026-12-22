@@ -33,7 +33,7 @@ queries the database (P2) and never assumes anything the catalog does not prove.
 | Field | Rule |
 |---|---|
 | `engine` | Informative only. The compiler never interprets the engine name or version. |
-| `relations[].source` | MUST be identical, character for character, to the `source` of the Apache Ossie dataset it describes. |
+| `relations[].source` | MUST be identical, character for character, to the `source` of the Apache Ossie dataset it describes. For a development-line table source object, `{kind: table, identifier: […]}`, that text is its canonical text, each part a double-quoted SQL identifier, joined by `.` (`"sales"."public"."orders"`, OSS-5.6). |
 | `columns[].logical_type` | Neutral type. The only type the compiler reasons with. |
 | `columns[].physical_type` | Engine type, kept for lineage only. Never parsed. |
 | `columns[].nullable` | Whether the column admits NULL. |

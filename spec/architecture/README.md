@@ -38,11 +38,11 @@ Every contract has exactly one owner, which is the only party allowed to change 
 ## 3.3 Contract evolution
 
 1. Each contract is a JSON Schema (2020-12) with its own semantic version, independent of the compiler version.
-2. A minor version only adds optional fields. A major version may break compatibility.
-3. The compiler MUST accept the current and the previous major version during a declared transition period.
+2. A minor version only adds optional fields, and is direction-aware: input contracts as CON-6.3 states, output contracts as CON-6.4 states. A major version may break compatibility.
+3. The compiler MUST accept the current and the previous major version during the transition window of CON-6.1.
 4. Every document MUST declare its contract version. An unknown version MUST produce an early error.
 5. The owner publishes valid and invalid examples and a conformance suite that other modules run in their CI.
-6. Nothing is removed without first being deprecated with a warning and a removal date.
+6. Nothing is removed without first being deprecated with a warning that names the Menura version that removes it (CON-6.2). The compatibility suite (CON-6.5) and the supported Rust surface (CON-6.6) make these rules testable.
 
 ## 3.4 Compiled plan
 
@@ -88,6 +88,7 @@ All functions are pure. Inputs and outputs are the contract documents of `spec/c
 | `timeout_ms` | Written to `limits.timeout_ms` | 30000 |
 | `max_rows` | Written to `limits.max_rows` | `null` |
 | `audit` | Also return the audit record | `false` |
+| `result_binding` | Apache Ossie Layer 3 result binding of the output names: `sql` or `json` (QRY-8) | `sql` |
 | `actor` | Delegated actor authenticated by the host: invocation metadata written only in the audit record, outside every hash (PLN-6.8) | absent |
 
 - **ARC-5.1** A handle is immutable. A new model means `load`; a new catalog state means `with_state`.

@@ -1,6 +1,6 @@
 {
   "contract": "menura.query",
-  "contract_version": "1.3.0",
+  "contract_version": "1.4.0",
   "reference_time": "2026-11-15T12:00:00-04:00",
   "time_zone": "America/La_Paz",
   "query": {
@@ -14,10 +14,12 @@
         "alias": "billed"
       }
     ],
-    "filter": "customers.segment = 'RESIDENTIAL'",
+    "filters": [
+      "customers.segment = 'RESIDENTIAL'"
+    ],
     "nonportable_extensions": [
       {
-        "vendor_name": "COMMON",
+        "vendor_name": "MENURA",
         "data": {
           "namespace": "menura",
           "version": 1,
