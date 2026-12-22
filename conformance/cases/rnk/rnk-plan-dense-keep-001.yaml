@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top_classes", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank", "keep": 2}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top_classes", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "dense_rank", "keep": 2}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-dense-keep-001.sql

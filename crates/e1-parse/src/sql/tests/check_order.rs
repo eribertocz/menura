@@ -193,7 +193,7 @@ fn e1_4_1_p5_the_sql_tree_equals_the_wide_table_tree_of_the_same_query() {
                 "dimensions": ["sales.region"],
                 "metrics": [{"metric": "total_amount", "alias": "total"}],
                 "filter": "sales.voided = FALSE",
-                "nonportable_extensions": [{"vendor_name": "COMMON", "data": {
+                "nonportable_extensions": [{"vendor_name": "MENURA", "data": {
                     "namespace": "menura", "version": 1,
                     "order_by": [{"output": "total", "direction": "desc", "nulls": "first"}],
                     "limit": 5

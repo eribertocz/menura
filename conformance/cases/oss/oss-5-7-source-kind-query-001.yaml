@@ -1,0 +1,8 @@
+id: oss-5-7-source-kind-query-001
+rules: [OSS-5.7, OSS-5.5]
+model: oss-5-7-source-kind-query-001
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0B-05
+  location: {document: model, pointer: /datasets/0/source/kind}

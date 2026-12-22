@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "sale_count", "alias": "sale_count"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "unknown_output", "direction": "asc", "nulls": "last"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "unknown_output", "direction": "asc", "nulls": "last"}]}}
 expect:
   outcome: "error"
   error: "EQRY-10"

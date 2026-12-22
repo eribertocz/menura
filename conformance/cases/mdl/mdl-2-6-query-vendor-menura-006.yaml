@@ -1,0 +1,21 @@
+id: mdl-2-6-query-vendor-menura-006
+rules: [MDL-2.6, QRY-4]
+model: mdl-2-6-vendor-menura
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: [orders.region]
+    metrics:
+      - {metric: orders.total_amount, alias: total_amount}
+    nonportable_extensions:
+      - {vendor_name: MENURA, data: {namespace: menura, version: 1, order_by: [{output: region, direction: asc, nulls: last}]}}
+load_options: {ossie_format: development}
+expect:
+  outcome: plan
+  sql: mdl-2-6-query-vendor-menura-006.sql
+  sql_clickhouse: mdl-2-6-query-vendor-menura-006.clickhouse.sql
+  row_order: any
+  rows: mdl-2-6-query-vendor-menura-006.csv

@@ -158,7 +158,7 @@ struct EntriesOfOurs {
     entries: Vec<OwnEntry>,
     /// The rejecting diagnostics of the common rules, `E0C-01` to `E0C-06`.
     errors: Vec<ExtensionDiagnostic>,
-    /// The `W0C-01` and `W0C-02` warnings.
+    /// The `W0C-01`, `W0C-02` and `W0C-03` warnings.
     warnings: Vec<ExtensionDiagnostic>,
 }
 
@@ -180,6 +180,9 @@ fn entries_of_ours(model: &SelectedModel<'_>, namespace: &str) -> EntriesOfOurs 
         };
         if data.former_namespace {
             warnings.push(former_namespace(&data));
+        }
+        if let Some((pointer, node)) = &data.deprecated_vendor {
+            warnings.push(deprecated_vendor(pointer, node));
         }
         if previous_owner.as_ref() == Some(&entry.object_pointer) {
             errors.push(several_entries(&entry));
@@ -220,6 +223,19 @@ fn former_namespace(data: &entry::OwnData<'_>) -> ExtensionDiagnostic {
     }
 }
 
+/// The `W0C-03` warning of a development-line entry of ours written with `vendor_name: COMMON`,
+/// located at that `vendor_name` (MDL-2.6, CON-6.2).
+fn deprecated_vendor(pointer: &JsonPointer, node: &Node) -> ExtensionDiagnostic {
+    ExtensionDiagnostic {
+        code: ExtensionCode::DeprecatedVendor,
+        pointer: pointer.clone(),
+        location: node.location,
+        message: "the entry uses the deprecated `vendor_name: COMMON`; it is read as ours until \
+                  2.0.0, so write `vendor_name: MENURA` instead"
+            .to_owned(),
+    }
+}
+
 /// The `E0C-04` diagnostic of an entry of ours that follows another on the same object
 /// (E0C-2.2, MDL-2.1).
 fn several_entries(entry: &EntryNode<'_>) -> ExtensionDiagnostic {
@@ -246,3 +262,5 @@ fn sorted(document: &Node, mut diagnostics: Vec<ExtensionDiagnostic>) -> Vec<Ext
 mod development_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod vendor_tests;

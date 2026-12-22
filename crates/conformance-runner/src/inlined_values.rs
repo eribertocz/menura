@@ -261,7 +261,7 @@ mod tests {
     fn e6_4_2_an_inlined_number_of_a_filter_is_caught() {
         let plan = plan_with_sql("SELECT a FROM t WHERE amount >= 10.5");
         let query = serde_json::json!({"query": {"nonportable_extensions": [
-            {"vendor_name": "COMMON", "data": {"filters": ["sales.amount >= 10.50"]}}]}});
+            {"vendor_name": "MENURA", "data": {"filters": ["sales.amount >= 10.50"]}}]}});
         let reason = inlined_value_mismatch(Some(&query), b"{}", &plan).unwrap();
         assert!(reason.contains("/filters/0"), "{reason}");
     }

@@ -1,0 +1,8 @@
+id: oss-5-6-table-source-catalog-mismatch-003
+rules: [OSS-5.6, CAT-4, E0D-2]
+model: oss-table-source-catalog-mismatch
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0D-02
+  location: {document: model, pointer: /datasets/0/source}

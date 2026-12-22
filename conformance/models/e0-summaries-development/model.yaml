@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: e0_summaries_development
 description: 'Development-line model with a valid summary'
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
 datasets:
   - name: orders
@@ -18,7 +18,7 @@ datasets:
       - name: amount
         expression: {sql: amount}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
   - name: orders_daily
     source: shop.orders_daily
@@ -33,7 +33,7 @@ datasets:
       - name: order_count
         expression: {sql: order_count}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: internal}, aggregate: {of: orders, dimensions: [{field: order_date, base: order_date, grain: day}, {field: region, base: region}], measures: [{field: total_amount, base_aggregate: 'SUM(orders.amount)'}, {field: order_count, base_aggregate: 'COUNT(orders.order_id)'}], coverage_field: order_date}}
 metrics:
   - name: total_amount

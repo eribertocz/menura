@@ -12,7 +12,7 @@ query:
     metrics:
       - {"metric": "sale_count", "alias": "sale_count"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "date_range": {"dimension": "sales.sale_date", "relative": {"unit": "month", "count": 1}}}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "date_range": {"dimension": "sales.sale_date", "relative": {"unit": "month", "count": 1}}}}
 expect:
   outcome: "plan"
   sql_clickhouse: pln-explanation-relative-range-001.clickhouse.sql

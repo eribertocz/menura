@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "limit": 3}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "limit": 3}}
 expect:
   outcome: "plan"
   sql: rnk-plan-keep-order-limit-001.sql
