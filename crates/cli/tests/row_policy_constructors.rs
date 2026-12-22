@@ -1,6 +1,7 @@
-//! E4-6.12: only E4 builds row-policy nodes. The library code of E5 never calls their
-//! constructors; it only moves a node E4 built onto a new input (`with_input`) or onto a
-//! summary `Scan` with mapped fields (`mapped`, E5-3.5a).
+//! E4-6.12: only E4 builds row-policy nodes. The library code of E5 never names their types,
+//! so it can call no constructor of theirs, even through an alias or a glob import; it only
+//! moves a node E4 built onto a new input (`with_input`) or onto a summary `Scan` with mapped
+//! fields (`mapped`, E5-3.5a), reached through `Operation`.
 
 #![cfg(test)]
 #![expect(
@@ -11,8 +12,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// The constructors of the row-policy nodes (E4-6.11).
-const CONSTRUCTORS: [&str; 2] = ["RowPolicyOperation::new", "SemiJoinOperation::new"];
+/// The texts E5 library code never holds: the types of the row-policy nodes (E4-6.11), named
+/// in any way, and a glob import that would bring them in without naming them.
+const FORBIDDEN: [&str; 3] = ["RowPolicyOperation", "SemiJoinOperation", "logical_plan::*"];
 
 /// Whether `name` is a Rust library file: test files (`*_tests.rs`, `test_support.rs`) are
 /// left out.
@@ -60,10 +62,10 @@ fn e4_6_12_e5_never_builds_a_row_policy_node() {
     assert!(!files.is_empty());
     for file in files {
         let text = library_text(&file);
-        for constructor in CONSTRUCTORS {
+        for forbidden in FORBIDDEN {
             assert!(
-                !text.contains(constructor),
-                "{} calls {constructor}",
+                !text.contains(forbidden),
+                "{} holds `{forbidden}`",
                 file.display()
             );
         }
