@@ -18,7 +18,10 @@ use menura_model::internal_model::InternalModel;
 
 /// The internal model E0 builds from `model` against `catalog_schema`, with the default load
 /// options of `core`.
-pub(crate) fn internal_model(model: &[u8], catalog_schema: &[u8]) -> InternalModel {
+pub(crate) fn internal_model(
+    model: impl AsRef<[u8]>,
+    catalog_schema: impl AsRef<[u8]>,
+) -> InternalModel {
     let options = LoadOptions::default();
     let stage_options = audit_record::LoadOptions {
         grant_authenticated_to_all: options.grant_authenticated_to_all,
@@ -27,7 +30,7 @@ pub(crate) fn internal_model(model: &[u8], catalog_schema: &[u8]) -> InternalMod
         model_name: options.model_name,
         data_source: options.data_source,
     };
-    load_model(model, catalog_schema, &stage_options)
+    load_model(model.as_ref(), catalog_schema.as_ref(), &stage_options)
         .unwrap()
         .model
 }

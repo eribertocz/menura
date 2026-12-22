@@ -288,8 +288,7 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
-    use menura_contracts::ContractVersion;
-    use menura_contracts::types::compiled_plan::CompileErrorMembers;
+    use menura_contracts::{ContractVersion, types::compiled_plan::CompileErrorMembers};
     use menura_core::CompileErrorContract;
 
     use crate::case_file::parse_case;

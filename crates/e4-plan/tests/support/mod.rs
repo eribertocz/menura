@@ -14,8 +14,6 @@ pub(crate) mod propagation;
 pub(crate) mod sql;
 pub(crate) mod stitch;
 
-use menura_contracts::ContractKind;
-use menura_contracts::Sha256Hash;
 use menura_contracts::types::catalog::{
     CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
     RelationSchema,
@@ -23,6 +21,7 @@ use menura_contracts::types::catalog::{
 use menura_contracts::types::common::Token;
 use menura_contracts::types::common::{Grain, LogicalType, TimestampPrecision};
 use menura_contracts::types::query::{Direction, NullsOrder};
+use menura_contracts::{ContractKind, Sha256Hash};
 use menura_e4_plan::PlanError;
 use menura_expressions::parse;
 use menura_expressions::typing::{big_integer, decimal};
