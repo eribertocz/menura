@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: dev_derived_model_metric
 description: Development-line model whose derived metric reads model metrics with AGG(metric) (DEV-5)
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
 datasets:
   - name: orders
@@ -21,7 +21,7 @@ datasets:
       - name: order_count
         expression: {sql: COUNT(*)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
 metrics:
   - name: sales
@@ -31,5 +31,5 @@ metrics:
   - name: average_sale
     expression: {sql: AGG(sales) / AGG(orders_placed)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, derived: {on_division_by_zero: "null"}}

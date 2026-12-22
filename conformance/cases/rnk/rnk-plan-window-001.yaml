@@ -12,7 +12,7 @@ query:
       - {"metric": "revenue", "alias": "revenue"}
       - {"metric": "revenue_running", "alias": "revenue_running"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}], "rankings": [{"output": "lowest", "order_by": [{"output": "revenue", "direction": "asc", "nulls": "last"}, {"output": "sold_on", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "sales.sold_on", "grain": "month"}], "rankings": [{"output": "lowest", "order_by": [{"output": "revenue", "direction": "asc", "nulls": "last"}, {"output": "sold_on", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-window-001.sql

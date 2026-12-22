@@ -1,0 +1,82 @@
+# The fuzz targets of T11: outside the workspace, never shipped, never a dependency of any crate.
+# Built with libFuzzer by `cargo fuzz` on the nightly toolchain pinned in the `generated-inputs`
+# workflow (T17); the `replay` binary runs every target's function over its seeds and
+# regressions on the stable toolchain, without libFuzzer (T12, CI-7.1).
+[package]
+name = "menura-fuzz"
+description = "Test tooling (T11): one fuzz target per input contract; never shipped."
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97.0"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Its own workspace, so that the compiler's workspace never builds it.
+[workspace]
+
+[dependencies]
+menura-core = { path = "../crates/core" }
+# Approved by the maintainer on 2026-12-22 for this package only (#946, T17).
+libfuzzer-sys = { version = "=0.4.13", optional = true }
+
+[features]
+# The libFuzzer runtime, for `cargo fuzz` only: `cargo fuzz run --features libfuzzer <target>`.
+libfuzzer = ["dep:libfuzzer-sys"]
+
+[[bin]]
+name = "model"
+path = "fuzz_targets/model.rs"
+test = false
+doc = false
+bench = false
+required-features = ["libfuzzer"]
+
+[[bin]]
+name = "catalog"
+path = "fuzz_targets/catalog.rs"
+test = false
+doc = false
+bench = false
+required-features = ["libfuzzer"]
+
+[[bin]]
+name = "security-context"
+path = "fuzz_targets/security_context.rs"
+test = false
+doc = false
+bench = false
+required-features = ["libfuzzer"]
+
+[[bin]]
+name = "query-json"
+path = "fuzz_targets/query_json.rs"
+test = false
+doc = false
+bench = false
+required-features = ["libfuzzer"]
+
+[[bin]]
+name = "query-sql"
+path = "fuzz_targets/query_sql.rs"
+test = false
+doc = false
+bench = false
+required-features = ["libfuzzer"]
+
+[[bin]]
+name = "replay"
+path = "src/bin/replay.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+unreachable_pub = "deny"
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

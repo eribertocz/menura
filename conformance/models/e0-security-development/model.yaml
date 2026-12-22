@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: e0_security_development
 description: 'Development-line model with access and a row policy'
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [admin, analyst], attributes: [{name: regions, type: list<text>}]}}
 datasets:
   - name: orders
@@ -18,7 +18,7 @@ datasets:
       - name: unit_cost
         expression: {sql: unit_cost}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst, admin], fields: [{names: [unit_cost], roles: [admin]}]}, row_access: [{name: region_scope, condition: "region IN (USER_ATTRIBUTE('regions'))", roles: [analyst]}]}
   - name: notes
     source: shop.notes
@@ -29,7 +29,7 @@ datasets:
       - name: body
         expression: {sql: body}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: authenticated}}
 metrics:
   - name: total_amount

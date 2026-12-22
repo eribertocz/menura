@@ -30,19 +30,19 @@ fn mdl_2_4_nonportable_extensions_are_read_with_object_data() {
                 ExtensionOwner::Model,
                 String::new(),
                 "/nonportable_extensions/0".to_owned(),
-                "COMMON"
+                "MENURA"
             ),
             (
                 ExtensionOwner::Dataset,
                 "/datasets/0".to_owned(),
                 "/datasets/0/nonportable_extensions/0".to_owned(),
-                "COMMON"
+                "MENURA"
             ),
             (
                 ExtensionOwner::Dataset,
                 "/datasets/1".to_owned(),
                 "/datasets/1/nonportable_extensions/0".to_owned(),
-                "COMMON"
+                "MENURA"
             ),
             (
                 ExtensionOwner::Metric,

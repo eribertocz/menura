@@ -12,7 +12,7 @@ query:
       - {"metric": "revenue", "alias": "revenue"}
     filter: "sales.product <> 'A'"
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "top", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}, {"output": "product", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 1}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-filter-001.sql

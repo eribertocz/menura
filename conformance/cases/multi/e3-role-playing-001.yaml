@@ -12,7 +12,7 @@ query:
     metrics:
       - {"metric": "total_amount", "alias": "total_amount"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "orders", "to": "calendar", "relationships": ["order_date"]}, {"from": "orders", "to": "fiscal_years", "relationships": ["ship_date", "calendar_fiscal_year"]}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "orders", "to": "calendar", "relationships": ["order_date"]}, {"from": "orders", "to": "fiscal_years", "relationships": ["ship_date", "calendar_fiscal_year"]}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: e3-role-playing-001.clickhouse.sql

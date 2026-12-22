@@ -9,9 +9,9 @@ source.
 | | |
 |---|---|
 | Repository | https://github.com/apache/ossie |
-| Commit | `d4a03935ed6a42d964ec9d0c1733201a180030b3` |
+| Commit | `58478883eb6e9e2bd99dacda30a116de0c269cbb` |
 | Path | `core-spec/ossie-schema.json` |
-| Git blob | `936eb78ae560407475fa2aa229fd9e2eeb6c43ef` |
+| Git blob | `c3bc165396ea61c2cd44e2a8e723068814760c58` |
 | License | Apache-2.0 (see `conformance/ossie/LICENSE` and `NOTICE`) |
 
 Never edit this file. A new tracked commit is a new folder, added by the change that adopts it.
