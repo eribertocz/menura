@@ -50,7 +50,10 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."AMOUNT" AS "AMOUNT",
+      "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
+      "menura_row"."STATUS" AS "STATUS",
+      "menura_row"."menura.row_identity" AS "menura.row_identity"
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON CAST("menura_row"."CUSTOMER_ID" AS Nullable(Int128)) = CAST("menura_related"."menura.key_1" AS Nullable(Int128))
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON CAST("menura_row"."CUSTOMER_ID" AS Nullable(Int128)) = CAST("menura_visible"."menura.key_1" AS Nullable(Int128))
@@ -121,7 +124,9 @@ WITH
   ),
   "menura_18_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."AMOUNT" AS "AMOUNT",
+      "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
+      "menura_row"."menura.row_identity" AS "menura.row_identity"
     FROM "menura_14_scan" AS "menura_row"
     JOIN "menura_16_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_17_visible" AS "menura_visible" ON "menura_row"."CUSTOMER_ID" = "menura_visible"."menura.key_1"

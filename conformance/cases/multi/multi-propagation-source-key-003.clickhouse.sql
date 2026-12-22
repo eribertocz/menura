@@ -50,7 +50,10 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."AMOUNT" AS "AMOUNT",
+      "menura_row"."ORDER_ID" AS "ORDER_ID",
+      "menura_row"."menura.source.CUSTOMER_ID" AS "menura.source.CUSTOMER_ID",
+      "menura_row"."menura.row_identity" AS "menura.row_identity"
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."menura.source.CUSTOMER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON "menura_row"."menura.source.CUSTOMER_ID" = "menura_visible"."menura.key_1"

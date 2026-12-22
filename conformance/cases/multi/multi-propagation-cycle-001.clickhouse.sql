@@ -39,7 +39,8 @@ WITH
   ),
   "menura_7_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."PERSON_ID" AS "PERSON_ID",
+      "menura_row"."TEAM_ID" AS "TEAM_ID"
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_5_related" AS "menura_related" ON "menura_row"."TEAM_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_6_visible" AS "menura_visible" ON "menura_row"."TEAM_ID" = "menura_visible"."menura.key_1"

@@ -46,7 +46,9 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."DEPTNO" AS "DEPTNO",
+      "menura_row"."SAL" AS "SAL",
+      "menura_row"."menura.row_identity" AS "menura.row_identity"
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."DEPTNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON "menura_row"."DEPTNO" = "menura_visible"."menura.key_1"
@@ -86,7 +88,8 @@ WITH
   ),
   "menura_14_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."C.DEPTNO" AS "C.DEPTNO",
+      "menura_row"."C.menura.row_identity" AS "C.menura.row_identity"
     FROM "menura_10_filter" AS "menura_row"
     JOIN "menura_12_related" AS "menura_related" ON "menura_row"."C.DEPTNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_13_visible" AS "menura_visible" ON "menura_row"."C.DEPTNO" = "menura_visible"."menura.key_1"

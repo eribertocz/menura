@@ -79,7 +79,9 @@ WITH
   ),
   "menura_13_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."C2_ID" AS "C2_ID",
+      "menura_row"."C3_ID" AS "C3_ID",
+      "menura_row"."REGION" AS "REGION"
     FROM "menura_7_filter" AS "menura_row"
     JOIN "menura_11_related" AS "menura_related" ON "menura_row"."C3_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_12_visible" AS "menura_visible" ON "menura_row"."C3_ID" = "menura_visible"."menura.key_1"
@@ -101,7 +103,9 @@ WITH
   ),
   "menura_16_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."C1_ID" AS "C1_ID",
+      "menura_row"."C2_ID" AS "C2_ID",
+      "menura_row"."REGION" AS "REGION"
     FROM "menura_4_filter" AS "menura_row"
     JOIN "menura_14_related" AS "menura_related" ON "menura_row"."C2_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_15_visible" AS "menura_visible" ON "menura_row"."C2_ID" = "menura_visible"."menura.key_1"
@@ -123,7 +127,8 @@ WITH
   ),
   "menura_19_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."C1_ID" AS "C1_ID",
+      "menura_row"."H1_ID" AS "H1_ID"
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_17_related" AS "menura_related" ON "menura_row"."C1_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_18_visible" AS "menura_visible" ON "menura_row"."C1_ID" = "menura_visible"."menura.key_1"
@@ -161,7 +166,8 @@ WITH
   ),
   "menura_25_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."C1_ID" AS "C1_ID",
+      "menura_row"."H2_ID" AS "H2_ID"
     FROM "menura_21_scan" AS "menura_row"
     JOIN "menura_23_related" AS "menura_related" ON "menura_row"."C1_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_24_visible" AS "menura_visible" ON "menura_row"."C1_ID" = "menura_visible"."menura.key_1"

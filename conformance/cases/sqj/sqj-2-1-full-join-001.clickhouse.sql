@@ -58,7 +58,9 @@ WITH
   ),
   "menura_10_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."DEPTNO" AS "DEPTNO",
+      "menura_row"."EMPNO" AS "EMPNO",
+      "menura_row"."ENAME" AS "ENAME"
     FROM "menura_4_filter" AS "menura_row"
     JOIN "menura_8_related" AS "menura_related" ON "menura_row"."DEPTNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_9_visible" AS "menura_visible" ON "menura_row"."DEPTNO" = "menura_visible"."menura.key_1"
@@ -80,7 +82,9 @@ WITH
   ),
   "menura_13_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."EMPNO" AS "EMPNO",
+      "menura_row"."SPECIES" AS "SPECIES",
+      "menura_row"."menura.row_identity" AS "menura.row_identity"
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_11_related" AS "menura_related" ON "menura_row"."EMPNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_12_visible" AS "menura_visible" ON "menura_row"."EMPNO" = "menura_visible"."menura.key_1"
@@ -122,7 +126,9 @@ WITH
   ),
   "menura_19_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."E.DEPTNO" AS "E.DEPTNO",
+      "menura_row"."E.EMPNO" AS "E.EMPNO",
+      "menura_row"."E.menura.row_identity" AS "E.menura.row_identity"
     FROM "menura_15_filter" AS "menura_row"
     JOIN "menura_17_related" AS "menura_related" ON "menura_row"."E.DEPTNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_18_visible" AS "menura_visible" ON "menura_row"."E.DEPTNO" = "menura_visible"."menura.key_1"

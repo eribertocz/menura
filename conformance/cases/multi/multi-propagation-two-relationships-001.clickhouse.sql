@@ -40,7 +40,9 @@ WITH
   ),
   "menura_7_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."DESK_ID" AS "DESK_ID",
+      "menura_row"."QUEUE_ID" AS "QUEUE_ID",
+      "menura_row"."TICKET_ID" AS "TICKET_ID"
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_5_related" AS "menura_related" ON "menura_row"."DESK_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_6_visible" AS "menura_visible" ON "menura_row"."DESK_ID" = "menura_visible"."menura.key_1"
@@ -80,7 +82,9 @@ WITH
   ),
   "menura_13_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."DESK_ID" AS "DESK_ID",
+      "menura_row"."QUEUE_ID" AS "QUEUE_ID",
+      "menura_row"."TICKET_ID" AS "TICKET_ID"
     FROM "menura_7_semijoin" AS "menura_row"
     JOIN "menura_11_related" AS "menura_related" ON "menura_row"."QUEUE_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_12_visible" AS "menura_visible" ON "menura_row"."QUEUE_ID" = "menura_visible"."menura.key_1"

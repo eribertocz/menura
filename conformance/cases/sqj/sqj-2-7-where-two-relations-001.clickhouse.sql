@@ -46,7 +46,9 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."DEPTNO" AS "DEPTNO",
+      "menura_row"."JOB" AS "JOB",
+      "menura_row"."menura.row_identity" AS "menura.row_identity"
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."DEPTNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON "menura_row"."DEPTNO" = "menura_visible"."menura.key_1"

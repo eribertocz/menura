@@ -51,7 +51,8 @@ WITH
   ),
   "menura_9_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."PRODUCT_ID" AS "PRODUCT_ID",
+      "menura_row"."SUPPLIER_ID" AS "SUPPLIER_ID"
     FROM "menura_3_scan" AS "menura_row"
     JOIN "menura_7_related" AS "menura_related" ON "menura_row"."SUPPLIER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_8_visible" AS "menura_visible" ON "menura_row"."SUPPLIER_ID" = "menura_visible"."menura.key_1"
@@ -73,7 +74,9 @@ WITH
   ),
   "menura_12_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."PRODUCT_ID" AS "PRODUCT_ID",
+      "menura_row"."QUANTITY" AS "QUANTITY",
+      "menura_row"."WAREHOUSE_ID" AS "WAREHOUSE_ID"
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_10_related" AS "menura_related" ON "menura_row"."PRODUCT_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_11_visible" AS "menura_visible" ON "menura_row"."PRODUCT_ID" = "menura_visible"."menura.key_1"
@@ -111,7 +114,8 @@ WITH
   ),
   "menura_18_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."SUPPLIER_ID" AS "SUPPLIER_ID",
+      "menura_row"."WAREHOUSE_ID" AS "WAREHOUSE_ID"
     FROM "menura_14_scan" AS "menura_row"
     JOIN "menura_16_related" AS "menura_related" ON "menura_row"."SUPPLIER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_17_visible" AS "menura_visible" ON "menura_row"."SUPPLIER_ID" = "menura_visible"."menura.key_1"
@@ -133,7 +137,9 @@ WITH
   ),
   "menura_21_semijoin" AS (
     SELECT
-      "menura_row".*
+      "menura_row"."PRODUCT_ID" AS "PRODUCT_ID",
+      "menura_row"."QUANTITY" AS "QUANTITY",
+      "menura_row"."WAREHOUSE_ID" AS "WAREHOUSE_ID"
     FROM "menura_12_semijoin" AS "menura_row"
     JOIN "menura_19_related" AS "menura_related" ON "menura_row"."WAREHOUSE_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_20_visible" AS "menura_visible" ON "menura_row"."WAREHOUSE_ID" = "menura_visible"."menura.key_1"
