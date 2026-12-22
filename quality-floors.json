@@ -1,0 +1,85 @@
+{
+  "coverage": {
+    "menura-cli": {
+      "line": 96.6,
+      "branch": 100.0
+    },
+    "menura-contracts": {
+      "line": 95.8,
+      "branch": 88.7
+    },
+    "menura-core": {
+      "line": 92.5,
+      "branch": 82.8
+    },
+    "menura-e0-load": {
+      "line": 98.2,
+      "branch": 89.1
+    },
+    "menura-e1-parse": {
+      "line": 97.0,
+      "branch": 87.6
+    },
+    "menura-e2-bind": {
+      "line": 96.5,
+      "branch": 87.8
+    },
+    "menura-e3-paths": {
+      "line": 94.8,
+      "branch": 92.0
+    },
+    "menura-e4-plan": {
+      "line": 95.7,
+      "branch": 85.9
+    },
+    "menura-e5-optimize": {
+      "line": 90.6,
+      "branch": 78.9
+    },
+    "menura-expressions": {
+      "line": 97.5,
+      "branch": 94.2
+    },
+    "menura-generator-clickhouse": {
+      "line": 64.6,
+      "branch": 46.8
+    },
+    "menura-generator-duckdb": {
+      "line": 96.2,
+      "branch": 83.3
+    },
+    "menura-mcp": {
+      "line": 94.1,
+      "branch": 80.9
+    },
+    "menura-model": {
+      "line": 84.2,
+      "branch": 68.9
+    },
+    "menura-python": {
+      "line": 0.0,
+      "branch": 0.0
+    },
+    "menura-representations": {
+      "line": 97.4,
+      "branch": 68.7
+    },
+    "menura-security": {
+      "line": 98.2,
+      "branch": 100.0
+    }
+  },
+  "branch_exemptions": [
+    {
+      "file": "crates/e4-plan/src/lib.rs",
+      "function": "check_contexts",
+      "reason": "Reports E_INTERNAL (UnplannedContextQuery) when the context branches differ from the context queries of the bound query. core builds those branches from context_queries of the same query and model, so no model, query or security context can make them differ."
+    },
+    {
+      "file": "crates/e4-plan/src/visibility.rs",
+      "function": "own_filter",
+      "reason": "Reports E_INTERNAL (UnvisitedPolicies) when a dataset with row policies has no computed row filter. The filters are computed by visiting the policies of every dataset of the same visit order before visibility reads them (E4-6.9), so no input can leave one out."
+    }
+  ],
+  "mutation": 91.9
+}

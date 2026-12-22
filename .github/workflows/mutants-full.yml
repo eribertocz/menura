@@ -1,0 +1,88 @@
+# Workflow `mutants-full` of spec/09-continuous-integration.md CI-7.5: every Monday, run
+# `cargo mutants` over the whole mutation scope (T15) on main, each mutant tested with `cargo test`
+# of its crate and `just conformance` (scripts/ci/mutants_cargo.sh). When the score is below the
+# `mutation` floor of quality-floors.json, open an `impl` issue titled "Mutation score below the
+# floor on main" with the score, the floor and the missed mutants; while that issue is open, add a
+# comment to it instead. It never changes code or floors.
+#
+# The Rust toolchain is the one of rust-toolchain.toml and ci.yml; cargo-mutants is pinned with its
+# SHA-256 in scripts/ci/fetch_tool.py (T17).
+name: mutants-full
+
+on:
+  # CI-6.6: Mondays at 04:13 UTC, a minute no other module of the platform uses for its heaviest
+  # runs.
+  schedule:
+    - cron: "13 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mutants-full
+  cancel-in-progress: false
+
+env:
+  RUST_TOOLCHAIN: "1.97.0"
+  DUCKDB_DOWNLOAD_LIB: "0"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  mutants-full:
+    name: mutants-full
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test the check, the watch and the tool pins
+        run: |
+          python3 -m unittest discover -s scripts/ci -p 'test_check_mutants.py' -v
+          python3 -m unittest discover -s scripts/ci -p 'test_fetch_tool.py' -v
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Install cargo-mutants at its pinned version, verified by its SHA-256 before the build (T17)
+        run: |
+          package="$(python3 -I scripts/ci/fetch_tool.py cargo-mutants "$RUNNER_TEMP/tools")"
+          cargo install --locked --path "$package"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
+      - name: Mutate the whole mutation scope (T15)
+        shell: bash
+        run: |
+          files=()
+          while IFS= read -r file; do
+            files+=(--file "$file")
+          done < <(python3 -I scripts/ci/security_scope.py)
+          status=0
+          REAL_CARGO="$(command -v cargo)" CARGO="$PWD/scripts/ci/mutants_cargo.sh" \
+            cargo-mutants mutants "${files[@]}" --output "$RUNNER_TEMP" --jobs 2 || status=$?
+          echo "cargo-mutants exited with $status; the score decides the run."
+      - name: Compare the score with the floor of quality-floors.json (T15)
+        id: score
+        continue-on-error: true
+        run: >-
+          python3 -I scripts/ci/check_mutants.py full "$RUNNER_TEMP/mutants.out/outcomes.json"
+          quality-floors.json "$RUNNER_TEMP/mutants-report.md"
+          "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - name: Open or comment on the "Mutation score below the floor on main" issue
+        if: steps.score.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Without a report the outcomes could not be read: the run fails, and no issue is opened.
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/mutants-report.md" ]; then
+            python3 -I scripts/ci/mutants_watch.py "$RUNNER_TEMP/mutants-report.md"
+          fi
+      - name: Fail the run when the score is below the floor or could not be read
+        if: steps.score.outcome == 'failure'
+        run: exit 1

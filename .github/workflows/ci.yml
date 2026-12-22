@@ -34,6 +34,10 @@ concurrency:
 env:
   RUST_TOOLCHAIN: "1.97.0"
   CARGO_DENY_VERSION: "0.20.2"
+  # T17: branch coverage builds with this nightly, pinned by date; nothing built with it is
+  # shipped. cargo-llvm-cov and cargo-mutants are pinned with their SHA-256 in
+  # scripts/ci/fetch_tool.py.
+  COVERAGE_TOOLCHAIN: "nightly-2026-05-28"
   # D.06 (#797): the build script of libduckdb-sys never downloads DuckDB itself, since it checks
   # no checksum. A job that builds it first runs scripts/ci/fetch_duckdb.py, which verifies the
   # pinned SHA-256 and points the build at the verified copy (DUCKDB_LIB_DIR).
@@ -911,3 +915,143 @@ jobs:
         with:
           path: ${{ env.CARGO_CACHE_PATHS }}
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+
+  # CI-7.2: line and branch coverage over `cargo test` and the conformance suite, compared with the
+  # floors of quality-floors.json of the base commit (T13), and every branch of the security scope
+  # covered unless exempted (T14). The base commit of a push to main is the commit before it.
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
+    env:
+      BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+      CARGO_LLVM_COV_TARGET_DIR: ${{ github.workspace }}/target/llvm-cov-target
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Check out the base commit, for its floors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.BASE_REF }}
+          path: base
+          persist-credentials: false
+      - name: Test the check, the security scope and the tool pins
+        run: |
+          python3 -m unittest discover -s scripts/ci -p 'test_check_coverage.py' -v
+          python3 -m unittest discover -s scripts/ci -p 'test_fetch_tool.py' -v
+      - name: Install the pinned nightly toolchain with the LLVM tools (T17)
+        run: rustup toolchain install "$COVERAGE_TOOLCHAIN" --profile minimal --component llvm-tools-preview
+      - name: Install cargo-llvm-cov at its pinned version, verified by its SHA-256 before the build (T17)
+        run: |
+          package="$(python3 -I scripts/ci/fetch_tool.py cargo-llvm-cov "$RUNNER_TEMP/tools")"
+          cargo +"$COVERAGE_TOOLCHAIN" install --locked --path "$package"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.COVERAGE_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.COVERAGE_TOOLCHAIN }}-
+      - name: Measure cargo test and the conformance suite with branch coverage (T13, T17)
+        run: |
+          cargo +"$COVERAGE_TOOLCHAIN" llvm-cov clean --workspace
+          cargo +"$COVERAGE_TOOLCHAIN" llvm-cov --no-report --workspace --branch --locked
+          cargo +"$COVERAGE_TOOLCHAIN" llvm-cov run --no-report --branch --locked -p menura-conformance-runner -- conformance
+          cargo +"$COVERAGE_TOOLCHAIN" llvm-cov report --branch --json --ignore-filename-regex '(conformance-runner|benchmarks)/' --output-path "$RUNNER_TEMP/coverage.json"
+      - name: Compare with the floors of the base commit and check the security scope (T13, T14)
+        run: python3 -I scripts/ci/check_coverage.py check "$RUNNER_TEMP/coverage.json" quality-floors.json base/quality-floors.json
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+
+  # CI-7.3: `cargo mutants --in-diff` against the base commit, each mutant tested with `cargo test`
+  # of its crate and `just conformance` (T15, scripts/ci/mutants_cargo.sh). A missed mutant in the
+  # mutation scope fails; the others are reported. A push to main, and a pull request that changes
+  # no Rust file, do no work and pass.
+  mutants:
+    name: mutants
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
+    steps:
+      - name: Check out the commit with the history of the pull request
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Write the diff of the Rust files against the base commit
+        id: diff
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "A push to main: no work (CI-7.3)."
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff "$BASE_SHA...$HEAD_SHA" -- '*.rs' > "$RUNNER_TEMP/rust.diff"
+          if [ -s "$RUNNER_TEMP/rust.diff" ]; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The pull request changes no Rust file: no work (CI-7.3)."
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test the check, the security scope and the tool pins
+        run: |
+          python3 -m unittest discover -s scripts/ci -p 'test_check_mutants.py' -v
+          python3 -m unittest discover -s scripts/ci -p 'test_fetch_tool.py' -v
+      - name: Install the Rust toolchain
+        if: steps.diff.outputs.rust == 'true'
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Install cargo-mutants at its pinned version, verified by its SHA-256 before the build (T17)
+        if: steps.diff.outputs.rust == 'true'
+        run: |
+          package="$(python3 -I scripts/ci/fetch_tool.py cargo-mutants "$RUNNER_TEMP/tools")"
+          cargo install --locked --path "$package"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        if: steps.diff.outputs.rust == 'true'
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
+      - name: Mutate the changed code; each mutant runs cargo test of its crate and just conformance (T15)
+        if: steps.diff.outputs.rust == 'true'
+        shell: bash
+        run: |
+          status=0
+          REAL_CARGO="$(command -v cargo)" CARGO="$PWD/scripts/ci/mutants_cargo.sh" \
+            cargo-mutants mutants --in-diff "$RUNNER_TEMP/rust.diff" --output "$RUNNER_TEMP" --jobs 2 || status=$?
+          echo "$status" > "$RUNNER_TEMP/mutants-status"
+          echo "cargo-mutants exited with $status; the outcomes decide the check."
+      - name: Fail on a missed mutant in the mutation scope, report the others (T15)
+        if: steps.diff.outputs.rust == 'true'
+        shell: bash
+        run: |
+          outcomes="$RUNNER_TEMP/mutants.out/outcomes.json"
+          if [ -f "$outcomes" ]; then
+            python3 -I scripts/ci/check_mutants.py diff "$outcomes"
+          elif [ "$(cat "$RUNNER_TEMP/mutants-status")" = "0" ]; then
+            # cargo-mutants writes no outcomes when the changed code holds no mutant, such as a
+            # change to tests only.
+            echo "The changed code holds no mutant (CI-7.3)."
+          else
+            echo "::error title=mutants::cargo-mutants failed before it tested any mutant"
+            exit 1
+          fi
