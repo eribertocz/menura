@@ -125,9 +125,13 @@ fn sorted(document: &Node, mut diagnostics: Vec<StructureDiagnostic>) -> Vec<Str
 }
 
 #[cfg(test)]
+mod development_model_name_tests;
+#[cfg(test)]
 mod development_tests;
 #[cfg(test)]
 mod dialect_entry_tests;
+#[cfg(test)]
+mod model_selection_tests;
 #[cfg(test)]
 mod nonportable_tests;
 #[cfg(test)]
