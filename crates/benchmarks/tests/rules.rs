@@ -180,9 +180,14 @@ fn r8_sweep_models_multiply_r1_and_lattices_have_2k_plus_2_datasets() {
 
 #[test]
 fn r8_every_call_runs_at_every_size_and_is_checked() {
+    let measured: Vec<SweepCall> = SweepScope::MEASURED
+        .into_iter()
+        .flat_map(SweepCall::within)
+        .collect();
+    assert_eq!(measured, SweepCall::ALL.to_vec());
     assert_eq!(
-        SweepCall::within(SweepScope::AllCalls),
-        SweepCall::ALL.to_vec()
+        SweepCall::within(SweepScope::LatticeCalls),
+        vec![SweepCall::LatticeCount]
     );
     assert_eq!(
         SweepCall::within(SweepScope::LoadOnly),
@@ -238,7 +243,7 @@ fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasu
     let mut measures = SweepMeasures::new();
     for size in SweepSize::ALL {
         let factor = u64::try_from(size.factor()).unwrap_or(u64::MAX);
-        for running in SweepCall::within(SweepScope::AllCalls) {
+        for running in SweepCall::ALL {
             let cost = if running == call {
                 instructions(factor)
             } else {
@@ -329,13 +334,34 @@ fn r11_peak_stays_under_64_mib_plus_64_times_the_input() {
             },
         ],
         input_bytes: 1_715_984,
+        diagnostics_bytes: 0,
     };
     let text = run.render(Some(64_438_272));
     assert_eq!(
         text,
-        "input_bytes 1715984\nload -\nq01_dimension_only 626\npeak_bytes 64438272\n"
+        "input_bytes 1715984\ndiagnostics_bytes 0\nload -\nq01_dimension_only 626\n\
+         peak_bytes 64438272\n"
     );
     assert_eq!(SweepRun::parse(&text).unwrap(), (run, Some(64_438_272)));
+}
+
+#[test]
+fn r11_the_budget_of_the_lattice_counts_the_json_of_its_load_diagnostics() {
+    let run = SweepRun {
+        outcomes: vec![CallOutcome {
+            call: SweepCall::LatticeCount,
+            sql_bytes: Some(628_393),
+        }],
+        input_bytes: 1_000,
+        diagnostics_bytes: 2_000,
+    };
+    assert_eq!(run.budgeted_bytes(), 3_000);
+    assert_eq!(
+        r11_budget(run.budgeted_bytes()),
+        64 * 1024 * 1024 + 64 * 3_000
+    );
+    let text = run.render(Some(1));
+    assert_eq!(SweepRun::parse(&text).unwrap(), (run, Some(1)));
 }
 
 #[test]

@@ -75,7 +75,11 @@ impl SweepCall {
     pub fn within(scope: SweepScope) -> Vec<Self> {
         Self::ALL
             .into_iter()
-            .filter(|call| scope == SweepScope::AllCalls || *call == Self::Load)
+            .filter(|call| match scope {
+                SweepScope::LoadOnly => *call == Self::Load,
+                SweepScope::ModelCalls => *call != Self::LatticeCount,
+                SweepScope::LatticeCalls => *call == Self::LatticeCount,
+            })
             .collect()
     }
 }
@@ -83,20 +87,26 @@ impl SweepCall {
 /// Which calls one sweep process makes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SweepScope {
-    /// `load` alone: the process whose peak memory R11 checks.
+    /// `load` alone on M(f).
     LoadOnly,
-    /// Every call that runs at the size.
-    AllCalls,
+    /// Every call on M(f): `load` and the reference queries.
+    ModelCalls,
+    /// The lattice query on L(16f), in a process of its own (R11).
+    LatticeCalls,
 }
 
 impl SweepScope {
-    /// The command-line name of the child command of this scope: `sweep-run` makes every call,
-    /// `load-run` makes `load` alone.
+    /// Every scope whose processes, together, make every call of R8 once.
+    pub const MEASURED: [Self; 2] = [Self::ModelCalls, Self::LatticeCalls];
+
+    /// The command-line name of the child command of this scope: `load-run` makes `load` alone,
+    /// `sweep-run` every call on M(f), `lattice-run` the lattice query on L(16f).
     #[must_use]
     pub const fn command(self) -> &'static str {
         match self {
             Self::LoadOnly => "load-run",
-            Self::AllCalls => "sweep-run",
+            Self::ModelCalls => "sweep-run",
+            Self::LatticeCalls => "lattice-run",
         }
     }
 }

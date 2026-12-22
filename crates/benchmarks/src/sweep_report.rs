@@ -27,18 +27,25 @@ pub struct SweepMeasure {
 /// The measures of the sweep, by call and size.
 pub type SweepMeasures = BTreeMap<(SweepCall, SweepSize), SweepMeasure>;
 
-/// Runs one Callgrind process per size, all sizes at once, and checks the measures (see
-/// [`sweep_checks`]). Each process counts only its own calls, so running them together
-/// changes no count; it keeps the sweep within the time of the largest size.
+/// Runs two Callgrind processes per size, one for M(f) and one for L(16f), all at once, and
+/// checks the measures (see [`sweep_checks`]). Each process counts only its own calls, so
+/// running them together changes no count; it keeps the sweep within the time of the largest
+/// size.
 ///
 /// # Errors
 ///
 /// The errors of running the processes.
 pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, BenchmarkError> {
-    let runs: Vec<Result<CountedRun, BenchmarkError>> = std::thread::scope(|scope| {
-        let workers: Vec<_> = SweepSize::ALL
-            .into_iter()
-            .map(|size| scope.spawn(move || count_sweep(executable, size, directory)))
+    let processes: Vec<(SweepSize, SweepScope)> = SweepSize::ALL
+        .into_iter()
+        .flat_map(|size| SweepScope::MEASURED.map(|scope| (size, scope)))
+        .collect();
+    let runs: Vec<Result<CountedRun, BenchmarkError>> = std::thread::scope(|threads| {
+        let workers: Vec<_> = processes
+            .iter()
+            .map(|&(size, scope)| {
+                threads.spawn(move || count_sweep(executable, size, scope, directory))
+            })
             .collect();
         workers
             .into_iter()
@@ -52,7 +59,7 @@ pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, Bench
             .collect()
     });
     let mut measures = SweepMeasures::new();
-    for (size, counted) in SweepSize::ALL.into_iter().zip(runs) {
+    for ((size, _), counted) in processes.into_iter().zip(runs) {
         let counted = counted?;
         for (outcome, instructions) in counted.run.outcomes.iter().zip(counted.instructions) {
             let measure = SweepMeasure {
@@ -229,9 +236,10 @@ fn limit(f: SweepSize, g: SweepSize) -> String {
     times(widen(g) * 11, widen(f) * 10)
 }
 
-/// Runs two native processes per size and checks their peak resident set size with R11: the
-/// process that only loads M(f), and the one that makes every call of R8 on M(f) and L(16f),
-/// whose budget counts the input bytes of both models.
+/// Runs three native processes per size and checks their peak resident set size with R11: the
+/// process that only loads M(f), the one that makes every call of R8 on M(f), and the one that
+/// compiles the lattice query on L(16f), whose budget also counts the JSON of the load's
+/// diagnostics.
 ///
 /// # Errors
 ///
@@ -239,19 +247,27 @@ fn limit(f: SweepSize, g: SweepSize) -> String {
 pub fn memory_report(executable: &Path) -> Result<Report, BenchmarkError> {
     let mut report = Report::default();
     for size in SweepSize::ALL {
-        for scope in [SweepScope::LoadOnly, SweepScope::AllCalls] {
+        for scope in [
+            SweepScope::LoadOnly,
+            SweepScope::ModelCalls,
+            SweepScope::LatticeCalls,
+        ] {
             let (run, peak) = measure_memory(executable, size, scope)?;
-            let budget = r11_budget(run.input_bytes);
+            let budget = r11_budget(run.budgeted_bytes());
             let value = format!("{} MiB (budget {} MiB)", mebibytes(peak), mebibytes(budget));
             let name = match scope {
                 SweepScope::LoadOnly => format!("peak memory of load on M({})", size.factor()),
-                SweepScope::AllCalls => format!(
-                    "peak memory of every call on M({}) and L({})",
-                    size.factor(),
-                    size.lattice_layers()
-                ),
+                SweepScope::ModelCalls => {
+                    format!("peak memory of every call on M({})", size.factor())
+                }
+                SweepScope::LatticeCalls => {
+                    format!(
+                        "peak memory of the lattice query on L({})",
+                        size.lattice_layers()
+                    )
+                }
             };
-            let passed = r11_passes(peak, run.input_bytes);
+            let passed = r11_passes(peak, run.budgeted_bytes());
             report.measure("R11", &name, &value, passed);
         }
     }
