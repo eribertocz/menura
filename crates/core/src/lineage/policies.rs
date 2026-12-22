@@ -31,12 +31,11 @@ impl ApplicableSets {
 
 /// Adds the applicable set of every `RowPolicy` of `plan` to `sets`.
 fn collect(plan: &PlanNode, sets: &mut BTreeMap<NormalizedName, Vec<String>>) {
-    if let Operation::RowPolicy(row_policy) = plan.operation() {
-        sets.entry(row_policy.dataset().clone())
-            .or_insert_with(|| row_policy.policies().to_vec());
-    }
-    for input in plan.inputs() {
-        collect(input, sets);
+    for node in plan.distinct_nodes() {
+        if let Operation::RowPolicy(row_policy) = node.operation() {
+            sets.entry(row_policy.dataset().clone())
+                .or_insert_with(|| row_policy.policies().to_vec());
+        }
     }
 }
 

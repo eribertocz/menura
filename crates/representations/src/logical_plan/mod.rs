@@ -9,8 +9,10 @@ mod policy_nodes;
 #[cfg(test)]
 mod policy_nodes_tests;
 mod population;
+mod pruning;
 mod rank;
 mod schema;
+mod shared_steps;
 mod shift;
 mod shift_calendar;
 mod snapshot;
@@ -33,6 +35,7 @@ pub use lookup::{LookupColumn, LookupKey};
 pub use operation::Operation;
 pub use policy_nodes::{PolicyNames, RowPolicyOperation, SemiJoinOperation};
 pub use population::{Membership, PopulationRule};
+pub use pruning::CarriedColumns;
 pub use rank::RankColumn;
 pub use schema::{OutputSchema, SchemaColumn};
 pub use shift::{PeriodShift, ShiftedRange};

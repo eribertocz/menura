@@ -222,7 +222,10 @@ impl Sources<'_> {
         };
         let input = self.node(semi_join_node.input(), prefix)?;
         let all = self.node(semi_join_node.related_all(), None)?;
-        let visible = self.node(semi_join_node.related_visible(), None)?;
+        let related_visible = semi_join_node.related_visible();
+        let visible = self
+            .shared
+            .of(related_visible, || self.node(related_visible, None))?;
         Ok(semi_join(
             input,
             all,

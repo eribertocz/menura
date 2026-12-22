@@ -18,7 +18,7 @@ use crate::columns::column_reference;
 use crate::dimensions::grain_unit;
 use crate::error::{InvariantViolation, PlanError};
 use crate::nodes::aggregate;
-use crate::population::{PopulationRequest, plan_population};
+use crate::population::{PopulationRequest, plan_population_shared};
 use crate::query_filter::{query_predicate, query_predicate_outside_range};
 use crate::rows::{RowsRequest, branch_rows};
 use crate::scan::scan;
@@ -56,7 +56,7 @@ pub(crate) fn time_snapshot(
     let source = &branch.source;
     let over_type = over_type(declaration, source.home).map_err(fail)?;
     let periods = unit_of_periods(branch, input, &period, grain, over_type)?;
-    let expected = plan_population(
+    let expected = plan_population_shared(
         PopulationRequest {
             home: &source.home.name,
             population,
@@ -68,6 +68,7 @@ pub(crate) fn time_snapshot(
         source.security,
         source.model,
         source.catalog,
+        source.shared,
     )?;
     Ok(TimeSnapshot {
         period,

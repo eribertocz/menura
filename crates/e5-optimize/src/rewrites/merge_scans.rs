@@ -184,13 +184,15 @@ fn rejected(failed_condition: &str) -> RewriteOutcome {
 /// Whether the plan rooted at `node` has a `Population`, `Snapshot`, `Periods` or `Window`
 /// node, which E5-3.4a never merges.
 fn has_semi_additive_node(node: &PlanNode) -> bool {
-    matches!(
-        node.operation(),
-        Operation::Population { .. }
-            | Operation::Snapshot { .. }
-            | Operation::Periods { .. }
-            | Operation::Window { .. }
-    ) || node.inputs().into_iter().any(has_semi_additive_node)
+    node.any_node(|found| {
+        matches!(
+            found.operation(),
+            Operation::Population { .. }
+                | Operation::Snapshot { .. }
+                | Operation::Periods { .. }
+                | Operation::Window { .. }
+        )
+    })
 }
 
 /// The input and keys of `branch`, when it ends with its `Aggregate`.

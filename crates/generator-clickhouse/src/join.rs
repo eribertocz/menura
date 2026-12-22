@@ -10,7 +10,7 @@ use crate::body::SelectBody;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::join_keys::{KeySide, key_equality};
-use crate::steps::{StepWriter, WrittenNode, error};
+use crate::steps::{EMPTY_STEP_ITEM, StepWriter, WrittenNode, error};
 
 /// The inputs of a `Join` node (E4-3.2).
 #[derive(Debug, Clone, Copy)]
@@ -94,12 +94,16 @@ impl<'input> StepWriter<'input> {
         if temporal.is_some() {
             return self.temporal_join(node, join, &left_step.name, &right_step.name);
         }
-        let items = node
+        let mut items = node
             .schema()
             .columns()
             .iter()
+            .filter(|column| self.carried.carries(node, &column.name))
             .map(|column| joined_item(node, left.schema(), right.schema(), kind, column))
             .collect::<Result<Vec<_>, _>>()?;
+        if items.is_empty() {
+            items.push(EMPTY_STEP_ITEM.to_owned());
+        }
         let conditions = keys
             .iter()
             .map(|key| {
@@ -148,9 +152,7 @@ fn key_column<'input>(
     name: &ColumnName,
 ) -> Result<KeyColumn<'input>, GenerateError> {
     let column = schema
-        .columns()
-        .iter()
-        .find(|column| &column.name == name)
+        .column(name.as_str())
         .ok_or_else(|| error(InvariantViolation::UnknownColumn, node))?;
     Ok(KeyColumn {
         sql: format!("{step}.{}", quote(name.as_str())),

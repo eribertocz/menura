@@ -142,8 +142,7 @@ fn window_query(window: &ContextQuery) -> ExplanationEntry {
 /// One `E4-4.0e` entry per `Deduplicate` of `plan`, in branch order (E3-4.3).
 fn deduplications(plan: &PlanNode) -> Vec<ExplanationEntry> {
     let mut entries = Vec::new();
-    let mut pending = vec![plan];
-    while let Some(node) = pending.pop() {
+    for node in plan.distinct_nodes() {
         if let Operation::Deduplicate { input, .. } = node.operation()
             && let Some(home) = home_scan(input)
         {
@@ -157,7 +156,6 @@ fn deduplications(plan: &PlanNode) -> Vec<ExplanationEntry> {
                     .to_owned(),
             });
         }
-        pending.extend(node.inputs().into_iter().rev());
     }
     entries
 }
@@ -268,6 +266,33 @@ fn temporal_followed(
     )
 }
 
+/// Every dataset other than a root that the visible rows of `roots` reach, in the visit order
+/// of E4-6.9, each with the roots that reach it, in their order.
+fn reached_datasets<'model>(
+    roots: Vec<&'model Dataset>,
+    model: &'model InternalModel,
+    graph: &PolicyGraph<'model>,
+) -> Vec<(&'model NormalizedName, Vec<&'model NormalizedName>)> {
+    let mut reached: Vec<(&NormalizedName, Vec<&NormalizedName>)> = Vec::new();
+    let mut positions: BTreeMap<&NormalizedName, usize> = BTreeMap::new();
+    for root in roots {
+        for dataset in visit_order(root, model, graph).into_iter().skip(1) {
+            match positions
+                .get(&dataset.name)
+                .and_then(|at| reached.get_mut(*at))
+            {
+                Some((_, roots)) if !roots.contains(&&root.name) => roots.push(&root.name),
+                Some(_) => {}
+                None => {
+                    positions.insert(&dataset.name, reached.len());
+                    reached.push((&dataset.name, vec![&root.name]));
+                }
+            }
+        }
+    }
+    reached
+}
+
 /// One `E4-6.10` entry per row policy that the visible rows of `roots` take from another
 /// dataset (E4-6.5), in the visit order of E4-6.9: the home datasets, and the population
 /// datasets of semi-additive branches, or in a query with a join every relation of `FROM` in the
@@ -280,24 +305,27 @@ fn propagated_policies(
     let mut explained = BTreeMap::new();
     explained_policies(plan, &mut explained);
     let graph = PolicyGraph::new(model);
-    let mut reached: Vec<(&NormalizedName, Vec<&NormalizedName>)> = Vec::new();
-    for root in roots {
-        for dataset in visit_order(root, model, &graph).into_iter().skip(1) {
-            match reached.iter_mut().find(|(name, _)| *name == &dataset.name) {
-                Some((_, roots)) if !roots.contains(&&root.name) => roots.push(&root.name),
-                Some(_) => {}
-                None => reached.push((&dataset.name, vec![&root.name])),
-            }
-        }
-    }
+    let reached = reached_datasets(roots, model, &graph);
+    let has_temporal = model
+        .parts()
+        .relationships
+        .iter()
+        .any(|relationship| relationship.temporal.is_some());
     let mut entries = Vec::new();
     for (name, roots) in reached {
         let Some(dataset) = model.dataset(name) else {
             continue;
         };
-        let reached_names: Vec<&str> = roots.iter().map(|root| root.as_str()).collect();
-        let followed = temporal_followed(&roots, name, &graph, model);
         let policies = explained.get(&dataset.name).copied().unwrap_or_default();
+        if policies.is_empty() {
+            continue;
+        }
+        let reached_names: Vec<&str> = roots.iter().map(|root| root.as_str()).collect();
+        let followed = if has_temporal {
+            temporal_followed(&roots, name, &graph, model)
+        } else {
+            String::new()
+        };
         for policy in policies {
             entries.push(ExplanationEntry {
                 code: "E4-6.10",
@@ -325,12 +353,11 @@ fn explained_policies<'plan>(
     plan: &'plan PlanNode,
     explained: &mut BTreeMap<&'plan NormalizedName, &'plan [String]>,
 ) {
-    if let Operation::RowPolicy(row_policy) = plan.operation() {
-        explained
-            .entry(row_policy.dataset())
-            .or_insert(row_policy.explained());
-    }
-    for input in plan.inputs() {
-        explained_policies(input, explained);
+    for node in plan.distinct_nodes() {
+        if let Operation::RowPolicy(row_policy) = node.operation() {
+            explained
+                .entry(row_policy.dataset())
+                .or_insert(row_policy.explained());
+        }
     }
 }

@@ -132,15 +132,17 @@ pub struct SemiJoinOperation {
     on: Vec<JoinCondition>,
     temporal: Option<TemporalCoverage>,
     related_all: Box<PlanNode>,
-    related_visible: Box<PlanNode>,
+    /// Shared by every reader of the same visible rows (E4-6.5c).
+    related_visible: Arc<PlanNode>,
 }
 
 impl SemiJoinOperation {
     /// The rows of `input`, rows of a dataset D, visible along `relationship` from D to D':
     /// `on` pairs a column of `input` with a column of `related_all` and `related_visible`, in
     /// the order written; `temporal` is the coverage along a temporal relationship;
-    /// `related_all` is the unfiltered `Scan` of D', and `related_visible` the plan of V(D').
-    /// Built only by E4 (E4-6.12).
+    /// `related_all` is the unfiltered `Scan` of D', and `related_visible` the plan of V(D'),
+    /// the one node that every reader of the same visible rows shares (E4-6.5c). Built only by
+    /// E4 (E4-6.12).
     #[must_use]
     pub fn new(
         input: PlanNode,
@@ -148,7 +150,7 @@ impl SemiJoinOperation {
         on: Vec<JoinCondition>,
         temporal: Option<TemporalCoverage>,
         related_all: PlanNode,
-        related_visible: PlanNode,
+        related_visible: Arc<PlanNode>,
     ) -> Self {
         Self {
             input: Box::new(input),
@@ -156,7 +158,7 @@ impl SemiJoinOperation {
             on,
             temporal,
             related_all: Box::new(related_all),
-            related_visible: Box::new(related_visible),
+            related_visible,
         }
     }
 
@@ -198,7 +200,9 @@ impl SemiJoinOperation {
         &self.related_all
     }
 
-    /// The plan of the visible rows of D': its own row-policy nodes over a `Scan` of D'.
+    /// The plan of the visible rows of D': its own row-policy nodes over a `Scan` of D'. The
+    /// same node is shared by every reader of the same visible rows (E4-6.5c), so a walk of the
+    /// plan visits it once with [`super::VisitedNodes`].
     #[must_use]
     pub fn related_visible(&self) -> &PlanNode {
         &self.related_visible

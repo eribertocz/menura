@@ -1,6 +1,6 @@
 //! Join steps, join instances and the join tree of a branch (E3-3.1, E3-4.2, E3-4.2a).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use menura_model::internal_model::NormalizedName;
 
@@ -58,37 +58,35 @@ impl JoinTree {
     #[must_use]
     pub fn from_paths(paths: Vec<ElementPath>) -> Self {
         let deepest = paths.iter().map(|path| path.steps.len()).max().unwrap_or(0);
-        let mut ids: BTreeMap<Vec<JoinStep>, InstanceId> = BTreeMap::new();
+        // The instance each path has reached so far: that of its prefix one step shorter.
+        let mut reached: Vec<Option<InstanceId>> = vec![None; paths.len()];
         let mut instances = Vec::new();
         for depth in 0..deepest {
-            let mut level: Vec<(JoinStep, Option<InstanceId>, Vec<JoinStep>)> = Vec::new();
-            for path in &paths {
-                let Some(prefix) = path.steps.get(..=depth) else {
-                    continue;
-                };
-                if level.iter().any(|(_, _, known)| known.as_slice() == prefix) {
-                    continue;
-                }
-                let parent = prefix
-                    .get(..depth)
-                    .and_then(|before| ids.get(before).copied());
-                let step = prefix.get(depth).cloned();
-                if let Some(step) = step {
-                    level.push((step, parent, prefix.to_vec()));
-                }
+            // A prefix is its last step and the instance of the prefix before it: two equal
+            // prefixes have the same pair, so a level holds each distinct prefix once.
+            let level: BTreeSet<(&JoinStep, Option<InstanceId>)> = paths
+                .iter()
+                .zip(&reached)
+                .filter_map(|(path, parent)| Some((path.steps.get(depth)?, *parent)))
+                .collect();
+            let mut ids = BTreeMap::new();
+            for (step, parent) in level {
+                ids.insert((step, parent), InstanceId(instances.len()));
+                instances.push(JoinInstance {
+                    step: step.clone(),
+                    parent,
+                });
             }
-            level.sort_by(|left, right| (&left.0, left.1).cmp(&(&right.0, right.1)));
-            for (step, parent, prefix) in level {
-                ids.insert(prefix, InstanceId(instances.len()));
-                instances.push(JoinInstance { step, parent });
+            for (path, parent) in paths.iter().zip(reached.iter_mut()) {
+                if let Some(step) = path.steps.get(depth) {
+                    *parent = ids.get(&(step, *parent)).copied();
+                }
             }
         }
         let bindings = paths
             .into_iter()
-            .filter_map(|path| {
-                let id = ids.get(&path.steps).copied()?;
-                Some((path.element, id))
-            })
+            .zip(reached)
+            .filter_map(|(path, id)| Some((path.element, id?)))
             .collect();
         Self {
             instances,

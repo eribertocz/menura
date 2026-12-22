@@ -15,7 +15,7 @@ use crate::error::{GenerateError, InvariantViolation};
 use crate::expressible::walk::subexpressions;
 use crate::expression::Columns;
 use crate::identifiers::quote;
-use crate::steps::{StepWriter, error};
+use crate::steps::{EMPTY_STEP_ITEM, StepWriter, error};
 
 impl<'input> StepWriter<'input> {
     /// The steps of the inputs of the `RelationJoin` `node`, then the step that selects every
@@ -41,12 +41,7 @@ impl<'input> StepWriter<'input> {
         self.column_prefix = None;
         let right_step = right_step?;
         self.parameters.start_node(node.origin());
-        let items = node
-            .schema()
-            .columns()
-            .iter()
-            .map(|column| joined_item(node, left.schema(), right.schema(), column))
-            .collect::<Result<Vec<_>, _>>()?;
+        let items = self.carried_items(node, left, right)?;
         let clauses = match (kind, condition) {
             (RelationJoinKind::Cross, None) => vec![format!("CROSS JOIN {}", right_step.name)],
             (RelationJoinKind::Inner, Some(condition))
@@ -73,6 +68,27 @@ impl<'input> StepWriter<'input> {
             from: left_step.name,
             clauses,
         })
+    }
+
+    /// The items of the step of `node`, each column its step carries (E6-4.14), or the empty
+    /// item when it carries none.
+    fn carried_items(
+        &self,
+        node: &PlanNode,
+        left: &PlanNode,
+        right: &PlanNode,
+    ) -> Result<Vec<String>, GenerateError> {
+        let mut items = node
+            .schema()
+            .columns()
+            .iter()
+            .filter(|column| self.carried.carries(node, &column.name))
+            .map(|column| joined_item(node, left.schema(), right.schema(), column))
+            .collect::<Result<Vec<_>, _>>()?;
+        if items.is_empty() {
+            items.push(EMPTY_STEP_ITEM.to_owned());
+        }
+        Ok(items)
     }
 
     /// The `ON` condition of `node` over the columns of its output, which are those of its two

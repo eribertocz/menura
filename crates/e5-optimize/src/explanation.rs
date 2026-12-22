@@ -127,13 +127,15 @@ fn is_temporal(record: &RewriteRecord, input: &PlanNode) -> bool {
 
 /// Whether `node` or a node under it is a `Join` along a temporal relationship.
 fn joins_temporally(node: &PlanNode) -> bool {
-    matches!(
-        node.operation(),
-        Operation::Join {
-            temporal: Some(_),
-            ..
-        }
-    ) || node.inputs().into_iter().any(joins_temporally)
+    node.any_node(|found| {
+        matches!(
+            found.operation(),
+            Operation::Join {
+                temporal: Some(_),
+                ..
+            }
+        )
+    })
 }
 
 /// The condition of `rule` that held when it was applied to a temporal relationship (VAL-2.14,

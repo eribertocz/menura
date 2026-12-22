@@ -57,6 +57,7 @@ impl JoinedRows<'_> {
             graph: &graph,
             filters: self.filters,
             catalog: self.sources.catalog,
+            shared: self.sources.shared,
         };
         let mut read = Vec::new();
         for key in &keys {

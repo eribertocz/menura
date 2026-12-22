@@ -14,7 +14,7 @@ use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::join::{JoinInputs, joined_item};
 use crate::join_keys::{KeySide, key_equality};
-use crate::steps::{StepWriter, error};
+use crate::steps::{EMPTY_STEP_ITEM, StepWriter, error};
 
 /// The alias of a left row.
 const ROW: &str = "\"menura_row\"";
@@ -44,12 +44,16 @@ impl<'input> StepWriter<'input> {
         let rows = self.numbered_rows(join, left_step, &added);
         let joined = self.joined_versions(node, join, &rows, right_step, &added)?;
         let ranked = self.ranked_versions(join, &joined, &added);
-        let items = node
+        let mut items = node
             .schema()
             .columns()
             .iter()
+            .filter(|column| self.carried.carries(node, &column.name))
             .map(|column| temporal_item(node, join, column, &added))
             .collect::<Result<Vec<_>, _>>()?;
+        if items.is_empty() {
+            items.push(EMPTY_STEP_ITEM.to_owned());
+        }
         let kept = match join.kind {
             JoinKind::Left => format!(
                 "WHERE {covers} = 1 OR ({covered} = 0 AND {rank} = 1)",

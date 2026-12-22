@@ -123,7 +123,7 @@ pub fn generate_sql(
         security: Some(security),
         time: Some(query.time()),
     };
-    let mut writer = StepWriter::new(&environment);
+    let mut writer = StepWriter::pruning(&environment, plan);
     let written = writer.write(plan)?;
     let last = SelectBody {
         items: pass_through(plan, plan.schema())?,

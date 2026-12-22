@@ -363,16 +363,16 @@ fn e4_6_5c_a_joined_scan_reads_the_visible_rows_of_its_dataset() {
     assert_eq!(
         outline(right),
         concat!(
-            "SemiJoin CUSTOMERS_TO_STORES on ORDERS_TO_CUSTOMERS.STORE_ID=STORE_ID ",
+            "SemiJoin CUSTOMERS_TO_STORES on J1.STORE_ID=STORE_ID ",
             "all(Scan STORES [STORE_ID]) ",
             "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
-            "over(RowPolicy(Scan CUSTOMERS [ORDERS_TO_CUSTOMERS.CUSTOMER_ID, ",
-            "ORDERS_TO_CUSTOMERS.REGION, ORDERS_TO_CUSTOMERS.STORE_ID, ORDERS_TO_CUSTOMERS.TEAM]))"
+            "over(RowPolicy(Scan CUSTOMERS [J1.CUSTOMER_ID, ",
+            "J1.REGION, J1.STORE_ID, J1.TEAM]))"
         )
     );
     assert_eq!(
         predicate(node(right, "RowPolicy")),
-        &tree(r#""ORDERS_TO_CUSTOMERS.REGION" IN (USER_ATTRIBUTE('regions')) AND TRUE"#)
+        &tree(r#""J1.REGION" IN (USER_ATTRIBUTE('regions')) AND TRUE"#)
     );
     assert_eq!(semi_join_relationships(&plan), ["ORDERS_TO_CUSTOMERS"]);
 }

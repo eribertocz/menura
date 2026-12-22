@@ -3,6 +3,8 @@
 //! expression dimensions of the SQL form and, when the branch joins and has components, the
 //! `Deduplicate`.
 
+use std::collections::BTreeSet;
+
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::{Dataset, InternalModel, NormalizedName};
 use menura_representations::logical_plan::{AggregateComponent, NamedExpression, PlanNode};
@@ -13,6 +15,7 @@ use menura_security::AdmittedSecurityContext;
 use crate::columns::read_fields;
 use crate::dimensions::ComputedDimensions;
 use crate::error::PlanError;
+use crate::instance_reads::InstanceReads;
 use crate::layout::Layout;
 use crate::nodes::{component_expression, compute_dimensions, deduplicate};
 use crate::query_filter::QueryPredicate;
@@ -36,6 +39,8 @@ pub(crate) struct BranchSource<'input> {
     pub(crate) catalog: &'input CatalogSchemaDocument,
     /// Whether the query has a `reference_time` (E4-6.9b).
     pub(crate) has_reference_time: bool,
+    /// The visible rows already planned in the plan (E4-6.5c).
+    pub(crate) shared: &'input visibility::SharedVisibleRows,
 }
 
 /// What the rows must provide, and which rows to keep.
@@ -89,6 +94,7 @@ pub(crate) fn branch_rows(
         model,
         catalog,
         has_reference_time,
+        shared,
     } = *source;
     let graph = followed::PolicyGraph::new(model);
     let row_filters =
@@ -98,18 +104,22 @@ pub(crate) fn branch_rows(
         graph: &graph,
         filters: &row_filters,
         catalog,
+        shared,
     };
-    let read = rows_read(&request, layout, home, &visibility)?;
-    let home_reads = joins::home_reads(layout, &read);
+    let (above, read) = rows_read(&request, layout, home, &visibility)?;
+    let reads = InstanceReads::split(layout, &read);
+    let home_reads = &reads.home;
     let (mut node, identity) = if let Some(replaced) = request.replaced_home {
-        (replaced(&home_reads)?, None)
+        (replaced(home_reads)?, None)
     } else {
         let deduplicated = !branch.join_tree.is_empty() && !request.components.is_empty();
         let identity = deduplicated.then(|| layout.identity());
-        let scan = scan::scan(home, &home_reads, catalog, identity)?;
+        let scan = scan::scan(home, home_reads, catalog, identity)?;
         (visibility.visible_rows(scan, home, None)?, identity)
     };
-    node = joins::join_instances(node, layout, &read, &visibility)?;
+    let mut above: BTreeSet<&str> = above.iter().map(NormalizedName::as_str).collect();
+    above.insert(layout.identity().as_str());
+    node = joins::join_instances(node, layout, &reads, &above, &visibility)?;
     if let Some(predicate) = request.predicate {
         node = predicate.filter(node);
     }
@@ -143,15 +153,16 @@ fn repeated<'request>(
     }
 }
 
-/// Every column the rows read: the fields of `request`, those of its expression dimensions
-/// instead of the columns that compute them, the join keys, and the fields of the
+/// The columns the nodes over the joins read, then every column the rows read: the fields
+/// of `request`, those of its expression dimensions instead of the columns that compute them,
+/// the time value of its `ToDate` or `Window`, then also the join keys and the fields of the
 /// row policies of the home dataset and of each join instance.
 fn rows_read(
     request: &RowsRequest<'_>,
     layout: &Layout<'_>,
     home: &Dataset,
     visibility: &visibility::Visibility<'_>,
-) -> Result<Vec<NormalizedName>, PlanError> {
+) -> Result<(Vec<NormalizedName>, Vec<NormalizedName>), PlanError> {
     let mut read = fields_read(request.keys, request.components, request.predicate.as_ref());
     if let Some(computed) = request.computed {
         read.retain(|name| {
@@ -165,12 +176,18 @@ fn rows_read(
         }
     }
     read.extend(request.fields.iter().cloned());
+    let steps = request.to_date.map(ToDateStep::dimension);
+    let steps = steps
+        .into_iter()
+        .chain(request.window.map(WindowStep::dimension));
+    read.extend(steps.map(|column| NormalizedName::new(column.as_str())));
+    let above = read.clone();
     read.extend(joins::join_reads(layout));
     read.extend(visibility.fields(home)?);
     for instance in layout.instances() {
         read.extend(visibility.instance_fields(instance.dataset, &instance.prefix)?);
     }
-    Ok(read)
+    Ok((above, read))
 }
 
 /// The fields the keys, the components and the query predicate read.

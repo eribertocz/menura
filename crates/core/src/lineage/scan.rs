@@ -1,16 +1,17 @@
 //! The provenance of the columns of a `Scan` node: the catalog columns each reads, and the
 //! model fields it stands for.
 
-use std::collections::BTreeSet;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
-use menura_contracts::normalize_unquoted_identifier;
-use menura_contracts::types::catalog::{CatalogSchemaDocument, RelationSchema};
 use menura_model::expression::Reference;
 use menura_model::internal_model::{Dataset, FieldPath, InternalModel, NormalizedName, Summary};
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
-use super::provenance::{CatalogColumn, NodeLineage, Provenance};
+use super::catalog_index::{CatalogIndex, IndexedRelation};
+use super::provenance::{NodeLineage, Provenance, Reads};
 use super::references::{normalized_name, references};
 use crate::compile::InternalError;
 
@@ -19,8 +20,40 @@ use crate::compile::InternalError;
 pub(super) struct Sources<'input> {
     /// The model.
     pub(super) model: &'input InternalModel,
-    /// The admitted catalog schema.
-    pub(super) catalog: &'input CatalogSchemaDocument,
+    /// The relations of the admitted catalog schema.
+    pub(super) catalog: &'input CatalogIndex<'input>,
+    /// The lineage of the visible rows that `SemiJoin` nodes share (E4-6.5c), computed once.
+    pub(super) shared: &'input SharedLineage,
+}
+
+/// The lineage of each shared plan of visible rows already computed, by the identity of its
+/// node, so that a plan whose `SemiJoin` nodes share them is walked once per node (R13).
+#[derive(Debug, Default)]
+pub(super) struct SharedLineage(RefCell<BTreeMap<usize, (NodeLineage, Arc<Reads>)>>);
+
+impl SharedLineage {
+    /// The lineage of `node`, computed by `compute` at its first request only: the provenance
+    /// of its columns, and what it reads, to be linked by its readers rather than copied.
+    ///
+    /// # Errors
+    ///
+    /// The errors of `compute`.
+    pub(super) fn of(
+        &self,
+        node: &PlanNode,
+        compute: impl FnOnce() -> Result<NodeLineage, InternalError>,
+    ) -> Result<(NodeLineage, Arc<Reads>), InternalError> {
+        let key = std::ptr::from_ref(node).addr();
+        if let Some((columns, reads)) = self.0.borrow().get(&key) {
+            return Ok((columns.clone(), Arc::clone(reads)));
+        }
+        let mut computed = compute()?;
+        let reads = Arc::new(std::mem::take(&mut computed.shared));
+        self.0
+            .borrow_mut()
+            .insert(key, (computed.clone(), Arc::clone(&reads)));
+        Ok((computed, reads))
+    }
 }
 
 impl Sources<'_> {
@@ -44,9 +77,7 @@ impl Sources<'_> {
             .ok_or_else(|| unknown("dataset", dataset.as_str()))?;
         let relation = self
             .catalog
-            .relations
-            .iter()
-            .find(|relation| relation.source == found.source)
+            .relation(&found.source)
             .ok_or_else(|| unknown("relation", &found.source))?;
         let summary = self.summary_of(dataset);
         let source_prefix = source_prefix(found);
@@ -93,7 +124,7 @@ impl Sources<'_> {
 /// expression reads and, for a summary field, the base fields it stands for (E5-3.5a).
 fn field(
     dataset: &Dataset,
-    relation: &RelationSchema,
+    relation: &IndexedRelation<'_>,
     summary: Option<&Summary>,
     name: &str,
 ) -> Result<Provenance, InternalError> {
@@ -106,7 +137,7 @@ fn field(
         .ok_or_else(|| unknown("field expression", name))?;
     let mut provenance = Provenance::default();
     for reference in references(expression) {
-        let column = catalog_column(relation, reference.name.text())?;
+        let column = relation.column(reference.name.text())?;
         provenance.catalog_columns.insert(column);
     }
     match summary {
@@ -147,29 +178,14 @@ fn summary_base_fields(summary: &Summary, field: &NormalizedName) -> BTreeSet<Fi
 
 /// The provenance of the `Scan` column that names the catalog column `catalog_name`.
 fn source_column(
-    relation: &RelationSchema,
+    relation: &IndexedRelation<'_>,
     catalog_name: &str,
 ) -> Result<Provenance, InternalError> {
     let mut provenance = Provenance::default();
     provenance
         .catalog_columns
-        .insert(catalog_column(relation, catalog_name)?);
+        .insert(relation.column(catalog_name)?);
     Ok(provenance)
-}
-
-/// The column of `relation` named `name`, compared as E0D-1.5 states, in the catalog's
-/// spelling (PLN-4.5).
-fn catalog_column(relation: &RelationSchema, name: &str) -> Result<CatalogColumn, InternalError> {
-    let wanted = normalize_unquoted_identifier(name);
-    relation
-        .columns
-        .iter()
-        .find(|column| normalize_unquoted_identifier(&column.name) == wanted)
-        .map(|column| CatalogColumn {
-            source: relation.source.clone(),
-            column: column.name.clone(),
-        })
-        .ok_or_else(|| unknown("catalog column", name))
 }
 
 /// The prefix of the `Scan` columns of `dataset` that name a catalog column rather than a
@@ -188,7 +204,7 @@ fn source_prefix(dataset: &Dataset) -> String {
 }
 
 /// The defect of a plan that names a `kind` called `name` that its inputs do not have.
-fn unknown(kind: &str, name: &str) -> InternalError {
+pub(super) fn unknown(kind: &str, name: &str) -> InternalError {
     InternalError::new(
         "core",
         format!("the plan reads the {kind} `{name}`, which its inputs do not have"),

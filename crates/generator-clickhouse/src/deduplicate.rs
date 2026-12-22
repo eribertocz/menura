@@ -8,7 +8,7 @@ use crate::body::SelectBody;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
-use crate::steps::{StepWriter, error, pass_through};
+use crate::steps::{StepWriter, carried_through, error};
 use crate::window::holds_relation_join;
 
 impl<'input> StepWriter<'input> {
@@ -54,7 +54,7 @@ impl<'input> StepWriter<'input> {
             partition.join(", ")
         ));
         Ok(SelectBody {
-            items: pass_through(node, input.schema())?,
+            items: carried_through(node, input.schema(), &self.carried)?,
             from: written.name,
             clauses,
         })

@@ -100,8 +100,9 @@ impl<'input> StepWriter<'input> {
         }
     }
 
-    /// The step of `node`: the one of an equal node already written, else a new one written as
-    /// [`Self::write`] does (E6-4.12: a node already emitted is not emitted again).
+    /// The step of `node`: the one of an equal node already written whose step carries the
+    /// same columns (E6-4.14), else a new one written as [`Self::write`] does (E6-4.12: a node
+    /// already emitted is not emitted again).
     pub(crate) fn write_once(
         &mut self,
         node: &'input PlanNode,
@@ -109,7 +110,7 @@ impl<'input> StepWriter<'input> {
         let found = self
             .written
             .iter()
-            .find(|(written, _)| *written == node)
+            .find(|(written, _)| *written == node && self.carried.same(written, node))
             .map(|(_, step)| step.clone());
         match found {
             Some(step) => Ok(step),
@@ -188,6 +189,5 @@ fn input_items(
 
 /// Whether `node` or a node under it is a `RelationJoin`.
 pub(crate) fn holds_relation_join(node: &PlanNode) -> bool {
-    matches!(node.operation(), Operation::RelationJoin { .. })
-        || node.inputs().into_iter().any(holds_relation_join)
+    node.any_node(|found| matches!(found.operation(), Operation::RelationJoin { .. }))
 }

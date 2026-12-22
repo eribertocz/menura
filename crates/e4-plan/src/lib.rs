@@ -33,6 +33,7 @@ mod columns;
 mod context;
 mod context_time;
 mod coverage;
+mod cycles;
 mod derived_inputs;
 mod dimensions;
 mod error;
@@ -40,6 +41,7 @@ mod expansion;
 mod explanation;
 mod followed;
 mod inline_output;
+mod instance_reads;
 mod joined;
 mod joins;
 mod layout;
@@ -82,6 +84,7 @@ use menura_representations::paths::Branches;
 use menura_security::AdmittedSecurityContext;
 
 use crate::query_rows::{ContextShape, RowSources, query_rows};
+use crate::visibility::SharedVisibleRows;
 use crate::window::WindowKeys;
 
 /// Builds the logical plan of `query` from its `branches`, for the user of `security`, over
@@ -171,10 +174,12 @@ pub fn build_plan_with_contexts(
     let home_origin = Origin::Model(slice::home_dataset(first, model)?.location.clone());
     let project_origin =
         metrics::first_metric_location(&metrics).map_or(home_origin, Origin::Model);
+    let shared = SharedVisibleRows::default();
     let sources = RowSources {
         security,
         model,
         catalog,
+        shared: &shared,
     };
     let rows = match query.joins() {
         Some(joins) => {
