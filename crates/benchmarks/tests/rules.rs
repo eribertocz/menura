@@ -197,7 +197,7 @@ fn r8_calls_not_run_until_945_are_reported() {
         SweepCall::running_at(SweepSize::Two, SweepScope::LoadOnly),
         vec![SweepCall::Load]
     );
-    let report = sweep_checks(&SweepMeasures::new());
+    let report = sweep_checks(&measures_of(SweepCall::Load, |factor| 1000 * factor));
     assert!(report.failures.is_empty());
     assert!(
         report.lines.contains(
@@ -209,19 +209,52 @@ fn r8_calls_not_run_until_945_are_reported() {
     ));
 }
 
-/// The measures of `call` at every size, with `instructions(f)` instructions and no `sql`.
+/// The measures of every call at every size where it runs: `instructions(f)` instructions for
+/// `call` and `1000 × f` for the others, with a constant `sql` length for each compilation.
 fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasures {
-    SweepSize::ALL
-        .into_iter()
-        .map(|size| {
-            let factor = u64::try_from(size.factor()).unwrap_or(u64::MAX);
-            let measure = SweepMeasure {
-                instructions: instructions(factor),
-                sql_bytes: call.compiles().then_some(600),
+    let mut measures = SweepMeasures::new();
+    for size in SweepSize::ALL {
+        let factor = u64::try_from(size.factor()).unwrap_or(u64::MAX);
+        for running in SweepCall::running_at(size, SweepScope::AllCalls) {
+            let cost = if running == call {
+                instructions(factor)
+            } else {
+                1000 * factor
             };
-            ((call, size), measure)
-        })
-        .collect()
+            let measure = SweepMeasure {
+                instructions: cost,
+                sql_bytes: running.compiles().then_some(600),
+            };
+            measures.insert((running, size), measure);
+        }
+    }
+    measures
+}
+
+#[test]
+fn r8_a_call_that_runs_without_a_measure_fails() {
+    let mut missing = measures_of(SweepCall::Load, |factor| 1000 * factor);
+    missing.remove(&(SweepCall::PropagatedPolicy, SweepSize::Four));
+    assert_eq!(
+        failures(&sweep_checks(&missing)),
+        vec!["R8: q03_propagated_policy on M(4) (no measure)"]
+    );
+    let mut zero = measures_of(SweepCall::Load, |factor| 1000 * factor);
+    if let Some(measure) = zero.get_mut(&(SweepCall::ChainEnd, SweepSize::Two)) {
+        measure.instructions = 0;
+    }
+    let report = sweep_checks(&zero);
+    assert!(
+        report
+            .failures
+            .contains(&"R8: q16_chain_end on M(2) (0 Ir)".to_owned())
+    );
+    let empty = sweep_checks(&SweepMeasures::new());
+    assert!(
+        empty
+            .failures
+            .contains(&"R8: load on M(10) (no measure)".to_owned())
+    );
 }
 
 fn failures(report: &Report) -> Vec<&str> {

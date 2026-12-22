@@ -77,7 +77,8 @@ pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, Bench
 
 /// The report of the sweep: each measure, then R9 on each pair of consecutive sizes and on
 /// the whole range, for the instructions of every call and the `sql` length of every
-/// compilation. A failing R9 check fails the build only for a call of
+/// compilation. A call of [`SweepCall::runs_at`] with no measure or with zero instructions
+/// fails the build. A failing R9 check fails the build only for a call of
 /// [`SweepCall::is_checked`]; the `sql` length of `q16_chain_end` and of the lattice query is
 /// the R14 check. R12 is reported. A call of R8 that does not run at a size is reported as
 /// not run.
@@ -86,9 +87,7 @@ pub fn sweep_checks(measures: &SweepMeasures) -> Report {
     let mut report = Report::default();
     for call in SweepCall::ALL {
         for size in SweepSize::ALL {
-            if !measures.contains_key(&(call, size)) {
-                report.not_run("R8", &call_at(call, size), NOT_RUN);
-            }
+            coverage_check(&mut report, measures, call, size);
         }
         let instructions = series(measures, call, |measure| Some(measure.instructions));
         let rule = "R9";
@@ -123,6 +122,23 @@ pub fn sweep_checks(measures: &SweepMeasures) -> Report {
     }
     r12_check(&mut report, measures);
     report
+}
+
+/// Reports `call` at `size` as not run when it does not run there; when it does, a missing
+/// measure or a count of zero instructions fails the build, since a call that ran was measured.
+fn coverage_check(report: &mut Report, measures: &SweepMeasures, call: SweepCall, size: SweepSize) {
+    let name = call_at(call, size);
+    if !call.runs_at(size) {
+        report.not_run("R8", &name, NOT_RUN);
+        return;
+    }
+    match measures.get(&(call, size)) {
+        None => report.measure("R8", &name, "no measure", false),
+        Some(measure) if measure.instructions == 0 => {
+            report.measure("R8", &name, "0 Ir", false);
+        }
+        Some(_) => {}
+    }
 }
 
 fn call_at(call: SweepCall, size: SweepSize) -> String {
