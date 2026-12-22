@@ -11,7 +11,7 @@ query:
     metrics:
       - {metric: sale_count, alias: sale_count}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "sales", "to": "customer_versions", "relationships": ["sale_customer"]}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "paths": [{"from": "sales", "to": "customer_versions", "relationships": ["sale_customer"]}]}}
 expect:
   outcome: plan
   warnings: [W0E-01, W0E-02]

@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: e0_context_development
 description: Development-line model whose context metrics read a model metric derived from a dataset metric
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
 datasets:
   - name: invoices
@@ -21,7 +21,7 @@ datasets:
       - name: total_billed
         expression: {sql: SUM(billed)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
   - name: customers
     source: shop.customers
@@ -43,10 +43,10 @@ metrics:
   - name: billed_ytd
     expression: {sql: AGG(billed)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, context: {base: billed, modifier: {type: period_to_date, time_dimension: invoices.invoice_date, grain: year}}}
   - name: billed_share
     expression: {sql: AGG(billed)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, context: {base: billed, modifier: {type: share_of_total, remove: all}}}

@@ -222,7 +222,7 @@ fn pln_3_3_a_summary_read_lists_the_versions_of_its_built_from() {
     );
     let by_month = query(
         r#"{"dimensions": ["orders.order_date"], "metrics": ["total_amount"],
-            "nonportable_extensions": [{"vendor_name": "COMMON", "data": {"namespace": "menura",
+            "nonportable_extensions": [{"vendor_name": "MENURA", "data": {"namespace": "menura",
               "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}]}}]}"#,
     );
     let compiled = plan(compile_default(
@@ -256,7 +256,7 @@ fn pln_3_3a_a_date_range_prunes_no_period() {
     );
     let one_day = query(
         r#"{"dimensions": ["orders.order_id"], "metrics": ["total_amount"],
-            "nonportable_extensions": [{"vendor_name": "COMMON", "data": {"namespace": "menura",
+            "nonportable_extensions": [{"vendor_name": "MENURA", "data": {"namespace": "menura",
               "version": 1, "date_range": {"dimension": "orders.order_date",
               "from": "2026-10-05", "to": "2026-10-06"}}}]}"#,
     );

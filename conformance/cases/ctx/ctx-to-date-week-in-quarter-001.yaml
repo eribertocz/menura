@@ -12,7 +12,7 @@ query:
       - {"metric": "sales", "alias": "sales"}
       - {"metric": "sales_qtd", "alias": "sales_qtd"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "week"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "week"}]}}
 expect:
   outcome: "error"
   error: "E4-02"

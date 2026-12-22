@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: sqj
 description: Development-line model for the joins of the SQL form (SQJ), after the SCOTT schema; analyst cannot read emp.rating nor the vault, regional sees the departments and employees of its attributes
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [admin, analyst, regional], attributes: [{name: locations, type: list<text>}, {name: hidden_dept, type: integer}]}}
 datasets:
   - name: emp
@@ -37,7 +37,7 @@ datasets:
       - name: average_sal
         expression: {sql: AVG(sal)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional], fields: [{names: [rating], roles: [admin]}]}, row_access: [{name: visible_dept, condition: "deptno <> USER_ATTRIBUTE('hidden_dept')", roles: [regional], exempt_roles: [admin, analyst]}]}
   - name: dept
     source: hr.dept
@@ -53,7 +53,7 @@ datasets:
       - name: dept_count
         expression: {sql: COUNT(*)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}, row_access: [{name: own_locations, condition: "loc IN (USER_ATTRIBUTE('locations'))", roles: [regional], exempt_roles: [admin, analyst]}]}
   - name: bonus
     source: hr.bonus
@@ -73,7 +73,7 @@ datasets:
       - name: sum_bonus
         expression: {sql: SUM(comm)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}}
   - name: salgrade
     source: hr.salgrade
@@ -89,7 +89,7 @@ datasets:
       - name: grade_count
         expression: {sql: COUNT(*)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}}
   - name: pet
     source: hr.pet
@@ -109,7 +109,7 @@ datasets:
       - name: sum_age
         expression: {sql: SUM(age)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst, regional]}}
   - name: vault
     source: hr.vault
@@ -123,7 +123,7 @@ datasets:
       - name: vault_count
         expression: {sql: COUNT(*)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin]}}
 relationships:
   - name: emp_to_dept

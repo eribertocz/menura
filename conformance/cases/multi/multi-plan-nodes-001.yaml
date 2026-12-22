@@ -13,7 +13,7 @@ query:
       - {"metric": "refund_total", "alias": "refund_total"}
       - {"metric": "order_total", "alias": "order_total"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "city", "direction": "asc", "nulls": "first"}], "limit": 2}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "city", "direction": "asc", "nulls": "first"}], "limit": 2}}
 expect:
   outcome: "plan"
   sql_clickhouse: multi-plan-nodes-001.clickhouse.sql

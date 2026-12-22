@@ -48,7 +48,7 @@ fn sql(shape: &ModelShape, text: &str) -> Vec<u8> {
 
 fn compiler_extension(members: &str) -> String {
     format!(
-        r#", "nonportable_extensions": [{{"vendor_name": "COMMON", "data": {{"namespace": "menura", "version": 1, {members}}}}}]"#
+        r#", "nonportable_extensions": [{{"vendor_name": "MENURA", "data": {{"namespace": "menura", "version": 1, {members}}}}}]"#
     )
 }
 
