@@ -33,35 +33,49 @@ fn codes(entries: &[ExplanationEntry]) -> Vec<&str> {
     entries.iter().map(|entry| entry.code).collect()
 }
 
+/// A node of `operation` with an empty schema, located at the first dataset.
+fn node(operation: Operation) -> PlanNode {
+    PlanNode::new(
+        operation,
+        OutputSchema::new(Vec::new()),
+        Origin::Model(located("/semantic_model/0/datasets/0")),
+    )
+}
+
+/// A `Deduplicate` over `input`, with no group and no identity.
+fn deduplicate(input: PlanNode) -> PlanNode {
+    node(Operation::Deduplicate {
+        input: Box::new(input),
+        group: Vec::new(),
+        identity: Vec::new(),
+    })
+}
+
 #[test]
 fn e4_6_13_a_deduplicate_without_a_home_scan_has_no_deduplication_entry() {
-    let periods = PlanNode::new(
-        Operation::Periods {
-            from: date(2026, 1, 1),
-            to: date(2026, 1, 31),
-            grain: Grain::Month,
-            shift: None,
-        },
-        OutputSchema::new(Vec::new()),
-        Origin::Model(located("/semantic_model/0/datasets/0")),
-    );
-    let deduplicate = PlanNode::new(
-        Operation::Deduplicate {
-            input: Box::new(periods),
-            group: Vec::new(),
-            identity: Vec::new(),
-        },
-        OutputSchema::new(Vec::new()),
-        Origin::Model(located("/semantic_model/0/datasets/0")),
-    );
+    let periods = node(Operation::Periods {
+        from: date(2026, 1, 1),
+        to: date(2026, 1, 31),
+        grain: Grain::Month,
+        shift: None,
+    });
+    let scan = node(Operation::Scan {
+        dataset: name("ORDERS"),
+        row_identity: None,
+    });
+    let stitch = node(Operation::Stitch {
+        branches: vec![deduplicate(scan), deduplicate(periods)],
+        keys: Vec::new(),
+        columns: Vec::new(),
+    });
     let entries = explanation(
-        &deduplicate,
+        &stitch,
         &branches(&[1]),
         &count_by_region(),
         &model(Vec::new()),
     )
     .expect("an explanation");
-    assert!(!codes(&entries).contains(&"E4-4.0e"), "{entries:?}");
+    assert_eq!(codes(&entries), ["E4-4.0e"], "{entries:?}");
 }
 
 #[test]
@@ -87,5 +101,6 @@ fn e4_6_13_a_join_along_a_relationship_the_model_lacks_has_no_temporal_entry() {
     }])
     .expect("one branch");
     let entries = explanation(&plan, &joined, &query, &model).expect("an explanation");
-    assert!(!codes(&entries).contains(&"VAL-2.8"), "{entries:?}");
+    // The join's own entry only: no `VAL-2.8` entry for the relationship the model lacks.
+    assert_eq!(codes(&entries), ["E4-4.1"], "{entries:?}");
 }
