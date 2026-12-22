@@ -133,7 +133,7 @@ fn filtered(filter: &str, as_item: bool) -> String {
     let filter = serde_json::to_string(filter).expect("a string serializes");
     let member = if as_item {
         format!(
-            r#""nonportable_extensions": [{{"vendor_name": "COMMON", "data": {{"namespace": "menura", "version": 1, "filters": [{filter}]}}}}]"#
+            r#""nonportable_extensions": [{{"vendor_name": "MENURA", "data": {{"namespace": "menura", "version": 1, "filters": [{filter}]}}}}]"#
         )
     } else {
         format!(r#""filter": {filter}"#)
@@ -232,7 +232,7 @@ fn compile_depth_256_everywhere() {
     let item = conjunction(255, "orders.region = 'NORTH'");
     let wide = query(&format!(
         r#"{{"dimensions": ["orders.region"], "metrics": ["total_amount"], "filter": "{filter}",
-            "nonportable_extensions": [{{"vendor_name": "COMMON", "data": {{"namespace": "menura",
+            "nonportable_extensions": [{{"vendor_name": "MENURA", "data": {{"namespace": "menura",
             "version": 1, "filters": ["{item}"]}}}}]}}"#
     ));
     let sql = sql_where(&format!("{} > 0", calls(254, "amount")));

@@ -12,7 +12,7 @@ query:
       - {"metric": "billed", "alias": "billed"}
       - {"metric": "billed_running", "alias": "billed_running"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}]}}
 expect:
   outcome: "plan"
   sql: win-plan-fan-out-001.sql

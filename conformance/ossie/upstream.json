@@ -1,9 +1,10 @@
 {
   "repository": "https://github.com/apache/ossie",
-  "tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+  "tracked_commit": "58478883eb6e9e2bd99dacda30a116de0c269cbb",
   "recorded_release": "osi-0.1.1-rc1",
   "suites": {
     "wide_table": "compliance/wide_table",
-    "query": "compliance/query"
+    "query": "compliance/query",
+    "portability": "compliance/portability"
   }
 }

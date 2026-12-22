@@ -11,7 +11,7 @@ query:
     metrics:
       - {metric: total_amount, alias: total_amount}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "day"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "day"}]}}
 expect:
   outcome: plan
   sql_clickhouse: e5-summary-day-grain-001.clickhouse.sql

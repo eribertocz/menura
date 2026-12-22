@@ -10,7 +10,7 @@ query:
     dimensions: ["orders.status"]
     metrics: [{"metric": "total_amount", "alias": "total_amount"}]
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "filters": ["orders.status = 'open'", "returns.reason = 'late'"]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "filters": ["orders.status = 'open'", "returns.reason = 'late'"]}}
 expect:
   outcome: "error"
   error: "E_UNSUPPORTED_FILTER_PATH"

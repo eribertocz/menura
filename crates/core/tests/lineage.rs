@@ -225,7 +225,7 @@ fn pln_4_2_lineage_holds_no_query_literal() {
     let analyst = context("analyst-1", &["analyst"], "{}");
     let filtered = query(
         r#"{"dimensions": ["stores.region"], "metrics": ["total_amount"],
-            "nonportable_extensions": [{"vendor_name": "COMMON", "data": {"namespace": "menura",
+            "nonportable_extensions": [{"vendor_name": "MENURA", "data": {"namespace": "menura",
             "version": 1, "filters": ["customers.segment = 'SECRET_SEGMENT'"]}}]}"#,
     );
     let compiled = plan(compile_default(&handle, &filtered, &analyst));

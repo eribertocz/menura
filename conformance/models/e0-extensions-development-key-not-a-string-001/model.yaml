@@ -2,7 +2,7 @@ version: "0.3.0.dev0"
 name: e0_extensions_development_key_not_a_string_001
 description: Development-line model whose orders entry has the integer key 1, which has no JSON form
 nonportable_extensions:
-  - vendor_name: COMMON
+  - vendor_name: MENURA
     data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
 datasets:
   - name: orders
@@ -16,7 +16,7 @@ datasets:
       - name: amount
         expression: {sql: amount}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, 1: sales, access: {mode: roles, roles: [analyst]}}
   - name: balances
     source: shop.balances
@@ -29,7 +29,7 @@ datasets:
       - name: balance
         expression: {sql: balance}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
 metrics:
   - name: total_amount
@@ -37,5 +37,5 @@ metrics:
   - name: total_balance
     expression: {sql: SUM(balances.balance)}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, additivity: {type: semi_additive, over: balances.branch, entity: [balances.customer_id], aggregation: max, nulls: error}}

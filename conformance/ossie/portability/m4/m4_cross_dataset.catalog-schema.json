@@ -1,0 +1,54 @@
+{
+  "contract": "menura.catalog_schema",
+  "contract_version": "1.1.0",
+  "document_id": {
+    "origin": "conformance:ossie-portability",
+    "snapshot": "m4_cross_dataset"
+  },
+  "engine": {
+    "name": "duckdb",
+    "version": "2.0.0"
+  },
+  "relations": [
+    {
+      "source": "samples.sales.orders",
+      "columns": [
+        {
+          "name": "amount",
+          "logical_type": {
+            "kind": "decimal",
+            "precision": 18,
+            "scale": 2
+          },
+          "physical_type": "DECIMAL(18,2)",
+          "nullable": true
+        },
+        {
+          "name": "customer_id",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 64,
+            "signed": true
+          },
+          "physical_type": "BIGINT",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "source": "samples.sales.customers",
+      "columns": [
+        {
+          "name": "customer_id",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 64,
+            "signed": true
+          },
+          "physical_type": "BIGINT",
+          "nullable": true
+        }
+      ]
+    }
+  ]
+}

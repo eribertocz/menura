@@ -12,7 +12,7 @@ query:
       - {"metric": "billed", "alias": "billed"}
       - {"metric": "billed_running", "alias": "billed_running"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "date_range": {"dimension": "invoices.invoice_date", "from": "2025-04-01", "to": "2025-05-31"}}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "invoices.invoice_date", "grain": "month"}], "date_range": {"dimension": "invoices.invoice_date", "from": "2025-04-01", "to": "2025-05-31"}}}
 expect:
   outcome: "plan"
   sql: win-plan-cumulative-date-range-001.sql
