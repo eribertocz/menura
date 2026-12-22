@@ -7,7 +7,7 @@ use menura_representations::logical_plan::PlanNode;
 
 use super::branch::BranchShape;
 use super::condition::SummaryCondition;
-use super::eligibility::{Eligibility, eligibility};
+use super::eligibility::{Eligibility, SummaryUse, eligibility};
 use super::freshness::{FailedCondition, check_freshness};
 use super::summary_branch::summary_branch;
 use crate::context::RewriteContext;
@@ -16,22 +16,23 @@ use crate::record::{RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 /// The failed condition recorded for a valid summary that another one was chosen over.
 const NOT_CHOSEN: &str = "E5-4 step 2";
 
-/// A summary that meets every condition of E5-3.5 for a branch (E5-4 step 1).
+/// A summary that meets every condition of E5-3.5 for a branch (E5-4 step 1), with `Built`,
+/// what reads it in place of the branch: a branch plan, or the branch of a query with a join.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Candidate {
+pub(super) struct Candidate<Built = PlanNode> {
     /// The summary dataset.
     pub(super) summary: NormalizedName,
     /// The `row_count_estimate` of its relation in the catalog state.
     pub(super) row_count_estimate: u64,
     /// The branch that reads it (E5-3.5a).
-    pub(super) branch: PlanNode,
+    pub(super) branch: Built,
 }
 
 /// The candidate with the smallest `row_count_estimate`, ties broken by the normalized name of
 /// the summary (E5-4 step 2, P3); `None` when there is none.
-pub(super) fn smallest<'a>(
-    candidates: impl IntoIterator<Item = &'a Candidate>,
-) -> Option<&'a Candidate> {
+pub(super) fn smallest<'a, Built: 'a>(
+    candidates: impl IntoIterator<Item = &'a Candidate<Built>>,
+) -> Option<&'a Candidate<Built>> {
     candidates.into_iter().min_by(|left, right| {
         (left.row_count_estimate, left.summary.as_str())
             .cmp(&(right.row_count_estimate, right.summary.as_str()))
@@ -51,14 +52,29 @@ pub(super) fn select(
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
 ) -> Option<PlanNode> {
+    select_with(branch, context, records, |summary_use| {
+        summary_branch(branch, summary_use)
+    })
+}
+
+/// As [`select`], with `build` making what reads the summary of an eligible use in place of
+/// the branch: a summary whose use `build` cannot make fails SUM-3.3. `branch` is the plan the
+/// conditions of E5-3.5 are read on; a query with a join gives the branch of its `FROM`
+/// relation read as a wide-table branch (SQJ-7.7).
+pub(crate) fn select_with<Built>(
+    branch: &PlanNode,
+    context: &RewriteContext<'_>,
+    records: &mut Vec<RewriteRecord>,
+    build: impl Fn(&SummaryUse) -> Option<Built>,
+) -> Option<Built> {
     let home = BranchShape::of(branch)?.home.clone();
-    let considered: Vec<(&Summary, Result<Candidate, String>)> = context
+    let considered: Vec<(&Summary, Result<Candidate<Built>, String>)> = context
         .model
         .parts()
         .summaries
         .iter()
         .filter(|summary| summary.of == home)
-        .map(|summary| (summary, candidate(branch, summary, context)))
+        .map(|summary| (summary, candidate(branch, summary, context, &build)))
         .collect();
     let chosen = smallest(
         considered
@@ -88,11 +104,12 @@ pub(super) fn select(
 
 /// `summary` as a candidate for `branch`, or the first condition of E5-3.5 it fails, in the
 /// order of SUM-3: SUM-3.1 to SUM-3.6, then freshness (SUM-3.7, CAT-7.2), then SUM-3.8.
-fn candidate(
+fn candidate<Built>(
     branch: &PlanNode,
     summary: &Summary,
     context: &RewriteContext<'_>,
-) -> Result<Candidate, String> {
+    build: impl Fn(&SummaryUse) -> Option<Built>,
+) -> Result<Candidate<Built>, String> {
     let date_range = BranchShape::of(branch).and_then(|shape| shape.date_range(context.query));
     let date_range = date_range.as_ref();
     let summary_use = match eligibility(branch, summary, context) {
@@ -106,8 +123,7 @@ fn candidate(
     let state = fresh_state(summary, context, date_range)?;
     let row_count_estimate = row_count_estimate(summary, context, state)
         .ok_or_else(|| freshness_condition(FailedCondition::Coverage))?;
-    let branch = summary_branch(branch, &summary_use)
-        .ok_or_else(|| SummaryCondition::Grain.rule_id().to_owned())?;
+    let branch = build(&summary_use).ok_or_else(|| SummaryCondition::Grain.rule_id().to_owned())?;
     Ok(Candidate {
         summary: summary_use.summary().clone(),
         row_count_estimate,

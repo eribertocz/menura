@@ -27,15 +27,8 @@ pub(crate) fn summary_branch(branch: &PlanNode, summary_use: &SummaryUse) -> Opt
     if shape.deduplicate || shape.components.len() != summary_use.components.len() {
         return None;
     }
-    let mapping = Mapping::new(summary_use, &shape);
-    let mut node = PlanNode::new(
-        Operation::Scan {
-            dataset: summary_use.summary.clone(),
-            row_identity: None,
-        },
-        OutputSchema::new(summary_use.columns.clone()),
-        summary_use.origin.clone(),
-    );
+    let mapping = Mapping::new(summary_use, shape.scan);
+    let mut node = summary_scan(summary_use);
     if let Some(policy) = shape.row_policy {
         node = mapping.row_policy(node, policy.node)?;
     }
@@ -88,6 +81,18 @@ fn shifted_filter(
     ))
 }
 
+/// The `Scan` of the summary of `summary_use`, with the columns its branch reads.
+fn summary_scan(summary_use: &SummaryUse) -> PlanNode {
+    PlanNode::new(
+        Operation::Scan {
+            dataset: summary_use.summary.clone(),
+            row_identity: None,
+        },
+        OutputSchema::new(summary_use.columns.clone()),
+        summary_use.origin.clone(),
+    )
+}
+
 /// `Filter(input, predicate)`, with the schema of `input`.
 fn filter(input: PlanNode, predicate: Expression, origin: &Origin) -> PlanNode {
     let schema = input.schema().clone();
@@ -101,17 +106,18 @@ fn filter(input: PlanNode, predicate: Expression, origin: &Origin) -> PlanNode {
     )
 }
 
-/// Maps the columns of the home `Scan` to the summary fields of their dimensions.
-struct Mapping<'input> {
+/// Maps the columns of the home `Scan` to the summary fields of their dimensions (E5-3.5a).
+pub(crate) struct Mapping<'input> {
     summary_use: &'input SummaryUse,
     /// The columns of the home `Scan` of the base branch.
     home: Vec<ColumnName>,
 }
 
 impl<'input> Mapping<'input> {
-    fn new(summary_use: &'input SummaryUse, shape: &BranchShape<'_>) -> Self {
-        let home = shape
-            .scan
+    /// The mapping of the columns of `home_scan`, the home `Scan` of the branch, under
+    /// `summary_use`.
+    pub(crate) fn new(summary_use: &'input SummaryUse, home_scan: &PlanNode) -> Self {
+        let home = home_scan
             .schema()
             .columns()
             .iter()
@@ -160,7 +166,7 @@ impl<'input> Mapping<'input> {
     }
 
     /// `expression` with its home columns mapped; `None` when one has no summary field.
-    fn expression(&self, expression: &Expression) -> Option<Expression> {
+    pub(crate) fn expression(&self, expression: &Expression) -> Option<Expression> {
         if columns_read(expression)
             .iter()
             .any(|column| self.is_unmapped(column))
