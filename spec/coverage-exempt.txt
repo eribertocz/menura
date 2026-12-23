@@ -155,3 +155,4 @@ E4-3.19 deferred to 1.8.0 (#1002): specified before its implementation; this exe
 E4-3.20 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
 E4-3.21 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
 DSC-3.13 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
+DSC-3.14 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
