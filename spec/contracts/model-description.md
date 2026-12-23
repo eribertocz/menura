@@ -1,6 +1,6 @@
 # Contract: model description
 
-**Contract version:** 1.6.0 · **Owner:** `menura` · **Producer:** compiler (`describe`) · **Consumers:** hosts, translators, editors
+**Contract version:** 1.5.0 · **Owner:** `menura` · **Producer:** compiler (`describe`) · **Consumers:** hosts, translators, editors
 
 ## DSC-1 Purpose
 
