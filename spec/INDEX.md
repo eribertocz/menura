@@ -649,12 +649,12 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/query.md](contracts/query.md#L62) | 62 | rule | QRY-5.3 |
 | [contracts/query.md](contracts/query.md#L64) | 64 | section | QRY-6 Schema and examples |
 | [contracts/query.md](contracts/query.md#L69) | 69 | section | QRY-7 Errors |
-| [contracts/query.md](contracts/query.md#L96) | 96 | section | QRY-8 Result bindings |
-| [contracts/query.md](contracts/query.md#L102) | 102 | rule | QRY-8.1 |
-| [contracts/query.md](contracts/query.md#L103) | 103 | rule | QRY-8.2 |
-| [contracts/query.md](contracts/query.md#L104) | 104 | rule | QRY-8.3 |
-| [contracts/query.md](contracts/query.md#L105) | 105 | rule | QRY-8.4 |
-| [contracts/query.md](contracts/query.md#L106) | 106 | rule | QRY-8.5 |
+| [contracts/query.md](contracts/query.md#L98) | 98 | section | QRY-8 Result bindings |
+| [contracts/query.md](contracts/query.md#L104) | 104 | rule | QRY-8.1 |
+| [contracts/query.md](contracts/query.md#L105) | 105 | rule | QRY-8.2 |
+| [contracts/query.md](contracts/query.md#L106) | 106 | rule | QRY-8.3 |
+| [contracts/query.md](contracts/query.md#L107) | 107 | rule | QRY-8.4 |
+| [contracts/query.md](contracts/query.md#L108) | 108 | rule | QRY-8.5 |
 | [contracts/security-context.md](contracts/security-context.md#L1) | 1 | section | Contract: security context |
 | [contracts/security-context.md](contracts/security-context.md#L5) | 5 | section | SEC-1 Purpose |
 | [contracts/security-context.md](contracts/security-context.md#L11) | 11 | section | SEC-2 Document |
@@ -1071,7 +1071,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/window.md](extensions/window.md#L103) | 103 | rule | WIN-8.1.5 |
 | [glossary.md](glossary.md#L1) | 1 | section | Glossary |
 | [ossie-mapping.md](ossie-mapping.md#L1) | 1 | section | Apache Ossie mapping |
-| [ossie-mapping.md](ossie-mapping.md#L39) | 39 | section | Inventory of `apache/ossie` (OSS-4.8) |
+| [ossie-mapping.md](ossie-mapping.md#L45) | 45 | section | Inventory of `apache/ossie` (OSS-4.8) |
 | [stages/E0/README.md](stages/E0/README.md#L1) | 1 | section | E0 Load and validate the model |
 | [stages/E0/README.md](stages/E0/README.md#L3) | 3 | section | E0-1 Purpose |
 | [stages/E0/README.md](stages/E0/README.md#L8) | 8 | section | E0-2 Input and output |
@@ -1302,14 +1302,14 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E2-bind.md](stages/E2-bind.md#L40) | 40 | rule | E2-4.8 |
 | [stages/E2-bind.md](stages/E2-bind.md#L41) | 41 | rule | E2-4.9 |
 | [stages/E2-bind.md](stages/E2-bind.md#L43) | 43 | section | E2-5 Error precedence |
-| [stages/E2-bind.md](stages/E2-bind.md#L78) | 78 | rule | E2-5.1 |
-| [stages/E2-bind.md](stages/E2-bind.md#L79) | 79 | rule | E2-5.2 |
-| [stages/E2-bind.md](stages/E2-bind.md#L80) | 80 | rule | E2-5.3 |
-| [stages/E2-bind.md](stages/E2-bind.md#L81) | 81 | rule | E2-5.4 |
-| [stages/E2-bind.md](stages/E2-bind.md#L82) | 82 | rule | E2-5.4a |
-| [stages/E2-bind.md](stages/E2-bind.md#L83) | 83 | rule | E2-5.5 |
-| [stages/E2-bind.md](stages/E2-bind.md#L84) | 84 | rule | E2-5.6 |
-| [stages/E2-bind.md](stages/E2-bind.md#L86) | 86 | section | E2-6 Diagnostics |
+| [stages/E2-bind.md](stages/E2-bind.md#L79) | 79 | rule | E2-5.1 |
+| [stages/E2-bind.md](stages/E2-bind.md#L80) | 80 | rule | E2-5.2 |
+| [stages/E2-bind.md](stages/E2-bind.md#L81) | 81 | rule | E2-5.3 |
+| [stages/E2-bind.md](stages/E2-bind.md#L82) | 82 | rule | E2-5.4 |
+| [stages/E2-bind.md](stages/E2-bind.md#L83) | 83 | rule | E2-5.4a |
+| [stages/E2-bind.md](stages/E2-bind.md#L84) | 84 | rule | E2-5.5 |
+| [stages/E2-bind.md](stages/E2-bind.md#L85) | 85 | rule | E2-5.6 |
+| [stages/E2-bind.md](stages/E2-bind.md#L87) | 87 | section | E2-6 Diagnostics |
 | [stages/E3-paths.md](stages/E3-paths.md#L1) | 1 | section | E3 Resolve paths |
 | [stages/E3-paths.md](stages/E3-paths.md#L3) | 3 | section | E3-1 Purpose |
 | [stages/E3-paths.md](stages/E3-paths.md#L10) | 10 | section | E3-2 Input and output |
@@ -1352,67 +1352,70 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E4-plan.md](stages/E4-plan.md#L32) | 32 | rule | E4-3.15 |
 | [stages/E4-plan.md](stages/E4-plan.md#L33) | 33 | rule | E4-3.16 |
 | [stages/E4-plan.md](stages/E4-plan.md#L34) | 34 | rule | E4-3.17 |
-| [stages/E4-plan.md](stages/E4-plan.md#L40) | 40 | rule | E4-3.11 |
-| [stages/E4-plan.md](stages/E4-plan.md#L42) | 42 | section | E4-4 Branch plan |
-| [stages/E4-plan.md](stages/E4-plan.md#L46) | 46 | rule | E4-4.0a |
-| [stages/E4-plan.md](stages/E4-plan.md#L47) | 47 | rule | E4-4.0b |
-| [stages/E4-plan.md](stages/E4-plan.md#L48) | 48 | rule | E4-4.0c |
-| [stages/E4-plan.md](stages/E4-plan.md#L49) | 49 | rule | E4-4.0d |
-| [stages/E4-plan.md](stages/E4-plan.md#L50) | 50 | rule | E4-4.0e |
-| [stages/E4-plan.md](stages/E4-plan.md#L51) | 51 | rule | E4-4.0f |
-| [stages/E4-plan.md](stages/E4-plan.md#L52) | 52 | rule | E4-4.0g |
-| [stages/E4-plan.md](stages/E4-plan.md#L54) | 54 | rule | E4-4.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L55) | 55 | rule | E4-4.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L57) | 57 | section | E4-5 Stitching branches |
-| [stages/E4-plan.md](stages/E4-plan.md#L61) | 61 | rule | E4-5.0a |
-| [stages/E4-plan.md](stages/E4-plan.md#L62) | 62 | rule | E4-5.0b |
-| [stages/E4-plan.md](stages/E4-plan.md#L63) | 63 | rule | E4-5.0c |
-| [stages/E4-plan.md](stages/E4-plan.md#L65) | 65 | rule | E4-5.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L66) | 66 | rule | E4-5.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L68) | 68 | section | E4-6 Row policies |
-| [stages/E4-plan.md](stages/E4-plan.md#L72) | 72 | rule | E4-6.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L73) | 73 | rule | E4-6.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L74) | 74 | rule | E4-6.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L75) | 75 | rule | E4-6.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L76) | 76 | rule | E4-6.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L77) | 77 | rule | E4-6.5a |
-| [stages/E4-plan.md](stages/E4-plan.md#L78) | 78 | rule | E4-6.5b |
-| [stages/E4-plan.md](stages/E4-plan.md#L79) | 79 | rule | E4-6.5c |
-| [stages/E4-plan.md](stages/E4-plan.md#L80) | 80 | rule | E4-6.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L81) | 81 | rule | E4-6.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L82) | 82 | rule | E4-6.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L83) | 83 | rule | E4-6.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L84) | 84 | rule | E4-6.9a |
-| [stages/E4-plan.md](stages/E4-plan.md#L85) | 85 | rule | E4-6.9b |
-| [stages/E4-plan.md](stages/E4-plan.md#L86) | 86 | rule | E4-6.10 |
-| [stages/E4-plan.md](stages/E4-plan.md#L87) | 87 | rule | E4-6.11 |
-| [stages/E4-plan.md](stages/E4-plan.md#L88) | 88 | rule | E4-6.12 |
-| [stages/E4-plan.md](stages/E4-plan.md#L89) | 89 | rule | E4-6.13 |
-| [stages/E4-plan.md](stages/E4-plan.md#L91) | 91 | section | E4-7 Additivity |
-| [stages/E4-plan.md](stages/E4-plan.md#L99) | 99 | rule | E4-7.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L100) | 100 | rule | E4-7.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L101) | 101 | rule | E4-7.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L102) | 102 | rule | E4-7.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L103) | 103 | rule | E4-7.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L104) | 104 | rule | E4-7.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L105) | 105 | rule | E4-7.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L106) | 106 | rule | E4-7.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L107) | 107 | rule | E4-7.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L109) | 109 | section | E4-8 Context modifiers |
-| [stages/E4-plan.md](stages/E4-plan.md#L117) | 117 | rule | E4-8.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L118) | 118 | rule | E4-8.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L119) | 119 | rule | E4-8.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L120) | 120 | rule | E4-8.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L121) | 121 | rule | E4-8.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-8.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-8.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L124) | 124 | rule | E4-8.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L125) | 125 | rule | E4-8.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L127) | 127 | section | E4-9 Order and limit |
-| [stages/E4-plan.md](stages/E4-plan.md#L131) | 131 | rule | E4-9.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L132) | 132 | rule | E4-9.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L133) | 133 | rule | E4-9.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L135) | 135 | section | E4-10 Diagnostics |
+| [stages/E4-plan.md](stages/E4-plan.md#L35) | 35 | rule | E4-3.18 |
+| [stages/E4-plan.md](stages/E4-plan.md#L36) | 36 | rule | E4-3.19 |
+| [stages/E4-plan.md](stages/E4-plan.md#L37) | 37 | rule | E4-3.20 |
+| [stages/E4-plan.md](stages/E4-plan.md#L43) | 43 | rule | E4-3.11 |
+| [stages/E4-plan.md](stages/E4-plan.md#L45) | 45 | section | E4-4 Branch plan |
+| [stages/E4-plan.md](stages/E4-plan.md#L49) | 49 | rule | E4-4.0a |
+| [stages/E4-plan.md](stages/E4-plan.md#L50) | 50 | rule | E4-4.0b |
+| [stages/E4-plan.md](stages/E4-plan.md#L51) | 51 | rule | E4-4.0c |
+| [stages/E4-plan.md](stages/E4-plan.md#L52) | 52 | rule | E4-4.0d |
+| [stages/E4-plan.md](stages/E4-plan.md#L53) | 53 | rule | E4-4.0e |
+| [stages/E4-plan.md](stages/E4-plan.md#L54) | 54 | rule | E4-4.0f |
+| [stages/E4-plan.md](stages/E4-plan.md#L55) | 55 | rule | E4-4.0g |
+| [stages/E4-plan.md](stages/E4-plan.md#L57) | 57 | rule | E4-4.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L58) | 58 | rule | E4-4.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L60) | 60 | section | E4-5 Stitching branches |
+| [stages/E4-plan.md](stages/E4-plan.md#L64) | 64 | rule | E4-5.0a |
+| [stages/E4-plan.md](stages/E4-plan.md#L65) | 65 | rule | E4-5.0b |
+| [stages/E4-plan.md](stages/E4-plan.md#L66) | 66 | rule | E4-5.0c |
+| [stages/E4-plan.md](stages/E4-plan.md#L68) | 68 | rule | E4-5.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L69) | 69 | rule | E4-5.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L71) | 71 | section | E4-6 Row policies |
+| [stages/E4-plan.md](stages/E4-plan.md#L75) | 75 | rule | E4-6.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L76) | 76 | rule | E4-6.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L77) | 77 | rule | E4-6.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L78) | 78 | rule | E4-6.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L79) | 79 | rule | E4-6.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L80) | 80 | rule | E4-6.5a |
+| [stages/E4-plan.md](stages/E4-plan.md#L81) | 81 | rule | E4-6.5b |
+| [stages/E4-plan.md](stages/E4-plan.md#L82) | 82 | rule | E4-6.5c |
+| [stages/E4-plan.md](stages/E4-plan.md#L83) | 83 | rule | E4-6.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L84) | 84 | rule | E4-6.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L85) | 85 | rule | E4-6.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L86) | 86 | rule | E4-6.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L87) | 87 | rule | E4-6.9a |
+| [stages/E4-plan.md](stages/E4-plan.md#L88) | 88 | rule | E4-6.9b |
+| [stages/E4-plan.md](stages/E4-plan.md#L89) | 89 | rule | E4-6.10 |
+| [stages/E4-plan.md](stages/E4-plan.md#L90) | 90 | rule | E4-6.11 |
+| [stages/E4-plan.md](stages/E4-plan.md#L91) | 91 | rule | E4-6.12 |
+| [stages/E4-plan.md](stages/E4-plan.md#L92) | 92 | rule | E4-6.13 |
+| [stages/E4-plan.md](stages/E4-plan.md#L94) | 94 | section | E4-7 Additivity |
+| [stages/E4-plan.md](stages/E4-plan.md#L102) | 102 | rule | E4-7.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L103) | 103 | rule | E4-7.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L104) | 104 | rule | E4-7.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L105) | 105 | rule | E4-7.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L106) | 106 | rule | E4-7.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L107) | 107 | rule | E4-7.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L108) | 108 | rule | E4-7.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L109) | 109 | rule | E4-7.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L110) | 110 | rule | E4-7.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L112) | 112 | section | E4-8 Context modifiers |
+| [stages/E4-plan.md](stages/E4-plan.md#L120) | 120 | rule | E4-8.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L121) | 121 | rule | E4-8.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-8.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-8.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L124) | 124 | rule | E4-8.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L125) | 125 | rule | E4-8.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L126) | 126 | rule | E4-8.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L127) | 127 | rule | E4-8.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L128) | 128 | rule | E4-8.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L130) | 130 | section | E4-9 Order and limit |
+| [stages/E4-plan.md](stages/E4-plan.md#L134) | 134 | rule | E4-9.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L135) | 135 | rule | E4-9.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L136) | 136 | rule | E4-9.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L138) | 138 | section | E4-10 Diagnostics |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L1) | 1 | section | E5 Optimize |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L3) | 3 | section | E5-1 Purpose |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L9) | 9 | section | E5-2 Input and output |
@@ -1502,13 +1505,13 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/README.md](stages/README.md#L1) | 1 | section | Stages |
 | [stages/README.md](stages/README.md#L5) | 5 | section | STG-1 Load |
 | [stages/README.md](stages/README.md#L11) | 11 | section | STG-2 Compile |
-| [stages/README.md](stages/README.md#L27) | 27 | section | STG-3 Rules |
-| [stages/README.md](stages/README.md#L29) | 29 | rule | STG-3.1 |
-| [stages/README.md](stages/README.md#L30) | 30 | rule | STG-3.2 |
-| [stages/README.md](stages/README.md#L31) | 31 | rule | STG-3.3 |
-| [stages/README.md](stages/README.md#L32) | 32 | rule | STG-3.4 |
-| [stages/README.md](stages/README.md#L33) | 33 | rule | STG-3.5 |
-| [stages/README.md](stages/README.md#L34) | 34 | rule | STG-3.6 |
+| [stages/README.md](stages/README.md#L28) | 28 | section | STG-3 Rules |
+| [stages/README.md](stages/README.md#L30) | 30 | rule | STG-3.1 |
+| [stages/README.md](stages/README.md#L31) | 31 | rule | STG-3.2 |
+| [stages/README.md](stages/README.md#L32) | 32 | rule | STG-3.3 |
+| [stages/README.md](stages/README.md#L33) | 33 | rule | STG-3.4 |
+| [stages/README.md](stages/README.md#L34) | 34 | rule | STG-3.5 |
+| [stages/README.md](stages/README.md#L35) | 35 | rule | STG-3.6 |
 | [stages/sql-joins.md](stages/sql-joins.md#L1) | 1 | section | SQL form: joins |
 | [stages/sql-joins.md](stages/sql-joins.md#L6) | 6 | section | SQJ-1 Purpose |
 | [stages/sql-joins.md](stages/sql-joins.md#L17) | 17 | rule | SQJ-1.1 |
@@ -1563,3 +1566,62 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-joins.md](stages/sql-joins.md#L102) | 102 | rule | SQJ-8.1 |
 | [stages/sql-joins.md](stages/sql-joins.md#L103) | 103 | rule | SQJ-8.2 |
 | [stages/sql-joins.md](stages/sql-joins.md#L105) | 105 | section | SQJ-9 Diagnostics |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L1) | 1 | section | SQL form: nested queries |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L7) | 7 | section | SQN-1 Purpose |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L19) | 19 | rule | SQN-1.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L20) | 20 | rule | SQN-1.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L21) | 21 | rule | SQN-1.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L22) | 22 | rule | SQN-1.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L23) | 23 | rule | SQN-1.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L25) | 25 | section | SQN-2 Syntax |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L43) | 43 | rule | SQN-2.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L44) | 44 | rule | SQN-2.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L45) | 45 | rule | SQN-2.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L46) | 46 | rule | SQN-2.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L47) | 47 | rule | SQN-2.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L48) | 48 | rule | SQN-2.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L49) | 49 | rule | SQN-2.7 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L50) | 50 | rule | SQN-2.8 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L52) | 52 | section | SQN-3 Binding, measures and nested relations |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L56) | 56 | rule | SQN-3.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L57) | 57 | rule | SQN-3.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L58) | 58 | rule | SQN-3.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L59) | 59 | rule | SQN-3.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L60) | 60 | rule | SQN-3.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L61) | 61 | rule | SQN-3.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L62) | 62 | rule | SQN-3.7 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L63) | 63 | rule | SQN-3.8 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L64) | 64 | rule | SQN-3.9 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L66) | 66 | section | SQN-4 Blocks, aggregates and planning |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L70) | 70 | rule | SQN-4.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L71) | 71 | rule | SQN-4.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L72) | 72 | rule | SQN-4.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L73) | 73 | rule | SQN-4.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L74) | 74 | rule | SQN-4.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L75) | 75 | rule | SQN-4.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L76) | 76 | rule | SQN-4.7 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L77) | 77 | rule | SQN-4.8 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L78) | 78 | rule | SQN-4.9 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L79) | 79 | rule | SQN-4.10 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L81) | 81 | section | SQN-5 Set operators and DISTINCT |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L85) | 85 | rule | SQN-5.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L86) | 86 | rule | SQN-5.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L87) | 87 | rule | SQN-5.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L88) | 88 | rule | SQN-5.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L89) | 89 | rule | SQN-5.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L91) | 91 | section | SQN-6 Window functions |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L95) | 95 | rule | SQN-6.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L96) | 96 | rule | SQN-6.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L97) | 97 | rule | SQN-6.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L98) | 98 | rule | SQN-6.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L99) | 99 | rule | SQN-6.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L100) | 100 | rule | SQN-6.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L102) | 102 | section | SQN-7 Optimization, generation and outputs |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L106) | 106 | rule | SQN-7.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L107) | 107 | rule | SQN-7.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L108) | 108 | rule | SQN-7.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L109) | 109 | rule | SQN-7.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L110) | 110 | rule | SQN-7.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L111) | 111 | rule | SQN-7.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L113) | 113 | section | SQN-8 Conformance cases |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L183) | 183 | section | SQN-9 Diagnostics |
