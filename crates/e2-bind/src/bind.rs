@@ -11,7 +11,7 @@ use menura_representations::bound_query::{
 use menura_representations::columns::{Columns, OutputColumn};
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::QueryTree;
-use menura_security::AdmittedSecurityContext;
+use menura_security::{AdmittedSecurityContext, AuthorizationIndex};
 
 use crate::authorized_query::{AuthorizedQuery, ResolvedName};
 use crate::error::BindError;
@@ -35,9 +35,10 @@ use crate::unusable::check_rows_10_to_12a;
 pub fn bind(
     tree: &QueryTree,
     model: &InternalModel,
+    index: &AuthorizationIndex,
     context: &AdmittedSecurityContext,
 ) -> Result<BoundQuery, BindError> {
-    let query = resolve_and_authorize(tree, model, context)?;
+    let query = resolve_and_authorize(tree, model, index, context)?;
     let reference_date = tree.time().reference_date;
     check_rows_10_to_12a(model, &query.named)?;
     let bindings = check_row_12b(model, tree, &query, reference_date)?;

@@ -1,9 +1,8 @@
 //! The reports of the model-size sweep (R8, R9, R12, R14) and of the memory budget (R11).
 //!
-//! Every call of R8 runs at every size, and a failing R9, R11 or R14 check fails the build,
-//! except R9 on the instructions of the lattice query, which R9 reports (see
-//! [`SweepCall::instructions_are_checked`]). Until the per-handle index
-//! (#953), R12 is reported without failing; #953 turns it on in `r12_check`.
+//! Every call of R8 runs at every size, and a failing R9, R11, R12 or R14 check fails the
+//! build, except R9 on the instructions of the lattice query, which R9 reports (see
+//! [`SweepCall::instructions_are_checked`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -77,7 +76,8 @@ pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, Bench
 /// compilation. A call with no measure or with zero instructions at a size fails the build,
 /// and so does a failing check, except R9 on the instructions of a call that
 /// [`SweepCall::instructions_are_checked`] excludes, which is reported; the `sql` length of
-/// `q16_chain_end` and of the lattice query is the R14 check. R12 is reported.
+/// `q16_chain_end` and of the lattice query is the R14 check. A failing R12 check fails the
+/// build.
 #[must_use]
 pub fn sweep_checks(measures: &SweepMeasures) -> Report {
     let mut report = Report::default();
@@ -211,7 +211,7 @@ fn r12_check(report: &mut Report, measures: &SweepMeasures) {
             ratio(ten.instructions, one.instructions)
         );
         let passed = r12_passes(one.instructions, ten.instructions);
-        report.reported(
+        report.measure(
             "R12",
             "instructions of q01_dimension_only, M(1) to M(10)",
             &value,

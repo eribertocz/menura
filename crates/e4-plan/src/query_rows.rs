@@ -12,6 +12,7 @@ use menura_security::AdmittedSecurityContext;
 use crate::error::{InvariantViolation, PlanError};
 use crate::layout::Layout;
 use crate::nodes::aggregate;
+use crate::plan_index::PlanIndex;
 use crate::query_filter::RangeShift;
 use crate::to_date::{ToDatePlan, ToDateStep};
 use crate::visibility::SharedVisibleRows;
@@ -25,6 +26,8 @@ use crate::{
 pub(crate) struct RowSources<'input> {
     pub(crate) security: &'input AdmittedSecurityContext,
     pub(crate) model: &'input InternalModel,
+    /// The per-model index of `model`.
+    pub(crate) index: &'input PlanIndex,
     pub(crate) catalog: &'input CatalogSchemaDocument,
     /// The visible rows already planned in the plan (E4-6.5c).
     pub(crate) shared: &'input SharedVisibleRows,
@@ -42,10 +45,20 @@ pub(crate) fn query_rows(
     shape: ContextShape<'_>,
 ) -> Result<PlanNode, PlanError> {
     let RowSources {
-        security, model, ..
+        security,
+        model,
+        index,
+        ..
     } = *sources;
     let has_reference_time = query.time().reference_time.is_some();
-    query_policies::check_query_policies(branches, metrics, model, security, has_reference_time)?;
+    query_policies::check_query_policies(
+        branches,
+        metrics,
+        model,
+        index.policies(),
+        security,
+        has_reference_time,
+    )?;
     let mut plans = branches
         .as_slice()
         .iter()
@@ -98,7 +111,7 @@ fn branch_plan(inputs: &BranchInputs<'_>, sources: &RowSources<'_>) -> Result<Pl
     let (branch, query, range_shift) = (inputs.branch, inputs.query, inputs.range_shift);
     let home = slice::home_dataset(branch, model)?;
     let home_origin = Origin::Model(home.location.clone());
-    let layout = Layout::new(branch, home, model)?;
+    let layout = Layout::new(branch, home, model, sources.index.keys())?;
     let dimensions::BranchKeys { keys, computed } = dimensions::dimension_keys(query, &layout)?;
     let step = to_date_step(inputs.to_date, branch, &layout, &keys, &home_origin)?;
     let window_step = window_step(inputs.window, branch, &layout, &keys, &home_origin)?;
@@ -109,6 +122,7 @@ fn branch_plan(inputs: &BranchInputs<'_>, sources: &RowSources<'_>) -> Result<Pl
         layout: &layout,
         security: sources.security,
         model,
+        index: sources.index,
         catalog: sources.catalog,
         has_reference_time: query.time().reference_time.is_some(),
         shared: sources.shared,

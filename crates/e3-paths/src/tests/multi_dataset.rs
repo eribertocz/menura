@@ -88,7 +88,7 @@ fn e3_3_1_a_the_date_range_dataset_is_joined_as_a_filter_dataset() {
             to: date,
             origin: at("/query/nonportable_extensions/0/data/date_range"),
         }),
-        subgraph: subgraph(&["ORDERS_CALENDAR"]),
+        subgraph: subgraph(&model, &["ORDERS_CALENDAR"]),
         ..BoundQueryParts::default()
     };
     let query = query(Vec::new(), vec![metric_reference("REVENUE", 0)], parts);

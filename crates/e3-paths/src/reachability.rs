@@ -1,32 +1,28 @@
 //! Reachability over the authorized subgraph through many-to-one steps (E3-3.1, E2-4.8).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use menura_model::internal_model::{NormalizedName, Reachability, RelationshipGraph};
 use menura_representations::bound_query::AuthorizedSubgraph;
 
 /// The many-to-one steps the query may take: the edges of the relationship graph whose
-/// relationship is authorized (E2-4.8). The graph has no self-relationship (E0E-3.5).
+/// relationship is authorized (E2-4.8), read through the subgraph's index of the edges leaving
+/// each dataset, only when a search asks (R12). The graph has no self-relationship (E0E-3.5).
 #[derive(Debug)]
 pub(crate) struct AuthorizedGraph<'model> {
-    /// For each dataset, the datasets one step reaches from it.
-    next: BTreeMap<&'model NormalizedName, Vec<&'model NormalizedName>>,
+    graph: &'model RelationshipGraph,
+    subgraph: AuthorizedSubgraph,
     /// What each dataset reaches in the whole graph (E0E-6): a dataset that does not reach
     /// another there does not reach it in the authorized subgraph either.
     reachability: &'model Reachability,
 }
 
 impl<'model> AuthorizedGraph<'model> {
-    /// The edges of `graph` that `subgraph` authorizes.
+    /// The edges of `graph` that `subgraph`, built over `graph`, authorizes.
     pub(crate) fn new(graph: &'model RelationshipGraph, subgraph: &AuthorizedSubgraph) -> Self {
-        let mut next: BTreeMap<&NormalizedName, Vec<&NormalizedName>> = BTreeMap::new();
-        for edge in &graph.edges {
-            if subgraph.contains_relationship(&edge.relationship) {
-                next.entry(&edge.from).or_default().push(&edge.to);
-            }
-        }
         Self {
-            next,
+            graph,
+            subgraph: subgraph.clone(),
             reachability: &graph.reachability,
         }
     }
@@ -44,8 +40,9 @@ impl<'model> AuthorizedGraph<'model> {
         let mut visited: BTreeSet<&NormalizedName> = BTreeSet::from([from]);
         let mut pending: Vec<&NormalizedName> = vec![from];
         while let Some(dataset) = pending.pop() {
-            for reached in self.next.get(dataset).into_iter().flatten() {
-                if *reached == to {
+            for edge in self.subgraph.leaving(self.graph, dataset) {
+                let reached = &edge.to;
+                if reached == to {
                     return true;
                 }
                 if model_reaches(self.reachability, reached, to) && visited.insert(reached) {

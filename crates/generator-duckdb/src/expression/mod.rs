@@ -25,7 +25,9 @@ use menura_representations::origin::Origin;
 use menura_representations::time::QueryTime;
 use menura_security::AdmittedSecurityContext;
 
-use crate::catalog_index::{CatalogIndex, IndexedRelation};
+use menura_representations::catalog_index::IndexedRelation;
+
+use crate::catalog_index::CatalogView;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::parameters::Parameters;
@@ -36,7 +38,7 @@ use division::ZeroDivisor;
 /// context and the time settings of the query.
 pub(crate) struct Environment<'input> {
     /// The admitted catalog schema, for the columns of each dataset `source`.
-    pub(crate) catalog: CatalogIndex<'input>,
+    pub(crate) catalog: CatalogView<'input>,
     /// The internal model, for attribute declarations.
     pub(crate) model: &'input InternalModel,
     /// The admitted security context, for attribute values; `None` for a statement that no
@@ -76,7 +78,7 @@ pub(crate) enum Columns<'input> {
     /// A column of the input node.
     Input(&'input OutputSchema),
     /// A column of the catalog relation of the dataset `source`, in a field expression.
-    Catalog(&'input IndexedRelation<'input>),
+    Catalog(IndexedRelation<'input>),
 }
 
 /// Writes the expressions of one plan node.

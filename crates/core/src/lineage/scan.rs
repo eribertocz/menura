@@ -7,10 +7,13 @@ use std::sync::Arc;
 
 use menura_model::expression::Reference;
 use menura_model::internal_model::{Dataset, FieldPath, InternalModel, NormalizedName, Summary};
+use menura_representations::catalog_index::{CatalogIndex, IndexedRelation};
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
-use super::catalog_index::{CatalogIndex, IndexedRelation};
+use menura_contracts::types::catalog::CatalogSchemaDocument;
+
+use super::catalog_column::catalog_column;
 use super::provenance::{NodeLineage, Provenance, Reads};
 use super::references::{normalized_name, references};
 use crate::compile::InternalError;
@@ -20,8 +23,10 @@ use crate::compile::InternalError;
 pub(super) struct Sources<'input> {
     /// The model.
     pub(super) model: &'input InternalModel,
-    /// The relations of the admitted catalog schema.
-    pub(super) catalog: &'input CatalogIndex<'input>,
+    /// The admitted catalog schema.
+    pub(super) catalog: &'input CatalogSchemaDocument,
+    /// Its relations and their columns, indexed once per handle.
+    pub(super) catalog_index: &'input CatalogIndex,
     /// The lineage of the visible rows that `SemiJoin` nodes share (E4-6.5c), computed once.
     pub(super) shared: &'input SharedLineage,
 }
@@ -76,8 +81,8 @@ impl Sources<'_> {
             .dataset(dataset)
             .ok_or_else(|| unknown("dataset", dataset.as_str()))?;
         let relation = self
-            .catalog
-            .relation(&found.source)
+            .catalog_index
+            .relation(self.catalog, &found.source)
             .ok_or_else(|| unknown("relation", &found.source))?;
         let summary = self.summary_of(dataset);
         let source_prefix = source_prefix(found);
@@ -97,8 +102,8 @@ impl Sources<'_> {
                 None => name,
             };
             let provenance = match local.strip_prefix(source_prefix.as_str()) {
-                Some(catalog_name) => source_column(relation, catalog_name)?,
-                None => field(found, relation, summary, local)?,
+                Some(catalog_name) => source_column(&relation, catalog_name)?,
+                None => field(found, &relation, summary, local)?,
             };
             lineage.columns.insert(name.to_owned(), provenance);
         }
@@ -137,7 +142,7 @@ fn field(
         .ok_or_else(|| unknown("field expression", name))?;
     let mut provenance = Provenance::default();
     for reference in references(expression) {
-        let column = relation.column(reference.name.text())?;
+        let column = catalog_column(relation, reference.name.text())?;
         provenance.catalog_columns.insert(column);
     }
     match summary {
@@ -184,7 +189,7 @@ fn source_column(
     let mut provenance = Provenance::default();
     provenance
         .catalog_columns
-        .insert(relation.column(catalog_name)?);
+        .insert(catalog_column(relation, catalog_name)?);
     Ok(provenance)
 }
 

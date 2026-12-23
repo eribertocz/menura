@@ -27,7 +27,7 @@ use menura_security::{AdmittedSecurityContext, admit_security_context};
 
 use crate::audit::{AuditFacts, audit_record, error_outcome, plan_outcome};
 use crate::compile_options::CompileOptions;
-use crate::dialect_sql::{Sources, query_sql};
+use crate::dialect_sql::{QuerySources, query_sql};
 use crate::explanation::assemble;
 use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
@@ -256,7 +256,7 @@ fn compile_stages(
     };
     warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
     let model = handle.model();
-    let bound = bind_tree(&parsed.tree, model, context, options, trace)?;
+    let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
     let planned = logical_plan(handle, &bound, context, trace)?;
     let applicable = ApplicableSets::of(&planned);
     let optimized = optimize(
@@ -268,16 +268,14 @@ fn compile_stages(
     );
     trace.entries.extend_from_slice(optimized.explanation());
     let plan = optimized.plan();
-    let sources = Sources {
-        catalog: handle.catalog_schema(),
-        model,
-    };
+    let sources = QuerySources::of(handle);
     let generated = checked_generation(&planned, &optimized, model, || {
         query_sql(options.dialect, plan, sources, &bound, context)
     })?;
     let lineage_inputs = LineageInputs {
         model,
         catalog: handle.catalog_schema(),
+        catalog_index: handle.catalog_index(),
         applicable: &applicable,
     };
     if options.audit {
@@ -328,10 +326,11 @@ fn logical_plan(
         query: bound,
         contexts: &contexts,
     };
-    let plan = build_plan_with_contexts(&inputs, context, model, handle.catalog_schema())
+    let index = handle.plan_index();
+    let plan = build_plan_with_contexts(&inputs, context, model, index, handle.catalog_schema())
         .map_err(|error| plan_stop(&error))?;
     trace.entries.extend(
-        menura_e4_plan::explanation_with_contexts(&plan, &inputs, model)
+        menura_e4_plan::explanation_with_contexts(&plan, &inputs, model, index)
             .map_err(|error| plan_stop(&error))?,
     );
     trace.rankings = ranking_explanation(bound);
@@ -356,16 +355,17 @@ fn context_paths(context: &mut ContextQuery, model: &InternalModel) -> Result<Br
 /// explanation entries in `trace`.
 fn bind_tree(
     tree: &QueryTree,
-    model: &InternalModel,
+    handle: &Handle,
     context: &AdmittedSecurityContext,
     options: &CompileOptions,
     trace: &mut Trace,
 ) -> Result<BoundQuery, Stop> {
-    let bound = match bind(tree, model, context) {
+    let (model, index) = (handle.model(), handle.authorization_index());
+    let bound = match bind(tree, model, index, context) {
         Ok(bound) => bound,
         Err(error) => {
             if options.audit {
-                trace.authorization = authorization_decisions(tree, model, context);
+                trace.authorization = authorization_decisions(tree, model, index, context);
             }
             return Err(bind_stop(error));
         }

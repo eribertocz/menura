@@ -15,6 +15,7 @@ use menura_model::internal_model::{
     RelationshipGraph, TypedValue, ValueType,
 };
 use menura_representations::bound_query::BoundQuery;
+use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::logical_plan::{
     JoinCondition, Operation, OutputSchema, PlanNode, PolicyNames, RowPolicyOperation,
     SchemaColumn, SemiJoinOperation,
@@ -279,9 +280,11 @@ pub(crate) fn generate_propagation(
     plan: &PlanNode,
     query: &BoundQuery,
 ) -> Result<GeneratedSql, GenerateError> {
+    let catalog = propagation_catalog();
     menura_generator_duckdb::generate_sql(
         plan,
-        &propagation_catalog(),
+        &catalog,
+        &CatalogIndex::new(&catalog),
         &propagation_model(),
         query,
         &security(),

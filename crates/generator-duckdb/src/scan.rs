@@ -6,7 +6,6 @@ use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
 use crate::body::SelectBody;
-use crate::catalog_index::IndexedRelation;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::{Source, classify_source, quote, source_sql};
@@ -14,6 +13,7 @@ use crate::source_columns::{
     empty_scan_item, source_column_item, source_column_name, source_prefix,
 };
 use crate::steps::{StepWriter, error};
+use menura_representations::catalog_index::IndexedRelation;
 
 /// What a `Scan` reads besides its dataset: the prefix of its columns and its row identity.
 #[derive(Debug, Clone, Copy)]
@@ -61,7 +61,7 @@ impl<'input> StepWriter<'input> {
             let local = local_name(role.column_prefix, name)
                 .ok_or_else(|| error(InvariantViolation::UnknownField, node))?;
             let item = match source_column_name(&prefix, local) {
-                Some(catalog_name) => source_column_item(relation, catalog_name, name)
+                Some(catalog_name) => source_column_item(&relation, catalog_name, name)
                     .ok_or_else(|| error(InvariantViolation::UnknownColumn, node))?,
                 None => self.field_item(node, dataset, relation, local, name)?,
             };
@@ -83,7 +83,7 @@ impl<'input> StepWriter<'input> {
         &mut self,
         node: &'input PlanNode,
         dataset: &Dataset,
-        relation: &'input IndexedRelation<'input>,
+        relation: IndexedRelation<'input>,
         field_name: &str,
         name: &str,
     ) -> Result<String, GenerateError> {

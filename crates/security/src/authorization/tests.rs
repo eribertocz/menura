@@ -9,8 +9,8 @@ use menura_model::internal_model::{
 };
 use menura_representations::bound_query::{AuthorizationRule, AuthorizedObject, MetricPath};
 
-use super::Authorization;
 use super::test_model::{metric, model, model_with, name, user};
+use super::{Authorization, AuthorizationIndex};
 
 fn field(dataset: &str, field: &str) -> FieldPath {
     FieldPath {
@@ -26,8 +26,9 @@ fn semantic(metric: &str) -> MetricPath {
 #[test]
 fn e2_4_1_a_dataset_is_granted_by_its_access_rule() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
-    let authorization = Authorization::new(&model, &analyst);
+    let authorization = Authorization::new(&model, &index, &analyst);
     let orders = authorization.dataset(&name("ORDERS"));
     assert_eq!(orders.object, AuthorizedObject::Dataset(name("ORDERS")));
     assert_eq!(orders.access, Access::Granted);
@@ -51,8 +52,9 @@ fn e2_4_1_a_dataset_is_granted_by_its_access_rule() {
 #[test]
 fn e2_4_1_a_dataset_without_access_is_denied() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let admin = user(&["admin"]);
-    let closed = Authorization::new(&model, &admin).dataset(&name("CLOSED"));
+    let closed = Authorization::new(&model, &index, &admin).dataset(&name("CLOSED"));
     assert_eq!(closed.access, Access::Denied);
     assert_eq!(closed.rule, AuthorizationRule::NoDatasetAccess);
 }
@@ -60,8 +62,9 @@ fn e2_4_1_a_dataset_without_access_is_denied() {
 #[test]
 fn e2_4_1_undeclared_roles_grant_nothing() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let stranger = user(&["ADMIN", "auditor"]);
-    let authorization = Authorization::new(&model, &stranger);
+    let authorization = Authorization::new(&model, &index, &stranger);
     assert_eq!(
         authorization.dataset(&name("SECRETS")).access,
         Access::Denied
@@ -79,8 +82,9 @@ fn e2_4_1_undeclared_roles_grant_nothing() {
 #[test]
 fn e2_4_6_an_internal_dataset_is_denied_to_every_user() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let admin = user(&["admin", "analyst"]);
-    let summary = Authorization::new(&model, &admin).dataset(&name("SUMMARY"));
+    let summary = Authorization::new(&model, &index, &admin).dataset(&name("SUMMARY"));
     assert_eq!(summary.access, Access::Denied);
     assert_eq!(
         summary.rule,
@@ -91,17 +95,20 @@ fn e2_4_6_an_internal_dataset_is_denied_to_every_user() {
 #[test]
 fn e2_4_2_a_restricted_field_needs_one_of_its_roles() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
     let admin = user(&["admin"]);
     let unit_cost = field("ORDERS", "UNIT_COST");
-    let denied = Authorization::new(&model, &analyst).field(&unit_cost);
+    let denied = Authorization::new(&model, &index, &analyst).field(&unit_cost);
     assert_eq!(denied.access, Access::Denied);
     assert_eq!(
         denied.rule,
         AuthorizationRule::FieldRestriction(vec![RoleName::new("admin")])
     );
     assert_eq!(
-        Authorization::new(&model, &admin).field(&unit_cost).access,
+        Authorization::new(&model, &index, &admin)
+            .field(&unit_cost)
+            .access,
         Access::Granted
     );
 }
@@ -109,8 +116,9 @@ fn e2_4_2_a_restricted_field_needs_one_of_its_roles() {
 #[test]
 fn e2_4_2_a_field_reading_a_protected_column_is_restricted_too() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
-    let authorization = Authorization::new(&model, &analyst);
+    let authorization = Authorization::new(&model, &index, &analyst);
     assert_eq!(
         authorization.field(&field("ORDERS", "COST_COPY")).access,
         Access::Denied
@@ -123,8 +131,9 @@ fn e2_4_2_a_field_reading_a_protected_column_is_restricted_too() {
 #[test]
 fn e2_4_3_a_metric_reading_a_restricted_field_is_denied_without_its_role() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
-    let authorization = Authorization::new(&model, &analyst);
+    let authorization = Authorization::new(&model, &index, &analyst);
     let cost = authorization.metric(&semantic("COST"));
     assert_eq!(cost.object, AuthorizedObject::Metric(semantic("COST")));
     assert_eq!(cost.access, Access::Denied);
@@ -143,15 +152,20 @@ fn e2_4_3_a_metric_reading_a_restricted_field_is_denied_without_its_role() {
 #[test]
 fn e2_4_3_a_metric_reading_an_unauthorized_dataset_is_denied() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
     let admin = user(&["admin"]);
     let secret = semantic("SECRET_TOTAL");
     assert_eq!(
-        Authorization::new(&model, &analyst).metric(&secret).access,
+        Authorization::new(&model, &index, &analyst)
+            .metric(&secret)
+            .access,
         Access::Denied
     );
     assert_eq!(
-        Authorization::new(&model, &admin).metric(&secret).access,
+        Authorization::new(&model, &index, &admin)
+            .metric(&secret)
+            .access,
         Access::Granted
     );
 }
@@ -159,31 +173,35 @@ fn e2_4_3_a_metric_reading_an_unauthorized_dataset_is_denied() {
 #[test]
 fn e2_4_3_a_derived_metric_needs_every_input() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
     let admin = user(&["admin"]);
     let margin = semantic("MARGIN");
     assert_eq!(
-        Authorization::new(&model, &analyst).metric(&margin).access,
+        Authorization::new(&model, &index, &analyst)
+            .metric(&margin)
+            .access,
         Access::Denied
     );
     assert_eq!(
-        Authorization::new(&model, &admin).metric(&margin).access,
+        Authorization::new(&model, &index, &admin)
+            .metric(&margin)
+            .access,
         Access::Granted
     );
 }
 
 #[test]
-fn e2_4_8_the_subgraph_holds_admitted_datasets_and_relationships_between_them() {
+fn e2_4_8_the_subgraph_holds_admitted_datasets_and_readable_relationships_between_them() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
-    let subgraph = Authorization::new(&model, &analyst).subgraph();
+    let subgraph = Authorization::new(&model, &index, &analyst).subgraph();
     assert_eq!(subgraph.datasets(), &[name("CUSTOMERS"), name("ORDERS")]);
-    assert_eq!(
-        subgraph.relationships(),
-        &[name("ORDERS_BY_COST"), name("ORDERS_TO_CUSTOMERS")]
-    );
+    // `ORDERS_BY_COST` is keyed by the source column `COST`, restricted to admin (E2-4.2).
+    assert_eq!(subgraph.relationships(), &[name("ORDERS_TO_CUSTOMERS")]);
     let admin = user(&["admin"]);
-    let subgraph = Authorization::new(&model, &admin).subgraph();
+    let subgraph = Authorization::new(&model, &index, &admin).subgraph();
     assert_eq!(
         subgraph.relationships(),
         &[
@@ -197,6 +215,7 @@ fn e2_4_8_the_subgraph_holds_admitted_datasets_and_relationships_between_them() 
 #[test]
 fn e2_4_3_a_source_column_read_is_protected_by_the_restrictions_of_that_column() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
     let admin = user(&["admin"]);
     let scoped = |metric: &str| MetricPath::Dataset {
@@ -205,17 +224,19 @@ fn e2_4_3_a_source_column_read_is_protected_by_the_restrictions_of_that_column()
     };
     let raw_cost = scoped("RAW_COST");
     assert_eq!(
-        Authorization::new(&model, &analyst)
+        Authorization::new(&model, &index, &analyst)
             .metric(&raw_cost)
             .access,
         Access::Denied
     );
     assert_eq!(
-        Authorization::new(&model, &admin).metric(&raw_cost).access,
+        Authorization::new(&model, &index, &admin)
+            .metric(&raw_cost)
+            .access,
         Access::Granted
     );
     assert_eq!(
-        Authorization::new(&model, &analyst)
+        Authorization::new(&model, &index, &analyst)
             .metric(&scoped("RAW_AMOUNT"))
             .access,
         Access::Granted
@@ -225,17 +246,21 @@ fn e2_4_3_a_source_column_read_is_protected_by_the_restrictions_of_that_column()
 #[test]
 fn e2_4_2_a_key_column_that_is_not_a_field_is_protected_by_the_restrictions_of_its_column() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
     let admin = user(&["admin"]);
-    assert!(!Authorization::new(&model, &analyst).key_column(&name("ORDERS"), &name("COST")));
-    assert!(Authorization::new(&model, &admin).key_column(&name("ORDERS"), &name("COST")));
+    assert!(
+        !Authorization::new(&model, &index, &analyst).key_column(&name("ORDERS"), &name("COST"))
+    );
+    assert!(Authorization::new(&model, &index, &admin).key_column(&name("ORDERS"), &name("COST")));
 }
 
 #[test]
 fn e2_4_1_a_metric_uses_every_dataset_it_and_its_inputs_read() {
     let model = model();
+    let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
-    let authorization = Authorization::new(&model, &analyst);
+    let authorization = Authorization::new(&model, &index, &analyst);
     assert_eq!(
         authorization.metric_datasets(&semantic("MARGIN")),
         vec![name("ORDERS")]
@@ -270,8 +295,9 @@ fn scy_5_1_8_a_window_metric_is_restricted_by_its_base_and_its_time_dimension() 
         window_metric("REVENUE_BY_COST", "REVENUE", field("ORDERS", "UNIT_COST")),
         window_metric("REVENUE_RUNNING", "REVENUE", field("ORDERS", "AMOUNT")),
     ]);
-    let analyst = Authorization::new(&model, &user(&["analyst"]));
-    let admin = Authorization::new(&model, &user(&["admin"]));
+    let index = AuthorizationIndex::new(&model);
+    let analyst = Authorization::new(&model, &index, &user(&["analyst"]));
+    let admin = Authorization::new(&model, &index, &user(&["admin"]));
     for denied in ["COST_RUNNING", "REVENUE_BY_COST"] {
         assert_eq!(
             analyst.metric(&semantic(denied)).access,
@@ -325,7 +351,8 @@ fn scy_5_1_8_a_dataset_context_metric_reads_the_metric_of_its_own_dataset_first(
         .metrics
         .sort_by(|left, right| left.name.cmp(&right.name));
     let model = InternalModel::new(parts, Sha256Hash::try_from("0".repeat(64)).expect("a hash"));
-    let analyst = Authorization::new(&model, &user(&["analyst"]));
+    let index = AuthorizationIndex::new(&model);
+    let analyst = Authorization::new(&model, &index, &user(&["analyst"]));
     let of_orders = |metric: &str| MetricPath::Dataset {
         dataset: name("ORDERS"),
         metric: name(metric),

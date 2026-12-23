@@ -44,7 +44,7 @@ use menura_representations::bound_query::{
 };
 use menura_representations::columns::{Columns, OutputColumn};
 use menura_representations::query_tree::QueryTree;
-use menura_security::AdmittedSecurityContext;
+use menura_security::{AdmittedSecurityContext, AuthorizationIndex};
 
 use canonical::canonical;
 use elements::{ColumnRole, ResolvedColumn, ResolvedElements, ResolvedRead, resolve_elements};
@@ -52,8 +52,8 @@ use named::{NamedElement, named_elements};
 use resolver::Resolver;
 use rows::{check_rows_4_to_9, filter_datasets};
 
-/// Resolves and authorizes every name of `tree` against `model` for the user of `context`,
-/// then checks rows 4 to 9 of E2-5.
+/// Resolves and authorizes every name of `tree` against `model`, whose authorization index is
+/// `index`, for the user of `context`, then checks rows 4 to 9 of E2-5.
 ///
 /// # Errors
 ///
@@ -66,9 +66,10 @@ use rows::{check_rows_4_to_9, filter_datasets};
 pub fn resolve_and_authorize(
     tree: &QueryTree,
     model: &InternalModel,
+    index: &AuthorizationIndex,
     context: &AdmittedSecurityContext,
 ) -> Result<AuthorizedQuery, BindError> {
-    let mut resolver = Resolver::new(model, context);
+    let mut resolver = Resolver::new(model, index, context);
     let elements = resolve_elements(tree, &mut resolver)?;
     check_rows_4_to_9(&elements, tree.rankings())?;
     let named = named_elements(tree, &elements);
@@ -90,9 +91,10 @@ pub fn resolve_and_authorize(
 pub fn authorization_decisions(
     tree: &QueryTree,
     model: &InternalModel,
+    index: &AuthorizationIndex,
     context: &AdmittedSecurityContext,
 ) -> Vec<AuthorizationDecision> {
-    let mut resolver = Resolver::new(model, context);
+    let mut resolver = Resolver::new(model, index, context);
     let _resolved = resolve_elements(tree, &mut resolver);
     resolver.finish().0
 }

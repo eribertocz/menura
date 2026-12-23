@@ -15,7 +15,7 @@ use menura_security::AdmittedSecurityContext;
 
 use crate::columns::{over_scan, read_fields};
 use crate::error::{InvariantViolation, PlanError};
-use crate::followed::PolicyGraph;
+use crate::followed::{PolicyGraph, PolicyIndex};
 use crate::policy_visits::row_filters_from;
 use crate::scan::scan;
 use crate::visibility::{SharedVisibleRows, Visibility};
@@ -60,7 +60,8 @@ pub fn plan_population(
     catalog: &CatalogSchemaDocument,
 ) -> Result<PlanNode, PlanError> {
     let shared = SharedVisibleRows::default();
-    plan_population_shared(request, security, model, catalog, &shared)
+    let policies = PolicyIndex::new(model);
+    plan_population_shared(request, security, model, &policies, catalog, &shared)
 }
 
 /// As [`plan_population`], within a plan whose visible rows already planned are `shared`
@@ -73,6 +74,7 @@ pub(crate) fn plan_population_shared(
     request: PopulationRequest<'_>,
     security: &AdmittedSecurityContext,
     model: &InternalModel,
+    policies: &PolicyIndex,
     catalog: &CatalogSchemaDocument,
     shared: &SharedVisibleRows,
 ) -> Result<PlanNode, PlanError> {
@@ -86,6 +88,7 @@ pub(crate) fn plan_population_shared(
     let readers = Readers {
         security,
         model,
+        policies,
         catalog,
         shared,
     };
@@ -126,6 +129,7 @@ fn visible_rows(
     let Readers {
         security,
         model,
+        policies,
         catalog,
         shared,
     } = *readers;
@@ -135,7 +139,7 @@ fn visible_rows(
             &Origin::Model(population.location.clone()),
         )
     })?;
-    let graph = PolicyGraph::new(model);
+    let graph = PolicyGraph::new(model, policies);
     let filters = row_filters_from(
         &[home, dataset],
         model,
@@ -163,6 +167,7 @@ fn visible_rows(
 struct Readers<'input> {
     security: &'input AdmittedSecurityContext,
     model: &'input InternalModel,
+    policies: &'input PolicyIndex,
     catalog: &'input CatalogSchemaDocument,
     shared: &'input SharedVisibleRows,
 }

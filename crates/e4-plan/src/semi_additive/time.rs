@@ -67,6 +67,7 @@ pub(crate) fn time_snapshot(
         },
         source.security,
         source.model,
+        source.index.policies(),
         source.catalog,
         source.shared,
     )?;

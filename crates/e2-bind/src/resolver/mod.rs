@@ -14,7 +14,7 @@ use menura_representations::bound_query::{
     AuthorizationDecision, AuthorizedObject, AuthorizedSubgraph, MetricPath,
 };
 use menura_representations::query_tree::QueryReference;
-use menura_security::{AdmittedSecurityContext, Authorization};
+use menura_security::{AdmittedSecurityContext, Authorization, AuthorizationIndex};
 
 use crate::authorized_query::ResolvedName;
 use crate::hashing::HashMap;
@@ -35,11 +35,16 @@ pub(crate) struct Resolver<'model> {
 }
 
 impl<'model> Resolver<'model> {
-    /// The resolver of the user of `context` against `model`.
-    pub(crate) fn new(model: &'model InternalModel, context: &AdmittedSecurityContext) -> Self {
+    /// The resolver of the user of `context` against `model`, whose authorization index is
+    /// `index`.
+    pub(crate) fn new(
+        model: &'model InternalModel,
+        index: &'model AuthorizationIndex,
+        context: &AdmittedSecurityContext,
+    ) -> Self {
         Self {
             model,
-            authorization: Authorization::new(model, context),
+            authorization: Authorization::new(model, index, context),
             decided: HashMap::default(),
             decisions: Vec::new(),
         }
@@ -47,49 +52,7 @@ impl<'model> Resolver<'model> {
 
     /// The decisions taken, in order, and the authorized subgraph (E2-4.8).
     pub(crate) fn finish(self) -> (Vec<AuthorizationDecision>, AuthorizedSubgraph) {
-        let subgraph = self.authorized_subgraph();
-        (self.decisions, subgraph)
-    }
-
-    /// The authorized subgraph (E2-4.8): the datasets whose `access` admits the user, and the
-    /// relationships between them whose `from_columns` and `to_columns`, and for a temporal
-    /// relationship its `from_time`, `valid_from` and `valid_to` (VAL-2.18), read only fields
-    /// the user may see (E2-4.2). The query does not name these relationships, so checking their
-    /// keys records no decision (E2-4.7).
-    fn authorized_subgraph(&self) -> AuthorizedSubgraph {
-        let admitted = self.authorization.subgraph();
-        let relationships = admitted
-            .relationships()
-            .iter()
-            .filter(|name| {
-                self.model.relationship(name).is_some_and(|relationship| {
-                    self.keys_readable(&relationship.from, &relationship.from_columns)
-                        && self.keys_readable(&relationship.to, &relationship.to_columns)
-                        && self
-                            .time_fields(relationship)
-                            .iter()
-                            .all(|(dataset, fields)| self.keys_readable(dataset, fields))
-                })
-            })
-            .cloned()
-            .collect();
-        AuthorizedSubgraph::new(admitted.datasets().to_vec(), relationships)
-    }
-
-    /// Whether the user may read every key column of `dataset`, without recording a decision:
-    /// a field by its field restrictions, any other column by the restrictions that protect
-    /// that source column (SCY-3.1, SCY-3.1a).
-    fn keys_readable(&self, dataset: &NormalizedName, columns: &[NormalizedName]) -> bool {
-        columns.iter().all(|column| {
-            if self.is_field(dataset, column) {
-                self.authorization
-                    .field(&field_path(dataset, column))
-                    .access
-                    == Access::Granted
-            } else {
-                self.authorization.key_column(dataset, column)
-            }
-        })
+        (self.decisions, self.authorization.subgraph())
     }
 
     /// Whether `column` is a field of `dataset`.

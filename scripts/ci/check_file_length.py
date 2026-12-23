@@ -30,7 +30,7 @@ ALLOWED = {
     "crates/core/tests/dependencies.rs": (558, "test file: the model-dependency document and model diff tests (DEP-1 to DEP-4)"),
     "crates/core/tests/diff_stable_ids.rs": (505, "test file: the model diff tests with stable ids (SID-2, SID-3, SID-5)"),
     "crates/e0-load/src/read/tests.rs": (463, "test file: the tests of reading the model document (E0A-2)"),
-    "crates/e2-bind/tests/authorization.rs": (417, "test file: the authorization tests (E2-4, PLN-5.2)"),
+    "crates/e2-bind/tests/authorization.rs": (413, "test file: the authorization tests (E2-4, PLN-5.2)"),
     "crates/e2-bind/tests/resolution.rs": (402, "test file: the resolution tests (E2-1 to E2-3)"),
     "crates/e4-plan/tests/derived.rs": (439, "test file: the derived metric tests (DER-4)"),
     "crates/e4-plan/tests/support/mod.rs": (443, "test file: the model, queries and branches shared by the E4 tests"),
@@ -38,7 +38,6 @@ ALLOWED = {
     "crates/e5-optimize/src/rewrites/deduplication_tests.rs": (431, "test file: the deduplication rewrite tests (E5-3.2)"),
     "crates/e5-optimize/src/rewrites/merge_scans_tests.rs": (564, "test file: the branch merge tests (E5-3.4)"),
     "crates/generator-clickhouse/tests/clickhouse_rules.rs": (440, "test file: the ClickHouse rule tests (E6-7)"),
-    "crates/generator-clickhouse/tests/support/mod.rs": (403, "test file: the hand-built E6 inputs shared by the ClickHouse tests"),
     "crates/generator-duckdb/tests/snapshot_time.rs": (421, "test file: the Snapshot tests across a time over (issue #358)"),
 }
 

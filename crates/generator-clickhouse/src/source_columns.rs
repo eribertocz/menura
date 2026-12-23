@@ -4,8 +4,8 @@
 
 use menura_model::internal_model::Dataset;
 
-use crate::catalog_index::IndexedRelation;
 use crate::identifiers::quote;
+use menura_representations::catalog_index::IndexedRelation;
 
 /// The shortest `menura.source` followed by one or more `.` that no field name of `dataset`
 /// starts with: the prefix of every `Scan` column of `dataset` that names a catalog column, as

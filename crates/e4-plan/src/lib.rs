@@ -49,6 +49,7 @@ mod lookup;
 mod metrics;
 mod nodes;
 mod output;
+mod plan_index;
 mod policy;
 mod policy_visits;
 mod population;
@@ -72,6 +73,7 @@ mod window;
 pub use context::{ContextBranches, ContextQuery};
 pub use error::{InvariantViolation, PlanError};
 pub use explanation::{explanation, explanation_with_contexts};
+pub use plan_index::PlanIndex;
 pub use population::{PopulationRequest, plan_population};
 pub use rank_explanation::ranking_explanation;
 
@@ -111,6 +113,7 @@ pub fn build_plan(
         },
         security,
         model,
+        &PlanIndex::new(model),
         catalog,
     )
 }
@@ -141,7 +144,8 @@ pub struct PlanInputs<'input> {
     pub contexts: &'input [ContextBranches<'input>],
 }
 
-/// Builds the logical plan of the query of `inputs`, for the user of `security`, over `model`
+/// Builds the logical plan of the query of `inputs`, for the user of `security`, over `model`,
+/// whose per-model index is `index` ([`PlanIndex::new`] of `model`, built once per model),
 /// and the admitted `catalog` schema (E4-2, CAT-4). The rows of the query and of each context
 /// query are planned alike (E4-4, E4-5, E4-8.2); one `Lookup` per context query, in order,
 /// attaches its components to the result rows (E4-8.7), before the metric values are computed.
@@ -161,6 +165,7 @@ pub fn build_plan_with_contexts(
     inputs: &PlanInputs<'_>,
     security: &AdmittedSecurityContext,
     model: &InternalModel,
+    index: &PlanIndex,
     catalog: &CatalogSchemaDocument,
 ) -> Result<PlanNode, PlanError> {
     let PlanInputs {
@@ -179,6 +184,7 @@ pub fn build_plan_with_contexts(
     let sources = RowSources {
         security,
         model,
+        index,
         catalog,
         shared: &shared,
     };
@@ -283,6 +289,7 @@ fn check_context_policies(
         context.branches,
         &metrics,
         sources.model,
+        sources.index.policies(),
         sources.security,
         has_reference_time,
     )
