@@ -72,7 +72,6 @@ WF-11.3 specification-session obligation: the version hand-over is checked by th
 WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
 DEV-11 removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
-SQJ-7.5 deferred to 1.7.0 (#893): until then a join branch is never considered for a summary; this exemption is removed when its cases land
 CON-6.1 covered by a test or conformance case of the 1.7.0 issue for the compatibility policy (#806); this exemption is removed when it lands
 CON-6.2 covered by a test or conformance case of the 1.7.0 issue for the compatibility policy (#806); this exemption is removed when it lands
 CON-6.3 covered by a test or conformance case of the 1.7.0 issue for the compatibility policy (#806); this exemption is removed when it lands
@@ -91,15 +90,11 @@ E4-9.3 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters 
 E6-4.16 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 E6-7.17 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 EXE-3.5 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-OSS-2.7 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-2.7a deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-2.7b deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-5.5 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-5.6 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-5.7 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-DEV-12 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-SQJ-7.7 deferred to 1.7.0 (#893): this exemption is removed when its cases land
-SQJ-7.8 deferred to 1.7.0 (#893): this exemption is removed when its cases land
-SQJ-7.9 deferred to 1.7.0 (#893): this exemption is removed when its cases land
-MDL-2.6 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
 PLN-5.5 deferred to 1.7.0 (#938): specified before its implementation; this exemption is removed when its cases land
+SQJ-3.6 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-4.8 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.8 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.9 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-6.4 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-7.10 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-8.3 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
