@@ -975,6 +975,60 @@
           }
         }
       ]
+    },
+    {
+      "name": "semi-additive metric names its over field (DSC-3.13)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "semi_additive",
+            "over": "INVOICES.INVOICE_DATE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "semi-additive metric whose over field is not authorized omits over (DSC-3.13)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "semi_additive"
+          }
+        }
+      ]
+    },
+    {
+      "name": "additive metric with over is rejected (DSC-3.13)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "additive",
+            "over": "INVOICES.INVOICE_DATE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown additivity kind is rejected (DSC-3.13)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "partially_additive"
+          }
+        }
+      ]
     }
   ]
 }

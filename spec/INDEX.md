@@ -611,12 +611,13 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/model-description.md](contracts/model-description.md#L38) | 38 | rule | DSC-3.10 |
 | [contracts/model-description.md](contracts/model-description.md#L39) | 39 | rule | DSC-3.11 |
 | [contracts/model-description.md](contracts/model-description.md#L40) | 40 | rule | DSC-3.12 |
-| [contracts/model-description.md](contracts/model-description.md#L42) | 42 | section | DSC-4 Capability profile |
-| [contracts/model-description.md](contracts/model-description.md#L59) | 59 | rule | DSC-4.1 |
-| [contracts/model-description.md](contracts/model-description.md#L60) | 60 | rule | DSC-4.2 |
-| [contracts/model-description.md](contracts/model-description.md#L61) | 61 | rule | DSC-4.3 |
-| [contracts/model-description.md](contracts/model-description.md#L62) | 62 | rule | DSC-4.4 |
-| [contracts/model-description.md](contracts/model-description.md#L63) | 63 | rule | DSC-4.5 |
+| [contracts/model-description.md](contracts/model-description.md#L41) | 41 | rule | DSC-3.13 |
+| [contracts/model-description.md](contracts/model-description.md#L43) | 43 | section | DSC-4 Capability profile |
+| [contracts/model-description.md](contracts/model-description.md#L60) | 60 | rule | DSC-4.1 |
+| [contracts/model-description.md](contracts/model-description.md#L61) | 61 | rule | DSC-4.2 |
+| [contracts/model-description.md](contracts/model-description.md#L62) | 62 | rule | DSC-4.3 |
+| [contracts/model-description.md](contracts/model-description.md#L63) | 63 | rule | DSC-4.4 |
+| [contracts/model-description.md](contracts/model-description.md#L64) | 64 | rule | DSC-4.5 |
 | [contracts/model.md](contracts/model.md#L1) | 1 | section | Contract: semantic model |
 | [contracts/model.md](contracts/model.md#L5) | 5 | section | MDL-1 Format |
 | [contracts/model.md](contracts/model.md#L7) | 7 | rule | MDL-1.1 |
