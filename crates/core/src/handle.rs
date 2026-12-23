@@ -6,6 +6,7 @@ use menura_contracts::types::catalog::{CatalogSchemaDocument, CatalogStateDocume
 use menura_contracts::types::compiled_plan::Diagnostic;
 use menura_model::explanation::ExplanationEntry;
 use menura_model::internal_model::InternalModel;
+use menura_security::AuthorizationIndex;
 
 use crate::catalog_state::StateAdmission;
 use crate::load_options::LoadOptions;
@@ -25,6 +26,8 @@ pub struct Handle {
 #[derive(Debug, PartialEq, Eq)]
 struct Loaded {
     model: InternalModel,
+    /// What authorization reads from the model, whoever the user is, built once (R12).
+    authorization_index: AuthorizationIndex,
     catalog_schema: CatalogSchemaDocument,
     passed_schema: PassedDocument,
     options: LoadOptions,
@@ -53,6 +56,7 @@ impl Handle {
     pub(crate) fn new(parts: LoadedParts) -> Self {
         Self {
             loaded: Arc::new(Loaded {
+                authorization_index: AuthorizationIndex::new(&parts.model),
                 model: parts.model,
                 catalog_schema: parts.catalog_schema,
                 passed_schema: parts.passed_schema,
@@ -86,6 +90,12 @@ impl Handle {
     #[must_use]
     pub fn model(&self) -> &InternalModel {
         &self.loaded.model
+    }
+
+    /// What authorization reads from the model, whoever the user is: built once by `load`
+    /// and shared by every compilation of the handle (R12).
+    pub(crate) fn authorization_index(&self) -> &AuthorizationIndex {
+        &self.loaded.authorization_index
     }
 
     /// The admitted catalog schema the model was loaded against.

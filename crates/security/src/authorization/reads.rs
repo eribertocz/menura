@@ -48,6 +48,7 @@ pub(crate) fn model_reads(model: &InternalModel) -> ModelReads {
         },
         metric_datasets: BTreeMap::new(),
     };
+    let populations = population_datasets(model);
     for dataset in &model.parts().datasets {
         add_field_columns(&mut reads, dataset);
         for metric in &dataset.metrics {
@@ -55,12 +56,12 @@ pub(crate) fn model_reads(model: &InternalModel) -> ModelReads {
                 dataset: dataset.name.clone(),
                 metric: metric.name.clone(),
             };
-            add_metric(&mut reads, model, path, metric, Some(dataset));
+            add_metric(&mut reads, &populations, path, metric, Some(dataset));
         }
     }
     for metric in &model.parts().metrics {
         let path = MetricPath::SemanticModel(metric.name.clone());
-        add_metric(&mut reads, model, path, metric, None);
+        add_metric(&mut reads, &populations, path, metric, None);
     }
     add_key_columns(&mut reads, model);
     reads
@@ -170,7 +171,7 @@ struct MetricReads {
 /// What `metric` reads: its fields, its source columns, its datasets and its input metrics.
 fn add_metric(
     reads: &mut ModelReads,
-    model: &InternalModel,
+    populations: &Populations<'_>,
     path: MetricPath,
     metric: &Metric,
     scope: Option<&Dataset>,
@@ -183,7 +184,7 @@ fn add_metric(
         .collect();
     datasets.extend(read.fields.iter().map(|field| field.dataset.clone()));
     datasets.extend(read.columns.iter().map(|(dataset, _)| dataset.clone()));
-    datasets.extend(population_dataset(model, metric));
+    datasets.extend(population_dataset(populations, metric));
     let mut items: BTreeSet<ReadItem> = read.fields.into_iter().map(ReadItem::Field).collect();
     for column in read.columns {
         let item = ReadItem::Column(column.clone());
@@ -311,23 +312,31 @@ fn context_base(base: &NormalizedName, scope: Option<&Dataset>) -> MetricPath {
     }
 }
 
+/// The dataset that declares each population, by population name: the first dataset in model
+/// order that declares it.
+type Populations<'model> = BTreeMap<&'model NormalizedName, &'model NormalizedName>;
+
+/// The dataset of every population of `model`, found once so that each metric looks its
+/// population up by name (R13).
+fn population_datasets(model: &InternalModel) -> Populations<'_> {
+    let mut found = Populations::new();
+    for dataset in &model.parts().datasets {
+        for population in &dataset.populations {
+            found.entry(&population.name).or_insert(&dataset.name);
+        }
+    }
+    found
+}
+
 /// The dataset of the population a semi-additive metric expects (E2-4.1).
-fn population_dataset(model: &InternalModel, metric: &Metric) -> Option<NormalizedName> {
+fn population_dataset(populations: &Populations<'_>, metric: &Metric) -> Option<NormalizedName> {
     let Some(DeclaredAdditivity::SemiAdditive(semi)) = &metric.declared_additivity else {
         return None;
     };
     let population = semi.population.as_ref()?;
-    model
-        .parts()
-        .datasets
-        .iter()
-        .find(|dataset| {
-            dataset
-                .populations
-                .iter()
-                .any(|item| &item.name == population)
-        })
-        .map(|dataset| dataset.name.clone())
+    populations
+        .get(population)
+        .map(|dataset| (*dataset).clone())
 }
 
 /// The references of an expression, in written order.

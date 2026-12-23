@@ -80,7 +80,7 @@ pub fn describe(handle: &Handle, security_context: &[u8]) -> DescribeResult {
 fn description(handle: &Handle, security_context: &[u8]) -> Result<ModelDescriptionDocument, Stop> {
     let context = admit_context(handle, security_context)?;
     let model = handle.model();
-    let authorization = Authorization::new(model, &context);
+    let authorization = Authorization::new(model, handle.authorization_index(), &context);
     let listing = Listing::new(model, &authorization);
     let graph = DescribedGraph::new(model, &listing, &authorization);
     Ok(ModelDescriptionDocument {

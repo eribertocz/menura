@@ -8,10 +8,31 @@ pub(crate) mod sql;
 
 use menura_e2_bind::{AuthorizedQuery, BindCode, BindError, resolve_and_authorize};
 use menura_representations::query_tree::QueryTree;
+use menura_security::AuthorizationIndex;
 
 /// Runs rows 3–9 on `tree` for a user holding `roles`.
 pub(crate) fn run(tree: &QueryTree, roles: &[&str]) -> Result<AuthorizedQuery, BindError> {
-    resolve_and_authorize(tree, &model::model(), &query::user(roles))
+    run_against(tree, &model::model(), roles)
+}
+
+/// Runs rows 3–9 on `tree` against `model` for a user holding `roles`.
+pub(crate) fn run_against(
+    tree: &QueryTree,
+    model: &menura_model::internal_model::InternalModel,
+    roles: &[&str],
+) -> Result<AuthorizedQuery, BindError> {
+    let index = AuthorizationIndex::new(model);
+    resolve_and_authorize(tree, model, &index, &query::user(roles))
+}
+
+/// The authorization decisions E2 takes on `tree` for a user holding `roles` (E2-4.7).
+pub(crate) fn decisions(
+    tree: &QueryTree,
+    roles: &[&str],
+) -> Vec<menura_representations::bound_query::AuthorizationDecision> {
+    let model = model::model();
+    let index = AuthorizationIndex::new(&model);
+    menura_e2_bind::authorization_decisions(tree, &model, &index, &query::user(roles))
 }
 
 /// The code and pointer of the first error of `tree` for a user holding `roles`.
@@ -38,7 +59,8 @@ pub(crate) fn bind_query(
     model: &menura_model::internal_model::InternalModel,
     roles: &[&str],
 ) -> Result<menura_representations::bound_query::BoundQuery, BindError> {
-    menura_e2_bind::bind(tree, model, &query::user(roles))
+    let index = AuthorizationIndex::new(model);
+    menura_e2_bind::bind(tree, model, &index, &query::user(roles))
 }
 
 /// The diagnostic of `bind` on `tree` against `model` for a user holding `roles`.

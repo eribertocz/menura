@@ -2,13 +2,17 @@
 //! fields by their restrictions (SCY-3.1, SCY-3.1a), metrics by what they read (E2-4.3,
 //! SCY-5.1.8), and the authorized subgraph (E2-4.8). Deny by default (SEC-3.7).
 
+mod index;
+#[cfg(test)]
+mod index_tests;
 mod reads;
+mod relationship_keys;
 #[cfg(test)]
 mod test_model;
 #[cfg(test)]
 mod tests;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use menura_contracts::types::audit_record::Access;
 use menura_model::internal_model::{FieldPath, InternalModel, NormalizedName, RoleName};
@@ -17,38 +21,37 @@ use menura_representations::bound_query::{
 };
 
 use crate::context::AdmittedSecurityContext;
-use crate::restrictions::{Restrictions, restrictions};
 use crate::role::Role;
-use reads::{ModelReads, ReadItem, column_key, model_reads};
+pub use index::AuthorizationIndex;
+use reads::{ReadItem, column_key};
 
 /// The authorization of one user against one model: it decides on each dataset, field and
 /// metric, and computes the authorized subgraph.
 ///
 /// It decides on the model's declarations and the user's declared roles only (SEC-3.2): a
-/// role the model does not declare grants nothing.
+/// role the model does not declare grants nothing. What it reads from the model, whoever the
+/// user is, comes from the model's [`AuthorizationIndex`], so creating it costs only the
+/// user's roles, and each decision a lookup (R12).
 #[derive(Debug, Clone)]
 pub struct Authorization<'model> {
     model: &'model InternalModel,
+    index: &'model AuthorizationIndex,
     roles: BTreeSet<Role>,
-    restrictions: Restrictions<ReadItem, MetricPath>,
-    metric_datasets: BTreeMap<MetricPath, BTreeSet<NormalizedName>>,
-    metric_inputs: BTreeMap<MetricPath, BTreeSet<MetricPath>>,
 }
 
 impl<'model> Authorization<'model> {
-    /// The authorization of the user of `context` against `model`.
+    /// The authorization of the user of `context` against `model`, whose index is `index`
+    /// ([`AuthorizationIndex::new`] of the same model).
     #[must_use]
-    pub fn new(model: &'model InternalModel, context: &AdmittedSecurityContext) -> Self {
-        let ModelReads {
-            restriction_input,
-            metric_datasets,
-        } = model_reads(model);
+    pub fn new(
+        model: &'model InternalModel,
+        index: &'model AuthorizationIndex,
+        context: &AdmittedSecurityContext,
+    ) -> Self {
         Self {
             model,
+            index,
             roles: context.roles().iter().cloned().collect(),
-            restrictions: restrictions(&restriction_input),
-            metric_datasets,
-            metric_inputs: restriction_input.metric_inputs,
         }
     }
 
@@ -77,7 +80,12 @@ impl<'model> Authorization<'model> {
     #[must_use]
     pub fn field(&self, path: &FieldPath) -> AuthorizationDecision {
         let object = AuthorizedObject::Field(path.clone());
-        match self.restrictions.fields.get(&ReadItem::Field(path.clone())) {
+        match self
+            .index
+            .restrictions
+            .fields
+            .get(&ReadItem::Field(path.clone()))
+        {
             Some(roles) => decision(
                 object,
                 self.holds_any(roles),
@@ -95,10 +103,25 @@ impl<'model> Authorization<'model> {
     #[must_use]
     pub fn key_column(&self, dataset: &NormalizedName, column: &NormalizedName) -> bool {
         let item = ReadItem::Column(column_key(dataset, column));
-        self.restrictions
+        self.index
+            .restrictions
             .fields
             .get(&item)
             .is_none_or(|roles| self.holds_any(roles))
+    }
+
+    /// Whether the user may read every key column of the relationship `name` at both of its
+    /// ends and, for a temporal relationship, its `from_time`, `valid_from` and `valid_to`
+    /// (E2-4.2, E2-4.8, VAL-2.18): a field by its field restrictions, any other column by the
+    /// restrictions that protect that source column (SCY-3.1, SCY-3.1a). Its datasets are
+    /// decided separately. A source column is not an object of the audit record, and the query
+    /// does not name the relationship, so no decision is returned (E2-4.7).
+    #[must_use]
+    pub fn relationship_keys(&self, name: &NormalizedName) -> bool {
+        self.index
+            .relationship_keys
+            .get(name)
+            .is_none_or(|guards| guards.iter().all(|roles| self.holds_any(roles)))
     }
 
     /// Every dataset the metric `path` reads, with those of its input metrics, ordered by name
@@ -118,6 +141,7 @@ impl<'model> Authorization<'model> {
             .iter()
             .all(|dataset| self.dataset(dataset).access == Access::Granted);
         let restriction_granted = self
+            .index
             .restrictions
             .metrics
             .get(path)
@@ -137,9 +161,13 @@ impl<'model> Authorization<'model> {
         let datasets: Vec<NormalizedName> = parts
             .datasets
             .iter()
-            .map(|dataset| &dataset.name)
-            .filter(|name| self.dataset(name).access == Access::Granted)
-            .cloned()
+            .filter(|dataset| {
+                dataset
+                    .access
+                    .as_ref()
+                    .is_some_and(|access| self.admits_mode(&access.mode))
+            })
+            .map(|dataset| dataset.name.clone())
             .collect();
         let admitted = |name: &NormalizedName| datasets.binary_search(name).is_ok();
         let relationships = parts
@@ -160,8 +188,8 @@ impl<'model> Authorization<'model> {
             if !visited.insert(metric) {
                 continue;
             }
-            datasets.extend(self.metric_datasets.get(metric).into_iter().flatten());
-            pending.extend(self.metric_inputs.get(metric).into_iter().flatten());
+            datasets.extend(self.index.metric_datasets.get(metric).into_iter().flatten());
+            pending.extend(self.index.metric_inputs.get(metric).into_iter().flatten());
         }
         datasets
     }

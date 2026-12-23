@@ -255,7 +255,7 @@ fn compile_stages(
     };
     warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
     let model = handle.model();
-    let bound = bind_tree(&parsed.tree, model, context, options, trace)?;
+    let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
     let planned = logical_plan(handle, &bound, context, trace)?;
     let applicable = ApplicableSets::of(&planned);
     let optimized = optimize(
@@ -355,16 +355,17 @@ fn context_paths(context: &mut ContextQuery, model: &InternalModel) -> Result<Br
 /// explanation entries in `trace`.
 fn bind_tree(
     tree: &QueryTree,
-    model: &InternalModel,
+    handle: &Handle,
     context: &AdmittedSecurityContext,
     options: &CompileOptions,
     trace: &mut Trace,
 ) -> Result<BoundQuery, Stop> {
-    let bound = match bind(tree, model, context) {
+    let (model, index) = (handle.model(), handle.authorization_index());
+    let bound = match bind(tree, model, index, context) {
         Ok(bound) => bound,
         Err(error) => {
             if options.audit {
-                trace.authorization = authorization_decisions(tree, model, context);
+                trace.authorization = authorization_decisions(tree, model, index, context);
             }
             return Err(bind_stop(error));
         }

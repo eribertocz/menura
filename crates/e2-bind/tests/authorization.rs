@@ -13,9 +13,7 @@ use menura_representations::bound_query::{AuthorizedObject, MetricPath};
 use menura_representations::query_tree::QueryTreeParts;
 
 use support::model::name;
-use support::query::{
-    column, dimension, equals_text, filter, metric, path, time_grain, tree, user,
-};
+use support::query::{column, dimension, equals_text, filter, metric, path, time_grain, tree};
 use support::{diagnostic, first_error, run};
 
 const ANALYST: &[&str] = &["analyst"];
@@ -379,8 +377,7 @@ fn e2_4_7_the_decisions_before_a_denied_name_are_recorded_with_the_denial() {
         vec![metric(0, "revenue")],
         QueryTreeParts::default(),
     );
-    let decisions =
-        menura_e2_bind::authorization_decisions(&query, &support::model::model(), &user(ANALYST));
+    let decisions = support::decisions(&query, ANALYST);
     let recorded: Vec<(&AuthorizedObject, Access)> = decisions
         .iter()
         .map(|decision| (&decision.object, decision.access))
@@ -410,8 +407,7 @@ fn e2_4_7_the_decisions_of_an_authorized_query_are_those_of_its_bound_query() {
         vec![metric(0, "revenue")],
         QueryTreeParts::default(),
     );
-    let decisions =
-        menura_e2_bind::authorization_decisions(&query, &support::model::model(), &user(ANALYST));
+    let decisions = support::decisions(&query, ANALYST);
     let authorized = run(&query, ANALYST).expect("authorized");
     assert_eq!(decisions, authorized.authorization());
 }
