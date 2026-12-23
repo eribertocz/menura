@@ -90,12 +90,14 @@ impl<'model> PolicyGraph<'model> {
         model: &InternalModel,
     ) -> BTreeSet<&'model NormalizedName> {
         let mut found = BTreeSet::new();
-        let mut pending: Vec<(Vec<NormalizedName>, Vec<&'model NormalizedName>)> =
-            vec![(vec![home.clone()], Vec::new())];
-        while let Some((chain, temporal)) = pending.pop() {
-            let Some(current) = chain.last() else {
-                continue;
-            };
+        // Each entry is a chain of datasets from `home`, its last dataset kept apart, and the
+        // temporal relationships along it.
+        let mut pending: Vec<(
+            &NormalizedName,
+            Vec<NormalizedName>,
+            Vec<&'model NormalizedName>,
+        )> = vec![(home, vec![home.clone()], Vec::new())];
+        while let Some((current, chain, temporal)) = pending.pop() {
             for edge in self.followed(current, &chain) {
                 let mut next_temporal = temporal.clone();
                 let is_temporal = model
@@ -109,7 +111,7 @@ impl<'model> PolicyGraph<'model> {
                 }
                 let mut next_chain = chain.clone();
                 next_chain.push(edge.to.clone());
-                pending.push((next_chain, next_temporal));
+                pending.push((&edge.to, next_chain, next_temporal));
             }
         }
         found
