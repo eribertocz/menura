@@ -135,13 +135,22 @@ pub(crate) fn date_range(pointer: &str, text: &str) -> QueryDateRange {
 
 /// The path from `from` to `to` through `relationships`, at `pointer`.
 pub(crate) fn path(pointer: &str, from: &str, to: &str, relationships: &[&str]) -> QueryPath {
-    QueryPath::new(
+    path_of(
+        pointer,
         reference(from),
         reference(to),
         relationships.iter().map(|text| reference(text)).collect(),
-        at(pointer),
     )
-    .expect("one relationship")
+}
+
+/// The path from the reference `from` to `to` through `relationships`, at `pointer`.
+pub(crate) fn path_of(
+    pointer: &str,
+    from: QueryReference,
+    to: QueryReference,
+    relationships: Vec<QueryReference>,
+) -> QueryPath {
+    QueryPath::new(from, to, relationships, at(pointer)).expect("one relationship")
 }
 
 /// The time zone `UTC` without a reference time.

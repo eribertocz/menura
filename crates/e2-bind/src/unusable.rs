@@ -105,3 +105,27 @@ fn unusable(
         &element.origin,
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rank(code: &str) -> Option<u8> {
+        row_12a_rank(&DiagnosticCode::new(code)).map(|(group, _)| group)
+    }
+
+    #[test]
+    fn e2_5_row_12a_ranks_its_codes_in_the_order_of_the_row() {
+        let codes = [
+            "E0B-08", "E0B-09", "E0D-05", "E0F-02", "E0G-01", "E0G-02", "E0C-37", "E0H-01",
+        ];
+        let ranks: Vec<Option<u8>> = codes.iter().map(|code| rank(code)).collect();
+        let expected: Vec<Option<u8>> = (0..8).map(Some).collect();
+        assert_eq!(ranks, expected);
+    }
+
+    #[test]
+    fn e2_5_row_12a_does_not_report_a_code_outside_the_row() {
+        assert_eq!(rank("E0E-01"), None);
+    }
+}

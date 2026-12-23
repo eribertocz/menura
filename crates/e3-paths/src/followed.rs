@@ -42,7 +42,7 @@ pub(crate) fn followed_joins(
                     // `OneToMany` one with its sides exchanged, so it always has the edge from
                     // `from` to `to` (E0E-2.2, OSS-5.3); only a `OneToOne` one also has the edge
                     // from `to` to `from`.
-                    let toward_one = b == joined || one_to_one(model, relationship);
+                    let toward_one = b == joined || one_to_one(query, model, relationship);
                     let forward = b == joined && !paddable.get(a).copied().unwrap_or(true);
                     Some(FollowedRelationship {
                         relationship: relationship.name.clone(),
@@ -180,12 +180,12 @@ impl Roles<'_> {
     }
 }
 
-/// Whether `relationship` also has an edge from its `to` to its `from`: a `OneToOne`
-/// relationship, whose graph has an edge in each direction (OSS-5.3).
-fn one_to_one(model: &InternalModel, relationship: &Relationship) -> bool {
-    model.parts().graph.edges.iter().any(|edge| {
-        edge.relationship == relationship.name
-            && edge.from == relationship.to
-            && edge.to == relationship.from
-    })
+/// Whether the authorized `relationship` also has an edge from its `to` to its `from`: a
+/// `OneToOne` relationship, whose graph has an edge in each direction (OSS-5.3). Only the edges
+/// of `relationship` are read (R13).
+fn one_to_one(query: &BoundQuery, model: &InternalModel, relationship: &Relationship) -> bool {
+    query
+        .subgraph()
+        .edges_of(&model.parts().graph, &relationship.name)
+        .any(|edge| edge.from == relationship.to && edge.to == relationship.from)
 }

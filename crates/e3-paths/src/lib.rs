@@ -83,6 +83,8 @@ pub fn resolve_paths(query: &BoundQuery, model: &InternalModel) -> Result<Branch
 }
 
 #[cfg(test)]
+mod followed_tests;
+#[cfg(test)]
 mod reachability_tests;
 #[cfg(test)]
 mod test_support;
