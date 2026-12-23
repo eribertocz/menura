@@ -18,6 +18,9 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 | dev (tracked) | Layer 2 §7.6 | Joins of any type and condition; joining on a measure is an error | SQJ-2, SQJ-3.3, SQJ-5.3 | — |
 | dev (tracked) | Layer 2 §8.1, §8.3 | Input sets, no fan-out, no chasm trap | SQJ-4.3, SQJ-5.1, SQJ-5.2 | — |
 | dev (tracked) | Layer 2 §8.1 | Groups fixed by joins, filters and grouping | SQJ-4.7, SQJ-5.4 | — |
+| dev (tracked) | Layer 2 §7.4 | `GROUP BY`, `GROUPING SETS`, `CUBE`, `ROLLUP` range over fields; the grouping sets the level of each measure; `GROUP BY ALL` skips measures | SQG-1.2, SQG-2, SQG-2.6 (from 1.8.0) | — |
+| dev (tracked) | Layer 2 §7.6 (not named) | `USING`, relations separated by commas, parenthesized joins; `NATURAL` and `LATERAL` over model relations | SQJ-2.9 to SQJ-2.11; SQJ-2.12 and SQJ-2.13 keep `EQRY-05` (from 1.8.0) | — |
+| dev (tracked) | Layer 3 appendix A.1 | Grouping sets are a possible future option of Layer 3; `GROUPING()` tells subtotals from NULL groups | SQG-1.1 (the wide-table form has none), SQG-3.1 | — |
 | dev (tracked) | Layer 2 §7.1, §7.7 | Measures pass unchanged through unaggregated selects, derived tables, scalar subqueries and CTEs | SQN-1.4, SQN-3.2, SQN-3.3 | `sqn-cte-001`, `sqn-cte-002`, `sqn-measure-002` |
 | dev (tracked) | Layer 2 §7.2, §7.5 | Aggregated selects, `HAVING` and `ORDER BY` over `AGG()` and ordinary aggregates | SQN-4.1 to SQN-4.3, SQN-4.9 | `sqn-having-001`, `sqn-having-002`, `sqn-raw-001` |
 | dev (tracked) | Layer 2 §7.3 | `AGG()` in a scalar subquery of `WHERE` | SQN-2.5, SQN-2.6, SQN-4.8 | `sqn-scalar-001`, `sqn-scalar-002`, `sqn-scalar-007` |

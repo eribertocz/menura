@@ -20,8 +20,9 @@ The compiler has two moments: **load** a model once, and **compile** queries man
 | [E6 Generate](E6-generate.md) | Logical plan + dialect | Compiled plan |
 
 The SQL form's joins are specified across E1 to E6 in the [SQL joins chapter](sql-joins.md)
-(SQJ, from 1.6.0), and nested queries in the [SQL nested queries chapter](sql-nesting.md) (SQN, from
-1.8.0).
+(SQJ, from 1.6.0), its grouping sets in the [SQL grouping sets chapter](sql-grouping.md)
+(SQG, from 1.8.0), and nested queries in the [SQL nested queries chapter](sql-nesting.md) (SQN,
+from 1.8.0).
 
 Every output in these tables is a data type of a shared crate (S9): the E0 output in `model`, the E1–E5 outputs in `representations`.
 
