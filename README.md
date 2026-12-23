@@ -4,15 +4,15 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.7.0**: Apache Ossie first, without new extensions. 1.7.0 is the 1.6.2 feature
-> set plus the contract evolution and deprecation policy (CON-6, #938); the Ossie `filters`
-> list, the deprecated `filter` and the SQL and JSON result bindings (#939); tracking of the
-> Apache Ossie commit `58478883`, with the table `source` object and the portability ladder
-> (#940); `REGEXP_LIKE` with RE2 on DuckDB and ClickHouse (#941); row-policy nodes checked after
-> E5 (#942) and summaries for join branches (#943); the model-size sweep and memory budget (#944),
-> shared visible rows, short instance names and pruning of carried columns (#945), and a model
-> indexed per handle so that compile cost depends on the query (R12, #953); property tests and
-> fuzzing (#946), coverage floors and mutation testing (#947).
+> Status: **1.7.0**: Apache Ossie first, without new extensions. 1.7.0 is the 1.6.2 feature set
+> plus the contract evolution and deprecation policy (CON-6, #938); the Ossie `filters` list, the
+> deprecated `filter` and the SQL and JSON result bindings (#939); tracking of the Apache Ossie
+> development line, now at commit `438b953`, with the table `source` object and the portability
+> ladder (#940, #1026); `REGEXP_LIKE` with RE2 on DuckDB and ClickHouse (#941); row-policy nodes
+> checked after E5 (#942) and summaries for join branches (#943); the model-size sweep and memory
+> budget (#944), shared visible rows, short instance names and pruning of carried columns (#945),
+> and a model indexed per handle so that compile cost depends on the query (R12, #953); property
+> tests and fuzzing (#946), coverage floors and mutation testing (#947).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
