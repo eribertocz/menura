@@ -10,6 +10,8 @@ mod policy_nodes;
 mod policy_nodes_tests;
 mod population;
 mod pruning;
+#[cfg(test)]
+mod pruning_tests;
 mod rank;
 mod schema;
 mod shared_steps;

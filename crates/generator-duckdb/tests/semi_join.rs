@@ -10,10 +10,14 @@ mod support;
 
 use menura_contracts::types::common::{IntegerBits, LogicalType};
 use menura_generator_duckdb::{GenerateError, GeneratedSql, InvariantViolation};
-use menura_representations::logical_plan::PlanNode;
+use std::sync::Arc;
+
+use menura_model::internal_model::NormalizedName;
+use menura_representations::logical_plan::{JoinCondition, Operation, PlanNode, SemiJoinOperation};
+use menura_representations::names::ColumnName;
 use support::{
-    assert_golden, big_integer, generate_propagation, orders_scan, policy, query, scan_fields,
-    scan_typed, semi_join, semi_join_on,
+    assert_golden, big_integer, from_model, generate_propagation, orders_scan, policy, query,
+    scan_fields, scan_typed, semi_join, semi_join_on,
 };
 
 /// The visible customers: those in the north.
@@ -190,4 +194,47 @@ fn e6_4_13_semi_join_keys_of_two_types_are_cast_to_their_common_type() {
 fn e6_4_13_semi_join_keys_without_a_common_type_are_an_error() {
     let error = generate(&typed_key(LogicalType::Text)).expect_err("incompatible keys");
     assert_eq!(error.violation, InvariantViolation::IncompatibleJoinKeys);
+}
+
+/// The `SemiJoin` of `input` along `ORDERS_CUSTOMER` by `CUSTOMER_ID`, against the visible rows
+/// `visible`, shared, with the schema of `schema_of`.
+fn shared_semi_join(input: PlanNode, visible: &Arc<PlanNode>, schema_of: &PlanNode) -> PlanNode {
+    PlanNode::new(
+        Operation::SemiJoin(SemiJoinOperation::new(
+            input,
+            NormalizedName::new("ORDERS_CUSTOMER"),
+            vec![JoinCondition {
+                left: ColumnName::new("CUSTOMER_ID"),
+                right: ColumnName::new("CUSTOMER_ID"),
+            }],
+            None,
+            scan_fields("CUSTOMERS", &["CUSTOMER_ID"]),
+            Arc::clone(visible),
+        )),
+        schema_of.schema().clone(),
+        from_model("/semantic_model/0/relationships/0"),
+    )
+}
+
+#[test]
+fn e4_6_5c_the_steps_of_shared_visible_rows_are_written_once() {
+    let visible = Arc::new(north_customers(&["CUSTOMER_ID", "REGION"]));
+    let inner = shared_semi_join(orders_scan(), &visible, &orders_scan());
+    let outer = shared_semi_join(inner, &visible, &orders_scan());
+
+    let sql = sql_of(&outer);
+    assert_eq!(sql.matches("'north'").count(), 1, "{sql}");
+}
+
+#[test]
+fn e6_4_14_a_semi_join_whose_columns_are_not_those_of_its_input_is_an_error() {
+    let visible = Arc::new(north_customers(&["CUSTOMER_ID", "REGION"]));
+    let plan = shared_semi_join(
+        orders_scan(),
+        &visible,
+        &scan_fields("ORDERS", &["CUSTOMER_ID"]),
+    );
+
+    let error = generate(&plan).expect_err("other columns");
+    assert_eq!(error.violation, InvariantViolation::UnknownColumn);
 }
