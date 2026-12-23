@@ -1,0 +1,229 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:next-semi-additive",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"paid\" AS \"PAID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"balances\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"category\" AS \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"customer_id\" AS \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"PAID\",\n      \"menura.row_identity\",\n      \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"PAID\",\n      \"menura.row_identity\",\n      \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"BALANCES_CUSTOMERS.CATEGORY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"BALANCES_CUSTOMERS.CATEGORY\" AS \"dimension_1\",\n      CAST(SUM(\"PAID\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(COUNT(\"PAID\") AS BIGINT) AS \"metric_3_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_scan\" AS (\n    SELECT\n      \"balance\" AS \"BALANCE\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"period\" AS \"PERIOD\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"balances\"\n  ),\n  \"menura_7_scan\" AS (\n    SELECT\n      \"category\" AS \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"customer_id\" AS \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_8_join\" AS (\n    SELECT\n      \"BALANCE\",\n      \"CUSTOMER_ID\",\n      \"PERIOD\",\n      \"menura.row_identity\",\n      \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_6_scan\"\n    LEFT JOIN \"menura_7_scan\" ON \"menura_6_scan\".\"CUSTOMER_ID\" = \"menura_7_scan\".\"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_9_deduplicate\" AS (\n    SELECT\n      \"BALANCE\",\n      \"CUSTOMER_ID\",\n      \"PERIOD\",\n      \"menura.row_identity\",\n      \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_8_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"BALANCES_CUSTOMERS.CATEGORY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_10_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"members\"\n  ),\n  \"menura_11_scan\" AS (\n    SELECT\n      \"balance\" AS \"BALANCE\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"period\" AS \"PERIOD\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"balances\"\n  ),\n  \"menura_12_scan\" AS (\n    SELECT\n      \"category\" AS \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"customer_id\" AS \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_13_join\" AS (\n    SELECT\n      \"BALANCE\",\n      \"CUSTOMER_ID\",\n      \"PERIOD\",\n      \"menura.row_identity\",\n      \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_11_scan\"\n    LEFT JOIN \"menura_12_scan\" ON \"menura_11_scan\".\"CUSTOMER_ID\" = \"menura_12_scan\".\"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_14_deduplicate\" AS (\n    SELECT\n      \"BALANCE\",\n      \"CUSTOMER_ID\",\n      \"PERIOD\",\n      \"menura.row_identity\",\n      \"BALANCES_CUSTOMERS.CATEGORY\",\n      \"BALANCES_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_13_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"BALANCES_CUSTOMERS.CATEGORY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_15_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"PERIOD\") AS DATE) AS \"period\"\n    FROM \"menura_14_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_16_population\" AS (\n    SELECT\n      \"menura_row\".\"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura_period\".\"period\" AS \"period\"\n    FROM \"menura_10_scan\" AS \"menura_row\"\n    JOIN \"menura_15_aggregate\" AS \"menura_period\" ON \"menura_row\".\"VALID_FROM\" <= CAST(\"menura_period\".\"period\" + INTERVAL 1 MONTH - INTERVAL 1 DAY AS DATE) AND (\"menura_row\".\"VALID_TO\" IS NULL OR \"menura_row\".\"VALID_TO\" >= \"menura_period\".\"period\")\n    WHERE \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL\n    GROUP BY 1, 2\n  ),\n  \"menura_17_values\" AS (\n    SELECT\n      \"BALANCES_CUSTOMERS.CATEGORY\" AS \"dimension_1\",\n      \"CUSTOMER_ID\" AS \"entity_1\",\n      CAST(date_trunc('month', \"PERIOD\") AS DATE) AS \"menura.period\",\n      SUM(\"BALANCE\") AS \"metric_2_component_1\"\n    FROM \"menura_9_deduplicate\"\n    GROUP BY 1, 2, 3\n  ),\n  \"menura_18_checked\" AS (\n    SELECT\n      \"menura_value\".\"dimension_1\",\n      \"menura_value\".\"entity_1\",\n      \"menura_value\".\"menura.period\",\n      \"menura_value\".\"metric_2_component_1\" AS \"metric_2_component_1\"\n    FROM \"menura_17_values\" AS \"menura_value\"\n    LEFT JOIN \"menura_16_population\" AS \"menura_expected\" ON \"menura_value\".\"entity_1\" = \"menura_expected\".\"CUSTOMER_ID\" AND \"menura_value\".\"menura.period\" = \"menura_expected\".\"period\"\n    WHERE \"menura_expected\".\"period\" IS NOT NULL\n  ),\n  \"menura_19_selected\" AS (\n    SELECT\n      \"dimension_1\",\n      MAX(\"menura.period\") AS \"menura.period\"\n    FROM \"menura_17_values\"\n    GROUP BY 1\n  ),\n  \"menura_20_snapshot\" AS (\n    SELECT\n      \"menura_candidate\".\"dimension_1\",\n      \"menura_candidate\".\"entity_1\",\n      CAST(\"menura_candidate\".\"metric_2_component_1\" AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_18_checked\" AS \"menura_candidate\"\n    JOIN \"menura_19_selected\" AS \"menura_selected\" ON \"menura_candidate\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_selected\".\"dimension_1\" AND \"menura_candidate\".\"menura.period\" = \"menura_selected\".\"menura.period\"\n  ),\n  \"menura_21_aggregate\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      CAST(SUM(\"metric_2_component_1\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_20_snapshot\"\n    GROUP BY 1\n  ),\n  \"menura_22_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      \"metric_3_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_5_aggregate\"\n  ),\n  \"menura_23_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_2_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_21_aggregate\"\n  ),\n  \"menura_24_keys\" AS (\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_5_aggregate\"\n    UNION\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_21_aggregate\"\n  ),\n  \"menura_25_stitch\" AS (\n    SELECT\n      \"menura_keys\".\"dimension_1\" AS \"dimension_1\",\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_1_component_1\" ELSE NULL END AS \"metric_1_component_1\",\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_3_component_1\" ELSE CAST(0 AS BIGINT) END AS \"metric_3_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_2_component_1\" ELSE NULL END AS \"metric_2_component_1\"\n    FROM \"menura_24_keys\" AS \"menura_keys\"\n    LEFT JOIN \"menura_22_present\" AS \"menura_branch_1\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_1\".\"dimension_1\"\n    LEFT JOIN \"menura_23_present\" AS \"menura_branch_2\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_2\".\"dimension_1\"\n  ),\n  \"menura_26_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"category\",\n      \"metric_1_component_1\" AS \"total_paid\",\n      \"metric_2_component_1\" AS \"last_global\",\n      \"metric_3_component_1\" AS \"paid_rows\"\n    FROM \"menura_25_stitch\"\n  )\nSELECT\n  \"category\",\n  \"total_paid\",\n  \"last_global\",\n  \"paid_rows\"\nFROM \"menura_26_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "category",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "total_paid",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "last_global",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "paid_rows",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "45ef88a4577194ac47770639eff71919f1b30605e8cb3ce7b6eeaff0452c35ec",
+    "plan_hash": "81fa194de4b4e1a1789c54e8dfbeb4a33302d41fe4c3551e325d4212a7c55ba6",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "category",
+      "model_inputs": [
+        "field:CUSTOMERS.CATEGORY",
+        "relationship:BALANCES_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "category"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_paid",
+      "model_inputs": [
+        "field:BALANCES.PAID",
+        "metric:TOTAL_PAID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "paid"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "last_global",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "metric:LAST_GLOBAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "paid_rows",
+      "model_inputs": [
+        "field:BALANCES.PAID",
+        "metric:PAID_ROWS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "paid"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:BALANCES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:BALANCES_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of BALANCES without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:BALANCES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship BALANCES_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:BALANCES_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    },
+    {
+      "code": "E5-3.4",
+      "step": "E5",
+      "subject": "dataset:BALANCES",
+      "decision": "rejected",
+      "reason": "condition not met: the branch has a Population, Snapshot, Periods or Window node (E5-3.4a)"
+    }
+  ],
+  "warnings": []
+}

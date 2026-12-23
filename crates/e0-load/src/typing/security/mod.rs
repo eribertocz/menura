@@ -11,11 +11,10 @@
 
 mod condition;
 
-use std::collections::HashMap;
-
 use super::output::{ElementKind, Typing};
 use crate::extensions::security::RowPolicy;
 use crate::extensions::{ExtensionDiagnostic, Extensions, report_at};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;

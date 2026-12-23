@@ -22,7 +22,7 @@ storage, and uses **Apache Ossie** as its semantic model standard.
 | 9 | [Continuous integration](09-continuous-integration.md) | Every CI check, its trigger and whether it blocks |
 | 10 | [Threat model](10-threat-model.md) | Assets, trust boundaries, attackers, security guarantees, security releases |
 | — | [Contracts](contracts/README.md) | Every document that crosses a module boundary |
-| — | [Stages](stages/README.md) | E0–E6, SQL-form joins |
+| — | [Stages](stages/README.md) | E0–E6, SQL-form joins and grouping sets |
 | — | [Extensions](extensions/README.md) | Additivity, population, derived, context, window, ranking, stable ids, business metadata, security, summaries |
 | — | [Glossary](glossary.md) | Terms |
 
@@ -31,5 +31,5 @@ storage, and uses **Apache Ossie** as its semantic model standard.
 - The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119 and RFC 8174.
 - Every identifier, error code, file and field name is in English.
 - Normative rules have IDs (`CAT-7.2`, `E3-3.5`, …). Item *n* of a numbered list under rule `X` is `X.n` (for example `CAT-7.2.4`).
-- **Behavioral rules** (prefixes of stages, contracts and extensions: `E0…E6`, each with its sub-stages written with one capital letter after the digit (`E0A`…`E0H`), `VS`, `STG`, `CAT`, `QRY`, `SEC`, `PLN`, `DSC`, `CHK`, `MDL`, `CON`, `ADD`, `POP`, `DER`, `CTX`, `WIN`, `RNK`, `SQJ`, `SID`, `BIZ`, `SCY`, `SUM`, `EXT`, `OSS-2`, `OSS-5`, `DEV`, `ARC-5`, `ARC-6`, `PLT`, `VAL`, `MIG`, `DEP`, `EXE`) each need at least one conformance case or test (CS-2.6a), unless CS-2.6b exempts them. **Process rules** (`P`, `A`, `S`, `Q`, `T`, `R`, `WF`, `CS`, `CI`, `THR`, `OSS-1`, `OSS-3`, `OSS-4`) each need a named CI check or a review item in the `review-pr` skill. Backlog items (`F`) are not rules.
+- **Behavioral rules** (prefixes of stages, contracts and extensions: `E0…E6`, each with its sub-stages written with one capital letter after the digit (`E0A`…`E0H`), `VS`, `STG`, `CAT`, `QRY`, `SEC`, `PLN`, `DSC`, `CHK`, `MDL`, `CON`, `ADD`, `POP`, `DER`, `CTX`, `WIN`, `RNK`, `SQJ`, `SQG`, `SQN`, `SID`, `BIZ`, `SCY`, `SUM`, `EXT`, `OSS-2`, `OSS-5`, `DEV`, `ARC-5`, `ARC-6`, `PLT`, `VAL`, `MIG`, `DEP`, `EXE`) each need at least one conformance case or test (CS-2.6a), unless CS-2.6b exempts them. **Process rules** (`P`, `A`, `S`, `Q`, `T`, `R`, `WF`, `CS`, `CI`, `THR`, `OSS-1`, `OSS-3`, `OSS-4`) each need a named CI check or a review item in the `review-pr` skill; from the gate of CS-2.6h, a CI check that declares them or an entry of `spec/review-only.txt` (CS-2.6c). Backlog items (`F`) are not rules.
 - Codes: `E` + area + `-` + number for errors (`E0A-01`, `E2-01`, `EQRY-05`), `W` for warnings, `R` + area for runtime failures of the generated SQL or of its execution (`RADD-01`, `REXE-01`). Apache Ossie codes (`E_NO_PATH`, …) are kept verbatim.

@@ -9,8 +9,6 @@
 //! fields (E0D-3), so its own tree is all it reads. A name that does not resolve is reported
 //! by E0.d.
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::Expression;
 
@@ -20,6 +18,7 @@ use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::populations::PopulationMode;
 use crate::extensions::temporal::TemporalDeclaration;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, DeclaredName, ElementOutline, ModelOutline, outline};
 use crate::pointer::JsonPointer;

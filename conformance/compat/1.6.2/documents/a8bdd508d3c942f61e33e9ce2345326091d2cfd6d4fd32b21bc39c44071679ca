@@ -1,0 +1,74 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"total_amount\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "2a8f2365b0848f23885800541f186e6db315b91f41664270c9e482c05e50644f",
+    "plan_hash": "699ad6384e01815638eaa9a0ea35c38a3df51ac62b8a4ac61c1aaec3134e6844",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WCAT-04",
+      "message": "the state is consistent with schema document `conformance:catalog` / `2`, but the schema in use is `conformance:catalog` / `1`",
+      "location": {
+        "document": "catalog_state",
+        "pointer": "/schema_document_id"
+      }
+    }
+  ]
+}

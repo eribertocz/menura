@@ -1,0 +1,408 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "c99a41218f447678408791271e76939d45836b8d1a15e868ae4489aad9030df8",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8d335623727103b1ec160775bb18e8240ea47b84e5daec6eb472a9a5fa4f1804",
+      "id": "ds-customers",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "id": "ds-orders",
+      "usable": true,
+      "model_inputs": [
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.orders",
+        "shop.orders_monthly"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_MONTHLY",
+      "definition_hash": "d70f365e02f7e8f38527c5c9651236eff981042ccb091c5030e3373f29e7df07",
+      "id": "ds-orders-monthly",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.orders_monthly"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDERS_CUSTOMER",
+      "definition_hash": "973ef87e1d47de2273d20769489e4cc689534ecd027894d04a308c18996d1693",
+      "id": "rel-orders-customer",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "id": "fld-customer-id",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.NAME",
+      "definition_hash": "7fa74fe027b414d677df7a1f97c17e8ad24e866004cd310279858fea7a995641",
+      "id": "fld-customer-name",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "id": "fld-customer-region",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "id": "urn:acme:field:amount",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "id": "fld-order-customer",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "definition_hash": "8666b8934d9af4715043f7410278ed6fe3b8971953cf87ab92132758220ab7c7",
+      "id": "fld-order-date",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "id": "fld-order-id",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "id": "fld-order-region",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.MONTH",
+      "definition_hash": "24bf17513fdecbd6c6707bc79ec039ce33ee7922c31aa70b1d5bc1b794caf401",
+      "id": "fld-monthly-month",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_MONTHLY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_monthly",
+          "column": "month_start"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.TOTAL_AMOUNT",
+      "definition_hash": "3154e842a2ffbdd5a290aabb020624ef8952750c01e59b6a8b76bf98b7dcc10e",
+      "id": "fld-monthly-total",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_MONTHLY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_monthly",
+          "column": "total_amount"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "id": "met-total-amount",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.REGION_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:ORDERS.REGION_SCOPE",
+      "definition_hash": "4c710c21e05549806fb2c557af8eac377bb24a3c6c040436fd7d3f46e15f3fe5",
+      "id": "pol-region",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

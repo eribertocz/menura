@@ -9,41 +9,30 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "VISIT_TIER.CUSTOMER_ID",
-      "tier" AS "VISIT_TIER.TIER",
-      "tier_from" AS "VISIT_TIER.TIER_FROM",
-      "tier_to" AS "VISIT_TIER.TIER_TO"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "tier" AS "J1.TIER",
+      "tier_from" AS "J1.TIER_FROM",
+      "tier_to" AS "J1.TIER_TO"
     FROM "shop"."customer_tiers"
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
-      "VISITED_AT",
       "VISIT_ID",
       "menura.row_identity",
-      "VISIT_TIER.CUSTOMER_ID",
-      "VISIT_TIER.TIER",
-      "VISIT_TIER.TIER_FROM",
-      "VISIT_TIER.TIER_TO"
+      "J1.TIER"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON ("menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."VISIT_TIER.CUSTOMER_ID") AND ("menura_2_scan"."VISIT_TIER.TIER_FROM" IS NOT NULL) AND ("menura_2_scan"."VISIT_TIER.TIER_FROM" <= "menura_1_scan"."VISITED_AT") AND (("menura_2_scan"."VISIT_TIER.TIER_TO" IS NULL OR "menura_1_scan"."VISITED_AT" <= "menura_2_scan"."VISIT_TIER.TIER_TO"))
+    LEFT JOIN "menura_2_scan" ON ("menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID") AND ("menura_2_scan"."J1.TIER_FROM" IS NOT NULL) AND ("menura_2_scan"."J1.TIER_FROM" <= "menura_1_scan"."VISITED_AT") AND (("menura_2_scan"."J1.TIER_TO" IS NULL OR "menura_1_scan"."VISITED_AT" <= "menura_2_scan"."J1.TIER_TO"))
   ),
   "menura_4_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "VISITED_AT",
       "VISIT_ID",
-      "menura.row_identity",
-      "VISIT_TIER.CUSTOMER_ID",
-      "VISIT_TIER.TIER",
-      "VISIT_TIER.TIER_FROM",
-      "VISIT_TIER.TIER_TO"
+      "J1.TIER"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "VISIT_TIER.TIER", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.TIER", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "VISIT_TIER.TIER" AS "dimension_1",
+      "J1.TIER" AS "dimension_1",
       CAST(COUNT("VISIT_ID") AS BIGINT) AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

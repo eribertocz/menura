@@ -1,0 +1,234 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+  "new_model_hash": "7b5409fcc438e96b2ba3bc9a60135ab87a0b0d65014041ea21ef03048f3bfbeb",
+  "changes": [
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_REGION_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:TARGETS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:RETURNS_SALES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALES_TARGETS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CHANNEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.ENTERED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.TEAM_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.TARGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TEAM_PER_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_PRIOR_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_TARGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.EVERY_REGION",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NORTH_ONLY",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.CHANNEL_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.NOT_VOIDED",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.TEAM_SCOPE",
+      "change": "removed"
+    }
+  ]
+}

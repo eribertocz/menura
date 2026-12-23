@@ -15,9 +15,7 @@ WITH
   "menura_3_join" AS (
     SELECT
       "COMM",
-      "ENAME",
       "menura.row_identity",
-      "E.ENAME",
       "E.JOB"
     FROM "menura_1_scan"
     LEFT JOIN "menura_2_scan" ON "ENAME" = "E.ENAME"
@@ -25,9 +23,6 @@ WITH
   "menura_4_deduplicate" AS (
     SELECT
       "COMM",
-      "ENAME",
-      "menura.row_identity",
-      "E.ENAME",
       "E.JOB"
     FROM "menura_3_join"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "E.JOB", "menura.row_identity") = 1

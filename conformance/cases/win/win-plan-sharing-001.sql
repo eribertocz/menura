@@ -91,8 +91,7 @@ WITH
   ),
   "menura_13_filter" AS (
     SELECT
-      "BILLED",
-      "INVOICE_DATE"
+      "BILLED"
     FROM "menura_12_filter"
     WHERE ("INVOICE_DATE" >= CAST($1 AS DATE)) AND ("INVOICE_DATE" <= CAST($2 AS DATE))
   ),

@@ -1,14 +1,13 @@
 //! Validation against the schema of the model format (E0B-1, OSS-5.1), with each schema
 //! violation turned into its E0B-4 diagnostic.
 
-use std::collections::HashSet;
-
 use menura_contracts::types::audit_record::OssieFormat;
 use menura_contracts::{SchemaViolation, SchemaViolationKind, schema_violations};
 
 use super::diagnostic::{StructureCode, StructureDiagnostic};
 use super::json::to_json;
 use super::schema::schema_text;
+use crate::hashing::HashSet;
 use crate::pointer::{JsonPointer, resolve};
 use crate::read::Node;
 
@@ -27,7 +26,7 @@ use crate::read::Node;
 pub(crate) fn schema_diagnostics(document: &Node, format: OssieFormat) -> Vec<StructureDiagnostic> {
     match serde_json::from_str::<serde_json::Value>(schema_text(format)) {
         Ok(schema) => {
-            let mut reported = HashSet::new();
+            let mut reported = HashSet::default();
             schema_violations(&schema, &to_json(document))
                 .into_iter()
                 .filter(|violation| violation.kind != SchemaViolationKind::UniqueItems)

@@ -1,0 +1,15 @@
+{
+  "contract": "menura.security_context",
+  "contract_version": "1.1.0",
+  "subject": "sqj-regional",
+  "roles": [
+    "regional"
+  ],
+  "attributes": {
+    "locations": [
+      "DALLAS",
+      "CHICAGO"
+    ],
+    "hidden_dept": 30
+  }
+}

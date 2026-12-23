@@ -1,0 +1,13 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "742329a3f30b516dcec8cde8fbdd80d4ded63626bbc2cb2fe9b3efd5eb219e9f",
+  "new_model_hash": "b624191c04c7409a0c447e4ed2cb2754d37fe91aa5f56295409de6e566f76b04",
+  "changes": []
+}

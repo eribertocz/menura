@@ -3,7 +3,7 @@
 use menura_contracts::ContractKind;
 use menura_contracts::types::common::Decision;
 use menura_contracts::types::compiled_plan::{
-    CompiledPlanContract, CompiledPlanDocument, Diagnostic, Limits,
+    CompiledPlanContract, CompiledPlanDocument, CompiledPlanMembers, Diagnostic, Limits,
 };
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::{Operation, PlanNode};
@@ -69,7 +69,7 @@ pub(crate) fn plan_document(
         handle.catalog_state(),
         &sources,
     );
-    Ok(CompiledPlanDocument {
+    Ok(CompiledPlanDocument::from(CompiledPlanMembers {
         contract: CompiledPlanContract::CompiledPlan,
         contract_version: ContractKind::CompiledPlan.latest_version(),
         producer: producer()?,
@@ -87,7 +87,7 @@ pub(crate) fn plan_document(
         filter_terms: Some(filter_terms),
         explanation: outputs.explanation,
         warnings: outputs.warnings,
-    })
+    }))
 }
 
 /// The `data_source` load option, or the catalog schema's `document_id.origin`.
@@ -105,8 +105,7 @@ fn relations_read<'handle>(
     plan: &PlanNode,
 ) -> Result<Vec<&'handle str>, InternalError> {
     let mut sources = Vec::new();
-    let mut pending = vec![plan];
-    while let Some(node) = pending.pop() {
+    for node in plan.distinct_nodes() {
         if let Operation::Scan { dataset, .. } = node.operation() {
             let Some(found) = handle.model().dataset(dataset) else {
                 return Err(InternalError::new(
@@ -121,7 +120,6 @@ fn relations_read<'handle>(
                 sources.push(found.source.as_str());
             }
         }
-        pending.extend(node.inputs().into_iter().rev());
     }
     Ok(sources)
 }

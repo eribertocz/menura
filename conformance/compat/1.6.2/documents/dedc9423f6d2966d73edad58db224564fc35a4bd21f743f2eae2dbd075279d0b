@@ -1,0 +1,179 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "visited_at",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "timestamp",
+        "precision": "us",
+        "with_time_zone": true
+      },
+      "physical_type": "TIMESTAMP WITH TIME ZONE",
+      "nullable": true
+    },
+    {
+      "name": "visit_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "visits_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    },
+    {
+      "name": "visits_running",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "4f7e36dbb811428feb949cfc1468f9bfce813fd7e357bbd6723225f9db4b087a",
+    "plan_hash": "83cd7feaed26419ea0076e97bba4869f882c0e89e42e4599f069ca4c3681aab7",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "visited_at",
+      "model_inputs": [
+        "field:VISITS.VISITED_AT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visit_count",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visits_trailing",
+      "model_inputs": [
+        "field:VISITS.VISITED_AT",
+        "field:VISITS.VISIT_ID",
+        "metric:VISITS_TRAILING",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visits_running",
+      "model_inputs": [
+        "field:VISITS.VISITED_AT",
+        "field:VISITS.VISIT_ID",
+        "metric:VISITS_RUNNING",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:VISITS_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of VISIT_COUNT over 2 periods of grain week: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:VISITS_RUNNING",
+      "decision": "window query",
+      "reason": "cumulative window of VISIT_COUNT: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `invoices_segments` are not a declared key of `segments`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 73,
+        "column": 21
+      }
+    }
+  ]
+}

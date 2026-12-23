@@ -1,0 +1,46 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-37",
+      "message": "`billed_share` cannot be used: the model marks it unusable (E0C-37); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the metric reads another metric with AGG(…), but it is marked neither `derived`, `context` nor `window`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/5",
+        "line": 55,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the context metric `billed_share` reads the metric at `/semantic_model/0/metrics/5`, which is unusable (E0C-37)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/3",
+        "line": 45,
+        "column": 9
+      }
+    }
+  ]
+}

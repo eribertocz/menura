@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_UNSUPPORTED_FILTER_PATH",
+      "message": "some metric of the query does not reach dataset `WAREHOUSES`, which this filter reads, through the relationships you may use; remove the filter or filter on a dataset it reaches",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": []
+}

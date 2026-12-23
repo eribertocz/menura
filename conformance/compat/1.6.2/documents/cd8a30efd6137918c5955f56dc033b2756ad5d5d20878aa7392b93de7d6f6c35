@@ -1,0 +1,116 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e3-reachability",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"customer_name\" AS \"ORDERS_CUSTOMERS.CUSTOMER_NAME\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_NAME\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      \"ORDERS_CUSTOMERS.CUSTOMER_NAME\" AS \"dimension_1\",\n      \"STATUS\" AS \"dimension_2\"\n    FROM \"menura_3_join\"\n    GROUP BY 1, 2\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"customer_name\",\n      \"dimension_2\" AS \"status\"\n    FROM \"menura_4_aggregate\"\n  )\nSELECT\n  \"customer_name\",\n  \"status\"\nFROM \"menura_5_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "customer_name",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "f7a8de2c38ac30a62cadee1cee6908e9ca34c077f7ac0fc13a38e99e73cff809",
+    "plan_hash": "d683169e9d317c536f5da5ea7c02a3dee3c3971339d1cf5966d4330844d76f27",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "customer_name",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_NAME",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_name"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": []
+}

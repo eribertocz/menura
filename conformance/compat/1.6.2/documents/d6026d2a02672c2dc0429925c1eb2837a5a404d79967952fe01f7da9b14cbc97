@@ -1,0 +1,182 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "name",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "order_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "35fe78fb684c598597d60beb6dc0dc969a62332029149707c4a60fcbd3c78241",
+    "plan_hash": "78af933ff820a44d615d6187555e9493958500f4b9835fd9d1587fb8e00f3f04",
+    "security_fingerprint": "868274818bbf80ad9e312bc89fe83d9bcbe4f518488744e0c3af8376bd26ddd9",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "name",
+      "model_inputs": [
+        "field:CUSTOMERS.NAME",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "name"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "order_total",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:ORDER_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:STORES.stores_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of STORES are visible; reaches ORDERS"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `lines` to `suppliers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/6",
+        "line": 79,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `visits_zones` are not a declared key of `zones`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/9/to_columns",
+        "line": 224,
+        "column": 21
+      }
+    }
+  ]
+}

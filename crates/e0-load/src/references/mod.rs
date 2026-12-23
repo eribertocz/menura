@@ -49,11 +49,10 @@ mod walk;
 pub(crate) use diagnostic::{ReferenceCode, ReferenceDiagnostic};
 pub(crate) use output::{ElementKind, ReferenceRejection, References, UnusableElement};
 
-use std::collections::HashMap;
-
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 
 use crate::extensions::summaries::SummaryDatasets;
+use crate::hashing::HashMap;
 use crate::outline::{self, outline};
 use crate::pointer::{JsonPointer, position};
 use crate::read::Node;
@@ -119,7 +118,7 @@ fn partition(
 ) {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
-    let mut unusable = HashMap::new();
+    let mut unusable = HashMap::default();
     for Finding {
         diagnostic,
         element,

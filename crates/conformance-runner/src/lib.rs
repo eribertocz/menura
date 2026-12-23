@@ -43,6 +43,7 @@ mod cells;
 #[cfg(feature = "duckdb")]
 pub mod clickhouse;
 mod clickhouse_literals;
+pub mod compatibility;
 mod compile_options;
 #[cfg(feature = "duckdb")]
 mod csv_rows;

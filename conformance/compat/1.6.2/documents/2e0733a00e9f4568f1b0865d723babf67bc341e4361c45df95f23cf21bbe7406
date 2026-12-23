@@ -1,0 +1,194 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "82852645f2880edbe8dad3e58029b15522e2f7954ddfbea88d4ccabc97ba7406",
+  "new_model_hash": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:TARGETS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:RETURNS_SALES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_TARGETS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.CHANNEL",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.ENTERED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.TEAM_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.WHOLE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:TARGETS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:TARGETS.TARGET",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_TOTAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TEAM_PER_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_TARGET",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_WHOLE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_REGION",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.CHANNEL_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.NOT_VOIDED",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.TEAM_SCOPE",
+      "change": "added"
+    }
+  ]
+}

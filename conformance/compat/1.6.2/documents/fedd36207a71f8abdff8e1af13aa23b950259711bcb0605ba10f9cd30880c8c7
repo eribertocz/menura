@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT d.dname, AGG(e.emp_count) AS n FROM sqj.emp AS e LEFT JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname","time_zone":"UTC"}

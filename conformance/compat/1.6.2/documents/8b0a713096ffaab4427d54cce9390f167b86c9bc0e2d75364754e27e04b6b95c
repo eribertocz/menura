@@ -1,0 +1,94 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "e8f23cd19dd8b27cd5b32aa22501e0329adc54bb5668e44258a4a5715c9326dc",
+  "new_model_hash": "e7ad0cdba64a71d2a58f35ce72a4c1c7a081bc6ed0ab12262e4244f8e54342b5",
+  "changes": [
+    {
+      "object": "dataset:CALENDAR",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:FISCAL_YEARS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CALENDAR_FISCAL_YEAR",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CUSTOMERS_REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SHIP_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.FISCAL_YEAR",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:FISCAL_YEARS.FISCAL_YEAR",
+      "change": "added"
+    },
+    {
+      "object": "field:FISCAL_YEARS.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.SHIP_DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:REGIONS.REGION_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:REGIONS.REGION_NAME",
+      "change": "added"
+    }
+  ]
+}

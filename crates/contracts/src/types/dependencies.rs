@@ -19,6 +19,7 @@ pub enum ModelDependenciesContract {
 /// The model-level dependency graph (DEP-1, DEP-2).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct ModelDependenciesDocument {
     /// `menura.model_dependencies`.
     pub contract: ModelDependenciesContract,
@@ -38,6 +39,57 @@ pub struct ModelDependenciesDocument {
     pub metrics: Vec<MetricDependencies>,
     /// One entry per row policy, ordered by `object`.
     pub policies: Vec<ElementDependencies>,
+}
+
+/// The members of [`ModelDependenciesDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct ModelDependenciesMembers {
+    /// `menura.model_dependencies`.
+    pub contract: ModelDependenciesContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// The compiler build (PLN-1).
+    pub producer: Producer,
+    /// The model hash (E0H-3.2).
+    pub model_hash: Sha256Hash,
+    /// One entry per dataset, summaries included, ordered by `object` (DEP-3.2).
+    pub datasets: Vec<ElementDependencies>,
+    /// One entry per relationship, ordered by `object`.
+    pub relationships: Vec<ElementDependencies>,
+    /// One entry per field, ordered by `object`.
+    pub fields: Vec<ElementDependencies>,
+    /// One entry per model or dataset metric, ordered by `object`.
+    pub metrics: Vec<MetricDependencies>,
+    /// One entry per row policy, ordered by `object`.
+    pub policies: Vec<ElementDependencies>,
+}
+
+impl From<ModelDependenciesMembers> for ModelDependenciesDocument {
+    fn from(members: ModelDependenciesMembers) -> Self {
+        let ModelDependenciesMembers {
+            contract,
+            contract_version,
+            producer,
+            model_hash,
+            datasets,
+            relationships,
+            fields,
+            metrics,
+            policies,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            producer,
+            model_hash,
+            datasets,
+            relationships,
+            fields,
+            metrics,
+            policies,
+        }
+    }
 }
 
 /// The dependencies of a dataset, relationship, field or row policy (DEP-2).
@@ -108,6 +160,7 @@ pub enum ModelDiffContract {
 /// The comparison of two model-dependency documents (DEP-4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct ModelDiffDocument {
     /// `menura.model_diff`.
     pub contract: ModelDiffContract,
@@ -121,6 +174,45 @@ pub struct ModelDiffDocument {
     pub new_model_hash: Sha256Hash,
     /// The changed elements, ordered by kind, then by `object` (DEP-4.3).
     pub changes: Vec<ModelChange>,
+}
+
+/// The members of [`ModelDiffDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct ModelDiffMembers {
+    /// `menura.model_diff`.
+    pub contract: ModelDiffContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// The compiler build.
+    pub producer: Producer,
+    /// The `model_hash` of the old document.
+    pub old_model_hash: Sha256Hash,
+    /// The `model_hash` of the new document.
+    pub new_model_hash: Sha256Hash,
+    /// The changed elements, ordered by kind, then by `object` (DEP-4.3).
+    pub changes: Vec<ModelChange>,
+}
+
+impl From<ModelDiffMembers> for ModelDiffDocument {
+    fn from(members: ModelDiffMembers) -> Self {
+        let ModelDiffMembers {
+            contract,
+            contract_version,
+            producer,
+            old_model_hash,
+            new_model_hash,
+            changes,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            producer,
+            old_model_hash,
+            new_model_hash,
+            changes,
+        }
+    }
 }
 
 /// One changed element (DEP-4.2), or one of the two entries of a rename (SID-5.3).

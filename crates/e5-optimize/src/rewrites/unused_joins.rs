@@ -7,6 +7,7 @@ use menura_representations::logical_plan::{LookupKey, Operation, OutputSchema, P
 use crate::column_reads::{ColumnNames, add_operation_reads};
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
+use crate::plan_path::PlanPath;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 use replace_input::replace_input;
 
@@ -26,45 +27,38 @@ pub(super) fn rewrite(
     if !has_join(&plan) {
         return plan;
     }
-    visit(&plan, &[], &ColumnNames::new(), records)
+    visit(&plan, &PlanPath::default(), ColumnNames::new(), records)
 }
 
-/// The rewrite of `node`, at `path` in the input plan, where `later_reads` are the columns its
-/// ancestors read.
+/// The rewrite of `node`, at `path` in the input plan, where `reads` are the columns its
+/// ancestors read. The set is handed down a chain of nodes of one input and copied only where
+/// a node has several, so that a long chain, such as the `SemiJoin` nodes of many propagated
+/// policies, is rewritten in time linear in its length (R13).
 fn visit(
     node: &PlanNode,
-    path: &[usize],
-    later_reads: &ColumnNames,
+    path: &PlanPath,
+    mut reads: ColumnNames,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
-    let mut reads = later_reads.clone();
+    if let Operation::Join { left, right, .. } = node.operation() {
+        return visit_join(node, (left, right), path, reads, records);
+    }
     add_operation_reads(node.operation(), &mut reads);
     match node.operation() {
-        Operation::Join { left, right, .. } => {
-            visit_join(node, (left, right), path, (later_reads, &reads), records)
-        }
-        Operation::Deduplicate {
-            input, identity, ..
-        } => {
-            let rewritten = visit(input, &child(path, 0), &reads, records);
-            if has_join(input) && !has_join(&rewritten) {
-                let identity = identity.iter().map(|name| name.as_str().to_owned());
-                without_columns(&rewritten, &identity.collect())
-            } else {
-                rebuild(node, rewritten)
-            }
-        }
+        Operation::Deduplicate { .. } => visit_deduplicate(node, path, reads, records),
         Operation::Stitch { branches, .. } => {
             let branches = branches
                 .iter()
                 .enumerate()
-                .map(|(position, branch)| visit(branch, &child(path, position), &reads, records))
+                .map(|(position, branch)| {
+                    visit(branch, &path.child(position), reads.clone(), records)
+                })
                 .collect();
             with_branches(node, branches)
         }
         Operation::Lookup { .. } => visit_lookup(node, path, &reads, records),
-        Operation::Window { .. } => visit_window(node, path, &reads, records),
-        Operation::Rank { .. } => visit_rank(node, path, &reads, records),
+        Operation::Window { .. } => visit_window(node, path, reads, records),
+        Operation::Rank { .. } => visit_rank(node, path, reads, records),
         Operation::Filter { input, .. }
         | Operation::ShiftedFilter { input, .. }
         | Operation::ToDate { input, .. }
@@ -72,20 +66,46 @@ fn visit(
         | Operation::Project { input, .. }
         | Operation::Sort { input, .. }
         | Operation::Limit { input, .. } => {
-            let input = visit(input, &child(path, 0), &reads, records);
+            let input = visit(input, &path.child(0), reads, records);
             rebuild(node, input)
         }
         Operation::RowPolicy(_) | Operation::SemiJoin(_) => {
-            visit_row_policy(node, path, &reads, records)
+            visit_row_policy(node, path, reads, records)
         }
-        // The operations of integrity checks never occur in a query plan.
+        // The operations of integrity checks never occur in a query plan, and a `Join` is
+        // rewritten by `visit_join` above.
         Operation::Scan { .. }
         | Operation::Periods { .. }
         | Operation::Population { .. }
         | Operation::Snapshot { .. }
         | Operation::PeriodRange { .. }
         | Operation::RelationJoin { .. }
-        | Operation::FullJoin { .. } => node.clone(),
+        | Operation::FullJoin { .. }
+        | Operation::Join { .. } => node.clone(),
+    }
+}
+
+/// The rewrite of the `Deduplicate` `node`: its input is rewritten, and when that removes every
+/// join below it, the `Deduplicate` is removed with its identity columns, which only a join
+/// needs.
+fn visit_deduplicate(
+    node: &PlanNode,
+    path: &PlanPath,
+    reads: ColumnNames,
+    records: &mut Vec<RewriteRecord>,
+) -> PlanNode {
+    let Operation::Deduplicate {
+        input, identity, ..
+    } = node.operation()
+    else {
+        return node.clone();
+    };
+    let rewritten = visit(input, &path.child(0), reads, records);
+    if has_join(input) && !has_join(&rewritten) {
+        let identity = identity.iter().map(|name| name.as_str().to_owned());
+        without_columns(&rewritten, &identity.collect())
+    } else {
+        rebuild(node, rewritten)
     }
 }
 
@@ -93,12 +113,12 @@ fn visit(
 /// itself is kept as E4 built it (E5-3.7).
 fn visit_row_policy(
     node: &PlanNode,
-    path: &[usize],
-    reads: &ColumnNames,
+    path: &PlanPath,
+    reads: ColumnNames,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
     match node.row_policy_input() {
-        Some(input) => rebuild(node, visit(input, &child(path, 0), reads, records)),
+        Some(input) => rebuild(node, visit(input, &path.child(0), reads, records)),
         None => node.clone(),
     }
 }
@@ -107,14 +127,14 @@ fn visit_row_policy(
 /// also the columns the `Lookup` reads from it.
 fn visit_lookup(
     node: &PlanNode,
-    path: &[usize],
+    path: &PlanPath,
     reads: &ColumnNames,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
     let value_reads = lookup_value_reads(node, reads);
     map_inputs(node, |position, input| {
         let input_reads = if position == 0 { reads } else { &value_reads };
-        visit(input, &child(path, position), input_reads, records)
+        visit(input, &path.child(position), input_reads.clone(), records)
     })
 }
 
@@ -122,18 +142,17 @@ fn visit_lookup(
 /// the `Rank` read, without its rank outputs, which no branch reads (RNK-6.4, E5-3.1a).
 fn visit_rank(
     node: &PlanNode,
-    path: &[usize],
-    reads: &ColumnNames,
+    path: &PlanPath,
+    mut reads: ColumnNames,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
     let Operation::Rank { input, rankings } = node.operation() else {
         return node.clone();
     };
-    let mut reads = reads.clone();
     for ranking in rankings {
         reads.remove(ranking.name.as_str());
     }
-    let input = visit(input, &child(path, 0), &reads, records);
+    let input = visit(input, &path.child(0), reads, records);
     rebuild(node, input)
 }
 
@@ -141,15 +160,15 @@ fn visit_rank(
 /// from are each rewritten, and its output keeps the columns still available (WIN-6.2).
 fn visit_window(
     node: &PlanNode,
-    path: &[usize],
-    reads: &ColumnNames,
+    path: &PlanPath,
+    reads: ColumnNames,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
     let Operation::Window { input, keys, .. } = node.operation() else {
         return node.clone();
     };
-    let input = visit(input, &child(path, 0), reads, records);
-    let keys = visit(keys, &child(path, 1), reads, records);
+    let input = visit(input, &path.child(0), reads.clone(), records);
+    let keys = visit(keys, &path.child(1), reads, records);
     map_inputs(&rebuild(node, input), |position, current| {
         if position == 1 {
             keys.clone()
@@ -160,20 +179,30 @@ fn visit_window(
 }
 
 /// The rewrite of the `Join` `node` of inputs `left` and `right`: removed when no later node
-/// reads a column of `right`, else kept with its left input rewritten. `reads` are the columns
-/// its ancestors read, then those with its own condition added.
+/// reads a column of `right`, else kept with its left input rewritten. `later_reads` are the
+/// columns its ancestors read; a kept `Join` adds those of its own condition.
 fn visit_join(
     node: &PlanNode,
     (left, right): (&PlanNode, &PlanNode),
-    path: &[usize],
-    (later_reads, reads): (&ColumnNames, &ColumnNames),
+    path: &PlanPath,
+    mut later_reads: ColumnNames,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
-    if is_read(right, later_reads) {
-        let left = visit(left, &child(path, 0), reads, records);
+    // Only the columns the left input outputs can be read from it: keeping only them bounds
+    // the columns passed down a join chain by the width of its nodes, so that the rewrite
+    // stays linear in the length of the chain.
+    if is_read(right, &later_reads) {
+        add_operation_reads(node.operation(), &mut later_reads);
+        let left = visit(
+            left,
+            &path.child(0),
+            output_reads(left, &later_reads),
+            records,
+        );
         rebuild(node, left)
     } else {
-        let left = visit(left, &child(path, 0), later_reads, records);
+        let later_reads = output_reads(left, &later_reads);
+        let left = visit(left, &path.child(0), later_reads, records);
         records.push(record(path, RewriteOutcome::Applied));
         left
     }
@@ -212,6 +241,17 @@ fn lookup_value_reads(node: &PlanNode, reads: &ColumnNames) -> ColumnNames {
     value_reads
 }
 
+/// The columns of `reads` that `node` outputs.
+fn output_reads(node: &PlanNode, reads: &ColumnNames) -> ColumnNames {
+    node.schema()
+        .columns()
+        .iter()
+        .map(|column| column.name.as_str())
+        .filter(|name| reads.contains(*name))
+        .map(str::to_owned)
+        .collect()
+}
+
 /// Whether a column of the joined plan `right` is among `later_reads` (E5-3.1a).
 fn is_read(right: &PlanNode, later_reads: &ColumnNames) -> bool {
     right
@@ -223,7 +263,7 @@ fn is_read(right: &PlanNode, later_reads: &ColumnNames) -> bool {
 
 /// Whether the plan rooted at `node` has a `Join`.
 fn has_join(node: &PlanNode) -> bool {
-    matches!(node.operation(), Operation::Join { .. }) || node.inputs().into_iter().any(has_join)
+    node.any_node(|found| matches!(found.operation(), Operation::Join { .. }))
 }
 
 /// `node` without the columns `removed`: in its schema and in the schemas of its chain of
@@ -266,6 +306,21 @@ fn without_columns(node: &PlanNode, removed: &ColumnNames) -> PlanNode {
 /// `node` with its first input replaced by `input`. A node whose output holds the columns of
 /// its first input keeps only the columns that are still available (E4-3.11).
 fn rebuild(node: &PlanNode, input: PlanNode) -> PlanNode {
+    let keeps_input_columns = matches!(
+        node.operation(),
+        Operation::Filter { .. }
+            | Operation::Deduplicate { .. }
+            | Operation::RowPolicy(_)
+            | Operation::SemiJoin(_)
+    );
+    let input_unchanged = node
+        .inputs()
+        .first()
+        .is_some_and(|before| before.schema().is_shared_with(input.schema()));
+    if keeps_input_columns && input_unchanged {
+        let operation = replace_input(node.operation(), input);
+        return PlanNode::new(operation, node.schema().clone(), node.origin().clone());
+    }
     let operation = replace_input(node.operation(), input);
     let available: Option<ColumnNames> = match &operation {
         Operation::Filter { input, .. } | Operation::Deduplicate { input, .. } => {
@@ -304,18 +359,11 @@ fn column_names(nodes: &[&PlanNode]) -> ColumnNames {
         .collect()
 }
 
-/// The path of the input at `position` of the node at `path`.
-fn child(path: &[usize], position: usize) -> Vec<usize> {
-    let mut steps = path.to_vec();
-    steps.push(position);
-    steps
-}
-
 /// The record of E5-3.1 for the `Join` at `path` with `outcome`.
-fn record(path: &[usize], outcome: RewriteOutcome) -> RewriteRecord {
+fn record(path: &PlanPath, outcome: RewriteOutcome) -> RewriteRecord {
     RewriteRecord {
         rule: RewriteRule::RemoveUnusedJoins,
-        subject: RewriteSubject::Node(NodePath::new(path.to_vec())),
+        subject: RewriteSubject::Node(NodePath::new(path.steps())),
         outcome,
     }
 }

@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-03",
+      "message": "wrong population value: item 0: `valid_to_bound` is \"half_open\", not one of `inclusive`, `exclusive`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/0/data",
+        "line": 22,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

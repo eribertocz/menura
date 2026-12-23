@@ -1,0 +1,102 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "75bbca923be3773d925e220e145607e94390d3849563a03367b16cae0da75c6d",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.METRIC",
+      "definition_hash": "94f5d05748ec524ee6ea9d6bffcbd9c46d218db4f98b25002765ceee02df0200",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "metric"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:METRIC",
+      "kind": "base",
+      "definition_hash": "6287e0da4c6e4951c9d797d53a478101b808e7de8159e08f17d07eb60f159588",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.METRIC"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "metric"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:WINDOWED_METRIC_CALL",
+      "kind": "base",
+      "definition_hash": "19a7afcaba03dd20f81f2f940b88c0a80af80fb8d941a73feef3d9e0da15755e",
+      "usable": false,
+      "query_error_code": "E_DEFERRED_WINDOWED_METRIC",
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

@@ -7,7 +7,7 @@ use menura_representations::logical_plan::{PlanNode, ShiftedRange};
 use crate::body::SelectBody;
 use crate::error::GenerateError;
 use crate::expression::Columns;
-use crate::steps::{StepWriter, pass_through};
+use crate::steps::{StepWriter, carried_through};
 
 impl<'input> StepWriter<'input> {
     /// The query filters, then the shifted range of a `prior_period` context query, in one
@@ -22,7 +22,7 @@ impl<'input> StepWriter<'input> {
     ) -> Result<SelectBody, GenerateError> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
-        let items = pass_through(node, input.schema())?;
+        let items = carried_through(node, input.schema(), &self.carried)?;
         let mut conditions = Vec::new();
         if let Some(predicate) = predicate {
             let condition = self.expression(node, Columns::Input(input.schema()), predicate)?;

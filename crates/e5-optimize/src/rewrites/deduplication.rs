@@ -6,7 +6,7 @@ use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode};
 use menura_representations::names::ColumnName;
 
 use crate::context::RewriteContext;
-use crate::plan_inputs::input_mut;
+use crate::plan_inputs::{input_mut, rewritable_inputs};
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 
 /// The failed condition of a `Deduplicate` whose input is not a branch of E4-4.0: a home
@@ -40,7 +40,7 @@ fn rewrite_node(
         return consider(input, identity, path, context, records);
     }
     let mut replaced = Vec::new();
-    for (index, input) in node.inputs().into_iter().enumerate() {
+    for (index, input) in rewritable_inputs(node) {
         path.push(index);
         if let Some(rewritten) = rewrite_node(input, path, context, records) {
             replaced.push((index, rewritten));

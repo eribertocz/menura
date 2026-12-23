@@ -16,7 +16,6 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "QUANTITY",
       "SALE_DATE",
       "SALE_ID"
     FROM "menura_2_filter"

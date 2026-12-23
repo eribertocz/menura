@@ -1,13 +1,12 @@
 //! The lookups every reference check shares: datasets of the model by name, columns of the
 //! catalog relations, and the parsed expression of each field and metric.
 
-use std::collections::HashMap;
-
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::expression::Expression;
 
 use crate::columns::Columns;
 use crate::expressions::{ExpressionPlace, parse_element_expression};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ModelOutline};
 use crate::pointer::JsonPointer;
@@ -35,7 +34,7 @@ impl<'model, 'document> Scope<'model, 'document> {
         catalog: &'model CatalogSchemaDocument,
         expressions: &'model [ElementExpression<'document>],
     ) -> Self {
-        let mut datasets = HashMap::new();
+        let mut datasets = HashMap::default();
         for dataset in &model.datasets {
             if let Some(name) = &dataset.name {
                 datasets.entry(&name.name).or_insert(dataset);

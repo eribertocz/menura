@@ -9,7 +9,7 @@ mod support;
 
 use menura_contracts::types::common::LogicalType;
 use menura_e4_plan::{InvariantViolation, PlanError};
-use menura_expressions::typing::{big_integer, decimal};
+use menura_expressions::typing::decimal;
 use menura_model::expression::{BinaryOperator, Expression};
 use menura_representations::bound_query::BoundQueryParts;
 use menura_representations::logical_plan::{JoinKind, PlanNode};
@@ -37,28 +37,17 @@ fn e4_4_0c_e4_4_0g_one_join_reads_the_joined_dataset_through_its_instance() {
     let join = node(&plan, "Join");
     let (home, joined, on, prefix, kind) = join_parts(join);
     assert_eq!(kind, JoinKind::Left);
-    assert_eq!(prefix, "ORDERS_TO_CUSTOMERS.");
+    assert_eq!(prefix, "J1.");
     assert_eq!(scan_dataset(home), "ORDERS");
     assert_eq!(scan_dataset(joined), "CUSTOMERS");
-    assert_eq!(
-        on,
-        [condition("CUSTOMER_ID", "ORDERS_TO_CUSTOMERS.CUSTOMER_ID")]
-    );
-    assert_eq!(
-        column_names(joined),
-        [
-            "ORDERS_TO_CUSTOMERS.CUSTOMER_ID",
-            "ORDERS_TO_CUSTOMERS.SEGMENT"
-        ]
-    );
-    assert_eq!(
-        aggregate_keys(&plan),
-        [column_reference("ORDERS_TO_CUSTOMERS.SEGMENT")]
-    );
+    assert_eq!(on, [condition("CUSTOMER_ID", "J1.CUSTOMER_ID")]);
+    assert_eq!(column_names(joined), ["J1.CUSTOMER_ID", "J1.SEGMENT"]);
+    assert_eq!(aggregate_keys(&plan), [column_reference("J1.SEGMENT")]);
 }
 
 #[test]
-fn e4_3_2_a_join_outputs_left_then_right_and_the_right_columns_can_be_null() {
+fn e4_3_2_e6_4_14_a_join_outputs_the_left_then_right_columns_still_read_and_the_right_ones_can_be_null()
+ {
     let plan = segment_plan();
     let join = node(&plan, "Join");
 
@@ -66,10 +55,8 @@ fn e4_3_2_a_join_outputs_left_then_right_and_the_right_columns_can_be_null() {
         join.schema().columns(),
         [
             column("AMOUNT", decimal(12, 2), true),
-            column("CUSTOMER_ID", big_integer(), false),
             column(IDENTITY, identity_type(), false),
-            column("ORDERS_TO_CUSTOMERS.CUSTOMER_ID", big_integer(), true),
-            column("ORDERS_TO_CUSTOMERS.SEGMENT", LogicalType::Text, true),
+            column("J1.SEGMENT", LogicalType::Text, true),
         ]
     );
 }
@@ -114,7 +101,7 @@ fn region_plan() -> PlanNode {
 }
 
 #[test]
-fn e4_4_0c_a_chain_of_joins_follows_path_order() {
+fn e4_4_0c_e6_4_12_a_chain_of_joins_follows_path_order_under_short_names() {
     let plan = region_plan();
 
     assert_eq!(
@@ -129,21 +116,10 @@ fn e4_4_0c_a_chain_of_joins_follows_path_order() {
         ]
     );
     let (inner, regions, on, prefix, _) = join_parts(node(&plan, "Join"));
-    assert_eq!(prefix, "ORDERS_TO_CUSTOMERS.CUSTOMERS_TO_REGIONS.");
+    assert_eq!(prefix, "J2.");
     assert_eq!(scan_dataset(regions), "REGIONS");
-    assert_eq!(
-        on,
-        [condition(
-            "ORDERS_TO_CUSTOMERS.REGION_ID",
-            "ORDERS_TO_CUSTOMERS.CUSTOMERS_TO_REGIONS.REGION_ID"
-        )]
-    );
-    assert_eq!(
-        aggregate_keys(&plan),
-        [column_reference(
-            "ORDERS_TO_CUSTOMERS.CUSTOMERS_TO_REGIONS.NAME"
-        )]
-    );
+    assert_eq!(on, [condition("J1.REGION_ID", "J2.REGION_ID")]);
+    assert_eq!(aggregate_keys(&plan), [column_reference("J2.NAME")]);
     assert_eq!(scan_dataset(join_parts(inner).1), "CUSTOMERS");
 }
 
@@ -153,18 +129,9 @@ fn e4_4_0c_an_intermediate_instance_reads_the_keys_of_both_its_joins() {
     let (inner, ..) = join_parts(node(&plan, "Join"));
     let (_, customers, on, prefix, _) = join_parts(inner);
 
-    assert_eq!(prefix, "ORDERS_TO_CUSTOMERS.");
-    assert_eq!(
-        column_names(customers),
-        [
-            "ORDERS_TO_CUSTOMERS.CUSTOMER_ID",
-            "ORDERS_TO_CUSTOMERS.REGION_ID"
-        ]
-    );
-    assert_eq!(
-        on,
-        [condition("CUSTOMER_ID", "ORDERS_TO_CUSTOMERS.CUSTOMER_ID")]
-    );
+    assert_eq!(prefix, "J1.");
+    assert_eq!(column_names(customers), ["J1.CUSTOMER_ID", "J1.REGION_ID"]);
+    assert_eq!(on, [condition("CUSTOMER_ID", "J1.CUSTOMER_ID")]);
 }
 
 #[test]
@@ -188,17 +155,17 @@ fn e3_4_2a_two_role_playing_instances_are_two_scans() {
     let outer = node(&plan, "Join");
     let (inner, shipped, outer_on, outer_prefix, _) = join_parts(outer);
     let (_, ordered, inner_on, inner_prefix, _) = join_parts(inner);
-    assert_eq!(inner_prefix, "ORDERED_ON.");
-    assert_eq!(outer_prefix, "SHIPPED_ON.");
+    assert_eq!(inner_prefix, "J1.");
+    assert_eq!(outer_prefix, "J2.");
     assert_eq!(scan_dataset(ordered), "CALENDAR");
     assert_eq!(scan_dataset(shipped), "CALENDAR");
-    assert_eq!(inner_on, [condition("ORDER_DATE", "ORDERED_ON.DAY")]);
-    assert_eq!(outer_on, [condition("SHIP_DATE", "SHIPPED_ON.DAY")]);
+    assert_eq!(inner_on, [condition("ORDER_DATE", "J1.DAY")]);
+    assert_eq!(outer_on, [condition("SHIP_DATE", "J2.DAY")]);
     assert_eq!(
         aggregate_keys(&plan),
         [
-            column_reference("ORDERED_ON.MONTH_NAME"),
-            column_reference("SHIPPED_ON.MONTH_NAME"),
+            column_reference("J1.MONTH_NAME"),
+            column_reference("J2.MONTH_NAME"),
         ]
     );
 }
@@ -236,7 +203,7 @@ fn e4_3_3_e4_4_0d_a_filter_over_two_datasets_reads_each_through_its_instance() {
         &Expression::Binary {
             operator: BinaryOperator::Equal,
             left: Box::new(column_reference("STATUS")),
-            right: Box::new(column_reference("ORDERS_TO_CUSTOMERS.SEGMENT")),
+            right: Box::new(column_reference("J1.SEGMENT")),
         }
     );
 }

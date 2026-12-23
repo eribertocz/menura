@@ -1,0 +1,1228 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+  "datasets": [
+    {
+      "object": "dataset:RETURNS",
+      "definition_hash": "1849893db82d9f7e53d573837f23550555efc3c1abdd0fe1276db67c42890706",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:RETURNS.SALE_ID",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "relationship:RETURNS_SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ],
+      "sources": [
+        "shop.returns",
+        "shop.sales"
+      ]
+    },
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "cb2f0501084a15fae53bf055b9ddfee78516f54ebf64eada21287c876c3b0ef4",
+      "usable": true,
+      "model_inputs": [
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ],
+      "sources": [
+        "shop.sales"
+      ]
+    },
+    {
+      "object": "dataset:TARGETS",
+      "definition_hash": "9483dc84beaa04316222ad863a86a379f857af3252a45f32aaaee6806e51f611",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.targets"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:RETURNS_SALES",
+      "definition_hash": "805857362cc6c1646cdd37014df0a6deda86ecaf1d941329d2a6ed305718713f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "dataset:SALES",
+        "field:RETURNS.SALE_ID",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:SALES_TARGETS",
+      "definition_hash": "5359c608dd3c06b5a94c478a394ace7ba832ef3e4954aa2e13d321c2481fc0f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "dataset:TARGETS",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "field:TARGETS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        },
+        {
+          "source": "shop.targets",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:RETURNS.REFUND",
+      "definition_hash": "15e5f5efd442dc888199554c5d951023ed0e61dc2344ded0111e736bfc7c22f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "dataset:SALES",
+        "field:RETURNS.SALE_ID",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "relationship:RETURNS_SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        },
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "definition_hash": "737995f1baf9eac0a6b07d1485f80c868af5b6e55b134e6dc82008b02e67b91e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "dataset:SALES",
+        "field:RETURNS.SALE_ID",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "relationship:RETURNS_SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "return_id"
+        },
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:RETURNS.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "relationship:RETURNS_SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.CHANNEL",
+      "definition_hash": "5694e81f646a2c69f9d8f7d822c93fc25de3edc8ab59886f4eef5ca441e95e77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.COST",
+      "definition_hash": "7d472eefc79c8e6095c0842d4a0e7b361bbc6367d4ee51c5bd061444bbc3ec32",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "cost"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.ENTERED_AT",
+      "definition_hash": "5af0abeb88112a27ca965084e20ee7e0e141f66425f90630ee53cbce04260ba9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "entered_at"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.QUANTITY",
+      "definition_hash": "cdc88512d7bb2ae7e3f72bdcde1bcc1110fbb32c794fb6b174168491579ceeff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "definition_hash": "d602cdd446901c0f647d152e347e834e906e072af3978809d6c3c9d08b731a0f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "definition_hash": "5f7dcbeb612a68413c2e028d1287db9ccebc44cac017af4b0f282a0d8d4bb665",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_at"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.TEAM_ID",
+      "definition_hash": "5a52f9f1f797c485a050293e252919e35bdf05ec587efe3bd33ced11850d9c33",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "definition_hash": "6edc417724aecf097724a01fc217421102992981abfe58c0343d4cea55b653d8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.WHOLE_AMOUNT",
+      "definition_hash": "adfcbef419a9a9519addb1587d752777d40fe80886a72499a9b46ac35b24af0d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TARGETS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TARGETS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.targets",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TARGETS.TARGET",
+      "definition_hash": "e357feb151348b573f105c4d8d58225c999ad07437e2b348280d14e4f2d37948",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TARGETS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.targets",
+          "column": "target"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:SALE_COUNT",
+      "kind": "base",
+      "definition_hash": "2e78b5a54a4760562bb4ecff2d0ed82d7a55f04b4cabb320e9244a7f710ca4d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TEAM_PER_QUANTITY",
+      "kind": "base",
+      "definition_hash": "0823872e2e93f5e6b145abdcebae8eb64fe19288d813d842218d8baac902a4f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.QUANTITY",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "1edbdce249b8134b99a16d7deaa210a78a9bee550f8859e6630b10d9db78d6c1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "kind": "base",
+      "definition_hash": "cebc6db52012031b8dead936b72ab3f8d758921f7745984f8edd08dd069e79bb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.COST",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "cost"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "kind": "base",
+      "definition_hash": "3b56c76c4435503ed029e26c585270686804db8f3b8d0b00b34292dddc8ac1d0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.QUANTITY",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "kind": "base",
+      "definition_hash": "014d6aa6da581b9e01d301e1d383eb9f4d8ae7800e029bcfd4d0defeb822a933",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "dataset:SALES",
+        "field:RETURNS.REFUND",
+        "field:RETURNS.SALE_ID",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.SALE_ID",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "relationship:RETURNS_SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        },
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_TARGET",
+      "kind": "base",
+      "definition_hash": "b4fd0d3f0f8cb600e585a7ff3a215e92747219efe0495a107f2ada210a92064d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TARGETS",
+        "field:TARGETS.TARGET"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.targets",
+          "column": "target"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_WHOLE_AMOUNT",
+      "kind": "base",
+      "definition_hash": "5521a8c6075408d532d7c43d8c576ce9ade2edce66494d7c45a950125d38b573",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL",
+        "field:SALES.REGION",
+        "field:SALES.TEAM_ID",
+        "field:SALES.VOIDED",
+        "field:SALES.WHOLE_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.CHANNEL_SCOPE",
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE",
+        "SALES.TEAM_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:SALES.CHANNEL_SCOPE",
+      "definition_hash": "c786e5445f5008319bf394d5409b1e5ad3315c8a131fb66e064c33abfc5025ee",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.CHANNEL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SALES.NOT_VOIDED",
+      "definition_hash": "a226d9c3ec0b53c59f4ad683847fa383f9dc9377e410df9f0500182fab078b8c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SALES.REGION_SCOPE",
+      "definition_hash": "4dc5c00a87ef514e7396cd2708fb55fcadae63b62563d93c5b00faa2e279a3c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SALES.TEAM_SCOPE",
+      "definition_hash": "4ad5e96388afc4561b65019a70600341e3ac6e8173a566df4787f73712631c2a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.TEAM_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

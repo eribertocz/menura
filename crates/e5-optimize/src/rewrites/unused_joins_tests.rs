@@ -204,7 +204,7 @@ fn e5_3_7_the_semi_joins_and_filters_of_row_policies_are_kept() {
                 }],
                 None,
                 related.clone(),
-                related.clone(),
+                std::sync::Arc::new(related.clone()),
             )),
             schema(&columns),
             origin(),

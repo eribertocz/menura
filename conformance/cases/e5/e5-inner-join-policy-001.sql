@@ -40,9 +40,7 @@ WITH
   ),
   "menura_7_semijoin" AS (
     SELECT
-      "menura_row"."AMOUNT",
-      "menura_row"."STORE_ID",
-      "menura_row"."menura.row_identity"
+      "menura_row".*
     FROM "menura_1_scan" AS "menura_row"
     JOIN "menura_5_related" AS "menura_related" ON "menura_row"."STORE_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_6_visible" AS "menura_visible" ON "menura_row"."STORE_ID" = "menura_visible"."menura.key_1"
@@ -50,40 +48,35 @@ WITH
   ),
   "menura_8_scan" AS (
     SELECT
-      "region" AS "ORDERS_STORES.REGION",
-      "store_id" AS "ORDERS_STORES.STORE_ID"
+      "region" AS "J1.REGION",
+      "store_id" AS "J1.STORE_ID"
     FROM "shop"."stores"
   ),
   "menura_9_filter" AS (
     SELECT
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J1.REGION",
+      "J1.STORE_ID"
     FROM "menura_8_scan"
-    WHERE ("ORDERS_STORES.REGION" = 'NORTH') AND TRUE
+    WHERE ("J1.REGION" = 'NORTH') AND TRUE
   ),
   "menura_10_join" AS (
     SELECT
       "AMOUNT",
-      "STORE_ID",
       "menura.row_identity",
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J1.REGION"
     FROM "menura_7_semijoin"
-    LEFT JOIN "menura_9_filter" ON "menura_7_semijoin"."STORE_ID" = "menura_9_filter"."ORDERS_STORES.STORE_ID"
+    LEFT JOIN "menura_9_filter" ON "menura_7_semijoin"."STORE_ID" = "menura_9_filter"."J1.STORE_ID"
   ),
   "menura_11_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "STORE_ID",
-      "menura.row_identity",
-      "ORDERS_STORES.REGION",
-      "ORDERS_STORES.STORE_ID"
+      "J1.REGION"
     FROM "menura_10_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_STORES.REGION", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.REGION", "menura.row_identity") = 1
   ),
   "menura_12_aggregate" AS (
     SELECT
-      "ORDERS_STORES.REGION" AS "dimension_1",
+      "J1.REGION" AS "dimension_1",
       CAST(SUM("AMOUNT") AS DECIMAL(38,2)) AS "metric_1_component_1"
     FROM "menura_11_deduplicate"
     GROUP BY 1

@@ -1,0 +1,36 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_AMBIGUOUS_PATH",
+      "message": "more than one path leads from `ORDERS` to `CALENDAR`; choose one in `paths`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/date_range"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `calendar`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `fiscal_years`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    }
+  ]
+}

@@ -19,7 +19,7 @@ fn e1_2_2_text_that_is_not_json_is_invalid_query_with_line_and_column() {
     };
     assert_eq!(error.code, ParseErrorCode::InvalidQuery);
     assert_eq!(error.pointer, "");
-    assert_eq!(error.line_column, Some((2, 14)));
+    assert_eq!(error.line_column, Some((2, 15)));
 }
 
 #[test]

@@ -1,0 +1,152 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "4054a252c70983d961fa4939ba68174e13c3b693b16c5ae96f304e514de6eda9",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "key_uniqueness:CUSTOMERS_STORES",
+      "kind": "key_uniqueness",
+      "target": "CUSTOMERS_STORES",
+      "definition_hash": "124f1f9f2a63821f1068929a4d435a1118dde04fa9bb5e230e8b40a2936a9c09",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"STORE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_CUSTOMERS",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_CUSTOMERS",
+      "definition_hash": "f8597d6b488e89cd9afa2546e6b1e90cc9aa60057ff24233032f0c50bc8d1b6b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_PICKUP_STORES",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_PICKUP_STORES",
+      "definition_hash": "621f7473c6240439570aec5c2debdacbfb50ab5021cc1d58d877539812216aa0",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"STORE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_STORES",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_STORES",
+      "definition_hash": "93cb44cd9cd6d1868195b3a7672242a155d140c82aacdfe115abe59e7c375aae",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"STORE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CUSTOMERS_STORES",
+      "kind": "orphan_keys",
+      "target": "CUSTOMERS_STORES",
+      "definition_hash": "a8a3e1632bc3dc3846fcde76603dcf3d9e7dc30e7656f5844e960b6b7f447264",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"store_id\" AS \"CUSTOMERS_STORES.STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"CUSTOMERS_STORES.STORE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"STORE_ID\" = \"menura_3_scan\".\"CUSTOMERS_STORES.STORE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"CUSTOMERS_STORES.STORE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CUSTOMERS_STORES.STORE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"STORE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_CUSTOMERS",
+      "kind": "orphan_keys",
+      "target": "ORDERS_CUSTOMERS",
+      "definition_hash": "c4c39401313681262409185ecd215261e35f32322d42a87a0a8fcf94d7c1afcf",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_CUSTOMERS.CUSTOMER_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.orders"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_PICKUP_STORES",
+      "kind": "orphan_keys",
+      "target": "ORDERS_PICKUP_STORES",
+      "definition_hash": "e6ca5c145a68b505be5576783e7deedd2cd27bb05c0f86dc89ff6bf0ad31ac2b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"pickup_store_id\" AS \"PICKUP_STORE_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"PICKUP_STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"PICKUP_STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"store_id\" AS \"ORDERS_PICKUP_STORES.STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"PICKUP_STORE_ID\",\n      \"ORDERS_PICKUP_STORES.STORE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"PICKUP_STORE_ID\" = \"menura_3_scan\".\"ORDERS_PICKUP_STORES.STORE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"PICKUP_STORE_ID\",\n      \"ORDERS_PICKUP_STORES.STORE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_PICKUP_STORES.STORE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"PICKUP_STORE_ID\" AS \"PICKUP_STORE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"PICKUP_STORE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.orders",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_STORES",
+      "kind": "orphan_keys",
+      "target": "ORDERS_STORES",
+      "definition_hash": "39caf0e9a58a4bd04d644ff9fd416938d64a19e46e72ef9775fa61db74f8b58f",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"store_id\" AS \"ORDERS_STORES.STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"ORDERS_STORES.STORE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"STORE_ID\" = \"menura_3_scan\".\"ORDERS_STORES.STORE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"ORDERS_STORES.STORE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_STORES.STORE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"STORE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.orders",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "summary:ORDERS_MONTHLY",
+      "kind": "summary",
+      "target": "ORDERS_MONTHLY",
+      "definition_hash": "9e1da7f7855272cba072e9e34645aa0c096bd6a29793c50a8620adf201d1882c",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"order_day\" AS \"ORDER_DAY\",\n      \"amount\" AS \"AMOUNT\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_periodrange\" AS (\n    SELECT\n      \"ORDER_DAY\",\n      \"AMOUNT\"\n    FROM \"menura_1_scan\"\n    WHERE \"ORDER_DAY\" >= CASE WHEN length(CAST($1 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($1 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($1 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($1 AS VARCHAR) AS DATE) END AND \"ORDER_DAY\" <= CAST(CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($2 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($2 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($2 AS VARCHAR) AS DATE) END + CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN INTERVAL 1 YEAR WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN INTERVAL 3 MONTH WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN INTERVAL 7 DAY WHEN length(CAST($2 AS VARCHAR)) = 7 THEN INTERVAL 1 MONTH ELSE INTERVAL 1 DAY END - INTERVAL 1 DAY AS DATE)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"ORDER_DAY\") AS DATE) AS \"ORDER_MONTH\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"TOTAL_AMOUNT\"\n    FROM \"menura_2_periodrange\"\n    GROUP BY 1\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"order_month\" AS \"ORDER_MONTH\",\n      \"total_amount\" AS \"TOTAL_AMOUNT\"\n    FROM \"shop\".\"orders_monthly\"\n  ),\n  \"menura_5_periodrange\" AS (\n    SELECT\n      \"ORDER_MONTH\",\n      \"TOTAL_AMOUNT\"\n    FROM \"menura_4_scan\"\n    WHERE \"ORDER_MONTH\" >= CASE WHEN length(CAST($1 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($1 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($1 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($1 AS VARCHAR) AS DATE) END AND \"ORDER_MONTH\" <= CAST(CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($2 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($2 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($2 AS VARCHAR) AS DATE) END + CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN INTERVAL 1 YEAR WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN INTERVAL 3 MONTH WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN INTERVAL 7 DAY WHEN length(CAST($2 AS VARCHAR)) = 7 THEN INTERVAL 1 MONTH ELSE INTERVAL 1 DAY END - INTERVAL 1 DAY AS DATE)\n  ),\n  \"menura_6_fulljoin\" AS (\n    SELECT\n      \"menura_3_aggregate\".\"ORDER_MONTH\" AS \"ORDER_MONTH\",\n      \"menura_3_aggregate\".\"TOTAL_AMOUNT\" AS \"TOTAL_AMOUNT\",\n      \"menura_5_periodrange\".\"ORDER_MONTH\" AS \"menura.summary.ORDER_MONTH\",\n      \"menura_5_periodrange\".\"TOTAL_AMOUNT\" AS \"menura.summary.TOTAL_AMOUNT\"\n    FROM \"menura_3_aggregate\"\n    FULL OUTER JOIN \"menura_5_periodrange\" ON (\"menura_3_aggregate\".\"ORDER_MONTH\" IS NOT DISTINCT FROM \"menura_5_periodrange\".\"ORDER_MONTH\")\n  ),\n  \"menura_7_project\" AS (\n    SELECT\n      CAST(CAST(coalesce(CAST(\"ORDER_MONTH\" AS DATE), CAST(\"menura.summary.ORDER_MONTH\" AS DATE)) AS DATE) AS DATE) AS \"ORDER_MONTH\",\n      \"TOTAL_AMOUNT\" AS \"base.TOTAL_AMOUNT\",\n      \"menura.summary.TOTAL_AMOUNT\" AS \"summary.TOTAL_AMOUNT\",\n      CAST(CASE WHEN (\"menura.summary.ORDER_MONTH\" IS NULL) THEN 'missing_in_summary' WHEN (\"ORDER_MONTH\" IS NULL) THEN 'missing_in_base' WHEN (\"TOTAL_AMOUNT\" IS DISTINCT FROM \"menura.summary.TOTAL_AMOUNT\") THEN 'measure_differs' END AS VARCHAR) AS \"violation\"\n    FROM \"menura_6_fulljoin\"\n  ),\n  \"menura_8_filter\" AS (\n    SELECT\n      \"ORDER_MONTH\",\n      \"base.TOTAL_AMOUNT\",\n      \"summary.TOTAL_AMOUNT\",\n      \"violation\"\n    FROM \"menura_7_project\"\n    WHERE \"violation\" IS NOT NULL\n  )\nSELECT\n  \"ORDER_MONTH\",\n  \"base.TOTAL_AMOUNT\",\n  \"summary.TOTAL_AMOUNT\",\n  \"violation\"\nFROM \"menura_8_filter\"",
+      "parameters": [
+        {
+          "position": 1,
+          "logical_type": {
+            "kind": "text"
+          },
+          "binding": "period_from"
+        },
+        {
+          "position": 2,
+          "logical_type": {
+            "kind": "text"
+          },
+          "binding": "period_to"
+        }
+      ],
+      "sources": [
+        "shop.orders",
+        "shop.orders_monthly"
+      ],
+      "build": {
+        "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"order_day\" AS \"ORDER_DAY\",\n      \"amount\" AS \"AMOUNT\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_periodrange\" AS (\n    SELECT\n      \"ORDER_DAY\",\n      \"AMOUNT\"\n    FROM \"menura_1_scan\"\n    WHERE \"ORDER_DAY\" >= CASE WHEN length(CAST($1 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($1 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($1 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($1 AS VARCHAR) AS DATE) END AND \"ORDER_DAY\" <= CAST(CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($2 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($2 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($2 AS VARCHAR) AS DATE) END + CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN INTERVAL 1 YEAR WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN INTERVAL 3 MONTH WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN INTERVAL 7 DAY WHEN length(CAST($2 AS VARCHAR)) = 7 THEN INTERVAL 1 MONTH ELSE INTERVAL 1 DAY END - INTERVAL 1 DAY AS DATE)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"ORDER_DAY\") AS DATE) AS \"ORDER_MONTH\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"TOTAL_AMOUNT\"\n    FROM \"menura_2_periodrange\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"ORDER_MONTH\" AS \"order_month\",\n      \"TOTAL_AMOUNT\" AS \"total_amount\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"order_month\",\n  \"total_amount\"\nFROM \"menura_4_project\"",
+        "parameters": [
+          {
+            "position": 1,
+            "logical_type": {
+              "kind": "text"
+            },
+            "binding": "period_from"
+          },
+          {
+            "position": 2,
+            "logical_type": {
+              "kind": "text"
+            },
+            "binding": "period_to"
+          }
+        ],
+        "columns": [
+          "order_month",
+          "total_amount"
+        ]
+      },
+      "coverage_grain": "month",
+      "base": "shop.orders"
+    }
+  ]
+}

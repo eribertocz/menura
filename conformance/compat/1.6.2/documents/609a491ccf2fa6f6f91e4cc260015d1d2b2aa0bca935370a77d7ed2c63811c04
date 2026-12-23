@@ -1,0 +1,324 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "a5f9d4ac36038b54c2e1dde453f612ba83e473d14d65b114a56a7aee6f379053",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "definition_hash": "0aaef6be54b66b6601bfa02086de27e135d02b6198df1e1c438d97fb4ce5ef55",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customer_versions"
+      ]
+    },
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "f2dc846ee5421b6b4f7cd2263d69a861974a2e206b244774e0755de2cfcc7026",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.sales",
+        "shop.sales_by_customer_day"
+      ]
+    },
+    {
+      "object": "dataset:SALES_BY_CUSTOMER_DAY",
+      "definition_hash": "e393eda7c9c45b38305109ef84f5cd4faceb047f54a7666eb12ff5047061ddfb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.CUSTOMER_ID",
+        "field:SALES.SOLD_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "security_policies": [],
+      "sources": [
+        "shop.sales_by_customer_day"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "definition_hash": "f11344496039ae4d799023ef9660186c057807e3a3841605b3d997acc109398a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:SALES.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "definition_hash": "f20876bcd5cb513869f20eec86eee7e38f8dbaed8ec54dce7cc57efbb0f1348b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "definition_hash": "d1510f115c0dfffa16979ea199239f5e5bda57e90c343fd6d234d76a626d4379",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.AMOUNT_SUM",
+      "definition_hash": "fcb8ca294c3c065e4ae09d2665c573a41b673d7fd48158c3899d5434b9c3cd10",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "dataset:SALES_BY_CUSTOMER_DAY",
+        "field:SALES.AMOUNT",
+        "field:SALES.CUSTOMER_ID",
+        "field:SALES.SOLD_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        },
+        {
+          "source": "shop.sales_by_customer_day",
+          "column": "amount_sum"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "dataset:SALES_BY_CUSTOMER_DAY",
+        "field:SALES.AMOUNT",
+        "field:SALES.CUSTOMER_ID",
+        "field:SALES.SOLD_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        },
+        {
+          "source": "shop.sales_by_customer_day",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.SOLD_DAY",
+      "definition_hash": "4ffe3e9563a9aa2fb27246fb88c5d152a35b7207a13816560ee33d41f38d05b6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "dataset:SALES_BY_CUSTOMER_DAY",
+        "field:SALES.AMOUNT",
+        "field:SALES.CUSTOMER_ID",
+        "field:SALES.SOLD_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        },
+        {
+          "source": "shop.sales_by_customer_day",
+          "column": "sold_day"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "1edbdce249b8134b99a16d7deaa210a78a9bee550f8859e6630b10d9db78d6c1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_PARTIAL_DIMENSION_REACHABILITY",
+      "message": "only some metrics of the query reach dataset `RETURNS` of this dimension; query the metrics that do not reach it separately",
+      "location": {
+        "document": "query",
+        "pointer": "/query/dimensions/0"
+      }
+    }
+  ],
+  "warnings": []
+}

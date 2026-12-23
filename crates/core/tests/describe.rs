@@ -3,6 +3,9 @@
 
 #![cfg(test)]
 
+mod internal_model;
+
+use internal_model::internal_model;
 use menura_core::{
     AiContext, DescribeResult, Handle, LoadOptions, MetricKind, ModelDescriptionDocument, describe,
     load,
@@ -207,7 +210,10 @@ fn dsc_3_6_dsc_3_11_ai_context_carries_its_provenance_and_optional_members_are_a
 #[test]
 fn dsc_2_dsc_3_5_the_description_identifies_the_model_and_the_context_and_is_deterministic() {
     let first = description(ANALYST);
-    assert_eq!(&first.model_hash, handle().model().hash());
+    assert_eq!(
+        &first.model_hash,
+        internal_model(MODEL.as_bytes(), CATALOG.as_bytes()).hash()
+    );
     assert_ne!(
         first.security_fingerprint,
         description(ADMIN).security_fingerprint

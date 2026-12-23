@@ -14,8 +14,7 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "CHANNEL",
-      "REGION"
+      "CHANNEL"
     FROM "menura_2_filter"
     WHERE "REGION" = {p1:String}
   ),

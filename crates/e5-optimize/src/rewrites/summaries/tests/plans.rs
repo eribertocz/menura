@@ -110,7 +110,7 @@ pub(in super::super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
             }],
             None,
             related.clone(),
-            policy(related, equals("COUNTRY", "FR")),
+            std::sync::Arc::new(policy(related, equals("COUNTRY", "FR"))),
         )),
         schema,
         Origin::Model(location()),

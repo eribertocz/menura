@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-05",
+      "message": "the GROUP BY entry `r`, which is not a non-aggregated SELECT item, is outside the SQL subset of version 1 (at line 1, column 75)",
+      "location": {
+        "document": "query",
+        "pointer": "/sql"
+      }
+    }
+  ],
+  "warnings": []
+}

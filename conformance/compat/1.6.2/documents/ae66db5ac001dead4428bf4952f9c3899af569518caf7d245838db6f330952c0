@@ -1,0 +1,179 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "species",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "bonus",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "acb544a524c786408c2f39c982b16b0da59d2b2457b1cadbb7b0c487065a9ec5",
+    "plan_hash": "7c47a8d53b72481f430e6f87253ef5ba183f67a85d5db5b3cc4d701e1557e12c",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "species",
+      "model_inputs": [
+        "field:PET.SPECIES",
+        "relationship:BONUS_TO_EMP",
+        "relationship:PET_TO_OWNER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        },
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        },
+        {
+          "source": "hr.pet",
+          "column": "species"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "bonus",
+      "model_inputs": [
+        "field:BONUS.COMM",
+        "metric:SUM_BONUS",
+        "relationship:BONUS_TO_EMP",
+        "relationship:PET_TO_OWNER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "comm"
+        },
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        },
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:e",
+      "decision": "inner join",
+      "reason": "it follows BONUS_TO_EMP toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:p",
+      "decision": "inner join",
+      "reason": "it follows PET_TO_OWNER toward the many side, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:b",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:b",
+      "decision": "rejected",
+      "reason": "condition not met: the join of e follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of b are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

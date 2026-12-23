@@ -1,0 +1,233 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-evidence",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "loc",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sal",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "departments",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "b419e456e68222ce0f698beff40c9607446215bb690d4c5b0b1584a6491ffb09",
+    "plan_hash": "b4bbf467a9178805da50f15dde88c8c2abce94077babb94f9d46c58004fc9b49",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "hr.dept",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-evidence",
+          "snapshot": "dept-1"
+        }
+      },
+      {
+        "source": "hr.emp",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-evidence",
+          "snapshot": "emp-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "loc",
+      "model_inputs": [
+        "field:DEPT.LOC",
+        "relationship:DEPT_HEAD",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "head"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sal",
+      "model_inputs": [
+        "field:EMP.SAL",
+        "metric:SUM_SAL",
+        "relationship:DEPT_HEAD",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "head"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "departments",
+      "model_inputs": [
+        "metric:DEPT_COUNT",
+        "relationship:DEPT_HEAD",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "head"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:d",
+      "decision": "inner join",
+      "reason": "it follows DEPT_HEAD toward the many side, EMP_TO_DEPT toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:d",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:d",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    },
+    {
+      "code": "E5-3.4",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "applied",
+      "reason": "the branches have no Deduplicate and differ only in their components"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/2",
+        "line": 141,
+        "column": 5
+      }
+    }
+  ]
+}

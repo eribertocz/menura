@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0B-04",
+      "message": "the member `nesting` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/nesting",
+        "line": 25,
+        "column": 10
+      }
+    }
+  ],
+  "warnings": []
+}

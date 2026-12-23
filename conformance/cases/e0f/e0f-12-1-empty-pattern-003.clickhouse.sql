@@ -7,7 +7,6 @@ WITH
   ),
   "menura_2_filter" AS (
     SELECT
-      "NAME",
       "TEXT_ID"
     FROM "menura_1_scan"
     WHERE CAST(match("NAME", concat('(?-s)', {p1:String})) AS Nullable(Bool))

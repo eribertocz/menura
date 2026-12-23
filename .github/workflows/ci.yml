@@ -35,9 +35,9 @@ concurrency:
 env:
   RUST_TOOLCHAIN: "1.97.0"
   CARGO_DENY_VERSION: "0.20.2"
-  # T17: branch coverage builds with this nightly, pinned by date; nothing built with it is
-  # shipped. cargo-llvm-cov and cargo-mutants are pinned with their SHA-256 in
-  # scripts/ci/fetch_tool.py.
+  # T17: branch coverage and the rustdoc JSON of the Rust surface check (CON-6.6) build with this
+  # nightly, pinned by date; nothing built with it is shipped. cargo-llvm-cov and cargo-mutants
+  # are pinned with their SHA-256 in scripts/ci/fetch_tool.py.
   COVERAGE_TOOLCHAIN: "nightly-2026-05-28"
   # D.06 (#797): the build script of libduckdb-sys never downloads DuckDB itself, since it checks
   # no checksum. A job that builds it first runs scripts/ci/fetch_duckdb.py, which verifies the
@@ -559,7 +559,7 @@ jobs:
   contracts:
     name: contracts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Check out the commit with its full history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -571,12 +571,25 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check --require-hashes -r scripts/ci/requirements/checks.txt
       - name: Test the check
-        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_contract_changes.py" -v'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_contract_*.py" -v'
+      - name: Test the consumer schemas of the output contracts (CON-6.4)
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_consumer_schemas.py" -v'
+      - name: Test the capture of the compatibility suite (CS-6.1)
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s scripts/ci -p "test_capture_compatibility.py" -v'
       # A pull request is compared with the merge base of its base branch; a push to main with the previous commit.
-      - name: Check every changed schema has a bumped version and a changed example (A3, A5, CON-3)
+      - name: Check every changed schema has a bumped version by its direction and a changed example (A3, A5, CON-3, CON-6.3, CON-6.4)
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'HEAD^1' }}
         run: '"$RUNNER_TEMP/venv/bin/python" -I scripts/ci/check_contract_changes.py "$BASE"'
+      - name: Install the pinned nightly toolchain of the Rust surface check (T17)
+        # T17: rustdoc JSON needs a nightly; the Rust surface (CON-6.6) is documented with the one
+        # pinned by date for branch coverage (COVERAGE_TOOLCHAIN). Nothing built with it is shipped.
+        run: rustup toolchain install "$COVERAGE_TOOLCHAIN" --profile minimal
+      - name: Test the Rust surface check
+        run: python3 -m unittest discover -s scripts/ci -p 'test_rust_surface.py' -v
+      # The checkout above has the full history and every tag, so the latest release tag is found.
+      - name: Compare the supported Rust surface of core with the latest release tag (CON-6.6)
+        run: python3 -I scripts/ci/rust_surface.py compare-latest
 
   agent-smoke:
     name: agent-smoke
@@ -1060,7 +1073,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Write the diff of the Rust files against the base commit
+      - name: Write the diff of the Rust files of the mutation scope against the base commit (T15)
         id: diff
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -1074,16 +1087,19 @@ jobs:
           # The merge commit checked out against its first parent, the `main` it was built on: the
           # event's base SHA can be an older `main`, whose later changes would enter the diff, and
           # the line numbers match the mutated tree.
-          git diff HEAD^1 HEAD -- '*.rs' > "$RUNNER_TEMP/rust.diff"
+          git diff HEAD^1 HEAD -- '*.rs' > "$RUNNER_TEMP/changed.diff"
+          # Only the changed code inside the mutation scope is mutated (T15).
+          python3 -I scripts/ci/scope_diff.py "$RUNNER_TEMP/changed.diff" "$RUNNER_TEMP/rust.diff"
           if [ -s "$RUNNER_TEMP/rust.diff" ]; then
             echo "rust=true" >> "$GITHUB_OUTPUT"
           else
-            echo "The pull request changes no Rust file: no work (CI-7.3)."
+            echo "The pull request changes no Rust file of the mutation scope: no work (CI-7.3)."
             echo "rust=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Test the check, the security scope and the tool pins
+      - name: Test the check, the security scope, the restricted diff and the tool pins
         run: |
           python3 -m unittest discover -s scripts/ci -p 'test_check_mutants.py' -v
+          python3 -m unittest discover -s scripts/ci -p 'test_scope_diff.py' -v
           python3 -m unittest discover -s scripts/ci -p 'test_fetch_tool.py' -v
       - name: Install the Rust toolchain
         if: steps.diff.outputs.rust == 'true'
@@ -1098,7 +1114,7 @@ jobs:
       - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
         if: steps.diff.outputs.rust == 'true'
         run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
-      - name: Mutate the changed code; each mutant runs cargo test of its crate and just conformance (T15)
+      - name: Mutate the changed code of the mutation scope; each mutant runs cargo test of its crate and just conformance (T15)
         if: steps.diff.outputs.rust == 'true'
         shell: bash
         run: |

@@ -813,6 +813,7 @@ name = "menura-benchmarks"
 version = "1.6.2"
 dependencies = [
  "menura-core",
+ "serde_json",
 ]
 
 [[package]]

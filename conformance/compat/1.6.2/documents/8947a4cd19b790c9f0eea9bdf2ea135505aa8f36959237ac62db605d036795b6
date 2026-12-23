@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_AMBIGUOUS_PATH",
+      "message": "more than one dataset of the dimensions reaches the datasets of all the others, so the rows could come from any of them; add a metric or remove a dimension",
+      "location": {
+        "document": "query",
+        "pointer": "/query/dimensions"
+      }
+    }
+  ],
+  "warnings": []
+}

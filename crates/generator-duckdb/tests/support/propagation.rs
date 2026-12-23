@@ -5,7 +5,8 @@
 use menura_contracts::ContractKind;
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::catalog::{
-    CatalogSchemaContract, CatalogSchemaDocument, Column, Engine, RelationSchema,
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
+    RelationSchema,
 };
 use menura_contracts::types::common::{LogicalType, Token};
 use menura_generator_duckdb::{GenerateError, GeneratedSql};
@@ -150,7 +151,7 @@ fn propagation_catalog() -> CatalogSchemaDocument {
                 .collect(),
         })
         .collect();
-    CatalogSchemaDocument {
+    CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
         document_id: Token {
@@ -162,7 +163,7 @@ fn propagation_catalog() -> CatalogSchemaDocument {
             version: "1.2.0".to_owned(),
         },
         relations,
-    }
+    })
 }
 
 /// The type of the field `name` of the dataset `dataset`.
@@ -266,7 +267,7 @@ pub(crate) fn semi_join_on(
             on,
             None,
             related_all,
-            related_visible,
+            std::sync::Arc::new(related_visible),
         )),
         schema,
         from_model("/semantic_model/0/relationships/0"),

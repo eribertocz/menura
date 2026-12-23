@@ -10,7 +10,8 @@
 use menura_contracts::ContractKind;
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::catalog::{
-    CatalogSchemaContract, CatalogSchemaDocument, Column, Engine, RelationSchema,
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
+    RelationSchema,
 };
 use menura_contracts::types::common::Token;
 use menura_contracts::types::common::{IntegerBits, LogicalType, TimestampPrecision};
@@ -337,7 +338,7 @@ pub(crate) fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
             columns: catalog_columns(),
         })
         .collect();
-    CatalogSchemaDocument {
+    CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
         document_id: Token {
@@ -349,7 +350,7 @@ pub(crate) fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
             version: "1.2.0".to_owned(),
         },
         relations,
-    }
+    })
 }
 
 /// The SQL of `plan` over `model` and its catalog (`catalog_for`).

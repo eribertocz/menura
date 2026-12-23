@@ -3,6 +3,9 @@
 
 #![cfg(test)]
 
+mod internal_model;
+
+use internal_model::internal_model;
 use menura_contracts::ContractKind;
 use menura_contracts::types::descriptions::{CheckKind, IntegrityCheck, IntegrityChecksContract};
 use menura_core::{Dialect, Handle, IntegrityChecksDocument, LoadOptions, integrity_checks, load};
@@ -42,7 +45,10 @@ fn chk_2_document_names_the_contract_model_and_dialect() {
         document.contract_version,
         ContractKind::IntegrityChecks.latest_version()
     );
-    assert_eq!(document.model_hash, *handle.model().hash());
+    assert_eq!(
+        &document.model_hash,
+        internal_model(MODEL.as_bytes(), CATALOG_SCHEMA.as_bytes()).hash()
+    );
     assert_eq!(document.dialect, Dialect::Duckdb);
 }
 
@@ -76,9 +82,9 @@ fn chk_2_each_check_has_its_kind_and_target() {
 fn chk_3_definition_hash_is_the_recorded_hash() {
     let handle = handle();
     let document = integrity_checks(&handle, Dialect::Duckdb).unwrap();
+    let model = internal_model(MODEL.as_bytes(), CATALOG_SCHEMA.as_bytes());
     for generated in &document.checks {
-        let recorded = handle
-            .model()
+        let recorded = model
             .parts()
             .checks
             .iter()

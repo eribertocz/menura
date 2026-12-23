@@ -70,7 +70,7 @@ impl OutputDigest {
 }
 
 /// The SHA-256 of `bytes`, as 64 lowercase hexadecimal digits.
-fn sha256(bytes: &[u8]) -> String {
+pub(crate) fn sha256(bytes: &[u8]) -> String {
     let mut text = String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
         // Writing to a `String` never fails, so the `fmt::Result` carries nothing.

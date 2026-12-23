@@ -105,12 +105,7 @@ WITH
   "menura_15_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "ORDER_ID",
-      "STORE_ID",
-      "menura.row_identity",
-      "S.CITY",
-      "S.ID"
+      "S.CITY"
     FROM "menura_13_semijoin"
     LEFT JOIN "menura_14_scan" ON "STORE_ID" = "S.ID"
   ),

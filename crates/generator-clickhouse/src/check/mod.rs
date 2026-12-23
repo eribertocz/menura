@@ -18,6 +18,7 @@ use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::names::ColumnName;
 
 use crate::body::{SelectBody, statement};
+use crate::catalog_index::CatalogIndex;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expressible::{check_model_plans, check_open_end, check_rule_open_end};
 use crate::expression::Environment;
@@ -174,7 +175,7 @@ pub fn generate_temporal_orphans_check_sql(
 /// The environment of a check: no security context and no query time settings.
 fn environment(inputs: CheckInputs<'_>) -> Environment<'_> {
     Environment {
-        catalog: inputs.catalog,
+        catalog: CatalogIndex::new(inputs.catalog),
         model: inputs.model,
         security: None,
         time: None,

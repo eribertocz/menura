@@ -1,0 +1,687 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "f64d87fd13018796ab298ea3e868466ef1b39b1d6f269ba59a517edd00656efc",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "4793cb6821c5b3bd4c589fbeaf600f188abe5d780fbd69e838b00c348af1a8fe",
+      "usable": true,
+      "model_inputs": [
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ],
+      "sources": [
+        "shop.orders",
+        "shop.orders_by_month",
+        "shop.orders_by_region_month"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_BY_MONTH",
+      "definition_hash": "42868b4abd5e1d48178bcec5f10ef4ad7ebe33dbe3d0b65dde4f5cb8fe4c2a5e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ],
+      "sources": [
+        "shop.orders_by_month"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_BY_REGION_MONTH",
+      "definition_hash": "2b1e1782771f4d258a96a41cc12b8267a35166274e54d0edafd444ad34155c4c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ],
+      "sources": [
+        "shop.orders_by_region_month"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "definition_hash": "8666b8934d9af4715043f7410278ed6fe3b8971953cf87ab92132758220ab7c7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_COUNT",
+      "definition_hash": "ff0425cd9ec2cb6bb129ccaa6ab3c55486ab65e5736043ec64ab50501d6106f0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_month",
+          "column": "amount_count"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_SUM",
+      "definition_hash": "fcb8ca294c3c065e4ae09d2665c573a41b673d7fd48158c3899d5434b9c3cd10",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_month",
+          "column": "amount_sum"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_COUNT",
+      "definition_hash": "55d1f7e1529051b09f39c802bd610b43fc20f124c4f3c908526ec61933ef0d06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_month",
+          "column": "order_count"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_MONTH",
+      "definition_hash": "66f8f6ab65040b5b412609d7adf5a72b6a9872f80b8f2a0ef84c3172434573f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_month",
+          "column": "order_month"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_COUNT",
+      "definition_hash": "ff0425cd9ec2cb6bb129ccaa6ab3c55486ab65e5736043ec64ab50501d6106f0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_REGION_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "amount_count"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_SUM",
+      "definition_hash": "fcb8ca294c3c065e4ae09d2665c573a41b673d7fd48158c3899d5434b9c3cd10",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_REGION_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "amount_sum"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_COUNT",
+      "definition_hash": "55d1f7e1529051b09f39c802bd610b43fc20f124c4f3c908526ec61933ef0d06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_REGION_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "order_count"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_MONTH",
+      "definition_hash": "66f8f6ab65040b5b412609d7adf5a72b6a9872f80b8f2a0ef84c3172434573f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_REGION_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "order_month"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_REGION_MONTH",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:AMOUNT_PRIOR_YEAR",
+      "kind": "context",
+      "definition_hash": "d1bd1417f4a9e274e27396c909efcc20227034c553db0c9a52dc465f6e1b08a6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.REGION",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "metric:AVERAGE_AMOUNT",
+      "kind": "base",
+      "definition_hash": "61490bc29954931ff6e5823713a4e9c0f856ee79f7b0400d76a8e4d628aef852",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.EVERY_REGION",
+        "ORDERS.NORTH_ONLY"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:ORDERS.EVERY_REGION",
+      "definition_hash": "313c4bad5166e2c3e5a7b95e954d5becc2d32516ca3909febc8e8072f9fab2fc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "policy:ORDERS.NORTH_ONLY",
+      "definition_hash": "e9c424becdb611efc51f1788ced068a9620406f3010d09dc72f9a4dfa9da4293",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

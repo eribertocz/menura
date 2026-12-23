@@ -11,7 +11,7 @@ use crate::model_shape::ModelShape;
 use crate::queries::{SWEEP_ITEMS, reference_queries, security_context_document, sweep_query};
 use crate::scenarios::scenario_queries;
 use crate::targets::{r1_passes, r2_passes, r3_violations, r10_passes};
-use crate::wall_clock::{time_compile, time_load, time_one_compile};
+use crate::wall_clock::{time_compile, time_load};
 
 /// The lines of a benchmark report and the failed checks among them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -50,12 +50,6 @@ impl Report {
             .push(format!("| {rule} | {name} | {value} | measured |"));
     }
 
-    /// Adds a measure that was not made, with the reason.
-    pub(crate) fn not_run(&mut self, rule: &str, name: &str, reason: &str) {
-        self.lines
-            .push(format!("| {rule} | {name} | {reason} | not run |"));
-    }
-
     /// The report as a Markdown table.
     #[must_use]
     pub fn render(&self) -> String {
@@ -73,9 +67,8 @@ fn milliseconds(time: Duration) -> String {
 }
 
 /// The wall-clock measures of R6: `load` of the R1 model (R1) and the 99th percentile of
-/// each reference query (R2); then R10, reported and not failing until #945: one wall-clock
-/// compilation of each reference query on the R1 model, after one warm-up compilation, which
-/// is not yet the percentile R6 measures, because `q16_chain_end` alone takes over a second.
+/// each reference query (R2); then R10: the same percentile of each reference query on the
+/// R1 model.
 ///
 /// # Errors
 ///
@@ -104,9 +97,9 @@ fn r10_report(report: &mut Report, context: &[u8]) -> Result<(), BenchmarkError>
     let shape = ModelShape::r1();
     let handle = ModelInputs::of(&shape).load()?;
     for query in reference_queries(&shape) {
-        let time = time_one_compile(&handle, &query, context)?;
-        let name = format!("{} on the R1 model, one compilation", query.name);
-        report.reported("R10", &name, &milliseconds(time), r10_passes(time));
+        let time = time_compile(&handle, &query, context)?;
+        let name = format!("{} on the R1 model", query.name);
+        report.measure("R10", &name, &milliseconds(time), r10_passes(time));
     }
     Ok(())
 }

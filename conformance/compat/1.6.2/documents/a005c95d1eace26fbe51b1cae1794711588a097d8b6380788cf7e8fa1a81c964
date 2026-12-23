@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the metric refers to `orders`.`amount`, not a field of a dataset of the model",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1/expression",
+        "line": 26,
+        "column": 21
+      }
+    }
+  ]
+}

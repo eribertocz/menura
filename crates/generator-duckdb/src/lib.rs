@@ -10,6 +10,7 @@
 
 mod additivity_error;
 mod body;
+mod catalog_index;
 mod check;
 mod check_types;
 mod comparison_trace;
@@ -25,6 +26,7 @@ mod instant;
 mod join;
 mod join_keys;
 mod lookup;
+mod ordered_rows;
 mod output;
 mod parameters;
 mod period_range;
@@ -64,6 +66,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use crate::body::{SelectBody, statement};
+use crate::catalog_index::CatalogIndex;
 use crate::expression::Environment;
 use crate::steps::StepWriter;
 
@@ -86,12 +89,12 @@ pub fn generate_sql(
     security: &AdmittedSecurityContext,
 ) -> Result<GeneratedSql, GenerateError> {
     let environment = Environment {
-        catalog,
+        catalog: CatalogIndex::new(catalog),
         model,
         security: Some(security),
         time: Some(query.time()),
     };
-    let mut writer = StepWriter::new(&environment);
+    let mut writer = StepWriter::pruning(&environment, plan);
     let written = writer.write(plan)?;
     let result_schema = result_schema::result_schema(plan, query)?;
     let last = SelectBody {

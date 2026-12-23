@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-15",
+      "message": "the SELECT item `share` reads the metric `SALES_SHARE_OF_ALL`, which is a context metric; it cannot be evaluated in a query with a join",
+      "location": {
+        "document": "query",
+        "pointer": "/sql",
+        "line": 1,
+        "column": 18
+      }
+    }
+  ],
+  "warnings": []
+}

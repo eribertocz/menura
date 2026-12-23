@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["invoices.invoice_date"],"metrics":[{"alias":"billed_ranked_running","metric":"billed_ranked_running"}]},"reference_time":"2026-11-15T12:00:00-04:00","time_zone":"UTC"}

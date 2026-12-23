@@ -9,38 +9,29 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "date_key" AS "DELIVERIES_STORE_DAYS.DATE_KEY",
-      "opening_hours" AS "DELIVERIES_STORE_DAYS.OPENING_HOURS",
-      "store_id" AS "DELIVERIES_STORE_DAYS.STORE_ID"
+      "date_key" AS "J1.DATE_KEY",
+      "opening_hours" AS "J1.OPENING_HOURS",
+      "store_id" AS "J1.STORE_ID"
     FROM "shop"."store_days"
   ),
   "menura_3_join" AS (
     SELECT
-      "DATE_KEY",
       "PACKAGES",
-      "STORE_ID",
       "menura.row_identity",
-      "DELIVERIES_STORE_DAYS.DATE_KEY",
-      "DELIVERIES_STORE_DAYS.OPENING_HOURS",
-      "DELIVERIES_STORE_DAYS.STORE_ID"
+      "J1.OPENING_HOURS"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON ("menura_1_scan"."DATE_KEY" = "menura_2_scan"."DELIVERIES_STORE_DAYS.DATE_KEY") AND ("menura_1_scan"."STORE_ID" = "menura_2_scan"."DELIVERIES_STORE_DAYS.STORE_ID")
+    LEFT JOIN "menura_2_scan" ON ("menura_1_scan"."DATE_KEY" = "menura_2_scan"."J1.DATE_KEY") AND ("menura_1_scan"."STORE_ID" = "menura_2_scan"."J1.STORE_ID")
   ),
   "menura_4_deduplicate" AS (
     SELECT
-      "DATE_KEY",
       "PACKAGES",
-      "STORE_ID",
-      "menura.row_identity",
-      "DELIVERIES_STORE_DAYS.DATE_KEY",
-      "DELIVERIES_STORE_DAYS.OPENING_HOURS",
-      "DELIVERIES_STORE_DAYS.STORE_ID"
+      "J1.OPENING_HOURS"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "DELIVERIES_STORE_DAYS.OPENING_HOURS", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.OPENING_HOURS", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "DELIVERIES_STORE_DAYS.OPENING_HOURS" AS "dimension_1",
+      "J1.OPENING_HOURS" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("PACKAGES")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

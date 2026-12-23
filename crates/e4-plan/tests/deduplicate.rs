@@ -39,7 +39,7 @@ fn e4_3_5_e4_4_0f_fan_out_at_a_month_grain_counts_a_home_row_once_per_group() {
 
     let month = Expression::DateTrunc {
         unit: DateUnit::Month,
-        operand: Box::new(column_reference("ORDERED_ON.DAY")),
+        operand: Box::new(column_reference("J1.DAY")),
     };
     let (group, identity) = deduplicate_parts(&plan);
     assert_eq!(group, std::slice::from_ref(&month));
@@ -135,7 +135,7 @@ fn e4_4_0e_a_join_for_a_filter_alone_still_gets_a_deduplicate() {
         predicate(node(&plan, "Filter")),
         &Expression::Binary {
             operator: BinaryOperator::Equal,
-            left: Box::new(column_reference("ORDERS_TO_CUSTOMERS.SEGMENT")),
+            left: Box::new(column_reference("J1.SEGMENT")),
             right: Box::new(tree("'retail'")),
         }
     );
@@ -215,7 +215,7 @@ fn e4_4_1_unmatched_home_rows_fall_into_the_null_group() {
         .schema()
         .columns()
         .iter()
-        .find(|column| column.name.as_str() == "ORDERS_TO_CUSTOMERS.SEGMENT")
+        .find(|column| column.name.as_str() == "J1.SEGMENT")
         .expect("the segment column");
 
     assert!(segment.nullable);

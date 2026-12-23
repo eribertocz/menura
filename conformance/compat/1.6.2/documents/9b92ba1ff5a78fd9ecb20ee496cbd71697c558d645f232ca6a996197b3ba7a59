@@ -1,0 +1,2448 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "438baee847069256e8d6e2c6423e2b2f8559253fdf2daf2b635376d54a57e9df",
+  "datasets": [
+    {
+      "object": "dataset:CITIES",
+      "definition_hash": "841639213d4537aa97255715be05107cc19722ddfed7598dd7d65f3cd0d64b7b",
+      "usable": true,
+      "model_inputs": [
+        "field:CITIES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE"
+      ],
+      "sources": [
+        "shop.cities"
+      ]
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "bffad3d965be273e94c72c1571d64a622baf3ccbb27c0e0e3299cf9bd24ec86f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.stores"
+      ]
+    },
+    {
+      "object": "dataset:EVENTS",
+      "definition_hash": "c496433697a6f6ea00556d28e702b1543e5dbe3a831170b0a182fab467d62929",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:EVENTS.VENUE_ID",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "field:VENUES.VENUE_ID",
+        "relationship:EVENTS_VENUES",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.events",
+          "column": "venue_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        },
+        {
+          "source": "shop.venues",
+          "column": "venue_id"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ],
+      "sources": [
+        "shop.cities",
+        "shop.events",
+        "shop.venues"
+      ]
+    },
+    {
+      "object": "dataset:LINES",
+      "definition_hash": "bb11cb2897fcf0de7878c4d9b3ce3d6221e1f2733dc6eab55343f40cf873fa45",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:LINES.PRODUCT_ID",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.lines",
+        "shop.products",
+        "shop.suppliers",
+        "shop.warehouses"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "e27bba632ee08629f2a20615f99bbf76391aa4e6a5853f50e881ef7bd0c976d4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.orders",
+        "shop.stores"
+      ]
+    },
+    {
+      "object": "dataset:PEOPLE",
+      "definition_hash": "09b7f6f96541055be381d618a7c1425f5b39d0a44625117d6d9ec7aebe4f5a8e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEAMS",
+        "field:PEOPLE.TEAM_ID",
+        "field:TEAMS.REGION",
+        "field:TEAMS.TEAM_ID",
+        "relationship:PEOPLE_TEAMS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.people",
+        "shop.teams"
+      ]
+    },
+    {
+      "object": "dataset:PRODUCTS",
+      "definition_hash": "b65fe1ac452d09f017e76015e2e1d9556f69815a6f0a107d18cb31381b52bd74",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "relationship:PRODUCTS_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.products",
+        "shop.suppliers"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "a0144f131e6929ea27959bab15db7bf0a1169af7e906f7e3e3710ff4f5e419b1",
+      "usable": true,
+      "model_inputs": [
+        "field:STORES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "definition_hash": "e35664abd73631d38ded12a72fb63c644dc6e7ae9b0874af40088c7cce7645a1",
+      "usable": true,
+      "model_inputs": [
+        "field:SUPPLIERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.suppliers"
+      ]
+    },
+    {
+      "object": "dataset:TEAMS",
+      "definition_hash": "340147fd30bf666787d2fb2f7c021a64656b4db963257784ab8cdd640995ce48",
+      "usable": true,
+      "model_inputs": [
+        "field:PEOPLE.PERSON_ID",
+        "field:TEAMS.LEAD_ID",
+        "field:TEAMS.REGION",
+        "relationship:TEAMS_LEADS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "lead_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.people",
+        "shop.teams"
+      ]
+    },
+    {
+      "object": "dataset:VENUES",
+      "definition_hash": "f96575d9fe03c73366459d2d9e25bb12b551973b01854e564c640086c0c1ce97",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ],
+      "sources": [
+        "shop.cities",
+        "shop.venues"
+      ]
+    },
+    {
+      "object": "dataset:VISITS",
+      "definition_hash": "a089fcc3df6231a124df8fafa9c17115dca0aee6e7df3ab81b8cf365f57e5254",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ZONES",
+        "field:VISITS.ZONE_CODE",
+        "field:ZONES.REGION",
+        "field:ZONES.ZONE_CODE",
+        "relationship:VISITS_ZONES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "zone_code"
+        },
+        {
+          "source": "shop.zones",
+          "column": "region"
+        },
+        {
+          "source": "shop.zones",
+          "column": "zone_code"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.visits",
+        "shop.zones"
+      ]
+    },
+    {
+      "object": "dataset:WAREHOUSES",
+      "definition_hash": "d8427f2511cdc54c229cb7fce24738f868e07557ac579557ed23270cd991e2bc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.suppliers",
+        "shop.warehouses"
+      ]
+    },
+    {
+      "object": "dataset:ZONES",
+      "definition_hash": "98735045d11e4cdade1a84002ef6a1f8e819ae24e70c6af2d3783880003a4776",
+      "usable": true,
+      "model_inputs": [
+        "field:ZONES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.zones",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.zones"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:CUSTOMERS_STORES",
+      "definition_hash": "583c3e4e8e2928c90c8d3c69d76023b7f2870319326030ff191fe2dfac89cac2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:EVENTS_VENUES",
+      "definition_hash": "3d6c35a44cabed69c5521b9513e86984187690c1bf45b699e3eff5e498a0873c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:EVENTS",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:EVENTS.VENUE_ID",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "field:VENUES.VENUE_ID",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.events",
+          "column": "venue_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        },
+        {
+          "source": "shop.venues",
+          "column": "venue_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:LINES_PRODUCTS",
+      "definition_hash": "4f6a3306a96ffa5a999297e5733cb26d06fcf3f3cd891cb0db14094c70abea09",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:PRODUCTS",
+        "dataset:SUPPLIERS",
+        "field:LINES.PRODUCT_ID",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:LINES_WAREHOUSES",
+      "definition_hash": "68f80ec64fbea1f65b7a9924da2256fb1bc1d3c61abf27839dfbcfe362059716",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:SUPPLIERS",
+        "dataset:WAREHOUSES",
+        "field:LINES.PRODUCT_ID",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:PEOPLE_TEAMS",
+      "definition_hash": "8f1001f97e273a660ae802e626c2df94de64bef2f0434b0e0d2bd4bc00fbe3ac",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PEOPLE",
+        "dataset:TEAMS",
+        "field:PEOPLE.PERSON_ID",
+        "field:PEOPLE.TEAM_ID",
+        "field:TEAMS.LEAD_ID",
+        "field:TEAMS.REGION",
+        "field:TEAMS.TEAM_ID",
+        "relationship:TEAMS_LEADS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.people",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "lead_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:PRODUCTS_SUPPLIERS",
+      "definition_hash": "0643a7217d705f2eedcf1dcd93fa148f566ddf068f97a7255e20d735ec03cdd3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PRODUCTS",
+        "dataset:SUPPLIERS",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:TEAMS_LEADS",
+      "definition_hash": "01c0c656911f55ab94f4e777c0fa79b16b5a4d4331cbe466d2b64b1464acff1b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PEOPLE",
+        "dataset:TEAMS",
+        "field:PEOPLE.PERSON_ID",
+        "field:PEOPLE.TEAM_ID",
+        "field:TEAMS.LEAD_ID",
+        "field:TEAMS.REGION",
+        "field:TEAMS.TEAM_ID",
+        "relationship:PEOPLE_TEAMS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.people",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "lead_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:VENUES_CITIES",
+      "definition_hash": "73d8f8b5e30cdb831468ad8e2896bf1ee1a1b870e50d62f49a4e084d64adeddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:VISITS_ZONES",
+      "definition_hash": "b2698fa69604287bfbc22af588f1e1881dd8973379da86d4a54fde2a43ad7bc0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS",
+        "dataset:ZONES",
+        "field:VISITS.ZONE_CODE",
+        "field:ZONES.REGION",
+        "field:ZONES.ZONE_CODE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "zone_code"
+        },
+        {
+          "source": "shop.zones",
+          "column": "region"
+        },
+        {
+          "source": "shop.zones",
+          "column": "zone_code"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:WAREHOUSES_SUPPLIERS",
+      "definition_hash": "c303d496ab55c66386c247da51f0cf958f80f199ef47fe7ac62fd69fe1ae66b2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "dataset:WAREHOUSES",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CITIES.CITY_ID",
+      "definition_hash": "34c9558fca8ac0824ddd3e1ab35c75748340203de9161e5544685f85205fabed",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "field:CITIES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE"
+      ]
+    },
+    {
+      "object": "field:CITIES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.NAME",
+      "definition_hash": "7fa74fe027b414d677df7a1f97c17e8ad24e866004cd310279858fea7a995641",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "name"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.STORE_ID",
+      "definition_hash": "55e2aab33c2054a594b463d3e09a3b3e2b633a843bfffe26db1d829edd1d7b49",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:STORES",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:EVENTS.EVENT_ID",
+      "definition_hash": "3aee29c9fb1d6e4baec7dca11c4a69155aa45af1470d17b0d80fb6b6d9d64196",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:EVENTS",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:EVENTS.VENUE_ID",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "field:VENUES.VENUE_ID",
+        "relationship:EVENTS_VENUES",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.events",
+          "column": "event_id"
+        },
+        {
+          "source": "shop.events",
+          "column": "venue_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        },
+        {
+          "source": "shop.venues",
+          "column": "venue_id"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:EVENTS.VENUE_ID",
+      "definition_hash": "508db63163b4b7af49c7ab77d012d128803baacfe25306a05af23c200d81bae1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:EVENTS",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "field:VENUES.VENUE_ID",
+        "relationship:EVENTS_VENUES",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.events",
+          "column": "venue_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        },
+        {
+          "source": "shop.venues",
+          "column": "venue_id"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:LINES.LINE_ID",
+      "definition_hash": "16423967953563d99ee6783ae9e5192781628a462cee17844f28b2b53de05f74",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:SUPPLIERS",
+        "field:LINES.PRODUCT_ID",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "line_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:LINES.PRODUCT_ID",
+      "definition_hash": "a329c18418315c59295ae9e24933216af2ec960605552036aaed5590b8e306bf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:SUPPLIERS",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:LINES.QUANTITY",
+      "definition_hash": "cdc88512d7bb2ae7e3f72bdcde1bcc1110fbb32c794fb6b174168491579ceeff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:SUPPLIERS",
+        "field:LINES.PRODUCT_ID",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:LINES.WAREHOUSE_ID",
+      "definition_hash": "d900bb4538e2f1e6a347d8047d5da45190b6519c4e0be6ba6bcc216d458ed4e2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:SUPPLIERS",
+        "field:LINES.PRODUCT_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:PEOPLE.PERSON_ID",
+      "definition_hash": "7e11751bc28b591ca1e97e30b3c37af850643d0696f4920ce8d04ab3077dfcb1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PEOPLE",
+        "dataset:TEAMS",
+        "field:PEOPLE.TEAM_ID",
+        "field:TEAMS.REGION",
+        "field:TEAMS.TEAM_ID",
+        "relationship:PEOPLE_TEAMS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.people",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:PEOPLE.TEAM_ID",
+      "definition_hash": "5a52f9f1f797c485a050293e252919e35bdf05ec587efe3bd33ced11850d9c33",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PEOPLE",
+        "dataset:TEAMS",
+        "field:TEAMS.REGION",
+        "field:TEAMS.TEAM_ID",
+        "relationship:PEOPLE_TEAMS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:PRODUCTS.PRODUCT_ID",
+      "definition_hash": "a329c18418315c59295ae9e24933216af2ec960605552036aaed5590b8e306bf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PRODUCTS",
+        "dataset:SUPPLIERS",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "relationship:PRODUCTS_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:PRODUCTS.SUPPLIER_ID",
+      "definition_hash": "bc928a9e0698793e474eb4e66b2878b0e11e8a2868bcf3f0665ddfabc3d111a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PRODUCTS",
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "relationship:PRODUCTS_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:STORES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SUPPLIERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "definition_hash": "bc928a9e0698793e474eb4e66b2878b0e11e8a2868bcf3f0665ddfabc3d111a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TEAMS.LEAD_ID",
+      "definition_hash": "4e768933fa9a5fb7cb73817077092a46f907685f1548c156f50d2914403026f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEAMS",
+        "field:PEOPLE.PERSON_ID",
+        "field:TEAMS.REGION",
+        "relationship:TEAMS_LEADS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "lead_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TEAMS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEAMS",
+        "field:PEOPLE.PERSON_ID",
+        "field:TEAMS.LEAD_ID",
+        "relationship:TEAMS_LEADS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "lead_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TEAMS.TEAM_ID",
+      "definition_hash": "5a52f9f1f797c485a050293e252919e35bdf05ec587efe3bd33ced11850d9c33",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEAMS",
+        "field:PEOPLE.PERSON_ID",
+        "field:TEAMS.LEAD_ID",
+        "field:TEAMS.REGION",
+        "relationship:TEAMS_LEADS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "lead_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:VENUES.CITY_ID",
+      "definition_hash": "34c9558fca8ac0824ddd3e1ab35c75748340203de9161e5544685f85205fabed",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:VENUES.OPENED_ON",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:VENUES.OPENED_ON",
+      "definition_hash": "8b0945e26bcc263af7f89fa2618f949cce055fa33bf255d7befe58f4a697046b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:VENUES.CITY_ID",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:VENUES.VENUE_ID",
+      "definition_hash": "508db63163b4b7af49c7ab77d012d128803baacfe25306a05af23c200d81bae1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        },
+        {
+          "source": "shop.venues",
+          "column": "venue_id"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "definition_hash": "03eac96f7f3b4ddc084054dfea7533f8b809a38f7054e21dd882c31546fd13f5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS",
+        "dataset:ZONES",
+        "field:VISITS.ZONE_CODE",
+        "field:ZONES.REGION",
+        "field:ZONES.ZONE_CODE",
+        "relationship:VISITS_ZONES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "zone_code"
+        },
+        {
+          "source": "shop.zones",
+          "column": "region"
+        },
+        {
+          "source": "shop.zones",
+          "column": "zone_code"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:VISITS.ZONE_CODE",
+      "definition_hash": "bc3dcb0b0eafec393f33e7bb9d47bcf52959965adce13bb1ced86074c7932c9c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS",
+        "dataset:ZONES",
+        "field:ZONES.REGION",
+        "field:ZONES.ZONE_CODE",
+        "relationship:VISITS_ZONES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "zone_code"
+        },
+        {
+          "source": "shop.zones",
+          "column": "region"
+        },
+        {
+          "source": "shop.zones",
+          "column": "zone_code"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:WAREHOUSES.SUPPLIER_ID",
+      "definition_hash": "bc928a9e0698793e474eb4e66b2878b0e11e8a2868bcf3f0665ddfabc3d111a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "dataset:WAREHOUSES",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:WAREHOUSES.WAREHOUSE_ID",
+      "definition_hash": "d900bb4538e2f1e6a347d8047d5da45190b6519c4e0be6ba6bcc216d458ed4e2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "dataset:WAREHOUSES",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ZONES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ZONES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.zones",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ZONES.ZONE_CODE",
+      "definition_hash": "bc3dcb0b0eafec393f33e7bb9d47bcf52959965adce13bb1ced86074c7932c9c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ZONES",
+        "field:ZONES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.zones",
+          "column": "region"
+        },
+        {
+          "source": "shop.zones",
+          "column": "zone_code"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:CUSTOMER_COUNT",
+      "kind": "base",
+      "definition_hash": "623c9b35d32f0476b48d72d0ecffa074dc1b2cf6d475883590b58fd6b2e1b88f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:EVENT_COUNT",
+      "kind": "base",
+      "definition_hash": "2fa44328e758675ae55edc66e5cc9852f10fb25c4fc8bfd908c8ef5451f50015",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "dataset:EVENTS",
+        "dataset:VENUES",
+        "field:CITIES.CITY_ID",
+        "field:CITIES.REGION",
+        "field:EVENTS.EVENT_ID",
+        "field:EVENTS.VENUE_ID",
+        "field:VENUES.CITY_ID",
+        "field:VENUES.OPENED_ON",
+        "field:VENUES.VENUE_ID",
+        "relationship:EVENTS_VENUES",
+        "relationship:VENUES_CITIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.cities",
+          "column": "region"
+        },
+        {
+          "source": "shop.events",
+          "column": "event_id"
+        },
+        {
+          "source": "shop.events",
+          "column": "venue_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "city_id"
+        },
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        },
+        {
+          "source": "shop.venues",
+          "column": "venue_id"
+        }
+      ],
+      "security_policies": [
+        "CITIES.CITIES_CITY_SCOPE",
+        "VENUES.VENUES_OPENED_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:LINE_QUANTITY",
+      "kind": "base",
+      "definition_hash": "fddeefb7c1a94c291d013e3d85d1aeb4122e9b50f93a44fc268c26854dad601f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:SUPPLIERS",
+        "field:LINES.PRODUCT_ID",
+        "field:LINES.QUANTITY",
+        "field:LINES.WAREHOUSE_ID",
+        "field:PRODUCTS.PRODUCT_ID",
+        "field:PRODUCTS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID",
+        "field:WAREHOUSES.SUPPLIER_ID",
+        "field:WAREHOUSES.WAREHOUSE_ID",
+        "relationship:LINES_PRODUCTS",
+        "relationship:LINES_WAREHOUSES",
+        "relationship:PRODUCTS_SUPPLIERS",
+        "relationship:WAREHOUSES_SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:ORDER_TOTAL",
+      "kind": "base",
+      "definition_hash": "f77ace7cf979272b3c4fb6a9a9ea1a0288246fbabce5e25dc766a700cd61bd2b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.STORE_ID",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID",
+        "relationship:CUSTOMERS_STORES",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:PERSON_COUNT",
+      "kind": "base",
+      "definition_hash": "4acdd28e9e154c77a2dd3d16a8d6f837fc52488343f57831638bf285ec407ab3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PEOPLE",
+        "dataset:TEAMS",
+        "field:PEOPLE.PERSON_ID",
+        "field:PEOPLE.TEAM_ID",
+        "field:TEAMS.REGION",
+        "field:TEAMS.TEAM_ID",
+        "relationship:PEOPLE_TEAMS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.people",
+          "column": "person_id"
+        },
+        {
+          "source": "shop.people",
+          "column": "team_id"
+        },
+        {
+          "source": "shop.teams",
+          "column": "region"
+        },
+        {
+          "source": "shop.teams",
+          "column": "team_id"
+        }
+      ],
+      "security_policies": [
+        "TEAMS.TEAMS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "kind": "base",
+      "definition_hash": "81bf89b347f9e9809c60276d0edb201da765f469a2840b924dbcd1668569f067",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS",
+        "dataset:ZONES",
+        "field:VISITS.VISIT_ID",
+        "field:VISITS.ZONE_CODE",
+        "field:ZONES.REGION",
+        "field:ZONES.ZONE_CODE",
+        "relationship:VISITS_ZONES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "zone_code"
+        },
+        {
+          "source": "shop.zones",
+          "column": "region"
+        },
+        {
+          "source": "shop.zones",
+          "column": "zone_code"
+        }
+      ],
+      "security_policies": [
+        "ZONES.ZONES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:CITIES.CITIES_CITY_SCOPE",
+      "definition_hash": "eb5878b6a97aa70d51f85e61fc492bed5af3a44c710f7379aea9bdbe5fe2bbeb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CITIES",
+        "field:CITIES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.cities",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:STORES.STORES_REGION_SCOPE",
+      "definition_hash": "4451c205c5c5f48029fdc783126e7873a2e377184abf44c8b32e2afd7caef018",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SUPPLIERS.SUPPLIERS_REGION_SCOPE",
+      "definition_hash": "d92da8f50be2c114b3e08655377b3b6c05b3fcf9ed611de4ad9b6dd7620fe827",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:TEAMS.TEAMS_REGION_SCOPE",
+      "definition_hash": "f6b8c280709004d0b6a48221220a3e191a0779c0b5e716cd1fa547804fe6d6db",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEAMS",
+        "field:TEAMS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.teams",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:VENUES.VENUES_OPENED_SCOPE",
+      "definition_hash": "51347c2de846c1b8526722f7626e7db1d376a0f78899c2716004766297668ec7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VENUES",
+        "field:VENUES.OPENED_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.venues",
+          "column": "opened_on"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:ZONES.ZONES_REGION_SCOPE",
+      "definition_hash": "7d3cc82f0aa04d23500da5273eef37eef232020a936e314059e01e2d482bea03",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ZONES",
+        "field:ZONES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.zones",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

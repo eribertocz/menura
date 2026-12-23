@@ -20,8 +20,6 @@ pub(crate) use output::{ContextMetric, ContextMetrics};
 
 use depth::{nested_context_problem, read_metrics, running_total_problem};
 
-use std::collections::{HashMap, HashSet};
-
 use menura_contracts::types::audit_record::OssieFormat;
 use menura_model::expression::{Expression, Reference};
 
@@ -30,6 +28,7 @@ use super::walk::metric_aggregates;
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::context::ContextDeclaration;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Problems, report_at};
+use crate::hashing::{HashMap, HashSet};
 use crate::names::Name;
 use crate::outline::{DatasetOutline, DeclaredName, ElementOutline, outline};
 use crate::pointer::{JsonPointer, position};
@@ -112,7 +111,7 @@ pub(crate) fn resolve_context_references(
 fn first_by_name<'model, Element>(
     named: impl Iterator<Item = (&'model Option<DeclaredName<'model>>, Element)>,
 ) -> HashMap<&'model Name, Element> {
-    let mut found = HashMap::new();
+    let mut found = HashMap::default();
     for (name, element) in named {
         if let Some(name) = name {
             found.entry(&name.name).or_insert(element);

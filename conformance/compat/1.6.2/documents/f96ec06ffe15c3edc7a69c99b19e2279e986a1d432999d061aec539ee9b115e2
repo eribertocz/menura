@@ -1,0 +1,64 @@
+{
+  "contract": "menura.audit_record",
+  "contract_version": "1.3.0",
+  "subject": "partial-state-analyst",
+  "inputs": {
+    "model": "401727b070e38d4c4bc7bfbaa6a4d8a593786b4ecfd72c1fc4c2ef21ccbb65fc",
+    "catalog_schema": "bc266e5de1d5db6ad88fe9adae623d19a03b5e650c2da3551da0ab204d880cf8",
+    "catalog_state": "6c1950c2a313d106b1ea64defb5a3eeffd8ea739f438eb542b70a2699416d535",
+    "query": "9686b0bc0d22f4e7bf4e374b2eaf9a43e926aa7274e0811b1287bdf3dd6a4b17",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286"
+  },
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "outcome": {
+    "plan_hash": "10f119e26f714a3402779d46be7792484f85a87fccac423ea5aaf3bd772b8ac7"
+  },
+  "authorization": [
+    {
+      "object": "dataset:ORDERS",
+      "decision": "granted",
+      "rule": "access:roles"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "decision": "granted",
+      "rule": "no_field_restriction"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "decision": "granted",
+      "rule": "metric_components"
+    }
+  ],
+  "row_policies": [],
+  "decisions": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "load_options": {
+    "grant_authenticated_to_all": false,
+    "ossie_format": "release",
+    "namespace": "menura",
+    "data_source": "conformance:catalog"
+  },
+  "compile_options": {
+    "dialect": "duckdb"
+  },
+  "contract_versions": {
+    "catalog_schema": "1.1.0",
+    "catalog_state": "1.1.0",
+    "model": "0.1.1",
+    "query": "1.1.0",
+    "security_context": "1.1.0"
+  }
+}

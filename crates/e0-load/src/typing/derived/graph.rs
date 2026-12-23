@@ -1,8 +1,7 @@
 //! The graph of the metrics that derived and context metrics read (E0G-5.1, DER-5.1.4,
 //! CTX-5.1.5): its cycles and, when it has none, its topological order.
 
-use std::collections::HashMap;
-
+use crate::hashing::HashMap;
 use crate::pointer::JsonPointer;
 use crate::read::Location;
 use crate::references::context::ContextMetric;

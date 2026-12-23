@@ -16,6 +16,7 @@ mod canonical;
 mod elements;
 mod error;
 mod explanation;
+mod hashing;
 mod joins;
 mod json_names;
 mod model_elements;

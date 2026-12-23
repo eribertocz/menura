@@ -139,6 +139,11 @@ impl ToDatePlan {
 }
 
 impl ToDateStep {
+    /// The column of the time value the step reads.
+    pub(crate) fn dimension(&self) -> &ColumnName {
+        &self.dimension
+    }
+
     /// The `ToDate` of `input`, whose origin is `origin`: its output is the columns of `input`,
     /// then t, of the type of the time value and never NULL (E4-3.15).
     ///

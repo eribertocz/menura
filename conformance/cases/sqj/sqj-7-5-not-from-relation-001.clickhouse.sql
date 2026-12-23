@@ -103,10 +103,7 @@ WITH
   ),
   "menura_16_join" AS (
     SELECT
-      "CUSTOMER_ID",
-      "ORDER_ID",
       "C.CREDIT_LIMIT",
-      "C.ID",
       "C.REGION",
       "C.menura.row_identity"
     FROM "menura_13_semijoin"
@@ -114,12 +111,8 @@ WITH
   ),
   "menura_17_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "ORDER_ID",
       "C.CREDIT_LIMIT",
-      "C.ID",
-      "C.REGION",
-      "C.menura.row_identity"
+      "C.REGION"
     FROM "menura_16_join"
     WHERE "C.menura.row_identity" IS NOT NULL
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "C.REGION", "C.menura.row_identity") = 1

@@ -21,12 +21,11 @@ fn explain_default(handle: &Handle, query: &str, context: &str) -> CompileResult
 
 /// The compiled plan `compiled` as `explain` must return it (PLN-8.1).
 fn explained(compiled: CompiledPlanDocument) -> CompiledPlanDocument {
-    CompiledPlanDocument {
-        contract: CompiledPlanContract::Explanation,
-        sql: String::new(),
-        parameters: Vec::new(),
-        ..compiled
-    }
+    let mut explained = compiled;
+    explained.contract = CompiledPlanContract::Explanation;
+    explained.sql = String::new();
+    explained.parameters = Vec::new();
+    explained
 }
 
 #[test]

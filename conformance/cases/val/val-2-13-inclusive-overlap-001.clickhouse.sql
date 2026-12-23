@@ -9,10 +9,10 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "VISIT_TIER.CUSTOMER_ID",
-      "tier" AS "VISIT_TIER.TIER",
-      "tier_from" AS "VISIT_TIER.TIER_FROM",
-      "tier_to" AS "VISIT_TIER.TIER_TO"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "tier" AS "J1.TIER",
+      "tier_from" AS "J1.TIER_FROM",
+      "tier_to" AS "J1.TIER_TO"
     FROM "shop"."customer_tiers"
   ),
   "menura_3_rows" AS (
@@ -31,13 +31,13 @@ WITH
       "menura_row"."VISIT_ID" AS "VISIT_ID",
       "menura_row"."menura.row_identity" AS "menura.row_identity",
       "menura_row"."menura.row" AS "menura.row",
-      "menura_version"."VISIT_TIER.CUSTOMER_ID" AS "VISIT_TIER.CUSTOMER_ID",
-      "menura_version"."VISIT_TIER.TIER" AS "VISIT_TIER.TIER",
-      "menura_version"."VISIT_TIER.TIER_FROM" AS "VISIT_TIER.TIER_FROM",
-      "menura_version"."VISIT_TIER.TIER_TO" AS "VISIT_TIER.TIER_TO",
-      CASE WHEN "menura_version"."VISIT_TIER.TIER_FROM" IS NOT NULL AND "menura_version"."VISIT_TIER.TIER_FROM" <= "menura_row"."VISITED_AT" AND ("menura_version"."VISIT_TIER.TIER_TO" IS NULL OR "menura_row"."VISITED_AT" <= "menura_version"."VISIT_TIER.TIER_TO") THEN 1 ELSE 0 END AS "menura.covers"
+      "menura_version"."J1.CUSTOMER_ID" AS "J1.CUSTOMER_ID",
+      "menura_version"."J1.TIER" AS "J1.TIER",
+      "menura_version"."J1.TIER_FROM" AS "J1.TIER_FROM",
+      "menura_version"."J1.TIER_TO" AS "J1.TIER_TO",
+      CASE WHEN "menura_version"."J1.TIER_FROM" IS NOT NULL AND "menura_version"."J1.TIER_FROM" <= "menura_row"."VISITED_AT" AND ("menura_version"."J1.TIER_TO" IS NULL OR "menura_row"."VISITED_AT" <= "menura_version"."J1.TIER_TO") THEN 1 ELSE 0 END AS "menura.covers"
     FROM "menura_3_rows" AS "menura_row"
-    LEFT JOIN "menura_2_scan" AS "menura_version" ON "menura_row"."CUSTOMER_ID" = "menura_version"."VISIT_TIER.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" AS "menura_version" ON "menura_row"."CUSTOMER_ID" = "menura_version"."J1.CUSTOMER_ID"
   ),
   "menura_5_covered" AS (
     SELECT
@@ -45,10 +45,10 @@ WITH
       "VISITED_AT",
       "VISIT_ID",
       "menura.row_identity",
-      "VISIT_TIER.CUSTOMER_ID",
-      "VISIT_TIER.TIER",
-      "VISIT_TIER.TIER_FROM",
-      "VISIT_TIER.TIER_TO",
+      "J1.CUSTOMER_ID",
+      "J1.TIER",
+      "J1.TIER_FROM",
+      "J1.TIER_TO",
       "menura.covers",
       MAX("menura.covers") OVER (PARTITION BY "menura.row") AS "menura.covered",
       ROW_NUMBER() OVER (PARTITION BY "menura.row") AS "menura.rank"
@@ -56,33 +56,22 @@ WITH
   ),
   "menura_6_join" AS (
     SELECT
-      "CUSTOMER_ID",
-      "VISITED_AT",
       "VISIT_ID",
       "menura.row_identity",
-      CASE WHEN "menura.covers" = 1 THEN "VISIT_TIER.CUSTOMER_ID" ELSE NULL END AS "VISIT_TIER.CUSTOMER_ID",
-      CASE WHEN "menura.covers" = 1 THEN "VISIT_TIER.TIER" ELSE NULL END AS "VISIT_TIER.TIER",
-      CASE WHEN "menura.covers" = 1 THEN "VISIT_TIER.TIER_FROM" ELSE NULL END AS "VISIT_TIER.TIER_FROM",
-      CASE WHEN "menura.covers" = 1 THEN "VISIT_TIER.TIER_TO" ELSE NULL END AS "VISIT_TIER.TIER_TO"
+      CASE WHEN "menura.covers" = 1 THEN "J1.TIER" ELSE NULL END AS "J1.TIER"
     FROM "menura_5_covered"
     WHERE "menura.covers" = 1 OR ("menura.covered" = 0 AND "menura.rank" = 1)
   ),
   "menura_7_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "VISITED_AT",
       "VISIT_ID",
-      "menura.row_identity",
-      "VISIT_TIER.CUSTOMER_ID",
-      "VISIT_TIER.TIER",
-      "VISIT_TIER.TIER_FROM",
-      "VISIT_TIER.TIER_TO"
+      "J1.TIER"
     FROM "menura_6_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "VISIT_TIER.TIER", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.TIER", "menura.row_identity") = 1
   ),
   "menura_8_aggregate" AS (
     SELECT
-      "VISIT_TIER.TIER" AS "dimension_1",
+      "J1.TIER" AS "dimension_1",
       accurateCast(coalesce(count("VISIT_ID"), 0), 'Nullable(Int64)') AS "metric_1_component_1"
     FROM "menura_7_deduplicate"
     GROUP BY 1

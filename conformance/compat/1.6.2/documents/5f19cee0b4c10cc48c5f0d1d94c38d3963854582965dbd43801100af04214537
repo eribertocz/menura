@@ -1,0 +1,78 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "2a85bfd277ab877616250bb81d3f994ce2656e232e554fbeb1ce97462e01e45d",
+  "new_model_hash": "ffe9336bd4d5454b731da7ab048df086970fafd8d395f27adef5eb1da06b79f0",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMER_TIERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_ANY",
+      "change": "added"
+    },
+    {
+      "object": "relationship:VISIT_TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "changed"
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

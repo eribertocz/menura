@@ -1,0 +1,138 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"quantity\" AS \"QUANTITY\",\n      \"region\" AS \"REGION\",\n      \"sale_id\" AS \"SALE_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"QUANTITY\",\n      \"REGION\",\n      \"SALE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_1_component_1\",\n      CAST(SUM(\"QUANTITY\") AS HUGEINT) AS \"metric_1_component_2\",\n      CAST(COUNT(\"SALE_ID\") AS BIGINT) AS \"metric_2_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"metric_1_component_2\" AS \"metric_1_component_2\",\n      \"metric_2_component_1\" AS \"metric_2_component_1\"\n    FROM \"menura_3_aggregate\"\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      CAST(CASE WHEN CAST(\"metric_1_component_2\" AS DOUBLE) = 0 THEN NULL ELSE CAST(CAST(\"metric_1_component_1\" AS DOUBLE) AS DOUBLE) / CAST(\"metric_1_component_2\" AS DOUBLE) END AS DOUBLE) AS \"per_unit\",\n      \"dimension_1\" AS \"region\",\n      CAST(CAST(CAST(coalesce(CAST(\"metric_2_component_1\" AS BIGINT), CAST(CAST($1 AS BIGINT) AS BIGINT)) AS BIGINT) AS HUGEINT) * CAST(CAST($2 AS BIGINT) AS HUGEINT) AS HUGEINT) AS \"doubled\"\n    FROM \"menura_4_project\"\n  ),\n  \"menura_6_sort\" AS (\n    SELECT\n      \"per_unit\",\n      \"region\",\n      \"doubled\"\n    FROM \"menura_5_project\"\n    ORDER BY \"region\" ASC NULLS LAST\n  )\nSELECT\n  \"per_unit\",\n  \"region\",\n  \"doubled\"\nFROM \"menura_6_sort\"\nORDER BY \"region\" ASC NULLS LAST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 0
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 2
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "per_unit",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "doubled",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "29cb24364f124733ab7a07ec2bf44f329e4deb7c2fd0e1f0c15dd4b0fed8120a",
+    "plan_hash": "47e0b61f80dbbff23d5c30d442a8af41081f2a69da19fe211f5292334b373c6e",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "per_unit",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.QUANTITY",
+        "metric:TOTAL_AMOUNT",
+        "metric:TOTAL_QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "doubled",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,15 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "ECAT-01",
+      "message": "the member `comment` is not allowed",
+      "location": {
+        "document": "catalog_schema",
+        "pointer": "/relations/1/comment"
+      }
+    }
+  ],
+  "warnings": []
+}

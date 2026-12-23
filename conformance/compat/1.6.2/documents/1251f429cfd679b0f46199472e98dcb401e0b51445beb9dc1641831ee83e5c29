@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0D-02",
+      "message": "the catalog schema describes no relation with the source `shop.returns`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/source",
+        "line": 10,
+        "column": 17
+      }
+    }
+  ],
+  "warnings": []
+}

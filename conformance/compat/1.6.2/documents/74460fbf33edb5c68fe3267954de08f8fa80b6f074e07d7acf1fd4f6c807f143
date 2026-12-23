@@ -1,0 +1,58 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "535f4e8abbae2488b6949b482fc33a785797c1d28b65397157411722993c244c",
+  "new_model_hash": "742329a3f30b516dcec8cde8fbdd80d4ded63626bbc2cb2fe9b3efd5eb219e9f",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS_MONTHLY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    }
+  ]
+}

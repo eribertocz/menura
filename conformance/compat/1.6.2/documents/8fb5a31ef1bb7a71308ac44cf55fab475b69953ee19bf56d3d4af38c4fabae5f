@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_EMPTY_AGGREGATION_QUERY",
+      "message": "the query has no dimensions and no metrics; request at least one",
+      "location": {
+        "document": "query",
+        "pointer": "/query"
+      }
+    }
+  ],
+  "warnings": []
+}

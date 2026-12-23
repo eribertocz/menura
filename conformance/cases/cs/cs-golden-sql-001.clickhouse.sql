@@ -19,9 +19,7 @@ WITH
   "menura_3_filter" AS (
     SELECT
       "CHANNEL",
-      "QUANTITY",
-      "SALE_ID",
-      "VOIDED"
+      "SALE_ID"
     FROM "menura_2_filter"
     WHERE "QUANTITY" >= {p2:Int64}
   ),

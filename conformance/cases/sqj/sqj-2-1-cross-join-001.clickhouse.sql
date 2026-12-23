@@ -64,7 +64,6 @@ WITH
   ),
   "menura_10_join" AS (
     SELECT
-      "DEPTNO",
       "SAL",
       "menura.row_identity",
       "G.GRADE",
@@ -76,25 +75,15 @@ WITH
   ),
   "menura_11_filter" AS (
     SELECT
-      "DEPTNO",
-      "SAL",
       "menura.row_identity",
       "G.GRADE",
-      "G.HISAL",
-      "G.LOSAL",
       "G.menura.row_identity"
     FROM "menura_10_join"
     WHERE "SAL" BETWEEN "G.LOSAL" AND "G.HISAL"
   ),
   "menura_12_deduplicate" AS (
     SELECT
-      "DEPTNO",
-      "SAL",
-      "menura.row_identity",
-      "G.GRADE",
-      "G.HISAL",
-      "G.LOSAL",
-      "G.menura.row_identity"
+      "G.GRADE"
     FROM "menura_11_filter"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "G.GRADE", "menura.row_identity") = 1
   ),
@@ -107,13 +96,7 @@ WITH
   ),
   "menura_14_deduplicate" AS (
     SELECT
-      "DEPTNO",
-      "SAL",
-      "menura.row_identity",
-      "G.GRADE",
-      "G.HISAL",
-      "G.LOSAL",
-      "G.menura.row_identity"
+      "G.GRADE"
     FROM "menura_11_filter"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "G.GRADE", "G.menura.row_identity") = 1
   ),

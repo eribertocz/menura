@@ -2,13 +2,14 @@
 //! from the metric's single home dataset (ADD-5.1.6). The home dataset of a dataset metric of
 //! the development format is its own dataset (E0G-1.4).
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 
 use super::home_datasets::home_datasets;
 use super::output::Relationships;
 use super::reach::Model;
 use crate::extensions::additivity::{AdditivityDeclaration, FieldReference};
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions};
+use crate::hashing::HashSet;
 use crate::names::Name;
 use crate::outline::outline;
 use crate::pointer::JsonPointer;

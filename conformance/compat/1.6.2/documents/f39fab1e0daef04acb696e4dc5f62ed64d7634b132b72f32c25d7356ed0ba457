@@ -1,0 +1,28 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-04",
+      "message": "the dataset already has an entry of the compiler; an object has at most one",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/1",
+        "line": 22,
+        "column": 13
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-02",
+      "message": "the entry uses the former namespace `semantic_compiler`; it is read as ours until 1.0.0, so write `\"namespace\": \"menura\"` instead",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/1/data",
+        "line": 23,
+        "column": 19
+      }
+    }
+  ]
+}

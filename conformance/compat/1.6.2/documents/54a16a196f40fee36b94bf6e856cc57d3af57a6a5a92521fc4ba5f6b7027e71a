@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0A-04",
+      "message": "the mapping repeats this key",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 17,
+        "column": 13
+      }
+    }
+  ],
+  "warnings": []
+}

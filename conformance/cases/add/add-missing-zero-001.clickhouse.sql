@@ -9,8 +9,8 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "category" AS "BALANCES_CUSTOMERS.CATEGORY",
-      "customer_id" AS "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "category" AS "J1.CATEGORY",
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_3_join" AS (
@@ -19,10 +19,9 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."BALANCES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID"
   ),
   "menura_4_filter" AS (
     SELECT
@@ -30,8 +29,7 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_3_join"
     WHERE ("PERIOD" >= {p1:Date32}) AND ("PERIOD" <= {p2:Date32})
   ),
@@ -41,10 +39,9 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_4_filter"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "BALANCES_CUSTOMERS.CATEGORY", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.CATEGORY", "menura.row_identity") = 1
   ),
   "menura_6_scan" AS (
     SELECT
@@ -97,8 +94,8 @@ WITH
   ),
   "menura_13_scan" AS (
     SELECT
-      "category" AS "BALANCES_CUSTOMERS.CATEGORY",
-      "customer_id" AS "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "category" AS "J1.CATEGORY",
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_14_join" AS (
@@ -106,24 +103,22 @@ WITH
       "BALANCE",
       "CUSTOMER_ID",
       "PERIOD",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_12_project"
-    LEFT JOIN "menura_13_scan" ON "menura_12_project"."CUSTOMER_ID" = "menura_13_scan"."BALANCES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_13_scan" ON "menura_12_project"."CUSTOMER_ID" = "menura_13_scan"."J1.CUSTOMER_ID"
   ),
   "menura_15_filter" AS (
     SELECT
       "BALANCE",
       "CUSTOMER_ID",
       "PERIOD",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_14_join"
     WHERE ("PERIOD" >= {p1:Date32}) AND ("PERIOD" <= {p2:Date32})
   ),
   "menura_16_values" AS (
     SELECT
-      "BALANCES_CUSTOMERS.CATEGORY" AS "dimension_1",
+      "J1.CATEGORY" AS "dimension_1",
       "CUSTOMER_ID" AS "entity_1",
       toDate32(toStartOfMonth("PERIOD")) AS "menura.period",
       minOrNull("BALANCE") AS "metric_1_component_1"
@@ -157,7 +152,7 @@ WITH
   ),
   "menura_20_added" AS (
     SELECT
-      "BALANCES_CUSTOMERS.CATEGORY" AS "dimension_1",
+      "J1.CATEGORY" AS "dimension_1",
       "CUSTOMER_ID" AS "entity_1",
       toDate32(toStartOfMonth("PERIOD")) AS "menura.period"
     FROM "menura_15_filter"

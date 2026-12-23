@@ -14,7 +14,7 @@ use crate::hash::Sha256Hash;
 
 pub use integrity_checks::{
     Binding, BoundParameter, BuildQuery, CheckKind, CheckParameter, IntegrityCheck,
-    IntegrityChecksContract, IntegrityChecksDocument, TextLogicalType,
+    IntegrityChecksContract, IntegrityChecksDocument, IntegrityChecksMembers, TextLogicalType,
 };
 
 /// The `contract` value `menura.model_description`, or its former name (CON-0.5).
@@ -31,6 +31,7 @@ pub enum ModelDescriptionContract {
 /// What one security context may ask of one model (DSC-2).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct ModelDescriptionDocument {
     /// `menura.model_description`, or its former name.
     pub contract: ModelDescriptionContract,
@@ -51,6 +52,54 @@ pub struct ModelDescriptionDocument {
     /// 1.2.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<Capabilities>,
+}
+
+/// The members of [`ModelDescriptionDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct ModelDescriptionMembers {
+    /// `menura.model_description`, or its former name.
+    pub contract: ModelDescriptionContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// Model the description is valid for.
+    pub model_hash: Sha256Hash,
+    /// Security context the description is valid for.
+    pub security_fingerprint: Sha256Hash,
+    /// Authorized datasets.
+    pub datasets: Vec<DescribedDataset>,
+    /// Authorized metrics.
+    pub metrics: Vec<DescribedMetric>,
+    /// Dataset pairs with more than one path.
+    pub ambiguous_paths: Option<Vec<AmbiguousPath>>,
+    /// The capability profile of the compiler release (DSC-4); absent before contract version
+    /// 1.2.0.
+    pub capabilities: Option<Capabilities>,
+}
+
+impl From<ModelDescriptionMembers> for ModelDescriptionDocument {
+    fn from(members: ModelDescriptionMembers) -> Self {
+        let ModelDescriptionMembers {
+            contract,
+            contract_version,
+            model_hash,
+            security_fingerprint,
+            datasets,
+            metrics,
+            ambiguous_paths,
+            capabilities,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            model_hash,
+            security_fingerprint,
+            datasets,
+            metrics,
+            ambiguous_paths,
+            capabilities,
+        }
+    }
 }
 
 /// The `ai_context` member of a described dataset, field or metric.

@@ -23,6 +23,7 @@ pub use call::{CallValue, Document, WrapperCall};
 pub use case_calls::{calls_of_cases, usage_probes};
 pub use cli_form::{CliForm, CliOutput};
 pub use difference::{LineDifference, Mismatch, first_difference};
+pub(crate) use digests::sha256;
 pub use digests::{OutputDigest, digest_differences, write_digests};
 pub use error::ParityError;
 pub use expected::{Expected, ExpectedOutput, expected_result};
