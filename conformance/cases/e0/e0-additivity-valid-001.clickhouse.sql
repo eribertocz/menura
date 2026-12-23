@@ -21,33 +21,28 @@ WITH
   ),
   "menura_4_scan" AS (
     SELECT
-      "category" AS "DEBT_CUSTOMERS.CATEGORY",
-      "customer_id" AS "DEBT_CUSTOMERS.CUSTOMER_ID"
+      "category" AS "J1.CATEGORY",
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_5_join" AS (
     SELECT
       "BALANCE",
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "DEBT_CUSTOMERS.CATEGORY",
-      "DEBT_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_3_scan"
-    LEFT JOIN "menura_4_scan" ON "menura_3_scan"."CUSTOMER_ID" = "menura_4_scan"."DEBT_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_4_scan" ON "menura_3_scan"."CUSTOMER_ID" = "menura_4_scan"."J1.CUSTOMER_ID"
   ),
   "menura_6_deduplicate" AS (
     SELECT
       "BALANCE",
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "DEBT_CUSTOMERS.CATEGORY",
-      "DEBT_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_5_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "DEBT_CUSTOMERS.CATEGORY", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.CATEGORY", "menura.row_identity") = 1
   ),
   "menura_7_aggregate" AS (
     SELECT
-      "DEBT_CUSTOMERS.CATEGORY" AS "dimension_1",
+      "J1.CATEGORY" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("BALANCE")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_6_deduplicate"
     GROUP BY 1

@@ -15,8 +15,6 @@
 
 pub(super) mod structure;
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::Reference;
 use menura_model::internal_model::ValidToBound;
@@ -25,6 +23,7 @@ use super::output::{ElementKind, Typing};
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::populations::{PopulationMode, parse_open_end};
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Population, per_entry};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;

@@ -8,30 +8,27 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "date_key" AS "ORDERS_SHIP_DATE.DATE_KEY"
+      "date_key" AS "J1.DATE_KEY"
     FROM "shop"."calendar"
   ),
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "SHIP_DATE",
       "menura.row_identity",
-      "ORDERS_SHIP_DATE.DATE_KEY"
+      "J1.DATE_KEY"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."SHIP_DATE" = "menura_2_scan"."ORDERS_SHIP_DATE.DATE_KEY"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."SHIP_DATE" = "menura_2_scan"."J1.DATE_KEY"
   ),
   "menura_4_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "SHIP_DATE",
-      "menura.row_identity",
-      "ORDERS_SHIP_DATE.DATE_KEY"
+      "J1.DATE_KEY"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_SHIP_DATE.DATE_KEY", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.DATE_KEY", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "ORDERS_SHIP_DATE.DATE_KEY" AS "dimension_1",
+      "J1.DATE_KEY" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("AMOUNT")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

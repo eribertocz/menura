@@ -18,8 +18,6 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "CHANNEL",
-      "QUANTITY",
       "REGION",
       "SALE_ID"
     FROM "menura_2_filter"

@@ -1,5 +1,7 @@
 //! The `Scan` of the home dataset (E4-4.0a) and of each join instance (E4-4.0c).
 
+use std::collections::BTreeSet;
+
 use menura_contracts::normalize_unquoted_identifier;
 use menura_contracts::types::catalog::{CatalogSchemaDocument, RelationSchema};
 use menura_contracts::types::common::{IntegerBits, LogicalType};
@@ -83,14 +85,12 @@ pub(crate) fn instance_scan(
 ) -> Result<PlanNode, PlanError> {
     let origin = Origin::Model(dataset.location.clone());
     let fail = |violation| PlanError::invariant(violation, &origin);
+    let wanted: BTreeSet<&str> = read.iter().map(NormalizedName::as_str).collect();
     let fields: Vec<&NormalizedName> = dataset
         .fields
         .iter()
         .map(|field| &field.name)
-        .filter(|name| {
-            let column = prefix.column(name.as_str());
-            read.iter().any(|wanted| wanted.as_str() == column.as_str())
-        })
+        .filter(|name| wanted.contains(prefix.column(name.as_str()).as_str()))
         .collect();
     let mut columns = field_columns(dataset, &fields, |name| prefix.column(name)).map_err(fail)?;
     let source = prefix.column(&source_prefix(dataset));
@@ -164,10 +164,11 @@ fn field_columns(
     read: &[&NormalizedName],
     column_name: impl Fn(&str) -> ColumnName,
 ) -> Result<Vec<SchemaColumn>, InvariantViolation> {
+    let read: BTreeSet<&NormalizedName> = read.iter().copied().collect();
     dataset
         .fields
         .iter()
-        .filter(|field| read.contains(&&field.name))
+        .filter(|field| read.contains(&field.name))
         .map(|field| {
             let typed = field
                 .typed

@@ -70,21 +70,14 @@ WITH
   ),
   "menura_11_join" AS (
     SELECT
-      "DEPTNO",
       "menura.row_identity",
-      "D.DEPTNO",
-      "D.DNAME",
-      "D.LOC"
+      "D.DNAME"
     FROM "menura_8_semijoin"
     LEFT JOIN "menura_10_filter" ON "DEPTNO" = "D.DEPTNO"
   ),
   "menura_12_deduplicate" AS (
     SELECT
-      "DEPTNO",
-      "menura.row_identity",
-      "D.DEPTNO",
-      "D.DNAME",
-      "D.LOC"
+      "D.DNAME"
     FROM "menura_11_join"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "D.DNAME", "menura.row_identity") = 1
   ),

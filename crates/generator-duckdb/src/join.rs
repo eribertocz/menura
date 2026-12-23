@@ -11,7 +11,7 @@ use crate::coverage::{CoverageSide, coverage_conditions};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::join_keys::{KeySide, key_equality};
-use crate::steps::{StepWriter, WrittenNode, error};
+use crate::steps::{EMPTY_STEP_ITEM, StepWriter, WrittenNode, error};
 
 /// The inputs of a `Join` node (E4-3.2).
 #[derive(Debug, Clone, Copy)]
@@ -71,7 +71,7 @@ impl<'input> StepWriter<'input> {
     }
 
     /// The steps of `left`, then of `right` (E6-4.12), then the step that selects every column
-    /// of `node` from them, joined on the key pairs and, along a temporal relationship, on the
+    /// of `node` that later nodes read (E6-4.14) from them, joined on the key pairs and, along a temporal relationship, on the
     /// coverage of the row's `from_time` (VAL-2.8, VAL-2.22): a row with k covering versions
     /// gives k rows, and under `left` a row with none gives one row whose right columns are
     /// NULL. A column of the right side of a left join is nullable (PLN-1).
@@ -93,12 +93,16 @@ impl<'input> StepWriter<'input> {
         }
         let (left_step, right_step) = self.join_sides(left, right, right_prefix)?;
         self.parameters.start_node(node.origin());
-        let items = node
+        let mut items = node
             .schema()
             .columns()
             .iter()
+            .filter(|column| self.carried.carries(node, &column.name))
             .map(|column| joined_item(node, left.schema(), right.schema(), kind, column))
             .collect::<Result<Vec<_>, _>>()?;
+        if items.is_empty() {
+            items.push(EMPTY_STEP_ITEM.to_owned());
+        }
         let conditions = join_conditions(node, join, &left_step.name, &right_step.name)?;
         let keyword = match kind {
             JoinKind::Left => "LEFT JOIN",
@@ -173,9 +177,7 @@ fn key_column<'input>(
     name: &ColumnName,
 ) -> Result<KeyColumn<'input>, GenerateError> {
     let column = schema
-        .columns()
-        .iter()
-        .find(|column| &column.name == name)
+        .column(name.as_str())
         .ok_or_else(|| error(InvariantViolation::UnknownColumn, node))?;
     Ok(KeyColumn {
         sql: format!("{step}.{}", quote(name.as_str())),

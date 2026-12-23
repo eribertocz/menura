@@ -1073,7 +1073,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Write the diff of the Rust files against the base commit
+      - name: Write the diff of the Rust files of the mutation scope against the base commit (T15)
         id: diff
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -1087,16 +1087,19 @@ jobs:
           # The merge commit checked out against its first parent, the `main` it was built on: the
           # event's base SHA can be an older `main`, whose later changes would enter the diff, and
           # the line numbers match the mutated tree.
-          git diff HEAD^1 HEAD -- '*.rs' > "$RUNNER_TEMP/rust.diff"
+          git diff HEAD^1 HEAD -- '*.rs' > "$RUNNER_TEMP/changed.diff"
+          # Only the changed code inside the mutation scope is mutated (T15).
+          python3 -I scripts/ci/scope_diff.py "$RUNNER_TEMP/changed.diff" "$RUNNER_TEMP/rust.diff"
           if [ -s "$RUNNER_TEMP/rust.diff" ]; then
             echo "rust=true" >> "$GITHUB_OUTPUT"
           else
-            echo "The pull request changes no Rust file: no work (CI-7.3)."
+            echo "The pull request changes no Rust file of the mutation scope: no work (CI-7.3)."
             echo "rust=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Test the check, the security scope and the tool pins
+      - name: Test the check, the security scope, the restricted diff and the tool pins
         run: |
           python3 -m unittest discover -s scripts/ci -p 'test_check_mutants.py' -v
+          python3 -m unittest discover -s scripts/ci -p 'test_scope_diff.py' -v
           python3 -m unittest discover -s scripts/ci -p 'test_fetch_tool.py' -v
       - name: Install the Rust toolchain
         if: steps.diff.outputs.rust == 'true'
@@ -1111,7 +1114,7 @@ jobs:
       - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
         if: steps.diff.outputs.rust == 'true'
         run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
-      - name: Mutate the changed code; each mutant runs cargo test of its crate and just conformance (T15)
+      - name: Mutate the changed code of the mutation scope; each mutant runs cargo test of its crate and just conformance (T15)
         if: steps.diff.outputs.rust == 'true'
         shell: bash
         run: |

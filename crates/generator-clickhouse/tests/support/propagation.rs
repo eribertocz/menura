@@ -267,7 +267,7 @@ pub(crate) fn semi_join_on(
             on,
             None,
             related_all,
-            related_visible,
+            std::sync::Arc::new(related_visible),
         )),
         schema,
         from_model("/semantic_model/0/relationships/0"),

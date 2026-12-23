@@ -4,13 +4,12 @@
 //! dataset metric, whatever its argument, is `E0F-02`: a catalog `source` is never a measure
 //! relation (E0F-2.2, section 4.5).
 
-use std::collections::HashMap;
-
 use menura_model::expression::Reference;
 
 use super::elements::{ElementTypes, column, record};
 use super::output::ElementKind;
 use super::scope::{Relation, Scope};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::DatasetOutline;
 use crate::pointer::JsonPointer;

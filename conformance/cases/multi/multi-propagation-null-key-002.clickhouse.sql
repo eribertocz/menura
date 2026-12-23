@@ -84,9 +84,9 @@ WITH
   ),
   "menura_13_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "name" AS "ORDERS_CUSTOMERS.NAME",
-      "store_id" AS "ORDERS_CUSTOMERS.STORE_ID"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "name" AS "J1.NAME",
+      "store_id" AS "J1.STORE_ID"
     FROM "shop"."customers"
   ),
   "menura_14_scan" AS (
@@ -94,82 +94,62 @@ WITH
       "store_id" AS "STORE_ID"
     FROM "shop"."stores"
   ),
-  "menura_15_scan" AS (
-    SELECT
-      "region" AS "REGION",
-      "store_id" AS "STORE_ID"
-    FROM "shop"."stores"
-  ),
-  "menura_16_filter" AS (
-    SELECT
-      "REGION",
-      "STORE_ID"
-    FROM "menura_15_scan"
-    WHERE (CASE WHEN empty({p1:Array(String)}) THEN FALSE WHEN "REGION" IS NULL THEN NULL WHEN has({p1:Array(String)}, assumeNotNull("REGION")) THEN TRUE WHEN has({p1:Array(String)}, NULL) THEN NULL ELSE FALSE END) AND TRUE
-  ),
-  "menura_17_related" AS (
+  "menura_15_related" AS (
     SELECT
       "STORE_ID" AS "menura.key_1",
       coalesce(count(), 0) AS "menura.rows"
     FROM "menura_14_scan"
     GROUP BY 1
   ),
-  "menura_18_visible" AS (
+  "menura_16_visible" AS (
     SELECT
       "STORE_ID" AS "menura.key_1",
       coalesce(count(), 0) AS "menura.rows"
-    FROM "menura_16_filter"
+    FROM "menura_6_filter"
     GROUP BY 1
   ),
-  "menura_19_semijoin" AS (
+  "menura_17_semijoin" AS (
     SELECT
-      "menura_row"."ORDERS_CUSTOMERS.CUSTOMER_ID" AS "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "menura_row"."ORDERS_CUSTOMERS.NAME" AS "ORDERS_CUSTOMERS.NAME",
-      "menura_row"."ORDERS_CUSTOMERS.STORE_ID" AS "ORDERS_CUSTOMERS.STORE_ID"
+      "menura_row"."J1.CUSTOMER_ID" AS "J1.CUSTOMER_ID",
+      "menura_row"."J1.NAME" AS "J1.NAME",
+      "menura_row"."J1.STORE_ID" AS "J1.STORE_ID"
     FROM "menura_13_scan" AS "menura_row"
-    JOIN "menura_17_related" AS "menura_related" ON "menura_row"."ORDERS_CUSTOMERS.STORE_ID" = "menura_related"."menura.key_1"
-    LEFT JOIN "menura_18_visible" AS "menura_visible" ON "menura_row"."ORDERS_CUSTOMERS.STORE_ID" = "menura_visible"."menura.key_1"
+    JOIN "menura_15_related" AS "menura_related" ON "menura_row"."J1.STORE_ID" = "menura_related"."menura.key_1"
+    LEFT JOIN "menura_16_visible" AS "menura_visible" ON "menura_row"."J1.STORE_ID" = "menura_visible"."menura.key_1"
     WHERE "menura_related"."menura.rows" = "menura_visible"."menura.rows"
   ),
-  "menura_20_join" AS (
+  "menura_18_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.NAME",
-      "ORDERS_CUSTOMERS.STORE_ID"
+      "J1.NAME"
     FROM "menura_12_semijoin"
-    LEFT JOIN "menura_19_semijoin" ON "menura_12_semijoin"."CUSTOMER_ID" = "menura_19_semijoin"."ORDERS_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_17_semijoin" ON "menura_12_semijoin"."CUSTOMER_ID" = "menura_17_semijoin"."J1.CUSTOMER_ID"
   ),
-  "menura_21_deduplicate" AS (
+  "menura_19_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.NAME",
-      "ORDERS_CUSTOMERS.STORE_ID"
-    FROM "menura_20_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_CUSTOMERS.NAME", "menura.row_identity") = 1
+      "J1.NAME"
+    FROM "menura_18_join"
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.NAME", "menura.row_identity") = 1
   ),
-  "menura_22_aggregate" AS (
+  "menura_20_aggregate" AS (
     SELECT
-      "ORDERS_CUSTOMERS.NAME" AS "dimension_1",
+      "J1.NAME" AS "dimension_1",
       CAST(sumOrNull("AMOUNT") AS Nullable(Decimal(38, 2))) AS "metric_1_component_1"
-    FROM "menura_21_deduplicate"
+    FROM "menura_19_deduplicate"
     GROUP BY 1
   ),
-  "menura_23_project" AS (
+  "menura_21_project" AS (
     SELECT
       "dimension_1" AS "name",
       "metric_1_component_1" AS "order_total"
-    FROM "menura_22_aggregate"
+    FROM "menura_20_aggregate"
   )
 SELECT
   "name",
   "order_total"
-FROM "menura_23_project"
+FROM "menura_21_project"
 SETTINGS
   join_use_nulls = 1,
   transform_null_in = 0,

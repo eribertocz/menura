@@ -108,10 +108,7 @@ WITH
   "menura_16_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "ORDER_ID",
       "menura.row_identity",
-      "C.ID",
       "C.REGION"
     FROM "menura_13_semijoin"
     RIGHT JOIN "menura_15_filter" ON "CUSTOMER_ID" = "C.ID"
@@ -119,10 +116,6 @@ WITH
   "menura_17_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "ORDER_ID",
-      "menura.row_identity",
-      "C.ID",
       "C.REGION"
     FROM "menura_16_join"
     WHERE "menura.row_identity" IS NOT NULL

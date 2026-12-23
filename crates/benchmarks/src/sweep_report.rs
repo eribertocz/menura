@@ -1,16 +1,9 @@
 //! The reports of the model-size sweep (R8, R9, R12, R14) and of the memory budget (R11).
 //!
-//! Until shared visible rows and pruning (#945) and the per-handle index (#953), a failing
-//! check fails the build only for the calls of [`SweepCall::is_checked`], `load` and
-//! `q01_dimension_only`: R9 on their instructions and `sql` length, and R11 on the process that
-//! only loads. Every other measure is reported, never failing: R9 of `q03_propagated_policy`,
-//! `q04_star_dimensions` and `q16_chain_end`, R11 of the process that makes every call, R12
-//! and R14. A call that does not run yet is reported as not run: `q16_chain_end` on M(4) and
-//! M(10), `q03_propagated_policy` and `q04_star_dimensions` on M(10), the lattice calls, and so
-//! the process that makes every call on M(10). #945 turns on the checks of
-//! `q03_propagated_policy`, `q04_star_dimensions`, `q16_chain_end` and the lattice in
-//! [`SweepCall::is_checked`] and [`SweepCall::runs_at`], and R11 of the process that makes
-//! every call in [`memory_report`]; #953 turns on R12 in `r12_check`.
+//! Every call of R8 runs at every size, and a failing R9, R11 or R14 check fails the build,
+//! except R9 on the instructions of the lattice query, which R9 reports (see
+//! [`SweepCall::instructions_are_checked`]). Until the per-handle index
+//! (#953), R12 is reported without failing; #953 turns it on in `r12_check`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -21,9 +14,6 @@ use crate::report::Report;
 use crate::sweep_calls::{SweepCall, SweepScope};
 use crate::sweep_processes::{CountedRun, count_sweep, measure_memory};
 use crate::sweep_targets::{r9_range_passes, r9_step_passes, r11_budget, r11_passes, r12_passes};
-
-/// Why a call of R8 is not run before #945 (shared visible rows and pruning).
-const NOT_RUN: &str = "not run until #945";
 
 /// What the sweep measured for one call at one size.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,18 +27,25 @@ pub struct SweepMeasure {
 /// The measures of the sweep, by call and size.
 pub type SweepMeasures = BTreeMap<(SweepCall, SweepSize), SweepMeasure>;
 
-/// Runs one Callgrind process per size, all sizes at once, and checks the measures (see
-/// [`sweep_checks`]). Each process counts only its own calls, so running them together
-/// changes no count; it keeps the sweep within the time of the largest size.
+/// Runs two Callgrind processes per size, one for M(f) and one for L(16f), all at once, and
+/// checks the measures (see [`sweep_checks`]). Each process counts only its own calls, so
+/// running them together changes no count; it keeps the sweep within the time of the largest
+/// size.
 ///
 /// # Errors
 ///
 /// The errors of running the processes.
 pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, BenchmarkError> {
-    let runs: Vec<Result<CountedRun, BenchmarkError>> = std::thread::scope(|scope| {
-        let workers: Vec<_> = SweepSize::ALL
-            .into_iter()
-            .map(|size| scope.spawn(move || count_sweep(executable, size, directory)))
+    let processes: Vec<(SweepSize, SweepScope)> = SweepSize::ALL
+        .into_iter()
+        .flat_map(|size| SweepScope::MEASURED.map(|scope| (size, scope)))
+        .collect();
+    let runs: Vec<Result<CountedRun, BenchmarkError>> = std::thread::scope(|threads| {
+        let workers: Vec<_> = processes
+            .iter()
+            .map(|&(size, scope)| {
+                threads.spawn(move || count_sweep(executable, size, scope, directory))
+            })
             .collect();
         workers
             .into_iter()
@@ -62,7 +59,7 @@ pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, Bench
             .collect()
     });
     let mut measures = SweepMeasures::new();
-    for (size, counted) in SweepSize::ALL.into_iter().zip(runs) {
+    for ((size, _), counted) in processes.into_iter().zip(runs) {
         let counted = counted?;
         for (outcome, instructions) in counted.run.outcomes.iter().zip(counted.instructions) {
             let measure = SweepMeasure {
@@ -77,11 +74,10 @@ pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, Bench
 
 /// The report of the sweep: each measure, then R9 on each pair of consecutive sizes and on
 /// the whole range, for the instructions of every call and the `sql` length of every
-/// compilation. A call of [`SweepCall::runs_at`] with no measure or with zero instructions
-/// fails the build. A failing R9 check fails the build only for a call of
-/// [`SweepCall::is_checked`]; the `sql` length of `q16_chain_end` and of the lattice query is
-/// the R14 check. R12 is reported. A call of R8 that does not run at a size is reported as
-/// not run.
+/// compilation. A call with no measure or with zero instructions at a size fails the build,
+/// and so does a failing check, except R9 on the instructions of a call that
+/// [`SweepCall::instructions_are_checked`] excludes, which is reported; the `sql` length of
+/// `q16_chain_end` and of the lattice query is the R14 check. R12 is reported.
 #[must_use]
 pub fn sweep_checks(measures: &SweepMeasures) -> Report {
     let mut report = Report::default();
@@ -90,14 +86,12 @@ pub fn sweep_checks(measures: &SweepMeasures) -> Report {
             coverage_check(&mut report, measures, call, size);
         }
         let instructions = series(measures, call, |measure| Some(measure.instructions));
-        let rule = "R9";
-        let checked = call.is_checked();
         growth_checks(
             &mut report,
             call,
             ("instructions", "Ir"),
             &instructions,
-            (rule, checked),
+            ("R9", call.instructions_are_checked()),
         );
         if call.compiles() {
             let sql = series(measures, call, |measure| {
@@ -110,13 +104,12 @@ pub fn sweep_checks(measures: &SweepMeasures) -> Report {
             } else {
                 "R9"
             };
-            let checked = checked && !call.sql_length_is_r14();
             growth_checks(
                 &mut report,
                 call,
                 ("sql length", "bytes"),
                 &sql,
-                (rule, checked),
+                (rule, true),
             );
         }
     }
@@ -124,14 +117,10 @@ pub fn sweep_checks(measures: &SweepMeasures) -> Report {
     report
 }
 
-/// Reports `call` at `size` as not run when it does not run there; when it does, a missing
-/// measure or a count of zero instructions fails the build, since a call that ran was measured.
+/// Fails the build when `call` has no measure at `size` or a count of zero instructions there,
+/// since every call runs and is measured at every size.
 fn coverage_check(report: &mut Report, measures: &SweepMeasures, call: SweepCall, size: SweepSize) {
     let name = call_at(call, size);
-    if !call.runs_at(size) {
-        report.not_run("R8", &name, NOT_RUN);
-        return;
-    }
     match measures.get(&(call, size)) {
         None => report.measure("R8", &name, "no measure", false),
         Some(measure) if measure.instructions == 0 => {
@@ -188,25 +177,25 @@ fn growth_checks(
             g.factor()
         );
         let value = format!("{} (limit {})", ratio(cost_g, cost_f), limit(f, g));
-        record(report, rule, &name, &value, passed, checked);
+        record(report, (rule, &name, &value), passed, checked);
     }
     let first = points.iter().find(|(size, _)| *size == SweepSize::One);
     let last = points.iter().find(|(size, _)| *size == SweepSize::Ten);
     if let (Some((_, cost_1)), Some((_, cost_10))) = (first, last) {
         let name = format!("{what} of {}, M(1) to M(10)", call.name());
         let value = format!("{} (limit x12.00)", ratio(*cost_10, *cost_1));
-        record(
-            report,
-            rule,
-            &name,
-            &value,
-            r9_range_passes(*cost_1, *cost_10),
-            checked,
-        );
+        let passed = r9_range_passes(*cost_1, *cost_10);
+        record(report, (rule, &name, &value), passed, checked);
     }
 }
 
-fn record(report: &mut Report, rule: &str, name: &str, value: &str, passed: bool, checked: bool) {
+/// Adds a checked measure, or a reported one when `checked` is false.
+fn record(
+    report: &mut Report,
+    (rule, name, value): (&str, &str, &str),
+    passed: bool,
+    checked: bool,
+) {
     if checked {
         report.measure(rule, name, value, passed);
     } else {
@@ -247,10 +236,10 @@ fn limit(f: SweepSize, g: SweepSize) -> String {
     times(widen(g) * 11, widen(f) * 10)
 }
 
-/// Runs two native processes per size and compares their peak resident set size with R11:
-/// the process that only loads M(f) is checked, the one that makes every call that runs at
-/// that size is reported until #945, and not run on M(10), where not every call runs. The
-/// lattice models are reported as not run.
+/// Runs three native processes per size and checks their peak resident set size with R11: the
+/// process that only loads M(f), the one that makes every call of R8 on M(f), and the one that
+/// compiles the lattice query on L(16f), whose budget also counts the JSON of the load's
+/// diagnostics.
 ///
 /// # Errors
 ///
@@ -258,45 +247,31 @@ fn limit(f: SweepSize, g: SweepSize) -> String {
 pub fn memory_report(executable: &Path) -> Result<Report, BenchmarkError> {
     let mut report = Report::default();
     for size in SweepSize::ALL {
-        for scope in [SweepScope::LoadOnly, SweepScope::AllCalls] {
-            if scope == SweepScope::AllCalls && !every_call_runs(size) {
-                let name = format!("peak memory of every call on M({})", size.factor());
-                report.not_run("R11", &name, NOT_RUN);
-                continue;
-            }
+        for scope in [
+            SweepScope::LoadOnly,
+            SweepScope::ModelCalls,
+            SweepScope::LatticeCalls,
+        ] {
             let (run, peak) = measure_memory(executable, size, scope)?;
-            let budget = r11_budget(run.input_bytes);
+            let budget = r11_budget(run.budgeted_bytes());
             let value = format!("{} MiB (budget {} MiB)", mebibytes(peak), mebibytes(budget));
-            let what = match scope {
-                SweepScope::LoadOnly => "load",
-                SweepScope::AllCalls => "every call",
+            let name = match scope {
+                SweepScope::LoadOnly => format!("peak memory of load on M({})", size.factor()),
+                SweepScope::ModelCalls => {
+                    format!("peak memory of every call on M({})", size.factor())
+                }
+                SweepScope::LatticeCalls => {
+                    format!(
+                        "peak memory of the lattice query on L({})",
+                        size.lattice_layers()
+                    )
+                }
             };
-            let name = format!("peak memory of {what} on M({})", size.factor());
-            let passed = r11_passes(peak, run.input_bytes);
-            record(
-                &mut report,
-                "R11",
-                &name,
-                &value,
-                passed,
-                scope == SweepScope::LoadOnly,
-            );
+            let passed = r11_passes(peak, run.budgeted_bytes());
+            report.measure("R11", &name, &value, passed);
         }
-        report.not_run(
-            "R11",
-            &format!("peak memory of the L({}) process", size.lattice_layers()),
-            NOT_RUN,
-        );
     }
     Ok(report)
-}
-
-/// Whether every compilation of M(f) runs at `size`, so that the process of every call is the
-/// one R11 describes.
-fn every_call_runs(size: SweepSize) -> bool {
-    [SweepCall::PropagatedPolicy, SweepCall::StarDimensions]
-        .into_iter()
-        .all(|call| call.runs_at(size))
 }
 
 fn mebibytes(bytes: u64) -> u64 {

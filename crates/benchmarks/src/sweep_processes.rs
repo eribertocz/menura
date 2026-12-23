@@ -1,5 +1,5 @@
-//! Runs one sweep process per model size: under Callgrind for the instruction counts of
-//! R9, and natively for the peak memory of R11.
+//! Runs the sweep processes of each model size, one for M(f) and one for L(16f): under
+//! Callgrind for the instruction counts of R9, and natively for the peak memory of R11.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,8 +20,9 @@ pub struct CountedRun {
     pub instructions: Vec<u64>,
 }
 
-/// Runs `executable sweep-run <f>` for `size` under Callgrind, collecting only inside the
-/// measured calls and writing one dump after each, in `directory` (R9).
+/// Runs the process of `size` and `scope` (`executable sweep-run <f>` or
+/// `executable lattice-run <f>`) under Callgrind, collecting only inside the measured calls and
+/// writing one dump after each, in `directory` (R9).
 ///
 /// # Errors
 ///
@@ -29,9 +30,14 @@ pub struct CountedRun {
 pub fn count_sweep(
     executable: &Path,
     size: SweepSize,
+    scope: SweepScope,
     directory: &Path,
 ) -> Result<CountedRun, BenchmarkError> {
-    let output_file = directory.join(format!("sweep-{:02}.callgrind", size.factor()));
+    let output_file = directory.join(format!(
+        "{}-{:02}.callgrind",
+        scope.command(),
+        size.factor()
+    ));
     remove_dumps(&output_file)?;
     let output = Command::new("valgrind")
         .arg("--tool=callgrind")
@@ -41,18 +47,18 @@ pub fn count_sweep(
         .arg(format!("--toggle-collect={MEASURED_PATTERN}"))
         .arg(format!("--dump-before={BOUNDARY_PATTERN}"))
         .arg(executable)
-        .args([SweepScope::AllCalls.command(), &size.factor().to_string()])
+        .args([scope.command(), &size.factor().to_string()])
         .output()
         .map_err(|error| BenchmarkError::Io(format!("cannot run valgrind: {error}")))?;
-    let run = child_run(&output, "valgrind sweep-run", size)?.0;
+    let run = child_run(&output, &format!("valgrind {}", scope.command()), size)?.0;
     let instructions = (1..=run.outcomes.len())
         .map(|part| dump_total(&dump_path(&output_file, part)))
         .collect::<Result<Vec<u64>, BenchmarkError>>()?;
     Ok(CountedRun { run, instructions })
 }
 
-/// Runs the process of `size` and `scope` natively (`executable load-run <f>` or
-/// `executable sweep-run <f>`) and returns its run and its peak resident set size in bytes
+/// Runs the process of `size` and `scope` natively (`executable load-run <f>`,
+/// `executable sweep-run <f>` or `executable lattice-run <f>`) and returns its run and its peak resident set size in bytes
 /// (R11).
 ///
 /// # Errors

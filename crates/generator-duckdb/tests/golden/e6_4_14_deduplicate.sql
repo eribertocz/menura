@@ -8,9 +8,7 @@ WITH
   ),
   "menura_2_deduplicate" AS (
     SELECT
-      "QUANTITY",
-      "REGION",
-      "ORDERED_ON"
+      "REGION"
     FROM "menura_1_scan"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "REGION", "ORDERED_ON", "QUANTITY") = 1
   ),

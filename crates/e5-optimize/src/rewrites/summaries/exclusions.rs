@@ -33,12 +33,11 @@ pub(super) fn excluded(shape: &BranchShape<'_>, model: &InternalModel, query: &B
 /// Whether `node` or a node under it is a `Join` or a `SemiJoin` along a temporal
 /// relationship: a summary row has no single `from_time` value (VAL-2.19).
 fn joins_temporally(node: &PlanNode) -> bool {
-    let temporal = match node.operation() {
+    node.any_node(|found| match found.operation() {
         Operation::Join { temporal, .. } => temporal.is_some(),
         Operation::SemiJoin(semi_join) => semi_join.temporal().is_some(),
         _ => false,
-    };
-    temporal || node.inputs().into_iter().any(joins_temporally)
+    })
 }
 
 /// Whether the argument of `component` may be a float: a recomposed float sum can differ
@@ -257,7 +256,7 @@ mod tests {
             keys.clone(),
             temporal.then(coverage),
             scan("REGIONS"),
-            scan("REGIONS"),
+            std::sync::Arc::new(scan("REGIONS")),
         )));
         node(Operation::Join {
             left: Box::new(scan("SALES")),

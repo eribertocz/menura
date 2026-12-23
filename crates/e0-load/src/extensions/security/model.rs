@@ -1,9 +1,8 @@
 //! The declarations of the security extension (SCY-2 to SCY-4), as data types only.
 
-use std::collections::HashMap;
-
 use menura_security::{AttributeType, DatasetAccess, Role};
 
+use crate::hashing::HashMap;
 use crate::pointer::JsonPointer;
 use crate::read::Location;
 
@@ -89,7 +88,7 @@ impl Security {
     /// one when two share it.
     #[must_use]
     pub(crate) fn accesses_by_dataset(&self) -> HashMap<&JsonPointer, &DeclaredAccess> {
-        let mut found = HashMap::new();
+        let mut found = HashMap::default();
         for declared in &self.accesses {
             found.entry(&declared.dataset).or_insert(declared);
         }

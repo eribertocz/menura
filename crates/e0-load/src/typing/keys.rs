@@ -1,7 +1,6 @@
 //! `E0F-05`: the two columns of each relationship key pair have the same logical kind
 //! (E0F-4.1, E0E-3.7).
 
-use std::collections::HashMap;
 use std::mem::discriminant;
 
 use menura_contracts::types::common::LogicalType;
@@ -10,6 +9,7 @@ use super::diagnostic::TypingDiagnostic;
 use super::elements::Finding;
 use super::output::ElementKind;
 use super::scope::Scope;
+use crate::hashing::HashMap;
 use crate::outline::{DatasetOutline, DeclaredName, RelationshipOutline};
 use crate::pointer::JsonPointer;
 use menura_expressions::typing::TypingCode;

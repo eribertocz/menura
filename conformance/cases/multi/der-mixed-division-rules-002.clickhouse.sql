@@ -8,43 +8,36 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "name" AS "BUDGETS_REGIONS.NAME",
-      "region_id" AS "BUDGETS_REGIONS.REGION_ID"
+      "name" AS "J1.NAME",
+      "region_id" AS "J1.REGION_ID"
     FROM "shop"."regions"
   ),
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "REGION_ID",
       "menura.row_identity",
-      "BUDGETS_REGIONS.NAME",
-      "BUDGETS_REGIONS.REGION_ID"
+      "J1.NAME"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."REGION_ID" = "menura_2_scan"."BUDGETS_REGIONS.REGION_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."REGION_ID" = "menura_2_scan"."J1.REGION_ID"
   ),
   "menura_4_filter" AS (
     SELECT
       "AMOUNT",
-      "REGION_ID",
       "menura.row_identity",
-      "BUDGETS_REGIONS.NAME",
-      "BUDGETS_REGIONS.REGION_ID"
+      "J1.NAME"
     FROM "menura_3_join"
-    WHERE "BUDGETS_REGIONS.NAME" <> {p1:String}
+    WHERE "J1.NAME" <> {p1:String}
   ),
   "menura_5_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "REGION_ID",
-      "menura.row_identity",
-      "BUDGETS_REGIONS.NAME",
-      "BUDGETS_REGIONS.REGION_ID"
+      "J1.NAME"
     FROM "menura_4_filter"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "BUDGETS_REGIONS.NAME", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.NAME", "menura.row_identity") = 1
   ),
   "menura_6_aggregate" AS (
     SELECT
-      "BUDGETS_REGIONS.NAME" AS "dimension_1",
+      "J1.NAME" AS "dimension_1",
       CAST(sumOrNull("AMOUNT") AS Nullable(Decimal(38, 2))) AS "metric_1_component_3"
     FROM "menura_5_deduplicate"
     GROUP BY 1
@@ -59,46 +52,39 @@ WITH
   ),
   "menura_8_scan" AS (
     SELECT
-      "name" AS "INVOICES_REGIONS.NAME",
-      "region_id" AS "INVOICES_REGIONS.REGION_ID"
+      "name" AS "J1.NAME",
+      "region_id" AS "J1.REGION_ID"
     FROM "shop"."regions"
   ),
   "menura_9_join" AS (
     SELECT
       "BILLED",
       "COLLECTED",
-      "REGION_ID",
       "menura.row_identity",
-      "INVOICES_REGIONS.NAME",
-      "INVOICES_REGIONS.REGION_ID"
+      "J1.NAME"
     FROM "menura_7_scan"
-    LEFT JOIN "menura_8_scan" ON "menura_7_scan"."REGION_ID" = "menura_8_scan"."INVOICES_REGIONS.REGION_ID"
+    LEFT JOIN "menura_8_scan" ON "menura_7_scan"."REGION_ID" = "menura_8_scan"."J1.REGION_ID"
   ),
   "menura_10_filter" AS (
     SELECT
       "BILLED",
       "COLLECTED",
-      "REGION_ID",
       "menura.row_identity",
-      "INVOICES_REGIONS.NAME",
-      "INVOICES_REGIONS.REGION_ID"
+      "J1.NAME"
     FROM "menura_9_join"
-    WHERE "INVOICES_REGIONS.NAME" <> {p1:String}
+    WHERE "J1.NAME" <> {p1:String}
   ),
   "menura_11_deduplicate" AS (
     SELECT
       "BILLED",
       "COLLECTED",
-      "REGION_ID",
-      "menura.row_identity",
-      "INVOICES_REGIONS.NAME",
-      "INVOICES_REGIONS.REGION_ID"
+      "J1.NAME"
     FROM "menura_10_filter"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "INVOICES_REGIONS.NAME", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.NAME", "menura.row_identity") = 1
   ),
   "menura_12_aggregate" AS (
     SELECT
-      "INVOICES_REGIONS.NAME" AS "dimension_1",
+      "J1.NAME" AS "dimension_1",
       CAST(sumOrNull("COLLECTED") AS Nullable(Decimal(38, 2))) AS "metric_1_component_1",
       CAST(sumOrNull("BILLED") AS Nullable(Decimal(38, 2))) AS "metric_1_component_2"
     FROM "menura_11_deduplicate"

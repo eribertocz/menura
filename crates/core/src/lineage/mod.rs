@@ -1,11 +1,13 @@
 //! The lineage of a compiled plan (PLN-4): one entry per output column, with the model
 //! elements, catalog columns, summary and row policies behind it.
 
+mod catalog_index;
 mod metrics;
 mod names;
 pub(crate) mod policies;
 mod provenance;
 pub(crate) mod references;
+mod relationships;
 mod scan;
 mod semi_additive;
 mod walk;
@@ -20,12 +22,13 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::PlanNode;
 
 use crate::compile::InternalError;
+use catalog_index::CatalogIndex;
 use metrics::{metrics_read, window_time_dimensions};
 use names::{model_inputs, written_name};
 pub(crate) use policies::ApplicableSets;
 use policies::applied_policies;
-use provenance::{NodeLineage, Provenance};
-use scan::Sources;
+use provenance::{NodeLineage, Provenance, Reads};
+use scan::{SharedLineage, Sources};
 
 /// An output column of the query.
 type QueryColumn = OutputColumn<BoundDimension, BoundMetric>;
@@ -53,11 +56,7 @@ pub(crate) fn lineage(
     query: &BoundQuery,
     inputs: LineageInputs<'_>,
 ) -> Result<Vec<Lineage>, InternalError> {
-    let sources = Sources {
-        model: inputs.model,
-        catalog: inputs.catalog,
-    };
-    let root = sources.node(plan, None)?;
+    let root = root_lineage(plan, inputs)?;
     let columns = plan.schema().columns();
     let outputs: Vec<&QueryColumn> = query.columns().iter().collect();
     if columns.len() != outputs.len() + query.rankings().len() {
@@ -107,16 +106,22 @@ pub(crate) fn row_policies(
     plan: &PlanNode,
     inputs: LineageInputs<'_>,
 ) -> Result<Vec<String>, InternalError> {
+    let shared = SharedLineage::default();
+    let catalog = CatalogIndex::of(inputs.catalog);
     let sources = Sources {
         model: inputs.model,
-        catalog: inputs.catalog,
+        catalog: &catalog,
+        shared: &shared,
     };
     let root = sources.node(plan, None)?;
     let mut reads = root.shared;
     for branch in root.branches {
         reads.absorb(branch);
     }
-    Ok(applied_policies(&reads.datasets, inputs.applicable))
+    Ok(applied_policies(
+        &reads.flattened().datasets,
+        inputs.applicable,
+    ))
 }
 
 /// The positions of the branches behind the output column `output` of provenance
@@ -127,6 +132,34 @@ fn behind(root: &NodeLineage, provenance: &Provenance, output: &QueryColumn) -> 
         OutputColumn::Dimension(_) => (0..root.branches.len()).collect(),
         OutputColumn::Metric(_) => provenance.branches.iter().copied().collect(),
     }
+}
+
+/// The lineage of the final node of `plan`, each shared node walked once (E4-6.5c).
+fn root_lineage(plan: &PlanNode, inputs: LineageInputs<'_>) -> Result<NodeLineage, InternalError> {
+    let shared = SharedLineage::default();
+    let catalog = CatalogIndex::of(inputs.catalog);
+    let sources = Sources {
+        model: inputs.model,
+        catalog: &catalog,
+        shared: &shared,
+    };
+    sources.node(plan, None)
+}
+
+/// The catalog columns that `provenance` and the reads of every branch behind it, `shared`,
+/// read, each once, in order.
+fn physical_inputs(provenance: &Provenance, shared: &Reads) -> Vec<PhysicalInput> {
+    provenance
+        .catalog_columns
+        .iter()
+        .chain(&shared.catalog_columns)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|read| PhysicalInput {
+            source: read.source.clone(),
+            column: read.column.clone(),
+        })
+        .collect()
 }
 
 /// The lineage entry of the output column `name`, over the lineage `root` of the final plan
@@ -158,25 +191,15 @@ fn entry(
             shared.absorb(branch_reads.clone());
         }
     }
-    let physical_inputs = provenance
-        .catalog_columns
-        .iter()
-        .chain(&shared.catalog_columns)
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .map(|read| PhysicalInput {
-            source: read.source.clone(),
-            column: read.column.clone(),
-        })
-        .collect();
+    let shared = shared.flattened();
     let mut fields = provenance.fields.clone();
     fields.extend(window_time_dimensions(&metrics, inputs.model));
-    let mut relationships = provenance.relationships.clone();
+    let mut relationships = provenance.relationships.names();
     relationships.extend(shared.relationships.iter().cloned());
     Ok(Lineage {
         output: name.to_owned(),
         model_inputs: model_inputs(&fields, &metrics, &relationships),
-        physical_inputs,
+        physical_inputs: physical_inputs(&provenance, &shared),
         summary: shared
             .summary
             .as_ref()

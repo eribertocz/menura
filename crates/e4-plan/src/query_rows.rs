@@ -14,6 +14,7 @@ use crate::layout::Layout;
 use crate::nodes::aggregate;
 use crate::query_filter::RangeShift;
 use crate::to_date::{ToDatePlan, ToDateStep};
+use crate::visibility::SharedVisibleRows;
 use crate::window::{WindowKeys, WindowStep, window_step};
 use crate::{
     dimensions, metrics, query_filter, query_policies, rows, semi_additive, slice, snapshot_grain,
@@ -25,6 +26,8 @@ pub(crate) struct RowSources<'input> {
     pub(crate) security: &'input AdmittedSecurityContext,
     pub(crate) model: &'input InternalModel,
     pub(crate) catalog: &'input CatalogSchemaDocument,
+    /// The visible rows already planned in the plan (E4-6.5c).
+    pub(crate) shared: &'input SharedVisibleRows,
 }
 
 /// The rows of `query`, from its `branches`: the plan of each branch up to its `Aggregate`,
@@ -39,9 +42,7 @@ pub(crate) fn query_rows(
     shape: ContextShape<'_>,
 ) -> Result<PlanNode, PlanError> {
     let RowSources {
-        security,
-        model,
-        catalog,
+        security, model, ..
     } = *sources;
     let has_reference_time = query.time().reference_time.is_some();
     query_policies::check_query_policies(branches, metrics, model, security, has_reference_time)?;
@@ -57,7 +58,7 @@ pub(crate) fn query_rows(
                 range_shift: shape.range_shift,
                 window: shape.window,
             };
-            branch_plan(&source, security, model, catalog)
+            branch_plan(&source, sources)
         })
         .collect::<Result<Vec<_>, _>>()?;
     snapshot_grain::check_snapshot_grains(query, &snapshot_axes(branches, metrics, model)?)?;
@@ -92,38 +93,28 @@ struct BranchInputs<'input> {
 
 /// The plan of a branch, up to its `Aggregate` (E4-4); with a `ToDate` or a `Window`, its
 /// keys read the period t (E4-8.5, WIN-6.2).
-fn branch_plan(
-    inputs: &BranchInputs<'_>,
-    security: &AdmittedSecurityContext,
-    model: &InternalModel,
-    catalog: &CatalogSchemaDocument,
-) -> Result<PlanNode, PlanError> {
-    let BranchInputs {
-        branch,
-        query,
-        metrics,
-        to_date,
-        range_shift,
-        window,
-    } = *inputs;
+fn branch_plan(inputs: &BranchInputs<'_>, sources: &RowSources<'_>) -> Result<PlanNode, PlanError> {
+    let model = sources.model;
+    let (branch, query, range_shift) = (inputs.branch, inputs.query, inputs.range_shift);
     let home = slice::home_dataset(branch, model)?;
     let home_origin = Origin::Model(home.location.clone());
     let layout = Layout::new(branch, home, model)?;
     let dimensions::BranchKeys { keys, computed } = dimensions::dimension_keys(query, &layout)?;
-    let step = to_date_step(to_date, branch, &layout, &keys, &home_origin)?;
-    let window_step = window_step(window, branch, &layout, &keys, &home_origin)?;
-    let components = metrics::branch_components(branch, metrics, home)?;
+    let step = to_date_step(inputs.to_date, branch, &layout, &keys, &home_origin)?;
+    let window_step = window_step(inputs.window, branch, &layout, &keys, &home_origin)?;
+    let components = metrics::branch_components(branch, inputs.metrics, home)?;
     let source = rows::BranchSource {
         branch,
         home,
         layout: &layout,
-        security,
+        security: sources.security,
         model,
-        catalog,
+        catalog: sources.catalog,
         has_reference_time: query.time().reference_time.is_some(),
+        shared: sources.shared,
     };
     if let BranchKind::SemiAdditive { .. } = branch.kind {
-        let (metric, declaration) = metrics::semi_additive_metric(branch, metrics)?;
+        let (metric, declaration) = metrics::semi_additive_metric(branch, inputs.metrics)?;
         return semi_additive::semi_additive_plan(&semi_additive::SemiAdditiveBranch {
             source,
             query,

@@ -44,11 +44,10 @@ pub(crate) mod units;
 pub(crate) use diagnostic::{TYPING_WARNING, TypingDiagnostic};
 pub(crate) use output::{ElementKind, TypedElement, Typing, UnusableElement};
 
-use std::collections::HashMap;
-
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 
 use crate::extensions::summaries::SummaryDatasets;
+use crate::hashing::HashMap;
 use crate::outline::outline;
 use crate::pointer::{JsonPointer, position};
 use crate::read::Node;
@@ -95,7 +94,7 @@ pub(crate) fn type_expressions(
             finding.diagnostic.code,
         )
     });
-    let mut unusable: HashMap<JsonPointer, UnusableElement> = HashMap::new();
+    let mut unusable: HashMap<JsonPointer, UnusableElement> = HashMap::default();
     let mut warnings = Vec::new();
     for Finding {
         diagnostic,

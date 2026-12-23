@@ -18,35 +18,30 @@ WITH
   ),
   "menura_3_scan" AS (
     SELECT
-      "customer_id" AS "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "region" AS "INVOICES_CUSTOMERS.REGION"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "region" AS "J1.REGION"
     FROM "shop"."customers"
   ),
   "menura_4_join" AS (
     SELECT
       "BILLED",
-      "CUSTOMER_ID",
       "INVOICE_DATE",
       "menura.row_identity",
-      "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "INVOICES_CUSTOMERS.REGION"
+      "J1.REGION"
     FROM "menura_2_filter"
-    LEFT JOIN "menura_3_scan" ON "menura_2_filter"."CUSTOMER_ID" = "menura_3_scan"."INVOICES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_3_scan" ON "menura_2_filter"."CUSTOMER_ID" = "menura_3_scan"."J1.CUSTOMER_ID"
   ),
   "menura_5_deduplicate" AS (
     SELECT
       "BILLED",
-      "CUSTOMER_ID",
       "INVOICE_DATE",
-      "menura.row_identity",
-      "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "INVOICES_CUSTOMERS.REGION"
+      "J1.REGION"
     FROM "menura_4_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "INVOICES_CUSTOMERS.REGION", CAST(date_trunc('month', "INVOICE_DATE") AS DATE), "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.REGION", CAST(date_trunc('month', "INVOICE_DATE") AS DATE), "menura.row_identity") = 1
   ),
   "menura_6_aggregate" AS (
     SELECT
-      "INVOICES_CUSTOMERS.REGION" AS "dimension_1",
+      "J1.REGION" AS "dimension_1",
       CAST(date_trunc('month', "INVOICE_DATE") AS DATE) AS "dimension_2",
       CAST(SUM("BILLED") AS HUGEINT) AS "metric_1_component_1",
       CAST(SUM("BILLED") AS HUGEINT) AS "metric_2_component_1"
@@ -72,29 +67,25 @@ WITH
   ),
   "menura_9_scan" AS (
     SELECT
-      "customer_id" AS "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "region" AS "INVOICES_CUSTOMERS.REGION"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "region" AS "J1.REGION"
     FROM "shop"."customers"
   ),
   "menura_10_join" AS (
     SELECT
       "BILLED",
-      "CUSTOMER_ID",
       "INVOICE_DATE",
       "menura.row_identity",
-      "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "INVOICES_CUSTOMERS.REGION"
+      "J1.REGION"
     FROM "menura_8_filter"
-    LEFT JOIN "menura_9_scan" ON "menura_8_filter"."CUSTOMER_ID" = "menura_9_scan"."INVOICES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_9_scan" ON "menura_8_filter"."CUSTOMER_ID" = "menura_9_scan"."J1.CUSTOMER_ID"
   ),
   "menura_11_window" AS (
     SELECT
       "menura_rows"."BILLED" AS "BILLED",
-      "menura_rows"."CUSTOMER_ID" AS "CUSTOMER_ID",
       "menura_rows"."INVOICE_DATE" AS "INVOICE_DATE",
       "menura_rows"."menura.row_identity" AS "menura.row_identity",
-      "menura_rows"."INVOICES_CUSTOMERS.CUSTOMER_ID" AS "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "menura_rows"."INVOICES_CUSTOMERS.REGION" AS "INVOICES_CUSTOMERS.REGION",
+      "menura_rows"."J1.REGION" AS "J1.REGION",
       "menura_keys"."menura.key" AS "menura.period"
     FROM "menura_10_join" AS "menura_rows"
     CROSS JOIN (SELECT DISTINCT "dimension_2" AS "menura.key", CAST(date_trunc('month', "dimension_2") AS DATE) AS "menura.key_start" FROM "menura_6_aggregate" WHERE "dimension_2" IS NOT NULL) AS "menura_keys"
@@ -103,18 +94,14 @@ WITH
   "menura_12_deduplicate" AS (
     SELECT
       "BILLED",
-      "CUSTOMER_ID",
-      "INVOICE_DATE",
-      "menura.row_identity",
-      "INVOICES_CUSTOMERS.CUSTOMER_ID",
-      "INVOICES_CUSTOMERS.REGION",
+      "J1.REGION",
       "menura.period"
     FROM "menura_11_window"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "INVOICES_CUSTOMERS.REGION", CAST(date_trunc('month', "menura.period") AS DATE), "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.REGION", CAST(date_trunc('month', "menura.period") AS DATE), "menura.row_identity") = 1
   ),
   "menura_13_aggregate" AS (
     SELECT
-      "INVOICES_CUSTOMERS.REGION" AS "dimension_1",
+      "J1.REGION" AS "dimension_1",
       CAST(date_trunc('month', "menura.period") AS DATE) AS "dimension_2",
       CAST(SUM("BILLED") AS HUGEINT) AS "metric_1_component_1"
     FROM "menura_12_deduplicate"

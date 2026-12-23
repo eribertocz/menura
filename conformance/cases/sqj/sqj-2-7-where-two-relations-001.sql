@@ -46,9 +46,7 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row"."DEPTNO",
-      "menura_row"."JOB",
-      "menura_row"."menura.row_identity"
+      "menura_row".*
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."DEPTNO" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON "menura_row"."DEPTNO" = "menura_visible"."menura.key_1"
@@ -69,30 +67,21 @@ WITH
   ),
   "menura_11_join" AS (
     SELECT
-      "DEPTNO",
       "JOB",
       "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_8_semijoin"
     INNER JOIN "menura_10_filter" ON "DEPTNO" = "D.DEPTNO"
   ),
   "menura_12_filter" AS (
     SELECT
-      "DEPTNO",
-      "JOB",
       "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_11_join"
     WHERE ("JOB" = CAST($1 AS VARCHAR)) OR ("D.LOC" = CAST($2 AS VARCHAR))
   ),
   "menura_13_deduplicate" AS (
     SELECT
-      "DEPTNO",
-      "JOB",
-      "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_12_filter"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "D.LOC", "menura.row_identity") = 1

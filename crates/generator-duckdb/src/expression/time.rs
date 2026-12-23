@@ -6,7 +6,7 @@ use menura_expressions::typing::{Aggregates, Outcome, Stop, Typed, TypingScope, 
 use menura_model::expression::{DateUnit, Expression, Literal, Reference};
 
 use super::placeholders::cast;
-use super::{Columns, ExpressionWriter, catalog_column};
+use super::{Columns, ExpressionWriter};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::parameters::SharedValue;
 use crate::types::attribute_logical_type;
@@ -92,11 +92,10 @@ impl ExpressionWriter<'_, '_> {
         }
         let found = match self.columns {
             Columns::Input(schema) => schema
-                .columns()
-                .iter()
-                .find(|column| column.name.as_str() == reference.name.text())
+                .column(reference.name.text())
                 .map(|column| Typed::value(column.logical_type.clone(), column.nullable)),
-            Columns::Catalog(relation) => catalog_column(relation, &reference.name)
+            Columns::Catalog(relation) => relation
+                .column(reference.name.text())
                 .map(|column| Typed::value(column.logical_type.clone(), column.nullable)),
         };
         found.ok_or(Stop::ReportedElsewhere)

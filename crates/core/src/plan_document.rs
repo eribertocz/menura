@@ -105,8 +105,7 @@ fn relations_read<'handle>(
     plan: &PlanNode,
 ) -> Result<Vec<&'handle str>, InternalError> {
     let mut sources = Vec::new();
-    let mut pending = vec![plan];
-    while let Some(node) = pending.pop() {
+    for node in plan.distinct_nodes() {
         if let Operation::Scan { dataset, .. } = node.operation() {
             let Some(found) = handle.model().dataset(dataset) else {
                 return Err(InternalError::new(
@@ -121,7 +120,6 @@ fn relations_read<'handle>(
                 sources.push(found.source.as_str());
             }
         }
-        pending.extend(node.inputs().into_iter().rev());
     }
     Ok(sources)
 }

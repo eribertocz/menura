@@ -59,7 +59,7 @@ Out of version 1: predicates on metric values, subtotals, row listings, per-metr
 
 - **QRY-5.1** Each model dataset is exposed as the relation `<model name>.<dataset name>`.
 - **QRY-5.2** A metric is exposed on relation `D`, and usable as `AGG(alias.metric)`, if it is a dataset metric of `D` (development-line models), or a model metric whose every component has home dataset `D` (DEV-8). Any other metric is not exposed (`E_NAME_NOT_FOUND`).
-- **QRY-5.3** The version 1 subset and its semantics are in E1-4; joins are in the [SQL joins chapter](../stages/sql-joins.md), and grouping sets in the [SQL grouping sets chapter](../stages/sql-grouping.md) (from 1.8.0).
+- **QRY-5.3** The version 1 subset and its semantics are in E1-4; joins are in the [SQL joins chapter](../stages/sql-joins.md); from 1.8.0, grouping sets are in the [SQL grouping sets chapter](../stages/sql-grouping.md), and nested queries, `HAVING`, set operators and window functions in the [nested queries chapter](../stages/sql-nesting.md).
 
 ## QRY-6 Schema and examples
 
@@ -87,6 +87,8 @@ Out of version 1: predicates on metric values, subtotals, row listings, per-metr
 | `EQRY-13` | SQL item that is not a plain field and has no alias |
 | `EQRY-14` | A `rankings` entry partitions by a metric or rank output, or orders by a rank output (RNK-3.2, RNK-3.3) |
 | `EQRY-15` | In a SQL query with a join, `AGG(…)` of a semi-additive metric that SQJ-3.6 does not admit, or of a metric that reads one (SQJ-3.4) |
+| `EQRY-16` | In a SQL query, an unevaluated measure where it cannot be carried: the result of the top-level query, a joined pass-through relation, a set operator or `DISTINCT` over it, a pass-through block with a window function, `ORDER BY` or `LIMIT` (SQN-3.4) |
+| `EQRY-17` | SQL set operator operands with different column counts or incompatible column types (SQN-5.2) |
 | `WQRY-01` | Warning: a query or security context uses the former contract name `semantic_compiler.*`, or a query extension uses the former namespace (CON-0.5); read as the new name through major version 1 |
 | `WQRY-02` | Warning: a wide-table query uses the deprecated member `filter` (QRY-3.5); read as `filters` until 2.0.0 |
 | `WQRY-03` | Warning: the query's extension entry of ours uses the deprecated `vendor_name: COMMON` instead of `MENURA` (MDL-2.6); read as ours until 2.0.0 |

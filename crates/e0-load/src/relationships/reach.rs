@@ -2,12 +2,11 @@
 //! metrics of the model, the elements made unusable before E0.e, and the datasets a path leads
 //! to from a dataset (E0E-2.3, E0E-2.4).
 
-use std::collections::{HashMap, HashSet};
-
 use menura_model::expression::Expression;
 
 use super::output::{DatasetIndex, Relationships};
 use crate::expressions::{ExpressionPlace, parse_element_expression};
+use crate::hashing::{HashMap, HashSet};
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ModelOutline};
 use crate::pointer::JsonPointer;
@@ -62,7 +61,7 @@ impl<'model, 'document> Model<'model, 'document> {
             .iter()
             .position(|dataset| dataset.name == *home)
         else {
-            return HashSet::new();
+            return HashSet::default();
         };
         self.relationships
             .reachable

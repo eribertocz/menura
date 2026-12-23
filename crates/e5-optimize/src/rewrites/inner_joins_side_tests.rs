@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use menura_representations::logical_plan::JoinCondition;
 use menura_representations::names::ColumnName;
 
-use super::{Side, from_side_reads_every_row};
+use super::{Side, Sides, from_side_reads_every_row};
 
 /// The key pair on `CUSTOMER_ID`.
 fn keys() -> Vec<JoinCondition> {
@@ -17,8 +17,8 @@ fn keys() -> Vec<JoinCondition> {
 
 /// The home side, with `CUSTOMER_ID` and `SOLD_ON`, then a side joined by a `left` join with
 /// `STORE.SOLD_ON`.
-fn sides() -> Vec<Side<'static>> {
-    vec![
+fn sides() -> Sides<'static> {
+    [
         Side {
             columns: BTreeSet::from(["CUSTOMER_ID", "SOLD_ON"]),
             reads_every_row: true,
@@ -28,6 +28,8 @@ fn sides() -> Vec<Side<'static>> {
             reads_every_row: false,
         },
     ]
+    .into_iter()
+    .collect()
 }
 
 #[test]

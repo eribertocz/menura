@@ -93,12 +93,7 @@ WITH
   ),
   "menura_13_deduplicate" AS (
     SELECT
-      "DEPTNO",
       "SAL",
-      "menura.row_identity",
-      "D.DEPTNO",
-      "D.DNAME",
-      "D.LOC",
       "menura.dimension_1"
     FROM "menura_12_project"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "menura.dimension_1", "menura.row_identity") = 1

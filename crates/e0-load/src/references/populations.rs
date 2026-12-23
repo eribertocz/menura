@@ -5,11 +5,10 @@
 //! `required_when` a bare name is a field of the dataset (POP-4.4); a text that does not parse
 //! and a qualified reference are `E0C-23`, reported by E0.f, not here.
 
-use std::collections::HashMap;
-
 use super::walk::references;
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Population, per_entry};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;

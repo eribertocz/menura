@@ -1,9 +1,8 @@
 //! The elements of the selected semantic model, found by name.
 
-use std::collections::HashMap;
-
 use menura_model::json::JsonForm;
 
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ElementOutline, ModelOutline};
 use crate::pointer::JsonPointer;
@@ -20,9 +19,9 @@ impl<'model, 'document> ModelIndex<'model, 'document> {
     /// The index of `model`.
     pub(super) fn new(model: &'model ModelOutline<'document>) -> Self {
         let mut index = Self {
-            datasets: HashMap::new(),
-            metrics: HashMap::new(),
-            names: HashMap::new(),
+            datasets: HashMap::default(),
+            metrics: HashMap::default(),
+            names: HashMap::default(),
         };
         for dataset in &model.datasets {
             if let Some(name) = &dataset.name {

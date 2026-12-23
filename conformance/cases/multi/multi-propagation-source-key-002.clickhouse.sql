@@ -59,42 +59,37 @@ WITH
   ),
   "menura_9_scan" AS (
     SELECT
-      "segment" AS "ORDERS_CUSTOMERS.SEGMENT",
-      "customer_id" AS "ORDERS_CUSTOMERS.menura.source.CUSTOMER_ID"
+      "segment" AS "J1.SEGMENT",
+      "customer_id" AS "J1.menura.source.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_10_filter" AS (
     SELECT
-      "ORDERS_CUSTOMERS.SEGMENT",
-      "ORDERS_CUSTOMERS.menura.source.CUSTOMER_ID"
+      "J1.SEGMENT",
+      "J1.menura.source.CUSTOMER_ID"
     FROM "menura_9_scan"
     WHERE FALSE AND TRUE
   ),
   "menura_11_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
       "ORDER_ID",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.SEGMENT",
-      "ORDERS_CUSTOMERS.menura.source.CUSTOMER_ID"
+      "J1.SEGMENT"
     FROM "menura_8_semijoin"
-    LEFT JOIN "menura_10_filter" ON "menura_8_semijoin"."CUSTOMER_ID" = "menura_10_filter"."ORDERS_CUSTOMERS.menura.source.CUSTOMER_ID"
+    LEFT JOIN "menura_10_filter" ON "menura_8_semijoin"."CUSTOMER_ID" = "menura_10_filter"."J1.menura.source.CUSTOMER_ID"
   ),
   "menura_12_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
       "ORDER_ID",
-      "menura.row_identity",
-      "ORDERS_CUSTOMERS.SEGMENT",
-      "ORDERS_CUSTOMERS.menura.source.CUSTOMER_ID"
+      "J1.SEGMENT"
     FROM "menura_11_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_CUSTOMERS.SEGMENT", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.SEGMENT", "menura.row_identity") = 1
   ),
   "menura_13_aggregate" AS (
     SELECT
-      "ORDERS_CUSTOMERS.SEGMENT" AS "dimension_1",
+      "J1.SEGMENT" AS "dimension_1",
       accurateCast(coalesce(count("ORDER_ID"), 0), 'Nullable(Int64)') AS "metric_1_component_1",
       CAST(sumOrNull("AMOUNT") AS Nullable(Decimal(38, 2))) AS "metric_2_component_1"
     FROM "menura_12_deduplicate"

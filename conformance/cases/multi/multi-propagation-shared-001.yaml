@@ -1,0 +1,18 @@
+id: multi-propagation-shared-001
+rules: [E4-6.5c, E4-6.5, E4-6.5a]
+model: multi-shared-rows
+security_context: north.json
+oracle: "multi-propagation-shared-001.oracle.sql"
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    metrics:
+      - {"metric": "sale_count", "alias": "sale_count"}
+expect:
+  outcome: "plan"
+  sql: multi-propagation-shared-001.sql
+  sql_clickhouse: multi-propagation-shared-001.clickhouse.sql
+  row_order: "any"
+  rows: "multi-propagation-shared-001.csv"

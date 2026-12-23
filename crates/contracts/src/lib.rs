@@ -22,6 +22,7 @@ mod catalog_admission;
 mod contract;
 mod deprecation;
 mod hash;
+mod hashing;
 mod identifier;
 mod ordering;
 mod repeated_members;

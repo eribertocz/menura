@@ -4,6 +4,8 @@ use menura_contracts::types::catalog::{
     CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Engine,
 };
 use menura_contracts::types::common::{IntegerBits, LogicalType, Token};
+
+use crate::catalog_index::CatalogIndex;
 use menura_contracts::{ContractKind, Sha256Hash};
 use menura_model::internal_model::{
     Descriptions, DivisionByZero, InternalModel, ModelParts, NormalizedName, RelationshipGraph,
@@ -86,7 +88,7 @@ fn written(
         reference_time: None,
     };
     let environment = Environment {
-        catalog: &catalog,
+        catalog: CatalogIndex::new(&catalog),
         model: &model,
         security: Some(&security),
         time: Some(&time),
