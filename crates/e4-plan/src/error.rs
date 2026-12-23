@@ -238,3 +238,22 @@ impl fmt::Display for PlanError {
 }
 
 impl std::error::Error for PlanError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn e4_9_3_a_json_name_collision_is_e_name_collision_at_the_later_output() {
+        let error = PlanError::NameCollision {
+            name: "orders.total_amount".to_owned(),
+            location: QueryLocation::new("/query/metrics/1", None),
+        };
+        let diagnostic = error.to_diagnostic().unwrap();
+        assert_eq!(diagnostic.code, "E_NAME_COLLISION");
+        assert!(diagnostic.message.contains("orders.total_amount"));
+        let text = error.to_string();
+        assert!(text.starts_with("E_NAME_COLLISION: "), "{text}");
+        assert!(text.ends_with(" at /query/metrics/1"), "{text}");
+    }
+}

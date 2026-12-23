@@ -7,7 +7,6 @@ use menura_contracts::normalize_unquoted_identifier;
 use menura_contracts::types::common::ResultBinding;
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::names::ColumnName;
-use menura_representations::origin::QueryLocation;
 use menura_representations::result_names::{ResultName, first_repeated_name};
 
 use crate::error::PlanError;
@@ -39,16 +38,8 @@ pub fn check_result_names(query: &BoundQuery) -> Result<(), PlanError> {
     if query.result_binding() != ResultBinding::Json {
         return Ok(());
     }
-    let names = query.result_names();
-    match first_repeated_name(&names) {
-        Some((_, later)) => Err(PlanError::NameCollision {
-            name: names
-                .get(later)
-                .map_or_else(String::new, |name| name.name.clone()),
-            location: query
-                .output_location(later)
-                .unwrap_or_else(|| QueryLocation::new("/query", None)),
-        }),
+    match query.repeated_output_name() {
+        Some((name, location)) => Err(PlanError::NameCollision { name, location }),
         None => Ok(()),
     }
 }

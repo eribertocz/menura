@@ -10,10 +10,11 @@ use crate::outline::{self, ModelOutline};
 /// that has a name.
 pub(super) fn declared_names(model: &ModelOutline<'_>) -> DeclaredNames {
     let mut names = DeclaredNames::default();
-    for dataset in &model.datasets {
-        let Some(dataset_name) = dataset.name.as_ref() else {
-            continue;
-        };
+    let named_datasets = model
+        .datasets
+        .iter()
+        .filter_map(|dataset| Some((dataset, dataset.name.as_ref()?)));
+    for (dataset, dataset_name) in named_datasets {
         let dataset_key = normalized(&dataset_name.name);
         for (key, field) in named(&dataset.fields) {
             let path = FieldPath {

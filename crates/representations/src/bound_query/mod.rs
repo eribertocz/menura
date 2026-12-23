@@ -21,7 +21,7 @@ use menura_contracts::types::common::ResultBinding;
 use crate::columns::{Columns, OutputColumn};
 use crate::origin::QueryLocation;
 use crate::query_tree::QueryLimit;
-use crate::result_names::ResultName;
+use crate::result_names::{ResultName, first_repeated_name};
 use crate::time::QueryTime;
 
 /// The elements of a bound query other than its output columns.
@@ -98,38 +98,42 @@ impl BoundQuery {
     /// and have no `expression` (RNK-3.5).
     #[must_use]
     pub fn result_names(&self) -> Vec<ResultName> {
-        let columns: Vec<ResultName> = match &self.json_names {
+        let ranks = self
+            .parts
+            .rankings
+            .iter()
+            .map(|ranking| plain_name(ranking.output_name.as_str()));
+        self.column_result_names()
+            .into_iter()
+            .chain(ranks)
+            .collect()
+    }
+
+    /// The later output column of the first pair of output columns whose result names are
+    /// equal, compared as E2-5.5 states, with its result name; `None` when every name is
+    /// distinct. A rank output never shares a name: E2 reports it (RNK-3.4).
+    #[must_use]
+    pub fn repeated_output_name(&self) -> Option<(String, QueryLocation)> {
+        let names = self.column_result_names();
+        let (_, later) = first_repeated_name(&names)?;
+        self.columns
+            .iter()
+            .zip(names)
+            .nth(later)
+            .map(|(column, name)| (name.name, column_origin(column).clone()))
+    }
+
+    /// The result name of each output column, in output order, under the result binding of
+    /// the query.
+    fn column_result_names(&self) -> Vec<ResultName> {
+        match &self.json_names {
             Some(names) => names.clone(),
             None => self
                 .columns
                 .iter()
                 .map(|column| plain_name(column_output_name(column)))
                 .collect(),
-        };
-        let ranks = self
-            .parts
-            .rankings
-            .iter()
-            .map(|ranking| plain_name(ranking.output_name.as_str()));
-        columns.into_iter().chain(ranks).collect()
-    }
-
-    /// Where the output at `position` of [`Self::result_names`] is written: an output column,
-    /// or the `output` of a `rankings` entry; `None` past the last output.
-    #[must_use]
-    pub fn output_location(&self, position: usize) -> Option<QueryLocation> {
-        if let Some(column) = self.columns.get(position) {
-            return Some(match column {
-                OutputColumn::Dimension(dimension) => dimension.origin.clone(),
-                OutputColumn::Metric(metric) => metric.origin.clone(),
-            });
         }
-        let rank = position.checked_sub(self.columns.iter().count())?;
-        let ranking = self.parts.rankings.get(rank)?;
-        Some(QueryLocation::new(
-            &format!("{}/output", ranking.origin.pointer()),
-            None,
-        ))
     }
 
     /// The time zone and the reference time, which resolve relative ranges (QRY-4.2) and
@@ -206,6 +210,14 @@ fn column_output_name(column: &OutputColumn<BoundDimension, BoundMetric>) -> &st
     match column {
         OutputColumn::Dimension(dimension) => dimension.output_name.as_str(),
         OutputColumn::Metric(metric) => metric.output_name.as_str(),
+    }
+}
+
+/// Where `column` is written in the query.
+fn column_origin(column: &OutputColumn<BoundDimension, BoundMetric>) -> &QueryLocation {
+    match column {
+        OutputColumn::Dimension(dimension) => &dimension.origin,
+        OutputColumn::Metric(metric) => &metric.origin,
     }
 }
 

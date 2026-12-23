@@ -6,7 +6,8 @@
 #[cfg(test)]
 mod support;
 
-use menura_e2_bind::BindCode;
+use menura_contracts::types::common::ResultBinding;
+use menura_e2_bind::{BindCode, BindError, InvariantViolation};
 use menura_model::expression::{Expression, Identifier, Reference};
 use menura_model::internal_model::FieldPath;
 use menura_representations::bound_query::{
@@ -278,4 +279,50 @@ fn qry_5_1_a_where_that_is_not_boolean_keeps_its_filter_code() {
     let diagnostic = support::bind_diagnostic(&tree, &model(), ANALYST);
     assert_eq!(diagnostic.code.as_str(), "E0F-06");
     assert_eq!(diagnostic.location, support::sql::sql_at(50));
+}
+
+/// The invariant violation E2 reports for `tree` compiled under the JSON result binding, which
+/// E1 never builds for the SQL form (QRY-8.5).
+#[cfg(test)]
+fn json_binding_violation(tree: menura_representations::query_tree::QueryTree) -> BindError {
+    let tree = tree.with_result_binding(ResultBinding::Json, Vec::new());
+    bind_query(&tree, &model(), ANALYST).expect_err("an invariant violation")
+}
+
+#[test]
+fn qry_8_5_an_expression_dimension_has_no_json_name() {
+    let tree = sql_columns(
+        relation("sales", "orders", Some("o"), 40),
+        vec![
+            expression_item(upper(column("o.region")), "r", 8),
+            agg_item("revenue", "n", 25),
+        ],
+    );
+    assert!(matches!(
+        json_binding_violation(tree),
+        BindError::Invariant {
+            violation: InvariantViolation::SqlFormElement,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn qry_8_5_an_inline_metric_has_no_json_name() {
+    let ratio = Expression::Binary {
+        operator: menura_model::expression::BinaryOperator::Divide,
+        left: Box::new(metric_aggregate("revenue")),
+        right: Box::new(metric_aggregate("o.order_total")),
+    };
+    let tree = sql_columns(
+        relation("sales", "orders", Some("o"), 60),
+        vec![inline_item(ratio, "ratio", 8)],
+    );
+    assert!(matches!(
+        json_binding_violation(tree),
+        BindError::Invariant {
+            violation: InvariantViolation::SqlFormElement,
+            ..
+        }
+    ));
 }

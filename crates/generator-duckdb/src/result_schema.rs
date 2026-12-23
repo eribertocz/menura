@@ -31,7 +31,7 @@ pub(crate) fn result_schema(
         .chain(query.rankings().iter().map(|_| ColumnRole::Rank))
         .collect();
     let names = query.result_names();
-    if columns.len() != roles.len() || columns.len() != names.len() {
+    if columns.len() != roles.len() {
         return Err(error(InvariantViolation::ResultColumnMismatch));
     }
     columns
@@ -52,28 +52,15 @@ pub(crate) fn result_schema(
         .collect()
 }
 
-/// The items of the outermost `SELECT` over `plan`, the final node: each column named by its
-/// result name (E6-4.16), renamed only when its name in the plan differs, so that equal result
-/// names never make a reference of the statement ambiguous (QRY-8.1).
-///
-/// # Errors
-///
-/// An internal error when `plan` does not output one column per result name of `query`.
-pub(crate) fn output_items(
-    plan: &PlanNode,
-    query: &BoundQuery,
-) -> Result<Vec<String>, GenerateError> {
-    let columns = plan.schema().columns();
-    let names = query.result_names();
-    if columns.len() != names.len() {
-        return Err(GenerateError::new(
-            InvariantViolation::ResultColumnMismatch,
-            plan.origin(),
-        ));
-    }
-    Ok(columns
+/// The items of the outermost `SELECT` over `plan`, the final node, whose columns
+/// [`result_schema`] matched with the result names of `query`: each column named by its result
+/// name (E6-4.16), renamed only when its name in the plan differs, so that equal result names
+/// never make a reference of the statement ambiguous (QRY-8.1).
+pub(crate) fn output_items(plan: &PlanNode, query: &BoundQuery) -> Vec<String> {
+    plan.schema()
+        .columns()
         .iter()
-        .zip(names)
+        .zip(query.result_names())
         .map(|(column, name)| {
             if column.name.as_str() == name.name {
                 quote(&name.name)
@@ -81,5 +68,5 @@ pub(crate) fn output_items(
                 format!("{} AS {}", quote(column.name.as_str()), quote(&name.name))
             }
         })
-        .collect())
+        .collect()
 }

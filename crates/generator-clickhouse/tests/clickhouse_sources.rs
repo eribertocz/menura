@@ -151,3 +151,21 @@ fn e6_7_1_a_snapshot_check_applies_the_same_check_to_its_population() {
     let error = generate_snapshot(&rows, &population, &model).expect_err("E6-01");
     assert_eq!(error, source_error("STAGED"));
 }
+
+#[test]
+fn e6_7_17_equal_output_names_are_e_unsupported_query_at_the_later_output() {
+    use menura_representations::origin::{Origin, QueryLocation};
+    let origin = Origin::Query(QueryLocation::new("/query/metrics/1", None));
+    let error = GenerateError::EqualOutputNames {
+        origin: origin.clone(),
+        name: "Total".to_owned(),
+    };
+    assert_eq!(error.violation(), None);
+    assert_eq!(error.origin(), &origin);
+    let diagnostic = error.to_diagnostic().unwrap();
+    assert_eq!(diagnostic.code, "E_UNSUPPORTED_QUERY");
+    assert!(diagnostic.message.contains("`Total`"));
+    let location = diagnostic.location.unwrap();
+    assert_eq!(location.document, InputDocument::Query);
+    assert_eq!(location.pointer, "/query/metrics/1");
+}

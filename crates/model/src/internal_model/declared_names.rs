@@ -24,18 +24,6 @@ impl DeclaredName {
         }
     }
 
-    /// The identifier text, without quotes.
-    #[must_use]
-    pub fn text(&self) -> &str {
-        &self.text
-    }
-
-    /// Whether the name is declared as a delimited identifier.
-    #[must_use]
-    pub fn is_delimited(&self) -> bool {
-        self.delimited
-    }
-
     /// The name as one part of a reference under the JSON result binding (QRY-8.3): bare when
     /// it is declared as a regular name whose text matches `[A-Za-z_][A-Za-z0-9_]*`, otherwise
     /// between double quotes, with every `"` inside doubled.
@@ -164,4 +152,63 @@ fn part(declared: Option<&DeclaredName>, normalized: &NormalizedName) -> String 
         || DeclaredName::new(normalized.as_str(), true).reference_part(),
         DeclaredName::reference_part,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn normalized(text: &str) -> NormalizedName {
+        NormalizedName::new(text)
+    }
+
+    #[test]
+    fn qry_8_3_a_part_is_bare_only_for_a_regular_name_of_identifier_characters() {
+        let part =
+            |text: &str, delimited: bool| DeclaredName::new(text, delimited).reference_part();
+        assert_eq!(part("total_amount", false), "total_amount");
+        assert_eq!(part("_Total9", false), "_Total9");
+        assert_eq!(part("total", true), "\"total\"");
+        assert_eq!(part("net-amount", false), "\"net-amount\"");
+        assert_eq!(part("9lives", false), "\"9lives\"");
+        assert_eq!(part("", false), "\"\"");
+        assert_eq!(part("a\"b", true), "\"a\"\"b\"");
+    }
+
+    #[test]
+    fn qry_8_3_references_join_the_declared_parts() {
+        let mut names = DeclaredNames::default();
+        names.add_dataset(
+            normalized("ORDER LINES"),
+            DeclaredName::new("Order Lines", true),
+        );
+        names.add_dataset_metric(
+            normalized("ORDER LINES"),
+            normalized("TOTAL"),
+            DeclaredName::new("total", false),
+        );
+        names.add_metric(
+            normalized("ORDER_COUNT"),
+            DeclaredName::new("Order_Count", false),
+        );
+        assert_eq!(
+            names.dataset_metric_reference(&normalized("ORDER LINES"), &normalized("TOTAL")),
+            "\"Order Lines\".total"
+        );
+        assert_eq!(
+            names.metric_reference(&normalized("ORDER_COUNT")),
+            "Order_Count"
+        );
+    }
+
+    #[test]
+    fn qry_8_3_an_element_without_a_declared_name_is_spelled_by_its_normalized_name() {
+        let names = DeclaredNames::default();
+        let field = FieldPath {
+            dataset: normalized("ORDERS"),
+            field: normalized("AMOUNT"),
+        };
+        assert_eq!(names.field_reference(&field), "\"ORDERS\".\"AMOUNT\"");
+        assert_eq!(names.metric_reference(&normalized("M")), "\"M\"");
+    }
 }

@@ -93,12 +93,12 @@ pub fn generate_sql(
     };
     let mut writer = StepWriter::new(&environment);
     let written = writer.write(plan)?;
+    let result_schema = result_schema::result_schema(plan, query)?;
     let last = SelectBody {
-        items: result_schema::output_items(plan, query)?,
+        items: result_schema::output_items(plan, query),
         from: written.name,
         clauses: written.ordering.into_iter().collect(),
     };
-    let result_schema = result_schema::result_schema(plan, query)?;
     let filter_bindings = writer.parameters.take_filter_bindings();
     Ok(GeneratedSql {
         sql: statement(&writer.steps, &last),
