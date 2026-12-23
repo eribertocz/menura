@@ -69,20 +69,15 @@ WITH
   ),
   "menura_11_join" AS (
     SELECT
-      "DEPTNO",
       "SAL",
       "menura.row_identity",
-      "D.DEPTNO",
       "D.DNAME"
     FROM "menura_8_semijoin"
     INNER JOIN "menura_10_filter" ON "DEPTNO" = "D.DEPTNO"
   ),
   "menura_12_deduplicate" AS (
     SELECT
-      "DEPTNO",
       "SAL",
-      "menura.row_identity",
-      "D.DEPTNO",
       "D.DNAME"
     FROM "menura_11_join"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "D.DNAME", "menura.row_identity") = 1

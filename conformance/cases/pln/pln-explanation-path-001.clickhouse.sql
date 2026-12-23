@@ -8,33 +8,28 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "day" AS "ORDER_DATE.DAY",
-      "month" AS "ORDER_DATE.MONTH"
+      "day" AS "J1.DAY",
+      "month" AS "J1.MONTH"
     FROM "shop"."calendar"
   ),
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DAY",
       "menura.row_identity",
-      "ORDER_DATE.DAY",
-      "ORDER_DATE.MONTH"
+      "J1.MONTH"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."ORDER_DAY" = "menura_2_scan"."ORDER_DATE.DAY"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."ORDER_DAY" = "menura_2_scan"."J1.DAY"
   ),
   "menura_4_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DAY",
-      "menura.row_identity",
-      "ORDER_DATE.DAY",
-      "ORDER_DATE.MONTH"
+      "J1.MONTH"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDER_DATE.MONTH", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.MONTH", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "ORDER_DATE.MONTH" AS "dimension_1",
+      "J1.MONTH" AS "dimension_1",
       CAST(sumOrNull("AMOUNT") AS Nullable(Decimal(38, 2))) AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

@@ -18,7 +18,6 @@ WITH
       "QUANTITY",
       "CREATED_AT",
       "menura.row_identity",
-      "ORDERS_STAGED.QUANTITY",
       "ORDERS_STAGED.REGION"
     FROM "menura_1_scan"
     LEFT JOIN "menura_2_scan" ON "menura_1_scan"."QUANTITY" = "menura_2_scan"."ORDERS_STAGED.QUANTITY"
@@ -27,8 +26,6 @@ WITH
     SELECT
       "QUANTITY",
       "CREATED_AT",
-      "menura.row_identity",
-      "ORDERS_STAGED.QUANTITY",
       "ORDERS_STAGED.REGION"
     FROM "menura_3_join"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY date_trunc('month', "CREATED_AT" AT TIME ZONE CAST($1 AS VARCHAR)) AT TIME ZONE CAST($1 AS VARCHAR), "ORDERS_STAGED.REGION", "menura.row_identity") = 1

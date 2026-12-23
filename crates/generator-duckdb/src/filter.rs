@@ -8,7 +8,7 @@ use menura_representations::logical_plan::{Operation, PlanNode};
 use crate::body::SelectBody;
 use crate::error::GenerateError;
 use crate::expression::Columns;
-use crate::steps::{StepWriter, pass_through};
+use crate::steps::{StepWriter, carried_through, pass_through};
 
 impl<'input> StepWriter<'input> {
     /// The rows of `input` that the predicate of `node` keeps, in one `WHERE` clause.
@@ -20,7 +20,13 @@ impl<'input> StepWriter<'input> {
     ) -> Result<SelectBody, GenerateError> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
-        let items = pass_through(node, input.schema())?;
+        // A query `Filter` carries only the columns read after it (E6-4.14); a `RowPolicy`
+        // keeps every column of its input.
+        let items = if matches!(node.operation(), Operation::Filter { .. }) {
+            carried_through(node, input.schema(), &self.carried)?
+        } else {
+            pass_through(node, input.schema())?
+        };
         let over_rank = matches!(input.operation(), Operation::Rank { .. });
         if !over_rank {
             self.parameters.start_trace(node.origin(), predicate);

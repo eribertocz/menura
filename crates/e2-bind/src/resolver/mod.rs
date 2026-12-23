@@ -5,8 +5,6 @@
 mod candidates;
 mod relation;
 
-use std::collections::HashMap;
-
 use menura_contracts::types::audit_record::Access;
 use menura_model::expression::Reference;
 use menura_model::internal_model::{
@@ -19,6 +17,7 @@ use menura_representations::query_tree::QueryReference;
 use menura_security::{AdmittedSecurityContext, Authorization};
 
 use crate::authorized_query::ResolvedName;
+use crate::hashing::HashMap;
 use crate::names::{identifier_name, reference_names};
 
 pub(crate) use relation::{NameScope, Position, RelationScope, named_relation};
@@ -41,7 +40,7 @@ impl<'model> Resolver<'model> {
         Self {
             model,
             authorization: Authorization::new(model, context),
-            decided: HashMap::new(),
+            decided: HashMap::default(),
             decisions: Vec::new(),
         }
     }

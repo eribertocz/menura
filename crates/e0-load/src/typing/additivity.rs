@@ -6,8 +6,6 @@
 //! `E0C-17` only when E0.f typed both fields: a field without a type already has its own
 //! diagnostic.
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 
 use super::keys::same_kind;
@@ -17,6 +15,7 @@ use crate::extensions::additivity::{
 };
 use crate::extensions::populations::PopulationMode;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Population};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ModelOutline, outline};
 use crate::pointer::JsonPointer;

@@ -1,6 +1,7 @@
 //! The lineage of every node of a logical plan, computed from its inputs (E4-3).
 
 mod joins;
+mod row_nodes;
 
 use menura_model::expression::Expression;
 use menura_representations::logical_plan::{
@@ -13,7 +14,7 @@ use super::provenance::{ColumnProvenance, NodeLineage, Provenance};
 use super::references::{columns_read, component_columns};
 use super::scan::Sources;
 use crate::compile::InternalError;
-use joins::{join, relation_join, semi_join};
+use joins::{join, relation_join};
 
 impl Sources<'_> {
     /// The lineage of `node`, whose `Scan` columns are under `prefix` when it is the right
@@ -38,8 +39,8 @@ impl Sources<'_> {
             Operation::Rank { input, rankings } => Ok(ranked(self.node(input, None)?, rankings)),
             Operation::Filter { .. }
             | Operation::ShiftedFilter { .. }
-            | Operation::RowPolicy(_) => self.filter(node, prefix),
-            Operation::SemiJoin(_) => self.semi_join(node, prefix),
+            | Operation::RowPolicy(_)
+            | Operation::SemiJoin(_) => self.row_nodes(node, prefix),
             Operation::ToDate { .. } | Operation::Window { .. } => {
                 self.repeated_to_date(node, prefix)
             }
@@ -58,13 +59,7 @@ impl Sources<'_> {
                 branches,
                 keys,
                 columns,
-            } => {
-                let branches = branches
-                    .iter()
-                    .map(|branch| self.node(branch, None))
-                    .collect::<Result<Vec<_>, _>>()?;
-                Ok(stitch(branches, keys, columns))
-            }
+            } => Ok(stitch(self.branches(branches)?, keys, columns)),
             Operation::Lookup { .. } => self.lookup(node),
             Operation::Population { .. } | Operation::Snapshot { .. } => self.semi_additive(node),
             Operation::Periods { .. } => Ok(reads_nothing(node)),
@@ -73,6 +68,14 @@ impl Sources<'_> {
                 "a compiled plan holds an operation of the integrity checks",
             )),
         }
+    }
+
+    /// The lineage of each branch of a `Stitch`, in order.
+    fn branches(&self, branches: &[PlanNode]) -> Result<Vec<NodeLineage>, InternalError> {
+        branches
+            .iter()
+            .map(|branch| self.node(branch, None))
+            .collect()
     }
 
     /// The lineage of the `ToDate` or `Window` `node`: its period comes from the time value it
@@ -186,49 +189,6 @@ impl Sources<'_> {
             right,
             followed.collect(),
             &condition.as_ref().map(columns_read).unwrap_or_default(),
-        ))
-    }
-
-    /// The lineage of the `Filter`, `ShiftedFilter` or `RowPolicy` `node`, whose input `Scan`
-    /// columns are under `prefix`: its input, where every branch reads the columns of its
-    /// predicate. A `RowPolicy` reads as a `Filter` with the same predicate (E4-6.11).
-    fn filter(
-        &self,
-        node: &PlanNode,
-        prefix: Option<&ColumnPrefix>,
-    ) -> Result<NodeLineage, InternalError> {
-        let input = node
-            .inputs()
-            .into_iter()
-            .next()
-            .ok_or_else(|| InternalError::new("core", "a filter lineage without input"))?;
-        let mut lineage = self.node(input, prefix)?;
-        let read = lineage.provenance_of(filter_columns(node.operation()));
-        lineage.read_in_every_branch(&read);
-        Ok(lineage)
-    }
-
-    /// The lineage of the `SemiJoin` `node`, whose input `Scan` columns are under `prefix`.
-    fn semi_join(
-        &self,
-        node: &PlanNode,
-        prefix: Option<&ColumnPrefix>,
-    ) -> Result<NodeLineage, InternalError> {
-        let Operation::SemiJoin(semi_join_node) = node.operation() else {
-            return Err(InternalError::new(
-                "core",
-                "a semi-join lineage over another node",
-            ));
-        };
-        let input = self.node(semi_join_node.input(), prefix)?;
-        let all = self.node(semi_join_node.related_all(), None)?;
-        let visible = self.node(semi_join_node.related_visible(), None)?;
-        Ok(semi_join(
-            input,
-            all,
-            visible,
-            semi_join_node.on(),
-            semi_join_node.temporal(),
         ))
     }
 }

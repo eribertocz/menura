@@ -1,7 +1,5 @@
 //! What each element reads, for the propagation of unusability (E0-4.2, E0-4.2a).
 
-use std::collections::HashMap;
-
 use super::ModelInput;
 use super::index::ModelIndex;
 use super::trees::{compiled, parse};
@@ -10,6 +8,7 @@ use crate::expressions::ExpressionPlace;
 use crate::extensions::Population;
 use crate::extensions::additivity::{DeclaredAdditivity, FieldReference};
 use crate::extensions::temporal::TemporalDeclaration;
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ModelOutline, RelationshipOutline};
 use crate::pointer::JsonPointer;
@@ -29,7 +28,7 @@ pub(super) fn reads(
         .map(|expression| (&expression.pointer, expression.variant))
         .collect();
     let populations = PopulationNodes::new(input);
-    let mut additivity: HashMap<&JsonPointer, &DeclaredAdditivity> = HashMap::new();
+    let mut additivity: HashMap<&JsonPointer, &DeclaredAdditivity> = HashMap::default();
     for declaration in &input.extensions.additivity {
         additivity
             .entry(&declaration.metric)

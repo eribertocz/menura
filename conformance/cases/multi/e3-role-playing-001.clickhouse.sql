@@ -9,80 +9,61 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "day" AS "ORDER_DATE.DAY",
-      "month" AS "ORDER_DATE.MONTH"
+      "day" AS "J1.DAY",
+      "month" AS "J1.MONTH"
     FROM "shop"."calendar"
   ),
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DAY",
       "SHIP_DAY",
       "menura.row_identity",
-      "ORDER_DATE.DAY",
-      "ORDER_DATE.MONTH"
+      "J1.MONTH"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."ORDER_DAY" = "menura_2_scan"."ORDER_DATE.DAY"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."ORDER_DAY" = "menura_2_scan"."J1.DAY"
   ),
   "menura_4_scan" AS (
     SELECT
-      "day" AS "SHIP_DATE.DAY",
-      "fiscal_year" AS "SHIP_DATE.FISCAL_YEAR"
+      "day" AS "J2.DAY",
+      "fiscal_year" AS "J2.FISCAL_YEAR"
     FROM "shop"."calendar"
   ),
   "menura_5_join" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DAY",
-      "SHIP_DAY",
       "menura.row_identity",
-      "ORDER_DATE.DAY",
-      "ORDER_DATE.MONTH",
-      "SHIP_DATE.DAY",
-      "SHIP_DATE.FISCAL_YEAR"
+      "J1.MONTH",
+      "J2.FISCAL_YEAR"
     FROM "menura_3_join"
-    LEFT JOIN "menura_4_scan" ON "menura_3_join"."SHIP_DAY" = "menura_4_scan"."SHIP_DATE.DAY"
+    LEFT JOIN "menura_4_scan" ON "menura_3_join"."SHIP_DAY" = "menura_4_scan"."J2.DAY"
   ),
   "menura_6_scan" AS (
     SELECT
-      "fiscal_year" AS "SHIP_DATE.CALENDAR_FISCAL_YEAR.FISCAL_YEAR",
-      "label" AS "SHIP_DATE.CALENDAR_FISCAL_YEAR.LABEL"
+      "fiscal_year" AS "J3.FISCAL_YEAR",
+      "label" AS "J3.LABEL"
     FROM "shop"."fiscal_years"
   ),
   "menura_7_join" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DAY",
-      "SHIP_DAY",
       "menura.row_identity",
-      "ORDER_DATE.DAY",
-      "ORDER_DATE.MONTH",
-      "SHIP_DATE.DAY",
-      "SHIP_DATE.FISCAL_YEAR",
-      "SHIP_DATE.CALENDAR_FISCAL_YEAR.FISCAL_YEAR",
-      "SHIP_DATE.CALENDAR_FISCAL_YEAR.LABEL"
+      "J1.MONTH",
+      "J3.LABEL"
     FROM "menura_5_join"
-    LEFT JOIN "menura_6_scan" ON "menura_5_join"."SHIP_DATE.FISCAL_YEAR" = "menura_6_scan"."SHIP_DATE.CALENDAR_FISCAL_YEAR.FISCAL_YEAR"
+    LEFT JOIN "menura_6_scan" ON "menura_5_join"."J2.FISCAL_YEAR" = "menura_6_scan"."J3.FISCAL_YEAR"
   ),
   "menura_8_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DAY",
-      "SHIP_DAY",
-      "menura.row_identity",
-      "ORDER_DATE.DAY",
-      "ORDER_DATE.MONTH",
-      "SHIP_DATE.DAY",
-      "SHIP_DATE.FISCAL_YEAR",
-      "SHIP_DATE.CALENDAR_FISCAL_YEAR.FISCAL_YEAR",
-      "SHIP_DATE.CALENDAR_FISCAL_YEAR.LABEL"
+      "J1.MONTH",
+      "J3.LABEL"
     FROM "menura_7_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDER_DATE.MONTH", "SHIP_DATE.CALENDAR_FISCAL_YEAR.LABEL", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.MONTH", "J3.LABEL", "menura.row_identity") = 1
   ),
   "menura_9_aggregate" AS (
     SELECT
-      "ORDER_DATE.MONTH" AS "dimension_1",
-      "SHIP_DATE.CALENDAR_FISCAL_YEAR.LABEL" AS "dimension_2",
+      "J1.MONTH" AS "dimension_1",
+      "J3.LABEL" AS "dimension_2",
       CAST(sumOrNull("AMOUNT") AS Nullable(Decimal(38, 2))) AS "metric_1_component_1"
     FROM "menura_8_deduplicate"
     GROUP BY 1, 2

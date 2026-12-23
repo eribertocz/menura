@@ -8,13 +8,19 @@ use menura_model::internal_model::{
     AccessMode, Dataset, DatasetAccess, Descriptions, GraphEdge, InternalModel, Relationship,
     RoleName, RowPolicy,
 };
+use menura_representations::bound_query::{BoundQuery, BoundQueryParts};
 use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::paths::{
     Branch, BranchKind, Branches, ComponentKey, JoinStep, JoinTree,
 };
 
 use super::plan::{chain, column_names, kind};
-use super::{field, located, metrics, model_with, name, orders};
+use menura_security::AdmittedSecurityContext;
+
+use super::{
+    build_plan, field, located, metric_reference, metrics, model_with, name, orders, policy, query,
+    user,
+};
 
 /// One relationship of a test model: name, `from` dataset and column, `to` dataset and
 /// column.
@@ -280,4 +286,37 @@ pub(crate) fn semi_join_relationships(plan: &PlanNode) -> Vec<String> {
         .collect();
     found.reverse();
     found
+}
+
+/// The policy of `STORES` and `CUSTOMERS`: the user's regions, for analysts, auditors exempt.
+pub(crate) fn region_policy() -> RowPolicy {
+    policy(
+        "region_scope",
+        "region IN (USER_ATTRIBUTE('regions'))",
+        Some(&["analyst"]),
+        Some(&["auditor"]),
+    )
+}
+
+/// An analyst of the north region.
+pub(crate) fn analyst() -> AdmittedSecurityContext {
+    user(r#"["analyst"]"#, r#"{"regions": ["north"]}"#)
+}
+
+/// `TOTAL_AMOUNT` with no dimension.
+pub(crate) fn total_query() -> BoundQuery {
+    query(
+        Vec::new(),
+        vec![metric_reference("TOTAL_AMOUNT", 0)],
+        BoundQueryParts::default(),
+    )
+}
+
+/// The plan of [`total_query`] over `branches` of `model`, for `context`.
+pub(crate) fn plan_of(
+    branches: &Branches,
+    model: &InternalModel,
+    context: &AdmittedSecurityContext,
+) -> PlanNode {
+    build_plan(branches, &total_query(), context, model).expect("a plan")
 }

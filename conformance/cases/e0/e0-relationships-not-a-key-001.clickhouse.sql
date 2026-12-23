@@ -8,33 +8,28 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "promotion_code" AS "ORDERS_PROMOTIONS.PROMOTION_CODE",
-      "name" AS "ORDERS_PROMOTIONS.PROMOTION_NAME"
+      "promotion_code" AS "J1.PROMOTION_CODE",
+      "name" AS "J1.PROMOTION_NAME"
     FROM "shop"."promotions"
   ),
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "PROMOTION_CODE",
       "menura.row_identity",
-      "ORDERS_PROMOTIONS.PROMOTION_CODE",
-      "ORDERS_PROMOTIONS.PROMOTION_NAME"
+      "J1.PROMOTION_NAME"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."PROMOTION_CODE" = "menura_2_scan"."ORDERS_PROMOTIONS.PROMOTION_CODE"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."PROMOTION_CODE" = "menura_2_scan"."J1.PROMOTION_CODE"
   ),
   "menura_4_deduplicate" AS (
     SELECT
       "AMOUNT",
-      "PROMOTION_CODE",
-      "menura.row_identity",
-      "ORDERS_PROMOTIONS.PROMOTION_CODE",
-      "ORDERS_PROMOTIONS.PROMOTION_NAME"
+      "J1.PROMOTION_NAME"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_PROMOTIONS.PROMOTION_NAME", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.PROMOTION_NAME", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "ORDERS_PROMOTIONS.PROMOTION_NAME" AS "dimension_1",
+      "J1.PROMOTION_NAME" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("AMOUNT")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

@@ -144,19 +144,15 @@ fn has_column(schema: &OutputSchema, name: &ColumnName) -> bool {
     schema.columns().iter().any(|column| &column.name == name)
 }
 
-/// The columns of `node`, each read from the input row.
+/// The columns of `node`, which are those of its input (E4-3.4): every column of the input
+/// row, as one item, so that the text of a chain of `SemiJoin` steps does not grow with the
+/// number of columns each one keeps (R14).
 fn kept_columns(node: &PlanNode, input: &OutputSchema) -> Result<Vec<String>, GenerateError> {
-    node.schema()
-        .columns()
-        .iter()
-        .map(|column| {
-            if has_column(input, &column.name) {
-                Ok(format!("{ROW}.{}", quote(column.name.as_str())))
-            } else {
-                Err(error(InvariantViolation::UnknownColumn, node))
-            }
-        })
-        .collect()
+    if node.schema().is_shared_with(input) || node.schema() == input {
+        Ok(vec![format!("{ROW}.*")])
+    } else {
+        Err(error(InvariantViolation::UnknownColumn, node))
+    }
 }
 
 /// The grouped step of `related`: its key columns, in the order of `on`, and the number of
@@ -221,9 +217,7 @@ fn column_type<'schema>(
     name: &ColumnName,
 ) -> Result<&'schema LogicalType, GenerateError> {
     schema
-        .columns()
-        .iter()
-        .find(|column| &column.name == name)
+        .column(name.as_str())
         .map(|column| &column.logical_type)
         .ok_or_else(|| error(InvariantViolation::UnknownColumn, node))
 }

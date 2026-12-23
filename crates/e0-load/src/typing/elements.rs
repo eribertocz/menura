@@ -1,8 +1,6 @@
 //! Types every field and model metric expression (E0F-1, E0F-3 to E0F-7): fields against the
 //! columns of their catalog relation, metrics against the types of the fields they read.
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Identifier, Reference};
 
@@ -10,6 +8,7 @@ use super::diagnostic::TypingDiagnostic;
 use super::output::ElementKind;
 use super::scope::{Relation, Scope};
 use crate::extensions::summaries::SummaryDatasets;
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::ElementOutline;
 use crate::pointer::JsonPointer;

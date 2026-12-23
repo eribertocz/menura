@@ -1,7 +1,7 @@
 //! Where every field of a branch is read: the home `Scan` or the `Scan` of a join instance,
 //! and the name of its plan column (E3-4.2a, E6-4.12).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use menura_model::internal_model::{
     Dataset, FieldPath, InternalModel, NormalizedName, Relationship,
@@ -72,8 +72,9 @@ impl<'model> Layout<'model> {
             .iter()
             .map(|field| field.name.as_str().to_owned())
             .collect();
+        let keys = RelationshipKeys::of(model);
         for instance in branch.join_tree.instances() {
-            let placed = layout.place(instance, model, &mut taken)?;
+            let placed = layout.place(instance, model, &keys, &mut taken)?;
             layout.instances.push(placed);
         }
         let mut identity = String::from(IDENTITY);
@@ -104,6 +105,7 @@ impl<'model> Layout<'model> {
         &self,
         instance: &JoinInstance,
         model: &'model InternalModel,
+        keys: &RelationshipKeys<'model>,
         taken: &mut BTreeSet<String>,
     ) -> Result<PlacedInstance<'model>, PlanError> {
         let step = &instance.step;
@@ -124,13 +126,8 @@ impl<'model> Layout<'model> {
         if !step_matches(relationship, instance, parent_dataset) {
             return Err(fail(InvariantViolation::UnknownRelationship));
         }
-        let names = instance_names(dataset, model);
-        let prefix = self.unique_prefix(instance, &names, taken);
-        taken.extend(
-            names
-                .iter()
-                .map(|name| prefix.column(name.as_str()).as_str().to_owned()),
-        );
+        let names = instance_names(dataset, keys);
+        let prefix = self.claimed_prefix(&names, taken);
         let on = self
             .key_pairs(instance, parent_dataset, dataset, &prefix, relationship)
             .map_err(fail)?;
@@ -174,39 +171,39 @@ impl<'model> Layout<'model> {
             .collect()
     }
 
-    /// The relationship names along the path of `instance`, each followed by `.`, then as
-    /// many more `.` as needed so that no column of `names` under it is `taken` and none
-    /// starts with the source prefix of the home dataset (E6-4.12).
-    fn unique_prefix(
+    /// The prefix of [`Self::unique_prefix`] for the columns `names`, whose columns under it are
+    /// then `taken`.
+    fn claimed_prefix(
         &self,
-        instance: &JoinInstance,
         names: &[NormalizedName],
-        taken: &BTreeSet<String>,
+        taken: &mut BTreeSet<String>,
     ) -> ColumnPrefix {
-        let mut text = String::new();
-        let mut current = Some(instance);
-        let mut path = Vec::new();
-        while let Some(found) = current {
-            path.push(found.step.relationship.as_str());
-            current = found
-                .parent
-                .and_then(|parent| self.branch.join_tree.instance(parent));
-        }
-        for name in path.into_iter().rev() {
-            text.push_str(name);
-            text.push('.');
-        }
+        let prefix = self.unique_prefix(names, taken);
+        taken.extend(
+            names
+                .iter()
+                .map(|name| prefix.column(name.as_str()).as_str().to_owned()),
+        );
+        prefix
+    }
+
+    /// The short name of the next instance (E6-4.12), of bounded length whatever the length of
+    /// its path and naming none of its relationships: `J`, the position of the instance in
+    /// path order counted from 1, and `.`; then as many more `.` as needed while a column of
+    /// `names` under it is `taken` or starts with the source prefix of the home dataset.
+    fn unique_prefix(&self, names: &[NormalizedName], taken: &BTreeSet<String>) -> ColumnPrefix {
         let source = source_prefix(self.home);
-        loop {
-            let collides = names.iter().any(|name| {
+        let collides = |text: &str| {
+            names.iter().any(|name| {
                 let column = format!("{text}{}", name.as_str());
                 taken.contains(&column) || column.starts_with(&source)
-            });
-            if !collides {
-                return ColumnPrefix::new(&text);
-            }
+            })
+        };
+        let mut text = format!("J{}.", self.instances.len() + 1);
+        while collides(&text) {
             text.push('.');
         }
+        ColumnPrefix::new(&text)
     }
 
     /// The join instances, in path order.
@@ -343,27 +340,48 @@ fn source_key(dataset: &Dataset, key: &NormalizedName) -> NormalizedName {
 }
 
 /// The names an instance of `dataset` can project under its prefix: its fields, then the
-/// [`source_key`] names of the relationship key columns of `dataset` that are not fields.
-fn instance_names(dataset: &Dataset, model: &InternalModel) -> Vec<NormalizedName> {
+/// [`source_key`] names of the relationship key columns of `dataset` that are not fields, in
+/// the order of `keys`.
+fn instance_names<'model>(
+    dataset: &'model Dataset,
+    keys: &RelationshipKeys<'model>,
+) -> Vec<NormalizedName> {
     let mut names: Vec<NormalizedName> = dataset
         .fields
         .iter()
         .map(|field| field.name.clone())
         .collect();
-    for relationship in &model.parts().relationships {
-        let mut keys = Vec::new();
-        if relationship.from == dataset.name {
-            keys.extend(&relationship.from_columns);
-        }
-        if relationship.to == dataset.name {
-            keys.extend(&relationship.to_columns);
-        }
-        for key in keys {
-            let name = key_name(dataset, key);
-            if !names.contains(&name) {
-                names.push(name);
-            }
+    for key in keys.of_dataset(&dataset.name) {
+        let name = key_name(dataset, key);
+        if !names.contains(&name) {
+            names.push(name);
         }
     }
     names
+}
+
+/// The relationship key columns of each dataset: for every relationship of the model, in
+/// order, its `from_columns` for its `from` dataset, then its `to_columns` for its `to`
+/// dataset. Built once per branch, so that placing an instance never scans the model.
+struct RelationshipKeys<'model>(BTreeMap<&'model NormalizedName, Vec<&'model NormalizedName>>);
+
+impl<'model> RelationshipKeys<'model> {
+    /// The key columns of every dataset of `model`.
+    fn of(model: &'model InternalModel) -> Self {
+        let mut keys: BTreeMap<&NormalizedName, Vec<&NormalizedName>> = BTreeMap::new();
+        for relationship in &model.parts().relationships {
+            keys.entry(&relationship.from)
+                .or_default()
+                .extend(&relationship.from_columns);
+            keys.entry(&relationship.to)
+                .or_default()
+                .extend(&relationship.to_columns);
+        }
+        Self(keys)
+    }
+
+    /// The key columns of `dataset`, in model order.
+    fn of_dataset(&self, dataset: &NormalizedName) -> &[&'model NormalizedName] {
+        self.0.get(dataset).map_or(&[], Vec::as_slice)
+    }
 }

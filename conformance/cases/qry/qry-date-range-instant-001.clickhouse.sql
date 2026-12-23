@@ -17,8 +17,7 @@ WITH
   "menura_3_filter" AS (
     SELECT
       "REGION",
-      "SALE_ID",
-      "SOLD_AT"
+      "SALE_ID"
     FROM "menura_2_filter"
     WHERE ("SOLD_AT" >= toTimeZone(toDateTime64({p1:Date32}, 6, {p2:String}), 'UTC')) AND ("SOLD_AT" < toTimeZone(toDateTime64({p3:Date32}, 6, {p2:String}), 'UTC'))
   ),

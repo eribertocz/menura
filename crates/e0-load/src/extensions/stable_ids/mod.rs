@@ -13,14 +13,13 @@ mod syntax;
 
 pub(crate) use syntax::is_valid_id;
 
-use std::collections::HashMap;
-
 use serde_json::Value as Json;
 
 use super::diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use super::output::OwnEntry;
 use super::security::RowPolicy;
 use super::security::values::wrong_value;
+use crate::hashing::HashMap;
 use crate::outline::outline;
 use crate::pointer::JsonPointer;
 use crate::structure::SelectedModel;
@@ -54,7 +53,7 @@ pub(crate) fn validate_ids(
     entries: &[OwnEntry],
     policies: &[RowPolicy],
 ) -> Vec<ExtensionDiagnostic> {
-    let mut policies_by_data: HashMap<&JsonPointer, Vec<&RowPolicy>> = HashMap::new();
+    let mut policies_by_data: HashMap<&JsonPointer, Vec<&RowPolicy>> = HashMap::default();
     for policy in policies {
         policies_by_data
             .entry(&policy.data)
@@ -142,7 +141,7 @@ fn invalid_id_message(text: &str, what: &str) -> String {
 /// One `E0C-80` for every id of `declared` equal, after ASCII lower-case mapping, to an id
 /// before it, naming the id and the `object` of the first element that declares it.
 fn duplicates(model: &SelectedModel<'_>, declared: &[DeclaredId<'_>]) -> Vec<ExtensionDiagnostic> {
-    let mut first: HashMap<String, &DeclaredId<'_>> = HashMap::new();
+    let mut first: HashMap<String, &DeclaredId<'_>> = HashMap::default();
     let mut repeated = Vec::new();
     for id in declared {
         match first.get(&id.text.to_ascii_lowercase()) {

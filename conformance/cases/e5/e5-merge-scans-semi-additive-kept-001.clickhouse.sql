@@ -8,33 +8,28 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "category" AS "BALANCES_CUSTOMERS.CATEGORY",
-      "customer_id" AS "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "category" AS "J1.CATEGORY",
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "PAID",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."BALANCES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID"
   ),
   "menura_4_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
       "PAID",
-      "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "BALANCES_CUSTOMERS.CATEGORY", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.CATEGORY", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "BALANCES_CUSTOMERS.CATEGORY" AS "dimension_1",
+      "J1.CATEGORY" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("PAID")), 'Nullable(Int128)') AS "metric_1_component_1",
       accurateCast(coalesce(count("PAID"), 0), 'Nullable(Int64)') AS "metric_3_component_1"
     FROM "menura_4_deduplicate"
@@ -50,8 +45,8 @@ WITH
   ),
   "menura_7_scan" AS (
     SELECT
-      "category" AS "BALANCES_CUSTOMERS.CATEGORY",
-      "customer_id" AS "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "category" AS "J1.CATEGORY",
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_8_join" AS (
@@ -60,10 +55,9 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_6_scan"
-    LEFT JOIN "menura_7_scan" ON "menura_6_scan"."CUSTOMER_ID" = "menura_7_scan"."BALANCES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_7_scan" ON "menura_6_scan"."CUSTOMER_ID" = "menura_7_scan"."J1.CUSTOMER_ID"
   ),
   "menura_9_deduplicate" AS (
     SELECT
@@ -71,10 +65,9 @@ WITH
       "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_8_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "BALANCES_CUSTOMERS.CATEGORY", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.CATEGORY", "menura.row_identity") = 1
   ),
   "menura_10_scan" AS (
     SELECT
@@ -93,31 +86,23 @@ WITH
   ),
   "menura_12_scan" AS (
     SELECT
-      "category" AS "BALANCES_CUSTOMERS.CATEGORY",
-      "customer_id" AS "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "category" AS "J1.CATEGORY",
+      "customer_id" AS "J1.CUSTOMER_ID"
     FROM "shop"."customers"
   ),
   "menura_13_join" AS (
     SELECT
-      "BALANCE",
-      "CUSTOMER_ID",
       "PERIOD",
       "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "J1.CATEGORY"
     FROM "menura_11_scan"
-    LEFT JOIN "menura_12_scan" ON "menura_11_scan"."CUSTOMER_ID" = "menura_12_scan"."BALANCES_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_12_scan" ON "menura_11_scan"."CUSTOMER_ID" = "menura_12_scan"."J1.CUSTOMER_ID"
   ),
   "menura_14_deduplicate" AS (
     SELECT
-      "BALANCE",
-      "CUSTOMER_ID",
-      "PERIOD",
-      "menura.row_identity",
-      "BALANCES_CUSTOMERS.CATEGORY",
-      "BALANCES_CUSTOMERS.CUSTOMER_ID"
+      "PERIOD"
     FROM "menura_13_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "BALANCES_CUSTOMERS.CATEGORY", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.CATEGORY", "menura.row_identity") = 1
   ),
   "menura_15_aggregate" AS (
     SELECT
@@ -136,7 +121,7 @@ WITH
   ),
   "menura_17_values" AS (
     SELECT
-      "BALANCES_CUSTOMERS.CATEGORY" AS "dimension_1",
+      "J1.CATEGORY" AS "dimension_1",
       "CUSTOMER_ID" AS "entity_1",
       toDate32(toStartOfMonth("PERIOD")) AS "menura.period",
       sumOrNull(toInt256("BALANCE")) AS "metric_2_component_1"

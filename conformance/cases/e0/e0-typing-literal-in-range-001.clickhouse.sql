@@ -9,8 +9,7 @@ WITH
   "menura_2_filter" AS (
     SELECT
       "AMOUNT",
-      "STATUS",
-      "WHOLE_AMOUNT"
+      "STATUS"
     FROM "menura_1_scan"
     WHERE "WHOLE_AMOUNT" < {p1:Decimal(38, 0)}
   ),

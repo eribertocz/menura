@@ -87,10 +87,12 @@ fn selected_lookup(
 /// Whether the rows of a branch, `node`, are repeated by a `ToDate` (E4-8.5) or a `Window`
 /// (WIN-6.2).
 fn has_to_date(node: &PlanNode) -> bool {
-    matches!(
-        node.operation(),
-        Operation::ToDate { .. } | Operation::Window { .. }
-    ) || node.inputs().into_iter().any(has_to_date)
+    node.any_node(|found| {
+        matches!(
+            found.operation(),
+            Operation::ToDate { .. } | Operation::Window { .. }
+        )
+    })
 }
 
 /// `branches` with each one rewritten by [`select_in_branches`]; `None` when none is.

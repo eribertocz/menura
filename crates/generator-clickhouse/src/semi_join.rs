@@ -144,7 +144,10 @@ fn has_column(schema: &OutputSchema, name: &ColumnName) -> bool {
     schema.columns().iter().any(|column| &column.name == name)
 }
 
-/// The columns of `node`, each read from the input row.
+/// The columns of `node`, each read from the input row by name. `ClickHouse` does not keep the
+/// name of a dotted column, such as `menura.row_identity`, through `row.*` over a join, so each
+/// column is named; the list is as wide as the input, so a chain of `SemiJoin` steps still
+/// grows linearly (R14).
 fn kept_columns(node: &PlanNode, input: &OutputSchema) -> Result<Vec<String>, GenerateError> {
     node.schema()
         .columns()
@@ -221,9 +224,7 @@ fn column_type<'schema>(
     name: &ColumnName,
 ) -> Result<&'schema LogicalType, GenerateError> {
     schema
-        .columns()
-        .iter()
-        .find(|column| &column.name == name)
+        .column(name.as_str())
         .map(|column| &column.logical_type)
         .ok_or_else(|| error(InvariantViolation::UnknownColumn, node))
 }

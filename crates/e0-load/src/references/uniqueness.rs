@@ -2,10 +2,9 @@
 //! (E0D-1.2, DEV-9) or with a control character (E0D-1.2), and malformed delimited names
 //! (E0D-1.4).
 
-use std::collections::HashSet;
-
 use super::diagnostic::ReferenceCode;
 use super::finding::Finding;
+use crate::hashing::HashSet;
 use crate::names::{
     MAXIMUM_LENGTH, has_control_character, identifier_text, is_malformed, is_too_long,
 };
@@ -62,7 +61,7 @@ fn scope<'outline, 'document: 'outline>(
     kind: &str,
     findings: &mut Vec<Finding>,
 ) {
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     for name in names {
         if is_malformed(name.written.text) {
             findings.push(malformed(name));

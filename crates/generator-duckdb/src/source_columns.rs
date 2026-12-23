@@ -2,10 +2,9 @@
 //! source columns a development-line dataset metric reads as `source.column` (E0D-3, issue
 //! #264).
 
-use menura_contracts::types::catalog::RelationSchema;
 use menura_model::internal_model::Dataset;
 
-use crate::expression::catalog_column_named;
+use crate::catalog_index::IndexedRelation;
 use crate::identifiers::quote;
 
 /// The shortest `menura.source` followed by one or more `.` that no field name of `dataset`
@@ -33,11 +32,11 @@ pub(crate) fn source_column_name<'name>(prefix: &str, name: &'name str) -> Optio
 /// `relation`: that column in the catalog's spelling (PLN-2.2), or `None` when `relation` has no
 /// such column.
 pub(crate) fn source_column_item(
-    relation: &RelationSchema,
+    relation: &IndexedRelation<'_>,
     catalog_name: &str,
     name: &str,
 ) -> Option<String> {
-    let column = catalog_column_named(relation, catalog_name)?;
+    let column = relation.column(catalog_name)?;
     Some(format!("{} AS {}", quote(&column.name), quote(name)))
 }
 
