@@ -1579,7 +1579,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-joins.md](stages/sql-joins.md#L74) | 74 | rule | SQJ-4.5 |
 | [stages/sql-joins.md](stages/sql-joins.md#L75) | 75 | rule | SQJ-4.6 |
 | [stages/sql-joins.md](stages/sql-joins.md#L76) | 76 | rule | SQJ-4.7 |
-| [stages/sql-joins.md](stages/sql-joins.md#L77) | 77 | rule | SQJ-4.8 |
+| [stages/sql-joins.md](stages/sql-joins.md#L77) | 77 | rule | SQJ-4.9 |
 | [stages/sql-joins.md](stages/sql-joins.md#L79) | 79 | section | SQJ-5 Planning |
 | [stages/sql-joins.md](stages/sql-joins.md#L83) | 83 | rule | SQJ-5.1 |
 | [stages/sql-joins.md](stages/sql-joins.md#L84) | 84 | rule | SQJ-5.2 |
@@ -1588,12 +1588,12 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-joins.md](stages/sql-joins.md#L87) | 87 | rule | SQJ-5.5 |
 | [stages/sql-joins.md](stages/sql-joins.md#L88) | 88 | rule | SQJ-5.6 |
 | [stages/sql-joins.md](stages/sql-joins.md#L89) | 89 | rule | SQJ-5.7 |
-| [stages/sql-joins.md](stages/sql-joins.md#L90) | 90 | rule | SQJ-5.8 |
+| [stages/sql-joins.md](stages/sql-joins.md#L90) | 90 | rule | SQJ-5.10 |
 | [stages/sql-joins.md](stages/sql-joins.md#L92) | 92 | section | SQJ-6 Outputs |
 | [stages/sql-joins.md](stages/sql-joins.md#L96) | 96 | rule | SQJ-6.1 |
 | [stages/sql-joins.md](stages/sql-joins.md#L97) | 97 | rule | SQJ-6.2 |
 | [stages/sql-joins.md](stages/sql-joins.md#L98) | 98 | rule | SQJ-6.3 |
-| [stages/sql-joins.md](stages/sql-joins.md#L99) | 99 | rule | SQJ-6.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L99) | 99 | rule | SQJ-6.5 |
 | [stages/sql-joins.md](stages/sql-joins.md#L101) | 101 | section | SQJ-7 Optimization |
 | [stages/sql-joins.md](stages/sql-joins.md#L105) | 105 | rule | SQJ-7.1 |
 | [stages/sql-joins.md](stages/sql-joins.md#L106) | 106 | rule | SQJ-7.2 |
@@ -1604,11 +1604,11 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-joins.md](stages/sql-joins.md#L111) | 111 | rule | SQJ-7.7 |
 | [stages/sql-joins.md](stages/sql-joins.md#L112) | 112 | rule | SQJ-7.8 |
 | [stages/sql-joins.md](stages/sql-joins.md#L113) | 113 | rule | SQJ-7.9 |
-| [stages/sql-joins.md](stages/sql-joins.md#L114) | 114 | rule | SQJ-7.10 |
+| [stages/sql-joins.md](stages/sql-joins.md#L114) | 114 | rule | SQJ-7.11 |
 | [stages/sql-joins.md](stages/sql-joins.md#L116) | 116 | section | SQJ-8 Generation |
 | [stages/sql-joins.md](stages/sql-joins.md#L120) | 120 | rule | SQJ-8.1 |
 | [stages/sql-joins.md](stages/sql-joins.md#L121) | 121 | rule | SQJ-8.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L122) | 122 | rule | SQJ-8.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L122) | 122 | rule | SQJ-8.4 |
 | [stages/sql-joins.md](stages/sql-joins.md#L124) | 124 | section | SQJ-9 Diagnostics |
 | [stages/sql-joins.md](stages/sql-joins.md#L138) | 138 | section | SQJ-10 Conformance cases of 1.8.0 |
 | [stages/sql-joins.md](stages/sql-joins.md#L142) | 142 | rule | SQJ-10.1 |

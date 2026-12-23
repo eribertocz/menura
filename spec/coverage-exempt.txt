@@ -99,10 +99,10 @@ SQJ-2.12 deferred to 1.8.0 (#995): specified before its implementation; this exe
 SQJ-2.13 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
 SQJ-2.14 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
 SQJ-2.15 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
-SQJ-4.8 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
-SQJ-5.8 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
-SQJ-6.4 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
-SQJ-7.10 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
-SQJ-8.3 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-4.9 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.10 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-6.5 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-7.11 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-8.4 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
 SQJ-10.1 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
 SQJ-10.2 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
