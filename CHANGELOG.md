@@ -12,6 +12,7 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - **e4**: row-policy nodes as a distinct plan type, checked after E5 (#942) (#957)
 - **benchmarks**: model-size sweep, memory budget, linear load (#944) (#963)
 - track Ossie 58478883: table source object, portability ladder (#940) (#973)
+- track Apache Ossie 438b953 (validator-only change after 58478883; vendored suites identical) (#1026)
 - **e5**: summaries for the branches of a query with a join (#943) (#971)
 - **e4, e6**: shared visible rows, short instance names and pruning of carried columns (#945) (#977)
 - compatibility and deprecation policy (#938) (#970)
@@ -38,6 +39,9 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - remove the coverage exemptions covered by #939 (#1015) (#1016)
 - describe states whether each metric adds (#1019) (#1020)
 - describe lists desired_direction (#1021) (#1022)
+- subtotals in the wide-table form (#1024) (#1025)
+- remove the remaining coverage exemptions of #939 (#1027) (#1028)
+- 1.7.0 tracks Apache Ossie 438b953 (#1029) (#1030)
 
 ### Maintenance
 
