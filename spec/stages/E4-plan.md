@@ -32,6 +32,7 @@ lowering, with row policies, additivity rules and context modifiers applied.
 | E4-3.15 | `ToDate(input, dimension, grain, range)` | Repeat each row of `input` once for each query-grain period of `dimension` whose to-date interval contains the row (E4-8.5) |
 | E4-3.16 | `Lookup(result, value, mapping)` | Attach to each row of `result` the components of the row of `value` that `mapping` selects, or their empty-input values (E4-8.7) |
 | E4-3.17 | `RowPolicy(input, dataset, policies, predicate)` | Keep the rows of `input`, a `Scan` of `dataset` (or, after E5-3.5, of a summary of it), for which `predicate`, the row filter `G AND R` of `dataset` for the user (E4-6.2 to E4-6.4), is TRUE; `policies` is the applicable set of `dataset` (E4-6.13). A row-policy node (E4-6.11). |
+| E4-3.18 | `Concatenate(inputs)` | The rows of every input, inputs in order; every input has the same output schema. Used only for the grouping sets of a SQL-form query (SQG-5.1). |
 
 The window extension adds the node `Window(input, dimension, window, keys)`, defined by WIN-6.2.
 
