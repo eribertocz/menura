@@ -1,4 +1,5 @@
-//! `EQRY-10` (QRY-4.5, E2-5.5) and `EQRY-04` (QRY-4.6): the ordering terms and the limit.
+//! `EQRY-10` (QRY-4.5, QRY-8.2, E2-5.5) and `EQRY-04` (QRY-4.6): the ordering terms and the
+//! limit.
 
 use std::collections::BTreeSet;
 
@@ -24,15 +25,24 @@ pub(crate) fn output_keys(
         .collect()
 }
 
-/// The position of the output whose key, among `keys`, is the key of `name` (E2-5.5).
+/// The position of the one output whose key, among `keys`, is the key of `name` (E2-5.5);
+/// `None` when no output, or two or more, have that key (QRY-8.2).
 pub(crate) fn output_position(keys: &[String], name: &OutputName) -> Option<usize> {
     let key = output_key(name);
-    keys.iter().position(|candidate| *candidate == key)
+    let mut matching = keys
+        .iter()
+        .enumerate()
+        .filter(|(_, candidate)| **candidate == key)
+        .map(|(position, _)| position);
+    match (matching.next(), matching.next()) {
+        (Some(position), None) => Some(position),
+        _ => None,
+    }
 }
 
-/// `EQRY-10`: each ordering term resolved to the output whose name it matches after the
+/// `EQRY-10`: each ordering term resolved to the one output whose name it matches after the
 /// upper-case mapping (E2-5.5), a rank output included (QRY-4.5); the first term that matches
-/// none is reported. `keys` are those of [`output_keys`].
+/// none, or two or more (QRY-8.2), is reported. `keys` are those of [`output_keys`].
 pub(crate) fn bind_order(
     keys: &[String],
     order: &[QueryOrderItem],
@@ -43,7 +53,8 @@ pub(crate) fn bind_order(
             let position = output_position(keys, &item.output);
             match position {
                 Some(column) => Ok(bound_item(column, item)),
-                None => Err(unknown_output(
+                None => Err(unmatched_output(
+                    keys,
                     &item.output,
                     &item.origin,
                     "order by a dimension or a metric of the query",
@@ -63,21 +74,28 @@ pub(crate) fn bound_item(column: usize, item: &QueryOrderItem) -> BoundOrderItem
     }
 }
 
-/// `EQRY-10` for `name`, written at `origin`, which names no output of the query; `fix` says
-/// what to name instead.
-pub(crate) fn unknown_output(
+/// `EQRY-10` for `name`, written at `origin`, which names no output of the query, or the name
+/// of two or more outputs among `keys` (QRY-8.2); `fix` says what to name instead.
+pub(crate) fn unmatched_output(
+    keys: &[String],
     name: &OutputName,
     origin: &QueryLocation,
     fix: &str,
 ) -> BindDiagnostic {
-    BindDiagnostic::new(
-        BindCode::UnknownOrderOutput,
+    let key = output_key(name);
+    let message = if keys.contains(&key) {
+        format!(
+            "`{}` is the name of two or more outputs of the query, ignoring case; give them \
+             distinct aliases and {fix}",
+            name.as_str()
+        )
+    } else {
         format!(
             "`{}` is not an output name of the query; {fix}",
             name.as_str()
-        ),
-        origin,
-    )
+        )
+    };
+    BindDiagnostic::new(BindCode::UnknownOrderOutput, message, origin)
 }
 
 /// `EQRY-04`: a limit needs an ordering that includes every dimension output.

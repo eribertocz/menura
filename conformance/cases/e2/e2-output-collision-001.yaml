@@ -1,5 +1,5 @@
 id: e2-output-collision-001
-rules: [E2-5.5]
+rules: [E2-5.5, QRY-8.1, E6-7.17]
 model: slice
 security_context: auditor.json
 query:
@@ -12,5 +12,9 @@ query:
     metrics:
       - {"metric": "sale_count", "alias": "REGION"}
 expect:
-  outcome: "error"
-  error: "E_NAME_COLLISION"
+  outcome: "plan"
+  sql: e2-output-collision-001.sql
+  clickhouse: e_unsupported_query
+  clickhouse_location: {document: query, pointer: /query/metrics/0}
+  row_order: "any"
+  rows: "e2-output-collision-001.csv"

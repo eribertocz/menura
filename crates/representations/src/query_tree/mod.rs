@@ -14,13 +14,17 @@ pub use elements::{
 pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
 pub use reference::{QueryReference, ReferencePart};
 
+use menura_contracts::types::common::ResultBinding;
+
 use crate::columns::{Columns, OutputColumn};
+use crate::names::OutputName;
 use crate::time::QueryTime;
 
 /// The elements of a query tree other than its output columns (E1-5).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct QueryTreeParts {
-    /// The filters, in the order written: `filter`, then the `filters` extension.
+    /// The filters, in the order written: the query filter (QRY-3.4), then the `filters`
+    /// extension (QRY-4.4).
     pub filters: Vec<QueryFilter>,
     /// The `time_grains` entries, in the order written.
     pub time_grains: Vec<TimeGrainChoice>,
@@ -46,6 +50,8 @@ pub struct QueryTree {
     relation: Option<QueryRelation>,
     time: QueryTime,
     parts: QueryTreeParts,
+    result_binding: ResultBinding,
+    aliases: Vec<Option<OutputName>>,
 }
 
 impl QueryTree {
@@ -63,6 +69,8 @@ impl QueryTree {
             relation: None,
             time,
             parts,
+            result_binding: ResultBinding::Sql,
+            aliases: Vec::new(),
         }
     }
 
@@ -80,7 +88,53 @@ impl QueryTree {
             relation: Some(relation),
             time,
             parts,
+            result_binding: ResultBinding::Sql,
+            aliases: Vec::new(),
         }
+    }
+
+    /// The same tree under the result binding `binding` (QRY-8), with `aliases`, the alias as
+    /// written of each output column, in output order, or `None` for a column without one. A
+    /// tree is built under the SQL result binding, without aliases.
+    ///
+    /// ```
+    /// use menura_contracts::types::common::ResultBinding;
+    /// use menura_representations::query_tree::{QueryTree, QueryTreeParts};
+    /// use menura_representations::time::{QueryTime, TimeZoneName};
+    /// let time = QueryTime {
+    ///     time_zone: TimeZoneName::new("UTC"),
+    ///     reference_time: None,
+    ///     reference_date: None,
+    /// };
+    /// let tree = QueryTree::wide_table(Vec::new(), Vec::new(), time, QueryTreeParts::default());
+    /// assert_eq!(tree.result_binding(), ResultBinding::Sql);
+    /// let tree = tree.with_result_binding(ResultBinding::Json, Vec::new());
+    /// assert_eq!(tree.result_binding(), ResultBinding::Json);
+    /// ```
+    #[must_use]
+    pub fn with_result_binding(
+        self,
+        binding: ResultBinding,
+        aliases: Vec<Option<OutputName>>,
+    ) -> Self {
+        Self {
+            result_binding: binding,
+            aliases,
+            ..self
+        }
+    }
+
+    /// The result binding the output names follow (QRY-8).
+    #[must_use]
+    pub fn result_binding(&self) -> ResultBinding {
+        self.result_binding
+    }
+
+    /// The alias as written of the output column at `position`, in output order; `None` for a
+    /// column without one, or when the tree records no aliases (QRY-8.3).
+    #[must_use]
+    pub fn alias(&self, position: usize) -> Option<&OutputName> {
+        self.aliases.get(position).and_then(Option::as_ref)
     }
 
     /// The output columns, in output order.

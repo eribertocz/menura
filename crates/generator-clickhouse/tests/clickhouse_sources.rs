@@ -151,3 +151,49 @@ fn e6_7_1_a_snapshot_check_applies_the_same_check_to_its_population() {
     let error = generate_snapshot(&rows, &population, &model).expect_err("E6-01");
     assert_eq!(error, source_error("STAGED"));
 }
+
+#[test]
+fn e6_7_17_equal_output_names_are_e_unsupported_query_at_the_later_output() {
+    use menura_representations::origin::{Origin, QueryLocation};
+    let origin = Origin::Query(QueryLocation::new("/query/metrics/1", None));
+    let error = GenerateError::EqualOutputNames {
+        origin: origin.clone(),
+        name: "Total".to_owned(),
+    };
+    assert_eq!(error.violation(), None);
+    assert_eq!(error.origin(), &origin);
+    let diagnostic = error.to_diagnostic().unwrap();
+    assert_eq!(diagnostic.code, "E_UNSUPPORTED_QUERY");
+    assert!(diagnostic.message.contains("`Total`"));
+    let location = diagnostic.location.unwrap();
+    assert_eq!(location.document, InputDocument::Query);
+    assert_eq!(location.pointer, "/query/metrics/1");
+}
+
+#[test]
+fn e6_7_17_generate_sql_declines_two_outputs_of_the_same_name() {
+    let plan = project(
+        scan("ORDERS", &["REGION"]),
+        vec![
+            named("menura_output_1", "REGION"),
+            named("menura_output_2", "REGION"),
+        ],
+        vec![
+            column("menura_output_1", LogicalType::Text, true),
+            column("menura_output_2", LogicalType::Text, true),
+        ],
+        from_query("/query/dimensions/0"),
+    );
+    let model = model_with_sources("shop.orders", QUERY_SOURCE);
+    let error = generate_over(&plan, &model, &["REGION", "REGION"]).expect_err("declined");
+    assert!(
+        matches!(&error, GenerateError::EqualOutputNames { name, .. } if name == "REGION"),
+        "{error:?}"
+    );
+    assert_eq!(
+        error.to_diagnostic().expect("a diagnostic").code,
+        "E_UNSUPPORTED_QUERY"
+    );
+    let distinct = generate_over(&region_plan("ORDERS"), &model, &["REGION"]);
+    assert!(distinct.is_ok(), "{distinct:?}");
+}

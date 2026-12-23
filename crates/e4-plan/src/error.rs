@@ -1,5 +1,5 @@
-//! The errors of E4: `ESEC-02`, `EQRY-03`, `E4-02`, `E4-03`, `E4-04`, and the internal errors
-//! of an input the stages before E4 never produce.
+//! The errors of E4: `E_NAME_COLLISION`, `ESEC-02`, `EQRY-03`, `E4-02`, `E4-03`, `E4-04`, and
+//! the internal errors of an input the stages before E4 never produce.
 
 use std::fmt;
 
@@ -28,6 +28,15 @@ const SPLIT_SNAPSHOT: &str = "this grain is finer than the `snapshot_grain` of a
 /// Why E4 stopped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlanError {
+    /// `E_NAME_COLLISION`: under the JSON result binding, two result names are equal, compared
+    /// as E2-5.5 states (QRY-8.4, E4-9.3, E2-5 row 17a), located at the later of the two
+    /// outputs.
+    NameCollision {
+        /// The name the two outputs share, as the later one writes it.
+        name: String,
+        /// Where the later output is written.
+        location: QueryLocation,
+    },
     /// `ESEC-02`: an applicable row policy needs an attribute the security context does not
     /// provide (E4-6.9, E2-5 row 18).
     MissingAttribute(RowFilterError),
@@ -63,6 +72,11 @@ impl PlanError {
     #[must_use]
     pub fn to_diagnostic(&self) -> Option<Diagnostic> {
         match self {
+            Self::NameCollision { name, location } => Some(query_diagnostic(
+                "E_NAME_COLLISION",
+                &name_collision_message(name),
+                location,
+            )),
             Self::MissingAttribute(error) => error.to_diagnostic(),
             Self::MissingReferenceTime => Some(Diagnostic {
                 code: "EQRY-03".to_owned(),
@@ -95,6 +109,14 @@ impl PlanError {
             origin: origin.clone(),
         }
     }
+}
+
+/// The message of `E_NAME_COLLISION` for the result name `name` (QRY-8.4).
+fn name_collision_message(name: &str) -> String {
+    format!(
+        "output name `{name}` is already the name of an earlier column in the JSON result \
+         binding, ignoring case; give one of them an alias"
+    )
 }
 
 /// The diagnostic `code` with `message`, located at the query element `location`.
@@ -175,6 +197,12 @@ pub enum InvariantViolation {
 impl fmt::Display for PlanError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::NameCollision { name, location } => write!(
+                formatter,
+                "E_NAME_COLLISION: {} at {}",
+                name_collision_message(name),
+                location.pointer()
+            ),
             Self::MissingAttribute(error) => error.fmt(formatter),
             Self::MissingReferenceTime => write!(formatter, "EQRY-03: {MISSING_REFERENCE_TIME}"),
             Self::MissingTimeKey(location) => {
@@ -210,3 +238,22 @@ impl fmt::Display for PlanError {
 }
 
 impl std::error::Error for PlanError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn e4_9_3_a_json_name_collision_is_e_name_collision_at_the_later_output() {
+        let error = PlanError::NameCollision {
+            name: "orders.total_amount".to_owned(),
+            location: QueryLocation::new("/query/metrics/1", None),
+        };
+        let diagnostic = error.to_diagnostic().unwrap();
+        assert_eq!(diagnostic.code, "E_NAME_COLLISION");
+        assert!(diagnostic.message.contains("orders.total_amount"));
+        let text = error.to_string();
+        assert!(text.starts_with("E_NAME_COLLISION: "), "{text}");
+        assert!(text.ends_with(" at /query/metrics/1"), "{text}");
+    }
+}

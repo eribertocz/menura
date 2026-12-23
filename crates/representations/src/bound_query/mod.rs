@@ -18,8 +18,12 @@ pub use elements::{
 pub use joins::{BoundJoin, BoundJoins, BoundRelation, JoinedDimension, relation_reference};
 pub use subgraph::{AuthorizedSubgraph, DatasetRule, RelationshipRule, SubgraphIndex};
 
-use crate::columns::Columns;
+use menura_contracts::types::common::ResultBinding;
+
+use crate::columns::{Columns, OutputColumn};
+use crate::origin::QueryLocation;
 use crate::query_tree::QueryLimit;
+use crate::result_names::{ResultName, first_repeated_name};
 use crate::time::QueryTime;
 
 /// The elements of a bound query other than its output columns.
@@ -51,6 +55,7 @@ pub struct BoundQuery {
     columns: Columns<BoundDimension, BoundMetric>,
     time: QueryTime,
     parts: BoundQueryParts,
+    json_names: Option<Vec<ResultName>>,
 }
 
 impl BoundQuery {
@@ -66,6 +71,70 @@ impl BoundQuery {
             columns,
             time,
             parts,
+            json_names: None,
+        }
+    }
+
+    /// The same query under the JSON result binding (QRY-8.3), with `names`, the name and
+    /// `expression` of each output column, in output order. A query is built under the SQL
+    /// result binding.
+    #[must_use]
+    pub fn with_json_names(self, names: Vec<ResultName>) -> Self {
+        Self {
+            json_names: Some(names),
+            ..self
+        }
+    }
+
+    /// The result binding the output names follow (QRY-8).
+    #[must_use]
+    pub fn result_binding(&self) -> ResultBinding {
+        match self.json_names {
+            Some(_) => ResultBinding::Json,
+            None => ResultBinding::Sql,
+        }
+    }
+
+    /// The name of every result column, in output order: the output columns, under the result
+    /// binding of the query (QRY-8.1, QRY-8.3), then the rank outputs, which keep their names
+    /// and have no `expression` (RNK-3.5).
+    #[must_use]
+    pub fn result_names(&self) -> Vec<ResultName> {
+        let ranks = self
+            .parts
+            .rankings
+            .iter()
+            .map(|ranking| plain_name(ranking.output_name.as_str()));
+        self.column_result_names()
+            .into_iter()
+            .chain(ranks)
+            .collect()
+    }
+
+    /// The later output column of the first pair of output columns whose result names are
+    /// equal, compared as E2-5.5 states, with its result name; `None` when every name is
+    /// distinct. A rank output never shares a name: E2 reports it (RNK-3.4).
+    #[must_use]
+    pub fn repeated_output_name(&self) -> Option<(String, QueryLocation)> {
+        let names = self.column_result_names();
+        let (_, later) = first_repeated_name(&names)?;
+        self.columns
+            .iter()
+            .zip(names)
+            .nth(later)
+            .map(|(column, name)| (name.name, column_origin(column).clone()))
+    }
+
+    /// The result name of each output column, in output order, under the result binding of
+    /// the query.
+    fn column_result_names(&self) -> Vec<ResultName> {
+        match &self.json_names {
+            Some(names) => names.clone(),
+            None => self
+                .columns
+                .iter()
+                .map(|column| plain_name(column_output_name(column)))
+                .collect(),
         }
     }
 
@@ -135,5 +204,29 @@ impl BoundQuery {
     #[must_use]
     pub fn subgraph(&self) -> &AuthorizedSubgraph {
         &self.parts.subgraph
+    }
+}
+
+/// The output name of `column` (E1-5.1).
+fn column_output_name(column: &OutputColumn<BoundDimension, BoundMetric>) -> &str {
+    match column {
+        OutputColumn::Dimension(dimension) => dimension.output_name.as_str(),
+        OutputColumn::Metric(metric) => metric.output_name.as_str(),
+    }
+}
+
+/// Where `column` is written in the query.
+fn column_origin(column: &OutputColumn<BoundDimension, BoundMetric>) -> &QueryLocation {
+    match column {
+        OutputColumn::Dimension(dimension) => &dimension.origin,
+        OutputColumn::Metric(metric) => &metric.origin,
+    }
+}
+
+/// The result name `name`, without an `expression`.
+fn plain_name(name: &str) -> ResultName {
+    ResultName {
+        name: name.to_owned(),
+        expression: None,
     }
 }

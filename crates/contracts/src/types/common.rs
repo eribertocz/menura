@@ -183,6 +183,18 @@ pub enum Dialect {
     Clickhouse,
 }
 
+/// The Apache Ossie Layer 3 result binding the output names of a plan follow (QRY-8): the
+/// compile option `result_binding` (architecture section 3.5).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ResultBinding {
+    /// The SQL result binding, the default (QRY-8.1).
+    #[default]
+    Sql,
+    /// The JSON result binding (QRY-8.3).
+    Json,
+}
+
 /// A compiler stage that takes a decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Step {
@@ -264,4 +276,36 @@ pub(crate) fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
     deserializer: D,
 ) -> Result<Option<T>, D::Error> {
     T::deserialize(deserializer).map(Some)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pln_1_every_integer_width_round_trips_and_no_other() {
+        for bits in [8_u16, 16, 32, 64, 128] {
+            let width = IntegerBits::try_from(bits).unwrap();
+            assert_eq!(u16::from(width), bits);
+        }
+        assert!(IntegerBits::try_from(24).is_err());
+    }
+
+    #[test]
+    fn pln_1_every_float_width_round_trips_and_no_other() {
+        for bits in [32_u16, 64] {
+            let width = FloatBits::try_from(bits).unwrap();
+            assert_eq!(u16::from(width), bits);
+        }
+        assert!(FloatBits::try_from(16).is_err());
+    }
+
+    #[test]
+    fn qry_8_the_result_binding_reads_sql_and_json() {
+        let read = |text: &str| serde_json::from_str::<ResultBinding>(text).unwrap();
+        assert_eq!(read("\"sql\""), ResultBinding::Sql);
+        assert_eq!(read("\"json\""), ResultBinding::Json);
+        assert_eq!(ResultBinding::default(), ResultBinding::Sql);
+        assert!(serde_json::from_str::<ResultBinding>("\"xml\"").is_err());
+    }
 }

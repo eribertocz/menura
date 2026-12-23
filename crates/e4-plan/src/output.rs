@@ -13,11 +13,12 @@ use crate::columns::{column_reference, dimension_column};
 use crate::dimensions::at;
 use crate::error::{InvariantViolation, PlanError};
 use crate::metrics::MetricOutput;
+use crate::result_naming::plan_column_names;
 use crate::typing::typed_column;
 
-/// The `Project` of the output columns of `query`, in output order (E1-5), named with their
-/// output names (E1-5.1): each dimension reads its Aggregate key, each metric is evaluated
-/// from its components.
+/// The `Project` of the output columns of `query`, in output order (E1-5), named as the result
+/// binding states (E4-9.3, [`plan_column_names`]): each dimension reads its Aggregate key, each
+/// metric is evaluated from its components.
 ///
 /// # Errors
 ///
@@ -32,22 +33,24 @@ pub(crate) fn project(
     let mut dimension_position = 0;
     let mut expressions = Vec::new();
     let mut columns = Vec::new();
-    for column in query.columns().iter() {
+    let names = plan_column_names(query);
+    for (column, name) in query.columns().iter().zip(names) {
         match column {
             OutputColumn::Dimension(dimension) => {
                 let (expression, column) =
-                    dimension_output(dimension, dimension_position, &aggregate)?;
+                    dimension_output(dimension, dimension_position, &aggregate, name)?;
                 dimension_position += 1;
                 expressions.push(expression);
                 columns.push(column);
             }
             OutputColumn::Metric(_) => {
-                let Some(metric) = metrics.next() else {
+                let Some(mut metric) = metrics.next() else {
                     return Err(PlanError::invariant(
                         InvariantViolation::UnknownMetric,
                         &origin,
                     ));
                 };
+                metric.name = name;
                 columns.push(metric_column(&metric, &aggregate, &origin)?);
                 expressions.push(NamedExpression {
                     name: metric.name,
@@ -85,12 +88,13 @@ fn metric_column(
     }
 }
 
-/// The output column of the dimension at `position` among the dimensions: it reads the
+/// The output column `name` of the dimension at `position` among the dimensions: it reads the
 /// Aggregate key of that dimension, with the key's type.
 fn dimension_output(
     dimension: &BoundDimension,
     position: usize,
     aggregate: &PlanNode,
+    name: ColumnName,
 ) -> Result<(NamedExpression, SchemaColumn), PlanError> {
     let key = dimension_column(position);
     let fail = |violation| at(violation, &dimension.origin);
@@ -100,7 +104,6 @@ fn dimension_output(
         .iter()
         .find(|candidate| candidate.name == key)
         .ok_or_else(|| fail(InvariantViolation::UntypedExpression))?;
-    let name = ColumnName::new(dimension.output_name.as_str());
     let expression = NamedExpression {
         name: name.clone(),
         expression: column_reference(key.as_str()).map_err(fail)?,

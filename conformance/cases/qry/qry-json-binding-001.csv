@@ -1,0 +1,4 @@
+customers.region,orders.total_amount,returned,"""Order Lines"".total"
+EAST,40.00,4.00,2
+WEST,25.00,6.00,
+NORTH,5.00,,3

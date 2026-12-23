@@ -236,8 +236,8 @@ fn load_options_value(options: &CaseLoadOptions) -> Value {
     Value::Object(object)
 }
 
-/// The compile options of a case: its `actor` (CS-2.18), and `audit: true` when it expects an
-/// audit record (CS-2.13).
+/// The compile options of a case: its `actor` and `result_binding` (CS-2.18), and
+/// `audit: true` when it expects an audit record (CS-2.13).
 fn compile_options_value(case: &Case) -> CallValue {
     let mut object = Map::new();
     if case.expect.audit.is_some() {
@@ -249,6 +249,13 @@ fn compile_options_value(case: &Case) -> CallValue {
         .and_then(|options| options.actor.as_ref());
     if let Some(actor) = actor {
         object.insert("actor".to_owned(), json!(actor));
+    }
+    let binding = case
+        .compile_options
+        .as_ref()
+        .and_then(|options| options.result_binding);
+    if let Some(binding) = binding {
+        object.insert("result_binding".to_owned(), json!(binding));
     }
     CallValue::Options(Value::Object(object))
 }
@@ -269,10 +276,10 @@ fn generated(bytes: Vec<u8>) -> CallValue {
 
 #[cfg(test)]
 mod tests {
-    use menura_core::{LoadOptions, parse_compile_options, parse_load_options};
+    use menura_core::{LoadOptions, parse_compile_request, parse_load_options};
 
     use super::*;
-    use crate::compile_options::compile_options;
+    use crate::compile_options::case_request;
     use crate::load_options::resolve_load_options;
 
     fn conformance_directory() -> PathBuf {
@@ -324,8 +331,8 @@ mod tests {
         );
         let options = call.options(Argument::CompileOptions).unwrap();
         assert_eq!(
-            parse_compile_options(options.to_string().as_bytes()).unwrap(),
-            compile_options(case),
+            parse_compile_request(options.to_string().as_bytes()).unwrap(),
+            case_request(case),
             "{}",
             call.case
         );

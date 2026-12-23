@@ -11,11 +11,12 @@ use menura_model::expression::{Expression, Identifier, Reference};
 use menura_representations::names::OutputName;
 use menura_representations::query_tree::{QueryTreeParts, ReferencePart};
 
+use support::model::model;
 use support::query::{
     column, count_rows_filter, date_range, dimension, dimension_reference, equals_text, filter,
-    metric, parts, path, time_grain, tree,
+    metric, order_item, parts, path, time_grain, tree,
 };
-use support::{first_error, run};
+use support::{bind_error, first_error, run};
 
 const ANALYST: &[&str] = &["analyst"];
 
@@ -181,7 +182,7 @@ fn e2_5_rows_8_and_9_cross_dataset_filter_comes_first_even_later_in_query_order(
 }
 
 #[test]
-fn e2_5_row_9_a_repeated_output_name_is_reported_at_the_later_column() {
+fn qry_8_1_repeated_output_names_bind_in_the_wide_table_form() {
     let query = tree(
         vec![
             dimension(0, "orders.region"),
@@ -191,10 +192,7 @@ fn e2_5_row_9_a_repeated_output_name_is_reported_at_the_later_column() {
         vec![],
         QueryTreeParts::default(),
     );
-    assert_eq!(
-        first_error(&query, ANALYST),
-        error(BindCode::NameCollision, "/query/dimensions/2")
-    );
+    assert!(run(&query, ANALYST).is_ok());
 }
 
 #[test]
@@ -204,11 +202,17 @@ fn e2_5_5_output_names_compare_after_the_upper_case_mapping() {
     let query = tree(
         vec![dimension(0, "orders.region"), aliased],
         vec![],
-        QueryTreeParts::default(),
+        QueryTreeParts {
+            order: vec![order_item(0, "REGION")],
+            ..QueryTreeParts::default()
+        },
     );
     assert_eq!(
-        first_error(&query, ANALYST),
-        error(BindCode::NameCollision, "/query/dimensions/1")
+        bind_error(&query, &model(), ANALYST),
+        error(
+            BindCode::UnknownOrderOutput,
+            "/query/nonportable_extensions/0/data/order_by/0"
+        )
     );
     let segment = parts(vec![
         ReferencePart::Regular("customers".to_owned()),
@@ -219,11 +223,17 @@ fn e2_5_5_output_names_compare_after_the_upper_case_mapping() {
     let query = tree(
         vec![dimension_reference(0, segment)],
         vec![total],
-        QueryTreeParts::default(),
+        QueryTreeParts {
+            order: vec![order_item(0, "segment")],
+            ..QueryTreeParts::default()
+        },
     );
     assert_eq!(
-        first_error(&query, ANALYST),
-        error(BindCode::NameCollision, "/query/metrics/0")
+        bind_error(&query, &model(), ANALYST),
+        error(
+            BindCode::UnknownOrderOutput,
+            "/query/nonportable_extensions/0/data/order_by/0"
+        )
     );
 }
 

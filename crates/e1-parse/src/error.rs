@@ -28,6 +28,9 @@ pub enum ParseErrorCode {
     E0f01,
     /// `E0F-02`: a filter text uses a construct outside the subset (E1-3.2).
     E0f02,
+    /// `E_DEFERRED_MULTIPLE_FILTERS`: two or more entries in the query's `filters` (QRY-3.4,
+    /// E1-3.4).
+    DeferredMultipleFilters,
     /// `E_EMPTY_AGGREGATION_QUERY`: no dimensions and no metrics (QRY-3.1).
     EmptyAggregationQuery,
 }
@@ -51,6 +54,7 @@ impl ParseErrorCode {
             Self::Eqry13 => "EQRY-13",
             Self::E0f01 => "E0F-01",
             Self::E0f02 => "E0F-02",
+            Self::DeferredMultipleFilters => "E_DEFERRED_MULTIPLE_FILTERS",
             Self::EmptyAggregationQuery => "E_EMPTY_AGGREGATION_QUERY",
         }
     }
@@ -156,6 +160,8 @@ pub enum ParseWarningCode {
     /// `WQRY-03`: the deprecated `vendor_name: COMMON` of the compiler's extension entry
     /// (MDL-2.6).
     DeprecatedVendor,
+    /// `WQRY-02`: the deprecated member `filter` of a wide-table query (QRY-3.5).
+    DeprecatedFilter,
 }
 
 impl ParseWarningCode {
@@ -165,6 +171,7 @@ impl ParseWarningCode {
         match self {
             Self::FormerName => "WQRY-01",
             Self::DeprecatedVendor => "WQRY-03",
+            Self::DeprecatedFilter => "WQRY-02",
         }
     }
 }
@@ -176,7 +183,7 @@ pub struct ParseWarning {
     /// What the warning is about.
     pub kind: ParseWarningCode,
     /// JSON Pointer of the deprecated form: `/contract`, an extension's `data/namespace` or its
-    /// `vendor_name`.
+    /// `vendor_name`, or `/query/filter`.
     pub pointer: String,
     /// English description naming the deprecated form and its replacement.
     pub message: String,
@@ -222,6 +229,7 @@ mod tests {
             ParseErrorCode::Eqry13,
             ParseErrorCode::E0f01,
             ParseErrorCode::E0f02,
+            ParseErrorCode::DeferredMultipleFilters,
             ParseErrorCode::EmptyAggregationQuery,
         ];
         assert!(

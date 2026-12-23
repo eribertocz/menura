@@ -1,0 +1,18 @@
+id: qry-filter-both-001
+rules: [QRY-3.5, E1-3.4, E2-5]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["orders.total_amount"]
+    filter: "customers.region = 'EAST'"
+    filters: []
+expect:
+  outcome: "error"
+  error: "E_INVALID_QUERY"
+  location: {document: query, pointer: "/query/filter"}

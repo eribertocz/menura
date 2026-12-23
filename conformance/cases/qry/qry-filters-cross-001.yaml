@@ -1,0 +1,17 @@
+id: qry-filters-cross-001
+rules: [QRY-3.4]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["orders.total_amount"]
+    filters: ["orders.amount > 20 AND customers.region IS NULL"]
+expect:
+  outcome: "error"
+  error: "E_CROSS_DATASET_FILTER"
+  location: {document: query, pointer: "/query/filters/0"}

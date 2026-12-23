@@ -38,7 +38,7 @@ pub(crate) fn comparable_cell(value: &Value, logical_type: &LogicalType) -> Resu
 
 /// A finite float rounded to 2 decimal places, halves away from zero, from its exact binary
 /// value; any other float as `ost` writes it.
-fn rounded_float(float: f64) -> Cell {
+pub(crate) fn rounded_float(float: f64) -> Cell {
     if !float.is_finite() {
         let text = if float.is_nan() {
             "nan"

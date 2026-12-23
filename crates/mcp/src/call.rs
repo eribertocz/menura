@@ -2,11 +2,11 @@
 //! documents of the members instead of files (ARC-6.1, ARC-6.8).
 
 use menura_core::{
-    Argument, CommandName, CompileErrorDocument, CompileOptions, CompileResult, DescribeResult,
-    Dialect, Handle, LoadOptions, OutputError, UsageError, audit_record_json, compile,
+    Argument, CommandName, CompileErrorDocument, CompileRequest, CompileResult, DescribeResult,
+    Dialect, Handle, LoadOptions, OutputError, UsageError, audit_record_json, compile_request,
     dependencies, dependencies_json, describe, description_json, diff, diff_json, document_json,
-    explain, integrity_checks, integrity_checks_json, load, migrate, migration_report_json,
-    parse_compile_options, parse_dialect, parse_load_options, plan_json, validate,
+    explain_request, integrity_checks, integrity_checks_json, load, migrate, migration_report_json,
+    parse_compile_request, parse_dialect, parse_load_options, plan_json, validate,
 };
 
 use crate::arguments::ToolCall;
@@ -82,10 +82,11 @@ fn load_options(call: &ToolCall) -> Result<LoadOptions, UsageError> {
         .map_or_else(|| Ok(LoadOptions::default()), parse_load_options)
 }
 
-/// The compile options of the call, or the defaults (ARC-5.7).
-fn compile_options(call: &ToolCall) -> Result<CompileOptions, UsageError> {
+/// The compile request of the call's compile options, its options and result binding, or the
+/// defaults (ARC-5.7, QRY-8).
+fn compile_request_of(call: &ToolCall) -> Result<CompileRequest, UsageError> {
     call.options(Argument::CompileOptions)
-        .map_or_else(|| Ok(CompileOptions::default()), parse_compile_options)
+        .map_or_else(|| Ok(CompileRequest::default()), parse_compile_request)
 }
 
 /// Loads the model of `model` against the catalog schema of `catalog_schema`, with the catalog
@@ -135,16 +136,16 @@ fn run_validate(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
 /// `compile`: the plan or the compile error, then the audit record when `audit` is true and
 /// `compile` ran (ARC-6.8).
 fn run_compile(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
-    let options = compile_options(call)?;
+    let request = compile_request_of(call)?;
     let handle = match load_handle(call)? {
         Ok(handle) => handle,
         Err(error) => return failure(&error),
     };
-    let compilation = compile(
+    let compilation = compile_request(
         &handle,
         call.required(Argument::Query)?,
         call.required(Argument::SecurityContext)?,
-        &options,
+        &request,
     );
     let mut output = compile_output(compilation.result)?;
     if let Some(record) = &compilation.audit {
@@ -154,16 +155,16 @@ fn run_compile(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
 }
 
 fn run_explain(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
-    let options = compile_options(call)?;
+    let request = compile_request_of(call)?;
     let handle = match load_handle(call)? {
         Ok(handle) => handle,
         Err(error) => return failure(&error),
     };
-    compile_output(explain(
+    compile_output(explain_request(
         &handle,
         call.required(Argument::Query)?,
         call.required(Argument::SecurityContext)?,
-        &options,
+        &request,
     ))
 }
 

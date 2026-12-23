@@ -281,9 +281,11 @@ fn pln_5_an_empty_query_keeps_the_former_name_warning() {
 #[test]
 fn pln_5_a_filter_text_error_keeps_the_former_name_warning() {
     let bad_filter = query(r#"{"dimensions": ["orders.region"], "filter": "region = "}"#);
+    let mut warnings = former_query_warning();
+    warnings.push(("WQRY-02".to_owned(), Some(InputDocument::Query)));
     assert_eq!(
         former_query_error(&bad_filter),
-        ("E0F-01".to_owned(), former_query_warning())
+        ("E0F-01".to_owned(), warnings)
     );
 }
 

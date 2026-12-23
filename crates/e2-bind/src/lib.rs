@@ -18,6 +18,7 @@ mod error;
 mod explanation;
 mod hashing;
 mod joins;
+mod json_names;
 mod model_elements;
 mod named;
 mod names;

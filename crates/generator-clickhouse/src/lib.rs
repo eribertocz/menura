@@ -37,6 +37,7 @@ mod comparison_trace;
 mod coverage;
 mod day;
 mod deduplicate;
+mod equal_names;
 mod error;
 mod expressible;
 mod expression;
@@ -94,7 +95,7 @@ use crate::body::{SelectBody, statement};
 use crate::catalog_index::CatalogView;
 use crate::expressible::check_query;
 use crate::expression::Environment;
-use crate::steps::{StepWriter, pass_through};
+use crate::steps::StepWriter;
 
 /// Generates the `ClickHouse` SQL of `plan`, the optimized plan of `query`, over `model` and its
 /// admitted `catalog` schema, read through `catalog_index` ([`CatalogIndex::new`] of `catalog`,
@@ -129,12 +130,13 @@ pub fn generate_sql(
     };
     let mut writer = StepWriter::pruning(&environment, plan);
     let written = writer.write(plan)?;
+    let result_schema = result_schema::result_schema(plan, query)?;
     let last = SelectBody {
-        items: pass_through(plan, plan.schema())?,
+        items: result_schema::output_items(plan, query),
         from: written.name,
         clauses: written.ordering.into_iter().collect(),
     };
-    let result_schema = result_schema::result_schema(plan, query)?;
+    equal_names::check_equal_names(query)?;
     let filter_bindings = writer.parameters.take_filter_bindings();
     Ok(GeneratedSql {
         sql: statement(&writer.steps, &last),

@@ -7,7 +7,8 @@
 use duckdb::Connection;
 use menura_contracts::types::audit_record;
 use menura_core::{
-    CompileOptions, CompileResult, CompiledPlanDocument, Diagnostic, LoadOptions, compile, load,
+    CompileOptions, CompileRequest, CompileResult, CompiledPlanDocument, Diagnostic, LoadOptions,
+    compile_request, load,
 };
 use serde_json::Value;
 
@@ -16,6 +17,8 @@ use crate::execution::{ExecutionFailure, execute_plan};
 use crate::ossie::catalog_schema::catalog_schema_document;
 use crate::ossie::comparison::rows_mismatch;
 use crate::ossie::expected::{ExpectedResult, ExpectedTable};
+use crate::ossie::expected_json::JsonResult;
+use crate::ossie::json_comparison::{json_result_mismatch, written_result};
 use crate::ossie::outer_order::has_outer_order_by;
 use crate::ossie::prepare::PreparedCase;
 
@@ -45,11 +48,12 @@ pub(crate) fn query_mismatch(
             ));
         }
     };
-    let result = compile(
+    let request = CompileRequest::new(CompileOptions::default(), prepared.result_binding);
+    let result = compile_request(
         &handle,
         prepared.query.to_string().as_bytes(),
         prepared.security_context.to_string().as_bytes(),
-        &CompileOptions::default(),
+        &request,
     )
     .result;
     match (&prepared.expected, result) {
@@ -65,6 +69,9 @@ pub(crate) fn query_mismatch(
         (ExpectedResult::Table(expected), CompileResult::Plan(plan)) => {
             plan_rows_mismatch(&plan, expected, ordered(&prepared.query), connection)
         }
+        (ExpectedResult::Json(expected), CompileResult::Plan(plan)) => {
+            plan_json_mismatch(&plan, expected, connection)
+        }
     }
 }
 
@@ -77,7 +84,7 @@ fn error_mismatch(expected: &ExpectedResult, first: Option<&Diagnostic>) -> Opti
             != Some(code.as_str()))
         .then(|| format!("the first error is {}, expected {code}", describe(first))),
         ExpectedResult::Rejection => None,
-        ExpectedResult::Table(_) => {
+        ExpectedResult::Table(_) | ExpectedResult::Json(_) => {
             Some(format!("the query does not compile: {}", describe(first)))
         }
     }
@@ -98,6 +105,28 @@ fn plan_rows_mismatch(
         Err(ExecutionFailure::Engine(message)) => {
             Some(format!("the plan fails on DuckDB: {message}"))
         }
+    }
+}
+
+/// Executes `plan` on `connection`, writes its rows in the JSON result binding (EXE-3.5) and
+/// compares them with `expected` (CS-4.4, "Expected JSON result").
+fn plan_json_mismatch(
+    plan: &CompiledPlanDocument,
+    expected: &JsonResult,
+    connection: &Connection,
+) -> Option<String> {
+    let written = match execute_plan(connection, plan) {
+        Ok(rows) => written_result(&plan.result_schema, &rows),
+        Err(ExecutionFailure::Parameter(reason)) => {
+            return Some(format!("the plan cannot be bound: {reason}"));
+        }
+        Err(ExecutionFailure::Engine(message)) => {
+            return Some(format!("the plan fails on DuckDB: {message}"));
+        }
+    };
+    match written {
+        Ok(written) => json_result_mismatch(&plan.result_schema, &written, expected),
+        Err(reason) => Some(reason),
     }
 }
 

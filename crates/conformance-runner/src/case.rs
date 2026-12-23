@@ -6,6 +6,7 @@ use std::fmt;
 
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::audit_record::OssieFormat;
+use menura_contracts::types::common::ResultBinding;
 use menura_contracts::types::compiled_plan::InputDocument;
 use serde::Deserialize;
 
@@ -101,14 +102,17 @@ pub struct CaseLoadOptions {
     pub grant_authenticated_to_all: Option<bool>,
 }
 
-/// The compile options a case sets (CS-2.18): only `actor`. Every other compile option keeps its
-/// default, except `audit` (CS-2.13, CS-2.16).
+/// The compile options a case sets (CS-2.18): `actor` and `result_binding`. Every other compile
+/// option keeps its default, except `audit` (CS-2.13, CS-2.16).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CaseCompileOptions {
     /// The delegated actor, a string, passed to `compile` and `explain` (PLN-6.8). Any other
     /// value makes the case file malformed.
     pub actor: Option<String>,
+    /// The result binding of the query, `sql` or `json` (QRY-8), passed to `compile` and
+    /// `explain`; any other value makes the case file malformed.
+    pub result_binding: Option<ResultBinding>,
 }
 
 /// The expected result of a case (CS-2 `expect`).
@@ -134,6 +138,9 @@ pub struct Expectation {
     /// What compiling with `dialect: clickhouse` returns instead of golden `ClickHouse` SQL
     /// (CS-2.3a).
     pub clickhouse: Option<ClickhouseExpectation>,
+    /// The location of the first error on `ClickHouse`, compared like `location` (CS-2.9),
+    /// with `clickhouse: e_unsupported_query` only (CS-2.3a).
+    pub clickhouse_location: Option<ExpectedLocation>,
     /// Expected rows file next to the case, compared as CS-2.4 says.
     pub rows: Option<String>,
     /// How the order of `rows` is compared.
@@ -208,6 +215,21 @@ pub enum ClickhouseExpectation {
     /// (E6-7.12).
     #[serde(rename = "e6_01")]
     Inexpressible,
+    /// The output has equal names `ClickHouse` cannot return, so compilation returns
+    /// `E_UNSUPPORTED_QUERY` (E6-7.17).
+    #[serde(rename = "e_unsupported_query")]
+    UnsupportedQuery,
+}
+
+impl ClickhouseExpectation {
+    /// The code of the first error compilation returns on `ClickHouse`.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Inexpressible => "E6-01",
+            Self::UnsupportedQuery => "E_UNSUPPORTED_QUERY",
+        }
+    }
 }
 
 /// How the order of expected rows is compared (CS-2 `expect.row_order`).

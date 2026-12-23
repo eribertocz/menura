@@ -1,8 +1,8 @@
 //! The class `Handle`: an immutable loaded model and its methods (ARC-6.5, ARC-6.5a).
 
 use menura_core::{
-    CompileResult, DescribeResult, Diagnostic, Handle, audit_record_json, compile, dependencies,
-    dependencies_json, describe, description_json, explain, integrity_checks,
+    CompileResult, DescribeResult, Diagnostic, Handle, audit_record_json, compile_request,
+    dependencies, dependencies_json, describe, description_json, explain_request, integrity_checks,
     integrity_checks_json, load, parse_dialect, plan_json, with_state,
 };
 use pyo3::exceptions::PyRuntimeError;
@@ -10,7 +10,7 @@ use pyo3::prelude::*;
 
 use crate::arguments::{Document, optional_bytes};
 use crate::errors::{compile_error, output_error, usage_error};
-use crate::options::{compile_options, load_options};
+use crate::options::{compile_request_of, load_options};
 use crate::result::CallResult;
 
 /// A loaded model, shared between threads (ARC-6.5a).
@@ -72,10 +72,9 @@ impl PythonHandle {
         security_context: Document,
         compile_options: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<CallResult> {
-        let options =
-            self::compile_options(compile_options).map_err(|error| usage_error(&error))?;
-        let compilation =
-            python.detach(move || compile(&self.handle, &query.0, &security_context.0, &options));
+        let request = compile_request_of(compile_options).map_err(|error| usage_error(&error))?;
+        let compilation = python
+            .detach(move || compile_request(&self.handle, &query.0, &security_context.0, &request));
         let audit_record = compilation
             .audit
             .map(|record| audit_record_json(&record).map_err(|error| output_error(&error)))
@@ -92,10 +91,11 @@ impl PythonHandle {
         security_context: Document,
         compile_options: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<CallResult> {
-        let options =
-            self::compile_options(compile_options).map_err(|error| usage_error(&error))?;
+        let request = compile_request_of(compile_options).map_err(|error| usage_error(&error))?;
         compiled(
-            python.detach(move || explain(&self.handle, &query.0, &security_context.0, &options)),
+            python.detach(move || {
+                explain_request(&self.handle, &query.0, &security_context.0, &request)
+            }),
         )
     }
 

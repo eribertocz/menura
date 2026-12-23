@@ -98,8 +98,27 @@ fn e1_2_4_an_error_after_the_json_schema_carries_the_warnings() {
 fn e1_2_4_a_filter_text_error_carries_the_warnings() {
     let mut document = wide_table_query();
     document["contract"] = json!("semantic_compiler.query");
-    document["query"]["filter"] = json!("region = ");
+    document["query"]["filters"] = json!(["region = "]);
     assert_eq!(error_warning_pointers(&document), ["/contract"]);
+}
+
+#[test]
+fn e1_2_4_wqry_02_of_the_deprecated_filter_follows_wqry_01() {
+    let mut document = wide_table_query();
+    document["contract"] = json!("semantic_compiler.query");
+    document["query"]["filter"] = json!("region = ");
+    let warnings: Vec<(&str, String)> = rejected(&document)
+        .warnings
+        .iter()
+        .map(|warning| (warning.code(), warning.pointer.clone()))
+        .collect();
+    assert_eq!(
+        warnings,
+        [
+            ("WQRY-01", "/contract".to_owned()),
+            ("WQRY-02", "/query/filter".to_owned())
+        ]
+    );
 }
 
 #[test]

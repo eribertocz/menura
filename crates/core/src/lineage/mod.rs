@@ -47,7 +47,8 @@ pub(crate) struct LineageInputs<'input> {
 }
 
 /// The lineage of `plan`, the final optimized plan of `query` (PLN-4.3): one entry per output
-/// column, in output order, named after the column, then one per rank output (RNK-6.6).
+/// column, in output order, named by its result name (E6-4.16), then one per rank output
+/// (RNK-6.6).
 ///
 /// # Errors
 ///
@@ -76,24 +77,20 @@ pub(crate) fn lineage(
             )),
         }
     };
+    let names = query.result_names();
     let mut entries = Vec::with_capacity(columns.len());
-    for (position, column) in columns.iter().enumerate().take(outputs.len()) {
-        entries.push(entry(
-            &root,
-            column.name.as_str(),
-            &[read(position)?],
-            inputs,
-        )?);
+    for (position, name) in names.iter().enumerate().take(outputs.len()) {
+        entries.push(entry(&root, &name.name, &[read(position)?], inputs)?);
     }
-    let ranks = columns.iter().skip(outputs.len()).zip(query.rankings());
-    for (column, ranking) in ranks {
+    let ranks = names.iter().skip(outputs.len()).zip(query.rankings());
+    for (name, ranking) in ranks {
         let positions = ranking
             .partition_by
             .iter()
             .copied()
             .chain(ranking.order.iter().map(|item| item.column));
         let reads = positions.map(read).collect::<Result<Vec<_>, _>>()?;
-        entries.push(entry(&root, column.name.as_str(), &reads, inputs)?);
+        entries.push(entry(&root, &name.name, &reads, inputs)?);
     }
     Ok(entries)
 }

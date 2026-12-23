@@ -4,7 +4,7 @@ use std::fmt;
 use std::num::NonZeroU64;
 
 use menura_contracts::types::common::Dialect;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::dialect_name::{dialect_named, quoted_dialect_names};
 
@@ -63,7 +63,7 @@ pub struct CompileOptionsError {
 }
 
 impl CompileOptionsError {
-    fn new(message: impl Into<String>) -> Self {
+    pub(crate) fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
         }
@@ -87,8 +87,9 @@ impl CompileOptions {
     ///
     /// A [`CompileOptionsError`] when `bytes` is not UTF-8 JSON, is not an object, has a member
     /// that is not a compile option, or has a value of the wrong type (`null` included):
-    /// `dialect` is `clickhouse` or `duckdb`, `timeout_ms` and `max_rows` are positive integers, `audit` is a
-    /// boolean and `actor` a string.
+    /// `dialect` is `clickhouse` or `duckdb`, `timeout_ms` and `max_rows` are positive integers,
+    /// `audit` is a boolean and `actor` a string. The result binding is read only with the other
+    /// options of a [`CompileRequest`](crate::CompileRequest), by its `from_json`.
     ///
     /// # Example
     ///
@@ -102,46 +103,62 @@ impl CompileOptions {
     /// # Ok::<(), menura_core::CompileOptionsError>(())
     /// ```
     pub fn from_json(bytes: &[u8]) -> Result<Self, CompileOptionsError> {
-        let text = std::str::from_utf8(bytes)
-            .map_err(|_| CompileOptionsError::new("the compile options are not UTF-8"))?;
-        let value: Value = serde_json::from_str(text).map_err(|error| {
-            CompileOptionsError::new(format!("the compile options are not JSON: {error}"))
-        })?;
-        let Value::Object(members) = value else {
-            return Err(CompileOptionsError::new(
-                "the compile options are not a JSON object",
-            ));
-        };
         let mut options = Self::default();
-        for (name, value) in &members {
-            options.set(name, value)?;
+        for (name, value) in &options_object(bytes)? {
+            options.set(name, value).unwrap_or_else(|| {
+                Err(CompileOptionsError::new(format!(
+                    "`{name}` is not a compile option; the options are `dialect`, `timeout_ms`, \
+                     `max_rows`, `audit` and `actor`"
+                )))
+            })?;
         }
         Ok(options)
     }
 
-    fn set(&mut self, name: &str, value: &Value) -> Result<(), CompileOptionsError> {
-        match name {
-            "dialect" => self.dialect = dialect(value)?,
-            "timeout_ms" => self.timeout_ms = positive_integer(name, value)?,
-            "max_rows" => self.max_rows = Some(positive_integer(name, value)?),
-            "audit" => {
-                self.audit = value.as_bool().ok_or_else(|| {
+    /// Sets the option `name` to `value`; `None` when `name` is not one of these options.
+    pub(crate) fn set(
+        &mut self,
+        name: &str,
+        value: &Value,
+    ) -> Option<Result<(), CompileOptionsError>> {
+        let set = match name {
+            "dialect" => dialect(value).map(|dialect| self.dialect = dialect),
+            "timeout_ms" => positive_integer(name, value).map(|timeout| self.timeout_ms = timeout),
+            "max_rows" => positive_integer(name, value).map(|rows| self.max_rows = Some(rows)),
+            "audit" => value
+                .as_bool()
+                .map(|audit| self.audit = audit)
+                .ok_or_else(|| {
                     CompileOptionsError::new("the compile option `audit` must be a boolean")
-                })?;
-            }
-            "actor" => {
-                self.actor = Some(value.as_str().map(str::to_owned).ok_or_else(|| {
+                }),
+            "actor" => value
+                .as_str()
+                .map(|actor| self.actor = Some(actor.to_owned()))
+                .ok_or_else(|| {
                     CompileOptionsError::new("the compile option `actor` must be a string")
-                })?);
-            }
-            _ => {
-                return Err(CompileOptionsError::new(format!(
-                    "`{name}` is not a compile option; the options are `dialect`, `timeout_ms`, \
-                     `max_rows`, `audit` and `actor`"
-                )));
-            }
-        }
-        Ok(())
+                }),
+            _ => return None,
+        };
+        Some(set)
+    }
+}
+
+/// The members of `bytes`, a UTF-8 JSON object of compile options (ARC-5.7).
+///
+/// # Errors
+///
+/// A [`CompileOptionsError`] when `bytes` is not UTF-8 JSON or is not an object.
+pub(crate) fn options_object(bytes: &[u8]) -> Result<Map<String, Value>, CompileOptionsError> {
+    let text = std::str::from_utf8(bytes)
+        .map_err(|_| CompileOptionsError::new("the compile options are not UTF-8"))?;
+    let value: Value = serde_json::from_str(text).map_err(|error| {
+        CompileOptionsError::new(format!("the compile options are not JSON: {error}"))
+    })?;
+    match value {
+        Value::Object(members) => Ok(members),
+        _ => Err(CompileOptionsError::new(
+            "the compile options are not a JSON object",
+        )),
     }
 }
 

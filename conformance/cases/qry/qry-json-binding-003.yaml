@@ -1,0 +1,18 @@
+id: qry-json-binding-003
+rules: [QRY-8.4, E2-5]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+compile_options: {result_binding: json}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: [{"field": "customers.region", "alias": "x"}]
+    metrics: [{"metric": "orders.total_amount", "alias": "X"}]
+    filters: ["orders.amount > 20 AND customers.region IS NULL"]
+expect:
+  outcome: "error"
+  error: "E_CROSS_DATASET_FILTER"
+  location: {document: query, pointer: "/query/filters/0"}

@@ -13,6 +13,7 @@ pub mod names;
 pub mod origin;
 pub mod paths;
 pub mod query_tree;
+pub mod result_names;
 pub mod time;
 
 #[cfg(test)]

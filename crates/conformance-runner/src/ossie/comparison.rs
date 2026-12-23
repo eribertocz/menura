@@ -130,6 +130,7 @@ mod tests {
             logical_type,
             physical_type: String::new(),
             nullable: true,
+            expression: None,
         }
     }
 

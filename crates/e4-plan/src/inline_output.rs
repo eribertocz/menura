@@ -14,6 +14,7 @@ use menura_representations::origin::{Origin, QueryLocation};
 use crate::columns::{column_reference, dimension_column, metric_value_column};
 use crate::error::{InvariantViolation, PlanError};
 use crate::metrics::MetricOutput;
+use crate::result_naming::plan_column_names;
 use crate::typing::typed_column;
 
 /// Where the first inline metric of `query` is written; `None` when it has none.
@@ -28,7 +29,8 @@ pub(crate) fn first_inline_metric(query: &BoundQuery) -> Option<&QueryLocation> 
 /// The output of `query` over `input`: a `Project` from `origin` that passes the columns of
 /// `input` through and computes each model metric of `metrics` under its
 /// [`metric_value_column`], then a `Project` from `inline_origin` of the output columns, in
-/// output order, named with their output names: each dimension reads its Aggregate key, each
+/// output order, named as the result binding states (E4-9.3): each dimension reads its
+/// Aggregate key, each
 /// model metric its value, and each inline metric is its formula over the component and input
 /// columns.
 ///
@@ -48,17 +50,19 @@ pub(crate) fn project(
     let mut outputs = Vec::new();
     let mut metrics = metrics.into_iter().enumerate();
     let mut dimension_position = 0;
-    for column in query.columns().iter() {
+    let names = plan_column_names(query);
+    for (column, name) in query.columns().iter().zip(names) {
         let output = match column {
-            OutputColumn::Dimension(dimension) => {
+            OutputColumn::Dimension(_) => {
                 let key = dimension_column(dimension_position);
                 dimension_position += 1;
-                read(dimension.output_name.as_str(), &key).map_err(fail)?
+                read(name.as_str(), &key).map_err(fail)?
             }
             OutputColumn::Metric(_) => {
-                let (position, metric) = metrics
+                let (position, mut metric) = metrics
                     .next()
                     .ok_or_else(|| fail(InvariantViolation::UnknownMetric))?;
+                metric.name = name;
                 output_of_metric(position, metric, &mut values).map_err(fail)?
             }
         };

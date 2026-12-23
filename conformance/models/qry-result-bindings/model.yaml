@@ -1,0 +1,85 @@
+version: "0.3.0.dev0"
+name: qry_result_bindings
+description: 'Customers, their orders and returns, and a dataset with a delimited name: the Layer 3 filters list and the result bindings (QRY-3.4, QRY-8)'
+nonportable_extensions:
+  - vendor_name: MENURA
+    data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
+datasets:
+  - name: customers
+    source: shop.customers
+    primary_key: [customer_id]
+    fields:
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: region
+        expression: {sql: region}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+  - name: orders
+    source: shop.orders
+    primary_key: [order_id]
+    fields:
+      - name: order_id
+        expression: {sql: order_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: amount
+        expression: {sql: amount}
+    metrics:
+      - name: total_amount
+        expression: {sql: SUM(amount)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+  - name: returns
+    source: shop.returns
+    primary_key: [return_id]
+    fields:
+      - name: return_id
+        expression: {sql: return_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: amount
+        expression: {sql: amount}
+    metrics:
+      - name: total_amount
+        expression: {sql: SUM(amount)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+  - name: '"Order Lines"'
+    source: shop.order_lines
+    primary_key: [line_id]
+    fields:
+      - name: line_id
+        expression: {sql: line_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: quantity
+        expression: {sql: quantity}
+    metrics:
+      - name: total
+        expression: {sql: SUM(quantity)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+relationships:
+  - name: orders_customers
+    from: orders
+    to: customers
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+  - name: returns_customers
+    from: returns
+    to: customers
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+  - name: order_lines_customers
+    from: '"Order Lines"'
+    to: customers
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+metrics:
+  - name: Order_Count
+    expression: {sql: COUNT(orders.order_id)}

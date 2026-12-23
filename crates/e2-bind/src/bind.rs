@@ -15,6 +15,7 @@ use menura_security::{AdmittedSecurityContext, AuthorizationIndex};
 
 use crate::authorized_query::{AuthorizedQuery, ResolvedName};
 use crate::error::BindError;
+use crate::json_names::with_result_binding;
 use crate::resolve_and_authorize;
 use crate::row_12b::{Row12bBindings, check_row_12b, resolve_date_range};
 use crate::unusable::check_rows_10_to_12a;
@@ -42,7 +43,8 @@ pub fn bind(
     let reference_date = tree.time().reference_date;
     check_rows_10_to_12a(model, &query.named)?;
     let bindings = check_row_12b(model, tree, &query, reference_date)?;
-    assemble(tree, query, bindings, reference_date)
+    let bound = assemble(tree, query, bindings, reference_date)?;
+    with_result_binding(tree, model, bound)
 }
 
 /// The bound query of `query`, which passed rows 3 to 12b.

@@ -1,0 +1,21 @@
+id: e6-clickhouse-equal-names-001
+rules: [E6-7.17, QRY-8.1]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics:
+      - {"metric": "orders.total_amount", "alias": "total"}
+      - {"metric": "returns.total_amount", "alias": "Total"}
+expect:
+  outcome: "plan"
+  sql: e6-clickhouse-equal-names-001.sql
+  clickhouse: e_unsupported_query
+  clickhouse_location: {document: query, pointer: "/query/metrics/1"}
+  row_order: "any"
+  rows: "e6-clickhouse-equal-names-001.csv"

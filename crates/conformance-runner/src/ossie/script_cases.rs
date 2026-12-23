@@ -1,9 +1,11 @@
-//! Reads the cases of an `ost` script (CS-4.4): each `executeLower` or `executeExpand` with the
+//! Reads the cases of an `ost` script (CS-4.4): each `executeLower`, `executeJson` or
+//! `executeExpand` with the
 //! setup commands before it, SQL commands included, its case id when the script has several
 //! cases, and its expected result.
 
 use std::collections::BTreeSet;
 
+use menura_contracts::types::common::ResultBinding;
 use serde_json::Value;
 
 use crate::ossie::case_id::case_ids;
@@ -18,8 +20,14 @@ const DOUBLE_DIGITS: (&str, &str) = ("doubleDigits", "2");
 /// The question of a case.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Question {
-    /// A Layer 3 case: the wide-table query, the second argument of `executeLower`.
-    WideTable(Value),
+    /// A Layer 3 case: the wide-table query, the second argument of `executeLower` (the SQL
+    /// result binding) or `executeJson` (the JSON result binding).
+    WideTable {
+        /// The wide-table query.
+        query: Value,
+        /// The result binding it is compiled with (QRY-8).
+        binding: ResultBinding,
+    },
     /// A Layer 2 case: the query text, the argument of `executeExpand` (CS-4.6).
     Sql(String),
 }
@@ -106,9 +114,12 @@ pub(crate) fn script_cases(text: &str) -> Result<Vec<ScriptCase>, String> {
             ScriptCall::Sql(sql) => setup.sql_commands.push(sql),
             ScriptCall::ExecuteLower { model, query } => {
                 let model = Ok(named_model(&setup, &model).map_err(located)?);
-                let query = serde_json::from_str(&query)
-                    .map_err(|error| located(format!("the query is not JSON: {error}")))?;
-                let question = Question::WideTable(query);
+                let question = wide_table(&query, ResultBinding::Sql).map_err(located)?;
+                cases.push(new_case(command, index, &setup, model, question)?);
+            }
+            ScriptCall::ExecuteJson { model, query } => {
+                let model = Ok(named_model(&setup, &model).map_err(located)?);
+                let question = wide_table(&query, ResultBinding::Json).map_err(located)?;
                 cases.push(new_case(command, index, &setup, model, question)?);
             }
             ScriptCall::ExecuteExpand(sql) => {
@@ -152,6 +163,13 @@ pub(crate) fn read_script(text: &str) -> Vec<CaseReading> {
     }
 }
 
+/// The Layer 3 question of the query text `query`, compiled with `binding`.
+fn wide_table(query: &str, binding: ResultBinding) -> Result<Question, String> {
+    let query =
+        serde_json::from_str(query).map_err(|error| format!("the query is not JSON: {error}"))?;
+    Ok(Question::WideTable { query, binding })
+}
+
 fn new_case(
     command: &ScriptCommand,
     index: usize,
@@ -160,7 +178,11 @@ fn new_case(
     question: Question,
 ) -> Result<(ScriptCase, usize), String> {
     let error_reading = match question {
-        Question::WideTable(_) => ExpectedError::FirstCode,
+        Question::WideTable {
+            binding: ResultBinding::Json,
+            ..
+        } => ExpectedError::FirstCodeOrJson,
+        Question::WideTable { .. } => ExpectedError::FirstCode,
         Question::Sql(_) => ExpectedError::AnyRejection,
     };
     let expected = expected_result(&command.output, error_reading)
@@ -266,7 +288,9 @@ fn unreadable_identities(text: &str) -> Vec<Option<String>> {
         .filter(|(_, command)| {
             matches!(
                 parse_call(&command.body),
-                Ok(ScriptCall::ExecuteLower { .. } | ScriptCall::ExecuteExpand(_))
+                Ok(ScriptCall::ExecuteLower { .. }
+                    | ScriptCall::ExecuteJson { .. }
+                    | ScriptCall::ExecuteExpand(_))
             )
         })
         .map(|(index, _)| index)

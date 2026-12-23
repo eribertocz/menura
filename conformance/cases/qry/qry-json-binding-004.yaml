@@ -1,0 +1,15 @@
+id: qry-json-binding-004
+rules: [QRY-8.5, E2-5]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+compile_options: {result_binding: json}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  sql: "SELECT o.customer_id AS c, AGG(o.total_amount) AS t FROM qry_result_bindings.orders AS o GROUP BY 1"
+expect:
+  outcome: "error"
+  error: "E_INVALID_QUERY"
+  location: {document: query, pointer: "/sql"}

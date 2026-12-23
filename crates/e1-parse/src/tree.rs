@@ -1,5 +1,6 @@
 //! The query tree of the wide-table form (E1-5), each element with its origin.
 
+use menura_contracts::types::common::ResultBinding;
 use menura_contracts::types::query::{
     CompilerExtension, DateRange, DimensionItem, MetricItem, OrderItem, PathChoice, TimeGrain,
     WideTableQuery,
@@ -18,13 +19,15 @@ use crate::pointer::{self, DIMENSIONS, METRICS};
 use crate::rankings::rankings;
 use crate::references::split_reference;
 
-/// Builds the tree of a wide-table query whose filters are already parsed. Dimensions come
-/// before metrics, and the rank outputs of `rankings` follow them (E1-5 "Column order",
+/// Builds the tree of a wide-table query whose filters are already parsed, under the result
+/// binding `binding`, with the alias as written of each output column (QRY-8.3). Dimensions
+/// come before metrics, and the rank outputs of `rankings` follow them (E1-5 "Column order",
 /// RNK-3.5).
 pub(crate) fn wide_table_tree(
     query: &WideTableQuery,
     time: QueryTime,
     filters: Vec<QueryFilter>,
+    binding: ResultBinding,
 ) -> Result<QueryTree, ParseError> {
     let extension = query.nonportable_extensions.iter().flatten().next();
     let dimensions = query
@@ -46,7 +49,26 @@ pub(crate) fn wide_table_tree(
         None => QueryTreeParts::default(),
     };
     parts.filters = filters;
-    Ok(QueryTree::wide_table(dimensions, metrics, time, parts))
+    let aliases = column_aliases(query);
+    Ok(QueryTree::wide_table(dimensions, metrics, time, parts)
+        .with_result_binding(binding, aliases))
+}
+
+/// The alias as written of each dimension, then of each metric, in output order; `None` for
+/// an entry without one.
+fn column_aliases(query: &WideTableQuery) -> Vec<Option<OutputName>> {
+    let dimensions = query.dimensions.iter().flatten().map(|item| match item {
+        DimensionItem::Reference(_) => None,
+        DimensionItem::Aliased(aliased) => aliased.alias.as_deref(),
+    });
+    let metrics = query.metrics.iter().flatten().map(|item| match item {
+        MetricItem::Reference(_) => None,
+        MetricItem::Aliased(aliased) => aliased.alias.as_deref(),
+    });
+    dimensions
+        .chain(metrics)
+        .map(|alias| alias.map(OutputName::new))
+        .collect()
 }
 
 fn dimension(index: usize, item: &DimensionItem) -> Result<QueryDimension, ParseError> {

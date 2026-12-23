@@ -1,4 +1,5 @@
-//! Filter texts parsed as expressions of the E0F-2 language (E1-3.2).
+//! Filter texts parsed as expressions of the E0F-2 language (E1-3.2), and the members and
+//! count of the query's own filters (E1-3.4).
 
 use menura_contracts::types::query::WideTableQuery;
 use menura_expressions::{ExpressionCode, WindowedCall, parse_filter};
@@ -6,9 +7,64 @@ use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{QueryFilter, QueryWindowedCall};
 
 use crate::error::{ParseError, ParseErrorCode};
-use crate::pointer::{self, FILTER};
+use crate::pointer::{self, FILTER, FILTERS};
 
-/// Parses `filter`, then each `filters` item in index order, and returns them in that order.
+/// `E_INVALID_QUERY` at `/query/filter` for a query with both the deprecated `filter` and
+/// `filters`, whatever their contents (QRY-3.5, E1-3.4), checked right after the JSON Schema.
+///
+/// # Errors
+///
+/// That error, when `query` has both members.
+pub(crate) fn check_filter_members(query: &WideTableQuery) -> Result<(), ParseError> {
+    if query.filter.is_some() && query.filters.is_some() {
+        return Err(ParseError::new(
+            ParseErrorCode::InvalidQuery,
+            FILTER,
+            "the query has both `filter` and `filters`; `filter` is deprecated, write its text \
+             as the one entry of `filters`"
+                .to_owned(),
+        ));
+    }
+    Ok(())
+}
+
+/// `E_DEFERRED_MULTIPLE_FILTERS` at the second entry of the query's own `filters` when it has
+/// two or more (QRY-3.4, E1-3.4, E2-5 row 1a); the extension `filters` never count.
+///
+/// # Errors
+///
+/// That error, when the query's `filters` has two or more entries.
+pub(crate) fn check_filter_count(query: &WideTableQuery) -> Result<(), ParseError> {
+    match query.filters.as_deref() {
+        Some([_, _, ..]) => Err(ParseError::new(
+            ParseErrorCode::DeferredMultipleFilters,
+            &pointer::item(FILTERS, 1),
+            "the query has two or more `filters` entries, which Apache Ossie defers; write one \
+             filter, or put the others in the extension `filters`"
+                .to_owned(),
+        )),
+        _ => Ok(()),
+    }
+}
+
+/// The filter texts of the query's own filters, each with its location: the entries of
+/// `filters` in index order, or the deprecated `filter`, read as one entry (QRY-3.5).
+fn own_filters(query: &WideTableQuery) -> impl Iterator<Item = (String, &String)> {
+    let listed = query
+        .filters
+        .iter()
+        .flatten()
+        .enumerate()
+        .map(|(index, text)| (pointer::item(FILTERS, index), text));
+    query
+        .filter
+        .iter()
+        .map(|text| (FILTER.to_owned(), text))
+        .chain(listed)
+}
+
+/// Parses the query's own filters, then each extension `filters` item in index order, and
+/// returns them in that order (E1-3.2).
 ///
 /// # Errors
 ///
@@ -35,10 +91,7 @@ pub(crate) fn parse_filters(query: &WideTableQuery) -> Result<Vec<QueryFilter>, 
                     )
                 })
         });
-    query
-        .filter
-        .iter()
-        .map(|text| (FILTER.to_owned(), text))
+    own_filters(query)
         .chain(extension_filters)
         .map(|(location, text)| parse_filter_text(&location, text))
         .collect()

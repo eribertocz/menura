@@ -13,7 +13,7 @@ use menura_representations::names::OutputName;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::QueryRanking;
 
-use super::order::{bound_item, output_position, unknown_output};
+use super::order::{bound_item, output_position, unmatched_output};
 use crate::error::{BindCode, BindDiagnostic};
 
 /// A `rankings` entry whose names are resolved to output positions, every item kept.
@@ -24,8 +24,9 @@ pub(crate) struct ResolvedRanking<'tree> {
 }
 
 /// `EQRY-10`: every `partition_by` item and `order_by` output of `rankings` resolved to the
-/// output whose name it matches among `keys` (E2-5.5, RNK-3.1), a rank output included; the
-/// first in query order that matches none is reported, located at that item (RNK-8.1.1).
+/// one output whose name it matches among `keys` (E2-5.5, RNK-3.1), a rank output included;
+/// the first in query order that matches none, or two or more (QRY-8.2), is reported, located
+/// at that item (RNK-8.1.1).
 pub(crate) fn resolve_rankings<'tree>(
     keys: &[String],
     rankings: &'tree [QueryRanking],
@@ -38,7 +39,8 @@ pub(crate) fn resolve_rankings<'tree>(
                 .iter()
                 .map(|item| {
                     output_position(keys, &item.output).ok_or_else(|| {
-                        unknown_output(
+                        unmatched_output(
+                            keys,
                             &item.output,
                             &item.origin,
                             "partition by a dimension of the query",
@@ -53,7 +55,8 @@ pub(crate) fn resolve_rankings<'tree>(
                     output_position(keys, &item.output)
                         .map(|position| bound_item(position, item))
                         .ok_or_else(|| {
-                            unknown_output(
+                            unmatched_output(
+                                keys,
                                 &item.output,
                                 &item.origin,
                                 "rank by a dimension or a metric of the query",

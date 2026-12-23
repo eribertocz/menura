@@ -8,6 +8,7 @@
 mod check;
 mod common;
 mod dataset;
+mod declared_names;
 mod diagnostics;
 mod metric;
 mod relationship;
@@ -20,6 +21,7 @@ pub use common::{
     Descriptions, DiagnosticCode, FieldPath, NormalizedName, SourceLocation, TypedValue, ValueType,
 };
 pub use dataset::{Dataset, Field, PartialPeriod, Population, PopulationMode};
+pub use declared_names::{DeclaredName, DeclaredNames};
 pub use diagnostics::{ElementKind, RowAccessCut, UnusableElement, Warning};
 pub use metric::{
     Additivity, Component, ContextMetric, ContextModifier, DeclaredAdditivity,
@@ -72,13 +74,34 @@ pub struct ModelParts {
 pub struct InternalModel {
     parts: ModelParts,
     hash: Sha256Hash,
+    declared_names: DeclaredNames,
 }
 
 impl InternalModel {
     /// Seals `parts` with `hash`, the model hash computed over them (E0H-3.2).
     #[must_use]
     pub fn new(parts: ModelParts, hash: Sha256Hash) -> Self {
-        Self { parts, hash }
+        Self {
+            parts,
+            hash,
+            declared_names: DeclaredNames::default(),
+        }
+    }
+
+    /// The same model with `names`, the declared name of each element (E0D-1.4). They are not
+    /// part of the model hash, which `hash` keeps.
+    #[must_use]
+    pub fn with_declared_names(self, names: DeclaredNames) -> Self {
+        Self {
+            declared_names: names,
+            ..self
+        }
+    }
+
+    /// The declared name of each element, as the model spells it (E0D-1.4, QRY-8.3).
+    #[must_use]
+    pub fn declared_names(&self) -> &DeclaredNames {
+        &self.declared_names
     }
 
     /// The model hash (E0H-3.2, MDL-3.1).
