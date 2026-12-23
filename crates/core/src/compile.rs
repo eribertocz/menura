@@ -268,7 +268,7 @@ fn compile_stages(
     );
     trace.entries.extend_from_slice(optimized.explanation());
     let plan = optimized.plan();
-    let sources = query_sources(handle);
+    let sources = QuerySources::of(handle);
     let generated = checked_generation(&planned, &optimized, model, || {
         query_sql(options.dialect, plan, sources, &bound, context)
     })?;
@@ -294,15 +294,6 @@ fn compile_stages(
             applicable,
         },
     )?)
-}
-
-/// What the generator of a query reads from `handle` besides the plan.
-fn query_sources(handle: &Handle) -> QuerySources<'_> {
-    QuerySources {
-        catalog: handle.catalog_schema(),
-        catalog_index: handle.catalog_index(),
-        model: handle.model(),
-    }
 }
 
 /// The logical plan of `bound` (E3, E4): the branches of the query and of each of its context

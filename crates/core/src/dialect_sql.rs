@@ -18,6 +18,7 @@ use menura_security::AdmittedSecurityContext;
 
 use crate::compile::InternalError;
 use crate::filter_terms::{ComparisonBindings, FilterBindings, SideBindings};
+use crate::handle::Handle;
 use crate::stop::Stop;
 
 /// The SQL of a query plan, its bound parameters and its result schema (PLN-1).
@@ -58,6 +59,17 @@ pub(crate) struct QuerySources<'input> {
     pub(crate) catalog_index: &'input CatalogIndex,
     /// The internal model.
     pub(crate) model: &'input InternalModel,
+}
+
+impl<'input> QuerySources<'input> {
+    /// What the generator of a query reads from `handle`.
+    pub(crate) fn of(handle: &'input Handle) -> Self {
+        Self {
+            catalog: handle.catalog_schema(),
+            catalog_index: handle.catalog_index(),
+            model: handle.model(),
+        }
+    }
 }
 
 /// The shape of an integrity check, as both generators take it (CHK-4.2, CHK-6.3–CHK-6.5,
