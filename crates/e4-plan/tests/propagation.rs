@@ -1,5 +1,5 @@
 //! Row-policy propagation: every `Scan` reads the visible rows of its dataset (E4-6.1, E4-6.5,
-//! E4-6.5a, E4-6.5b, E4-6.5c, E4-6.6, E4-6.7, E4-6.10, E2-4.5).
+//! E4-6.5a, E4-6.5b, E4-6.6, E4-6.7, E4-6.10, E2-4.5).
 
 // `cfg(test)` marks the helpers as test code, where `expect` and `panic!` are allowed
 // (clippy.toml).
@@ -9,58 +9,27 @@ mod support;
 
 use menura_model::expression::Expression;
 use menura_model::internal_model::{Dataset, InternalModel, RowPolicy};
-use menura_representations::bound_query::{BoundQuery, BoundQueryParts};
+use menura_representations::bound_query::BoundQueryParts;
 use menura_representations::logical_plan::{JoinCondition, Operation, PlanNode};
 use menura_representations::names::ColumnName;
-use menura_representations::paths::{Branches, JoinTree, QueryElement};
+use menura_representations::paths::{Branches, JoinTree};
 use menura_security::AdmittedSecurityContext;
-use support::joins::{joined_branches, joined_dimension, path};
 use support::plan::{column_names, kinds, node, nodes, predicate};
 use support::propagation::{
     BILLED_TO, CUSTOMERS_TO_STORES, Link, ORDERS_TO_CUSTOMERS, ORDERS_TO_WAREHOUSES, SHIPPED_TO,
-    STORE_OWNER, WAREHOUSES_TO_STORES, across, customers, filter_predicates, home_branch,
-    home_orders, linked_model, outline, readable_by, semi_join_relationships, stores, warehouses,
-    with_policies,
+    STORE_OWNER, WAREHOUSES_TO_STORES, analyst, customers, filter_predicates, home_branch,
+    home_orders, linked_model, outline, plan_of, readable_by, region_policy,
+    semi_join_relationships, stores, warehouses, with_policies,
 };
-use support::{build_plan, dimension, metric_reference, name, policy, query, tree, user};
-
-/// The policy of `STORES` and `CUSTOMERS`: the user's regions, for analysts, auditors exempt.
-fn region_policy() -> RowPolicy {
-    policy(
-        "region_scope",
-        "region IN (USER_ATTRIBUTE('regions'))",
-        Some(&["analyst"]),
-        Some(&["auditor"]),
-    )
-}
+use support::{build_plan, dimension, name, policy, query, tree, user};
 
 /// The predicate of [`region_policy`] for an analyst, over the columns of the related row.
 fn region_predicate() -> Expression {
     tree(r#""REGION" IN (USER_ATTRIBUTE('regions')) AND TRUE"#)
 }
 
-fn analyst() -> AdmittedSecurityContext {
-    user(r#"["analyst"]"#, r#"{"regions": ["north"]}"#)
-}
-
 fn auditor() -> AdmittedSecurityContext {
     user(r#"["auditor"]"#, "{}")
-}
-
-fn total_query() -> BoundQuery {
-    query(
-        Vec::new(),
-        vec![metric_reference("TOTAL_AMOUNT", 0)],
-        BoundQueryParts::default(),
-    )
-}
-
-fn plan_of(
-    branches: &Branches,
-    model: &InternalModel,
-    context: &AdmittedSecurityContext,
-) -> PlanNode {
-    build_plan(branches, &total_query(), context, model).expect("a plan")
 }
 
 /// The chain `ORDERS` → `CUSTOMERS` → `STORES`, with `store_policies` on `STORES`.
@@ -320,104 +289,4 @@ fn e2_4_5_a_dataset_joined_only_for_a_policy_needs_no_authorization() {
     let plan = plan_of(&home_branch(), &model, &analyst());
 
     assert_eq!(outline(node(&plan, "SemiJoin")), CHAIN_OUTLINE);
-}
-
-/// `TOTAL_AMOUNT` by `CUSTOMERS.TEAM`, through one join, with policies on `CUSTOMERS` and
-/// `STORES`.
-fn joined_team_plan() -> PlanNode {
-    let model = linked_model(
-        vec![
-            with_policies(customers(), vec![region_policy()]),
-            home_orders(),
-            with_policies(stores(), vec![region_policy()]),
-        ],
-        &[ORDERS_TO_CUSTOMERS, CUSTOMERS_TO_STORES],
-    );
-    let branches = joined_branches(
-        1,
-        vec![path(
-            QueryElement::Dimension(0),
-            vec![across(ORDERS_TO_CUSTOMERS)],
-        )],
-    );
-    build_plan(
-        &branches,
-        &query(
-            vec![joined_dimension("CUSTOMERS", "TEAM", None, 0)],
-            vec![metric_reference("TOTAL_AMOUNT", 0)],
-            BoundQueryParts::default(),
-        ),
-        &analyst(),
-        &model,
-    )
-    .expect("a plan")
-}
-
-#[test]
-fn e4_6_5c_a_joined_scan_reads_the_visible_rows_of_its_dataset() {
-    let plan = joined_team_plan();
-
-    let Operation::Join { right, .. } = node(&plan, "Join").operation() else {
-        panic!("not a Join");
-    };
-    assert_eq!(
-        outline(right),
-        concat!(
-            "SemiJoin CUSTOMERS_TO_STORES on J1.STORE_ID=STORE_ID ",
-            "all(Scan STORES [STORE_ID]) ",
-            "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
-            "over(RowPolicy(Scan CUSTOMERS [J1.CUSTOMER_ID, ",
-            "J1.REGION, J1.STORE_ID, J1.TEAM]))"
-        )
-    );
-    assert_eq!(
-        predicate(node(right, "RowPolicy")),
-        &tree(r#""J1.REGION" IN (USER_ATTRIBUTE('regions')) AND TRUE"#)
-    );
-    assert_eq!(semi_join_relationships(&plan), ["ORDERS_TO_CUSTOMERS"]);
-}
-
-#[test]
-fn e4_6_5c_the_visible_rows_of_a_dataset_differ_with_the_chain_datasets_on_its_cycle() {
-    // STORES is reached through CUSTOMERS, with A = {CUSTOMERS, STORES}, and through
-    // WAREHOUSES, with A = {STORES}: two pairs (D, A), so two visible-row nodes. Only the
-    // second follows STORE_OWNER back to CUSTOMERS, which the first has on its chain.
-    let model = linked_model(
-        vec![
-            with_policies(customers(), vec![region_policy()]),
-            home_orders(),
-            with_policies(stores(), vec![region_policy()]),
-            warehouses(),
-        ],
-        &[
-            ORDERS_TO_CUSTOMERS,
-            CUSTOMERS_TO_STORES,
-            STORE_OWNER,
-            ORDERS_TO_WAREHOUSES,
-            WAREHOUSES_TO_STORES,
-        ],
-    );
-    let plan = plan_of(&home_branch(), &model, &analyst());
-
-    assert_eq!(
-        outline(node(&plan, "SemiJoin")),
-        concat!(
-            "SemiJoin ORDERS_TO_WAREHOUSES on WAREHOUSE_ID=WAREHOUSE_ID ",
-            "all(Scan WAREHOUSES [WAREHOUSE_ID]) ",
-            "visible(SemiJoin WAREHOUSES_TO_STORES on STORE_ID=STORE_ID ",
-            "all(Scan STORES [STORE_ID]) ",
-            "visible(SemiJoin STORE_OWNER on OWNER_ID=CUSTOMER_ID ",
-            "all(Scan CUSTOMERS [CUSTOMER_ID]) ",
-            "visible(RowPolicy(Scan CUSTOMERS [CUSTOMER_ID, REGION])) ",
-            "over(RowPolicy(Scan STORES [OWNER_ID, REGION, STORE_ID]))) ",
-            "over(Scan WAREHOUSES [STORE_ID, WAREHOUSE_ID])) ",
-            "over(SemiJoin ORDERS_TO_CUSTOMERS on CUSTOMER_ID=CUSTOMER_ID ",
-            "all(Scan CUSTOMERS [CUSTOMER_ID]) ",
-            "visible(SemiJoin CUSTOMERS_TO_STORES on STORE_ID=STORE_ID ",
-            "all(Scan STORES [STORE_ID]) ",
-            "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
-            "over(RowPolicy(Scan CUSTOMERS [CUSTOMER_ID, REGION, STORE_ID]))) ",
-            "over(Scan ORDERS [AMOUNT, CUSTOMER_ID, WAREHOUSE_ID]))"
-        )
-    );
 }
