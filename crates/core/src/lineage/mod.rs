@@ -1,7 +1,7 @@
 //! The lineage of a compiled plan (PLN-4): one entry per output column, with the model
 //! elements, catalog columns, summary and row policies behind it.
 
-mod catalog_index;
+mod catalog_column;
 mod metrics;
 mod names;
 pub(crate) mod policies;
@@ -18,11 +18,11 @@ use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_contracts::types::compiled_plan::{Lineage, PhysicalInput};
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::{BoundDimension, BoundMetric, BoundQuery};
+use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::PlanNode;
 
 use crate::compile::InternalError;
-pub(crate) use catalog_index::CatalogIndex;
 use metrics::{metrics_read, window_time_dimensions};
 use names::{model_inputs, written_name};
 pub(crate) use policies::ApplicableSets;

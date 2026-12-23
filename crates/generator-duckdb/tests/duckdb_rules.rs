@@ -285,6 +285,7 @@ fn e6_4_3_a_source_without_a_catalog_relation_is_an_internal_error() {
     let error = menura_generator_duckdb::generate_sql(
         &plan,
         &catalog,
+        &menura_representations::catalog_index::CatalogIndex::new(&catalog),
         &model,
         &query(&["REGION"], &[]),
         &support::security(),

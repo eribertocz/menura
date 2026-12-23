@@ -10,9 +10,9 @@ use menura_model::internal_model::InternalModel;
 use menura_security::AuthorizationIndex;
 
 use crate::catalog_state::StateAdmission;
-use crate::lineage::CatalogIndex;
 use crate::load_options::LoadOptions;
 use crate::passed_document::PassedDocument;
+use menura_representations::catalog_index::CatalogIndex;
 
 /// A loaded model: immutable (ARC-5.1). A new model means `load`; a new catalog state means
 /// `with_state`, which shares the loaded model instead of reloading it.
@@ -64,7 +64,7 @@ impl Handle {
             loaded: Arc::new(Loaded {
                 authorization_index: AuthorizationIndex::new(&parts.model),
                 plan_index: PlanIndex::new(&parts.model),
-                catalog_index: CatalogIndex::of(&parts.catalog_schema),
+                catalog_index: CatalogIndex::new(&parts.catalog_schema),
                 model: parts.model,
                 catalog_schema: parts.catalog_schema,
                 passed_schema: parts.passed_schema,

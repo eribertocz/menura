@@ -1,36 +1,45 @@
-//! The relations of the catalog schema by `source`, and the columns of each by normalized
-//! name, built once per handle when the model is loaded, so that each `Scan` finds its
-//! relation and its columns without scanning the catalog or normalizing every column of its
-//! relation (R12, R13).
+//! The relations of an admitted catalog schema by `source`, and the columns of each by
+//! normalized name (CAT-4, E0D-1.1). Built once per loaded model, so that the lineage of
+//! `core` and each dialect generator find a relation and its columns without scanning the
+//! catalog on every compilation (R12, R13).
 
 use std::collections::BTreeMap;
 
 use menura_contracts::normalize_unquoted_identifier;
-use menura_contracts::types::catalog::{CatalogSchemaDocument, RelationSchema};
-
-use super::provenance::CatalogColumn;
-use super::scan::unknown;
-use crate::compile::InternalError;
+use menura_contracts::types::catalog::{CatalogSchemaDocument, Column, RelationSchema};
 
 /// The relations of a catalog schema by `source`, the first one when two share it, each with
-/// its columns by name normalized as E0D-1.5 states, the first one of equal names.
+/// its columns by name normalized as E0D-1.1 states, the first one of equal names (CAT-8.2
+/// makes them unique). It holds positions, not the schema: read it with the catalog schema it
+/// was built from.
+///
+/// ```
+/// use menura_contracts::types::catalog::CatalogSchemaDocument;
+/// use menura_representations::catalog_index::CatalogIndex;
+/// # fn read(catalog: &CatalogSchemaDocument) {
+/// let index = CatalogIndex::new(catalog);
+/// if let Some(relation) = index.relation(catalog, "sales.orders") {
+///     let _ = relation.column("order_id");
+/// }
+/// # }
+/// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct CatalogIndex {
+pub struct CatalogIndex {
     relations: BTreeMap<String, RelationColumns>,
 }
 
-/// The position of one catalog relation in the catalog schema, and the position of each of
-/// its columns by normalized name.
+/// The position of one relation in its catalog schema, and the position of each of its columns
+/// by normalized name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct RelationColumns {
     position: usize,
     columns: BTreeMap<String, usize>,
 }
 
-/// One catalog relation of the catalog schema a [`CatalogIndex`] was built from, with its
-/// columns by normalized name.
+/// One relation of the catalog schema a [`CatalogIndex`] was built from, with its columns by
+/// normalized name.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct IndexedRelation<'catalog> {
+pub struct IndexedRelation<'catalog> {
     relation: &'catalog RelationSchema,
     columns: &'catalog BTreeMap<String, usize>,
 }
@@ -38,7 +47,8 @@ pub(super) struct IndexedRelation<'catalog> {
 impl CatalogIndex {
     /// The index of `catalog`: linear in its relations and columns, up to the logarithm of an
     /// ordered map.
-    pub(crate) fn of(catalog: &CatalogSchemaDocument) -> Self {
+    #[must_use]
+    pub fn new(catalog: &CatalogSchemaDocument) -> Self {
         let mut relations = BTreeMap::new();
         for (position, relation) in catalog.relations.iter().enumerate() {
             if !relations.contains_key(relation.source.as_str()) {
@@ -52,8 +62,9 @@ impl CatalogIndex {
     }
 
     /// The relation of `catalog`, the catalog schema this index was built from, whose `source`
-    /// is `source`.
-    pub(super) fn relation<'catalog>(
+    /// is `source`, character for character (CAT-4); `None` when it has none.
+    #[must_use]
+    pub fn relation<'catalog>(
         &'catalog self,
         catalog: &'catalog CatalogSchemaDocument,
         source: &str,
@@ -77,21 +88,19 @@ fn relation_columns(position: usize, relation: &RelationSchema) -> RelationColum
     RelationColumns { position, columns }
 }
 
-impl IndexedRelation<'_> {
-    /// The column named `name`, compared as E0D-1.5 states, in the catalog's spelling
-    /// (PLN-4.5); the first one of equal normalized names (CAT-8.2 makes them unique).
-    ///
-    /// # Errors
-    ///
-    /// An [`InternalError`] when the relation has no such column.
-    pub(super) fn column(&self, name: &str) -> Result<CatalogColumn, InternalError> {
+impl<'catalog> IndexedRelation<'catalog> {
+    /// The relation.
+    #[must_use]
+    pub fn schema(&self) -> &'catalog RelationSchema {
+        self.relation
+    }
+
+    /// The column whose name, normalized as E0D-1.1, equals `name` normalized the same way;
+    /// `None` when the relation has none.
+    #[must_use]
+    pub fn column(&self, name: &str) -> Option<&'catalog Column> {
         self.columns
             .get(&normalize_unquoted_identifier(name))
             .and_then(|position| self.relation.columns.get(*position))
-            .map(|column| CatalogColumn {
-                source: self.relation.source.clone(),
-                column: column.name.clone(),
-            })
-            .ok_or_else(|| unknown("catalog column", name))
     }
 }

@@ -17,6 +17,7 @@ use menura_contracts::types::common::{IntegerBits, LogicalType, TimestampPrecisi
 use menura_generator_clickhouse::{GenerateError, GeneratedSql};
 
 mod expression;
+mod generation;
 mod joins;
 mod plan;
 mod population;
@@ -28,6 +29,7 @@ mod summary;
 pub(crate) use expression::{
     expression_sql, query_with_reference_time, query_without_reference_time, reference_time_query,
 };
+pub(crate) use generation::generate_sql;
 pub(crate) use joins::{
     ROW_IDENTITY, deduplicate, home_scan, home_scan_with_identity, join_of, joined_scan, left_join,
 };
@@ -366,16 +368,6 @@ pub(crate) fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
         },
         relations,
     }
-}
-
-/// The SQL of `plan` over `model` and its catalog (`catalog_for`).
-pub(crate) fn generate_sql(
-    plan: &PlanNode,
-    model: &InternalModel,
-    query: &BoundQuery,
-    security: &AdmittedSecurityContext,
-) -> Result<GeneratedSql, GenerateError> {
-    menura_generator_clickhouse::generate_sql(plan, &catalog_for(model), model, query, security)
 }
 
 /// The SQL of `plan` for the dimension-only `query`, with every attribute set.

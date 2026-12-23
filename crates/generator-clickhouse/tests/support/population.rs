@@ -14,6 +14,7 @@ use menura_model::internal_model::{
     RelationshipGraph, TypedValue, ValidToBound, ValueType,
 };
 use menura_representations::bound_query::BoundQuery;
+use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::logical_plan::{
     Membership, Operation, OutputSchema, PlanNode, PopulationRule, SchemaColumn,
 };
@@ -309,9 +310,11 @@ pub(crate) fn generate_billing(
     plan: &PlanNode,
     query: &BoundQuery,
 ) -> Result<GeneratedSql, GenerateError> {
+    let catalog = population_catalog();
     menura_generator_clickhouse::generate_sql(
         plan,
-        &population_catalog(),
+        &catalog,
+        &CatalogIndex::new(&catalog),
         &population_model(),
         query,
         &security(),

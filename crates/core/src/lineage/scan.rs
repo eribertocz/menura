@@ -7,12 +7,13 @@ use std::sync::Arc;
 
 use menura_model::expression::Reference;
 use menura_model::internal_model::{Dataset, FieldPath, InternalModel, NormalizedName, Summary};
+use menura_representations::catalog_index::{CatalogIndex, IndexedRelation};
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 
-use super::catalog_index::{CatalogIndex, IndexedRelation};
+use super::catalog_column::catalog_column;
 use super::provenance::{NodeLineage, Provenance, Reads};
 use super::references::{normalized_name, references};
 use crate::compile::InternalError;
@@ -141,7 +142,7 @@ fn field(
         .ok_or_else(|| unknown("field expression", name))?;
     let mut provenance = Provenance::default();
     for reference in references(expression) {
-        let column = relation.column(reference.name.text())?;
+        let column = catalog_column(relation, reference.name.text())?;
         provenance.catalog_columns.insert(column);
     }
     match summary {
@@ -188,7 +189,7 @@ fn source_column(
     let mut provenance = Provenance::default();
     provenance
         .catalog_columns
-        .insert(relation.column(catalog_name)?);
+        .insert(catalog_column(relation, catalog_name)?);
     Ok(provenance)
 }
 

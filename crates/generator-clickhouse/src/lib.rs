@@ -86,17 +86,19 @@ pub use output::GeneratedSql;
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundQuery;
+use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use crate::body::{SelectBody, statement};
-use crate::catalog_index::CatalogIndex;
+use crate::catalog_index::CatalogView;
 use crate::expressible::check_query;
 use crate::expression::Environment;
 use crate::steps::{StepWriter, pass_through};
 
 /// Generates the `ClickHouse` SQL of `plan`, the optimized plan of `query`, over `model` and its
-/// admitted `catalog` schema, for the user of `security`.
+/// admitted `catalog` schema, read through `catalog_index` ([`CatalogIndex::new`] of `catalog`,
+/// built once per loaded model), for the user of `security`.
 ///
 /// The plan follows the 0.3.0 conventions: a `Scan` projects fields of its dataset by name,
 /// every other node reads the columns of its input by unqualified reference, the literals of a
@@ -113,13 +115,14 @@ use crate::steps::{StepWriter, pass_through};
 pub fn generate_sql(
     plan: &PlanNode,
     catalog: &CatalogSchemaDocument,
+    catalog_index: &CatalogIndex,
     model: &InternalModel,
     query: &BoundQuery,
     security: &AdmittedSecurityContext,
 ) -> Result<GeneratedSql, GenerateError> {
     check_query(plan, query, model, catalog)?;
     let environment = Environment {
-        catalog: CatalogIndex::new(catalog),
+        catalog: CatalogView::indexed(catalog, catalog_index),
         model,
         security: Some(security),
         time: Some(query.time()),

@@ -26,7 +26,7 @@ use menura_security::{AdmittedSecurityContext, admit_security_context};
 
 use crate::audit::{AuditFacts, audit_record, error_outcome, plan_outcome};
 use crate::compile_options::CompileOptions;
-use crate::dialect_sql::{Sources, query_sql};
+use crate::dialect_sql::{QuerySources, query_sql};
 use crate::explanation::assemble;
 use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
@@ -267,10 +267,7 @@ fn compile_stages(
     );
     trace.entries.extend_from_slice(optimized.explanation());
     let plan = optimized.plan();
-    let sources = Sources {
-        catalog: handle.catalog_schema(),
-        model,
-    };
+    let sources = query_sources(handle);
     let generated = checked_generation(&planned, &optimized, model, || {
         query_sql(options.dialect, plan, sources, &bound, context)
     })?;
@@ -296,6 +293,15 @@ fn compile_stages(
             applicable,
         },
     )?)
+}
+
+/// What the generator of a query reads from `handle` besides the plan.
+fn query_sources(handle: &Handle) -> QuerySources<'_> {
+    QuerySources {
+        catalog: handle.catalog_schema(),
+        catalog_index: handle.catalog_index(),
+        model: handle.model(),
+    }
 }
 
 /// The logical plan of `bound` (E3, E4): the branches of the query and of each of its context

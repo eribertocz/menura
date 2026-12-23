@@ -9,6 +9,7 @@ use menura_generator_clickhouse as clickhouse;
 use menura_generator_duckdb as duckdb;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundQuery;
+use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::check_shapes::{
     PeriodicCheck, SnapshotCheck, TemporalOrphansCheck, ValidityCheck,
 };
@@ -47,6 +48,18 @@ pub(crate) struct Sources<'input> {
     pub(crate) model: &'input InternalModel,
 }
 
+/// What the generator of a query reads besides the plan: the admitted catalog schema, its
+/// index built once per handle (R12), and the model.
+#[derive(Clone, Copy)]
+pub(crate) struct QuerySources<'input> {
+    /// The admitted catalog schema.
+    pub(crate) catalog: &'input CatalogSchemaDocument,
+    /// Its relations and their columns, indexed once per handle.
+    pub(crate) catalog_index: &'input CatalogIndex,
+    /// The internal model.
+    pub(crate) model: &'input InternalModel,
+}
+
 /// The shape of an integrity check, as both generators take it (CHK-4.2, CHK-6.3–CHK-6.5,
 /// VAL-2.16a).
 pub(crate) enum CheckShape<'plan> {
@@ -71,36 +84,44 @@ pub(crate) enum CheckShape<'plan> {
 pub(crate) fn query_sql(
     dialect: Dialect,
     plan: &PlanNode,
-    sources: Sources<'_>,
+    sources: QuerySources<'_>,
     query: &BoundQuery,
     security: &AdmittedSecurityContext,
 ) -> Result<QuerySql, Stop> {
-    let Sources { catalog, model } = sources;
+    let QuerySources {
+        catalog,
+        catalog_index,
+        model,
+    } = sources;
     match dialect {
-        Dialect::Duckdb => duckdb::generate_sql(plan, catalog, model, query, security)
-            .map(|generated| QuerySql {
-                sql: generated.sql,
-                parameters: generated.parameters,
-                result_schema: generated.result_schema,
-                filter_bindings: generated
-                    .filter_bindings
-                    .into_iter()
-                    .map(from_duckdb)
-                    .collect(),
-            })
-            .map_err(|error| internal(&error).into()),
-        Dialect::Clickhouse => clickhouse::generate_sql(plan, catalog, model, query, security)
-            .map(|generated| QuerySql {
-                sql: generated.sql,
-                parameters: generated.parameters,
-                result_schema: generated.result_schema,
-                filter_bindings: generated
-                    .filter_bindings
-                    .into_iter()
-                    .map(from_clickhouse)
-                    .collect(),
-            })
-            .map_err(|error| clickhouse_stop(&error)),
+        Dialect::Duckdb => {
+            duckdb::generate_sql(plan, catalog, catalog_index, model, query, security)
+                .map(|generated| QuerySql {
+                    sql: generated.sql,
+                    parameters: generated.parameters,
+                    result_schema: generated.result_schema,
+                    filter_bindings: generated
+                        .filter_bindings
+                        .into_iter()
+                        .map(from_duckdb)
+                        .collect(),
+                })
+                .map_err(|error| internal(&error).into())
+        }
+        Dialect::Clickhouse => {
+            clickhouse::generate_sql(plan, catalog, catalog_index, model, query, security)
+                .map(|generated| QuerySql {
+                    sql: generated.sql,
+                    parameters: generated.parameters,
+                    result_schema: generated.result_schema,
+                    filter_bindings: generated
+                        .filter_bindings
+                        .into_iter()
+                        .map(from_clickhouse)
+                        .collect(),
+                })
+                .map_err(|error| clickhouse_stop(&error))
+        }
     }
 }
 
