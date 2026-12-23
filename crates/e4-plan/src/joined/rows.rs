@@ -93,7 +93,7 @@ impl JoinedRows<'_> {
         let (keys, computed) = self.keys()?;
         let predicate = self.predicate()?;
         let conditions = self.conditions()?;
-        let graph = PolicyGraph::new(self.sources.model);
+        let graph = PolicyGraph::new(self.sources.model, self.sources.index.policies());
         let visibility = Visibility {
             model: self.sources.model,
             graph: &graph,

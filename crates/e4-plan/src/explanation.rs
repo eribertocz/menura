@@ -17,9 +17,10 @@ use menura_representations::paths::{Branch, Branches, QueryElement};
 use crate::PlanInputs;
 use crate::context::ContextQuery;
 use crate::error::PlanError;
-use crate::followed::PolicyGraph;
+use crate::followed::{PolicyGraph, PolicyIndex};
 use crate::joined::explanation as joined_explanation;
 use crate::metrics::planned_metrics;
+use crate::plan_index::PlanIndex;
 use crate::policy_visits::visit_order;
 use crate::query_policies::visit_roots;
 
@@ -41,11 +42,12 @@ pub fn explanation<'input>(
         query,
         contexts: &[],
     };
-    explanation_with_contexts(plan, &inputs, model)
+    explanation_with_contexts(plan, &inputs, model, &PlanIndex::new(model))
 }
 
 /// The entries of E4 for `plan`, the plan [`crate::build_plan_with_contexts`] built from
-/// `inputs` over `model`, its policies read from the `RowPolicy` nodes of `plan` (E4-6.13).
+/// `inputs` over `model`, whose per-model index is `index`, its policies read from the
+/// `RowPolicy` nodes of `plan` (E4-6.13).
 ///
 /// # Errors
 ///
@@ -55,11 +57,12 @@ pub fn explanation_with_contexts(
     plan: &PlanNode,
     inputs: &PlanInputs<'_>,
     model: &InternalModel,
+    index: &PlanIndex,
 ) -> Result<Vec<ExplanationEntry>, PlanError> {
     if let Some(joins) = inputs.query.joins() {
         let mut entries = joined_explanation::entries(inputs.branches, joins);
         let roots = joined_explanation::policy_roots(inputs.branches, joins, model)?;
-        entries.extend(propagated_policies(roots, plan, model));
+        entries.extend(propagated_policies(roots, plan, model, index.policies()));
         return Ok(entries);
     }
     let mut entries = deduplications(plan);
@@ -96,7 +99,7 @@ pub fn explanation_with_contexts(
     );
     let metrics = planned_metrics(inputs.query, model)?;
     let roots = visit_roots(inputs.branches, &metrics, model)?;
-    entries.extend(propagated_policies(roots, plan, model));
+    entries.extend(propagated_policies(roots, plan, model, index.policies()));
     Ok(entries)
 }
 
@@ -301,10 +304,11 @@ fn propagated_policies(
     roots: Vec<&Dataset>,
     plan: &PlanNode,
     model: &InternalModel,
+    policies: &PolicyIndex,
 ) -> Vec<ExplanationEntry> {
     let mut explained = BTreeMap::new();
     explained_policies(plan, &mut explained);
-    let graph = PolicyGraph::new(model);
+    let graph = PolicyGraph::new(model, policies);
     let reached = reached_datasets(roots, model, &graph);
     let has_temporal = model
         .parts()

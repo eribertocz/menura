@@ -22,7 +22,7 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::PlanNode;
 
 use crate::compile::InternalError;
-use catalog_index::CatalogIndex;
+pub(crate) use catalog_index::CatalogIndex;
 use metrics::{metrics_read, window_time_dimensions};
 use names::{model_inputs, written_name};
 pub(crate) use policies::ApplicableSets;
@@ -40,6 +40,8 @@ pub(crate) struct LineageInputs<'input> {
     pub(crate) model: &'input InternalModel,
     /// The admitted catalog schema.
     pub(crate) catalog: &'input CatalogSchemaDocument,
+    /// Its relations and their columns, indexed once per handle.
+    pub(crate) catalog_index: &'input CatalogIndex,
     /// The applicable sets of the plan E4 built (E4-6.13).
     pub(crate) applicable: &'input ApplicableSets,
 }
@@ -107,10 +109,10 @@ pub(crate) fn row_policies(
     inputs: LineageInputs<'_>,
 ) -> Result<Vec<String>, InternalError> {
     let shared = SharedLineage::default();
-    let catalog = CatalogIndex::of(inputs.catalog);
     let sources = Sources {
         model: inputs.model,
-        catalog: &catalog,
+        catalog: inputs.catalog,
+        catalog_index: inputs.catalog_index,
         shared: &shared,
     };
     let root = sources.node(plan, None)?;
@@ -137,10 +139,10 @@ fn behind(root: &NodeLineage, provenance: &Provenance, output: &QueryColumn) -> 
 /// The lineage of the final node of `plan`, each shared node walked once (E4-6.5c).
 fn root_lineage(plan: &PlanNode, inputs: LineageInputs<'_>) -> Result<NodeLineage, InternalError> {
     let shared = SharedLineage::default();
-    let catalog = CatalogIndex::of(inputs.catalog);
     let sources = Sources {
         model: inputs.model,
-        catalog: &catalog,
+        catalog: inputs.catalog,
+        catalog_index: inputs.catalog_index,
         shared: &shared,
     };
     sources.node(plan, None)

@@ -54,6 +54,7 @@ pub(crate) fn plan_document(
         LineageInputs {
             model: handle.model(),
             catalog: handle.catalog_schema(),
+            catalog_index: handle.catalog_index(),
             applicable: &outputs.applicable,
         },
     )?;

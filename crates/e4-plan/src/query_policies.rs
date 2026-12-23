@@ -7,7 +7,7 @@ use menura_representations::paths::{BranchKind, Branches};
 use menura_security::AdmittedSecurityContext;
 
 use crate::error::PlanError;
-use crate::followed::PolicyGraph;
+use crate::followed::{PolicyGraph, PolicyIndex};
 use crate::metrics::{PlannedMetric, semi_additive_metric};
 use crate::policy_visits::row_filters_from;
 use crate::population::declared;
@@ -27,11 +27,12 @@ pub(crate) fn check_query_policies(
     branches: &Branches,
     metrics: &[PlannedMetric<'_>],
     model: &InternalModel,
+    policies: &PolicyIndex,
     security: &AdmittedSecurityContext,
     has_reference_time: bool,
 ) -> Result<(), PlanError> {
     let roots = visit_roots(branches, metrics, model)?;
-    let graph = PolicyGraph::new(model);
+    let graph = PolicyGraph::new(model, policies);
     row_filters_from(&roots, model, &graph, security, has_reference_time).map(|_| ())
 }
 

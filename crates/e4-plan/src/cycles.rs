@@ -8,15 +8,17 @@ use menura_model::internal_model::{GraphEdge, NormalizedName};
 
 /// The datasets of the usable graph that lie on a cycle, each with the identifier of its
 /// strongly connected component. A dataset on no cycle reaches no dataset that reaches it.
-#[derive(Debug, Default)]
-pub(crate) struct Cycles<'model> {
-    component: BTreeMap<&'model NormalizedName, usize>,
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Cycles {
+    component: BTreeMap<NormalizedName, usize>,
 }
 
-impl<'model> Cycles<'model> {
+impl Cycles {
     /// The cycles of the graph whose edges leaving each dataset are `outgoing`. Linear in the
     /// datasets and edges (Kosaraju, without recursion).
-    pub(crate) fn new(outgoing: &BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>) -> Self {
+    pub(crate) fn new<'model>(
+        outgoing: &BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
+    ) -> Self {
         let mut incoming: BTreeMap<&NormalizedName, Vec<&NormalizedName>> = BTreeMap::new();
         for edge in outgoing.values().flatten() {
             incoming.entry(&edge.to).or_default().push(&edge.from);
@@ -43,10 +45,12 @@ impl<'model> Cycles<'model> {
             }
             sizes.push(size);
         }
-        assigned.retain(|_, id| sizes.get(*id).is_some_and(|size| *size > 1));
-        Self {
-            component: assigned,
-        }
+        let component = assigned
+            .into_iter()
+            .filter(|(_, id)| sizes.get(*id).is_some_and(|size| *size > 1))
+            .map(|(dataset, id)| (dataset.clone(), id))
+            .collect();
+        Self { component }
     }
 
     /// Whether `first` and `second` lie on a common cycle: the same strongly connected

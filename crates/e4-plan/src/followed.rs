@@ -1,72 +1,127 @@
 //! The relationships that the visible rows of a dataset follow (E4-6.5, E4-6.5b, E4-6.6): from
 //! a dataset, every usable relationship to a dataset that has row policies or reaches one,
 //! except a relationship back to a dataset already on the current chain. The usable graph is
-//! indexed once per plan.
+//! indexed once per model ([`PolicyIndex`]), so a plan reads only the datasets it visits
+//! (R12, R13).
 
-use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use menura_model::internal_model::{GraphEdge, InternalModel, NormalizedName};
 
 use crate::cycles::Cycles;
 
-/// The usable relationship graph, indexed by dataset, with the datasets that have row
-/// policies or reach one.
-#[derive(Debug)]
-pub(crate) struct PolicyGraph<'model> {
-    /// The relationships that leave each dataset, ordered by relationship name.
-    outgoing: BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
-    /// The relationships that reach each dataset, ordered by relationship name.
-    arriving: OnceCell<BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>>,
+/// The usable relationship graph of a model, indexed by dataset, with the datasets that have
+/// row policies or reach one, and the cycles. Built once per model, as part of the
+/// [`crate::PlanIndex`]; every plan over that model reads it through a [`PolicyGraph`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PolicyIndex {
+    /// The positions in the graph of the edges that leave each dataset, ordered by
+    /// relationship name, then by graph order.
+    outgoing: BTreeMap<NormalizedName, Vec<usize>>,
+    /// The positions in the graph of the edges that reach each dataset, in the same order.
+    arriving: BTreeMap<NormalizedName, Vec<usize>>,
     /// The datasets that lie on a cycle, by strongly connected component.
-    cycles: OnceCell<Cycles<'model>>,
-    /// The model, whose relationships `arriving` indexes when a plan first reads it.
-    model: &'model InternalModel,
+    cycles: Cycles,
     /// The datasets that have row policies or reach, along usable relationships, a dataset
     /// that has some.
-    governed: BTreeSet<&'model NormalizedName>,
+    governed: BTreeSet<NormalizedName>,
+}
+
+impl PolicyIndex {
+    /// The index of the usable graph of `model`: linear in its datasets and edges, up to the
+    /// logarithm of an ordered map.
+    pub(crate) fn new(model: &InternalModel) -> Self {
+        let edges = &model.parts().graph.edges;
+        let outgoing = positions_by(edges, |edge| &edge.from);
+        let arriving = positions_by(edges, |edge| &edge.to);
+        let leaving: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = outgoing
+            .iter()
+            .map(|(dataset, positions)| (dataset, edges_at(edges, positions).collect()))
+            .collect();
+        Self {
+            cycles: Cycles::new(&leaving),
+            governed: governed(model, &arriving),
+            outgoing,
+            arriving,
+        }
+    }
+}
+
+/// The positions of `edges`, grouped by the dataset `end` gives, each group ordered by
+/// relationship name, then by graph order.
+fn positions_by(
+    edges: &[GraphEdge],
+    end: impl Fn(&GraphEdge) -> &NormalizedName,
+) -> BTreeMap<NormalizedName, Vec<usize>> {
+    let mut grouped: BTreeMap<NormalizedName, Vec<usize>> = BTreeMap::new();
+    for (position, edge) in edges.iter().enumerate() {
+        match grouped.get_mut(end(edge)) {
+            Some(positions) => positions.push(position),
+            None => {
+                grouped.insert(end(edge).clone(), vec![position]);
+            }
+        }
+    }
+    for positions in grouped.values_mut() {
+        positions.sort_by(|left, right| {
+            let name = |position: &usize| edges.get(*position).map(|edge| &edge.relationship);
+            name(left).cmp(&name(right))
+        });
+    }
+    grouped
+}
+
+/// The edges of `edges` at `positions`, in that order.
+fn edges_at<'model>(
+    edges: &'model [GraphEdge],
+    positions: &[usize],
+) -> impl Iterator<Item = &'model GraphEdge> {
+    positions.iter().filter_map(|position| edges.get(*position))
+}
+
+/// The datasets of `model` that have row policies, and every dataset that reaches one along
+/// the edges whose positions `arriving` gives by the dataset they reach.
+fn governed(
+    model: &InternalModel,
+    arriving: &BTreeMap<NormalizedName, Vec<usize>>,
+) -> BTreeSet<NormalizedName> {
+    let edges = &model.parts().graph.edges;
+    let mut governed: BTreeSet<NormalizedName> = model
+        .parts()
+        .datasets
+        .iter()
+        .filter(|dataset| !dataset.row_policies.is_empty())
+        .map(|dataset| dataset.name.clone())
+        .collect();
+    let mut pending: VecDeque<NormalizedName> = governed.iter().cloned().collect();
+    while let Some(current) = pending.pop_front() {
+        let positions = arriving.get(&current).map_or(&[][..], Vec::as_slice);
+        for edge in edges_at(edges, positions) {
+            if governed.insert(edge.from.clone()) {
+                pending.push_back(edge.from.clone());
+            }
+        }
+    }
+    governed
+}
+
+/// The usable relationship graph of a model as a plan reads it: the edges of the model and
+/// their [`PolicyIndex`].
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct PolicyGraph<'model> {
+    /// The edges of the model's relationship graph.
+    edges: &'model [GraphEdge],
+    /// Their index, built from the same model.
+    index: &'model PolicyIndex,
 }
 
 impl<'model> PolicyGraph<'model> {
-    /// The index of the usable graph of `model`.
-    pub(crate) fn new(model: &'model InternalModel) -> Self {
-        let mut outgoing: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
-        let mut incoming: BTreeMap<&NormalizedName, Vec<&NormalizedName>> = BTreeMap::new();
-        for edge in &model.parts().graph.edges {
-            outgoing.entry(&edge.from).or_default().push(edge);
-            incoming.entry(&edge.to).or_default().push(&edge.from);
-        }
-        for edges in outgoing.values_mut() {
-            edges.sort_by(|left, right| left.relationship.cmp(&right.relationship));
-        }
-        let mut governed: BTreeSet<&NormalizedName> = model
-            .parts()
-            .datasets
-            .iter()
-            .filter(|dataset| !dataset.row_policies.is_empty())
-            .map(|dataset| &dataset.name)
-            .collect();
-        let mut pending: VecDeque<&NormalizedName> = governed.iter().copied().collect();
-        while let Some(current) = pending.pop_front() {
-            for source in incoming.get(current).into_iter().flatten() {
-                if governed.insert(source) {
-                    pending.push_back(source);
-                }
-            }
-        }
+    /// The usable graph of `model`, read through `index`, the index of `model`.
+    pub(crate) fn new(model: &'model InternalModel, index: &'model PolicyIndex) -> Self {
         Self {
-            outgoing,
-            arriving: OnceCell::new(),
-            cycles: OnceCell::new(),
-            model,
-            governed,
+            edges: &model.parts().graph.edges,
+            index,
         }
-    }
-
-    /// The datasets that lie on a cycle, found when a plan first asks: most plans follow no
-    /// relationship of a cycle and never do.
-    fn cycles(&self) -> &Cycles<'model> {
-        self.cycles.get_or_init(|| Cycles::new(&self.outgoing))
     }
 
     /// The relationships that reach `dataset`, ordered by relationship name: those along which
@@ -74,13 +129,13 @@ impl<'model> PolicyGraph<'model> {
     pub(crate) fn arriving(
         &self,
         dataset: &NormalizedName,
-    ) -> impl Iterator<Item = &'model GraphEdge> {
-        self.arriving
-            .get_or_init(|| arriving_edges(self.model))
+    ) -> impl Iterator<Item = &'model GraphEdge> + use<'model> {
+        let positions = self
+            .index
+            .arriving
             .get(dataset)
-            .into_iter()
-            .flatten()
-            .copied()
+            .map_or(&[][..], Vec::as_slice);
+        edges_at(self.edges, positions)
     }
 
     /// The set A of E4-6.5c for `dataset`, the last dataset of `chain`: the datasets of `chain`
@@ -90,7 +145,7 @@ impl<'model> PolicyGraph<'model> {
         dataset: &NormalizedName,
         chain: &[NormalizedName],
     ) -> Vec<NormalizedName> {
-        self.cycles().reached_on_chain(dataset, chain)
+        self.index.cycles.reached_on_chain(dataset, chain)
     }
 
     /// The chain of E4-6.5b after `chain`, whose last dataset is `dataset`, steps on to
@@ -105,7 +160,7 @@ impl<'model> PolicyGraph<'model> {
         dataset: &NormalizedName,
         next: &NormalizedName,
     ) -> Vec<NormalizedName> {
-        let mut stepped = if self.cycles().same_cycle(dataset, next) {
+        let mut stepped = if self.index.cycles.same_cycle(dataset, next) {
             chain.to_vec()
         } else {
             Vec::new()
@@ -123,7 +178,7 @@ impl<'model> PolicyGraph<'model> {
         chain: &[NormalizedName],
     ) -> Vec<&'model GraphEdge> {
         self.leaving(dataset)
-            .filter(|edge| !chain.contains(&edge.to) && self.governed.contains(&edge.to))
+            .filter(|edge| !chain.contains(&edge.to) && self.index.governed.contains(&edge.to))
             .collect()
     }
 
@@ -166,8 +221,16 @@ impl<'model> PolicyGraph<'model> {
         walk.towards(std::slice::from_ref(home)).unwrap_or_default()
     }
 
-    fn leaving(&self, dataset: &NormalizedName) -> impl Iterator<Item = &'model GraphEdge> {
-        self.outgoing.get(dataset).into_iter().flatten().copied()
+    fn leaving(
+        &self,
+        dataset: &NormalizedName,
+    ) -> impl Iterator<Item = &'model GraphEdge> + use<'model> {
+        let positions = self
+            .index
+            .outgoing
+            .get(dataset)
+            .map_or(&[][..], Vec::as_slice);
+        edges_at(self.edges, positions)
     }
 }
 
@@ -218,16 +281,4 @@ impl<'model> TemporalWalk<'_, 'model> {
         self.known.insert(key, found.clone());
         found
     }
-}
-
-/// The relationships of `model` that reach each dataset, ordered by relationship name.
-fn arriving_edges(model: &InternalModel) -> BTreeMap<&NormalizedName, Vec<&GraphEdge>> {
-    let mut arriving: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
-    for edge in &model.parts().graph.edges {
-        arriving.entry(&edge.to).or_default().push(edge);
-    }
-    for edges in arriving.values_mut() {
-        edges.sort_by(|left, right| left.relationship.cmp(&right.relationship));
-    }
-    arriving
 }

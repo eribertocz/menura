@@ -44,8 +44,14 @@ pub(crate) fn joined_rows(
 ) -> Result<PlanNode, PlanError> {
     let model = sources.model;
     let has_reference_time = query.time().reference_time.is_some();
-    let filters =
-        check_joined_policies(branches, joins, model, sources.security, has_reference_time)?;
+    let filters = check_joined_policies(
+        branches,
+        joins,
+        model,
+        sources.index.policies(),
+        sources.security,
+        has_reference_time,
+    )?;
     let columns = RelationColumns::new(joins, model);
     let components = branches
         .as_slice()
