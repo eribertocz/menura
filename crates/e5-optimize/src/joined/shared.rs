@@ -160,7 +160,7 @@ impl JoinPart {
 
 /// The `Project` over `node` that passes its columns through and computes the expression
 /// dimensions `computed`, whose columns are `computed_columns`.
-fn computed_node(
+pub(super) fn computed_node(
     node: PlanNode,
     computed: &[NamedExpression],
     computed_columns: &[SchemaColumn],

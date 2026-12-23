@@ -1,0 +1,16 @@
+id: sqj-7-7-grouped-refused-001
+rules: [SQJ-7.7, E5-3.5]
+model: sqj-summary-grouped
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT s.city, AGG(o.revenue) AS revenue FROM sqj_grouped.orders AS o LEFT JOIN sqj_grouped.stores AS s ON o.store_id = s.id GROUP BY s.city ORDER BY s.city"
+expect:
+  outcome: "plan"
+  sql: "sqj-7-7-grouped-refused-001.sql"
+  sql_clickhouse: "sqj-7-7-grouped-refused-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-7-7-grouped-refused-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E5-3.2, E5-3.3, E5-3.5]

@@ -24,7 +24,7 @@ mod period;
 mod period_tests;
 mod reads;
 mod restricted;
-mod selection;
+pub(crate) mod selection;
 pub(crate) mod summary_branch;
 mod walk;
 
