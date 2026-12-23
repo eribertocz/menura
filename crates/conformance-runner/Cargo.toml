@@ -30,6 +30,15 @@ path = "src/main.rs"
 required-features = ["duckdb"]
 
 [[bin]]
+name = "fuzz-seeds"
+path = "src/bin/fuzz-seeds.rs"
+
+[[bin]]
+name = "properties"
+path = "src/bin/properties.rs"
+required-features = ["duckdb"]
+
+[[bin]]
 name = "conformance-clickhouse"
 path = "src/bin/conformance-clickhouse.rs"
 required-features = ["duckdb"]

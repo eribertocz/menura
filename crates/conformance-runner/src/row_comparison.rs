@@ -165,7 +165,10 @@ fn cells_equal(actual: &Cell, expected: &Cell, tolerance: Option<f64>) -> bool {
     }
 }
 
-fn cells_of_actual(schema: &[ResultColumn], rows: &[Vec<Value>]) -> Result<Vec<Vec<Cell>>, String> {
+pub(crate) fn cells_of_actual(
+    schema: &[ResultColumn],
+    rows: &[Vec<Value>],
+) -> Result<Vec<Vec<Cell>>, String> {
     rows.iter()
         .map(|row| {
             if row.len() != schema.len() {

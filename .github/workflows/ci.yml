@@ -1,8 +1,9 @@
 # Checks of spec/09-continuous-integration.md CI-1 that run on every pull request and every
 # push to main (WF-8.0): format, lint, unsafe, test, dependencies, dependency-graph, conformance,
 # ossie-suites, rule-coverage, index, examples, agent-smoke, benchmarks, conformance-wrappers,
-# platforms, stubs, determinism and check-catalogue. Every job is named exactly as its check in
-# CI-1; a job with a matrix adds its platform in parentheses. `check-catalogue` proves that every
+# platforms, stubs, determinism and check-catalogue; and `properties` of CI-7.1, which CI-1 lists
+# once the specification follows its implementation (CI-7.6). Every job is named exactly as its
+# check in CI-1; a job with a matrix adds its platform in parentheses. `check-catalogue` proves that every
 # job has its row in CI-1 (CI-3.4), and `rule-coverage` runs its script from the base commit of a
 # pull request (CI-3.5).
 #
@@ -108,6 +109,8 @@ jobs:
           rustup default "$RUST_TOOLCHAIN"
       - name: Check formatting (Q3)
         run: cargo fmt --check
+      - name: Check formatting of the fuzz package, outside the workspace (Q3, T11)
+        run: cargo fmt --check --manifest-path fuzz/Cargo.toml
 
   lint:
     name: lint
@@ -143,6 +146,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run clippy on the conformance runner without DuckDB, as the platforms job builds it (PLT-1.2)
         run: cargo clippy --locked -p menura-conformance-runner --no-default-features --all-targets -- -D warnings
+      - name: Run clippy on the fuzz package, outside the workspace, with its targets (Q2, T11)
+        run: cargo clippy --locked --manifest-path fuzz/Cargo.toml --all-features --all-targets -- -D warnings
       # Only a push to main writes a cache, so a pull request never places what another branch reads.
       - name: Save the cargo registry, git dependencies and build outputs (push to main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
@@ -247,6 +252,8 @@ jobs:
         run: cargo install cargo-deny --locked --version "$CARGO_DENY_VERSION"
       - name: Check the allowlist, banned I/O crates, licenses, sources and advisories (A1, A2)
         run: cargo deny --locked check
+      - name: Check the same for the fuzz package, outside the workspace (T17)
+        run: cargo deny --locked --manifest-path fuzz/Cargo.toml check
       # Only a push to main writes a cache, so a pull request never places what another branch reads.
       - name: Save the cargo registry, git dependencies and build outputs (push to main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
@@ -902,7 +909,7 @@ jobs:
           restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
       - name: Build the determinism check in release
         run: cargo build --locked --release -p menura-conformance-runner --bin determinism
-      - name: Compile every case in two processes, keys reordered in the second, byte-identical (PLN-2.4, P3)
+      - name: Compile every case, the failure corpus and 256 input sets of seed 1 in two processes, keys reordered in the second, byte-identical (PLN-2.4, P3, T8)
         run: target/release/determinism conformance --work "$RUNNER_TEMP/determinism"
       # Only a push to main writes a cache, so a pull request never places what another branch reads.
       - name: Save the cargo registry, git dependencies and build outputs (push to main only)
@@ -910,4 +917,63 @@ jobs:
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ${{ env.CARGO_CACHE_PATHS }}
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+  # CI-7.1: the failure corpus, T6 and T7 on 256 input sets of seed 1 executed on DuckDB with the
+  # settings of CS-4.2, then every fuzz target's function over its seeds and regressions, on the
+  # pinned stable toolchain (T10, T12). Not yet in CI-1 or spec/required-checks.txt (CI-7.6).
+  properties:
+    name: properties
+    runs-on: ubuntu-latest
+    # Measured locally (#946): release build of the runner about 3 minutes, the properties 15 s,
+    # the fuzz package build about 2 minutes and the replay of 1,362 seeds under 10 s.
+    timeout-minutes: 30
+    needs: changes
+    # CI-6.2: skipped on a text-only pull request, still reported under its own name. It runs
+    # when the `changes` job fails, so a failed decision never skips a check.
+    if: ${{ !cancelled() && needs.changes.outputs.text_only != 'true' }}
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
+        run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
+      - name: Restore the cargo registry, git dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ env.CARGO_CACHE_PATHS }}
+            fuzz/target
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock', 'fuzz/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
+      - name: Test the scheduled run's reporting (CI-7.4)
+        run: python3 -m unittest discover -s scripts/ci -p 'test_generated_inputs.py' -v
+      - name: Build the property tests and the seed builder in release
+        run: cargo build --locked --release -p menura-conformance-runner --bin properties --bin fuzz-seeds
+      - name: Replay the failure corpus, then T6 and T7 on 256 input sets of seed 1 (T6, T7, T9, T10)
+        run: target/release/properties conformance --seed 1 --count 256
+      - name: Build the seeds of every fuzz target from the conformance suite (T11)
+        run: target/release/fuzz-seeds conformance target/fuzz-seeds
+      - name: Test the fuzz package on the stable toolchain (T11, T12)
+        run: cargo test --locked --manifest-path fuzz/Cargo.toml
+      - name: Run every fuzz target's function over its seeds and regressions, without libFuzzer (T12)
+        shell: bash
+        run: |
+          cargo build --locked --release --manifest-path fuzz/Cargo.toml --bin replay
+          for target in model catalog security-context query-json query-sql; do
+            fuzz/target/release/replay "$target" "target/fuzz-seeds/$target" "fuzz/regressions/$target"
+          done
+      # Only a push to main writes a cache, so a pull request never places what another branch reads.
+      - name: Save the cargo registry, git dependencies and build outputs (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ env.CARGO_CACHE_PATHS }}
+            fuzz/target
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
