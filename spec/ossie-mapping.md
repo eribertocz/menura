@@ -18,6 +18,9 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 | dev (tracked) | Layer 2 §7.6 | Joins of any type and condition; joining on a measure is an error | SQJ-2, SQJ-3.3, SQJ-5.3 | — |
 | dev (tracked) | Layer 2 §8.1, §8.3 | Input sets, no fan-out, no chasm trap | SQJ-4.3, SQJ-5.1, SQJ-5.2 | — |
 | dev (tracked) | Layer 2 §8.1 | Groups fixed by joins, filters and grouping | SQJ-4.7, SQJ-5.4 | — |
+| dev (tracked) | Layer 2 §7.4 | `GROUP BY`, `GROUPING SETS`, `CUBE`, `ROLLUP` range over fields; the grouping sets the level of each measure; `GROUP BY ALL` skips measures | SQG-1.2, SQG-2, SQG-2.6 (from 1.8.0) | — |
+| dev (tracked) | Layer 2 §7.6 (not named) | `USING`, relations separated by commas, parenthesized joins; `NATURAL` and `LATERAL` over model relations | SQJ-2.9 to SQJ-2.11; SQJ-2.12 and SQJ-2.13 keep `EQRY-05` (from 1.8.0) | — |
+| dev (tracked) | Layer 3 appendix A.1 | Grouping sets are a possible future option of Layer 3; `GROUPING()` tells subtotals from NULL groups | SQG-1.1 (the wide-table form has none), SQG-3.1 | — |
 | dev (tracked) | Layer 2 §11.3 | Relationships are informational: the tool writes the join from the predicate and chooses its type | SQJ-1.2, SQJ-4.2 | — |
 | dev (tracked) | Layer 2 §5 | `METRIC()` defines a measure in a query (replaces `TO MEASURE`) | E1-4 (outside the version 1 subset: `EQRY-05`) | — |
 | dev (tracked) | Core §Datasets | A key names each field once; unquoted names compare case-insensitively, so `[email, EMAIL]` is invalid | E0D-3.1, DEV-2 (`E0D-01`) | — |
