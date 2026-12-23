@@ -649,18 +649,19 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/query.md](contracts/query.md#L51) | 51 | rule | QRY-4.4 |
 | [contracts/query.md](contracts/query.md#L52) | 52 | rule | QRY-4.5 |
 | [contracts/query.md](contracts/query.md#L53) | 53 | rule | QRY-4.6 |
-| [contracts/query.md](contracts/query.md#L58) | 58 | section | QRY-5 SQL form |
-| [contracts/query.md](contracts/query.md#L60) | 60 | rule | QRY-5.1 |
-| [contracts/query.md](contracts/query.md#L61) | 61 | rule | QRY-5.2 |
-| [contracts/query.md](contracts/query.md#L62) | 62 | rule | QRY-5.3 |
-| [contracts/query.md](contracts/query.md#L64) | 64 | section | QRY-6 Schema and examples |
-| [contracts/query.md](contracts/query.md#L69) | 69 | section | QRY-7 Errors |
-| [contracts/query.md](contracts/query.md#L98) | 98 | section | QRY-8 Result bindings |
-| [contracts/query.md](contracts/query.md#L104) | 104 | rule | QRY-8.1 |
-| [contracts/query.md](contracts/query.md#L105) | 105 | rule | QRY-8.2 |
-| [contracts/query.md](contracts/query.md#L106) | 106 | rule | QRY-8.3 |
-| [contracts/query.md](contracts/query.md#L107) | 107 | rule | QRY-8.4 |
-| [contracts/query.md](contracts/query.md#L108) | 108 | rule | QRY-8.5 |
+| [contracts/query.md](contracts/query.md#L55) | 55 | rule | QRY-4.7 |
+| [contracts/query.md](contracts/query.md#L59) | 59 | section | QRY-5 SQL form |
+| [contracts/query.md](contracts/query.md#L61) | 61 | rule | QRY-5.1 |
+| [contracts/query.md](contracts/query.md#L62) | 62 | rule | QRY-5.2 |
+| [contracts/query.md](contracts/query.md#L63) | 63 | rule | QRY-5.3 |
+| [contracts/query.md](contracts/query.md#L65) | 65 | section | QRY-6 Schema and examples |
+| [contracts/query.md](contracts/query.md#L70) | 70 | section | QRY-7 Errors |
+| [contracts/query.md](contracts/query.md#L99) | 99 | section | QRY-8 Result bindings |
+| [contracts/query.md](contracts/query.md#L105) | 105 | rule | QRY-8.1 |
+| [contracts/query.md](contracts/query.md#L106) | 106 | rule | QRY-8.2 |
+| [contracts/query.md](contracts/query.md#L107) | 107 | rule | QRY-8.3 |
+| [contracts/query.md](contracts/query.md#L108) | 108 | rule | QRY-8.4 |
+| [contracts/query.md](contracts/query.md#L109) | 109 | rule | QRY-8.5 |
 | [contracts/security-context.md](contracts/security-context.md#L1) | 1 | section | Contract: security context |
 | [contracts/security-context.md](contracts/security-context.md#L5) | 5 | section | SEC-1 Purpose |
 | [contracts/security-context.md](contracts/security-context.md#L11) | 11 | section | SEC-2 Document |
@@ -1519,7 +1520,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/README.md](stages/README.md#L34) | 34 | rule | STG-3.4 |
 | [stages/README.md](stages/README.md#L35) | 35 | rule | STG-3.5 |
 | [stages/README.md](stages/README.md#L36) | 36 | rule | STG-3.6 |
-| [stages/sql-grouping.md](stages/sql-grouping.md#L1) | 1 | section | SQL form: grouping sets |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L1) | 1 | section | Grouping sets |
 | [stages/sql-grouping.md](stages/sql-grouping.md#L7) | 7 | section | SQG-1 Purpose |
 | [stages/sql-grouping.md](stages/sql-grouping.md#L22) | 22 | rule | SQG-1.1 |
 | [stages/sql-grouping.md](stages/sql-grouping.md#L23) | 23 | rule | SQG-1.2 |
@@ -1553,6 +1554,17 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-grouping.md](stages/sql-grouping.md#L87) | 87 | rule | SQG-7.1 |
 | [stages/sql-grouping.md](stages/sql-grouping.md#L88) | 88 | rule | SQG-7.2 |
 | [stages/sql-grouping.md](stages/sql-grouping.md#L90) | 90 | section | SQG-8 Diagnostics |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L104) | 104 | section | SQG-9 Wide-table form |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L116) | 116 | rule | SQG-9.1 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L117) | 117 | rule | SQG-9.2 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L118) | 118 | rule | SQG-9.3 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L119) | 119 | rule | SQG-9.4 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L120) | 120 | rule | SQG-9.5 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L121) | 121 | rule | SQG-9.6 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L122) | 122 | rule | SQG-9.7 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L123) | 123 | rule | SQG-9.8 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L124) | 124 | rule | SQG-9.9 |
+| [stages/sql-grouping.md](stages/sql-grouping.md#L125) | 125 | rule | SQG-9.10 |
 | [stages/sql-joins.md](stages/sql-joins.md#L1) | 1 | section | SQL form: joins |
 | [stages/sql-joins.md](stages/sql-joins.md#L6) | 6 | section | SQJ-1 Purpose |
 | [stages/sql-joins.md](stages/sql-joins.md#L17) | 17 | rule | SQJ-1.1 |

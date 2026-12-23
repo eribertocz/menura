@@ -155,3 +155,14 @@ E4-3.19 deferred to 1.8.0 (#1002): specified before its implementation; this exe
 E4-3.20 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
 E4-3.21 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
 DSC-3.13 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
+SQG-9.1 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.2 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.3 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.4 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.5 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.6 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.7 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.8 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.9 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+SQG-9.10 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+QRY-4.7 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
