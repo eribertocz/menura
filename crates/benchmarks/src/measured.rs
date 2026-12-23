@@ -27,10 +27,12 @@ pub(crate) fn measure<Value>(call: impl FnOnce() -> Value) -> Value {
     value
 }
 
-/// Allocates [`SETTLE_BYTES`] and releases them, outside the collected region (R9).
+/// Allocates [`SETTLE_BYTES`] and releases them, outside the collected region (R9). Returns
+/// the capacity it allocated.
 #[inline(never)]
-fn settle_heap() {
-    drop(std::hint::black_box(Vec::<u8>::with_capacity(SETTLE_BYTES)));
+fn settle_heap() -> usize {
+    let buffer = std::hint::black_box(Vec::<u8>::with_capacity(SETTLE_BYTES));
+    buffer.capacity()
 }
 
 #[inline(never)]
@@ -41,4 +43,20 @@ fn measured_call<Value>(call: impl FnOnce() -> Value) -> Value {
 #[inline(never)]
 fn measurement_boundary() {
     std::hint::black_box(());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn r9_the_heap_is_settled_with_one_allocation_of_64_kib() {
+        assert_eq!(SETTLE_BYTES, 65_536);
+        assert!(settle_heap() >= SETTLE_BYTES);
+    }
+
+    #[test]
+    fn r9_a_measured_call_returns_the_value_of_its_call() {
+        assert_eq!(measure(|| 7), 7);
+    }
 }

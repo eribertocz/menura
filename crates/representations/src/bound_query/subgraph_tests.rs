@@ -155,6 +155,12 @@ fn e2_4_8_two_subgraphs_are_equal_when_they_authorize_the_same_objects() {
     );
     assert_eq!(user(&["analyst"]), listed);
     assert_ne!(user(&["admin"]), listed);
+    let without_relationships = AuthorizedSubgraph::over(
+        &graph(),
+        vec![name("ORDERS"), name("CUSTOMERS")],
+        Vec::new(),
+    );
+    assert_ne!(without_relationships, listed);
     assert_eq!(
         AuthorizedSubgraph::default(),
         AuthorizedSubgraph::new(Vec::new(), Vec::new())

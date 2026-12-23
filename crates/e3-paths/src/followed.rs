@@ -182,10 +182,11 @@ impl Roles<'_> {
 
 /// Whether the authorized `relationship` also has an edge from its `to` to its `from`: a
 /// `OneToOne` relationship, whose graph has an edge in each direction (OSS-5.3). Only the edges
-/// of `relationship` are read (R13).
+/// of `relationship` are read (R13); each joins its two datasets, so an edge that leaves its
+/// `to` arrives at its `from`.
 fn one_to_one(query: &BoundQuery, model: &InternalModel, relationship: &Relationship) -> bool {
     query
         .subgraph()
         .edges_of(&model.parts().graph, &relationship.name)
-        .any(|edge| edge.from == relationship.to && edge.to == relationship.from)
+        .any(|edge| edge.from == relationship.to)
 }
