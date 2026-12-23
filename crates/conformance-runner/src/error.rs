@@ -143,23 +143,11 @@ impl fmt::Display for RunnerErrorKind {
             Self::MissingErrorCode => formatter.write_str("this outcome requires `error`"),
             #[cfg(feature = "duckdb")]
             Self::Database(error) => write!(formatter, "database preparation failed: {error}"),
-            Self::UnknownExpectedFailure(case) => {
-                write!(formatter, "entry `{case}` names no vendored case")
-            }
-            Self::FixedInNotAVersion { case, fixed_in } => write!(
-                formatter,
-                "entry `{case}` has `fixed_in` `{fixed_in}`, which is not a MAJOR.MINOR.PATCH version"
-            ),
-            Self::FixedInWithoutRoadmapRow { case, fixed_in } => write!(
-                formatter,
-                "entry `{case}` has `fixed_in` `{fixed_in}`, which has no row in spec/07-roadmap.md"
-            ),
-            Self::InvalidRunnerContext(message) => {
-                write!(formatter, "invalid runner security context: {message}")
-            }
-            Self::PortabilityOutcomes(message) => {
-                write!(formatter, "portability outcomes: {message}")
-            }
+            Self::UnknownExpectedFailure(_)
+            | Self::FixedInNotAVersion { .. }
+            | Self::FixedInWithoutRoadmapRow { .. }
+            | Self::InvalidRunnerContext(_)
+            | Self::PortabilityOutcomes(_) => self.fmt_ossie(formatter),
             Self::DifferentialWithoutPlan => {
                 formatter.write_str("`oracle` requires `outcome: plan`")
             }
@@ -182,6 +170,34 @@ impl fmt::Display for RunnerErrorKind {
             Self::MalformedChanges(message) => {
                 write!(formatter, "malformed intended changes: {message}")
             }
+        }
+    }
+}
+
+impl RunnerErrorKind {
+    /// The message of an error in the layout of the Apache Ossie suites (OSS-2.4, OSS-2.7b,
+    /// CS-4.5).
+    fn fmt_ossie(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnknownExpectedFailure(case) => {
+                write!(formatter, "entry `{case}` names no vendored case")
+            }
+            Self::FixedInNotAVersion { case, fixed_in } => write!(
+                formatter,
+                "entry `{case}` has `fixed_in` `{fixed_in}`, which is not a MAJOR.MINOR.PATCH version"
+            ),
+            Self::FixedInWithoutRoadmapRow { case, fixed_in } => write!(
+                formatter,
+                "entry `{case}` has `fixed_in` `{fixed_in}`, which has no row in spec/07-roadmap.md"
+            ),
+            Self::InvalidRunnerContext(message) => {
+                write!(formatter, "invalid runner security context: {message}")
+            }
+            Self::PortabilityOutcomes(message) => {
+                write!(formatter, "portability outcomes: {message}")
+            }
+            // `fmt` routes only the kinds above here.
+            _ => Ok(()),
         }
     }
 }
