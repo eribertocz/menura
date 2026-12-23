@@ -52,8 +52,9 @@ Each is temporary (section 4.3). Another `namespace` is `E_INVALID_QUERY`; a dep
 | `order_by` | **QRY-4.5** `[{output, direction, nulls}]`; `output` MUST be an output name of the query, a rank output (RNK-3.4) included (`EQRY-10`). Text is ordered by Unicode code point (binary collation, the DuckDB default); E6 never adds another collation. |
 | `limit` | **QRY-4.6** Requires an `order_by` that includes every dimension output (`EQRY-04`). |
 | `rankings` | Rank the result rows and keep the first N of each group, as the [ranking extension](../extensions/ranking.md) states (RNK-2 to RNK-4). |
+| `grouping_sets` | **QRY-4.7** From contract version 1.5.0 (Menura 1.8.0): subtotals of several levels in one request, `{sets, output}`, as [grouping sets](../stages/sql-grouping.md) SQG-9 states: each set is computed from base rows at its own grain, and the grouping output tells a subtotal from a NULL group. |
 
-Out of version 1: predicates on metric values, subtotals, row listings, per-metric filters.
+Out of version 1: predicates on metric values, row listings, per-metric filters. Subtotals: `grouping_sets` (QRY-4.7), from 1.8.0.
 
 ## QRY-5 SQL form
 

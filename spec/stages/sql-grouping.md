@@ -1,4 +1,4 @@
-# SQL form: grouping sets
+# Grouping sets
 
 **Since:** 1.8.0 · **Stages:** E1 to E6 · **Apache Ossie basis:** Layer 2 sections 7.4 and
 8.1, exact semantics; suite cases `a08_group_by_all_skips_measures` and
@@ -19,7 +19,7 @@ state.
 
 | ID | Rule |
 |---|---|
-| SQG-1.1 | **Scope.** This chapter extends the `GROUP BY` clause of E1-4 with the grouping elements of SQG-2 and the `SELECT` items with the grouping items of SQG-3. The wide-table form has no subtotals: Apache Ossie Layer 3 lists grouping sets among its possible future options (Layer 3 appendix A.1), so a wide-table query is unchanged. |
+| SQG-1.1 | **Scope.** This chapter extends the `GROUP BY` clause of E1-4 with the grouping elements of SQG-2 and the `SELECT` items with the grouping items of SQG-3. The wide-table form gets grouping sets through the non-portable extension of SQG-9, because Apache Ossie Layer 3 lists grouping sets among its possible future options (Layer 3 appendix A.1); a wide-table query without it is unchanged. |
 | SQG-1.2 | **Meaning.** A query with grouping sets S1 … Sn (SQG-2.3) returns the rows of the queries Q1 … Qn, concatenated in that order, where Qi is the query with its `GROUP BY` replaced by the keys of Si, every non-aggregated `SELECT` item that is not a key of Si replaced by NULL of its type, and every grouping item (SQG-3) replaced by its value for Si. This is the definition of standard SQL, and each `AGG(…)` of Qi is evaluated as Layer 2 section 8.1 states for the groups of Qi. `ORDER BY` and `LIMIT` apply to the concatenated rows, not to each Qi. |
 
 ## SQG-2 Grouping elements
@@ -94,6 +94,32 @@ key           := a non-aggregated SELECT item, by expression or position (E1-4)
 | `EQRY-05` | E1 (row 1) | A grouping construct outside the subset (SQG-2.5), a key that names no item (SQG-2.1), more than 64 grouping sets (SQG-2.4), `GROUPING (…)` in a position or with arguments SQG-3.4 does not admit |
 | `EQRY-04` | Where QRY-4.6 is checked | `LIMIT` whose `order_by` lacks `GROUPING (k)` for a key absent from a grouping set (SQG-3.5) |
 | `EQRY-13` | E1 | A grouping item without `AS alias` (SQG-3.2) |
+| `EQRY-05` | E2 (row 12b) | Wide-table form: a name repeated in a set, more than 64 sets, more than 31 dimension outputs, or `rankings` with `grouping_sets` (SQG-9.4) |
+| `EQRY-10` | E2 (row 12b) | Wide-table form: a set name that matches no dimension output, or several (SQG-9.2) |
+| `EQRY-04` | Where QRY-4.6 is checked | Wide-table form: `limit` whose `order_by` lacks the grouping output (SQG-9.8) |
 | `E0F-03` to `E0F-09` | E2 (row 12b) | A type error in a grouping item (SQG-3.2) |
 
 No new code and no runtime code: every condition is known before generation (P6).
+
+## SQG-9 Wide-table form
+
+Ceyx (RDM-5.4) and Nucifraga (REQ-2.7, #1017) ask for subtotals in the wide-table form, and
+Accipiter uses them to break down a change of a figure. Apache Ossie Layer 3 names grouping sets
+as a possible future option and states that branch stitching would include `GROUPING()` in the
+key to tell subtotals from NULL groups (Layer 3 appendix A.1). Until Layer 3 defines them, they
+are the non-portable extension `grouping_sets` (QRY-4.7, section 4.3), with the meaning,
+limits, plan and generation of the SQL form (SQG-1.2, SQG-5, SQG-6). There is no `ROLLUP` or
+`CUBE` shorthand: the consumer lists the sets, so the extension has one meaning and one bound.
+
+| ID | Rule |
+|---|---|
+| SQG-9.1 | **Shape.** From contract version 1.5.0 of `menura.query`, the `data` of the `MENURA` entry (QRY-4) may have `grouping_sets`: `{"sets": [[output, …], …], "output": name}`. `sets` is a non-empty list of sets, each a list of dimension output names of the query, written as an `order_by` `output` (QRY-4.5, QRY-8.2). The empty set is the grand total. `output` is the name of the grouping output (SQG-9.3). An empty `sets`, a missing `output` or another member is `E_INVALID_QUERY` (JSON Schema, E2-5 row 1). |
+| SQG-9.2 | **References.** Each name of a set matches a dimension output as an `order_by` `output` does (QRY-8.2, E2-5.5): a name that matches no dimension output, or that two or more outputs have, is `EQRY-10`, located at the name. A name that matches a metric output or a rank output is `EQRY-10` too: a set lists dimensions only. |
+| SQG-9.3 | **Grouping output.** The query has one more output, named by `output`, of the logical type `integer`, never NULL, placed after the metric outputs and before any rank output. In a row of grouping set S, its value is that of `GROUPING (d1, …, dn)` (SQG-3.1) over every dimension output of the query, d1 … dn in query order (E2-5.3): bit n − i is set when di is not in S. It is an output name for E2-5.5 (`E_NAME_COLLISION` with any other output, at E2-5 row 9, and under the JSON result binding at row 17a, QRY-8.4), the query `order_by` may name it (QRY-4.5), and its lineage reads no input (SQG-6.3). |
+| SQG-9.4 | **Checks.** At E2-5 row 12b, after its `EQRY-03`, the sets are checked in order and the names of each set in order: first `EQRY-10` (SQG-9.2), then a name that the same set lists twice (`EQRY-05`, located at its second occurrence). Then more than 64 sets is `EQRY-05`, located at `sets`, its message giving the number of sets, as in the SQL form (SQG-2.4). Then a query with more than 31 dimension outputs is `EQRY-05`, located at `grouping_sets`, because the grouping output holds one bit per dimension (SQG-3.1). Then a query that also has `rankings` is `EQRY-05`, located at `grouping_sets`. Two equal sets are allowed and give their rows twice, as the SQL form does (`sqg-duplicate-sets-001`). |
+| SQG-9.5 | **Meaning.** A query with grouping sets S1 … Sn returns the rows of the wide-table queries Q1 … Qn, concatenated in that order, where Qi is the query with only the dimension outputs of Si, every other dimension output a NULL of its type, and the grouping output its value for Si (SQG-9.3). Each Qi is a wide-table query of its own: its groups are those Layer 3 defines for its dimensions and metrics (Layer 3 section 6.1), and each metric is evaluated from base rows at the grain of Si (S4), never by adding the values of finer sets. So the subtotal of an average is the average over its rows, and a distinct count is never summed. `time_grains`, `date_range`, the filters and `paths` apply to every Qi; `order_by` and `limit` apply to the concatenated rows. |
+| SQG-9.6 | **Same rows as the SQL form.** When a wide-table query without `grouping_sets` and a SQL-form query return the same rows (Layer 3 section 4, the Layer 2 lowering), the wide-table query with sets S1 … Sn and the SQL-form query with `GROUP BY GROUPING SETS` over the same keys in the same order return the same rows, the grouping output equal to a grouping item `GROUPING (d1, …, dn)` of the SQL form. |
+| SQG-9.7 | **Errors of one set.** Each Qi is bound, planned and checked as the query it is, in the order of the sets, and the first error is reported as SQG-4.2 states, located at `grouping_sets`, its message naming the set by its output names. |
+| SQG-9.8 | **Limit.** With `limit`, the `order_by` MUST include every dimension output (QRY-4.6) and the grouping output, because a subtotal row and a NULL group can otherwise tie on every dimension output; otherwise it is `EQRY-04`, checked where QRY-4.6 is checked. |
+| SQG-9.9 | **Plan and outputs.** SQG-5 and SQG-6 apply, with the wide-table query in place of the SQL-form query: a query with two or more sets lowers to one `Concatenate` (E4-3.18) of the plans of Q1 … Qn; a query with one set has none, and its grouping output is the constant of that set. A dimension output absent from at least one set is `nullable` in `result_schema` (PLN-1). Values written in the query are bound parameters (E6-4.11). |
+| SQG-9.10 | **Cases.** The implementation adds at least these cases, each executed on DuckDB and on ClickHouse (CS-2.3a): `sqg-wt-total-of-average-001`, `sqg-wt-two-levels-001`, `sqg-wt-empty-set-001`, `sqg-wt-null-group-001` (a NULL group and a subtotal told apart by the grouping output), `sqg-wt-distinct-count-001`, `sqg-wt-same-as-sql-001` (the rows of SQG-9.6, against the SQL-form case it names), `sqg-wt-one-set-001`, `sqg-wt-json-binding-001`; and the errors `sqg-wt-too-many-sets-001` (65 sets, `EQRY-05`), `sqg-wt-unknown-output-001` (`EQRY-10`), `sqg-wt-metric-in-set-001` (`EQRY-10`), `sqg-wt-repeated-name-001` (`EQRY-05`), `sqg-wt-with-rankings-001` (`EQRY-05`), `sqg-wt-limit-without-grouping-001` (`EQRY-04`), `sqg-wt-output-collision-001` (`E_NAME_COLLISION`), `sqg-wt-set-error-001` (SQG-9.7). |
