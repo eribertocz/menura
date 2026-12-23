@@ -4,15 +4,15 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.6.2**: the 1.6.0 feature set, with the release distribution fixed so that the
-> archives, wheels, checksums, SBOM and signatures are attached (#916) and the delivery check
-> pinned to the `ornis` release that records Menura's signing identity (#918). 1.6.0 is the 1.5.0
-> feature set (window metrics, ranking and top N per group, stable element ids and the
-> `business` metadata extension, DuckDB 2.0.1), plus Layer 2 joins along `ManyToOne`
-> relationships in the SQL form (SQJ, #762, #897); filter terms in the compiled plan (PLN-9,
-> #876); release archives, wheels, checksums, SBOM and signatures (#775, #896);
-> `menura --version` (#798); and tracking of the Apache Ossie development line `c964cb7`
-> (#736, #883, #889).
+> Status: **1.7.0**: Apache Ossie first, without new extensions. 1.7.0 is the 1.6.2 feature
+> set plus the contract evolution and deprecation policy (CON-6, #938); the Ossie `filters`
+> list, the deprecated `filter` and the SQL and JSON result bindings (#939); tracking of the
+> Apache Ossie commit `58478883`, with the table `source` object and the portability ladder
+> (#940); `REGEXP_LIKE` with RE2 on DuckDB and ClickHouse (#941); row-policy nodes checked after
+> E5 (#942) and summaries for join branches (#943); the model-size sweep and memory budget (#944),
+> shared visible rows, short instance names and pruning of carried columns (#945), and a model
+> indexed per handle so that compile cost depends on the query (R12, #953); property tests and
+> fuzzing (#946), coverage floors and mutation testing (#947).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
