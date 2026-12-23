@@ -23,7 +23,7 @@ TOOL_DIRECTORY = "crates/conformance-runner/"
 ALLOWED = {
     "crates/cli/tests/commands.rs": (424, "test file: the tests of every CLI command (ARC-5.4)"),
     "crates/conformance-runner/src/clickhouse/tables.rs": (472, "conformance tool: loads the data of a case into its ClickHouse session (E6-7.10)"),
-    "crates/conformance-runner/src/query_part.rs": (507, "conformance tool: the query part of a case (CS-2.8)"),
+    "crates/conformance-runner/src/query_part.rs": (496, "conformance tool: the query part of a case (CS-2.8)"),
     "crates/conformance-runner/src/runner.rs": (415, "conformance tool: finds and runs the cases (CS-1, CS-4.1, CS-4.2)"),
     "crates/contracts/tests/documents.rs": (454, "test file: the contract document tests (CON-0, CON-1, PLN-5, DSC-2)"),
     "crates/core/tests/dependencies.rs": (558, "test file: the model-dependency document and model diff tests (DEP-1 to DEP-4)"),
