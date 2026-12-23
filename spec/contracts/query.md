@@ -59,7 +59,7 @@ Out of version 1: predicates on metric values, subtotals, row listings, per-metr
 
 - **QRY-5.1** Each model dataset is exposed as the relation `<model name>.<dataset name>`.
 - **QRY-5.2** A metric is exposed on relation `D`, and usable as `AGG(alias.metric)`, if it is a dataset metric of `D` (development-line models), or a model metric whose every component has home dataset `D` (DEV-8). Any other metric is not exposed (`E_NAME_NOT_FOUND`).
-- **QRY-5.3** The version 1 subset and its semantics are in E1-4; joins are in the [SQL joins chapter](../stages/sql-joins.md).
+- **QRY-5.3** The version 1 subset and its semantics are in E1-4; joins are in the [SQL joins chapter](../stages/sql-joins.md), and grouping sets in the [SQL grouping sets chapter](../stages/sql-grouping.md) (from 1.8.0).
 
 ## QRY-6 Schema and examples
 
