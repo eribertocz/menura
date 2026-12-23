@@ -10,7 +10,7 @@ tool can check them; the rest are checked in review against this chapter.
 | S1 | Each crate has one responsibility. Each stage (E0–E6) is its own crate. |
 | S2 | Each module and each file has one responsibility, stated in its first doc comment. A file whose description needs "and" MUST be split. |
 | S3 | Data types (plan, model, catalog) live apart from the logic that transforms them. |
-| S4 | Dialect-specific code exists only in generator crates (E6). No other crate may mention a dialect. |
+| S4 | Dialect-specific code exists only in generator crates (E6): all dialect knowledge (quoting, function names, casts, truncation, NULL ordering) lives there. No other crate may mention a dialect. |
 | S5 | Security logic exists only in the security crate. Other crates call it and never re-implement it. |
 
 ## 5.2 Dependency direction
