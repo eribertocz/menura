@@ -4,7 +4,7 @@ mod deduplication;
 mod fold_constants;
 mod inner_joins;
 mod merge_scans;
-mod summaries;
+pub(crate) mod summaries;
 mod unused_joins;
 #[cfg(test)]
 mod unused_joins_tests;
