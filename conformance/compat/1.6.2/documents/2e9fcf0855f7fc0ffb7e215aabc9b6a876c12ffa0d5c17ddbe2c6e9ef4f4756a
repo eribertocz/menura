@@ -1,0 +1,175 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "invoice_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "average_bill",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "average_bill_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "5f6e8092af3c6c881f6c30d90fd4cba01f021fc5cb9a0879fe8aee3b10a8b1db",
+    "plan_hash": "9746bcbde19fd3eee89e59fa10bbf43d9960a6a2546586e536decdb6a87a6489",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "invoice_date",
+      "model_inputs": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "average_bill",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_ID",
+        "metric:AVERAGE_BILL",
+        "metric:BILLED",
+        "metric:INVOICE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "average_bill_trailing",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "field:INVOICES.INVOICE_ID",
+        "metric:AVERAGE_BILL",
+        "metric:AVERAGE_BILL_TRAILING",
+        "metric:BILLED",
+        "metric:INVOICE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:AVERAGE_BILL_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of AVERAGE_BILL over 3 periods of grain month: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `invoices_segments` are not a declared key of `segments`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 73,
+        "column": 21
+      }
+    }
+  ]
+}

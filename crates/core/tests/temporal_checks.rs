@@ -5,6 +5,9 @@
 
 #![cfg(test)]
 
+mod internal_model;
+
+use internal_model::internal_model;
 use menura_contracts::types::descriptions::CheckKind;
 use menura_core::{Dialect, Handle, IntegrityChecksDocument, LoadOptions, integrity_checks, load};
 
@@ -99,14 +102,8 @@ fn val_2_20_an_unusable_from_time_valid_from_or_valid_to_makes_the_relationship_
     let model = include_str!("../../../conformance/models/val-temporal-unusable/model.yaml");
     let catalog_schema =
         include_str!("../../../conformance/models/val-temporal-unusable/catalog-schema.json");
-    let handle = load(
-        model.as_bytes(),
-        catalog_schema.as_bytes(),
-        None,
-        &LoadOptions::default(),
-    )
-    .unwrap();
-    let parts = handle.model().parts();
+    let model = internal_model(model.as_bytes(), catalog_schema.as_bytes());
+    let parts = model.parts();
     let unusable: Vec<(&str, Vec<&str>)> = parts
         .relationships
         .iter()

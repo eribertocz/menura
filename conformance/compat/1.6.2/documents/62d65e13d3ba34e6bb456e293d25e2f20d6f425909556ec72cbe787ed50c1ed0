@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-03",
+      "message": "this SELECT item is not valid: an operand of LIKE and ILIKE must be text, not decimal(38,2)",
+      "location": {
+        "document": "query",
+        "pointer": "/sql",
+        "line": 1,
+        "column": 8
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,262 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "95b4537f691fd002f5ecc6c9ed545e52ded91eb07a3bb28735f34cd5b5d78394",
+  "new_model_hash": "d23add8feb806b84c74ed5fea7cc4919be6199f7eb6f6471d8b2c691769264dc",
+  "changes": [
+    {
+      "object": "dataset:BONUS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:DEPT",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:EMP",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:PET",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:PROFILES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALGRADE",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:VAULT",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BONUS_TO_EMP",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CUSTOMERS_TO_VISITS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CUSTOMER_PROFILE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:EMP_TO_DEPT",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:EMP_TO_MANAGER",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:PET_TO_OWNER",
+      "change": "removed"
+    },
+    {
+      "object": "field:BONUS.COMM",
+      "change": "removed"
+    },
+    {
+      "object": "field:BONUS.ENAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:BONUS.JOB",
+      "change": "removed"
+    },
+    {
+      "object": "field:BONUS.SAL",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:DEPT.DEPTNO",
+      "change": "removed"
+    },
+    {
+      "object": "field:DEPT.DNAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:DEPT.LOC",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.COMM",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.DEPTNO",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.EMPNO",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.ENAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.JOB",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.MGR",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.RATING",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMP.SAL",
+      "change": "removed"
+    },
+    {
+      "object": "field:PET.AGE",
+      "change": "removed"
+    },
+    {
+      "object": "field:PET.EMPNO",
+      "change": "removed"
+    },
+    {
+      "object": "field:PET.PNAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:PET.SPECIES",
+      "change": "removed"
+    },
+    {
+      "object": "field:PROFILES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:PROFILES.POINTS",
+      "change": "added"
+    },
+    {
+      "object": "field:PROFILES.TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:SALGRADE.GRADE",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALGRADE.HISAL",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALGRADE.LOSAL",
+      "change": "removed"
+    },
+    {
+      "object": "field:VAULT.DEPTNO",
+      "change": "removed"
+    },
+    {
+      "object": "field:VAULT.VAULT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:BONUS.BONUS_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BONUS.SUM_BONUS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:CUSTOMERS.CUSTOMER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:DEPT.DEPT_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:EMP.AVERAGE_SAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:EMP.EMP_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:EMP.SUM_COMM",
+      "change": "removed"
+    },
+    {
+      "object": "metric:EMP.SUM_SAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PET.PET_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PET.SUM_AGE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PROFILES.TOTAL_POINTS",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALGRADE.GRADE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VAULT.VAULT_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISITS.VISIT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:DEPT.OWN_LOCATIONS",
+      "change": "removed"
+    },
+    {
+      "object": "policy:EMP.VISIBLE_DEPT",
+      "change": "removed"
+    }
+  ]
+}

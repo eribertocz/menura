@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0A-01",
+      "message": "the document is not valid UTF-8",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 4,
+        "column": 59
+      }
+    }
+  ],
+  "warnings": []
+}

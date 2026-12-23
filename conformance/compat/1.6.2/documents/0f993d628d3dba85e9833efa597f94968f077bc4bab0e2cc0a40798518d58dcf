@@ -1,0 +1,300 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "sid_6_1_2_case_001",
+        "description": "Two dataset ids that differ only in case (SID-2.4, E0C-80)",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"analyst\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "customers",
+            "source": "shop.customers",
+            "primary_key": [
+              "customer_id"
+            ],
+            "fields": [
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-customer-id\"}"
+                  }
+                ]
+              },
+              {
+                "name": "name",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "name"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-customer-name\", \"business\": {\"owner\": \"CRM team\"}}"
+                  }
+                ]
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-customer-region\"}"
+                  }
+                ]
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}, \"id\": \"Orders\", \"business\": {\"owner\": \"Customer success\", \"certification\": {\"status\": \"certified\", \"date\": \"2026-11-02\", \"authority\": \"Data governance board\"}, \"translations\": {\"de-DE\": {\"display_name\": \"Kunden\"}, \"zh-Hant-TW\": {\"display_name\": \"客戶\"}}}}"
+              }
+            ]
+          },
+          {
+            "name": "orders",
+            "source": "shop.orders",
+            "primary_key": [
+              "order_id"
+            ],
+            "fields": [
+              {
+                "name": "order_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "order_id"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-order-id\"}"
+                  }
+                ]
+              },
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-order-customer\"}"
+                  }
+                ]
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-order-region\"}"
+                  }
+                ]
+              },
+              {
+                "name": "order_date",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "order_date"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-order-date\", \"business\": {\"certification\": {\"status\": \"draft\", \"date\": \"2024-02-29\"}}}"
+                  }
+                ]
+              },
+              {
+                "name": "amount",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "amount"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"urn:acme:field:amount\", \"business\": {\"unit\": {\"currency\": \"EUR\"}, \"owner\": \"Finance analytics\"}}"
+                  }
+                ]
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}, \"row_access\": [{\"name\": \"region_scope\", \"condition\": \"region <> 'NONE'\", \"roles\": [\"analyst\"], \"id\": \"pol-region\"}], \"id\": \"orders\", \"business\": {\"owner\": \"Finance analytics\", \"certification\": {\"status\": \"deprecated\"}, \"translations\": {\"es-419\": {\"display_name\": \"Pedidos\", \"synonyms\": [\"Órdenes\", \"Compras\"]}}}}"
+              }
+            ]
+          },
+          {
+            "name": "orders_monthly",
+            "source": "shop.orders_monthly",
+            "fields": [
+              {
+                "name": "month",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "month_start"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-monthly-month\"}"
+                  }
+                ]
+              },
+              {
+                "name": "total_amount",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "total_amount"
+                    }
+                  ]
+                },
+                "custom_extensions": [
+                  {
+                    "vendor_name": "COMMON",
+                    "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"fld-monthly-total\", \"business\": {\"unit\": {\"currency\": \"EUR\"}}}"
+                  }
+                ]
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"internal\"}, \"aggregate\": {\"of\": \"orders\", \"dimensions\": [{\"field\": \"month\", \"base\": \"order_date\", \"grain\": \"month\"}], \"measures\": [{\"field\": \"total_amount\", \"base_aggregate\": \"SUM(orders.amount)\"}], \"coverage_field\": \"month\"}, \"id\": \"ds-orders-monthly\", \"business\": {\"owner\": \"Data platform\"}}"
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "name": "orders_customer",
+            "from": "orders",
+            "to": "customers",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_columns": [
+              "customer_id"
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"rel-orders-customer\"}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "total_amount",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(orders.amount)"
+                }
+              ]
+            },
+            "ai_context": {
+              "synonyms": [
+                "revenue"
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"met-total-amount\", \"business\": {\"unit\": {\"currency\": \"EUR\"}, \"owner\": \"Finance analytics\", \"certification\": {\"status\": \"certified\", \"date\": \"2026-11-02\"}, \"translations\": {\"de-DE\": {\"display_name\": \"Umsatz\", \"description\": \"Fakturierter Nettoumsatz\", \"synonyms\": [\"Erlös\", \"Erlöse\"]}, \"fr\": {\"display_name\": \"Chiffre d'affaires\"}, \"en-GB\": {\"synonyms\": [\"revenue\"]}}}}"
+              }
+            ]
+          },
+          {
+            "name": "order_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(orders.order_id)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"id\": \"550e8400-e29b-41d4-a716-446655440000\", \"business\": {\"unit\": {\"ucum\": \"{orders}\"}}}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

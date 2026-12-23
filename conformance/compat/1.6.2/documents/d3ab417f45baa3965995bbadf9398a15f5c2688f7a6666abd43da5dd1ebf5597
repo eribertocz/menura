@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-03",
+      "message": "wrong population value: item 0: `partial_period` is \"some_day\", not one of `any_day`, `full_period`, `period_end`",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/nonportable_extensions/0/data",
+        "line": 21,
+        "column": 15
+      }
+    }
+  ],
+  "warnings": []
+}

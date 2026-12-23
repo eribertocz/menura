@@ -1,0 +1,162 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "013a15d22feff34955b2fe2211a3777b0db5fb44b718919b224d74b5533e2c4d",
+  "new_model_hash": "12d1ba4509472a3025ef8528592ab797c15ccdd141e44e5dbe22bacea5628a4e",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_BY_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CENTS_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.IS_OPEN",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PAIR_MARKER",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PAYLOAD",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PRICE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PRICE_BAND",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.RATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS_PLUS_ONE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.TOTAL_QUANTITY_FIELD",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:MEDIAN_DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:NOTHING",
+      "change": "added"
+    },
+    {
+      "object": "metric:OVERFLOWING_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PADDED_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:QUANTITY_AT_DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:QUANTITY_PER_NOTHING",
+      "change": "added"
+    },
+    {
+      "object": "metric:QUANTITY_PER_ORDER",
+      "change": "added"
+    },
+    {
+      "object": "metric:SQUARED_RATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:STATUS_PART_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_LINE_PRICE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_OF_NULL",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_PRICE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_ROUNDED_TO_TENS",
+      "change": "added"
+    }
+  ]
+}

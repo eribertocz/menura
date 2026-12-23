@@ -1,0 +1,37 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `discount`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/9/expression",
+        "line": 38,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `stores`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the column `payload` has the type `STRUCT(a INTEGER)`, which is unsupported (CAT-4.3)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/8/expression",
+        "line": 36,
+        "column": 25
+      }
+    }
+  ]
+}

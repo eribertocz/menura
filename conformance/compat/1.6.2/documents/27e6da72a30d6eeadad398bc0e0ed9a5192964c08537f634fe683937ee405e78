@@ -1,0 +1,26 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "724797c67d8a85b633a6867796af0c9f0f96e367070f091a9ceee2212c12b7b7",
+  "new_model_hash": "5f5642b190b79d4005864ec643c39b6d0d4b0f692ff3a967c6e448aad75ebd95",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "changed"
+    },
+    {
+      "object": "policy:CUSTOMER_VERSIONS.RETAIL_ONLY",
+      "change": "removed"
+    }
+  ]
+}

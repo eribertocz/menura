@@ -1,0 +1,143 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "59c74cd5ec757d08fcbf954117ff0b352658ae73ed63ed10d4fe75914b9e75ca",
+    "plan_hash": "576127aed0954ffe4d4a1b2826e9940fd70e940b7f20c4666a2c679c42303a39",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

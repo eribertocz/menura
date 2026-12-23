@@ -1,0 +1,74 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "1ff0a2e1712368386affa867ab5dd6673d8ee4f8ac5b06ed98c0a1806f2244d4",
+  "new_model_hash": "d594a463368d35f48224923c3f915e9af2f9278edd8cc0135e1e848257fafe86",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.BILLED_METRIC",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.COLLECTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_PER_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_TWICE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:COLLECTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:COLLECTION_RATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:CUSTOMER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_BILLED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TWICE_SHARE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:UNCOLLECTED_RATE",
+      "change": "added"
+    }
+  ]
+}

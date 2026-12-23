@@ -1,0 +1,166 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "e0_populations_invalid_condition_001",
+        "description": "Model whose population condition is not boolean",
+        "datasets": [
+          {
+            "name": "customers",
+            "source": "shop.customers",
+            "primary_key": [
+              "customer_id",
+              "valid_from"
+            ],
+            "fields": [
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "segment",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "segment"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "active",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "active"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "valid_from",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "valid_from"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "valid_to",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "valid_to"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"populations\": [{\"name\": \"active_customers\", \"mode\": \"validity\", \"entity\": [\"customer_id\"], \"valid_from\": \"valid_from\", \"valid_to\": \"valid_to\", \"partial_period\": \"any_day\", \"required_when\": \"segment\"}]}"
+              }
+            ]
+          },
+          {
+            "name": "account_months",
+            "source": "shop.account_months",
+            "primary_key": [
+              "account_id",
+              "period_start"
+            ],
+            "fields": [
+              {
+                "name": "account_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "account_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "period_start",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "period_start"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "balance",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "balance"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"populations\": [{\"name\": \"monthly_accounts\", \"mode\": \"periodic\", \"entity\": [\"account_id\"], \"period\": \"period_start\", \"grain\": \"month\"}]}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "customer_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(customers.customer_id)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total_balance",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(account_months.balance)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

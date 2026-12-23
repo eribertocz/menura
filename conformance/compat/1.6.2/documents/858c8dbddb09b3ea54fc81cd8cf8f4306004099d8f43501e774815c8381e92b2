@@ -1,0 +1,160 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-overlap",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "tier",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "visit_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "066c0f8422a685cf102b05b427cbb0ea0973a67c44ac7fdca22319163cb38324",
+    "plan_hash": "6701ca03ad55ad28492afe3cba684e85792c010b94526d870418a79fb870f694",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "tier",
+      "model_inputs": [
+        "field:CUSTOMER_TIERS.TIER",
+        "field:CUSTOMER_TIERS.TIER_FROM",
+        "field:CUSTOMER_TIERS.TIER_TO",
+        "field:VISITS.VISITED_AT",
+        "relationship:VISIT_TIER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visit_count",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:VISITS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:VISIT_TIER",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of VISITS without a visible match in CUSTOMER_TIERS falls into the NULL group of the dimensions read through it, and so does a row whose time no version covers (VAL-2.10)"
+    },
+    {
+      "code": "VAL-2.8",
+      "step": "E4",
+      "subject": "relationship:VISIT_TIER",
+      "decision": "temporal join",
+      "reason": "a row of VISITS matches the versions of CUSTOMER_TIERS in population TIER_HISTORY that cover its field VISITED_AT"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:VISITS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing population evidence for population TIER_HISTORY of temporal relationship VISIT_TIER (E5-3.2a, VAL-2.14)"
+    }
+  ],
+  "warnings": []
+}

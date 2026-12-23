@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-36",
+      "message": "a context metric has no additivity of its own; it is non-additive (CTX-5.1.7)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/3/custom_extensions/0/data",
+        "line": 49,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

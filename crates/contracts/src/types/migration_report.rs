@@ -18,6 +18,7 @@ pub enum MigrationReportContract {
 /// The output of `migrate` (MIG-2).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct MigrationReportDocument {
     /// `menura.migration_report`.
     pub contract: MigrationReportContract,
@@ -29,6 +30,41 @@ pub struct MigrationReportDocument {
     pub changes: Vec<MigrationChange>,
     /// The migrated model document, its members in the order they were read (MIG-3.3).
     pub model: OrderedObject,
+}
+
+/// The members of [`MigrationReportDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct MigrationReportMembers {
+    /// `menura.migration_report`.
+    pub contract: MigrationReportContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// The compiler build, as in the compiled plan (PLN-1).
+    pub producer: Producer,
+    /// One change per rewrite, ordered by `pointer` in document order (MIG-3.4).
+    pub changes: Vec<MigrationChange>,
+    /// The migrated model document, its members in the order they were read (MIG-3.3).
+    pub model: OrderedObject,
+}
+
+impl From<MigrationReportMembers> for MigrationReportDocument {
+    fn from(members: MigrationReportMembers) -> Self {
+        let MigrationReportMembers {
+            contract,
+            contract_version,
+            producer,
+            changes,
+            model,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            producer,
+            changes,
+            model,
+        }
+    }
 }
 
 /// One rewrite (MIG-3.2).

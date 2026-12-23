@@ -1,7 +1,9 @@
 //! The audit record of `compile` with `audit: true` (PLN-6, E2-4.7, VS-1e).
 
+mod internal_model;
 mod support;
 
+use internal_model::model_hash;
 use menura_contracts::document_hash;
 use menura_contracts::types::audit_record::{Access, AuditRecordDocument, Outcome};
 use menura_core::{Compilation, CompileOptions, CompileResult, Handle, LoadOptions, compile};
@@ -87,7 +89,7 @@ fn pln_6_3_the_inputs_are_the_hashes_of_the_documents_as_passed() {
     let compilation = run(&handle, &amount_by_region(), &analyst(), &audited(None));
     let record = record(&compilation);
     let plan = plan(compilation.result.clone());
-    assert_eq!(&record.inputs.model, handle.model().hash());
+    assert_eq!(record.inputs.model, model_hash(&handle));
     assert_eq!(
         record.inputs.catalog_schema,
         document_hash(CATALOG_SCHEMA.as_bytes())

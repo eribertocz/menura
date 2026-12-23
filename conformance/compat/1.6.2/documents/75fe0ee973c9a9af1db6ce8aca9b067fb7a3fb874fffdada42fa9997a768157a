@@ -1,0 +1,177 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-additivity",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "category",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "strict_balance",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "customer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "a4e867af4da60ab7ff9a4abd9af890a83af53b7b2af14458fd6bd7365a074aae",
+    "plan_hash": "348a7faac15dbbaa10e679a05913f1c6ac98fd129daf6e21954255ba8215a802",
+    "security_fingerprint": "faceca80cb17680ed7e76414ca277a3367877d395538ce9d3db1a1b82b7a6ed0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "category",
+      "model_inputs": [
+        "field:CUSTOMERS.CATEGORY",
+        "relationship:DEBT_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "category"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "strict_balance",
+      "model_inputs": [
+        "field:DEBT.BALANCE",
+        "metric:STRICT_BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "balance"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "customer_count",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "metric:CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are read as authenticated",
+      "reason": "grant_authenticated_to_all is true"
+    },
+    {
+      "code": "SEC-3.2",
+      "step": "E2",
+      "subject": "role:analyst",
+      "decision": "role ignored",
+      "reason": "the model does not declare the role, so it grants nothing"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:DEBT",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:DEBT_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of DEBT without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:DEBT",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship DEBT_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:DEBT_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    }
+  ]
+}

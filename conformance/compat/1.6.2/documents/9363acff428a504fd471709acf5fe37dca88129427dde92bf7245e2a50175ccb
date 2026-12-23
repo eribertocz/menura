@@ -1,0 +1,127 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "line_quantity",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "a70bb0119c528304e5c6dabe61170e46e402aaad1b51ced6ef28334fdf080cf7",
+    "plan_hash": "6948b96023cf7179cb85ca1d6f27b0087143686336f25ed3d13fddbb11faa5ea",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "line_quantity",
+      "model_inputs": [
+        "field:LINES.QUANTITY",
+        "metric:LINE_QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.lines",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.lines",
+          "column": "warehouse_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "product_id"
+        },
+        {
+          "source": "shop.products",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.warehouses",
+          "column": "warehouse_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SUPPLIERS.SUPPLIERS_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:SUPPLIERS.suppliers_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of SUPPLIERS are visible; reaches LINES"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `lines` to `suppliers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/6",
+        "line": 79,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `visits_zones` are not a declared key of `zones`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/9/to_columns",
+        "line": 224,
+        "column": 21
+      }
+    }
+  ]
+}

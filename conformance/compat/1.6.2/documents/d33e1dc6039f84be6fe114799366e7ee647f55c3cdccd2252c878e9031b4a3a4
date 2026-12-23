@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-02",
+      "message": "`derived` has no key `rounding`; its only key is `on_division_by_zero`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/3/custom_extensions/0/data",
+        "line": 49,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

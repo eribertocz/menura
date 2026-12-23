@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0B-04",
+      "message": "the member `owner` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/owner",
+        "line": 12,
+        "column": 16
+      }
+    }
+  ],
+  "warnings": []
+}

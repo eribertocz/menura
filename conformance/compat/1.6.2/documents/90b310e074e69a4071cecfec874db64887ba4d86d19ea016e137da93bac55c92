@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0A-02",
+      "message": "the aliases of the document add more than 1000000 nodes",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 26,
+        "column": 31
+      }
+    }
+  ],
+  "warnings": []
+}

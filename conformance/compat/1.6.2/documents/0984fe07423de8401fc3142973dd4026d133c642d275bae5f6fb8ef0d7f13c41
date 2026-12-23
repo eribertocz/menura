@@ -1,0 +1,114 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "2ce146da9c1a7021e3ee25ef03f7a8eb281cbd46c724c477fa59dfe5aee2e64d",
+  "new_model_hash": "4d4035e12d4211e76d1196e447baa2bf95fd48149fb9748feddb86aa15a1535c",
+  "changes": [
+    {
+      "object": "dataset:ACCOUNTS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:BALANCES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_DAILY_LOCAL",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_MONTHLY",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BALANCES_ACCOUNTS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ACCOUNTS.ACCOUNT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ACCOUNTS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.SNAPSHOT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_DAILY_LOCAL.DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_DAILY_LOCAL.LARGE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ACCOUNT_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:CUSTOMER_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    }
+  ]
+}

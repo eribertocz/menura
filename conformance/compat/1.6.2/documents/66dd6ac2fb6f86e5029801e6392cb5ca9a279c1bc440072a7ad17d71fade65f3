@@ -1,0 +1,142 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "a9da2b5f2586475e8a632859320ecd1ad52ab3a5b09b692ef28d697a06693f8f",
+  "new_model_hash": "4ee7d7c330e6bf6abca809e1eee898245923544af1f48e369680e25b09697fd9",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:MEMBERSHIPS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ROSTER",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STAMPED_MEMBERSHIPS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_STORE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.SNAPSHOT",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERSHIPS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:ROSTER.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ROSTER.PERIOD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.CITY",
+      "change": "added"
+    },
+    {
+      "object": "field:STORES.STORE_CODE",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROSTER_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SNAPSHOT_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:CUSTOMERS.NORTH_ONLY",
+      "change": "added"
+    }
+  ]
+}

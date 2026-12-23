@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-05",
+      "message": "GROUP BY position 3, outside the 2 SELECT items, is outside the SQL subset of version 1 (at line 1, column 63)",
+      "location": {
+        "document": "query",
+        "pointer": "/sql"
+      }
+    }
+  ],
+  "warnings": []
+}

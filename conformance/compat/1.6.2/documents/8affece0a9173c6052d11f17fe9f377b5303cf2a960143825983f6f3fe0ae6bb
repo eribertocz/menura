@@ -1,0 +1,233 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"sale_id\" AS \"SALE_ID\",\n      \"sold_on\" AS \"SOLD_ON\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"SALE_CUSTOMER.CUSTOMER_ID\",\n      \"segment\" AS \"SALE_CUSTOMER.SEGMENT\",\n      \"valid_from\" AS \"SALE_CUSTOMER.VALID_FROM\",\n      \"valid_to\" AS \"SALE_CUSTOMER.VALID_TO\"\n    FROM \"shop\".\"customer_versions\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"SALE_ID\",\n      \"SOLD_ON\",\n      \"menura.row_identity\",\n      \"SALE_CUSTOMER.CUSTOMER_ID\",\n      \"SALE_CUSTOMER.SEGMENT\",\n      \"SALE_CUSTOMER.VALID_FROM\",\n      \"SALE_CUSTOMER.VALID_TO\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON (\"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"SALE_CUSTOMER.CUSTOMER_ID\") AND (\"menura_2_scan\".\"SALE_CUSTOMER.VALID_FROM\" IS NOT NULL) AND (\"menura_2_scan\".\"SALE_CUSTOMER.VALID_FROM\" <= \"menura_1_scan\".\"SOLD_ON\") AND ((NULLIF(\"menura_2_scan\".\"SALE_CUSTOMER.VALID_TO\", CAST('2099-12-31' AS DATE)) IS NULL OR \"menura_1_scan\".\"SOLD_ON\" < NULLIF(\"menura_2_scan\".\"SALE_CUSTOMER.VALID_TO\", CAST('2099-12-31' AS DATE))))\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"SALE_ID\",\n      \"SOLD_ON\",\n      \"menura.row_identity\",\n      \"SALE_CUSTOMER.CUSTOMER_ID\",\n      \"SALE_CUSTOMER.SEGMENT\",\n      \"SALE_CUSTOMER.VALID_FROM\",\n      \"SALE_CUSTOMER.VALID_TO\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"SALE_ID\", \"SALE_CUSTOMER.SEGMENT\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"SALE_ID\" AS \"dimension_1\",\n      \"SALE_CUSTOMER.SEGMENT\" AS \"dimension_2\",\n      CAST(COUNT(\"SALE_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1, 2\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"sale_id\",\n      \"dimension_2\" AS \"segment\",\n      \"metric_1_component_1\" AS \"sale_count\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"sale_id\",\n  \"segment\",\n  \"sale_count\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "sale_id",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "segment",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "35541056d536fb8a30a8f184dcfc345a46d9ac7dc9ea2e287075e797328f80d3",
+    "plan_hash": "e1a4197fb4972373d78bad278a7f2ea2a4d2d8cb8de278dc0646f38652c77607",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "sale_id",
+      "model_inputs": [
+        "field:SALES.SALE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "segment",
+      "model_inputs": [
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:CUSTOMER_VERSIONS.VALID_FROM",
+        "field:CUSTOMER_VERSIONS.VALID_TO",
+        "field:SALES.SOLD_ON",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E3-3.3",
+      "step": "E3",
+      "subject": "path:SALES->CUSTOMER_VERSIONS",
+      "decision": "path chosen by the query",
+      "reason": "the query names the path, which chains correctly from a home dataset to a dataset a branch needs"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:SALES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of SALES without a visible match in CUSTOMER_VERSIONS falls into the NULL group of the dimensions read through it, and so does a row whose time no version covers (VAL-2.10)"
+    },
+    {
+      "code": "VAL-2.8",
+      "step": "E4",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "temporal join",
+      "reason": "a row of SALES matches the versions of CUSTOMER_VERSIONS in population CUSTOMER_HISTORY that cover its field SOLD_ON"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:SALES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing population evidence for population CUSTOMER_HISTORY of temporal relationship SALE_CUSTOMER (E5-3.2a, VAL-2.14)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `customer_versions`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `sale_customer_any` are not a declared key of `customer_versions`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 87,
+        "column": 21
+      }
+    }
+  ]
+}

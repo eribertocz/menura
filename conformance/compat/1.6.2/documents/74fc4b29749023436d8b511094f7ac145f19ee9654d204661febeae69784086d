@@ -1,0 +1,212 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-relationships",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DATE_KEY\",\n      \"packages\" AS \"PACKAGES\",\n      \"store_id\" AS \"STORE_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"deliveries\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DELIVERIES_STORE_DAYS.DATE_KEY\",\n      \"opening_hours\" AS \"DELIVERIES_STORE_DAYS.OPENING_HOURS\",\n      \"store_id\" AS \"DELIVERIES_STORE_DAYS.STORE_ID\"\n    FROM \"shop\".\"store_days\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"PACKAGES\",\n      \"STORE_ID\",\n      \"menura.row_identity\",\n      \"DELIVERIES_STORE_DAYS.DATE_KEY\",\n      \"DELIVERIES_STORE_DAYS.OPENING_HOURS\",\n      \"DELIVERIES_STORE_DAYS.STORE_ID\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON (\"menura_1_scan\".\"DATE_KEY\" = \"menura_2_scan\".\"DELIVERIES_STORE_DAYS.DATE_KEY\") AND (\"menura_1_scan\".\"STORE_ID\" = \"menura_2_scan\".\"DELIVERIES_STORE_DAYS.STORE_ID\")\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"PACKAGES\",\n      \"STORE_ID\",\n      \"menura.row_identity\",\n      \"DELIVERIES_STORE_DAYS.DATE_KEY\",\n      \"DELIVERIES_STORE_DAYS.OPENING_HOURS\",\n      \"DELIVERIES_STORE_DAYS.STORE_ID\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"DELIVERIES_STORE_DAYS.OPENING_HOURS\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"DELIVERIES_STORE_DAYS.OPENING_HOURS\" AS \"dimension_1\",\n      CAST(SUM(\"PACKAGES\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"opening_hours\",\n      \"metric_1_component_1\" AS \"total_packages\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"opening_hours\",\n  \"total_packages\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "opening_hours",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": true
+    },
+    {
+      "name": "total_packages",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "1460d291bf30c0b048cc73bf426b410b0c7796ae40741a2829bda8592ca1ae36",
+    "plan_hash": "f5e040a8b96db4068dbb166a753fe691749b9de9fd4b82f5a620317c96a176e0",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "opening_hours",
+      "model_inputs": [
+        "field:STORE_DAYS.OPENING_HOURS",
+        "relationship:DELIVERIES_STORE_DAYS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.deliveries",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "opening_hours"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_packages",
+      "model_inputs": [
+        "field:DELIVERIES.PACKAGES",
+        "metric:TOTAL_PACKAGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.deliveries",
+          "column": "packages"
+        },
+        {
+          "source": "shop.deliveries",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:DELIVERIES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:DELIVERIES_STORE_DAYS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of DELIVERIES without a visible match in STORE_DAYS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:DELIVERIES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship DELIVERIES_STORE_DAYS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:DELIVERIES_STORE_DAYS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `regions`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `calendar`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `orders_promotions` are not a declared key of `promotions`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/6/to_columns",
+        "line": 207,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0E-03",
+      "message": "relationship `employees_managers` relates `employees` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/10",
+        "line": 223,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_customers_wide` has 2 `from_columns` and 1 `to_columns`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/11",
+        "line": 228,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_by_day_calendar` refers to the summary dataset `orders_by_day`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/12/from",
+        "line": 234,
+        "column": 15
+      }
+    }
+  ]
+}

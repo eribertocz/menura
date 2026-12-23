@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_WINDOW_IN_WHERE",
+      "message": "this filter has a window function, `ROW_NUMBER() OVER (ORDER BY sales.quantity)`; a filter is a condition on each row",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": []
+}

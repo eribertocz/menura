@@ -6,7 +6,8 @@ use menura_contracts::ContractKind;
 use menura_contracts::types::audit_record::AuditRecordDocument;
 use menura_contracts::types::common::Decision;
 use menura_contracts::types::compiled_plan::{
-    CompileErrorContract, CompileErrorDocument, CompiledPlanDocument, Diagnostic,
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers, CompiledPlanDocument,
+    Diagnostic,
 };
 use menura_e1_parse::{ParseWarning, parse_query};
 use menura_e2_bind::{authorization_decisions, bind};
@@ -228,12 +229,12 @@ fn with_audit(
 
 /// The compile error document of `stop`, with `warnings`.
 fn error_document(stop: Stop, warnings: Vec<Diagnostic>) -> CompileErrorDocument {
-    CompileErrorDocument {
+    CompileErrorDocument::from(CompileErrorMembers {
         contract: CompileErrorContract::CompileError,
         contract_version: ContractKind::CompileError.latest_version(),
         errors: vec![stop.into_diagnostic()],
         warnings,
-    }
+    })
 }
 
 /// Runs the stages after the security context is admitted, adding the warnings of each to

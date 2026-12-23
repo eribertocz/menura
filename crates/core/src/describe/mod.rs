@@ -12,9 +12,11 @@ mod steps;
 
 use menura_contracts::ContractKind;
 use menura_contracts::types::compiled_plan::{
-    CompileErrorContract, CompileErrorDocument, Diagnostic,
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers, Diagnostic,
 };
-use menura_contracts::types::descriptions::{ModelDescriptionContract, ModelDescriptionDocument};
+use menura_contracts::types::descriptions::{
+    ModelDescriptionContract, ModelDescriptionDocument, ModelDescriptionMembers,
+};
 use menura_security::Authorization;
 
 use crate::compile::admit_context;
@@ -67,12 +69,12 @@ pub enum DescribeResult {
 pub fn describe(handle: &Handle, security_context: &[u8]) -> DescribeResult {
     match description(handle, security_context) {
         Ok(document) => DescribeResult::Description(Box::new(document)),
-        Err(stop) => DescribeResult::Error(CompileErrorDocument {
+        Err(stop) => DescribeResult::Error(CompileErrorDocument::from(CompileErrorMembers {
             contract: CompileErrorContract::CompileError,
             contract_version: ContractKind::CompileError.latest_version(),
             errors: vec![stop.into_diagnostic()],
             warnings: handle.warnings().cloned().collect::<Vec<Diagnostic>>(),
-        }),
+        })),
     }
 }
 
@@ -83,7 +85,7 @@ fn description(handle: &Handle, security_context: &[u8]) -> Result<ModelDescript
     let authorization = Authorization::new(model, &context);
     let listing = Listing::new(model, &authorization);
     let graph = DescribedGraph::new(model, &listing, &authorization);
-    Ok(ModelDescriptionDocument {
+    Ok(ModelDescriptionDocument::from(ModelDescriptionMembers {
         contract: ModelDescriptionContract::ModelDescription,
         contract_version: ContractKind::ModelDescription.latest_version(),
         model_hash: model.hash().clone(),
@@ -92,5 +94,5 @@ fn description(handle: &Handle, security_context: &[u8]) -> Result<ModelDescript
         metrics: metrics::described_metrics(&listing, &graph, model.hash())?,
         ambiguous_paths: Some(graph.ambiguous_paths()),
         capabilities: Some(capabilities::capabilities()?),
-    })
+    }))
 }

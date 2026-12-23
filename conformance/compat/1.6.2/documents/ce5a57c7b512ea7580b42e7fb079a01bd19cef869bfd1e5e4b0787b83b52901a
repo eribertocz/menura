@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "an operand of arithmetic must be numeric, not text",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/fields/5/expression",
+        "line": 61,
+        "column": 25
+      }
+    }
+  ]
+}

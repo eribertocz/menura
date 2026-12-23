@@ -1,0 +1,26 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-05",
+      "message": "NATURAL is outside the SQL subset of version 1 (at line 1, column 55)",
+      "location": {
+        "document": "query",
+        "pointer": "/sql"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

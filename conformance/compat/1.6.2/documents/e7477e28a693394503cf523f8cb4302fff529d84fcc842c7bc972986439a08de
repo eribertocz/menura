@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_NAME_NOT_FOUND",
+      "message": "`shop.sales.region` does not name a field or metric of the model; check the name and how it is written",
+      "location": {
+        "document": "query",
+        "pointer": "/query/dimensions/0"
+      }
+    }
+  ],
+  "warnings": []
+}

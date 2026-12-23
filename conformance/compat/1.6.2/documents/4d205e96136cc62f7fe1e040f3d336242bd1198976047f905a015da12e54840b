@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-21",
+      "message": "population keys do not match the mode: item 0: `valid_to_bound` is a key of the mode `validity`, not of `periodic`; item 0: `open_end` is a key of the mode `validity`, not of `periodic`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/custom_extensions/0/data",
+        "line": 35,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

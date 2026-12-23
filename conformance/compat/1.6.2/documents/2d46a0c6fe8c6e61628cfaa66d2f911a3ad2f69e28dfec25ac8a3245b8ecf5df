@@ -1,0 +1,169 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-evidence",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "job",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "bonus",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "a3a7a8cdaded79f921840a4d357ea46a8c8d16c3843c619aa9f1e0653a7b8838",
+    "plan_hash": "44d0564cdd94ae757f86ff9a95eddb2dfcafb354c3f92d6ed75b75c3dcd657ae",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "hr.bonus",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-evidence",
+          "snapshot": "bonus-1"
+        }
+      },
+      {
+        "source": "hr.emp",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-evidence",
+          "snapshot": "emp-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "job",
+      "model_inputs": [
+        "field:EMP.JOB",
+        "relationship:BONUS_TO_EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "bonus",
+      "model_inputs": [
+        "field:BONUS.COMM",
+        "metric:SUM_BONUS",
+        "relationship:BONUS_TO_EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "comm"
+        },
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:e",
+      "decision": "left join",
+      "reason": "it follows BONUS_TO_EMP toward the one side, forward, and pads e"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:b",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:b",
+      "decision": "rejected",
+      "reason": "condition not met: the join of e follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of b are never repeated (SQJ-7.2)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/2",
+        "line": 141,
+        "column": 5
+      }
+    }
+  ]
+}

@@ -90,7 +90,8 @@ pub(crate) fn explained_mismatch(
 #[cfg(test)]
 mod tests {
     use menura_contracts::types::compiled_plan::{
-        CompileErrorContract, CompileErrorDocument, CompiledPlanContract, Diagnostic,
+        CompileErrorContract, CompileErrorDocument, CompileErrorMembers, CompiledPlanContract,
+        Diagnostic,
     };
 
     use super::*;
@@ -111,16 +112,15 @@ mod tests {
     }
 
     fn explained(plan: &CompiledPlanDocument) -> CompiledPlanDocument {
-        CompiledPlanDocument {
-            contract: CompiledPlanContract::Explanation,
-            sql: String::new(),
-            parameters: Vec::new(),
-            ..plan.clone()
-        }
+        let mut explained = plan.clone();
+        explained.contract = CompiledPlanContract::Explanation;
+        explained.sql = String::new();
+        explained.parameters = Vec::new();
+        explained
     }
 
     fn compile_error(code: &str) -> CompileErrorDocument {
-        CompileErrorDocument {
+        CompileErrorDocument::from(CompileErrorMembers {
             contract: CompileErrorContract::CompileError,
             contract_version: plan().contract_version,
             errors: vec![Diagnostic {
@@ -130,7 +130,7 @@ mod tests {
                 alternatives: None,
             }],
             warnings: Vec::new(),
-        }
+        })
     }
 
     #[test]

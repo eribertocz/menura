@@ -1,0 +1,15 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "ECAT-03",
+      "message": "column `amount` of relation `shop.orders` has a decimal scale above its precision",
+      "location": {
+        "document": "catalog_schema",
+        "pointer": "/relations/0/columns/3/logical_type/scale"
+      }
+    }
+  ],
+  "warnings": []
+}

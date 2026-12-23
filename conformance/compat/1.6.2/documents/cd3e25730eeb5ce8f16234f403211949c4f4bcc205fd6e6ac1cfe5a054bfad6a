@@ -1,0 +1,291 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "b89825049c4e42340ca263d0a998480b4b663bdbaf02dc0716d45d31737302ec",
+  "datasets": [
+    {
+      "object": "dataset:BUDGETS",
+      "definition_hash": "52d6cc9b870d6e8f87fe1f3984b5549f1f1ebc4928ecc11b1f50d5ef7141c96b",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.budgets"
+      ]
+    },
+    {
+      "object": "dataset:REGIONS",
+      "definition_hash": "542ee3084992691b5128e2e9c2929ca44d7e81e952ff336d5b451d9a28e97714",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.regions"
+      ]
+    },
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "f2dc846ee5421b6b4f7cd2263d69a861974a2e206b244774e0755de2cfcc7026",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.sales"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:BUDGETS_REGIONS",
+      "definition_hash": "466e379b1644901bbcc0ae9776aae03596d045e386ded981f7e616e49d5d6378",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS",
+        "dataset:REGIONS",
+        "field:BUDGETS.REGION_ID",
+        "field:REGIONS.REGION_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:SALES_REGIONS",
+      "definition_hash": "9ecb72e076a661eb73fe6b573dcb13b3114e82db1309be32b315da8102ab99bb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS",
+        "dataset:SALES",
+        "field:REGIONS.REGION_ID",
+        "field:SALES.REGION_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:BUDGETS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BUDGETS.BUDGET_ID",
+      "definition_hash": "bc3c726cae33ed7735b28dc5aa26956c74d47769c9fee514992eaae84748f0ba",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "budget_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BUDGETS.REGION_ID",
+      "definition_hash": "73eb83807bb458f4927b9b87032f731c2e58834fee949d74e713b9797360964e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REGIONS.NAME",
+      "definition_hash": "b6d397d39632b3a1b6b88f6d566a00461ea600bd745ce2e29cb5e33e2c371048",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REGIONS.REGION_ID",
+      "definition_hash": "298caab5bd410dba00e199834e0b62df272d1b888bdad874b09fba22664ea128",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.REGION_ID",
+      "definition_hash": "73eb83807bb458f4927b9b87032f731c2e58834fee949d74e713b9797360964e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BUDGET_COUNT",
+      "kind": "base",
+      "definition_hash": "634e1e14023193825503d044568cfd084cdd2fa5be2d2e13c35502c0952defa6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS",
+        "field:BUDGETS.BUDGET_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "budget_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BUDGET_TOTAL",
+      "kind": "base",
+      "definition_hash": "b92a56c6dd3505cf3b18454f8a31ae4bbbdc8c52a088e23874800f5350c81902",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS",
+        "field:BUDGETS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_MINUS_BUDGET",
+      "kind": "base",
+      "definition_hash": "6d14574093aaec72b7daaf5f0e5cb8802867587c73095b61c3b9e175a7e0e8a2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BUDGETS",
+        "dataset:SALES",
+        "field:BUDGETS.AMOUNT",
+        "field:SALES.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.budgets",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_SALES",
+      "kind": "base",
+      "definition_hash": "852e1036aa4ec5576488154819389dce1b901c0d00b8b0541c2cdede9422e406",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

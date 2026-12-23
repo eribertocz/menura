@@ -14,8 +14,12 @@ mod visibility;
 pub use diff::diff;
 
 use menura_contracts::ContractKind;
-use menura_contracts::types::compiled_plan::{CompileErrorContract, CompileErrorDocument};
-use menura_contracts::types::dependencies::{ModelDependenciesContract, ModelDependenciesDocument};
+use menura_contracts::types::compiled_plan::{
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers,
+};
+use menura_contracts::types::dependencies::{
+    ModelDependenciesContract, ModelDependenciesDocument, ModelDependenciesMembers,
+};
 
 use crate::handle::Handle;
 use crate::producer::producer;
@@ -34,14 +38,16 @@ use resolve::Resolver;
 ///
 /// A [`CompileErrorDocument`] with an internal error when the build has no valid producer.
 pub fn dependencies(handle: &Handle) -> Result<ModelDependenciesDocument, CompileErrorDocument> {
-    let producer = producer().map_err(|error| CompileErrorDocument {
-        contract: CompileErrorContract::CompileError,
-        contract_version: ContractKind::CompileError.latest_version(),
-        errors: vec![Stop::from(error).into_diagnostic()],
-        warnings: handle.warnings().cloned().collect(),
+    let producer = producer().map_err(|error| {
+        CompileErrorDocument::from(CompileErrorMembers {
+            contract: CompileErrorContract::CompileError,
+            contract_version: ContractKind::CompileError.latest_version(),
+            errors: vec![Stop::from(error).into_diagnostic()],
+            warnings: handle.warnings().cloned().collect(),
+        })
     })?;
     let resolver = Resolver::new(handle.model(), handle.catalog_schema());
-    Ok(ModelDependenciesDocument {
+    Ok(ModelDependenciesDocument::from(ModelDependenciesMembers {
         contract: ModelDependenciesContract::ModelDependencies,
         contract_version: ContractKind::ModelDependencies.latest_version(),
         producer,
@@ -51,5 +57,5 @@ pub fn dependencies(handle: &Handle) -> Result<ModelDependenciesDocument, Compil
         fields: elements::fields(&resolver),
         metrics: elements::metrics(&resolver),
         policies: elements::policies(&resolver),
-    })
+    }))
 }

@@ -1,0 +1,215 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMPNO\",\n      \"species\" AS \"SPECIES\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"hr\".\"pet\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\",\n      \"empno\" AS \"EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"EMPNO\"\n    FROM \"menura_3_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_6_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_7_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_6_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_8_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_scan\"\n    GROUP BY 1\n  ),\n  \"menura_9_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_7_filter\"\n    GROUP BY 1\n  ),\n  \"menura_10_semijoin\" AS (\n    SELECT\n      \"menura_row\".\"DEPTNO\",\n      \"menura_row\".\"EMPNO\"\n    FROM \"menura_4_filter\" AS \"menura_row\"\n    JOIN \"menura_8_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_9_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_11_related\" AS (\n    SELECT\n      \"EMPNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_2_scan\"\n    GROUP BY 1\n  ),\n  \"menura_12_visible\" AS (\n    SELECT\n      \"EMPNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_10_semijoin\"\n    GROUP BY 1\n  ),\n  \"menura_13_semijoin\" AS (\n    SELECT\n      \"menura_row\".\"EMPNO\",\n      \"menura_row\".\"SPECIES\",\n      \"menura_row\".\"menura.row_identity\"\n    FROM \"menura_1_scan\" AS \"menura_row\"\n    JOIN \"menura_11_related\" AS \"menura_related\" ON \"menura_row\".\"EMPNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_12_visible\" AS \"menura_visible\" ON \"menura_row\".\"EMPNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_14_scan\" AS (\n    SELECT\n      \"deptno\" AS \"E.DEPTNO\",\n      \"empno\" AS \"E.EMPNO\",\n      ROW_NUMBER() OVER () AS \"E.menura.row_identity\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_15_filter\" AS (\n    SELECT\n      \"E.DEPTNO\",\n      \"E.EMPNO\",\n      \"E.menura.row_identity\"\n    FROM \"menura_14_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_16_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_17_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_18_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_17_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_19_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_16_scan\"\n    GROUP BY 1\n  ),\n  \"menura_20_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_18_filter\"\n    GROUP BY 1\n  ),\n  \"menura_21_semijoin\" AS (\n    SELECT\n      \"menura_row\".\"E.DEPTNO\",\n      \"menura_row\".\"E.EMPNO\",\n      \"menura_row\".\"E.menura.row_identity\"\n    FROM \"menura_15_filter\" AS \"menura_row\"\n    JOIN \"menura_19_related\" AS \"menura_related\" ON \"menura_row\".\"E.DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_20_visible\" AS \"menura_visible\" ON \"menura_row\".\"E.DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_22_join\" AS (\n    SELECT\n      \"EMPNO\",\n      \"SPECIES\",\n      \"menura.row_identity\",\n      \"E.DEPTNO\",\n      \"E.EMPNO\",\n      \"E.menura.row_identity\"\n    FROM \"menura_13_semijoin\"\n    FULL JOIN \"menura_21_semijoin\" ON \"EMPNO\" = \"E.EMPNO\"\n  ),\n  \"menura_23_deduplicate\" AS (\n    SELECT\n      \"EMPNO\",\n      \"SPECIES\",\n      \"menura.row_identity\",\n      \"E.DEPTNO\",\n      \"E.EMPNO\",\n      \"E.menura.row_identity\"\n    FROM \"menura_22_join\"\n    WHERE \"menura.row_identity\" IS NOT NULL\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"SPECIES\", \"menura.row_identity\") = 1\n  ),\n  \"menura_24_aggregate\" AS (\n    SELECT\n      \"SPECIES\" AS \"dimension_1\",\n      CAST(COUNT(*) AS BIGINT) AS \"metric_2_component_1\"\n    FROM \"menura_23_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_25_deduplicate\" AS (\n    SELECT\n      \"EMPNO\",\n      \"SPECIES\",\n      \"menura.row_identity\",\n      \"E.DEPTNO\",\n      \"E.EMPNO\",\n      \"E.menura.row_identity\"\n    FROM \"menura_22_join\"\n    WHERE \"E.menura.row_identity\" IS NOT NULL\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"SPECIES\", \"E.menura.row_identity\") = 1\n  ),\n  \"menura_26_aggregate\" AS (\n    SELECT\n      \"SPECIES\" AS \"dimension_1\",\n      CAST(COUNT(*) AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_25_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_27_aggregate\" AS (\n    SELECT\n      \"SPECIES\" AS \"dimension_1\"\n    FROM \"menura_22_join\"\n    GROUP BY 1\n  ),\n  \"menura_28_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_2_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_24_aggregate\"\n  ),\n  \"menura_29_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_26_aggregate\"\n  ),\n  \"menura_30_present\" AS (\n    SELECT\n      \"dimension_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_27_aggregate\"\n  ),\n  \"menura_31_keys\" AS (\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_24_aggregate\"\n    UNION\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_26_aggregate\"\n    UNION\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_27_aggregate\"\n  ),\n  \"menura_32_stitch\" AS (\n    SELECT\n      \"menura_keys\".\"dimension_1\" AS \"dimension_1\",\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_2_component_1\" ELSE CAST(0 AS BIGINT) END AS \"metric_2_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_1_component_1\" ELSE CAST(0 AS BIGINT) END AS \"metric_1_component_1\"\n    FROM \"menura_31_keys\" AS \"menura_keys\"\n    LEFT JOIN \"menura_28_present\" AS \"menura_branch_1\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_1\".\"dimension_1\"\n    LEFT JOIN \"menura_29_present\" AS \"menura_branch_2\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_2\".\"dimension_1\"\n    LEFT JOIN \"menura_30_present\" AS \"menura_branch_3\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_3\".\"dimension_1\"\n  ),\n  \"menura_33_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"species\",\n      \"metric_1_component_1\" AS \"owners\",\n      \"metric_2_component_1\" AS \"pets\"\n    FROM \"menura_32_stitch\"\n  ),\n  \"menura_34_sort\" AS (\n    SELECT\n      \"species\",\n      \"owners\",\n      \"pets\"\n    FROM \"menura_33_project\"\n    ORDER BY \"species\" ASC NULLS FIRST\n  )\nSELECT\n  \"species\",\n  \"owners\",\n  \"pets\"\nFROM \"menura_34_sort\"\nORDER BY \"species\" ASC NULLS FIRST",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "species",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "owners",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "pets",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "2f653a366e634f25dbf4b156f393644eaf5c7fd2aa2dd0e302f8dec26dc02389",
+    "plan_hash": "8da2dec8805ba8705caab89d0b26d47420261e18eaa0a70e4eec810e291cacdf",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "species",
+      "model_inputs": [
+        "field:PET.SPECIES",
+        "relationship:PET_TO_OWNER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        },
+        {
+          "source": "hr.pet",
+          "column": "species"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "owners",
+      "model_inputs": [
+        "metric:EMP_COUNT",
+        "relationship:PET_TO_OWNER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "pets",
+      "model_inputs": [
+        "metric:PET_COUNT",
+        "relationship:PET_TO_OWNER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:e",
+      "decision": "full join",
+      "reason": "it follows PET_TO_OWNER toward the one side, and pads p, e"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:p",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:p",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "SQJ-4.7",
+      "step": "E4",
+      "subject": "relation:p",
+      "decision": "adds group keys",
+      "reason": "every measured relation is paddable, so a key branch supplies every group of the joined rows"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:p",
+      "decision": "rejected",
+      "reason": "condition not met: the measured relation p is not paddable (SQJ-7.2)"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "rejected",
+      "reason": "condition not met: the measured relation e is not paddable (SQJ-7.2)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

@@ -14,7 +14,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use menura_conformance_runner::case::CaseId;
+use menura_conformance_runner::compatibility::replay_captures;
 use menura_conformance_runner::database::library_version;
+use menura_conformance_runner::error::RunnerError;
+use menura_conformance_runner::report::Report;
 use menura_conformance_runner::{Regeneration, regenerate, run};
 
 const USAGE: &str = "usage: conformance-runner <conformance-directory> [area]\n       \
@@ -47,8 +50,18 @@ fn main() -> ExitCode {
     }
 }
 
+/// Runs the cases of `area`; without an area, also replays the captures of `compat/`, one
+/// result per captured case (CS-6.2, CS-6.3).
+fn run_with_captures(directory: &Path, area: Option<&str>) -> Result<Report, RunnerError> {
+    let mut report = run(directory, area)?;
+    if area.is_none() {
+        report.cases.extend(replay_captures(directory)?);
+    }
+    Ok(report)
+}
+
 fn run_cases(directory: &Path, area: Option<&str>) -> ExitCode {
-    match run(directory, area) {
+    match run_with_captures(directory, area) {
         Ok(report) => {
             print!("{}", report.render());
             match library_version() {

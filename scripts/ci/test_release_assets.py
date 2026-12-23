@@ -102,6 +102,41 @@ class ReleaseAssetsTest(unittest.TestCase):
             write_schemas(directory, [])
             self.assertEqual(release_assets.run(FakeRelease(), pathlib.Path(directory)), 1)
 
+    def test_con_6_4_run_attaches_the_consumer_schema_of_every_output_contract(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            write_schemas(directory, ["compile-error.schema.json", "query.schema.json"])
+            readme = root / "spec/contracts/README.md"
+            readme.write_text(
+                "| Contract | `contract` value | Direction | Chapter |\n"
+                "|---|---|---|---|\n"
+                "| Query | `menura.query` | In | [query.md](query.md) |\n"
+                "| Compile error | `menura.compile_error` | Out | [plan.md](plan.md) |\n",
+                encoding="utf-8",
+            )
+            release = FakeRelease()
+            status = release_assets.run(release, root)
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            sorted(release.assets),
+            ["compile-error.consumer.schema.json", "compile-error.schema.json", "query.schema.json"],
+        )
+
+    def test_con_6_4_run_fails_when_a_consumer_schema_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            write_schemas(directory, ["compile-error.schema.json"])
+            (root / "spec/contracts/README.md").write_text(
+                "| Compile error | `menura.compile_error` | Out | [plan.md](plan.md) |\n", encoding="utf-8"
+            )
+            release = FakeRelease(dropped={"compile-error.consumer.schema.json"})
+            self.assertEqual(release_assets.run(release, root), 1)
+
+    def test_con_6_4_the_repository_has_a_consumer_schema_per_output_contract(self):
+        release = FakeRelease()
+        self.assertEqual(release_assets.run(release, ROOT), 0)
+        self.assertEqual(len([name for name in release.assets if name.endswith(".consumer.schema.json")]), 8)
+
     def test_ci_2_requires_the_repository_the_token_and_the_tag(self):
         environment = {"GITHUB_REPOSITORY": "owner/name", "GITHUB_TOKEN": "token", "RELEASE_TAG": ""}
         self.assertEqual(release_assets.main([str(ROOT)], environment), 1)

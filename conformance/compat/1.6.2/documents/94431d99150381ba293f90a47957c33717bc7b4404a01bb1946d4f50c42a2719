@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-13",
+      "message": "the carry_forward keys do not match `missing`: `max_carry_forward` is 0, not greater than 0",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/0/custom_extensions/0/data",
+        "line": 42,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-02",
+      "message": "`europe/madrid` is not the exact name of a zone or link of the IANA time-zone database",
+      "location": {
+        "document": "query",
+        "pointer": "/time_zone"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,28 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-03",
+      "message": "this SELECT item is not valid: the literal with 38 integer and 0 fraction digits does not fit decimal(38,1), the type in which it is compared; a CAST of another operand to a wider type compares it",
+      "location": {
+        "document": "query",
+        "pointer": "/sql",
+        "line": 2,
+        "column": 29
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) * 1e400` cannot be used (E0F-02): E0F-02 at bytes 21..26: number 1e400 is not a finite float; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1/expression",
+        "line": 30,
+        "column": 21
+      }
+    }
+  ]
+}

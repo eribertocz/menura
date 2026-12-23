@@ -3,6 +3,9 @@
 
 #![cfg(test)]
 
+mod internal_model;
+
+use internal_model::internal_model;
 use menura_contracts::types::descriptions::{
     Binding, BuildQuery, CheckKind, CheckParameter, IntegrityCheck,
 };
@@ -76,9 +79,8 @@ fn sum_5_each_summary_has_one_summary_check() {
 
 #[test]
 fn chk_3_a_summary_check_carries_the_summary_definition_hash() {
-    let handle = handle();
-    let summary = handle
-        .model()
+    let model = internal_model(MODEL.as_bytes(), CATALOG_SCHEMA.as_bytes());
+    let summary = model
         .parts()
         .summaries
         .iter()

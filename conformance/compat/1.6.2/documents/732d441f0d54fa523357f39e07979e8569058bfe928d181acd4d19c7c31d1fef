@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_METRIC_IN_DIMENSIONS",
+      "message": "dimension `total_amount` names a metric; request it under `metrics`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/dimensions/0"
+      }
+    }
+  ],
+  "warnings": []
+}

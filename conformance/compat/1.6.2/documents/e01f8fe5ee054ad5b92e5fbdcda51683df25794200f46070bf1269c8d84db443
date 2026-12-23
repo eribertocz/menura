@@ -1,0 +1,63 @@
+version: "0.3.0.dev0"
+name: oss_cardinality
+description: Development-line model whose relationships declare cardinality, OneToMany and OneToOne (OSS-5.3)
+nonportable_extensions:
+  - vendor_name: COMMON
+    data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
+datasets:
+  - name: customers
+    source: shop.customers
+    primary_key: [customer_id]
+    fields:
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: region
+        expression: {sql: region}
+    metrics:
+      - name: customer_count
+        expression: {sql: COUNT(*)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+  - name: visits
+    source: shop.visits
+    primary_key: [visit_id]
+    fields:
+      - name: visit_id
+        expression: {sql: visit_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+    metrics:
+      - name: visit_count
+        expression: {sql: COUNT(*)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+  - name: profiles
+    source: shop.profiles
+    fields:
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: tier
+        expression: {sql: tier}
+      - name: points
+        expression: {sql: points}
+    metrics:
+      - name: total_points
+        expression: {sql: SUM(points)}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}
+relationships:
+  - name: customers_to_visits
+    from: customers
+    to: visits
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: OneToMany
+  - name: customer_profile
+    from: customers
+    to: profiles
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: OneToOne

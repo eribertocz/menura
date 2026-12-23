@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-03",
+      "message": "data has no JSON form: the number inf has no JSON form",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics/1/nonportable_extensions/0/data",
+        "line": 41,
+        "column": 15
+      }
+    }
+  ],
+  "warnings": []
+}

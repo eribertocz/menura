@@ -1,0 +1,146 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sample",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_PROFILE.CUSTOMER_ID\",\n      \"tier\" AS \"CUSTOMER_PROFILE.TIER\"\n    FROM \"shop\".\"profiles\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"CUSTOMER_PROFILE.CUSTOMER_ID\",\n      \"CUSTOMER_PROFILE.TIER\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"CUSTOMER_PROFILE.CUSTOMER_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"CUSTOMER_PROFILE.CUSTOMER_ID\",\n      \"CUSTOMER_PROFILE.TIER\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"CUSTOMER_PROFILE.TIER\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_PROFILE.TIER\" AS \"dimension_1\",\n      CAST(COUNT(*) AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"tier\",\n      \"metric_1_component_1\" AS \"customer_count\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"tier\",\n  \"customer_count\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "tier",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "customer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "e22003adcd1eee0e4a2cb2e13adee72f26061636403715a2395c33d2224700c1",
+    "plan_hash": "b5b460c6bf62e6b19106d711e141ceb62b9c808fcff3b4a13f93270ce6a42852",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "tier",
+      "model_inputs": [
+        "field:PROFILES.TIER",
+        "relationship:CUSTOMER_PROFILE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.profiles",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.profiles",
+          "column": "tier"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "customer_count",
+      "model_inputs": [
+        "metric:CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.profiles",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E3-3.3",
+      "step": "E3",
+      "subject": "path:CUSTOMERS->PROFILES",
+      "decision": "path chosen by the query",
+      "reason": "the query names the path, which chains correctly from a home dataset to a dataset a branch needs"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:CUSTOMERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:CUSTOMER_PROFILE",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of CUSTOMERS without a visible match in PROFILES falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship CUSTOMER_PROFILE (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:CUSTOMER_PROFILE",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `customer_profile` are not a declared key of `profiles`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1/to_columns",
+        "line": 62,
+        "column": 17
+      }
+    }
+  ]
+}

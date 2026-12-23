@@ -1,0 +1,106 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "929822bb01138cb4b10c1ea0552790cccd0a9246c0f37b7ffd1022410ee0a22e",
+  "new_model_hash": "feeeddb023d0ac27ecd48c8443c7ab3d2e5beeb503ad658378e89b1b4fcb195b",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:STOCK",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BALANCES_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PAID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CATEGORY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.PRODUCT",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.WAREHOUSE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_WITH_ZERO",
+      "change": "added"
+    },
+    {
+      "object": "metric:BALANCE_AND_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:CARRIED_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:CARRIED_NULL_ERROR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:FIRST_GLOBAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:FIRST_PER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_GLOBAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_PER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:PEAK_STOCK",
+      "change": "added"
+    },
+    {
+      "object": "metric:STALE_ERROR",
+      "change": "added"
+    },
+    {
+      "object": "metric:STALE_EXCLUDED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_PAID",
+      "change": "added"
+    },
+    {
+      "object": "metric:ZERO_MINIMUM",
+      "change": "added"
+    }
+  ]
+}

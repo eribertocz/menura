@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-10",
+      "message": "a non_additive declaration has another key: `non_additive` admits no other key, and `over` is given",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics/0/nonportable_extensions/0/data",
+        "line": 41,
+        "column": 15
+      }
+    }
+  ],
+  "warnings": []
+}

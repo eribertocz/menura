@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT AGG(sale_count) AS n, region FROM slice.sales GROUP BY region ORDER BY 2 DESC LIMIT 2","time_zone":"UTC"}

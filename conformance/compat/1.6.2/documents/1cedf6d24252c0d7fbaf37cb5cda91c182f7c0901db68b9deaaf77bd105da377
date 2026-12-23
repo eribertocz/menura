@@ -1,0 +1,341 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "8f79af5be381b4082379572b7cea81147748aa6b4ecbd393d0f74d68680305b6",
+  "datasets": [
+    {
+      "object": "dataset:REGIONS",
+      "definition_hash": "9aacc8474b02a513598f10242399ac162a57e7e33b0e0c2d0f7e74c8c465dec9",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.regions"
+      ]
+    },
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "9e9798ecdd0fdded944d788d8dfcac72a55ba84eda8a0c50d297f439421cd42e",
+      "usable": true,
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SALES.ALL_ROWS",
+        "SALES.NORTH_ONLY"
+      ],
+      "sources": [
+        "shop.sales"
+      ]
+    },
+    {
+      "object": "dataset:SALES_MIRROR",
+      "definition_hash": "41676d1b90d44dcf3b117f38d6452a4ef136500f365263d3b66b619ff8714c4c",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.sales"
+      ]
+    },
+    {
+      "object": "dataset:SALES_OPEN",
+      "definition_hash": "c3daac6dd5c5c617cfb669f2021395e6ffbdcb353d868eb698f94bcac0bef03d",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.sales"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:REGIONS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SALES.ALL_ROWS",
+        "SALES.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.COST",
+      "definition_hash": "c5c7d8a7e1fa9e049db1b4aa8ae40fe91b694bd9aff525a56bf867021688a40d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "cost"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SALES.ALL_ROWS",
+        "SALES.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.DISCOUNT",
+      "definition_hash": "c5c030cff340753117b293b50b4613bd6f356da066bd63949cfdab8d7c2dc954",
+      "usable": false,
+      "query_error_code": "E0D-03",
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SALES.ALL_ROWS",
+        "SALES.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SALES.ALL_ROWS",
+        "SALES.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": [
+        "SALES.ALL_ROWS",
+        "SALES.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES_MIRROR.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_MIRROR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_MIRROR.COST",
+      "definition_hash": "c5c7d8a7e1fa9e049db1b4aa8ae40fe91b694bd9aff525a56bf867021688a40d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_MIRROR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "cost"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_MIRROR.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_MIRROR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_MIRROR.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_MIRROR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_OPEN.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_OPEN"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_OPEN.COST",
+      "definition_hash": "c5c7d8a7e1fa9e049db1b4aa8ae40fe91b694bd9aff525a56bf867021688a40d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_OPEN"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "cost"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_OPEN.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_OPEN"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALES_OPEN.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES_OPEN"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [],
+  "policies": [
+    {
+      "object": "policy:SALES.ALL_ROWS",
+      "definition_hash": "2c5b77145245e481ae185e9b224b79fdb26929a94024309991592a7a1005627f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SALES.NORTH_ONLY",
+      "definition_hash": "268a3de7a63c42554f654017816dc86ae6534ef825470af2d1376e8dbee4878e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

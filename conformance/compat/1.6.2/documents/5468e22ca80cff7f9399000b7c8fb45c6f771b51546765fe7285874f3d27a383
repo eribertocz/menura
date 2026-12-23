@@ -1,0 +1,327 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "e2_plan_error_order",
+        "description": "Error precedence of E2-5 rows 18 and 19 over context and window queries: invoices by date and region, whose region policy needs the regions attribute of an analyst, and month-end balances of open accounts",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"admin\", \"analyst\"], \"attributes\": [{\"name\": \"regions\", \"type\": \"list<text>\"}]}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "invoices",
+            "source": "shop.invoices",
+            "primary_key": [
+              "invoice_id"
+            ],
+            "fields": [
+              {
+                "name": "invoice_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "invoice_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "invoice_date",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "invoice_date"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              },
+              {
+                "name": "billed",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "billed"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"admin\", \"analyst\"]}, \"row_access\": [{\"name\": \"region_scope\", \"condition\": \"region IN (USER_ATTRIBUTE('regions'))\", \"roles\": [\"analyst\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "balances",
+            "source": "shop.balances",
+            "primary_key": [
+              "account_id",
+              "period"
+            ],
+            "fields": [
+              {
+                "name": "account_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "account_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "period",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "period"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              },
+              {
+                "name": "paid_on",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "paid_on"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              },
+              {
+                "name": "balance",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "balance"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "paid",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "paid"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"admin\", \"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "members",
+            "source": "shop.members",
+            "fields": [
+              {
+                "name": "account_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "account_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "valid_from",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "valid_from"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              },
+              {
+                "name": "valid_to",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "valid_to"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"admin\", \"analyst\"]}, \"populations\": [{\"name\": \"open_accounts\", \"mode\": \"validity\", \"entity\": [\"account_id\"], \"valid_from\": \"valid_from\", \"valid_to\": \"valid_to\", \"partial_period\": \"any_day\"}]}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "billed",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(invoices.billed)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "billed_year_to_date",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "AGG(billed)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"context\": {\"base\": \"billed\", \"modifier\": {\"type\": \"period_to_date\", \"time_dimension\": \"invoices.invoice_date\", \"grain\": \"year\"}}}"
+              }
+            ]
+          },
+          {
+            "name": "billed_share",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "AGG(billed)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"context\": {\"base\": \"billed\", \"modifier\": {\"type\": \"share_of_total\", \"remove\": \"all\"}}}"
+              }
+            ]
+          },
+          {
+            "name": "billed_running",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "AGG(billed)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"window\": {\"base\": \"billed\", \"time_dimension\": \"invoices.invoice_date\", \"type\": \"cumulative\"}}"
+              }
+            ]
+          },
+          {
+            "name": "last_balance",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(balances.balance)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"additivity\": {\"type\": \"semi_additive\", \"over\": \"balances.period\", \"entity\": [\"balances.account_id\"], \"aggregation\": \"last\", \"selection\": \"global_period\", \"snapshot_grain\": \"month\", \"population\": \"open_accounts\", \"missing\": \"exclude\", \"unexpected\": \"exclude\", \"nulls\": \"keep\"}}"
+              }
+            ]
+          },
+          {
+            "name": "total_paid",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(balances.paid)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "paid_running",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "AGG(total_paid)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"window\": {\"base\": \"total_paid\", \"time_dimension\": \"balances.paid_on\", \"type\": \"cumulative\"}}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

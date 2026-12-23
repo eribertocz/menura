@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-01",
+      "message": "a query must have exactly one of `query` and `sql`",
+      "location": {
+        "document": "query",
+        "pointer": ""
+      }
+    }
+  ],
+  "warnings": []
+}

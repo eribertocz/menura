@@ -1,0 +1,241 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "d23add8feb806b84c74ed5fea7cc4919be6199f7eb6f6471d8b2c691769264dc",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8d335623727103b1ec160775bb18e8240ea47b84e5daec6eb472a9a5fa4f1804",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:PROFILES",
+      "definition_hash": "027f4e353e0cf8d674142e55311b53e176106b7657650b6931c3428fe04a4dbb",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.profiles"
+      ]
+    },
+    {
+      "object": "dataset:VISITS",
+      "definition_hash": "fa0471ef27e9ddf4a6e99c491422ab641f7def36f02de433803157f1ff3948ee",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.visits"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:CUSTOMERS_TO_VISITS",
+      "definition_hash": "9636a60b1a329723285a1c4bfa568fb0c0d49040b57b8351f33bde8d63a421bb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:VISITS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:VISITS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CUSTOMER_PROFILE",
+      "definition_hash": "e1b8c40dbd29194bcb62cd0bcb21452b106802357db03c75533098467fa70cbf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:PROFILES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:PROFILES.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.profiles",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PROFILES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROFILES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.profiles",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PROFILES.POINTS",
+      "definition_hash": "4c50c546a20ee8866611f79ac17f1832a9959617cebf130f7f107de3d024ef35",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROFILES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.profiles",
+          "column": "points"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PROFILES.TIER",
+      "definition_hash": "ce7744b7189a69dd7dcbd9eddca202fe0381e4f2a0437ff823bbb726bc21b31f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROFILES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.profiles",
+          "column": "tier"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "definition_hash": "03eac96f7f3b4ddc084054dfea7533f8b809a38f7054e21dd882c31546fd13f5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:CUSTOMERS.CUSTOMER_COUNT",
+      "kind": "base",
+      "definition_hash": "dda14b08db8d9dfebacd8f8c1ffe84918cf39931c71465e74ae32da487cf1c1b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:PROFILES.TOTAL_POINTS",
+      "kind": "base",
+      "definition_hash": "aa26be8945bd5b10a06d196e2ae9d2558563ee9454556c6bcd41523eabd1e9d1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROFILES",
+        "field:PROFILES.POINTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.profiles",
+          "column": "points"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:VISITS.VISIT_COUNT",
+      "kind": "base",
+      "definition_hash": "02eb2ce7518cd9afcc41728f6b64bb97b81e0ccb1d634df0798af47e7eca7515",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VISITS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

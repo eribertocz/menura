@@ -1,0 +1,202 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "2f453f96fbcbc4d5128ad52c7cee7b314145629a426b00b986ee1abe184c81d1",
+  "new_model_hash": "431b098260c5ee932bfe22f6842b0a43db3737f34d1fd87934e52c6e4d348383",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SEGMENTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_SEGMENTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_YEAR",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_ROW",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BILL",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BILL_TRAILING",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_TRAILING",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_TRAILING_AGAIN",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_TWO_QUARTERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_YEAR_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:BUYERS_TRAILING",
+      "change": "added"
+    },
+    {
+      "object": "metric:BUYER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:INVOICE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:INVOICE_COUNT_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALE_COUNT_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISITS_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:VISITS_TRAILING",
+      "change": "added"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:INVOICES.FROM_APRIL",
+      "change": "added"
+    }
+  ]
+}

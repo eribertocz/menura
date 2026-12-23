@@ -20,6 +20,7 @@ pub enum CatalogSchemaContract {
 /// The catalog schema document: relations, columns and types (CAT-4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CatalogSchemaDocument {
     /// `menura.catalog_schema`, or its former name.
     pub contract: CatalogSchemaContract,
@@ -31,6 +32,41 @@ pub struct CatalogSchemaDocument {
     pub engine: Engine,
     /// Relations described.
     pub relations: Vec<RelationSchema>,
+}
+
+/// The members of [`CatalogSchemaDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct CatalogSchemaMembers {
+    /// `menura.catalog_schema`, or its former name.
+    pub contract: CatalogSchemaContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// Identifier of this document version (CAT-2.1).
+    pub document_id: Token,
+    /// Engine, informative only.
+    pub engine: Engine,
+    /// Relations described.
+    pub relations: Vec<RelationSchema>,
+}
+
+impl From<CatalogSchemaMembers> for CatalogSchemaDocument {
+    fn from(members: CatalogSchemaMembers) -> Self {
+        let CatalogSchemaMembers {
+            contract,
+            contract_version,
+            document_id,
+            engine,
+            relations,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            document_id,
+            engine,
+            relations,
+        }
+    }
 }
 
 /// The database engine, never interpreted (CAT-4).
@@ -81,6 +117,7 @@ pub enum CatalogStateContract {
 /// The catalog state document: data versions, summary builds and check results (CAT-5).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CatalogStateDocument {
     /// `menura.catalog_state`, or its former name.
     pub contract: CatalogStateContract,
@@ -95,6 +132,45 @@ pub struct CatalogStateDocument {
     /// Results of integrity checks other than summary checks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checks: Option<Vec<CheckResult>>,
+}
+
+/// The members of [`CatalogStateDocument`], to build one outside this crate. The document is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6).
+#[derive(Debug, Clone)]
+pub struct CatalogStateMembers {
+    /// `menura.catalog_state`, or its former name.
+    pub contract: CatalogStateContract,
+    /// Contract version.
+    pub contract_version: ContractVersion,
+    /// Identifier of this document version.
+    pub document_id: Token,
+    /// The schema document this state is consistent with (CAT-2.2).
+    pub schema_document_id: Token,
+    /// State of each relation.
+    pub relations: Vec<RelationState>,
+    /// Results of integrity checks other than summary checks.
+    pub checks: Option<Vec<CheckResult>>,
+}
+
+impl From<CatalogStateMembers> for CatalogStateDocument {
+    fn from(members: CatalogStateMembers) -> Self {
+        let CatalogStateMembers {
+            contract,
+            contract_version,
+            document_id,
+            schema_document_id,
+            relations,
+            checks,
+        } = members;
+        Self {
+            contract,
+            contract_version,
+            document_id,
+            schema_document_id,
+            relations,
+            checks,
+        }
+    }
 }
 
 /// The state of one relation.

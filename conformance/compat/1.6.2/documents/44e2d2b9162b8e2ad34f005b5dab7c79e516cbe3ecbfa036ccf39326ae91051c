@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-82",
+      "message": "`business.certification.date` \"2026-2-3\" is not a date YYYY-MM-DD from 0001-01-01 to 9999-12-31",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/0/custom_extensions/0/data",
+        "line": 94,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

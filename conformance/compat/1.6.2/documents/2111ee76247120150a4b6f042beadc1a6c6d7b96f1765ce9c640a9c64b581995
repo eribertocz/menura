@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0A-05",
+      "message": "'abc' is not a valid !!int",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 1,
+        "column": 10
+      }
+    }
+  ],
+  "warnings": []
+}
