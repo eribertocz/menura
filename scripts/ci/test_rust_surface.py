@@ -205,10 +205,10 @@ class ToolchainTest(unittest.TestCase):
     def test_con_6_6_the_toolchain_is_a_nightly_pinned_by_date(self):
         environment = dict(rust_surface.os.environ)
         try:
-            rust_surface.os.environ["SURFACE_TOOLCHAIN"] = "nightly-2026-12-15"
+            rust_surface.os.environ["COVERAGE_TOOLCHAIN"] = "nightly-2026-12-15"
             self.assertEqual(rust_surface.toolchain(), "nightly-2026-12-15")
             for channel in ("nightly", "stable", "1.97.0", ""):
-                rust_surface.os.environ["SURFACE_TOOLCHAIN"] = channel
+                rust_surface.os.environ["COVERAGE_TOOLCHAIN"] = channel
                 with self.assertRaises(SystemExit):
                     rust_surface.toolchain()
         finally:

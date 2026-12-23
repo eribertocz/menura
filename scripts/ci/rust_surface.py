@@ -18,7 +18,7 @@ item reference written as `<crate>::<name>`. It then checks that:
   of the comparison.
 
 rustdoc JSON (`--output-format json`) needs a nightly toolchain: both trees are documented with
-the nightly pinned by date in the workflow, given in the environment variable SURFACE_TOOLCHAIN
+the nightly pinned by date in the workflow, given in the environment variable COVERAGE_TOOLCHAIN
 (T17), so both use one JSON format. Nothing built with it is shipped.
 
 Usage:
@@ -42,7 +42,7 @@ LIB = pathlib.Path("crates/core/src/lib.rs")
 SURFACE_HEADING = "//! # Supported surface"
 DOCUMENTED_LINK = re.compile(r"\[`([A-Za-z_][A-Za-z0-9_]*)`\]")
 RELEASE_TAG_PATTERN = "v[0-9]*.[0-9]*.[0-9]*"
-TOOLCHAIN_VARIABLE = "SURFACE_TOOLCHAIN"
+TOOLCHAIN_VARIABLE = "COVERAGE_TOOLCHAIN"
 PINNED_NIGHTLY = re.compile(r"nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}")
 NOISE = {"span", "docs", "links", "attrs", "deprecation", "crate_id", "id", "path"}
 
@@ -317,7 +317,7 @@ def build(tree, target):
 
 
 def toolchain():
-    """The nightly toolchain pinned by date in the workflow (T17), from SURFACE_TOOLCHAIN."""
+    """The nightly toolchain pinned by date in the workflow (T17), from COVERAGE_TOOLCHAIN."""
     channel = os.environ.get(TOOLCHAIN_VARIABLE, "")
     if not PINNED_NIGHTLY.fullmatch(channel):
         raise SystemExit(f"{TOOLCHAIN_VARIABLE} must name a nightly pinned by date, nightly-YYYY-MM-DD")
