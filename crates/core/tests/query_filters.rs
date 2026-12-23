@@ -105,7 +105,7 @@ fn qry_3_5_filter_and_filters_together_are_an_invalid_query() {
 }
 
 #[test]
-fn qry_3_5_the_deprecated_filter_warns_wqry_02_at_its_member() {
+fn qry_3_5_the_deprecated_filter_warns_wqry_02_at_its_member_with_its_removal() {
     let plan = compiled_plan(&query_of(&json!({"filter": "orders.amount > 10"}), None));
     let warning = plan
         .warnings
@@ -113,6 +113,8 @@ fn qry_3_5_the_deprecated_filter_warns_wqry_02_at_its_member() {
         .find(|warning| warning.code == "WQRY-02")
         .unwrap();
     assert_eq!(pointer(warning), "/query/filter");
+    let written = serde_json::to_value(warning).unwrap();
+    assert_eq!(written["removal"], json!("2.0.0"));
 }
 
 #[test]

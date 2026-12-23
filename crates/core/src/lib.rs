@@ -23,8 +23,9 @@
 //!   [`CompileOptions`], [`CompileOptionsError`], [`Compilation`], [`CompileResult`],
 //!   [`DescribeResult`] and [`OutputError`].
 //! - Contract documents and their parts: [`AuditRecordDocument`], [`OssieFormat`],
-//!   [`CatalogSchemaDocument`], [`CatalogStateDocument`], [`Dialect`], [`CompileErrorContract`],
-//!   [`CompileErrorDocument`], [`CompiledPlanDocument`], [`Diagnostic`], [`DiagnosticLocation`],
+//!   [`CatalogSchemaDocument`], [`CatalogStateDocument`], [`Dialect`], [`ResultBinding`],
+//!   [`CompileErrorContract`], [`CompileErrorDocument`], [`CompiledPlanDocument`], [`Diagnostic`],
+//!   [`DiagnosticLocation`],
 //!   [`FilterOperator`], [`FilterTerm`], [`InputDocument`], [`ChangeKind`],
 //!   [`ElementDependencies`], [`MetricDependencies`], [`ModelChange`],
 //!   [`ModelDependenciesDocument`], [`ModelDiffDocument`], [`AiContext`], [`AmbiguousPath`],
