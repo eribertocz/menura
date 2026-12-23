@@ -21,6 +21,12 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 | dev (tracked) | Layer 2 §7.4 | `GROUP BY`, `GROUPING SETS`, `CUBE`, `ROLLUP` range over fields; the grouping sets the level of each measure; `GROUP BY ALL` skips measures | SQG-1.2, SQG-2, SQG-2.6 (from 1.8.0) | — |
 | dev (tracked) | Layer 2 §7.6 (not named) | `USING`, relations separated by commas, parenthesized joins; `NATURAL` and `LATERAL` over model relations | SQJ-2.9 to SQJ-2.11; SQJ-2.12 and SQJ-2.13 keep `EQRY-05` (from 1.8.0) | — |
 | dev (tracked) | Layer 3 appendix A.1 | Grouping sets are a possible future option of Layer 3; `GROUPING()` tells subtotals from NULL groups | SQG-1.1 (the wide-table form has none), SQG-3.1 | — |
+| dev (tracked) | Layer 2 §7.1, §7.7 | Measures pass unchanged through unaggregated selects, derived tables, scalar subqueries and CTEs | SQN-1.4, SQN-3.2, SQN-3.3 | `sqn-cte-001`, `sqn-cte-002`, `sqn-measure-002` |
+| dev (tracked) | Layer 2 §7.2, §7.5 | Aggregated selects, `HAVING` and `ORDER BY` over `AGG()` and ordinary aggregates | SQN-4.1 to SQN-4.3, SQN-4.9 | `sqn-having-001`, `sqn-having-002`, `sqn-raw-001` |
+| dev (tracked) | Layer 2 §7.3 | `AGG()` in a scalar subquery of `WHERE` | SQN-2.5, SQN-2.6, SQN-4.8 | `sqn-scalar-001`, `sqn-scalar-002`, `sqn-scalar-007` |
+| dev (tracked) | Layer 2 §7.8 | Set operators and `DISTINCT` rejected over unevaluated measures, valid over values | SQN-5 | `sqn-set-001`, `sqn-measure-003` |
+| dev (tracked) | Layer 2 §13.1 | Returning an unevaluated measure at the top level is left to the engine | SQN-3.4 | `sqn-measure-001` |
+| dev (tracked) | Expression language, window functions | Ranking, offset and aggregate window functions, the listed frames, NULL placement | SQN-6 | `sqn-window-001` to `sqn-window-004` |
 | dev (tracked) | Layer 2 §11.3 | Relationships are informational: the tool writes the join from the predicate and chooses its type | SQJ-1.2, SQJ-4.2 | — |
 | dev (tracked) | Layer 2 §5 | `METRIC()` defines a measure in a query (replaces `TO MEASURE`) | E1-4 (outside the version 1 subset: `EQRY-05`) | — |
 | dev (tracked) | Core §Datasets | A key names each field once; unquoted names compare case-insensitively, so `[email, EMAIL]` is invalid | E0D-3.1, DEV-2 (`E0D-01`) | — |
@@ -47,7 +53,7 @@ Read at `58478883eb6e9e2bd99dacda30a116de0c269cbb` (2026-12-22); latest release 
 |---|---|---|
 | `core-spec/spec.md`, `ossie-schema.json`, `spec.yaml`, `extended_metadata.md` | Implemented, with deviations | Layer 1, section 4.1 and the rows above; the object `source` in 1.7.0 (OSS-5.6, #920); DEV-12 |
 | `core-spec/expression_language.md`, `grammar/` | Implemented, with deviations | E0F; `REGEXP_LIKE` in 1.7.0 (E0F-12, #920); DEV-10 (`MILLISECOND`); the RECOMMENDED and EXPERIMENTAL functions and `TRY_CAST` are outside the subset (E0F-2.6) |
-| `core-spec/relational_semantics.md` | Partly implemented | Layer 2: SQJ; the rest in 1.8.0 (F28) |
+| `core-spec/relational_semantics.md` | Partly implemented | Layer 2: SQJ; SQN (nested queries) and the rest in 1.8.0 (F28) |
 | `core-spec/wide_table_semantics.md` | Implemented except `filters` | Layer 3; `filters` in 1.7.0 (#809) |
 | `core-spec/spec_layers.md` | Not applicable | Informational overview |
 | `compliance/query`, `compliance/wide_table`, `compliance/expressions` | Implemented | Vendored suites (OSS-2.3, OSS-2.4, E0F-9.1); the new scripts `date_time_construction`, `integer_true_division` and `min_max`, and the unskipped `a16`, `a19`, `a20` and `a21`, are vendored with the tracked commit (#920) |
