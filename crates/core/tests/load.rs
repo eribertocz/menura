@@ -1,6 +1,9 @@
 //! `validate`, `load` and `with_state`: PLN-5.3, ARC-5.1, ARC-5.2, CAT-8.6, CAT-8.8, CAT-9.1
 //! and SUM-6.1.8.
 
+mod internal_model;
+
+use internal_model::{internal_model, model_hash};
 use menura_core::{
     CompileErrorContract, CompileErrorDocument, Handle, InputDocument, LoadOptions, load, validate,
     with_state,
@@ -143,7 +146,11 @@ fn arc_5_1_load_returns_a_handle_with_the_load_warnings() {
     assert_eq!(warning_codes(&handle), ["W0D-01"]);
     assert!(handle.catalog_state().is_none());
     assert_eq!(handle.catalog_schema().document_id.snapshot, "sample-001");
-    assert_eq!(handle.model().parts().warnings.len(), 1);
+    let model = internal_model(
+        sample_with_missing_column().as_bytes(),
+        SAMPLE_CATALOG.as_bytes(),
+    );
+    assert_eq!(model.parts().warnings.len(), 1);
 }
 
 #[test]
@@ -277,7 +284,7 @@ fn arc_5_1_with_state_returns_a_new_handle_and_keeps_the_model() {
     let with = with_state(&handle, state.as_bytes());
     assert!(handle.catalog_state().is_none());
     assert!(with.catalog_state().is_some());
-    assert_eq!(handle.model().hash(), with.model().hash());
+    assert_eq!(model_hash(&handle), model_hash(&with));
     let replaced = with_state(&with, b"not json");
     assert!(replaced.catalog_state().is_none());
     assert_eq!(warning_codes(&replaced), ["WCAT-01"]);

@@ -4,8 +4,11 @@
 
 #![cfg(test)]
 
+mod internal_model;
+
+use internal_model::internal_model;
 use menura_core::{Dialect, Handle, LoadOptions, integrity_checks, load};
-use menura_model::internal_model::DiagnosticCode;
+use menura_model::internal_model::{DiagnosticCode, InternalModel};
 
 fn handle(model: &str, catalog_schema: &str) -> Handle {
     load(
@@ -24,29 +27,30 @@ fn temporal_handle() -> Handle {
     )
 }
 
+const SEMI_ADDITIVE_MODEL: &str =
+    include_str!("../../../conformance/models/e0-unusable-population/model.yaml");
+const SEMI_ADDITIVE_SCHEMA: &str =
+    include_str!("../../../conformance/models/e0-unusable-population/catalog-schema.json");
+const TEMPORAL_POPULATION_MODEL: &str =
+    include_str!("../../../conformance/models/val-temporal-unusable-population/model.yaml");
+const TEMPORAL_POPULATION_SCHEMA: &str = include_str!(
+    "../../../conformance/models/val-temporal-unusable-population/catalog-schema.json"
+);
+
 fn semi_additive_handle() -> Handle {
-    handle(
-        include_str!("../../../conformance/models/e0-unusable-population/model.yaml"),
-        include_str!("../../../conformance/models/e0-unusable-population/catalog-schema.json"),
-    )
+    handle(SEMI_ADDITIVE_MODEL, SEMI_ADDITIVE_SCHEMA)
 }
 
 fn temporal_population_handle() -> Handle {
-    handle(
-        include_str!("../../../conformance/models/val-temporal-unusable-population/model.yaml"),
-        include_str!(
-            "../../../conformance/models/val-temporal-unusable-population/catalog-schema.json"
-        ),
-    )
+    handle(TEMPORAL_POPULATION_MODEL, TEMPORAL_POPULATION_SCHEMA)
 }
 
 fn codes(errors: &[DiagnosticCode]) -> Vec<&str> {
     errors.iter().map(DiagnosticCode::as_str).collect()
 }
 
-fn relationship_errors(handle: &Handle) -> Vec<(String, Vec<String>)> {
-    handle
-        .model()
+fn relationship_errors(model: &InternalModel) -> Vec<(String, Vec<String>)> {
+    model
         .parts()
         .relationships
         .iter()
@@ -94,9 +98,11 @@ fn e0h_4_3_only_the_usable_population_and_semi_additive_metric_have_checks() {
 
 #[test]
 fn e0_4_2a_a_semi_additive_metric_that_names_an_unusable_population_is_unusable() {
-    let handle = semi_additive_handle();
-    let errors: Vec<(&str, Vec<&str>)> = handle
-        .model()
+    let model = internal_model(
+        SEMI_ADDITIVE_MODEL.as_bytes(),
+        SEMI_ADDITIVE_SCHEMA.as_bytes(),
+    );
+    let errors: Vec<(&str, Vec<&str>)> = model
         .parts()
         .metrics
         .iter()
@@ -113,11 +119,14 @@ fn e0_4_2a_a_semi_additive_metric_that_names_an_unusable_population_is_unusable(
 }
 
 fn relationship_codes(name: &str) -> Vec<String> {
-    relationship_errors(&temporal_population_handle())
-        .into_iter()
-        .find(|(relationship, _)| relationship == name)
-        .map(|(_, codes)| codes)
-        .unwrap()
+    relationship_errors(&internal_model(
+        TEMPORAL_POPULATION_MODEL.as_bytes(),
+        TEMPORAL_POPULATION_SCHEMA.as_bytes(),
+    ))
+    .into_iter()
+    .find(|(relationship, _)| relationship == name)
+    .map(|(_, codes)| codes)
+    .unwrap()
 }
 
 #[test]

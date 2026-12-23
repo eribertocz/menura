@@ -1,0 +1,278 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "9b59c901cf8643cd30ff7741ee8634d85760712d3fc3def6acf0c48e1d11d79b",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDERED_AT",
+      "definition_hash": "3cb32db646103383867fca50e46b62293609efc548252fbc0ed62b0ea56b777b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "definition_hash": "f4d28ce28a78674f42409ab8e4425d158b87f9f02ccd13b4ae1f5fcf102a3c0d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDER_COUNT_PRIOR_YEAR",
+      "kind": "context",
+      "definition_hash": "9d74d08ca28aeabba48435e86107ac41ef3dd4cd3d2677725f2fc64aed6fe012",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS.ORDER_ID",
+        "metric:ORDER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES",
+      "kind": "base",
+      "definition_hash": "29b011be9cf2fc84099e62461767c14074630ee0e3d572f6e41fc12b769b70ce",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_CHANGE_ON_YEAR",
+      "kind": "derived",
+      "definition_hash": "dee504bce72b52e663bdc8613caf99fc130c619c9d1c885b5e7f967d7ea98415",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES",
+        "metric:SALES_PRIOR_YEAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_PRIOR_MONTH",
+      "kind": "context",
+      "definition_hash": "a704b749bb6e8f4ce816b9be0ac24bb974474e48526f92ac4eb14112e2f44579",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_PRIOR_QUARTER",
+      "kind": "context",
+      "definition_hash": "c825b6282680b4e50fed918511f6d182824563482462e134688d5d37cd5e151c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR",
+      "kind": "context",
+      "definition_hash": "ed2e391aacf890f7c4749898c02e0249b8edf5a4151362cf897206db568e332d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR_AT",
+      "kind": "context",
+      "definition_hash": "50319db799c3c3a2cf7a5790be436e1441e2c63e78a92dbbe38fea0b983b2f1f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDERED_AT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_at"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

@@ -1,0 +1,154 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "c9c1d9712621a638105bcd7a9b5d90fa017c6332e116c0ac71b9e239607d0fe3",
+  "new_model_hash": "8014bd35a73e6de5bdafb03da497391361cced927b7fdbee8d412b81cfbc2420",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_REGION_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_BY_CUSTOMER_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.AMOUNT_SUM",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.SOLD_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_YTD",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.EVERY_REGION",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NORTH_ONLY",
+      "change": "added"
+    }
+  ]
+}

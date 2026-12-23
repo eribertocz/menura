@@ -1,0 +1,221 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-plan-nodes",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "city",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "refund_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "order_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "f512c630ed15f064f8f0ddb7807fff24c19a54cf797c924f4861bea8130bd953",
+    "plan_hash": "d0b325838d065e2157a9347c16b5e2283110483698bbc0e01ea27d827f236ca3",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "city",
+      "model_inputs": [
+        "field:CUSTOMERS.CITY",
+        "relationship:ORDERS_CUSTOMERS",
+        "relationship:REFUNDS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "city"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMERS.CUSTOMERS_REGION_SCOPE",
+        "ORDERS.ORDERS_NOT_VOID"
+      ]
+    },
+    {
+      "output": "refund_total",
+      "model_inputs": [
+        "field:REFUNDS.AMOUNT",
+        "metric:REFUND_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMERS.CUSTOMERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "order_total",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:ORDER_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMERS.CUSTOMERS_REGION_SCOPE",
+        "ORDERS.ORDERS_NOT_VOID"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:REFUNDS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:REFUNDS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of REFUNDS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:CUSTOMERS.customers_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of CUSTOMERS are visible; reaches ORDERS, REFUNDS"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:REFUNDS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship REFUNDS_CUSTOMERS (E5-3.2a)"
+    }
+  ],
+  "warnings": []
+}

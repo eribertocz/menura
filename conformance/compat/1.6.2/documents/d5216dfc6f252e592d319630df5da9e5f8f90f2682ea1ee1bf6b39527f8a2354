@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-12",
+      "message": "the relationships of this path do not lead, one after another, from `from` to `to`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/paths/0"
+      }
+    }
+  ],
+  "warnings": []
+}

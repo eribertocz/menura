@@ -1,0 +1,150 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "sale_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": false
+    },
+    {
+      "name": "sales_average",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "sales_average_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "119d8767715793ce0119379e3b36dd47f6ee1fdc0c0eb21e7b163a7ac8bb05a5",
+    "plan_hash": "90dceb5dd700b5deba17c0c5123a8d2abd82cc1b4aa226e009df1e0a3b553a14",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "sale_date",
+      "model_inputs": [
+        "field:SALES.SALE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_average",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:SALES_AVERAGE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_average_trailing",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "metric:SALES_AVERAGE",
+        "metric:SALES_AVERAGE_TRAILING"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:SALES.SALE_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:SALES.SALE_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:SALES_AVERAGE_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of SALES_AVERAGE over 3 periods of grain month: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": []
+}

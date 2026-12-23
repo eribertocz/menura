@@ -1,0 +1,166 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "e7ad0cdba64a71d2a58f35ce72a4c1c7a081bc6ed0ab12262e4244f8e54342b5",
+  "new_model_hash": "b89825049c4e42340ca263d0a998480b4b663bdbaf02dc0716d45d31737302ec",
+  "changes": [
+    {
+      "object": "dataset:BUDGETS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CALENDAR",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:FISCAL_YEARS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BUDGETS_REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CALENDAR_FISCAL_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CUSTOMERS_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALES_REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SHIP_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:BUDGETS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:BUDGETS.BUDGET_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BUDGETS.REGION_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:CALENDAR.FISCAL_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "field:CALENDAR.MONTH",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:FISCAL_YEARS.FISCAL_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "field:FISCAL_YEARS.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.SHIP_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:REGIONS.NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:REGIONS.REGION_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.REGION_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:BUDGET_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:BUDGET_TOTAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_MINUS_BUDGET",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_SALES",
+      "change": "added"
+    }
+  ]
+}

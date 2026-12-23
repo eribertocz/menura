@@ -1,0 +1,27 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0D-02",
+      "message": "this unique key restates the key at `/semantic_model/0/datasets/0/primary_key`: it names the same fields, in any order",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/unique_keys/1",
+        "line": 14,
+        "column": 13
+      }
+    },
+    {
+      "code": "W0D-02",
+      "message": "this unique key restates the key at `/semantic_model/0/datasets/0/unique_keys/0`: it names the same fields, in any order",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/unique_keys/2",
+        "line": 15,
+        "column": 13
+      }
+    }
+  ]
+}

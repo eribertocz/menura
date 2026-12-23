@@ -1,0 +1,195 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "1cc66577504e22f285728042f2a011f554dc580b0b481262cc9a21abc801e7a3",
+  "datasets": [
+    {
+      "object": "dataset:ACCOUNT_MONTHS",
+      "definition_hash": "3b0b55ef71a6a8b286247503ba26af4054224d38dce9bc71fc2e6211849981cf",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.account_months"
+      ]
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "4f538e20cb3d8b60a3fd6c83eb8fa126369d175d10638e0b9625e0f3b224c1de",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ACCOUNT_MONTHS.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNT_MONTHS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.account_months",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNT_MONTHS.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNT_MONTHS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.account_months",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNT_MONTHS.PERIOD_START",
+      "definition_hash": "05fb915398fdd123e575bd13acedeb5f8ced6691e7bb26ae127c6d284e8e3968",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNT_MONTHS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.account_months",
+          "column": "period_start"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.ACTIVE",
+      "definition_hash": "7a7a787f99df3e3c29357b6fe10c7484d21052057b95ecd0d05cbb4eb0190b97",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "active"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "definition_hash": "f20876bcd5cb513869f20eec86eee7e38f8dbaed8ec54dce7cc57efbb0f1348b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:CUSTOMER_COUNT",
+      "kind": "base",
+      "definition_hash": "623c9b35d32f0476b48d72d0ecffa074dc1b2cf6d475883590b58fd6b2e1b88f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_BALANCE",
+      "kind": "base",
+      "definition_hash": "9ed5b3e3457b0405dd1b24cfaca0a25be5128ed9bedab3e98dbf053f19e6b00c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNT_MONTHS",
+        "field:ACCOUNT_MONTHS.BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.account_months",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

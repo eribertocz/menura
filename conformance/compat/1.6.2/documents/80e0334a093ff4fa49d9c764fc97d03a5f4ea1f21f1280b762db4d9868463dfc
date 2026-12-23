@@ -1,0 +1,227 @@
+{
+  "contract": "menura.model_description",
+  "contract_version": "1.5.0",
+  "model_hash": "d2998692f0020e6d8711e70ce4ddeed57aab6399c3bbffe8e33a3f9835c39d7e",
+  "security_fingerprint": "40f50b18d9e48f1b05cf430ae98450a4adb253a139945516e9f98ffdbebc6cee",
+  "datasets": [
+    {
+      "name": "ORDERS",
+      "fields": [
+        {
+          "reference": "ORDERS.AMOUNT",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "ORDERS.ORDER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "ORDERS.REGION",
+          "logical_type": {
+            "kind": "text"
+          },
+          "is_time": false,
+          "time_grains": []
+        }
+      ],
+      "sql_metrics": [
+        "TOTAL_AMOUNT"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "reference": "TOTAL_AMOUNT",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "ORDERS"
+      ]
+    }
+  ],
+  "ambiguous_paths": [],
+  "capabilities": {
+    "compiler_version": "1.6.2",
+    "slice_version": "1.1.0",
+    "ossie": {
+      "normative": "0.1.1",
+      "tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+      "formats": [
+        "development",
+        "release"
+      ]
+    },
+    "contracts": [
+      {
+        "contract": "menura.audit_record",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.catalog_schema",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.catalog_state",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.compile_error",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.compiled_plan",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.explanation",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.integrity_checks",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.migration_report",
+        "version": "1.0.0"
+      },
+      {
+        "contract": "menura.model_dependencies",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.model_description",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.model_diff",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.query",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.security_context",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.validation_report",
+        "version": "1.2.0"
+      }
+    ],
+    "dialects": [
+      "clickhouse",
+      "duckdb"
+    ],
+    "query_forms": [
+      "sql",
+      "wide_table"
+    ],
+    "extensions": [
+      {
+        "key": "access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "additivity",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "aggregate",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "business",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "derived",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "id",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "populations",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "rankings",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "row_access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "security_context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "window",
+        "versions": [
+          1
+        ]
+      }
+    ],
+    "functions": [
+      "compile",
+      "dependencies",
+      "describe",
+      "diff",
+      "explain",
+      "integrity_checks",
+      "load",
+      "migrate",
+      "validate",
+      "with_state"
+    ],
+    "limits": {
+      "max_identifier_length": 128,
+      "max_decimal_precision": 38
+    }
+  }
+}

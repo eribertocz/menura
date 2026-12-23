@@ -1,0 +1,721 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "a5ec636ab70faf81ecba1c492d6cc391b23533c84bea819f6988ed68907224e3",
+  "datasets": [
+    {
+      "object": "dataset:BONUS",
+      "definition_hash": "7f1aab88063037a9576e700d2fe11a1346cb4906ce87e1cd2a75a7a591dc845a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "hr.bonus"
+      ]
+    },
+    {
+      "object": "dataset:DEPT",
+      "definition_hash": "0608359928524edc3fbdf69e31f8d0a17cace1453dadc2a1a43ac28e67015078",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "hr.dept"
+      ]
+    },
+    {
+      "object": "dataset:EMP",
+      "definition_hash": "b8f256e23581bcbb2f16cdeffc1a654c26e9a380bafb7191d94f70df57d863e2",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "hr.emp"
+      ]
+    },
+    {
+      "object": "dataset:PET",
+      "definition_hash": "df0cd1c3bf8e045af8b51578586c995dd7ed2aed6753c2b1e64ccefbfcd48892",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "hr.pet"
+      ]
+    },
+    {
+      "object": "dataset:SALGRADE",
+      "definition_hash": "7a6b08c837b69c463f771ea6ab16434a5ea803a258c128c4cbffb1ec70dc3bae",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "hr.salgrade"
+      ]
+    },
+    {
+      "object": "dataset:VAULT",
+      "definition_hash": "f7b2b776a8feaa69bfb8d019e677654edf96f81cbb59f0a1a3df4027a75fea7a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "hr.vault"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:BONUS_TO_EMP",
+      "definition_hash": "33299c5a561d0755232b2c26fc6b8ad88909aa8ca1f26b3a7e90caf9e4050ee4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS",
+        "dataset:EMP",
+        "field:BONUS.ENAME",
+        "field:EMP.ENAME"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:DEPT_HEAD",
+      "definition_hash": "bacf71d25a6ca888e5d21998156dce0c811f0b5ddfd514fca27dcbb56661db3f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT",
+        "dataset:EMP",
+        "field:DEPT.HEAD",
+        "field:EMP.EMPNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "head"
+        },
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:EMP_TO_DEPT",
+      "definition_hash": "a4eae9fa816a58c443991679bb7bdd2533efeec87cee5bc173ea6d638308ac10",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT",
+        "dataset:EMP",
+        "field:DEPT.DEPTNO",
+        "field:EMP.DEPTNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:EMP_TO_MANAGER",
+      "definition_hash": "d0fc4ae1349db1368dc1416e731e48f99352b000e48a873c106354cce128eb8a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP",
+        "field:EMP.EMPNO",
+        "field:EMP.MGR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "mgr"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:PET_TO_OWNER",
+      "definition_hash": "45b889e57288b09525c90a760261c3468e91a83a6b9d2726b1845f35eb4984dc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP",
+        "dataset:PET",
+        "field:EMP.EMPNO",
+        "field:PET.EMPNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        },
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:BONUS.COMM",
+      "definition_hash": "c9ae0dc5de60b92f0d7d07bd62d1239fdd0e6d6508d2ab7e0cf9afa91016f926",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "comm"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BONUS.ENAME",
+      "definition_hash": "19acb822a4cf0e7e8216ac6d0da9ed610c6c49e1c9ac2e78d0876b3de9cd495b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BONUS.JOB",
+      "definition_hash": "687ef764960cbd00dcf1f2794b9f36a8f8e3937dcd3201d752c5114c66ac729c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "job"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BONUS.SAL",
+      "definition_hash": "c440f1cb3cb8e85d087d0cadc519eb200e52092ffa7f678ac46f4c47787344a3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "sal"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEPT.DEPTNO",
+      "definition_hash": "4dac847dbd102e7483e720c8687654a93f1b77cd5c5b7a11c269b472276d4a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEPT.DNAME",
+      "definition_hash": "f969fb8c00703ef4ebe50daf21b5cef2a3939f0a76ae242d53f9b7a1c644b203",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "dname"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEPT.HEAD",
+      "definition_hash": "feb4078d5306f5376c278aead90274942e2de138f203c50e85cb90d237eacf7c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "head"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEPT.LOC",
+      "definition_hash": "229adc752bfb7a64f64f39c70c3b7299a942ec3256589a4c2607cfd525c5a628",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.COMM",
+      "definition_hash": "ba71af60dba035c5c217e240607b5986572be31fbda4d17fed4e2fafe2090f16",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "comm"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.DEPTNO",
+      "definition_hash": "4dac847dbd102e7483e720c8687654a93f1b77cd5c5b7a11c269b472276d4a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.EMPNO",
+      "definition_hash": "711d744f2e1fc3a93565454ace70711c1c6b528fad716331d9e4486832e5e338",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "empno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.ENAME",
+      "definition_hash": "19acb822a4cf0e7e8216ac6d0da9ed610c6c49e1c9ac2e78d0876b3de9cd495b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.JOB",
+      "definition_hash": "687ef764960cbd00dcf1f2794b9f36a8f8e3937dcd3201d752c5114c66ac729c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.MGR",
+      "definition_hash": "476213a82775cb58805b231207caa393f29acec7a63b604a4d7128af7867871d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "mgr"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.RATING",
+      "definition_hash": "a944149b01a5e9d8b7c5aeb03b3f4ae38bbd68351ae3201bb7eadaddde35be6a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "rating"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMP.SAL",
+      "definition_hash": "c440f1cb3cb8e85d087d0cadc519eb200e52092ffa7f678ac46f4c47787344a3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PET.AGE",
+      "definition_hash": "1101b85ada7d00437cffcd68aecf5bf3f44e6807765cbbae36c91f8bd7e5a60d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PET"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.pet",
+          "column": "age"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PET.EMPNO",
+      "definition_hash": "bd29f262128c50ad761c1418d9e5886384cfed71708cc2dbd85743e81ddd95b5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PET"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.pet",
+          "column": "empno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PET.PNAME",
+      "definition_hash": "71fcdfcdd958bca0fa984f1c08768580dc03801d378aee19df511a9a03a0437e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PET"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.pet",
+          "column": "pname"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PET.SPECIES",
+      "definition_hash": "f3339e4cb0dbb79849c91561e7f596c0b4500fe3bf741fc7086e15f2f63e9d10",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PET"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.pet",
+          "column": "species"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALGRADE.GRADE",
+      "definition_hash": "349094a584d3e8584e659796922c9f13af86b420bd9ba66791c87e9fda2f44c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALGRADE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.salgrade",
+          "column": "grade"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALGRADE.HISAL",
+      "definition_hash": "db1d62753bf61b2934d87518beefa7970a327456223d4def478cb19bcf1ad9aa",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALGRADE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.salgrade",
+          "column": "hisal"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SALGRADE.LOSAL",
+      "definition_hash": "851dd7a866c883d01164d507faf6bb992c6c32d9a233281f89dbaf76a61cbe03",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALGRADE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.salgrade",
+          "column": "losal"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VAULT.DEPTNO",
+      "definition_hash": "4dac847dbd102e7483e720c8687654a93f1b77cd5c5b7a11c269b472276d4a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VAULT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.vault",
+          "column": "deptno"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:VAULT.VAULT_ID",
+      "definition_hash": "60023af58199261dd410f69cac391cac8ba7d967838041ef07b7fa35fbb77491",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VAULT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.vault",
+          "column": "vault_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BONUS.BONUS_COUNT",
+      "kind": "base",
+      "definition_hash": "f46a076a8d94121717fb596a53ed0f34bcd387094ba2ea8e55d984c20ed22746",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BONUS.SUM_BONUS",
+      "kind": "base",
+      "definition_hash": "6eaa814ab02a54ca13148609a63dbd7e65a4dd388ed0aeedde73290da6d0352a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BONUS",
+        "field:BONUS.COMM"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "comm"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:DEPT.DEPT_COUNT",
+      "kind": "base",
+      "definition_hash": "fcb2164c5f5b779c03a14d390886433318d87c440b7ab77086605e53811c388a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEPT"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:EMP.AVERAGE_SAL",
+      "kind": "base",
+      "definition_hash": "4e4228ce9f41e931185053d0102bfe6fc627c3f586de56c3bf085328eef7e4af",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP",
+        "field:EMP.SAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:EMP.EMP_COUNT",
+      "kind": "base",
+      "definition_hash": "2b28bed2164906e8437ae7bfa8aa0ec43ea9f129382f8aa0511740c62bcc8a1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:EMP.SUM_COMM",
+      "kind": "base",
+      "definition_hash": "ce463647a551b6c291e6c3000becda7f780fcec90e2de49ba32accf5d4cf0e82",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP",
+        "field:EMP.COMM"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "comm"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:EMP.SUM_SAL",
+      "kind": "base",
+      "definition_hash": "dc33749d78e904c9d9e4661b29e86efd8a0ffc34fbb29c6f61f1cc99d1d0d362",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMP",
+        "field:EMP.SAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:PET.PET_COUNT",
+      "kind": "base",
+      "definition_hash": "71bde248ced8615303be8686c133ea52e2794aad274694ea8f671cf40de32911",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PET"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:PET.SUM_AGE",
+      "kind": "base",
+      "definition_hash": "a2ea06a584d747a0adeba3c660c74e514422787b207b692f1d4f2165f26870c8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PET",
+        "field:PET.AGE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.pet",
+          "column": "age"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALGRADE.GRADE_COUNT",
+      "kind": "base",
+      "definition_hash": "9962d68c1ad4f2d92798a6d43e7fce5fe0d3a38ed4796ada21b043b3f2c4ac5e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALGRADE"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:VAULT.VAULT_COUNT",
+      "kind": "base",
+      "definition_hash": "d1c70c73b3448d9a4e9c3657ac79b90284388754f9a88c49657897a3fa235d64",
+      "usable": true,
+      "model_inputs": [
+        "dataset:VAULT"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "EQRY-05",
+      "message": "the SELECT item `AGG(total_amount) + quantity`, which mixes field references with AGG(…) terms, is outside the SQL subset of version 1 (at line 1, column 16)",
+      "location": {
+        "document": "query",
+        "pointer": "/sql"
+      }
+    }
+  ],
+  "warnings": []
+}

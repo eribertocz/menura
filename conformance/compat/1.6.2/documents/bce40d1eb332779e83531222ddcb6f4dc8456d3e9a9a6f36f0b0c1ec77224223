@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-06",
+      "message": "this filter is not valid: it must be boolean, not 128-bit signed integer",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": []
+}

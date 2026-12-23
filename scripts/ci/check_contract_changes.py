@@ -6,13 +6,17 @@ rules of architecture section 3.3: a major bump for a breaking change, and at le
 for any other change. A changed schema must also come with at least one changed example under
 spec/contracts/examples/. A schema deleted since BASE is a major change that no bump can carry.
 
-Every contract is treated as an input, so any narrowing is breaking: a removed member, a new
+The rules are direction-aware (CON-6.3, CON-6.4), with each contract's direction read from the
+contract table of spec/contracts/README.md. For every contract, any narrowing is breaking: a removed member, a new
 required member, a narrowed or new `type`, a narrowed `enum` or `const`, a raised lower bound or
 lowered upper bound, a new or changed `pattern` or `format`, a closed or narrowed
 `additionalProperties`, a removed `anyOf` or `oneOf` branch. Local `$ref` are resolved, so a
 retargeted reference is compared by its target. Every base example, and every document the base
 corpus declares valid, that validates under the base schema must still validate under the head
-schema; one that does not is a breaking change too.
+schema; one that does not is a breaking change too. For an output contract, a minor version may
+only add optional members (and the `$defs` they use): any other change, an enumeration value
+added or a type widened included, is breaking too (scripts/ci/output_contract_changes.py). A
+contract that the table does not list is checked as an input.
 
 Usage: python3 scripts/ci/check_contract_changes.py BASE
 BASE is a commit; the comparison uses the merge base of BASE and HEAD.
@@ -30,6 +34,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from check_contract_corpus import apply  # noqa: E402
 from check_examples import PAIRS  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "scripts" / "ci"))
+
+from consumer_schemas import OUTPUT, directions_of_tree  # noqa: E402
+from output_contract_changes import output_changes  # noqa: E402
 
 SCHEMAS = "spec/contracts/schemas"
 EXAMPLES = "spec/contracts/examples"
@@ -252,9 +261,16 @@ def rejected_documents(name, before, after, base_examples, base_corpus):
     return changes
 
 
-def breaking_changes(name, before, after, base_examples, base_corpus):
-    """Return every breaking change between two versions of a schema: narrowings and rejected documents."""
-    return narrowing_changes(before, after) + rejected_documents(name, before, after, base_examples, base_corpus)
+def breaking_changes(name, before, after, base_examples, base_corpus, direction=None):
+    """Return every breaking change between two versions of a schema, by the contract's direction.
+
+    Narrowings and rejected documents for every contract, and for an output contract every change
+    that is not an optional member (CON-6.4).
+    """
+    changes = narrowing_changes(before, after) + rejected_documents(name, before, after, base_examples, base_corpus)
+    if direction == OUTPUT:
+        changes += [change for change in output_changes(before, after) if change not in changes]
+    return changes
 
 
 def bump_problem(name, before, after, breaking):
@@ -300,7 +316,7 @@ def files_in_tree(directory):
     return {path.name: path.read_text(encoding="utf-8") for path in sorted((ROOT / directory).iterdir()) if path.is_file()}
 
 
-def schema_problems(name, before_text, after_text, documents, changed_examples):
+def schema_problems(name, before_text, after_text, documents, changed_examples, direction=None):
     """Return the problems of one head schema compared with its base version (None when it is new)."""
     try:
         after = json.loads(after_text)
@@ -312,7 +328,7 @@ def schema_problems(name, before_text, after_text, documents, changed_examples):
         before = json.loads(before_text)
         if without_id(before) == without_id(after):
             return []
-        problem = bump_problem(name, before, after, breaking_changes(name, before, after, *documents))
+        problem = bump_problem(name, before, after, breaking_changes(name, before, after, *documents, direction))
         if problem:
             problems.append(problem)
     if not examples_of(name, changed_examples):
@@ -320,9 +336,13 @@ def schema_problems(name, before_text, after_text, documents, changed_examples):
     return problems
 
 
-def find_problems(base_schemas, head_schemas, base_examples, head_examples, base_corpus=None):
-    """Return every problem of the head contracts compared with the base, as messages."""
+def find_problems(base_schemas, head_schemas, base_examples, head_examples, base_corpus=None, directions=None):
+    """Return every problem of the head contracts compared with the base, as messages.
+
+    `directions` maps a schema name to "In" or "Out"; a contract it does not list is an input.
+    """
     problems = []
+    directions = directions or {}
     documents = (base_examples, base_corpus or {})
     changed_examples = {name for name, text in head_examples.items() if base_examples.get(name) != text}
     for file_name in sorted(set(base_schemas) | set(head_schemas)):
@@ -333,7 +353,14 @@ def find_problems(base_schemas, head_schemas, base_examples, head_examples, base
             problems.append(f"{name}: schema deleted, a major change")
             continue
         problems.extend(
-            schema_problems(name, base_schemas.get(file_name), head_schemas[file_name], documents, changed_examples)
+            schema_problems(
+                name,
+                base_schemas.get(file_name),
+                head_schemas[file_name],
+                documents,
+                changed_examples,
+                directions.get(name),
+            )
         )
     return problems
 
@@ -349,6 +376,7 @@ def main(arguments):
         files_at(base, EXAMPLES),
         files_in_tree(EXAMPLES),
         files_at(base, CORPUS),
+        directions_of_tree(ROOT),
     )
     for problem in problems:
         print(problem)

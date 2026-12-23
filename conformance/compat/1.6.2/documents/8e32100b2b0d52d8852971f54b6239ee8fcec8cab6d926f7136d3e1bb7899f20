@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0F-02",
+      "message": "the expression at line 1, column 69 is not accepted: function RANDOM is outside the accepted subset",
+      "location": {
+        "document": "query",
+        "pointer": "/sql"
+      }
+    }
+  ],
+  "warnings": []
+}

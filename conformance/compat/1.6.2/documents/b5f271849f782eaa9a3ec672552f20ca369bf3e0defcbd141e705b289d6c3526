@@ -1,0 +1,42 @@
+version: "0.1.1"
+semantic_model:
+  - name: win_plan_average
+    description: 'Averages over a trailing window (WIN-3.5): the mean of monthly totals is a derived metric over a trailing sum, and a window over an AVG base averages rows; sales by date, with months of different row counts and an empty February'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
+    datasets:
+      - name: sales
+        source: shop.sales
+        primary_key: [sale_id]
+        fields:
+          - name: sale_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sale_id}]}
+          - name: sale_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sale_date}]}
+            dimension: {is_time: true}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+    metrics:
+      - name: sales_total
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(sales.amount)'}]}
+      - name: sales_average
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AVG(sales.amount)'}]}
+      - name: sales_total_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales_total)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "sales_total", "time_dimension": "sales.sale_date", "type": "trailing", "periods": 3, "grain": "month"}}'
+      - name: sales_monthly_mean
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales_total_trailing) / 3'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "derived": {"on_division_by_zero": "null"}}'
+      - name: sales_average_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales_average)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "sales_average", "time_dimension": "sales.sale_date", "type": "trailing", "periods": 3, "grain": "month"}}'

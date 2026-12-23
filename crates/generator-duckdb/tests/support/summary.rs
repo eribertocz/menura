@@ -4,7 +4,8 @@
 use menura_contracts::ContractKind;
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::catalog::{
-    CatalogSchemaContract, CatalogSchemaDocument, Column, Engine, RelationSchema,
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
+    RelationSchema,
 };
 use menura_contracts::types::common::{LogicalType, Token};
 use menura_generator_duckdb::{GenerateError, GeneratedSql};
@@ -131,7 +132,7 @@ fn summary_catalog() -> CatalogSchemaDocument {
                 .collect(),
         })
         .collect();
-    CatalogSchemaDocument {
+    CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
         document_id: Token {
@@ -143,7 +144,7 @@ fn summary_catalog() -> CatalogSchemaDocument {
             version: "1.2.0".to_owned(),
         },
         relations,
-    }
+    })
 }
 
 /// The `Scan` of `dataset` of the summary model that projects `fields`.

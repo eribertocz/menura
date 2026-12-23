@@ -1,0 +1,96 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:next-semi-additive-policy",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "visible_zero_minimum",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "47fbf6de30a6b5d7c7b515f2d007c82ccd469ab0e5010b9974ba34e69ed3c9a8",
+    "plan_hash": "301abb4eaaa03bf6c1863e4df2e954e07f2165a7ae420adff93f9ec19c78fa89",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "visible_zero_minimum",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "metric:VISIBLE_ZERO_MINIMUM"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "region"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

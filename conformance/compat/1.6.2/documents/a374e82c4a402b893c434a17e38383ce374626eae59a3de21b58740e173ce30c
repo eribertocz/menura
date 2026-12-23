@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["orders.status"],"nonportable_extensions":[{"data":{"date_range":{"dimension":"returns.return_date","from":"2026-01-01","to":"2026-01-31"},"namespace":"menura","version":1},"vendor_name":"COMMON"}]},"time_zone":"UTC"}

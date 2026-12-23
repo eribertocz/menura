@@ -3,6 +3,7 @@
 //! The schemas use a small, closed set of regular expressions. Each is matched by a dedicated
 //! function instead of a regular expression engine; a pattern outside the set fails closed.
 
+use crate::deprecation::RemovalVersion;
 use crate::hash::is_lowercase_hex;
 
 /// Matches `text` against one of the known schema patterns.
@@ -13,6 +14,8 @@ pub(crate) fn matches_pattern(pattern: &str, text: &str) -> Option<bool> {
         "^[0-9a-f]{7,40}$" => is_lowercase_hex(text, 7, 40),
         "^(E|W)[A-Z0-9_-]+$" => is_diagnostic_code(text),
         "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" => is_semantic_version(text),
+        // The `removal` of a deprecation warning (CON-6.2): a major version, `MAJOR.0.0`.
+        "^(0|[1-9][0-9]*)\\.0\\.0$" => RemovalVersion::parse(text).is_some(),
         "^([0-9]{4}|[0-9]{4}-Q[1-4]|[0-9]{4}-(0[1-9]|1[0-2])|[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])|[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]))$" => {
             is_period_shape(text)
         }
@@ -264,6 +267,15 @@ mod tests {
         assert_eq!(matches_pattern(code, "E"), Some(false));
         assert_eq!(matches_pattern(code, "Xabc"), Some(false));
         assert_eq!(matches_pattern("^unknown$", "x"), None);
+    }
+
+    #[test]
+    fn con_6_2_removal_version_pattern() {
+        let removal = "^(0|[1-9][0-9]*)\\.0\\.0$";
+        assert_eq!(matches_pattern(removal, "2.0.0"), Some(true));
+        assert_eq!(matches_pattern(removal, "0.0.0"), Some(true));
+        assert_eq!(matches_pattern(removal, "2.1.0"), Some(false));
+        assert_eq!(matches_pattern(removal, "02.0.0"), Some(false));
     }
 
     #[test]

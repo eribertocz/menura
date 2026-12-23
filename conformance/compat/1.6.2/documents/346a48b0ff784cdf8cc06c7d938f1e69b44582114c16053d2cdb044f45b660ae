@@ -1,0 +1,94 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "customer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "d4c6ccab8215758bd0b4c28f2786ab308a90eb80a446fa4608339390114ff9bd",
+    "plan_hash": "2c39e0f4ce05c59886b00003e9dd9d95f86a26e328bada5a0ecf54d9c029e6d7",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "customer_count",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "metric:CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `lines` to `suppliers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/6",
+        "line": 79,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `visits_zones` are not a declared key of `zones`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/9/to_columns",
+        "line": 224,
+        "column": 21
+      }
+    }
+  ]
+}

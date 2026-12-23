@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E2-01",
+      "message": "a time grain or date range applies only to a time field: a field with `is_time: true` whose type is a date or a timestamp",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/time_grains/0"
+      }
+    }
+  ],
+  "warnings": []
+}

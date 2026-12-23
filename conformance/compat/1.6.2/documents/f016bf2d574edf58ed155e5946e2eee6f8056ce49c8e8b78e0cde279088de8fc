@@ -1,0 +1,27 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0B-04",
+      "message": "the member `anchor` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/anchor",
+        "line": 25,
+        "column": 15
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `alias` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/alias",
+        "line": 25,
+        "column": 15
+      }
+    }
+  ],
+  "warnings": []
+}

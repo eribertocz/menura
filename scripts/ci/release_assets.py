@@ -1,8 +1,9 @@
 """Release assets (spec/09-continuous-integration.md CI-2 `release-assets`, rule CON-0.3).
 
-Attaches every `spec/contracts/schemas/*.schema.json` of a release's tag as a release asset,
-replacing an asset of the same name, then lists the release assets and fails if any schema of
-the tag is missing. Assets that are not schemas of the tag are left as they are.
+Attaches every `spec/contracts/schemas/*.schema.json` of a release's tag, and the consumer schema
+of every output contract of the tag (CON-6.4, scripts/ci/consumer_schemas.py), as a release
+asset, replacing an asset of the same name, then lists the release assets and fails if any of
+them is missing. Assets that are not schemas of the tag are left as they are.
 
 Reads the schemas from the tag's tree (the argument), the repository from GITHUB_REPOSITORY,
 the release tag from RELEASE_TAG and a token that can write releases from GITHUB_TOKEN.
@@ -17,6 +18,10 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from consumer_schemas import consumer_schemas  # noqa: E402
 
 SCHEMA_DIRECTORY = pathlib.Path("spec/contracts/schemas")
 SCHEMA_PATTERN = "*.schema.json"
@@ -46,11 +51,12 @@ def missing(release, schemas):
 
 
 def run(release, root):
-    """Attach the schemas of the tree at `root` and check them; returns the exit status."""
+    """Attach the schemas and consumer schemas of the tree at `root` and check them; returns the exit status."""
     schemas = {path.name: path.read_bytes() for path in schema_files(root)}
     if not schemas:
         print(f"no {SCHEMA_PATTERN} under {SCHEMA_DIRECTORY} of the tag", file=sys.stderr)
         return 1
+    schemas.update(consumer_schemas(root))
     attach(release, schemas)
     absent = missing(release, schemas)
     for name in absent:

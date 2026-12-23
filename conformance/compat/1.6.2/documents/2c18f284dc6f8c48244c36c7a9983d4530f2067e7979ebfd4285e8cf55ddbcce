@@ -1,0 +1,395 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "3bb60feb94ccb289c954a392820260b1d27b51af468562f8529947d05d4ff4df",
+  "datasets": [
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "a08b6be101d2292332a5b4985ff3cf082a1b0ec2866ed72de4911d8e2d80d79a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    },
+    {
+      "object": "dataset:MEMBERSHIPS",
+      "definition_hash": "f03b538231cc0bd48e303d422bfbfbde5b79cab07f0bc286ace0dd4b1ee44b24",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.memberships"
+      ]
+    },
+    {
+      "object": "dataset:ROSTER",
+      "definition_hash": "8c184609c39ec660b2e55b13ae47ba89681561b0f22b006a2212ec40ce9523c4",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.roster"
+      ]
+    },
+    {
+      "object": "dataset:STAMPED_MEMBERSHIPS",
+      "definition_hash": "efacdf8982e192e94b733f28a706fc3f18408989d4182c19be28861fb37e0d79",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stamped_memberships"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "definition_hash": "7bdc4bc1bdf02f95900db815f45313bdfaa823f6e47a1797f7ab83e6fb7292ea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERSHIPS.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.memberships",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_FROM",
+      "definition_hash": "956de48ae3f59e5384bb57938e9c62238217d73eca12030cdc48e163f37116c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.memberships",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ROSTER.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ROSTER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.roster",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ROSTER.PERIOD_AT",
+      "definition_hash": "562c7cdab0f6fe4fcd1a0e81e6f8f878d529d2b9d820a2885102c354bcc5b18a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ROSTER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.roster",
+          "column": "period_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMPED_MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamped_memberships",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_FROM",
+      "definition_hash": "3e289e1df34ffcf6456e37546022c36ba997aaa84a79b00418288e8b5dcd0a5e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMPED_MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamped_memberships",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_TO",
+      "definition_hash": "1d92d290b42acd68dbddaa442f6837f0d0ee62bc536cb09a3ff2857600184a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMPED_MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamped_memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:FULL_PERIOD_BALANCE",
+      "kind": "base",
+      "definition_hash": "7f4c3109e0c66cf7b08307f282cad561cf0e7e159ebd35161e246b63e305540e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:MEMBERSHIPS",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERSHIPS.CUSTOMER_ID",
+        "field:MEMBERSHIPS.VALID_FROM",
+        "field:MEMBERSHIPS.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.memberships",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.memberships",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:PERIOD_END_BALANCE",
+      "kind": "base",
+      "definition_hash": "31768d0527e91884eb5cafbd3b40df165add04b7e3d02f7361ecb71920a3c0c4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:MEMBERSHIPS",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERSHIPS.CUSTOMER_ID",
+        "field:MEMBERSHIPS.VALID_FROM",
+        "field:MEMBERSHIPS.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.memberships",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.memberships",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ROSTER_BALANCE",
+      "kind": "base",
+      "definition_hash": "5a222b8a95500e95c4cd0e34d967079327c89c8a2a3cc0d264cc62bc52a45e85",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:ROSTER",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:ROSTER.CUSTOMER_ID",
+        "field:ROSTER.PERIOD_AT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.roster",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.roster",
+          "column": "period_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:STAMPED_BALANCE",
+      "kind": "base",
+      "definition_hash": "3c6226a6ad807a94c4104e2e77207c76b2213a751b00e69a8f8d5012cbe955a5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:STAMPED_MEMBERSHIPS",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+        "field:STAMPED_MEMBERSHIPS.VALID_FROM",
+        "field:STAMPED_MEMBERSHIPS.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.stamped_memberships",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stamped_memberships",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.stamped_memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

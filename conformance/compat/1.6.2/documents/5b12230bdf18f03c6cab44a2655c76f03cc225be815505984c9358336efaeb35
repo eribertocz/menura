@@ -1,0 +1,178 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "431b098260c5ee932bfe22f6842b0a43db3737f34d1fd87934e52c6e4d348383",
+  "new_model_hash": "a9b555c9b3ff92241e26e2ffaaaecf5de79d3ed777a1911fe6d69f27cf59f589",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:DAYS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:REFUNDS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SEGMENTS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_DAYS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_SEGMENTS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:REFUNDS_DAYS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:DAYS.DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "change": "changed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "field:REFUNDS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.REFUND_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.REFUND_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_ROW",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_BILL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_BILL_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_TRAILING",
+      "change": "changed"
+    },
+    {
+      "object": "metric:BILLED_TRAILING_AGAIN",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_TWO_QUARTERS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_YEAR_TO_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BUYERS_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BUYER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:INVOICES_TRAILING",
+      "change": "added"
+    },
+    {
+      "object": "metric:INVOICE_COUNT_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REFUNDED",
+      "change": "added"
+    },
+    {
+      "object": "metric:VISITS_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISITS_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:INVOICES.FROM_APRIL",
+      "change": "removed"
+    }
+  ]
+}

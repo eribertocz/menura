@@ -1,0 +1,118 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "389cbedb7ec8d7476bb43fbf3e168397e3c0669d7513169c79a15b5c6da83e66",
+  "new_model_hash": "b876efbd7c7ca0b8b5b05eee8df7ccb86c4ad4a89d6af1b8c6e46aab2b075e43",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMER_TIERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SEGMENTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:BALANCE_SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "relationship:VISIT_TIER",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LOWEST_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "removed"
+    }
+  ]
+}

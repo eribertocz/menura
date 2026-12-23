@@ -1,0 +1,106 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "f78c24613a7a526e2217648b926953854f4dcbec68ff760deb4028b1b6f1b2b5",
+    "plan_hash": "77223afc6b53da5f6ff8caaa1f073cb879423b4a1a812f06439ff857f85047a1",
+    "security_fingerprint": "fd00720f318cf90862720b5af74410d1c34aa289d567ff4c8a43e5ef93fd2227",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

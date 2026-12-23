@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-05",
+      "message": "extension key on a relationship: `business` is valid only on a dataset or a field or a dataset metric or a metric",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/0/custom_extensions/0/data",
+        "line": 87,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

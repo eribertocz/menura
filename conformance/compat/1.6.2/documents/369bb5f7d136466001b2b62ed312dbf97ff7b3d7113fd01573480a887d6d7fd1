@@ -1,0 +1,1146 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "6940e7d865a01d373094946cd25c8f4a3a9ab1410c8d2c816de71700fc24a687",
+  "datasets": [
+    {
+      "object": "dataset:CALENDAR",
+      "definition_hash": "5944eb6653b52df28f7d4bdbeb0afb422ce84d215811a2216c904dbd9f32c1d9",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.calendar"
+      ]
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8d335623727103b1ec160775bb18e8240ea47b84e5daec6eb472a9a5fa4f1804",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:CUSTOMER_PROFILES",
+      "definition_hash": "300f1c0071f41e7cc95e734cdb87be7ac91529f72947f9933065963d3c735adf",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customer_profiles"
+      ]
+    },
+    {
+      "object": "dataset:DELIVERIES",
+      "definition_hash": "4a9fc3f93aec18e9685f8d224ad714e2e5cbebd57d3e365cd922d654a29716ca",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.deliveries"
+      ]
+    },
+    {
+      "object": "dataset:EMPLOYEES",
+      "definition_hash": "b61f98ebf51e508fc3587fe78d79f75a1e302de1a1b9c4319c33f8f66b212bd1",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.employees"
+      ]
+    },
+    {
+      "object": "dataset:EXCHANGE_RATES",
+      "definition_hash": "28035af7d358f1d2dfe595facb19168589c4c0e26f31c7ad8471e636a0a385ac",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.exchange_rates"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders",
+        "shop.orders_by_day"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_BY_DAY",
+      "definition_hash": "4bffa6fed0d575a93f77bbed5ba2d981ef730d45c6bad861168ddb8c06db7c41",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": [],
+      "sources": [
+        "shop.orders_by_day"
+      ]
+    },
+    {
+      "object": "dataset:PROMOTIONS",
+      "definition_hash": "2f49e6f6686b225dc661479edb9e89a342dc2b3af6c06d6bd0cf927115fa71e3",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.promotions"
+      ]
+    },
+    {
+      "object": "dataset:REGIONS",
+      "definition_hash": "542ee3084992691b5128e2e9c2929ca44d7e81e952ff336d5b451d9a28e97714",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.regions"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "2d9f3ba1820b330d1d7d8ff95d31ced5ed12ffa952294c85e0e5ce6e3c86f0b4",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "object": "dataset:STORE_DAYS",
+      "definition_hash": "3c337a81b59d8060722b1f2bbda95c965925828a35c6b5b1ab60a9c42f66ee57",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.store_days"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:CUSTOMERS_PROFILES",
+      "definition_hash": "8d4521f93fc8355a631392ccabd8dcda3c48d626c7346736029db6aa87459071",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:CUSTOMER_PROFILES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMER_PROFILES.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_profiles",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CUSTOMERS_REGIONS",
+      "definition_hash": "4acbea98f52b6a558aaebc47ff14cb6983e537bf3e2be3d42e9bbb614c847faf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:REGIONS",
+        "field:CUSTOMERS.REGION_ID",
+        "field:REGIONS.REGION_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:DELIVERIES_STORE_DAYS",
+      "definition_hash": "261939c1f411be7f3065483d0c8450de28b7ecc58bcbcb670a644f894ece4404",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DELIVERIES",
+        "dataset:STORE_DAYS",
+        "field:DELIVERIES.DATE_KEY",
+        "field:DELIVERIES.STORE_ID",
+        "field:STORE_DAYS.DATE_KEY",
+        "field:STORE_DAYS.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.deliveries",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.store_days",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:EMPLOYEES_MANAGERS",
+      "definition_hash": "8d9cda8e2fabcb3ce83f8ef6063595c97f304b33e8fbb899f257d541a01ac38a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES",
+        "field:EMPLOYEES.EMPLOYEE_ID",
+        "field:EMPLOYEES.MANAGER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "employee_id"
+        },
+        {
+          "source": "shop.employees",
+          "column": "manager_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:EMPLOYEES_STORES",
+      "definition_hash": "b19572002c18ed9620accf99358ff0b386030f642d64bfa947e5a24676a8aff4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES",
+        "dataset:STORES",
+        "field:EMPLOYEES.STORE_ID",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_BY_DAY_CALENDAR",
+      "definition_hash": "97b256a7f5cac2dc3833e47ba59e79e3e547f010e2676f21e950974a40a5e8c2",
+      "usable": false,
+      "query_error_code": "E_NAME_NOT_FOUND",
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_DAY",
+        "field:CALENDAR.DATE_KEY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "field:ORDERS_BY_DAY.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders_by_day",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_WIDE",
+      "definition_hash": "35469bd66455a946317f22c675d6d387cb61bd13acc3c684111c867153bdbcf5",
+      "usable": false,
+      "query_error_code": "E_NAME_NOT_FOUND",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_ORDER_DATE",
+      "definition_hash": "b5d94cff06cefc5bb321bf1f8981c83b3fc07945774b18e348538fef9c57b23c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DATE_KEY",
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_PROMOTIONS",
+      "definition_hash": "b5dcf4fca326ebb1ca5bf0a27f65ed0f29e4c1b8f639c5099f94cea8b1a06908",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:PROMOTIONS",
+        "field:ORDERS.PROMOTION_CODE",
+        "field:PROMOTIONS.PROMOTION_CODE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "promotion_code"
+        },
+        {
+          "source": "shop.promotions",
+          "column": "promotion_code"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_SHIP_DATE",
+      "definition_hash": "8d1871e0cc368b582daece1937b40e8eee9fc11420c0b34feb70aaa616dae714",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DATE_KEY",
+        "field:ORDERS.SHIP_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "date_key"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ship_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_STORES",
+      "definition_hash": "ff4663ad879adf136858876de8b48ed4c40820ad81da7d7e6ff79907b364f7d8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:ORDERS.STORE_ID",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:STORES_MANAGERS",
+      "definition_hash": "06580f8d4782deeece9ecb9d213110d5a3ae9f490aa5343089ef5889684460b7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES",
+        "dataset:STORES",
+        "field:EMPLOYEES.EMPLOYEE_ID",
+        "field:STORES.MANAGER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "employee_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "manager_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:STORES_REGIONS",
+      "definition_hash": "e23693006ac76f1bb8c57f48e947ae1dec412e9489a1663ebc4c032f2556cfc9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS",
+        "dataset:STORES",
+        "field:REGIONS.REGION_ID",
+        "field:STORES.REGION_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CALENDAR.DATE_KEY",
+      "definition_hash": "dd44875a005714a0b728e3d6776010f4ac378db1173e79b7f55cc010f83aef60",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "date_key"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_NAME",
+      "definition_hash": "860092fb7a5f82efe1763bdfc40bbbd8470c0b1c923441233a856b79c6758966",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION_ID",
+      "definition_hash": "298caab5bd410dba00e199834e0b62df272d1b888bdad874b09fba22664ea128",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_PROFILES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_PROFILES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_profiles",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMER_PROFILES.SEGMENT",
+      "definition_hash": "f20876bcd5cb513869f20eec86eee7e38f8dbaed8ec54dce7cc57efbb0f1348b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_PROFILES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_profiles",
+          "column": "segment"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DELIVERIES.DATE_KEY",
+      "definition_hash": "dd44875a005714a0b728e3d6776010f4ac378db1173e79b7f55cc010f83aef60",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DELIVERIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "date_key"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DELIVERIES.DELIVERY_ID",
+      "definition_hash": "8d5035c04d0ef1c5c468520ffe7d448253eb25f3c556bf16947bff061324521d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DELIVERIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "delivery_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DELIVERIES.PACKAGES",
+      "definition_hash": "185f7b2e0d0c164b8e83c810733c48c6c3c2a1e1d0663aea522a4214f6342503",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DELIVERIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "packages"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DELIVERIES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DELIVERIES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMPLOYEES.EMPLOYEE_ID",
+      "definition_hash": "66ac91d19a4d3f41feebd35b7c62e3f7e4e9f699f19de3003dc74492c4c8aaed",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "employee_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMPLOYEES.EMPLOYEE_NAME",
+      "definition_hash": "6ce862510143b79dc1b540d234d0036940394bad3dcc02342a65c4afd15b5f35",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMPLOYEES.MANAGER_ID",
+      "definition_hash": "606176c9dde37e1daf4963f423b2ee94cfa292494036af34341d58f977a18628",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "manager_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EMPLOYEES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EXCHANGE_RATES.CURRENCY",
+      "definition_hash": "d5ba0e1aa6af6de1640bca83862692fb3fd7ab46c4143f34c61fed7f15fd3539",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EXCHANGE_RATES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.exchange_rates",
+          "column": "currency"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:EXCHANGE_RATES.RATE",
+      "definition_hash": "f43543f77c35559637bc6852117854d75142169899ced5167ddfe0691afd1e44",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EXCHANGE_RATES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.exchange_rates",
+          "column": "rate"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "definition_hash": "8666b8934d9af4715043f7410278ed6fe3b8971953cf87ab92132758220ab7c7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.PROMOTION_CODE",
+      "definition_hash": "e7e8fb3532e14e097caa7da5ae214c090a611dbd9c10e2cd46a2365f21a34824",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "promotion_code"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.SHIP_DATE",
+      "definition_hash": "7f37031339af24eb0a2d9e8450975329761164354e8d5e8e6163c423ff774d96",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ship_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_BY_DAY.AMOUNT",
+      "definition_hash": "9bd2252ec21a0322daa8ff3af0e910c6d87fe6af0a68f8b89a91363e859d87bb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_DAY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders_by_day",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS_BY_DAY.ORDER_DATE",
+      "definition_hash": "8666b8934d9af4715043f7410278ed6fe3b8971953cf87ab92132758220ab7c7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_DAY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders_by_day",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PROMOTIONS.PROMOTION_CODE",
+      "definition_hash": "e7e8fb3532e14e097caa7da5ae214c090a611dbd9c10e2cd46a2365f21a34824",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROMOTIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.promotions",
+          "column": "promotion_code"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PROMOTIONS.PROMOTION_ID",
+      "definition_hash": "34382e8d3d93a07f5f57cf93f09676b04769c0148a237e6003dc57566c9b41b8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROMOTIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.promotions",
+          "column": "promotion_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:PROMOTIONS.PROMOTION_NAME",
+      "definition_hash": "f9acd5ecc0f07c2c0d7b31f1c957a81cc89f6497b65a3722dde6e40a9b0207f9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PROMOTIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.promotions",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REGIONS.REGION_ID",
+      "definition_hash": "298caab5bd410dba00e199834e0b62df272d1b888bdad874b09fba22664ea128",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REGIONS.REGION_NAME",
+      "definition_hash": "014fe1152efe3f0b0e71894cfabb3897d5de73f047d775db3701178ca8821284",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.MANAGER_ID",
+      "definition_hash": "8cea7d1b5e2e86406bb8aeb776ca6d7ba7effe32a05041238133427a801c5442",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "manager_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.REGION_ID",
+      "definition_hash": "298caab5bd410dba00e199834e0b62df272d1b888bdad874b09fba22664ea128",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.STORE_NAME",
+      "definition_hash": "a8121c22e6fb8b0ed6404d1869711efb14d3a712458a4fb45a71d4cac4d3fa01",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORE_DAYS.DATE_KEY",
+      "definition_hash": "dd44875a005714a0b728e3d6776010f4ac378db1173e79b7f55cc010f83aef60",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORE_DAYS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.store_days",
+          "column": "date_key"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORE_DAYS.OPENING_HOURS",
+      "definition_hash": "dccf87ebf23d91725f4fdc3809de2c917b85d3d38a8ad8d78fce316024ecdb55",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORE_DAYS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.store_days",
+          "column": "opening_hours"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORE_DAYS.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORE_DAYS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.store_days",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:EMPLOYEE_COUNT",
+      "kind": "base",
+      "definition_hash": "084872f8bbca15baff76a8567b56ac4ea6d71b00b7d147ee6d8b0e8b029d3240",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EMPLOYEES",
+        "field:EMPLOYEES.EMPLOYEE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.employees",
+          "column": "employee_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_PACKAGES",
+      "kind": "base",
+      "definition_hash": "8e112be2bc7b52b89ab6e271109ad9bd7fe628cd6d504c9496fead2782d93237",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DELIVERIES",
+        "field:DELIVERIES.PACKAGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.deliveries",
+          "column": "packages"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_RATE",
+      "kind": "base",
+      "definition_hash": "654ed92cffee4d5eafcf23cdf76d298059b0973fd4383e9f641d29aec8d9fd06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:EXCHANGE_RATES",
+        "field:EXCHANGE_RATES.RATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.exchange_rates",
+          "column": "rate"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

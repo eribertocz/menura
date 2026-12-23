@@ -1,0 +1,26 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E_DEFERRED_WINDOWED_METRIC",
+      "message": "`windowed_metric_call` cannot be used: the model marks it unusable (E_DEFERRED_WINDOWED_METRIC); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `METRIC(SUM(orders.metric)) OVER (ORDER BY orders.order_id)` cannot be used (E_DEFERRED_WINDOWED_METRIC): E0F-02 at bytes 0..58: window functions are not part of version 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1/expression",
+        "line": 26,
+        "column": 21
+      }
+    }
+  ]
+}

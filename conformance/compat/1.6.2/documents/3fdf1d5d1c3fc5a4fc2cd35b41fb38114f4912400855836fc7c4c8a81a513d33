@@ -1,0 +1,147 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sample",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"C.CUSTOMER_ID\",\n      \"region\" AS \"C.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"C.CUSTOMER_ID\",\n      \"C.REGION\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"CUSTOMER_ID\" = \"C.CUSTOMER_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"C.CUSTOMER_ID\",\n      \"C.REGION\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"C.REGION\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"C.REGION\" AS \"dimension_1\",\n      CAST(COUNT(*) AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"visits\"\n    FROM \"menura_5_aggregate\"\n  ),\n  \"menura_7_sort\" AS (\n    SELECT\n      \"region\",\n      \"visits\"\n    FROM \"menura_6_project\"\n    ORDER BY \"region\" ASC NULLS LAST\n  )\nSELECT\n  \"region\",\n  \"visits\"\nFROM \"menura_7_sort\"\nORDER BY \"region\" ASC NULLS LAST",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "visits",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "a6588c4e373e80d1db11e8bc188d1c6d763ac0aea001e0f9f9ec7b30940f593c",
+    "plan_hash": "60b4023b3d0bb36e5caca2d593b40a00765d5499882454ac8a61c6f256c5c2f3",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:CUSTOMERS_TO_VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visits",
+      "model_inputs": [
+        "metric:VISIT_COUNT",
+        "relationship:CUSTOMERS_TO_VISITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:c",
+      "decision": "left join",
+      "reason": "it follows CUSTOMERS_TO_VISITS toward the one side, forward, and pads c"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:v",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:c",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:v",
+      "decision": "rejected",
+      "reason": "condition not met: the join of c follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of v are never repeated (SQJ-7.2)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relation:c",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `customer_profile` are not a declared key of `profiles`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1/to_columns",
+        "line": 62,
+        "column": 17
+      }
+    }
+  ]
+}

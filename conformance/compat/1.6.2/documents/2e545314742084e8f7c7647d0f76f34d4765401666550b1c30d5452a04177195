@@ -1,0 +1,256 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "8db2c75ed02dadb20ef50c1f21825c40b4ea3ef9dce91c117a79aa1dd4ccb381",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8c77d36ab3db8d6f1b32ca6f155d3853d47e0315b5bbe495a147795f5c664658",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:DEBT",
+      "definition_hash": "4d270aaa70f66a1bfac96db3acd44c1761068d05f3559c0be2e7449c48743d10",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.debt"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:DEBT_CUSTOMERS",
+      "definition_hash": "a4a7e4060010ff174e6ad9a2cf481a28a624de2926d726ecf4a43ad4c917979c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:DEBT",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:DEBT.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CATEGORY",
+      "definition_hash": "e5e4822fce3c40cdc6fc2995e1cdc5adaff55bef6c4d44a83adb2a26ff807233",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "category"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEBT.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEBT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.debt",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEBT.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEBT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DEBT.PERIOD",
+      "definition_hash": "7bdc4bc1bdf02f95900db815f45313bdfaa823f6e47a1797f7ab83e6fb7292ea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DEBT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.debt",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BALANCE_ABOVE_AVERAGE",
+      "kind": "base",
+      "definition_hash": "e712d4bf06bb88b7b197205f6a5b7e18340a366ac85fcbfecf898fe8b2556839",
+      "usable": false,
+      "query_error_code": "E0G-01",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:DEBT",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.VALID_FROM",
+        "field:CUSTOMERS.VALID_TO",
+        "field:DEBT.BALANCE",
+        "field:DEBT.CUSTOMER_ID",
+        "field:DEBT.PERIOD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customers",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.debt",
+          "column": "balance"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:DEBT_BALANCE",
+      "kind": "base",
+      "definition_hash": "c6c5bea5fdb15a0ae4ea6ed3b828407efab559a696e15266838c0620b5a6b22c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:DEBT",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.VALID_FROM",
+        "field:CUSTOMERS.VALID_TO",
+        "field:DEBT.BALANCE",
+        "field:DEBT.CUSTOMER_ID",
+        "field:DEBT.PERIOD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customers",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.debt",
+          "column": "balance"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

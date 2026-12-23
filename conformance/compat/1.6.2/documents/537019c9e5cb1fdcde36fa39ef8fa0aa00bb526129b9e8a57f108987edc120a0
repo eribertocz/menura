@@ -1,0 +1,15 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "ECAT-03",
+      "message": "column `AMOUNT` repeats a column name of relation `shop.orders` after normalization",
+      "location": {
+        "document": "catalog_schema",
+        "pointer": "/relations/0/columns/4/name"
+      }
+    }
+  ],
+  "warnings": []
+}

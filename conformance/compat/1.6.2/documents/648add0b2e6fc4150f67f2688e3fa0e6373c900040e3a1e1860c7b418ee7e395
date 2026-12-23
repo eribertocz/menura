@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["sales.region"],"metrics":[{"alias":"sale_count","metric":"sale_count"}],"nonportable_extensions":[{"data":{"date_range":{"dimension":"sales.sale_date","from":"2026-02-14","to":"2026-01-10"},"namespace":"menura","version":1},"vendor_name":"COMMON"}]},"time_zone":"UTC"}

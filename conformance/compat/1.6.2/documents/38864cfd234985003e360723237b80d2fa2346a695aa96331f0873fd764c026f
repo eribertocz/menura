@@ -1,0 +1,132 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-derived",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"billed\" AS \"BILLED\",\n      \"collected\" AS \"COLLECTED\",\n      \"region_id\" AS \"REGION_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"name\" AS \"INVOICES_REGIONS.NAME\",\n      \"region_id\" AS \"INVOICES_REGIONS.REGION_ID\"\n    FROM \"shop\".\"regions\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"BILLED\",\n      \"COLLECTED\",\n      \"REGION_ID\",\n      \"menura.row_identity\",\n      \"INVOICES_REGIONS.NAME\",\n      \"INVOICES_REGIONS.REGION_ID\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"REGION_ID\" = \"menura_2_scan\".\"INVOICES_REGIONS.REGION_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"BILLED\",\n      \"COLLECTED\",\n      \"REGION_ID\",\n      \"menura.row_identity\",\n      \"INVOICES_REGIONS.NAME\",\n      \"INVOICES_REGIONS.REGION_ID\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"INVOICES_REGIONS.NAME\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"INVOICES_REGIONS.NAME\" AS \"dimension_1\",\n      CAST(SUM(\"COLLECTED\") AS DECIMAL(38,2)) AS \"metric_1_component_1\",\n      CAST(SUM(\"BILLED\") AS DECIMAL(38,2)) AS \"metric_1_component_2\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"name\",\n      CAST(CASE WHEN CAST(\"metric_1_component_2\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_1_component_1\" AS DOUBLE) / CAST(\"metric_1_component_2\" AS DOUBLE) END AS DOUBLE) AS \"collection_rate\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"name\",\n  \"collection_rate\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "name",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "collection_rate",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "13f9c699d6c339fe10dd0c9188f5a17cc8134e386b4150d90596c41dd24060e2",
+    "plan_hash": "c4810f3973c60bb4f44ece807cacf0dec8fc7fdf9320eb7b89ef14238b3aaf78",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "name",
+      "model_inputs": [
+        "field:REGIONS.NAME",
+        "relationship:INVOICES_REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.regions",
+          "column": "name"
+        },
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "collection_rate",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.COLLECTED",
+        "metric:BILLED",
+        "metric:COLLECTED",
+        "metric:COLLECTION_RATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "collected"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:INVOICES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:INVOICES_REGIONS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of INVOICES without a visible match in REGIONS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:INVOICES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship INVOICES_REGIONS (E5-3.2a)"
+    }
+  ],
+  "warnings": []
+}

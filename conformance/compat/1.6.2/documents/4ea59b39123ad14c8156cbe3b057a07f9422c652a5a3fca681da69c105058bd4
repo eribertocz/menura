@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT d.dname, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname HAVING AGG(e.sum_sal) > 1000","time_zone":"UTC"}

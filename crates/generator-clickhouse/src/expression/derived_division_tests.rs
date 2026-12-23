@@ -1,7 +1,9 @@
 //! Golden SQL of `/` and `%` inside a derived metric (E6-4.6, E6-4.6a, DER-3.1).
 
 use crate::catalog_index::CatalogView;
-use menura_contracts::types::catalog::{CatalogSchemaContract, CatalogSchemaDocument, Engine};
+use menura_contracts::types::catalog::{
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Engine,
+};
 use menura_contracts::types::common::{IntegerBits, LogicalType, Token};
 use menura_contracts::{ContractKind, Sha256Hash};
 use menura_model::internal_model::{
@@ -49,7 +51,7 @@ fn empty_model() -> InternalModel {
 }
 
 fn empty_catalog() -> CatalogSchemaDocument {
-    CatalogSchemaDocument {
+    CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
         document_id: Token {
@@ -61,7 +63,7 @@ fn empty_catalog() -> CatalogSchemaDocument {
             version: "24.8.0".to_owned(),
         },
         relations: Vec::new(),
-    }
+    })
 }
 
 /// The SQL of `formula` over `input_schema`, from `origin`, inside the derived metric `metric`

@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `amount`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/3/expression",
+        "line": 20,
+        "column": 25
+      }
+    }
+  ]
+}

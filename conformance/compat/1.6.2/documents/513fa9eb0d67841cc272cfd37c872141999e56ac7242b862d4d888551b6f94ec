@@ -1,0 +1,275 @@
+{
+  "contract": "menura.model_description",
+  "contract_version": "1.5.0",
+  "model_hash": "9770c6e7889818416e02d896123059c195254e91b36aef6fdaee7ece3a9f37aa",
+  "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+  "datasets": [
+    {
+      "name": "BALANCES",
+      "fields": [
+        {
+          "reference": "BALANCES.BALANCE",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "BALANCES.BRANCH",
+          "logical_type": {
+            "kind": "text"
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "BALANCES.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        }
+      ],
+      "sql_metrics": [
+        "TOTAL_BALANCE"
+      ]
+    },
+    {
+      "name": "ORDERS",
+      "fields": [
+        {
+          "reference": "ORDERS.AMOUNT",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "ORDERS.ORDER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "ORDERS.STATUS",
+          "logical_type": {
+            "kind": "text"
+          },
+          "is_time": false,
+          "time_grains": []
+        }
+      ],
+      "sql_metrics": [
+        "TOTAL_AMOUNT"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "reference": "TOTAL_AMOUNT",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "ORDERS"
+      ]
+    },
+    {
+      "reference": "TOTAL_BALANCE",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "BALANCES"
+      ]
+    }
+  ],
+  "ambiguous_paths": [],
+  "capabilities": {
+    "compiler_version": "1.6.2",
+    "slice_version": "1.1.0",
+    "ossie": {
+      "normative": "0.1.1",
+      "tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+      "formats": [
+        "development",
+        "release"
+      ]
+    },
+    "contracts": [
+      {
+        "contract": "menura.audit_record",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.catalog_schema",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.catalog_state",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.compile_error",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.compiled_plan",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.explanation",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.integrity_checks",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.migration_report",
+        "version": "1.0.0"
+      },
+      {
+        "contract": "menura.model_dependencies",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.model_description",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.model_diff",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.query",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.security_context",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.validation_report",
+        "version": "1.2.0"
+      }
+    ],
+    "dialects": [
+      "clickhouse",
+      "duckdb"
+    ],
+    "query_forms": [
+      "sql",
+      "wide_table"
+    ],
+    "extensions": [
+      {
+        "key": "access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "additivity",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "aggregate",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "business",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "derived",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "id",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "populations",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "rankings",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "row_access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "security_context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "window",
+        "versions": [
+          1
+        ]
+      }
+    ],
+    "functions": [
+      "compile",
+      "dependencies",
+      "describe",
+      "diff",
+      "explain",
+      "integrity_checks",
+      "load",
+      "migrate",
+      "validate",
+      "with_state"
+    ],
+    "limits": {
+      "max_identifier_length": 128,
+      "max_decimal_precision": 38
+    }
+  }
+}

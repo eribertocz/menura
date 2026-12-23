@@ -1,0 +1,28 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-46",
+      "message": "the condition of the row policy `large_scope`: an aggregate",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/0/data",
+        "line": 25,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-41",
+      "message": "the dataset `notes` has no `access`; it is inaccessible",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 26,
+        "column": 9
+      }
+    }
+  ]
+}

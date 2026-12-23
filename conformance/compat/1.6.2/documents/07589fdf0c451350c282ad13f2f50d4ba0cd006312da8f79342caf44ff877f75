@@ -1,0 +1,314 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "6940e7d865a01d373094946cd25c8f4a3a9ab1410c8d2c816de71700fc24a687",
+  "new_model_hash": "e642e10c42fb0b081fd01ec4c014786695beefdb5c75b7d6e178518c8a68206d",
+  "changes": [
+    {
+      "object": "dataset:CALENDAR",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMER_PROFILES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:DELIVERIES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:EMPLOYEES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:EXCHANGE_RATES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS_BY_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:PROMOTIONS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:STORE_DAYS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CUSTOMERS_PROFILES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CUSTOMERS_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:DELIVERIES_STORE_DAYS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:EMPLOYEES_MANAGERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:EMPLOYEES_STORES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_BY_DAY_CALENDAR",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_WIDE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_PROMOTIONS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_SHIP_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_SUPPLIERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:STORES_MANAGERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:STORES_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CALENDAR.DATE_KEY",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_PROFILES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_PROFILES.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:DELIVERIES.DATE_KEY",
+      "change": "removed"
+    },
+    {
+      "object": "field:DELIVERIES.DELIVERY_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:DELIVERIES.PACKAGES",
+      "change": "removed"
+    },
+    {
+      "object": "field:DELIVERIES.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMPLOYEES.EMPLOYEE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMPLOYEES.EMPLOYEE_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMPLOYEES.MANAGER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:EMPLOYEES.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:EXCHANGE_RATES.CURRENCY",
+      "change": "removed"
+    },
+    {
+      "object": "field:EXCHANGE_RATES.RATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.PROMOTION_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.SHIP_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.SUPPLIER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_DAY.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS_BY_DAY.ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:PROMOTIONS.PROMOTION_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "field:PROMOTIONS.PROMOTION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:PROMOTIONS.PROMOTION_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:REGIONS.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:REGIONS.REGION_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.MANAGER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:STORES.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.STORE_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORE_DAYS.DATE_KEY",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORE_DAYS.OPENING_HOURS",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORE_DAYS.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SUPPLIERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:EMPLOYEE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_TOTAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_PACKAGES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_RATE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:STORES.STORE_REGION",
+      "change": "added"
+    },
+    {
+      "object": "policy:SUPPLIERS.SUPPLIER_REGION",
+      "change": "added"
+    }
+  ]
+}

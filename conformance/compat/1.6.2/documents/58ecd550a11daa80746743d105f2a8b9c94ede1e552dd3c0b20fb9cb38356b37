@@ -1,0 +1,88 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-references-query-source",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"status\" AS \"STATUS\"\n    FROM (SELECT order_id, status, amount FROM shop.orders WHERE status <> 'DROP'\n    )\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"STATUS\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"status\",\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"status\",\n  \"total_amount\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "850105b4c8810e91da0fa806a943b7206acf6ec77d4ba292bdcf216af26ac3d5",
+    "plan_hash": "71c01e9d302a18bc7d3fc2787ee46f3dd760ca185a0e1dbd1054512df7bf21e2",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:OPEN_ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "SELECT order_id, status, amount FROM shop.orders WHERE status <> 'DROP'",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:OPEN_ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "SELECT order_id, status, amount FROM shop.orders WHERE status <> 'DROP'",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

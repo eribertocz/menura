@@ -6,8 +6,12 @@ mod entries;
 mod location;
 mod namespace;
 
-use menura_contracts::types::compiled_plan::{CompileErrorContract, CompileErrorDocument};
-use menura_contracts::types::migration_report::{MigrationReportContract, MigrationReportDocument};
+use menura_contracts::types::compiled_plan::{
+    CompileErrorContract, CompileErrorDocument, CompileErrorMembers,
+};
+use menura_contracts::types::migration_report::{
+    MigrationReportContract, MigrationReportDocument, MigrationReportMembers,
+};
 use menura_contracts::{ContractKind, FORMER_NAMESPACE};
 use menura_e0_load::{LoadRejection, read_model_tree};
 
@@ -48,18 +52,22 @@ pub fn migrate(
     options: &LoadOptions,
 ) -> Result<MigrationReportDocument, CompileErrorDocument> {
     let mut tree = read_model_tree(model, options.ossie_format).map_err(
-        |LoadRejection { errors, warnings }| CompileErrorDocument {
-            contract: CompileErrorContract::CompileError,
-            contract_version: ContractKind::CompileError.latest_version(),
-            errors,
-            warnings,
+        |LoadRejection { errors, warnings }| {
+            CompileErrorDocument::from(CompileErrorMembers {
+                contract: CompileErrorContract::CompileError,
+                contract_version: ContractKind::CompileError.latest_version(),
+                errors,
+                warnings,
+            })
         },
     )?;
-    let producer = producer().map_err(|error| CompileErrorDocument {
-        contract: CompileErrorContract::CompileError,
-        contract_version: ContractKind::CompileError.latest_version(),
-        errors: vec![Stop::from(error).into_diagnostic()],
-        warnings: Vec::new(),
+    let producer = producer().map_err(|error| {
+        CompileErrorDocument::from(CompileErrorMembers {
+            contract: CompileErrorContract::CompileError,
+            contract_version: ContractKind::CompileError.latest_version(),
+            errors: vec![Stop::from(error).into_diagnostic()],
+            warnings: Vec::new(),
+        })
     })?;
     let mut changes = Vec::new();
     if options.namespace != FORMER_NAMESPACE {
@@ -73,11 +81,11 @@ pub fn migrate(
         }
     }
     changes.sort_by(|(earlier, _), (later, _)| earlier.cmp(later));
-    Ok(MigrationReportDocument {
+    Ok(MigrationReportDocument::from(MigrationReportMembers {
         contract: MigrationReportContract::MigrationReport,
         contract_version: ContractKind::MigrationReport.latest_version(),
         producer,
         changes: changes.into_iter().map(|(_, change)| change).collect(),
         model: tree,
-    })
+    }))
 }

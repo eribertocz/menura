@@ -1,0 +1,106 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation-keys",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "ticket_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "20637486973df883991eeea3aad1d2a2b4b7a0abd83a515acbb61d2d27ca1c98",
+    "plan_hash": "178182b6c1ce59c84490840cf85696f770ddf6407746b04ff06f06434e212a2c",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "ticket_count",
+      "model_inputs": [
+        "field:TICKETS.TICKET_ID",
+        "metric:TICKET_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "ticket_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:DESKS.desks_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of DESKS are visible; reaches TICKETS"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:QUEUES.queues_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of QUEUES are visible; reaches TICKETS"
+    }
+  ],
+  "warnings": []
+}

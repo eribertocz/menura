@@ -2,7 +2,8 @@
 
 use menura_contracts::ContractVersion;
 use menura_contracts::types::catalog::{
-    CatalogSchemaContract, CatalogSchemaDocument, Column, Engine, RelationSchema,
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
+    RelationSchema,
 };
 use menura_contracts::types::common::{LogicalType, Token};
 
@@ -27,7 +28,7 @@ fn relation(source: &str, columns: Vec<Column>) -> RelationSchema {
 /// `shop.orders` twice (the first one with `Order_Id` twice in two spellings), then
 /// `shop.customers`.
 fn catalog() -> CatalogSchemaDocument {
-    CatalogSchemaDocument {
+    CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractVersion {
             major: 1,
@@ -55,6 +56,7 @@ fn catalog() -> CatalogSchemaDocument {
             relation("shop.customers", vec![column("CUSTOMER_ID", "INTEGER")]),
         ],
     }
+    .into()
 }
 
 #[test]

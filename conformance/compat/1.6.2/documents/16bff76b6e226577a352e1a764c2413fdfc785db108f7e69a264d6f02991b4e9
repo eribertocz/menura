@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0C-85",
+      "message": "the field has a `business.unit`, but its logical type text is not of kind integer, decimal or float",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/fields/2/custom_extensions/0/data",
+        "line": 49,
+        "column": 23
+      }
+    }
+  ],
+  "warnings": []
+}

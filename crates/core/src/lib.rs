@@ -6,6 +6,33 @@
 //! writes. Their inputs are the contract documents as bytes; their outputs are
 //! contract documents and the immutable [`Handle`] (ARC-5.1).
 //!
+//! # Supported surface
+//!
+//! The supported Rust surface of Menura is the set of items this crate exports at its root
+//! (CON-6.6), and nothing else: every other public item of any crate is internal and may change
+//! in any release. No item of the surface exposes the internal model. A change that breaks an
+//! item of the surface is made only in a Menura major version. The items are:
+//!
+//! - Functions: [`validate`], [`load`], [`with_state`], [`compile`], [`explain`], [`describe`],
+//!   [`integrity_checks`], [`dependencies`], [`diff`], [`migrate`], [`build_producer`],
+//!   [`audit_record_json`], [`dependencies_json`], [`description_json`], [`diff_json`],
+//!   [`document_json`], [`integrity_checks_json`], [`migration_report_json`], [`plan_json`],
+//!   [`check_audit_record`], [`parse_compile_options`], [`parse_dialect`] and
+//!   [`parse_load_options`].
+//! - Handle, options and results: [`Handle`], [`LoadOptions`], [`LoadOptionsError`],
+//!   [`CompileOptions`], [`CompileOptionsError`], [`Compilation`], [`CompileResult`],
+//!   [`DescribeResult`] and [`OutputError`].
+//! - Contract documents and their parts: [`AuditRecordDocument`], [`OssieFormat`],
+//!   [`CatalogSchemaDocument`], [`CatalogStateDocument`], [`Dialect`], [`CompileErrorContract`],
+//!   [`CompileErrorDocument`], [`CompiledPlanDocument`], [`Diagnostic`], [`DiagnosticLocation`],
+//!   [`FilterOperator`], [`FilterTerm`], [`InputDocument`], [`ChangeKind`],
+//!   [`ElementDependencies`], [`MetricDependencies`], [`ModelChange`],
+//!   [`ModelDependenciesDocument`], [`ModelDiffDocument`], [`AiContext`], [`AmbiguousPath`],
+//!   [`DescribedDataset`], [`DescribedField`], [`DescribedMetric`], [`IntegrityChecksDocument`],
+//!   [`MetricKind`], [`ModelDescriptionDocument`], [`MigrationChange`],
+//!   [`MigrationReportDocument`] and [`MigrationRule`].
+//! - Command-line usage: [`Argument`], [`CommandName`], [`UsageError`] and [`UsageReason`].
+//!
 //! # Example
 //!
 //! ```
@@ -76,7 +103,6 @@ pub use menura_contracts::types::descriptions::{
 pub use menura_contracts::types::migration_report::{
     MigrationChange, MigrationReportDocument, MigrationRule,
 };
-pub use menura_model::internal_model::InternalModel;
 pub use migrate::migrate;
 pub use producer::build_producer;
 pub use usage::{

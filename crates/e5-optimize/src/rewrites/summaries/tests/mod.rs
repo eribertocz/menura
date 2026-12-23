@@ -16,7 +16,8 @@ pub(super) use plans::{
 
 use menura_contracts::Sha256Hash;
 use menura_contracts::types::catalog::{
-    CatalogSchemaContract, CatalogSchemaDocument, Column, Engine, RelationSchema,
+    CatalogSchemaContract, CatalogSchemaDocument, CatalogSchemaMembers, Column, Engine,
+    RelationSchema,
 };
 use menura_contracts::types::common::{FloatBits, Grain, IntegerBits, LogicalType, Token};
 use menura_contracts::{ContractKind, types::common::TimestampPrecision};
@@ -241,7 +242,7 @@ pub(super) fn schema() -> CatalogSchemaDocument {
                 .collect(),
         })
         .collect();
-    CatalogSchemaDocument {
+    CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
         document_id: Token {
@@ -253,7 +254,7 @@ pub(super) fn schema() -> CatalogSchemaDocument {
             version: "1.2.0".to_owned(),
         },
         relations,
-    }
+    })
 }
 
 pub(super) fn at() -> QueryLocation {

@@ -1,0 +1,342 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "e642e10c42fb0b081fd01ec4c014786695beefdb5c75b7d6e178518c8a68206d",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "e27bba632ee08629f2a20615f99bbf76391aa4e6a5853f50e881ef7bd0c976d4",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "a0144f131e6929ea27959bab15db7bf0a1169af7e906f7e3e3710ff4f5e419b1",
+      "usable": true,
+      "model_inputs": [
+        "field:STORES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORE_REGION"
+      ],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "definition_hash": "f1906f2d2eee95963372450526ecf48c00565adba2461141f51e54c54436b2d8",
+      "usable": true,
+      "model_inputs": [
+        "field:SUPPLIERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIER_REGION"
+      ],
+      "sources": [
+        "shop.suppliers"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDERS_STORES",
+      "definition_hash": "ff4663ad879adf136858876de8b48ed4c40820ad81da7d7e6ff79907b364f7d8",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:ORDERS.STORE_ID",
+        "field:STORES.REGION",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_SUPPLIERS",
+      "definition_hash": "89e4250db08af850e2a07f93d61bafd9eb9e0c4422f31581f507bb2168199e7d",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:SUPPLIERS",
+        "field:ORDERS.REGION",
+        "field:ORDERS.SUPPLIER_ID",
+        "field:SUPPLIERS.REGION",
+        "field:SUPPLIERS.SUPPLIER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "supplier_id"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "22823a44e62e6b46b8ae8d5866935992beb424f81779177eaefa8bd45535dc10",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "d889b6c44b50ba8125387ded4a11b580cc57043a0fae76a99ac7a66edac49f9f",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "262645428f48dc4abbac82df64857926162a4baa26257cd36728609374c8e4cd",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "definition_hash": "936c6643aa8e3371fe50cc16ba2960fec6cb98c8fdbdd9206f78fb0a3a83674c",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.SUPPLIER_ID",
+      "definition_hash": "7db99b5057f0d256b8241d1b94ef9235dfd9cbce3f7ef83ca57f822c4f0a8911",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORE_REGION"
+      ]
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "STORES.STORE_REGION"
+      ]
+    },
+    {
+      "object": "field:SUPPLIERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIER_REGION"
+      ]
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "definition_hash": "bc928a9e0698793e474eb4e66b2878b0e11e8a2868bcf3f0665ddfabc3d111a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        },
+        {
+          "source": "shop.suppliers",
+          "column": "supplier_id"
+        }
+      ],
+      "security_policies": [
+        "SUPPLIERS.SUPPLIER_REGION"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDER_TOTAL",
+      "kind": "base",
+      "definition_hash": "f77ace7cf979272b3c4fb6a9a9ea1a0288246fbabce5e25dc766a700cd61bd2b",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:STORES.STORE_REGION",
+      "definition_hash": "87a7afbcac4768bb638f86ae06cf3c8859eb6d689b238ef8cf8157006619600b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SUPPLIERS.SUPPLIER_REGION",
+      "definition_hash": "14305362b2968c8ffade3f7be33d6dafabc2f6175ffc56bf25cb74a0d6660fbe",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SUPPLIERS",
+        "field:SUPPLIERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.suppliers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

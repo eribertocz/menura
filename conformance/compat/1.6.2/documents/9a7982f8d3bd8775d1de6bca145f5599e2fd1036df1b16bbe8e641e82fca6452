@@ -1,0 +1,111 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "e0_references_catalog_columns",
+        "description": "Model whose catalog spells a column in mixed case, read with regular and delimited references",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"analyst\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "payments",
+            "source": "shop.payments",
+            "primary_key": [
+              "payment_id"
+            ],
+            "fields": [
+              {
+                "name": "payment_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "payment_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "amount_regular",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "amount"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "amount_exact",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "\"Amount\""
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "amount_lower",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "\"amount\""
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "total_regular",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(payments.amount_regular)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total_exact",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(payments.amount_exact)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

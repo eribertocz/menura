@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0B-07",
+      "message": "the document has no semantic model to load",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model",
+        "line": 2,
+        "column": 17
+      }
+    }
+  ],
+  "warnings": []
+}

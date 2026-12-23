@@ -123,7 +123,7 @@ fn cat_3_catalog_schema_errors() {
     assert_eq!(admit(contract, &bad_precision), Err(AdmissionCode::Ecat01));
     let not_json = contract.parse_json("{\"contract\":").expect_err("not JSON");
     assert_eq!(not_json.code, AdmissionCode::Ecat01);
-    assert_eq!(not_json.line_column, Some((1, 12)));
+    assert_eq!(not_json.line_column, Some((1, 13)));
 }
 
 #[test]

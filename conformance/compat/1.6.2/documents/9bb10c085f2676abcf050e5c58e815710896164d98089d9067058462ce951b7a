@@ -1,0 +1,118 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "b082ef42aadecaf3484c3736615e2a1f4758599a78de8462815e6f4e3a66cc38",
+  "new_model_hash": "ed473b73ef85a0a7653ef44e3f0293c6cb8a2271beab756375441c7bd73ab54c",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:RETURNS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PLACED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BUYERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:BUYERS_YTD",
+      "change": "added"
+    },
+    {
+      "object": "metric:NET_SALES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NET_SALES_SHARE_OF_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT_SHARE_OF_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REFUNDS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_MTD",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_PLACED_YTD",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_QTD",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION_TOO",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_YTD",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NOT_VOID",
+      "change": "removed"
+    }
+  ]
+}

@@ -94,9 +94,10 @@ impl Handle {
         }
     }
 
-    /// The internal model (E0H).
+    /// The internal model (E0H). Crate-private: no item of the supported surface exposes the
+    /// internal model (CON-6.6).
     #[must_use]
-    pub fn model(&self) -> &InternalModel {
+    pub(crate) fn model(&self) -> &InternalModel {
         &self.loaded.model
     }
 

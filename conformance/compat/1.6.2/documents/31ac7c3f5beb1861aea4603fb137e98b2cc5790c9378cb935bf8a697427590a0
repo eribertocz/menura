@@ -1,0 +1,225 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:ctx-share",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"status\" AS \"STATUS\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND (\"STATUS\" <> 'void')\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"region\" AS \"ORDERS_CUSTOMERS.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.REGION\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_5_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.REGION\"\n    FROM \"menura_4_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"ORDERS_CUSTOMERS.REGION\", \"STATUS\", \"menura.row_identity\") = 1\n  ),\n  \"menura_6_aggregate\" AS (\n    SELECT\n      \"ORDERS_CUSTOMERS.REGION\" AS \"dimension_1\",\n      \"STATUS\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_5_deduplicate\"\n    GROUP BY 1, 2\n  ),\n  \"menura_7_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"status\" AS \"STATUS\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_8_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\"\n    FROM \"menura_7_scan\"\n    WHERE TRUE AND (\"STATUS\" <> 'void')\n  ),\n  \"menura_9_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"region\" AS \"ORDERS_CUSTOMERS.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_10_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.REGION\"\n    FROM \"menura_8_filter\"\n    LEFT JOIN \"menura_9_scan\" ON \"menura_8_filter\".\"CUSTOMER_ID\" = \"menura_9_scan\".\"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_11_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.REGION\"\n    FROM \"menura_10_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"ORDERS_CUSTOMERS.REGION\", \"menura.row_identity\") = 1\n  ),\n  \"menura_12_aggregate\" AS (\n    SELECT\n      \"ORDERS_CUSTOMERS.REGION\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_11_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_13_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_12_aggregate\"\n  ),\n  \"menura_14_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"dimension_2\" AS \"dimension_2\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_6_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_13_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_15_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"dimension_2\" AS \"status\",\n      \"metric_1_component_1\" AS \"sales\",\n      CAST(CASE WHEN CAST(\"context_1_component_1\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_2_component_1\" AS DOUBLE) / CAST(\"context_1_component_1\" AS DOUBLE) END AS DOUBLE) AS \"sales_share_in_region\"\n    FROM \"menura_14_lookup\"\n  )\nSELECT\n  \"region\",\n  \"status\",\n  \"sales\",\n  \"sales_share_in_region\"\nFROM \"menura_15_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_share_in_region",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "02328540c1861e14953a756816a8881422161c11ff0d1018685df6ff354e6513",
+    "plan_hash": "67e4734c497572b492acf49807a085ad690034747aef2eb38548ff945e25c269",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "output": "sales_share_in_region",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_SHARE_IN_REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_SHARE_IN_REGION",
+      "decision": "context query",
+      "reason": "share_of_total of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": []
+}

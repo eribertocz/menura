@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.2.0",
+  "errors": [
+    {
+      "code": "E0A-05",
+      "message": "no scalar constructor for the tag !!python/object:os.system",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 4,
+        "column": 18
+      }
+    }
+  ],
+  "warnings": []
+}

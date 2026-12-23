@@ -1,0 +1,75 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:next-semi-additive",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "peak_stock",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "1ac5f1dae09c91b3c422ddc80a8fd72d6f2c3f4ad4a684ea01c0e7173f7f243a",
+    "plan_hash": "14f4ed48002b192418c37a45d34013cd3964959d0d04e3e99cf33feb2b7f32a3",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "peak_stock",
+      "model_inputs": [
+        "field:STOCK.PRODUCT",
+        "field:STOCK.QUANTITY",
+        "field:STOCK.WAREHOUSE",
+        "metric:PEAK_STOCK"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stock",
+          "column": "product"
+        },
+        {
+          "source": "shop.stock",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.stock",
+          "column": "warehouse"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

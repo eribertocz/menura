@@ -1,0 +1,142 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "1ff0a2e1712368386affa867ab5dd6673d8ee4f8ac5b06ed98c0a1806f2244d4",
+  "datasets": [
+    {
+      "object": "dataset:INVOICES",
+      "definition_hash": "e9423c000991b908b9f902d9c6e01090b8e528ab73df04add6e1f8a51b7a6af1",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.invoices"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:INVOICES.BILLED",
+      "definition_hash": "785e47be088d1747ec5a2c753f36ae8a7a7423c154862bb4094d939b3ed604cf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.BILLED_METRIC",
+      "definition_hash": "d65dbe30dadff492642f0b0b852f12fb77425b079de25ce6ccf14d4091e47f26",
+      "usable": false,
+      "query_error_code": "E0F-02",
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "definition_hash": "440ff40faf45ab8aba5d23b505c2e0f9ef2ed623133aa024368770ceaffb0aea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BILLED_TWICE",
+      "kind": "base",
+      "definition_hash": "e2f248c218856f99da7a0fbc89df19dc1c67ae7bc8ccfce4c9153e9d8d9e7ef8",
+      "usable": false,
+      "query_error_code": "E0C-37",
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "metric:TOTAL_BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_BILLED",
+      "kind": "base",
+      "definition_hash": "a9ae7edb330218a2de28f3d73198966a1cf04f0cd36801b12e994a8e690d7d38",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TWICE_SHARE",
+      "kind": "derived",
+      "definition_hash": "c96c7488d4aecd9434524a60ba5b14d7ac9f7806410acf0debe1c7bab3336bed",
+      "usable": false,
+      "query_error_code": "E0C-37",
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "metric:BILLED_TWICE",
+        "metric:TOTAL_BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

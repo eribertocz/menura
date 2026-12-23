@@ -1,0 +1,65 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.5.0",
+  "producer": {
+    "compiler_version": "1.6.2",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "c964cb7114b843a04ddc38ee2bf9f1e40244570a",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-security",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "note_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "a33ab9608298f6ca322ab63447fcb1d2c1c6e004f1428f951a02a798a87e8700",
+    "plan_hash": "a3bd374ff39152fc14f909520739017a6e832e6123f4fdc10f3d05fbb4b6a218",
+    "security_fingerprint": "40f50b18d9e48f1b05cf430ae98450a4adb253a139945516e9f98ffdbebc6cee",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "note_count",
+      "model_inputs": [
+        "field:NOTES.NOTE_ID",
+        "metric:NOTE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "note_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are read as authenticated",
+      "reason": "grant_authenticated_to_all is true"
+    }
+  ],
+  "warnings": []
+}

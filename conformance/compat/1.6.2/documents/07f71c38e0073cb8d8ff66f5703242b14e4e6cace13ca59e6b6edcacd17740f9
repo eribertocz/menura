@@ -1,0 +1,36 @@
+version: "0.3.0.dev0"
+name: val_temporal_cardinality
+description: Development-line model whose temporal relationship declares cardinality OneToMany (E0C-73)
+datasets:
+  - name: sales
+    source: shop.sales
+    primary_key: [sale_id]
+    fields:
+      - name: sale_id
+        expression: {sql: sale_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: sold_on
+        expression: {sql: sold_on}
+  - name: customer_versions
+    source: shop.customer_versions
+    fields:
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: valid_from
+        expression: {sql: valid_from}
+      - name: valid_to
+        expression: {sql: valid_to}
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, populations: [{name: customer_history, mode: validity, entity: [customer_id], valid_from: valid_from, valid_to: valid_to, partial_period: any_day}]}
+relationships:
+  - name: sale_customer
+    from: sales
+    to: customer_versions
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: OneToMany
+    nonportable_extensions:
+      - vendor_name: COMMON
+        data: {namespace: menura, version: 1, temporal: {from_time: sold_on, population: customer_history}}
