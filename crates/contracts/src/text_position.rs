@@ -117,7 +117,7 @@ mod tests {
     fn pln_5_5_column_0_is_never_written() {
         for text in ["", "\n", "{\n", "{\"a\": \"x\ny\"}", "[1,\n\n", "\n\n x"] {
             let (line, column) = position(text);
-            assert!(line >= 1 && column >= 1, "{text:?}: {line}:{column}");
+            assert!(line.min(column) >= 1, "{text:?}: {line}:{column}");
         }
     }
 

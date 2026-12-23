@@ -41,14 +41,10 @@ impl RemovalVersion {
     /// Reads `MAJOR.0.0`, with no leading zero in `MAJOR`; `None` for any other text.
     #[must_use]
     pub fn parse(text: &str) -> Option<Self> {
-        let major = text.strip_suffix(".0.0")?;
-        let well_formed = !major.is_empty()
-            && major.bytes().all(|byte| byte.is_ascii_digit())
-            && (major == "0" || !major.starts_with('0'));
-        well_formed
-            .then(|| major.parse().ok())
-            .flatten()
-            .map(|major| Self { major })
+        let written = text.strip_suffix(".0.0")?;
+        let major: u16 = written.parse().ok()?;
+        // Written back, the number is the text only without a sign or a leading zero.
+        (major.to_string() == written).then_some(Self { major })
     }
 }
 
@@ -108,7 +104,7 @@ mod tests {
             serde_json::to_string(&REMOVAL_IN_MENURA_2).unwrap(),
             "\"2.0.0\""
         );
-        for text in ["2.0.1", "2.1.0", "02.0.0", "2", ".0.0", "x.0.0"] {
+        for text in ["2.0.1", "2.1.0", "02.0.0", "+2.0.0", "2", ".0.0", "x.0.0"] {
             assert!(RemovalVersion::parse(text).is_none(), "{text}");
         }
         assert_eq!(
