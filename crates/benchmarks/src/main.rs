@@ -9,7 +9,7 @@
 //! - `scenario <name> <compilations>`: one scenario, run under Callgrind by the two commands
 //!   above.
 //! - `sweep`: the model-size sweep of R8, one Callgrind process per size, with the checks of
-//!   R9 and the reports of R12 and R14.
+//!   R9 and R12 and the report of R14.
 //! - `memory`: two native processes per size and R11 on their peak memory: the one that only
 //!   loads is checked, the one that makes every call is reported.
 //! - `sweep-run <f>` and `load-run <f>`: the process of one size, run by the two commands

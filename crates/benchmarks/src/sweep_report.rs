@@ -1,16 +1,15 @@
 //! The reports of the model-size sweep (R8, R9, R12, R14) and of the memory budget (R11).
 //!
-//! Until shared visible rows and pruning (#945) and the per-handle index (#953), a failing
-//! check fails the build only for the calls of [`SweepCall::is_checked`], `load` and
-//! `q01_dimension_only`: R9 on their instructions and `sql` length, and R11 on the process that
-//! only loads. Every other measure is reported, never failing: R9 of `q03_propagated_policy`,
-//! `q04_star_dimensions` and `q16_chain_end`, R11 of the process that makes every call, R12
-//! and R14. A call that does not run yet is reported as not run: `q16_chain_end` on M(4) and
-//! M(10), `q03_propagated_policy` and `q04_star_dimensions` on M(10), the lattice calls, and so
-//! the process that makes every call on M(10). #945 turns on the checks of
-//! `q03_propagated_policy`, `q04_star_dimensions`, `q16_chain_end` and the lattice in
-//! [`SweepCall::is_checked`] and [`SweepCall::runs_at`], and R11 of the process that makes
-//! every call in [`memory_report`]; #953 turns on R12 in `r12_check`.
+//! Until shared visible rows and pruning (#945), a failing check fails the build only for R12
+//! and for the calls of [`SweepCall::is_checked`], `load` and `q01_dimension_only`: R9 on their
+//! instructions and `sql` length, and R11 on the process that only loads. Every other measure
+//! is reported, never failing: R9 of `q03_propagated_policy`, `q04_star_dimensions` and
+//! `q16_chain_end`, R11 of the process that makes every call, and R14. A call that does not
+//! run yet is reported as not run: `q16_chain_end` on M(4) and M(10), `q03_propagated_policy`
+//! and `q04_star_dimensions` on M(10), the lattice calls, and so the process that makes every
+//! call on M(10). #945 turns on the checks of `q03_propagated_policy`, `q04_star_dimensions`,
+//! `q16_chain_end` and the lattice in [`SweepCall::is_checked`] and [`SweepCall::runs_at`], and
+//! R11 of the process that makes every call in [`memory_report`].
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -80,8 +79,8 @@ pub fn sweep_report(executable: &Path, directory: &Path) -> Result<Report, Bench
 /// compilation. A call of [`SweepCall::runs_at`] with no measure or with zero instructions
 /// fails the build. A failing R9 check fails the build only for a call of
 /// [`SweepCall::is_checked`]; the `sql` length of `q16_chain_end` and of the lattice query is
-/// the R14 check. R12 is reported. A call of R8 that does not run at a size is reported as
-/// not run.
+/// the R14 check. A failing R12 check fails the build. A call of R8 that does not run at a
+/// size is reported as not run.
 #[must_use]
 pub fn sweep_checks(measures: &SweepMeasures) -> Report {
     let mut report = Report::default();
@@ -222,7 +221,7 @@ fn r12_check(report: &mut Report, measures: &SweepMeasures) {
             ratio(ten.instructions, one.instructions)
         );
         let passed = r12_passes(one.instructions, ten.instructions);
-        report.reported(
+        report.measure(
             "R12",
             "instructions of q01_dimension_only, M(1) to M(10)",
             &value,

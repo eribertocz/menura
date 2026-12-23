@@ -67,9 +67,9 @@ impl SweepCall {
     }
 
     /// Whether a failing R9 or R11 check of this call fails the build. Until shared visible
-    /// rows and pruning (#945) and the per-handle index (#953), only `load` and
-    /// `q01_dimension_only` are checked; the measures of the other calls are reported next to
-    /// R10, R12 and R14, without failing. #945 and #953 turn the others on here.
+    /// rows and pruning (#945), only `load` and `q01_dimension_only` are checked; the measures
+    /// of the other calls are reported next to R10 and R14, without failing. #945 turns the
+    /// others on here.
     #[must_use]
     pub const fn is_checked(self) -> bool {
         matches!(self, Self::Load | Self::DimensionOnly)

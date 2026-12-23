@@ -325,20 +325,22 @@ fn r11_peak_stays_under_64_mib_plus_64_times_the_input() {
 }
 
 #[test]
-fn r12_q01_on_m10_is_reported_against_one_and_a_half_times_m1() {
+fn r12_q01_on_m10_is_checked_against_one_and_a_half_times_m1() {
     assert!(r12_passes(1000, 1500));
     assert!(!r12_passes(1000, 1501));
     let flat = measures_of(SweepCall::DimensionOnly, |_| 1000);
     let report = sweep_checks(&flat);
     assert!(report.lines.contains(
-        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.00 (limit x1.50) | pass (reported) |"
+        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.00 (limit x1.50) | pass |"
             .to_owned()
     ));
-    let steep = measures_of(SweepCall::DimensionOnly, |factor| 1000 * factor);
-    let report = sweep_checks(&steep);
     assert!(report.failures.is_empty());
+    let steep = measures_of(SweepCall::DimensionOnly, |factor| 1000 + 60 * factor);
+    let report = sweep_checks(&steep);
     assert!(report.lines.contains(
-        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x10.00 (limit x1.50) | over (reported) |"
+        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.50 (limit x1.50) | FAIL |"
             .to_owned()
     ));
+    assert_eq!(report.failures.len(), 1);
+    assert!(report.failures[0].contains("R12"));
 }
