@@ -47,7 +47,7 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 
 ## Inventory of `apache/ossie` (OSS-4.8)
 
-Read at `58478883eb6e9e2bd99dacda30a116de0c269cbb` (2026-12-22); latest release tag `osi-0.1.1-rc1`. Core specification and ontology on that commit: `0.3.0.dev0` (draft). Since `c964cb7`, `core-spec/`, `extensions/`, `ontology/` and `rest/` are unchanged; the changes are suites (`compliance/expressions`, three new `compliance/query` scripts, four `compliance/wide_table` scripts no longer skipped) and Ossie's own tooling (`validation/`, `ost/`).
+Read at `438b953e991c0e119e9c508592c0552bcc48fad8` (2026-12-23); latest release tag `osi-0.1.1-rc1`. Core specification and ontology on that commit: `0.3.0.dev0` (draft). Since `c964cb7`, `core-spec/`, `extensions/`, `ontology/` and `rest/` are unchanged; the changes are suites (`compliance/expressions`, three new `compliance/query` scripts, four `compliance/wide_table` scripts no longer skipped) and Ossie's own tooling (`validation/`, `ost/`). `438b953`, after `58478883`, changes only `validation/` (a portable `CAST` type takes at most two parameters, which E0F already enforces), so no vendored suite changes.
 
 | Directory or document | Status | Rule, reason or plan |
 |---|---|---|

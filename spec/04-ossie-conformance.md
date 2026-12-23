@@ -5,7 +5,7 @@
 | Part | Normative source | Pinned at |
 |---|---|---|
 | Semantic model | Apache Ossie 0.1.1 | Tag `osi-0.1.1-rc1` of the Apache Ossie repository (`core-spec/osi-schema.json`, `core-spec/spec.md`) |
-| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); `d4a0393` until 1.5.0, `c964cb7` (`c964cb7114b843a04ddc38ee2bf9f1e40244570a`) in 1.6.0 (#736), `5847888` (`58478883eb6e9e2bd99dacda30a116de0c269cbb`, 2026-12-22) from 1.7.0 (#920) |
+| Query interfaces (Layer 2 relational, Layer 3 wide-table), expression language, conformance suites | Apache Ossie development line | The tracked commit declared in every build (`producer.ossie_tracked_commit`); `d4a0393` until 1.5.0, `c964cb7` (`c964cb7114b843a04ddc38ee2bf9f1e40244570a`) in 1.6.0 (#736), `438b953` (`438b953e991c0e119e9c508592c0552bcc48fad8`, 2026-12-23) from 1.7.0 (#920; `5847888` until that tag, a commit whose suites are identical) |
 
 - **OSS-1.1** The model is read normatively at 0.1.1. The query interfaces are normative at the tracked commit, because no official release contains them yet. When an official release does, it replaces the tracked commit for those parts.
 - **OSS-1.2** A model document in the development-line format is accepted only with the explicit load option `ossie_format: development` (section 4.5). It is never accepted by default.
