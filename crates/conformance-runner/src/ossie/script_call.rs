@@ -36,6 +36,13 @@ pub(crate) enum ScriptCall {
         /// The text of the wide-table query.
         query: String,
     },
+    /// `executeJson("<name>", <query>)`: a Layer 3 case under the JSON result binding.
+    ExecuteJson {
+        /// The name of the model.
+        model: String,
+        /// The text of the wide-table query.
+        query: String,
+    },
     /// `executeExpand(<sql>)`: a Layer 2 case.
     ExecuteExpand(String),
     /// `skip("<reason>")`.
@@ -79,7 +86,7 @@ pub(crate) fn parse_call(body: &str) -> Result<ScriptCall, String> {
         "set" => &[Kind::Text, Kind::Literal],
         "modelFile" => &[Kind::Text, Kind::Text],
         "modelInline" => &[Kind::Text, Kind::Raw],
-        "executeLower" => &[Kind::Text, Kind::Query],
+        "executeLower" | "executeJson" => &[Kind::Text, Kind::Query],
         "executeExpand" => &[Kind::Query],
         _ => return Err(format!("the runner does not support the command `{name}`")),
     };
@@ -106,6 +113,10 @@ fn call_of(name: &str, values: Vec<String>) -> ScriptCall {
             document: next(),
         },
         "executeLower" => ScriptCall::ExecuteLower {
+            model: next(),
+            query: next(),
+        },
+        "executeJson" => ScriptCall::ExecuteJson {
             model: next(),
             query: next(),
         },
@@ -246,6 +257,18 @@ mod tests {
                 "SELECT a, b\n  FROM m.d".to_owned()
             ))
         );
+    }
+
+    #[test]
+    fn cs_4_4_reads_execute_json_as_a_layer_3_case() {
+        assert_eq!(
+            parse_call("executeJson(\"m\", {\n  \"metrics\": [\"o.n\"]\n})"),
+            Ok(ScriptCall::ExecuteJson {
+                model: "m".to_owned(),
+                query: "{\n  \"metrics\": [\"o.n\"]\n}".to_owned()
+            })
+        );
+        assert!(parse_call("executeJson({})").is_err());
     }
 
     #[test]

@@ -65,7 +65,7 @@ use menura_security::AdmittedSecurityContext;
 
 use crate::body::{SelectBody, statement};
 use crate::expression::Environment;
-use crate::steps::{StepWriter, pass_through};
+use crate::steps::StepWriter;
 
 /// Generates the `DuckDB` SQL of `plan`, the optimized plan of `query`, over `model` and its
 /// admitted `catalog` schema, for the user of `security`.
@@ -94,7 +94,7 @@ pub fn generate_sql(
     let mut writer = StepWriter::new(&environment);
     let written = writer.write(plan)?;
     let last = SelectBody {
-        items: pass_through(plan, plan.schema())?,
+        items: result_schema::output_items(plan, query)?,
         from: written.name,
         clauses: written.ordering.into_iter().collect(),
     };

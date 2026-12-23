@@ -1,7 +1,7 @@
 //! The rules of CS-2.3a, CS-2.11 to CS-2.15, CS-2.17 and CS-2.18 on which outcomes allow which
 //! output expectations and compile options.
 
-use crate::case::{Case, Outcome};
+use crate::case::{Case, ClickhouseExpectation, Outcome};
 use crate::error::RunnerErrorKind;
 
 /// Checks that every output expectation of `case` is allowed with its outcome, and that a
@@ -51,19 +51,27 @@ pub(crate) fn check_output_expectations(case: &Case) -> Result<(), RunnerErrorKi
 }
 
 /// `sql_clickhouse` and `clickhouse` belong to the cases that run on `ClickHouse`, `plan` and
-/// `runtime_error`, and a case sets `clickhouse` instead of `sql_clickhouse`, never both
-/// (CS-2.3a).
+/// `runtime_error`, and a case sets `clickhouse` instead of `sql_clickhouse`, never both;
+/// `clickhouse_location` goes only with `clickhouse: e_unsupported_query` (CS-2.3a).
 fn check_clickhouse_expectations(case: &Case) -> Result<(), RunnerErrorKind> {
     let expect = &case.expect;
     let members = [
         ("sql_clickhouse", "CS-2.3a", expect.sql_clickhouse.is_some()),
         ("clickhouse", "CS-2.3a", expect.clickhouse.is_some()),
+        (
+            "clickhouse_location",
+            "CS-2.3a",
+            expect.clickhouse_location.is_some(),
+        ),
     ];
     if !matches!(expect.outcome, Outcome::Plan | Outcome::RuntimeError) {
         refuse_present(&members)?;
     }
     if expect.sql_clickhouse.is_some() {
         refuse_present(&members[1..])?;
+    }
+    if expect.clickhouse != Some(ClickhouseExpectation::UnsupportedQuery) {
+        refuse_present(&members[2..])?;
     }
     Ok(())
 }
@@ -406,6 +414,34 @@ expect:
             "  rows: e.csv\n  sql_clickhouse: e.clickhouse.sql\n  clickhouse: e6_01\n",
         );
         assert_eq!(refused(&text), Some(("clickhouse", "CS-2.3a")));
+    }
+
+    #[test]
+    fn cs_2_3a_reads_clickhouse_e_unsupported_query_with_its_location() {
+        let text = with_outcome(
+            "plan",
+            "  rows: e.csv\n  clickhouse: e_unsupported_query\n  \
+             clickhouse_location: {document: query, pointer: /query/metrics/0}\n",
+        );
+        let expect = parse_case(&text).unwrap().expect;
+        assert_eq!(
+            expect.clickhouse,
+            Some(ClickhouseExpectation::UnsupportedQuery)
+        );
+        assert_eq!(
+            expect.clickhouse_location.map(|location| location.pointer),
+            Some("/query/metrics/0".to_owned())
+        );
+    }
+
+    #[test]
+    fn cs_2_3a_rejects_a_clickhouse_location_without_e_unsupported_query() {
+        let text = with_outcome(
+            "plan",
+            "  rows: e.csv\n  clickhouse: e6_01\n  \
+             clickhouse_location: {document: query, pointer: /query}\n",
+        );
+        assert_eq!(refused(&text), Some(("clickhouse_location", "CS-2.3a")));
     }
 
     #[test]

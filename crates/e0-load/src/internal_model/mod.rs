@@ -24,6 +24,7 @@ mod assembly;
 mod checks;
 mod datasets;
 mod declarations;
+mod declared_names;
 mod documents;
 mod graph;
 pub(crate) mod hashing;
@@ -121,7 +122,7 @@ pub(crate) fn build_internal_model(document: &Node, input: &ModelInput<'_, '_>) 
         warnings: warnings::warnings(document, input),
     };
     let hash = hashing::model_hash(&parts);
-    InternalModel::new(parts, hash)
+    InternalModel::new(parts, hash).with_declared_names(declared_names::declared_names(&model))
 }
 
 /// The summaries, ordered by summary dataset name, with their definition hashes.

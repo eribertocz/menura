@@ -15,8 +15,11 @@ pub(crate) const DIMENSIONS: &str = "/query/dimensions";
 /// `query.metrics`.
 pub(crate) const METRICS: &str = "/query/metrics";
 
-/// `query.filter`.
+/// `query.filter`, deprecated (QRY-3.5).
 pub(crate) const FILTER: &str = "/query/filter";
+
+/// `query.filters` (QRY-3.4).
+pub(crate) const FILTERS: &str = "/query/filters";
 
 /// `query.nonportable_extensions`.
 pub(crate) const EXTENSIONS: &str = "/query/nonportable_extensions";

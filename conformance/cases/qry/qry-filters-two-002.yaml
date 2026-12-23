@@ -1,0 +1,17 @@
+id: qry-filters-two-002
+rules: [QRY-3.4, E1-3.4, E2-5]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.unknown_field"]
+    metrics: ["orders.total_amount"]
+    filters: ["customers.region = 'EAST'", "orders.amount > 20"]
+expect:
+  outcome: "error"
+  error: "E_DEFERRED_MULTIPLE_FILTERS"
+  location: {document: query, pointer: "/query/filters/1"}

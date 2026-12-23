@@ -2,6 +2,7 @@
 //! (CS-4.4): a table, the code of an error, or any rejection. The value before it, the expansion,
 //! is not normative and is ignored.
 
+use crate::ossie::expected_json::{JsonResult, expected_json};
 use crate::ossie::script_text::OutputPart;
 
 /// An expected table: the column headers and, for each row, its cells. `None` is an empty cell,
@@ -15,10 +16,13 @@ pub struct ExpectedTable {
 }
 
 /// What a case expects.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ExpectedResult {
     /// The query returns this table.
     Table(ExpectedTable),
+    /// The query returns this result in the JSON result binding: an `executeJson` case
+    /// (CS-4.4, "Expected JSON result").
+    Json(JsonResult),
     /// Compilation fails with this first error code: an expected error of a Layer 3 case.
     Error(String),
     /// Compilation fails, whatever its error codes: an expected error of a Layer 2 case, whose
@@ -33,6 +37,9 @@ pub(crate) enum ExpectedError {
     FirstCode,
     /// The text is not normative, and the case expects any rejection.
     AnyRejection,
+    /// As [`Self::FirstCode`], and without an expected error, the case expects the JSON result
+    /// of its raw string, not a table: an `executeJson` case.
+    FirstCodeOrJson,
 }
 
 /// The expected result in `output`, an expected error read as `error_reading` says.
@@ -61,9 +68,17 @@ pub(crate) fn expected_result(
         .collect();
     match (errors.as_slice(), table_lines.is_empty()) {
         ([message], true) => Ok(match error_reading {
-            ExpectedError::FirstCode => ExpectedResult::Error(error_code(message)),
+            ExpectedError::FirstCode | ExpectedError::FirstCodeOrJson => {
+                ExpectedResult::Error(error_code(message))
+            }
             ExpectedError::AnyRejection => ExpectedResult::Rejection,
         }),
+        ([], true) if error_reading == ExpectedError::FirstCodeOrJson => {
+            expected_json(output).map(ExpectedResult::Json)
+        }
+        ([], false) if error_reading == ExpectedError::FirstCodeOrJson => {
+            Err("an `executeJson` case expects a JSON result, not a table".to_owned())
+        }
         ([], false) => parse_table(&table_lines).map(ExpectedResult::Table),
         ([], true) => Err("the case has no expected table or error".to_owned()),
         _ => Err("the case expects more than one table or error".to_owned()),

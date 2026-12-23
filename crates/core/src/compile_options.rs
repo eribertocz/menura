@@ -3,7 +3,7 @@
 use std::fmt;
 use std::num::NonZeroU64;
 
-use menura_contracts::types::common::Dialect;
+use menura_contracts::types::common::{Dialect, ResultBinding};
 use serde_json::Value;
 
 use crate::dialect_name::{dialect_named, quoted_dialect_names};
@@ -27,6 +27,7 @@ const DEFAULT_TIMEOUT_MS: NonZeroU64 = match NonZeroU64::new(30_000) {
 /// assert_eq!(options.max_rows, None);
 /// assert!(!options.audit);
 /// assert_eq!(options.actor, None);
+/// assert_eq!(options.result_binding, menura_core::ResultBinding::Sql);
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompileOptions {
@@ -42,6 +43,8 @@ pub struct CompileOptions {
     /// The delegated actor, authenticated by the host: invocation metadata written unchanged
     /// only in the audit record, outside every hash (PLN-6.8); absent by default.
     pub actor: Option<String>,
+    /// The result binding of a wide-table query, `sql` or `json` (QRY-8.1); `sql` by default.
+    pub result_binding: ResultBinding,
 }
 
 impl Default for CompileOptions {
@@ -52,6 +55,7 @@ impl Default for CompileOptions {
             max_rows: None,
             audit: false,
             actor: None,
+            result_binding: ResultBinding::Sql,
         }
     }
 }
@@ -88,7 +92,7 @@ impl CompileOptions {
     /// A [`CompileOptionsError`] when `bytes` is not UTF-8 JSON, is not an object, has a member
     /// that is not a compile option, or has a value of the wrong type (`null` included):
     /// `dialect` is `clickhouse` or `duckdb`, `timeout_ms` and `max_rows` are positive integers, `audit` is a
-    /// boolean and `actor` a string.
+    /// boolean, `actor` a string, and `result_binding` is `sql` or `json`.
     ///
     /// # Example
     ///
@@ -99,6 +103,8 @@ impl CompileOptions {
     /// assert!(options.audit);
     /// assert_eq!(options.max_rows.map(|rows| rows.get()), Some(10));
     /// assert!(CompileOptions::from_json(br#"{"max_rows": null}"#).is_err());
+    /// let json = CompileOptions::from_json(br#"{"result_binding": "json"}"#)?;
+    /// assert_eq!(json.result_binding, menura_core::ResultBinding::Json);
     /// # Ok::<(), menura_core::CompileOptionsError>(())
     /// ```
     pub fn from_json(bytes: &[u8]) -> Result<Self, CompileOptionsError> {
@@ -134,10 +140,11 @@ impl CompileOptions {
                     CompileOptionsError::new("the compile option `actor` must be a string")
                 })?);
             }
+            "result_binding" => self.result_binding = result_binding(value)?,
             _ => {
                 return Err(CompileOptionsError::new(format!(
                     "`{name}` is not a compile option; the options are `dialect`, `timeout_ms`, \
-                     `max_rows`, `audit` and `actor`"
+                     `max_rows`, `audit`, `actor` and `result_binding`"
                 )));
             }
         }
@@ -152,6 +159,16 @@ fn dialect(value: &Value) -> Result<Dialect, CompileOptionsError> {
             quoted_dialect_names("or")
         ))
     })
+}
+
+fn result_binding(value: &Value) -> Result<ResultBinding, CompileOptionsError> {
+    match value.as_str() {
+        Some("sql") => Ok(ResultBinding::Sql),
+        Some("json") => Ok(ResultBinding::Json),
+        _ => Err(CompileOptionsError::new(
+            "the compile option `result_binding` must be `sql` or `json`",
+        )),
+    }
 }
 
 fn positive_integer(name: &str, value: &Value) -> Result<NonZeroU64, CompileOptionsError> {

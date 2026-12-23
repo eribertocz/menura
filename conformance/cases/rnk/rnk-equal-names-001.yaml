@@ -1,0 +1,18 @@
+id: rnk-equal-names-001
+rules: [RNK-3.4, E2-5]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["orders.total_amount"]
+    nonportable_extensions:
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "region", "order_by": [{"output": "total_amount", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}
+expect:
+  outcome: "error"
+  error: "E_NAME_COLLISION"
+  location: {document: query, pointer: "/query/nonportable_extensions/0/data/rankings/0/output"}

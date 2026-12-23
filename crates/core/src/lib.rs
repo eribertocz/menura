@@ -60,7 +60,7 @@ pub use load::{load, validate, with_state};
 pub use load_options::{LoadOptions, LoadOptionsError};
 pub use menura_contracts::types::audit_record::{AuditRecordDocument, OssieFormat};
 pub use menura_contracts::types::catalog::{CatalogSchemaDocument, CatalogStateDocument};
-pub use menura_contracts::types::common::Dialect;
+pub use menura_contracts::types::common::{Dialect, ResultBinding};
 pub use menura_contracts::types::compiled_plan::{
     CompileErrorContract, CompileErrorDocument, CompiledPlanDocument, Diagnostic,
     DiagnosticLocation, FilterOperator, FilterTerm, InputDocument,

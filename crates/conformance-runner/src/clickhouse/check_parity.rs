@@ -126,6 +126,7 @@ fn schema_of(rows: &[Vec<Value>]) -> Vec<ResultColumn> {
                 role: ColumnRole::Dimension,
                 logical_type,
                 physical_type: String::new(),
+                expression: None,
                 nullable: true,
             }
         })

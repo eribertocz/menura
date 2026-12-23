@@ -4,16 +4,19 @@ use menura_core::CompileOptions;
 
 use crate::case::Case;
 
-/// The options `compile` runs with for `case`: its `actor` (CS-2.18), and `audit: true` only
-/// when it expects an audit record (CS-2.13). Every other option keeps its default.
+/// The options `compile` runs with for `case`: its `actor` and `result_binding` (CS-2.18),
+/// and `audit: true` only when it expects an audit record (CS-2.13). Every other option keeps
+/// its default.
 pub(crate) fn compile_options(case: &Case) -> CompileOptions {
+    let given = case.compile_options.as_ref();
+    let defaults = CompileOptions::default();
     CompileOptions {
         audit: case.expect.audit.is_some(),
-        actor: case
-            .compile_options
-            .as_ref()
-            .and_then(|options| options.actor.clone()),
-        ..CompileOptions::default()
+        actor: given.and_then(|options| options.actor.clone()),
+        result_binding: given
+            .and_then(|options| options.result_binding)
+            .unwrap_or(defaults.result_binding),
+        ..defaults
     }
 }
 
@@ -48,6 +51,23 @@ mod tests {
         let options = compile_options(&case("compile_options: {actor: agent-7}\n", ""));
         assert_eq!(options.actor.as_deref(), Some("agent-7"));
         assert!(!options.audit);
+    }
+
+    #[test]
+    fn cs_2_18_the_result_binding_is_passed_to_compile() {
+        let options = compile_options(&case("compile_options: {result_binding: json}\n", ""));
+        assert_eq!(options.result_binding, menura_core::ResultBinding::Json);
+        assert_eq!(options.actor, None);
+        let sql = compile_options(&case("compile_options: {result_binding: sql}\n", ""));
+        assert_eq!(sql, CompileOptions::default());
+    }
+
+    #[test]
+    fn cs_2_18_rejects_an_unknown_result_binding() {
+        let text = "id: cs-unit-001\nrules: [CS-2.18]\nmodel: slice\nsecurity_context: a.json\n\
+             query: {contract: menura.query}\ncompile_options: {result_binding: xml}\n\
+             expect: {outcome: error, error: E2-01}\n";
+        assert!(parse_case(text).is_err());
     }
 
     #[test]

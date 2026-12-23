@@ -90,6 +90,11 @@ const INEXPRESSIBLE_JOIN: &str = "has an `ON` condition the `clickhouse` dialect
     before it and a column of the relation it names, and no other conjunct that reads both; use \
     the `duckdb` dialect or change the condition";
 
+/// The message of `E_UNSUPPORTED_QUERY` for two equal output names (E6-7.17).
+const EQUAL_OUTPUT_NAMES: &str = "repeats an earlier output name, and the `clickhouse` \
+    dialect cannot return two result columns of the same name; give one of them an `alias` or \
+    use the `duckdb` dialect";
+
 /// The error of E6.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GenerateError {
@@ -118,6 +123,14 @@ pub enum GenerateError {
         /// The name of the dataset.
         dataset: String,
     },
+    /// `E_UNSUPPORTED_QUERY`: two output columns of the same name (E6-7.17), located at the
+    /// later output of the first such pair.
+    EqualOutputNames {
+        /// The later output of the pair, in the query.
+        origin: Origin,
+        /// Its result name.
+        name: String,
+    },
     /// The input breaks the contract of the stages before E6. This is a defect of the
     /// compiler, not a query error, so it has no specification code.
     Invariant {
@@ -143,7 +156,8 @@ impl GenerateError {
         match self {
             Self::InexpressibleType { .. }
             | Self::InexpressibleSource { .. }
-            | Self::InexpressibleJoin { .. } => None,
+            | Self::InexpressibleJoin { .. }
+            | Self::EqualOutputNames { .. } => None,
             Self::Invariant { violation, .. } => Some(*violation),
         }
     }
@@ -155,14 +169,17 @@ impl GenerateError {
             Self::InexpressibleType { origin, .. }
             | Self::InexpressibleSource { origin, .. }
             | Self::InexpressibleJoin { origin, .. }
+            | Self::EqualOutputNames { origin, .. }
             | Self::Invariant { origin, .. } => origin,
         }
     }
 
     /// The diagnostic of the compile error document (PLN-5): `E6-01` at its field, metric or
-    /// dataset, in the query or the model; `None` for an internal error.
+    /// dataset, in the query or the model, or `E_UNSUPPORTED_QUERY` at the later of two equal
+    /// output names; `None` for an internal error.
     #[must_use]
     pub fn to_diagnostic(&self) -> Option<Diagnostic> {
+        let mut code = "E6-01";
         let (origin, message) = match self {
             Self::InexpressibleType { origin, subject } => (
                 origin,
@@ -179,10 +196,17 @@ impl GenerateError {
                 origin,
                 format!("the outer join of relation `{relation}` {INEXPRESSIBLE_JOIN}"),
             ),
+            Self::EqualOutputNames { origin, name } => {
+                code = "E_UNSUPPORTED_QUERY";
+                (
+                    origin,
+                    format!("the output name `{name}` {EQUAL_OUTPUT_NAMES}"),
+                )
+            }
             Self::Invariant { .. } => return None,
         };
         Some(Diagnostic {
-            code: "E6-01".to_owned(),
+            code: code.to_owned(),
             message,
             location: Some(diagnostic_location(origin)),
             alternatives: None,

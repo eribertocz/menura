@@ -1,0 +1,22 @@
+id: qry-json-binding-001
+rules: [QRY-8.3, E1-5.1, PLN-1]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+compile_options: {result_binding: json}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics:
+      - "ORDERS.Total_Amount"
+      - {"metric": "returns.total_amount", "alias": "returned"}
+      - '"Order Lines".TOTAL'
+expect:
+  outcome: "plan"
+  sql: qry-json-binding-001.sql
+  sql_clickhouse: qry-json-binding-001.clickhouse.sql
+  row_order: "any"
+  rows: "qry-json-binding-001.csv"

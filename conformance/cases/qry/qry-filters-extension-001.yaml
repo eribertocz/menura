@@ -1,0 +1,21 @@
+id: qry-filters-extension-001
+rules: [QRY-4.4, E3-3.1a, E2-5.3]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["orders.total_amount"]
+    filters: ["customers.region <> 'NORTH'"]
+    nonportable_extensions:
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "filters": ["orders.amount >= 25", "orders.order_id <> 3"]}}
+expect:
+  outcome: "plan"
+  sql: qry-filters-extension-001.sql
+  sql_clickhouse: qry-filters-extension-001.clickhouse.sql
+  row_order: "any"
+  rows: "qry-filters-extension-001.csv"

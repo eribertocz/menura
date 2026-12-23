@@ -1,0 +1,17 @@
+id: qry-json-binding-002
+rules: [QRY-8.4, E4-9.3]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+compile_options: {result_binding: json}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["orders.total_amount", "Orders.Total_Amount"]
+expect:
+  outcome: "error"
+  error: "E_NAME_COLLISION"
+  location: {document: query, pointer: "/query/metrics/1"}

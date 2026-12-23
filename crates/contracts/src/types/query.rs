@@ -51,9 +51,13 @@ pub struct WideTableQuery {
     /// Metrics, in output order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metrics: Option<Vec<MetricItem>>,
-    /// Filter expression.
+    /// The deprecated filter text of contract versions up to 1.3.0, read as `filters` with that
+    /// one entry until 2.0.0 (QRY-3.5).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter: Option<String>,
+    /// The filter texts (QRY-3.4); an empty list is the same as no `filters`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filters: Option<Vec<String>>,
     /// At most one compiler extension entry (QRY-4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nonportable_extensions: Option<Vec<Extension>>,

@@ -183,6 +183,18 @@ pub enum Dialect {
     Clickhouse,
 }
 
+/// The Apache Ossie Layer 3 result binding the output names of a plan follow (QRY-8): the
+/// compile option `result_binding` (architecture section 3.5).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ResultBinding {
+    /// The SQL result binding, the default (QRY-8.1).
+    #[default]
+    Sql,
+    /// The JSON result binding (QRY-8.3).
+    Json,
+}
+
 /// A compiler stage that takes a decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Step {

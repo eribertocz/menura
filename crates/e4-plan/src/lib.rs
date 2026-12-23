@@ -55,6 +55,7 @@ mod query_policies;
 mod query_rows;
 mod rank;
 mod rank_explanation;
+mod result_naming;
 mod rewrite;
 mod rows;
 mod scan;
@@ -72,6 +73,7 @@ pub use error::{InvariantViolation, PlanError};
 pub use explanation::{explanation, explanation_with_contexts};
 pub use population::{PopulationRequest, plan_population};
 pub use rank_explanation::ranking_explanation;
+pub use result_naming::check_result_names;
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::InternalModel;
@@ -144,6 +146,8 @@ pub struct PlanInputs<'input> {
 ///
 /// # Errors
 ///
+/// [`PlanError::NameCollision`] (`E_NAME_COLLISION`, E2-5 row 17a, [`check_result_names`])
+/// under the JSON result binding, before every other check; then
 /// [`PlanError::MissingAttribute`] (`ESEC-02`, E2-5 row 18) when an applicable row policy
 /// needs an attribute `security` does not provide; then [`PlanError::MissingReferenceTime`]
 /// (`EQRY-03`, E4-6.9b) when an applicable row policy reads the current date or time and the
@@ -164,6 +168,7 @@ pub fn build_plan_with_contexts(
         query,
         contexts,
     } = *inputs;
+    check_result_names(query)?;
     let first = slice::first_branch(branches)?;
     let (metrics, expected) = metrics::planned_metrics_with_contexts(query, model)?;
     check_contexts(contexts, &expected)?;

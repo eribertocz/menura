@@ -88,6 +88,10 @@ pub struct ResultColumn {
     pub physical_type: String,
     /// Whether the column may hold NULL.
     pub nullable: bool,
+    /// The entry's reference in the spelling of the model, for a dimension or metric column
+    /// under the JSON result binding (QRY-8.3); absent otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expression: Option<String>,
 }
 
 /// The cache key and its parts (PLN-3).

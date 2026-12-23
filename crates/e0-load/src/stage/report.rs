@@ -110,7 +110,9 @@ impl Report {
         let hash = model.hash().clone();
         let mut parts = model.parts().clone();
         parts.warnings = self.model_warnings;
-        (InternalModel::new(parts, hash), self.warnings)
+        let sealed =
+            InternalModel::new(parts, hash).with_declared_names(model.declared_names().clone());
+        (sealed, self.warnings)
     }
 
     /// The rejection: every error and every warning reported.

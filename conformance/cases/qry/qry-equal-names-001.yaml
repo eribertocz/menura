@@ -1,0 +1,20 @@
+id: qry-equal-names-001
+rules: [QRY-8.1, E6-4.16, E6-7.17]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.customer_id", "orders.customer_id"]
+    metrics:
+      - {"metric": "orders.total_amount", "alias": "customer_id"}
+expect:
+  outcome: "plan"
+  sql: qry-equal-names-001.sql
+  clickhouse: e_unsupported_query
+  clickhouse_location: {document: query, pointer: /query/dimensions/1}
+  row_order: "any"
+  rows: "qry-equal-names-001.csv"

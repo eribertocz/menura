@@ -9,6 +9,8 @@ mod comparison;
 pub mod created_tables;
 pub mod expected;
 pub mod expected_failures;
+pub mod expected_json;
+mod json_comparison;
 mod ost_text;
 mod outer_order;
 pub mod portability;

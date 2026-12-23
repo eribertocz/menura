@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use duckdb::Connection;
 use menura_contracts::types::audit_record::{LoadOptions, OssieFormat};
+use menura_contracts::types::common::ResultBinding;
 use serde_json::{Value, json};
 
 use crate::database::prepare_database;
@@ -31,6 +32,9 @@ pub struct PreparedCase {
     pub created_tables: Vec<CreatedRelation>,
     /// The query envelope (CS-4.4, CS-4.6).
     pub query: Value,
+    /// The result binding the query is compiled with: `json` for `executeJson`, `sql`
+    /// otherwise (CS-4.4, QRY-8).
+    pub result_binding: ResultBinding,
     /// The runner security context (CS-4.5).
     pub security_context: Value,
     /// The expected table or first error code.
@@ -63,7 +67,7 @@ pub fn prepare_case(
     run_setup_sql(&connection, &case.setup_sql).map_err(database_error)?;
     let created_tables = read_created_tables(&connection).map_err(database_error)?;
     let query = match &case.question {
-        Question::WideTable(question) => query_envelope("query", question.clone()),
+        Question::WideTable { query, .. } => query_envelope("query", query.clone()),
         Question::Sql(text) => query_envelope("sql", Value::String(text.clone())),
     };
     let prepared = PreparedCase {
@@ -72,6 +76,10 @@ pub fn prepare_case(
         load_options: load_options(),
         created_tables,
         query,
+        result_binding: match &case.question {
+            Question::WideTable { binding, .. } => *binding,
+            Question::Sql(_) => ResultBinding::Sql,
+        },
         security_context: security_context.clone(),
         expected: case.expected.clone(),
     };

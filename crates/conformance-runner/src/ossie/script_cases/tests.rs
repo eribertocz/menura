@@ -49,7 +49,10 @@ fn cs_4_4_a_layer_3_case_reads_its_query_as_json() {
     let cases = script_cases(text).unwrap();
     assert_eq!(
         cases[0].question,
-        Question::WideTable(json!({"metrics": ["o.n"]}))
+        Question::WideTable {
+            query: json!({"metrics": ["o.n"]}),
+            binding: ResultBinding::Sql
+        }
     );
     assert_eq!(
         cases[0].model,

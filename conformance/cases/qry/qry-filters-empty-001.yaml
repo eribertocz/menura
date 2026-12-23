@@ -1,0 +1,19 @@
+id: qry-filters-empty-001
+rules: [QRY-3.4]
+model: qry-result-bindings
+security_context: analyst.json
+load_options: {ossie_format: development}
+query:
+  contract: "menura.query"
+  contract_version: "1.4.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["orders.total_amount"]
+    filters: []
+expect:
+  outcome: "plan"
+  sql: qry-filters-empty-001.sql
+  sql_clickhouse: qry-filters-empty-001.clickhouse.sql
+  row_order: "any"
+  rows: "qry-filters-empty-001.csv"

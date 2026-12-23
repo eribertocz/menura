@@ -8,12 +8,12 @@ use menura_contracts::types::common::Decision;
 use menura_contracts::types::compiled_plan::{
     CompileErrorContract, CompileErrorDocument, CompiledPlanDocument, Diagnostic,
 };
-use menura_e1_parse::{ParseWarning, parse_query};
+use menura_e1_parse::{ParseWarning, parse_query_with_binding};
 use menura_e2_bind::{authorization_decisions, bind};
 use menura_e3_paths::{PathCode, PathError, resolve_paths};
 use menura_e4_plan::{
-    ContextBranches, ContextQuery, PlanInputs, build_plan_with_contexts, context_queries,
-    ranking_explanation,
+    ContextBranches, ContextQuery, PlanInputs, build_plan_with_contexts, check_result_names,
+    context_queries, ranking_explanation,
 };
 use menura_e5_optimize::optimize;
 use menura_model::explanation::ExplanationEntry;
@@ -246,7 +246,8 @@ fn compile_stages(
     warnings: &mut Vec<Diagnostic>,
     trace: &mut Trace,
 ) -> Result<CompiledPlanDocument, Stop> {
-    let parsed = match parse_query(utf8(query).ok_or_else(query_not_utf8)?) {
+    let text = utf8(query).ok_or_else(query_not_utf8)?;
+    let parsed = match parse_query_with_binding(text, options.result_binding) {
         Ok(parsed) => parsed,
         Err(error) => {
             warnings.extend(error.warnings.iter().map(ParseWarning::diagnostic));
@@ -311,6 +312,7 @@ fn logical_plan(
     trace
         .entries
         .extend(menura_e3_paths::explanation(bound, &branches));
+    check_result_names(bound).map_err(|error| plan_stop(&error))?;
     let mut context_queries = context_queries(bound, model).map_err(|error| plan_stop(&error))?;
     let context_branches = context_queries
         .iter_mut()

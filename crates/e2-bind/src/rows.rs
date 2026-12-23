@@ -5,6 +5,8 @@ use std::collections::BTreeSet;
 
 use menura_model::expression::Expression;
 use menura_model::internal_model::NormalizedName;
+use menura_representations::names::OutputName;
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::QueryRanking;
 
 use crate::authorized_query::ResolvedName;
@@ -30,7 +32,7 @@ pub(crate) fn check_rows_4_to_9(
     if !sql_form {
         cross_dataset_filter(&elements.filters)?;
     }
-    name_collision(&elements.columns, rankings)
+    name_collision(&elements.columns, rankings, sql_form)
 }
 
 /// Row 4 for the `ON` conditions, which come before the columns in query order (SQJ-3.5): a
@@ -207,34 +209,39 @@ fn cross_dataset_filter(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagno
     }
 }
 
-/// Row 9: output names are distinct after the upper-case mapping (E2-5.5), the rank outputs
-/// included, which follow the columns (RNK-3.4). The first output whose name equals the name
-/// of an earlier output is reported, a rank output at its entry's `output` (RNK-8.1.1).
+/// Row 9: in the SQL form, output names are distinct after the upper-case mapping (E2-5.5);
+/// in either form, a rank output, which follows the columns, has the name of no other output
+/// (RNK-3.4). In the wide-table form two columns may have equal names (QRY-8.1). The first
+/// output whose name equals the name of an earlier output it may not share is reported, a rank
+/// output at its entry's `output` (RNK-8.1.1).
 fn name_collision(
     columns: &[ResolvedColumn<'_>],
     rankings: &[QueryRanking],
+    sql_form: bool,
 ) -> Result<(), BindDiagnostic> {
-    let outputs = columns
-        .iter()
-        .map(|column| (column.output_name, column.origin))
-        .chain(
-            rankings
-                .iter()
-                .map(|ranking| (&ranking.output, &ranking.output_origin)),
-        );
     let mut seen = BTreeSet::new();
-    for (name, origin) in outputs {
-        if !seen.insert(output_key(name)) {
-            return Err(BindDiagnostic::new(
-                BindCode::NameCollision,
-                format!(
-                    "output name `{}` is already the name of an earlier column, ignoring case; \
-                     give one of them another alias",
-                    name.as_str()
-                ),
-                origin,
-            ));
+    for column in columns {
+        if !seen.insert(output_key(column.output_name)) && sql_form {
+            return Err(collision(column.output_name, column.origin));
+        }
+    }
+    for ranking in rankings {
+        if !seen.insert(output_key(&ranking.output)) {
+            return Err(collision(&ranking.output, &ranking.output_origin));
         }
     }
     Ok(())
+}
+
+/// `E_NAME_COLLISION` for the output `name`, written at `origin`.
+fn collision(name: &OutputName, origin: &QueryLocation) -> BindDiagnostic {
+    BindDiagnostic::new(
+        BindCode::NameCollision,
+        format!(
+            "output name `{}` is already the name of an earlier column, ignoring case; give one \
+             of them another alias",
+            name.as_str()
+        ),
+        origin,
+    )
 }
