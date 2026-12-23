@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use menura_core::{
-    CompileResult, CompiledPlanDocument, Diagnostic, Handle, compile, parse_dialect,
+    CompileResult, CompiledPlanDocument, Diagnostic, Handle, compile_request, parse_dialect,
 };
 
 use super::parameters::parameter_texts;
@@ -13,7 +13,7 @@ use super::results::result_cells;
 use super::server::{ServerFailure, Session};
 use super::settings::settings_mismatch;
 use crate::case::{Case, ClickhouseExpectation, Outcome};
-use crate::compile_options::compile_options;
+use crate::compile_options::case_request;
 use crate::csv_rows::parse_csv;
 use crate::diagnostic_check::{Part, describe, location_mismatch};
 use crate::fixture::read_text;
@@ -99,10 +99,10 @@ fn compile_for_clickhouse(
         .ok_or_else(|| "this outcome requires `query`".to_owned())?;
     let query =
         serde_json::to_vec(query).map_err(|error| format!("the query is not JSON: {error}"))?;
-    let mut options = compile_options(case);
-    options.dialect = parse_dialect("clickhouse")
+    let mut request = case_request(case);
+    request.options.dialect = parse_dialect("clickhouse")
         .map_err(|error| format!("core has no dialect `clickhouse`: {error:?}"))?;
-    Ok(compile(handle, &query, security_context, &options).result)
+    Ok(compile_request(handle, &query, security_context, &request).result)
 }
 
 /// Checks a `ClickHouse` plan: its `SETTINGS` clause against the reversed session settings

@@ -5,8 +5,9 @@
 mod support;
 
 use menura_core::{
-    CompileOptions, CompileResult, CompiledPlanDocument, Diagnostic, Dialect, Handle, LoadOptions,
-    OssieFormat, ResultBinding, compile, explain,
+    CompileOptions, CompileRequest, CompileResult, CompiledPlanDocument, Diagnostic, Dialect,
+    Handle, LoadOptions, OssieFormat, ResultBinding, compile, compile_request, explain,
+    explain_request, parse_compile_options, parse_compile_request,
 };
 use serde_json::{Value, json};
 use support::{error, handle_with, plan};
@@ -34,11 +35,11 @@ fn wide_table(query: &Value) -> String {
 
 fn compiled(query: &str, binding: ResultBinding, dialect: Dialect) -> CompileResult {
     let options = CompileOptions {
-        result_binding: binding,
         dialect,
         ..CompileOptions::default()
     };
-    compile(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &options).result
+    let request = CompileRequest::new(options, binding);
+    compile_request(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &request).result
 }
 
 fn compiled_plan(query: &Value, binding: ResultBinding) -> CompiledPlanDocument {
@@ -157,18 +158,20 @@ fn qry_8_3_the_json_binding_names_columns_by_their_reference_in_the_model() {
 fn qry_8_3_explain_returns_the_result_schema_of_the_json_binding() {
     let query = wide_table(&json!({"dimensions": ["customers.region"],
                                    "metrics": ["orders.total_amount"]}));
-    let options = CompileOptions {
-        result_binding: ResultBinding::Json,
-        ..CompileOptions::default()
-    };
-    let compiled = plan(compile(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &options).result);
-    let explained = plan(explain(
+    let request = CompileRequest::new(CompileOptions::default(), ResultBinding::Json);
+    let compiled =
+        plan(compile_request(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &request).result);
+    let explained = plan(explain_request(
         &handle(),
         query.as_bytes(),
         CONTEXT.as_bytes(),
-        &options,
+        &request,
     ));
     assert_eq!(explained.result_schema, compiled.result_schema);
+    assert_eq!(
+        expressions(&explained),
+        vec![Some("customers.region"), Some("orders.total_amount")]
+    );
 }
 
 #[test]
@@ -248,17 +251,45 @@ fn e6_7_17_clickhouse_declines_equal_output_names_at_the_later_output() {
 
 #[test]
 fn qry_8_1_the_compile_option_result_binding_is_read_from_json() {
-    let json = CompileOptions::from_json(br#"{"result_binding": "json"}"#).unwrap();
+    let json = parse_compile_request(br#"{"result_binding": "json", "audit": true}"#).unwrap();
     assert_eq!(json.result_binding, ResultBinding::Json);
-    let sql = CompileOptions::from_json(br#"{"result_binding": "sql"}"#).unwrap();
-    assert_eq!(sql.result_binding, ResultBinding::Sql);
-    let wrong = CompileOptions::from_json(br#"{"result_binding": "xml"}"#).unwrap_err();
+    assert!(json.options.audit);
+    let sql = CompileRequest::from_json(br#"{"result_binding": "sql"}"#).unwrap();
+    assert_eq!(sql, CompileRequest::default());
+    let wrong = CompileRequest::from_json(br#"{"result_binding": "xml"}"#).unwrap_err();
     assert!(wrong.to_string().contains("`sql` or `json`"), "{wrong}");
-    let unknown = CompileOptions::from_json(br#"{"binding": "json"}"#).unwrap_err();
+    let unknown = CompileRequest::from_json(br#"{"binding": "json"}"#).unwrap_err();
     assert!(
         unknown.to_string().contains("`result_binding`"),
         "{unknown}"
     );
+    let not_an_option = CompileRequest::from_json(br#"{"max_rows": 0}"#).unwrap_err();
+    assert!(
+        not_an_option.to_string().contains("`max_rows`"),
+        "{not_an_option}"
+    );
+    assert!(CompileRequest::from_json(b"[]").is_err());
+}
+
+#[test]
+fn qry_8_1_compile_options_keep_the_members_of_1_6_and_their_sql_binding() {
+    let error = parse_compile_options(br#"{"result_binding": "json"}"#).unwrap_err();
+    assert!(error.to_string().contains("`result_binding`"), "{error}");
+    let query = wide_table(&json!({"dimensions": ["customers.region"]}));
+    let options = CompileOptions::default();
+    let compiled = plan(compile(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &options).result);
+    let request = CompileRequest::new(options.clone(), ResultBinding::Sql);
+    let requested =
+        plan(compile_request(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &request).result);
+    assert_eq!(compiled, requested);
+    assert_eq!(expressions(&compiled), vec![None]);
+    let explained = plan(explain(
+        &handle(),
+        query.as_bytes(),
+        CONTEXT.as_bytes(),
+        &options,
+    ));
+    assert_eq!(explained.result_schema, compiled.result_schema);
 }
 
 #[test]

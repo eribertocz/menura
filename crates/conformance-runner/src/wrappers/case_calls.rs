@@ -276,10 +276,10 @@ fn generated(bytes: Vec<u8>) -> CallValue {
 
 #[cfg(test)]
 mod tests {
-    use menura_core::{LoadOptions, parse_compile_options, parse_load_options};
+    use menura_core::{LoadOptions, parse_compile_request, parse_load_options};
 
     use super::*;
-    use crate::compile_options::compile_options;
+    use crate::compile_options::case_request;
     use crate::load_options::resolve_load_options;
 
     fn conformance_directory() -> PathBuf {
@@ -331,8 +331,8 @@ mod tests {
         );
         let options = call.options(Argument::CompileOptions).unwrap();
         assert_eq!(
-            parse_compile_options(options.to_string().as_bytes()).unwrap(),
-            compile_options(case),
+            parse_compile_request(options.to_string().as_bytes()).unwrap(),
+            case_request(case),
             "{}",
             call.case
         );

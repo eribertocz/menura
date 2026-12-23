@@ -2,7 +2,7 @@
 //! option files (ARC-6.4).
 
 use menura_core::{
-    CompileOptions, LoadOptions, UsageError, parse_compile_options, parse_load_options,
+    CompileRequest, LoadOptions, UsageError, parse_compile_request, parse_load_options,
 };
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyString};
@@ -20,18 +20,19 @@ pub(crate) fn load_options(options: Option<&Bound<'_, PyAny>>) -> Result<LoadOpt
     }
 }
 
-/// The compile options of `options`; `None` gives the defaults.
+/// The compile request of the compile options `options`, their options and result binding;
+/// `None` gives the defaults.
 ///
 /// # Errors
 ///
 /// The core's usage error about `compile_options` when `options` is not an object of compile
 /// options.
-pub(crate) fn compile_options(
+pub(crate) fn compile_request_of(
     options: Option<&Bound<'_, PyAny>>,
-) -> Result<CompileOptions, UsageError> {
+) -> Result<CompileRequest, UsageError> {
     match options {
-        Some(options) => parse_compile_options(&json_bytes(options)),
-        None => Ok(CompileOptions::default()),
+        Some(options) => parse_compile_request(&json_bytes(options)),
+        None => Ok(CompileRequest::default()),
     }
 }
 

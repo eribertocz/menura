@@ -2,8 +2,9 @@
 //!
 //! The public functions are those of architecture section 3.5 that exist in this version:
 //! [`validate`], [`load`], [`with_state`], [`compile`], [`explain`], [`describe`],
-//! [`integrity_checks`], [`dependencies`], [`diff`] and [`migrate`]; [`build_producer`] gives the producer every output of this build
-//! writes. Their inputs are the contract documents as bytes; their outputs are
+//! [`integrity_checks`], [`dependencies`], [`diff`] and [`migrate`], with [`compile_request`] and
+//! [`explain_request`] for a compile request that also names the result binding;
+//! [`build_producer`] gives the producer every output of this build writes. Their inputs are the contract documents as bytes; their outputs are
 //! contract documents and the immutable [`Handle`] (ARC-5.1).
 //!
 //! # Supported surface
@@ -13,20 +14,19 @@
 //! in any release. No item of the surface exposes the internal model. A change that breaks an
 //! item of the surface is made only in a Menura major version. The items are:
 //!
-//! - Functions: [`validate`], [`load`], [`with_state`], [`compile`], [`explain`], [`describe`],
-//!   [`integrity_checks`], [`dependencies`], [`diff`], [`migrate`], [`build_producer`],
-//!   [`audit_record_json`], [`dependencies_json`], [`description_json`], [`diff_json`],
-//!   [`document_json`], [`integrity_checks_json`], [`migration_report_json`], [`plan_json`],
-//!   [`check_audit_record`], [`parse_compile_options`], [`parse_dialect`] and
-//!   [`parse_load_options`].
+//! - Functions: [`validate`], [`load`], [`with_state`], [`compile`], [`compile_request`],
+//!   [`explain`], [`explain_request`], [`describe`], [`integrity_checks`], [`dependencies`],
+//!   [`diff`], [`migrate`], [`build_producer`], [`audit_record_json`], [`dependencies_json`],
+//!   [`description_json`], [`diff_json`], [`document_json`], [`integrity_checks_json`],
+//!   [`migration_report_json`], [`plan_json`], [`check_audit_record`], [`parse_compile_options`],
+//!   [`parse_compile_request`], [`parse_dialect`] and [`parse_load_options`].
 //! - Handle, options and results: [`Handle`], [`LoadOptions`], [`LoadOptionsError`],
-//!   [`CompileOptions`], [`CompileOptionsError`], [`Compilation`], [`CompileResult`],
-//!   [`DescribeResult`] and [`OutputError`].
+//!   [`CompileOptions`], [`CompileOptionsError`], [`CompileRequest`], [`Compilation`],
+//!   [`CompileResult`], [`DescribeResult`] and [`OutputError`].
 //! - Contract documents and their parts: [`AuditRecordDocument`], [`OssieFormat`],
 //!   [`CatalogSchemaDocument`], [`CatalogStateDocument`], [`Dialect`], [`ResultBinding`],
 //!   [`CompileErrorContract`], [`CompileErrorDocument`], [`CompiledPlanDocument`], [`Diagnostic`],
-//!   [`DiagnosticLocation`],
-//!   [`FilterOperator`], [`FilterTerm`], [`InputDocument`], [`ChangeKind`],
+//!   [`DiagnosticLocation`], [`FilterOperator`], [`FilterTerm`], [`InputDocument`], [`ChangeKind`],
 //!   [`ElementDependencies`], [`MetricDependencies`], [`ModelChange`],
 //!   [`ModelDependenciesDocument`], [`ModelDiffDocument`], [`AiContext`], [`AmbiguousPath`],
 //!   [`DescribedDataset`], [`DescribedField`], [`DescribedMetric`], [`IntegrityChecksDocument`],
@@ -68,8 +68,11 @@ mod migrate;
 mod ordered_text;
 mod passed_document;
 mod plan_document;
+mod planning;
 mod policy_check;
 mod producer;
+mod request;
+mod request_calls;
 mod stop;
 mod usage;
 
@@ -106,7 +109,9 @@ pub use menura_contracts::types::migration_report::{
 };
 pub use migrate::migrate;
 pub use producer::build_producer;
+pub use request::CompileRequest;
+pub use request_calls::{compile_request, explain_request};
 pub use usage::{
     Argument, CommandName, UsageError, UsageReason, check_audit_record, parse_compile_options,
-    parse_dialect, parse_load_options,
+    parse_compile_request, parse_dialect, parse_load_options,
 };

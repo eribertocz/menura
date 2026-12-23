@@ -8,6 +8,7 @@ use super::error::{UsageError, UsageReason};
 use crate::compile_options::CompileOptions;
 use crate::dialect_name::dialect_named;
 use crate::load_options::LoadOptions;
+use crate::request::CompileRequest;
 
 /// The load options of `bytes`, a JSON object of load options (ARC-5.5).
 ///
@@ -25,6 +26,17 @@ pub fn parse_load_options(bytes: &[u8]) -> Result<LoadOptions, UsageError> {
 /// [`UsageReason::InvalidOptions`] about `compile_options` when `bytes` is not one.
 pub fn parse_compile_options(bytes: &[u8]) -> Result<CompileOptions, UsageError> {
     CompileOptions::from_json(bytes).map_err(|error| invalid(Argument::CompileOptions, &error))
+}
+
+/// The compile request of `bytes`, a JSON object of compile options that may also hold
+/// `result_binding` (ARC-5.7, QRY-8): what the wrappers pass to
+/// [`compile_request`](crate::compile_request) and [`explain_request`](crate::explain_request).
+///
+/// # Errors
+///
+/// [`UsageReason::InvalidOptions`] about `compile_options` when `bytes` is not one.
+pub fn parse_compile_request(bytes: &[u8]) -> Result<CompileRequest, UsageError> {
+    CompileRequest::from_json(bytes).map_err(|error| invalid(Argument::CompileOptions, &error))
 }
 
 /// The dialect named `name`: `clickhouse` or `duckdb` (ARC-5.8, E6-7).

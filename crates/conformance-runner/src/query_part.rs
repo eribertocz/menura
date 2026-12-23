@@ -5,14 +5,14 @@
 use std::path::Path;
 
 use menura_core::{
-    AuditRecordDocument, Compilation, CompileErrorDocument, CompileOptions, CompileResult,
-    CompiledPlanDocument, Diagnostic, Handle, build_producer, compile, explain,
+    AuditRecordDocument, Compilation, CompileErrorDocument, CompileResult, CompiledPlanDocument,
+    Diagnostic, Handle, build_producer, compile_request, explain_request,
 };
 
 use crate::alternatives_check::alternatives_mismatch;
 use crate::audit_check::audit_mismatch;
 use crate::case::{Case, Expectation, Outcome};
-use crate::compile_options::{compile_options, explain_options};
+use crate::compile_options::{explain_case_request, query_and_request};
 use crate::diagnostic_check::{Part, describe, location_mismatch, missing_warnings};
 use crate::explain_part::{explained_error_mismatch, explained_mismatch, runs_explain};
 use crate::fixture::read_text;
@@ -44,13 +44,13 @@ pub(crate) fn check_query(case: &Case, handle: &Handle, inputs: &QueryInputs<'_>
 /// whose document must match the plan, and a passed `outcome: error` case from 0.8.0, which must
 /// return the identical compile error (CS-2.16).
 fn compare_query(case: &Case, handle: &Handle, inputs: &QueryInputs<'_>) -> CaseStatus {
-    let (query, options) = match query_and_options(case) {
+    let (query, request) = match query_and_request(case) {
         Ok(prepared) => prepared,
         Err(reason) => return CaseStatus::Failed(reason),
     };
-    let compile_query = || compile(handle, &query, inputs.security_context, &options);
-    let explain_with = explain_options(&options);
-    let explain_query = || explain(handle, &query, inputs.security_context, &explain_with);
+    let compile_query = || compile_request(handle, &query, inputs.security_context, &request);
+    let explain_with = explain_case_request(&request);
+    let explain_query = || explain_request(handle, &query, inputs.security_context, &explain_with);
     let Compilation { result, audit } = compile_query();
     if let Some(reason) = missing_warnings(&case.expect.warnings, warnings_of(&result), Part::Query)
     {
@@ -102,18 +102,6 @@ fn check_compile_error(
             describe(error.errors.first())
         )),
     }
-}
-
-/// The query document of `case` as JSON bytes, and the options it is compiled with (CS-2.13,
-/// CS-2.18), or why the case cannot be compiled.
-fn query_and_options(case: &Case) -> Result<(Vec<u8>, CompileOptions), String> {
-    let query = case
-        .query
-        .as_ref()
-        .ok_or_else(|| "this outcome requires `query`".to_owned())?;
-    let query =
-        serde_json::to_vec(query).map_err(|error| format!("the query is not JSON: {error}"))?;
-    Ok((query, compile_options(case)))
 }
 
 /// Checks the compile error of an `error` case with [`check_error_and_audit`]; a passed case
@@ -289,7 +277,7 @@ mod tests {
 
     use super::*;
     use menura_contracts::{ContractVersion, types::compiled_plan::CompileErrorMembers};
-    use menura_core::CompileErrorContract;
+    use menura_core::{CompileErrorContract, CompileRequest};
 
     use crate::case_file::parse_case;
     use crate::database::prepare_database;
@@ -491,11 +479,12 @@ mod tests {
         };
         let context = read_bytes(&security_context_path(&model_folder, "auditor.json")).unwrap();
         let query = serde_json::to_vec(case.query.as_ref().unwrap()).unwrap();
-        let options = CompileOptions::default();
-        let CompileResult::Plan(plan) = compile(&handle, &query, &context, &options).result else {
+        let request = CompileRequest::default();
+        let CompileResult::Plan(plan) = compile_request(&handle, &query, &context, &request).result
+        else {
             panic!("the query compiles");
         };
-        let explained = explain(&handle, &query, &context, &options);
+        let explained = explain_request(&handle, &query, &context, &request);
         assert_eq!(explained_mismatch(&plan, &explained), None);
     }
 

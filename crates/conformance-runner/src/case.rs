@@ -102,8 +102,8 @@ pub struct CaseLoadOptions {
     pub grant_authenticated_to_all: Option<bool>,
 }
 
-/// The compile options a case sets (CS-2.18): only `actor`. Every other compile option keeps its
-/// default, except `audit` (CS-2.13, CS-2.16).
+/// The compile options a case sets (CS-2.18): `actor` and `result_binding`. Every other compile
+/// option keeps its default, except `audit` (CS-2.13, CS-2.16).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CaseCompileOptions {

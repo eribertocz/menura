@@ -9,6 +9,9 @@ mod command;
 mod error;
 
 pub use argument::Argument;
-pub use check::{check_audit_record, parse_compile_options, parse_dialect, parse_load_options};
+pub use check::{
+    check_audit_record, parse_compile_options, parse_compile_request, parse_dialect,
+    parse_load_options,
+};
 pub use command::CommandName;
 pub use error::{UsageError, UsageReason};

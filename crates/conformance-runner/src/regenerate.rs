@@ -4,13 +4,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use menura_core::{CompileResult, compile};
+use menura_core::{CompileResult, compile_request};
 
 use crate::audit_check::PRODUCER;
 use crate::canonical_json::JsonValue;
 use crate::case::{Case, CaseId, Expectation, Outcome};
 use crate::case_file::read_case;
-use crate::compile_options::compile_options;
+use crate::compile_options::case_request;
 use crate::error::{RunnerError, RunnerErrorKind};
 use crate::fixture::{read_bytes, security_context_path};
 use crate::load_options::resolve_load_options;
@@ -167,8 +167,8 @@ fn case_outputs(
     let query = serde_json::to_vec(query).map_err(|error| {
         RunnerError::new(RunnerErrorKind::Malformed(error.to_string()), &model_folder)
     })?;
-    let options = compile_options(case);
-    let compilation = compile(&handle, &query, &security_context, &options);
+    let request = case_request(case);
+    let compilation = compile_request(&handle, &query, &security_context, &request);
     let audit = match &compilation.audit {
         Some(record) => JsonValue::of(record.as_ref())
             .map(|record| with_schema_placeholders(&record.without(&[PRODUCER])).stored_form()),

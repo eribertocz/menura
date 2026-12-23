@@ -7,7 +7,8 @@
 use duckdb::Connection;
 use menura_contracts::types::audit_record;
 use menura_core::{
-    CompileOptions, CompileResult, CompiledPlanDocument, Diagnostic, LoadOptions, compile, load,
+    CompileOptions, CompileRequest, CompileResult, CompiledPlanDocument, Diagnostic, LoadOptions,
+    compile_request, load,
 };
 use serde_json::Value;
 
@@ -47,15 +48,12 @@ pub(crate) fn query_mismatch(
             ));
         }
     };
-    let options = CompileOptions {
-        result_binding: prepared.result_binding,
-        ..CompileOptions::default()
-    };
-    let result = compile(
+    let request = CompileRequest::new(CompileOptions::default(), prepared.result_binding);
+    let result = compile_request(
         &handle,
         prepared.query.to_string().as_bytes(),
         prepared.security_context.to_string().as_bytes(),
-        &options,
+        &request,
     )
     .result;
     match (&prepared.expected, result) {

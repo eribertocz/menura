@@ -2,11 +2,11 @@
 //! each command composes them (ARC-5.4 to ARC-5.9).
 
 use menura_core::{
-    Argument, CommandName, CompileErrorDocument, CompileOptions, CompileResult, DescribeResult,
-    Dialect, Handle, LoadOptions, OutputError, UsageError, audit_record_json, compile,
+    Argument, CommandName, CompileErrorDocument, CompileRequest, CompileResult, DescribeResult,
+    Dialect, Handle, LoadOptions, OutputError, UsageError, audit_record_json, compile_request,
     dependencies, dependencies_json, describe, description_json, diff, diff_json, document_json,
-    explain, integrity_checks, integrity_checks_json, load, migrate, migration_report_json,
-    parse_compile_options, parse_load_options, plan_json, validate,
+    explain_request, integrity_checks, integrity_checks_json, load, migrate, migration_report_json,
+    parse_compile_request, parse_load_options, plan_json, validate,
 };
 
 use super::call::WrapperCall;
@@ -117,11 +117,11 @@ fn load_options(call: &WrapperCall) -> Result<LoadOptions, UsageError> {
     }
 }
 
-/// The compile options of `call`, read as the CLI reads its file (ARC-5.7).
-fn compile_options(call: &WrapperCall) -> Result<CompileOptions, UsageError> {
+/// The compile request of `call`, read as the CLI reads its compile options file (ARC-5.7).
+fn compile_request_of(call: &WrapperCall) -> Result<CompileRequest, UsageError> {
     match call.options(Argument::CompileOptions) {
-        Some(options) => parse_compile_options(options.to_string().as_bytes()),
-        None => Ok(CompileOptions::default()),
+        Some(options) => parse_compile_request(options.to_string().as_bytes()),
+        None => Ok(CompileRequest::default()),
     }
 }
 
@@ -157,7 +157,7 @@ fn load_handle(call: &WrapperCall, options: &LoadOptions) -> Result<Handle, Comp
 
 /// The output of `compile` or `explain`; `compile` also gives its audit record (ARC-5.7).
 fn compile_output(call: &WrapperCall, options: &LoadOptions) -> Result<ExpectedOutput, Refusal> {
-    let compile_options = compile_options(call)?;
+    let request = compile_request_of(call)?;
     let handle = match load_handle(call, options) {
         Ok(handle) => handle,
         Err(error) => return error_output(&error),
@@ -165,9 +165,9 @@ fn compile_output(call: &WrapperCall, options: &LoadOptions) -> Result<ExpectedO
     let query = call.document(Argument::Query).unwrap_or_default();
     let context = call.document(Argument::SecurityContext).unwrap_or_default();
     if call.command == CommandName::Explain {
-        return result_output(explain(&handle, query, context, &compile_options));
+        return result_output(explain_request(&handle, query, context, &request));
     }
-    let compilation = compile(&handle, query, context, &compile_options);
+    let compilation = compile_request(&handle, query, context, &request);
     let audit_record = compilation
         .audit
         .as_ref()

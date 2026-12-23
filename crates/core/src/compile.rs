@@ -4,24 +4,17 @@
 
 use menura_contracts::ContractKind;
 use menura_contracts::types::audit_record::AuditRecordDocument;
-use menura_contracts::types::common::Decision;
+use menura_contracts::types::common::{Decision, ResultBinding};
 use menura_contracts::types::compiled_plan::{
     CompileErrorContract, CompileErrorDocument, CompileErrorMembers, CompiledPlanDocument,
     Diagnostic,
 };
 use menura_e1_parse::{ParseWarning, parse_query_with_binding};
 use menura_e2_bind::{authorization_decisions, bind};
-use menura_e3_paths::{PathCode, PathError, resolve_paths};
-use menura_e4_plan::{
-    ContextBranches, ContextQuery, PlanInputs, build_plan_with_contexts, check_result_names,
-    context_queries, ranking_explanation,
-};
 use menura_e5_optimize::optimize;
 use menura_model::explanation::ExplanationEntry;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::{AuthorizationDecision, BoundQuery};
-use menura_representations::logical_plan::PlanNode;
-use menura_representations::paths::Branches;
 use menura_representations::query_tree::QueryTree;
 use menura_security::{AdmittedSecurityContext, admit_security_context};
 
@@ -33,8 +26,9 @@ use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
 use crate::passed_document::PassedDocument;
 use crate::plan_document::{PlanOutputs, plan_document};
+use crate::planning::logical_plan;
 use crate::policy_check::checked_generation;
-use crate::stop::{Stop, bind_stop, context_not_utf8, path_stop, plan_stop, query_not_utf8};
+use crate::stop::{Stop, bind_stop, context_not_utf8, query_not_utf8};
 
 /// What `compile` returns: a compiled plan or a compile error (PLN-1, PLN-5).
 #[derive(Debug, Clone, PartialEq)]
@@ -77,15 +71,15 @@ impl InternalError {
 }
 
 /// What the stages recorded for the audit record before they stopped (PLN-6.5, PLN-6.6).
-struct Trace {
+pub(crate) struct Trace {
     /// Every authorization decision of E2, in order (E2-4.7).
-    authorization: Vec<AuthorizationDecision>,
+    pub(crate) authorization: Vec<AuthorizationDecision>,
     /// The explanation entries of every stage that completed, E0's first.
-    entries: Vec<ExplanationEntry>,
+    pub(crate) entries: Vec<ExplanationEntry>,
     /// The `RNK-6.5` decisions of E4, once it completed (PLN-7.3).
-    rankings: Vec<Decision>,
+    pub(crate) rankings: Vec<Decision>,
     /// Every row policy applied to the final plan.
-    row_policies: Vec<String>,
+    pub(crate) row_policies: Vec<String>,
 }
 
 /// Compiles the query document `query` for the user of the security context document
@@ -138,6 +132,17 @@ pub fn compile(
     security_context: &[u8],
     options: &CompileOptions,
 ) -> Compilation {
+    compile_with_binding(handle, query, security_context, options, ResultBinding::Sql)
+}
+
+/// [`compile`] with the wide-table query read under `binding` (QRY-8).
+pub(crate) fn compile_with_binding(
+    handle: &Handle,
+    query: &[u8],
+    security_context: &[u8],
+    options: &CompileOptions,
+    binding: ResultBinding,
+) -> Compilation {
     let mut warnings: Vec<Diagnostic> = handle.warnings().cloned().collect();
     let mut trace = Trace {
         authorization: Vec::new(),
@@ -149,7 +154,8 @@ pub fn compile(
     let outcome = match &context {
         Ok(context) => {
             warnings.extend(context.former_name_warning());
-            compile_stages(handle, query, context, options, &mut warnings, &mut trace)
+            let settings = Settings { options, binding };
+            compile_stages(handle, query, context, settings, &mut warnings, &mut trace)
         }
         Err(stop) => Err(stop.clone()),
     };
@@ -175,6 +181,13 @@ pub fn compile(
         &documents,
         trace,
     )
+}
+
+/// The compile options and the result binding the stages run with.
+#[derive(Clone, Copy)]
+struct Settings<'options> {
+    options: &'options CompileOptions,
+    binding: ResultBinding,
 }
 
 /// The query and the security context documents as passed (PLN-6.3).
@@ -243,12 +256,12 @@ fn compile_stages(
     handle: &Handle,
     query: &[u8],
     context: &AdmittedSecurityContext,
-    options: &CompileOptions,
+    Settings { options, binding }: Settings<'_>,
     warnings: &mut Vec<Diagnostic>,
     trace: &mut Trace,
 ) -> Result<CompiledPlanDocument, Stop> {
     let text = utf8(query).ok_or_else(query_not_utf8)?;
-    let parsed = match parse_query_with_binding(text, options.result_binding) {
+    let parsed = match parse_query_with_binding(text, binding) {
         Ok(parsed) => parsed,
         Err(error) => {
             warnings.extend(error.warnings.iter().map(ParseWarning::diagnostic));
@@ -297,61 +310,6 @@ fn compile_stages(
             applicable,
         },
     )?)
-}
-
-/// The logical plan of `bound` (E3, E4): the branches of the query and of each of its context
-/// queries (E4-8.2), then the plan built from them, adding the explanation entries of E3 and
-/// E4 to `trace`.
-fn logical_plan(
-    handle: &Handle,
-    bound: &BoundQuery,
-    context: &AdmittedSecurityContext,
-    trace: &mut Trace,
-) -> Result<PlanNode, Stop> {
-    let model = handle.model();
-    let branches = resolve_paths(bound, model).map_err(|error| path_stop(&error))?;
-    trace
-        .entries
-        .extend(menura_e3_paths::explanation(bound, &branches));
-    check_result_names(bound).map_err(|error| plan_stop(&error))?;
-    let mut context_queries = context_queries(bound, model).map_err(|error| plan_stop(&error))?;
-    let context_branches = context_queries
-        .iter_mut()
-        .map(|context| context_paths(context, model))
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|error| path_stop(&error))?;
-    let contexts: Vec<ContextBranches<'_>> = context_queries
-        .iter()
-        .zip(&context_branches)
-        .map(|(context, branches)| ContextBranches { context, branches })
-        .collect();
-    let inputs = PlanInputs {
-        branches: &branches,
-        query: bound,
-        contexts: &contexts,
-    };
-    let plan = build_plan_with_contexts(&inputs, context, model, handle.catalog_schema())
-        .map_err(|error| plan_stop(&error))?;
-    trace.entries.extend(
-        menura_e4_plan::explanation_with_contexts(&plan, &inputs, model)
-            .map_err(|error| plan_stop(&error))?,
-    );
-    trace.rankings = ranking_explanation(bound);
-    Ok(plan)
-}
-
-/// The branches of the context query `context` (E3). It keeps only the query's `paths`
-/// entries that its own branches use (E4-8.2): each entry E3 reports unused (`E3-01`) is taken
-/// out, and the branches are resolved again.
-fn context_paths(context: &mut ContextQuery, model: &InternalModel) -> Result<Branches, PathError> {
-    loop {
-        match resolve_paths(context.query(), model) {
-            Err(PathError::Diagnostic(diagnostic))
-                if diagnostic.code == PathCode::UnusedPathEntry
-                    && context.without_path(&diagnostic.location) => {}
-            resolved => return resolved,
-        }
-    }
 }
 
 /// Binds `tree` (E2), recording its authorization decisions, also when it fails, and its
