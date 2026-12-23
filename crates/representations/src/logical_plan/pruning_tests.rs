@@ -5,11 +5,15 @@ use menura_model::expression::{
     AggregateCall, DateUnit, Expression, Identifier, Literal, Reference, ScalarFunction,
     SimpleAggregate,
 };
-use menura_model::internal_model::ValidToBound;
+use std::num::NonZeroU64;
+
+use menura_contracts::types::common::Grain;
+use menura_model::expression::DateValue;
+use menura_model::internal_model::{FieldPath, ValidToBound};
 
 use super::{
-    CarriedColumns, JoinCondition, JoinKind, NamedExpression, Operation, OutputSchema, PlanNode,
-    SchemaColumn, TemporalCoverage,
+    CarriedColumns, JoinCondition, JoinKind, NamedExpression, Operation, OutputSchema, PeriodShift,
+    PlanNode, SchemaColumn, ShiftedRange, TemporalCoverage,
 };
 use crate::check_shapes::VersionRange;
 use crate::names::{ColumnName, ColumnPrefix};
@@ -178,4 +182,73 @@ fn e6_4_14_the_left_input_of_a_temporal_join_carries_every_column() {
         ),
         [true, true, true, false]
     );
+}
+
+/// `Filter` of `input` by `predicate`, with the schema of `input`.
+fn filtered(input: PlanNode, predicate: Expression) -> PlanNode {
+    let schema = input.schema().clone();
+    PlanNode::new(
+        Operation::Filter {
+            input: Box::new(input),
+            predicate,
+        },
+        schema,
+        in_model("/semantic_model/0/datasets/0"),
+    )
+}
+
+#[test]
+fn e6_4_12_two_steps_carry_the_same_columns_only_when_the_same_columns_are_read_after_them() {
+    let plan = grouped(filtered(scan("ORDERS", &["A", "D"]), column("A")), "D");
+    let carried_columns = CarriedColumns::of(&plan);
+    let filter = plan.inputs()[0];
+    let scan = filter.inputs()[0];
+
+    assert!(carried_columns.same(filter, filter));
+    assert!(!carried_columns.same(filter, scan));
+}
+
+#[test]
+fn e6_4_14_a_shifted_filter_reads_its_range_and_its_query_filters() {
+    let scan = scan("ORDERS", &["A", "B", "C", "D"]);
+    let schema = scan.schema().clone();
+    let range = ShiftedRange {
+        column: column("A"),
+        field: FieldPath {
+            dataset: name("ORDERS"),
+            field: name("A"),
+        },
+        from: DateValue::new(2026, 1, 1).expect("a date"),
+        to: DateValue::new(2026, 1, 31).expect("a date"),
+        shift: PeriodShift {
+            query_grain: Grain::Month,
+            grain: Grain::Month,
+            offset: NonZeroU64::MIN,
+        },
+    };
+    let shifted = PlanNode::new(
+        Operation::ShiftedFilter {
+            input: Box::new(scan),
+            predicate: Some(column("B")),
+            range,
+        },
+        schema,
+        in_model("/semantic_model/0/datasets/0"),
+    );
+    let plan = grouped(shifted, "D");
+    let carried_columns = CarriedColumns::of(&plan);
+    let scan = plan.inputs()[0].inputs()[0];
+
+    assert_eq!(
+        carried(&carried_columns, scan, &["A", "B", "C", "D"]),
+        [true, true, false, true]
+    );
+}
+
+#[test]
+fn e6_4_14_a_schema_is_shared_with_its_clones_only() {
+    let schema = columns(&["A"]);
+
+    assert!(schema.is_shared_with(&schema.clone()));
+    assert!(!schema.is_shared_with(&columns(&["A"])));
 }
