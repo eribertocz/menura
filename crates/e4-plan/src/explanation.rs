@@ -272,8 +272,8 @@ fn reached_datasets<'model>(
     roots: Vec<&'model Dataset>,
     model: &'model InternalModel,
     graph: &PolicyGraph<'model>,
-) -> Vec<(&'model NormalizedName, Vec<&'model NormalizedName>)> {
-    let mut reached: Vec<(&NormalizedName, Vec<&NormalizedName>)> = Vec::new();
+) -> Vec<(&'model Dataset, Vec<&'model NormalizedName>)> {
+    let mut reached: Vec<(&Dataset, Vec<&NormalizedName>)> = Vec::new();
     let mut positions: BTreeMap<&NormalizedName, usize> = BTreeMap::new();
     for root in roots {
         for dataset in visit_order(root, model, graph).into_iter().skip(1) {
@@ -285,7 +285,7 @@ fn reached_datasets<'model>(
                 Some(_) => {}
                 None => {
                     positions.insert(&dataset.name, reached.len());
-                    reached.push((&dataset.name, vec![&root.name]));
+                    reached.push((dataset, vec![&root.name]));
                 }
             }
         }
@@ -312,10 +312,8 @@ fn propagated_policies(
         .iter()
         .any(|relationship| relationship.temporal.is_some());
     let mut entries = Vec::new();
-    for (name, roots) in reached {
-        let Some(dataset) = model.dataset(name) else {
-            continue;
-        };
+    for (dataset, roots) in reached {
+        let name = &dataset.name;
         let policies = explained.get(&dataset.name).copied().unwrap_or_default();
         if policies.is_empty() {
             continue;

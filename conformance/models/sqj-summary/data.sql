@@ -1,0 +1,11 @@
+CREATE SCHEMA shop;
+CREATE TABLE shop.orders (order_id INTEGER NOT NULL, customer_id INTEGER NOT NULL, store_id INTEGER NOT NULL, parent_id INTEGER, status VARCHAR NOT NULL, ordered_on DATE NOT NULL, amount INTEGER NOT NULL);
+INSERT INTO shop.orders VALUES (1, 1, 1, NULL, 'OPEN', DATE '2026-01-10', 10), (2, 1, 2, 1, 'CLOSED', DATE '2026-01-10', 20), (3, 2, 1, NULL, 'OPEN', DATE '2026-02-05', 30), (4, 3, 2, 3, 'CANCELLED', DATE '2026-02-05', 40), (5, 9, 1, NULL, 'OPEN', DATE '2026-03-01', 50), (6, 1, 1, NULL, 'OPEN', DATE '2026-01-10', 5);
+CREATE TABLE shop.customers (id INTEGER NOT NULL, region VARCHAR NOT NULL, credit_limit INTEGER NOT NULL, active BOOLEAN NOT NULL);
+INSERT INTO shop.customers VALUES (1, 'NORTH', 100, TRUE), (2, 'SOUTH', 200, TRUE), (3, 'NORTH', 50, FALSE);
+CREATE TABLE shop.stores (id INTEGER NOT NULL, city VARCHAR NOT NULL);
+INSERT INTO shop.stores VALUES (1, 'LIMA'), (2, 'CUSCO');
+CREATE TABLE shop.shipments (order_id INTEGER NOT NULL, weight INTEGER NOT NULL);
+INSERT INTO shop.shipments VALUES (1, 5), (2, 7), (3, 1), (4, 2), (5, 3), (6, 4);
+CREATE TABLE shop.orders_by_customer_day (order_id INTEGER NOT NULL, customer_id INTEGER NOT NULL, parent_id INTEGER, status VARCHAR NOT NULL, ordered_day DATE NOT NULL, revenue_sum BIGINT NOT NULL);
+INSERT INTO shop.orders_by_customer_day VALUES (1, 1, NULL, 'OPEN', DATE '2026-01-10', 10), (2, 1, 1, 'CLOSED', DATE '2026-01-10', 20), (3, 2, NULL, 'OPEN', DATE '2026-02-05', 30), (4, 3, 3, 'CANCELLED', DATE '2026-02-05', 40), (5, 9, NULL, 'OPEN', DATE '2026-03-01', 50), (6, 1, NULL, 'OPEN', DATE '2026-01-10', 5);

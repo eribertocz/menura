@@ -1,0 +1,18 @@
+id: sqj-7-7-base-policy-001
+rules: [SQJ-7.7, SQJ-7.9, E5-3.5]
+model: sqj-summary
+security_context: clerk.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT c.region, AGG(o.revenue) AS revenue FROM sqj_summary.orders AS o LEFT JOIN sqj_summary.customers AS c ON o.customer_id = c.id GROUP BY c.region ORDER BY c.region"
+expect:
+  outcome: "plan"
+  sql: "sqj-7-7-base-policy-001.sql"
+  sql_clickhouse: "sqj-7-7-base-policy-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-7-7-base-policy-001.csv"
+  lineage: "sqj-7-7-base-policy-001.lineage.json"
+  data_versions: "sqj-7-7-base-policy-001.data-versions.json"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E4-6.10, E5-3.2, E5-3.5, E5-4]

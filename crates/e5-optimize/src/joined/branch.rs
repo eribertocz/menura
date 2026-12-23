@@ -33,6 +33,9 @@ pub(crate) struct Branch {
     pub(super) relations: Vec<usize>,
     /// Whether E5-3.6 folded it into an empty input.
     pub(super) folded: bool,
+    /// Its own joined rows, read in place of the rows every branch shares, once it reads a
+    /// summary in place of the `FROM` relation (SQJ-7.8).
+    pub(super) rows: Option<PlanNode>,
 }
 
 impl Branch {
@@ -78,6 +81,7 @@ impl Branch {
             origin: node.origin().clone(),
             relations: Vec::new(),
             folded: false,
+            rows: None,
         })
     }
 
@@ -89,9 +93,11 @@ impl Branch {
             .collect()
     }
 
-    /// The plan of the branch over `shared`, the rewritten joined rows: its `Deduplicate` when
-    /// it keeps one, then its `Aggregate`; over no row when it is folded (E5-3.6).
+    /// The plan of the branch over `shared`, the rewritten joined rows, or over its own rows
+    /// when it reads a summary (SQJ-7.8): its `Deduplicate` when it keeps one, then its
+    /// `Aggregate`; over no row when it is folded (E5-3.6).
     pub(crate) fn plan(&self, shared: &PlanNode) -> PlanNode {
+        let shared = self.rows.as_ref().unwrap_or(shared);
         let schema = shared.schema().clone();
         let input = if self.folded {
             PlanNode::new(

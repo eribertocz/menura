@@ -1,0 +1,17 @@
+id: scy-key-column-restricted-002
+rules: [SCY-3.1a, E2-4.2]
+model: scy-key-column-restricted
+security_context: admin.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.segment"]
+    metrics:
+      - {"metric": "total_amount", "alias": "total_amount"}
+expect:
+  outcome: "plan"
+  sql_clickhouse: scy-key-column-restricted-002.clickhouse.sql
+  rows: "scy-key-column-restricted-002.csv"
+  row_order: "any"

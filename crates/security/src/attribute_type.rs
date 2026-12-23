@@ -197,6 +197,8 @@ mod tests {
             "list<text",
             "list <text>",
             " text",
+            "decimal(,2)",
+            "decimal(10,)",
         ] {
             assert_eq!(AttributeType::parse(text), None, "{text}");
         }

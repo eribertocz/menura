@@ -136,3 +136,16 @@ impl std::fmt::Display for DateValue {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::DecimalValue;
+
+    #[test]
+    fn con_4_a_decimal_is_written_in_canonical_form() {
+        assert_eq!(DecimalValue::new(-1205, 2).to_string(), "-12.05");
+        assert_eq!(DecimalValue::new(5, 3).to_string(), "0.005");
+        assert_eq!(DecimalValue::new(-42, 0).to_string(), "-42");
+        assert_eq!(DecimalValue::new(0, 0).to_string(), "0");
+    }
+}

@@ -37,6 +37,12 @@ impl SummaryUse {
     pub(crate) fn summary(&self) -> &NormalizedName {
         &self.summary
     }
+
+    /// The recomposed components, in the order of the branch's components (SUM-3.1).
+    #[must_use]
+    pub(crate) fn components(&self) -> &[AggregateComponent] {
+        &self.components
+    }
 }
 
 /// Whether a summary can be used for a branch, without the catalog state.

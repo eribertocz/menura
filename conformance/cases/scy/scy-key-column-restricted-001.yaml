@@ -1,0 +1,15 @@
+id: scy-key-column-restricted-001
+rules: [SCY-3.1a, E2-4.2]
+model: scy-key-column-restricted
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.segment"]
+    metrics:
+      - {"metric": "total_amount", "alias": "total_amount"}
+expect:
+  outcome: "error"
+  error: "E_NO_PATH"
