@@ -1,0 +1,14 @@
+# cargo-mutants configuration (spec/05-engineering-standards.md T15, T16).
+
+# T15: each mutant is tested with `cargo test` of its own crate; the `cargo` that CI gives
+# cargo-mutants (scripts/ci/mutants_cargo.sh) then runs `just conformance`.
+test_workspace = false
+
+# The copy of the tree that cargo-mutants builds keeps `.git`: tests such as those of
+# crates/cli/tests/repository_files.rs read the tracked files with `git`.
+copy_vcs = true
+
+# T16: one pattern per equivalent mutant, each preceded by a comment that gives the reason. A
+# pattern is a regular expression matched against the mutant's name as `cargo mutants --list`
+# prints it.
+exclude_re = []

@@ -9,7 +9,7 @@ query:
   query:
     dimensions: ["sales.rating"]
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "lowest", "order_by": [{"output": "rating", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "lowest", "order_by": [{"output": "rating", "direction": "asc", "nulls": "last"}], "method": "rank", "keep": 2}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-nan-001.sql

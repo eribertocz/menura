@@ -1,6 +1,5 @@
 //! The rewrites of E5-3 for a SQL-form query with a join, in their order (SQJ-7), each recorded
-//! with its subject (SQJ-6.1, E5-3.8). A summary is never considered for a branch of such a
-//! query until SQJ-7.5 is planned (issue #893), so E5-3.5 records nothing.
+//! with its subject (SQJ-6.1, SQJ-7.9, E5-3.8).
 
 use menura_contracts::types::common::Step;
 use menura_model::explanation::{ExplanationEntry, Subject};
@@ -16,8 +15,10 @@ use super::conditions::{
     measured_relation, only_equalities, visible_rows,
 };
 use super::shared::SharedRows;
+use super::summaries::{select_summary, summary_entry};
 use crate::column_reads::{ColumnNames, add_expression_reads, add_operation_reads};
 use crate::context::RewriteContext;
+use crate::explanation::authorized_executor_entries;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 
 /// The state of the rewrites of one query with a join.
@@ -60,13 +61,17 @@ impl<'input> Rewrites<'input> {
         }
     }
 
-    /// Runs E5-3.1 to E5-3.4, then E5-3.6, in that order.
+    /// Runs E5-3.1 to E5-3.6 in that order, then records the `E5-4` entry of each summary
+    /// used (E5-4 step 5).
     pub(super) fn run(&mut self) {
         self.remove_unused_joins();
         self.skip_deduplications();
         self.inner_joins();
         self.merge_scans();
+        self.use_summaries();
         self.fold_constants();
+        let executor = authorized_executor_entries(&self.records);
+        self.explanation.extend(executor);
     }
 
     /// The rewritten joined rows and branches, with the records and their entries.
@@ -335,6 +340,30 @@ impl<'input> Rewrites<'input> {
             }
         }
         self.record(RewriteRule::MergeScans, subject, None);
+    }
+
+    /// E5-3.5 and E5-4 under SQJ-7.5 to SQJ-7.9: each branch, in branch order, reads the summary
+    /// selected for it, if any; each summary considered is recorded with its subject.
+    fn use_summaries(&mut self) {
+        let prefixes = self.prefixes();
+        for index in 0..self.branches.len() {
+            let Some(branch) = self.branches.get(index) else {
+                continue;
+            };
+            let (chosen, records) = select_summary(branch, &self.shared, self.context, &prefixes);
+            for record in records {
+                self.record_summary(record);
+            }
+            if let (Some(chosen), Some(slot)) = (chosen, self.branches.get_mut(index)) {
+                *slot = chosen;
+            }
+        }
+    }
+
+    /// Records `record`, of E5-3.5, whose subject is the summary considered (SQJ-7.9).
+    fn record_summary(&mut self, record: RewriteRecord) {
+        self.explanation.extend(summary_entry(&record));
+        self.records.push(record);
     }
 
     /// E5-3.6: a branch of one measured instance whose row-policy filter is the constant

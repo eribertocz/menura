@@ -1,9 +1,11 @@
 //! E2-4.1, E2-4.2, E2-4.3, E2-4.6 and E2-4.8, as the `security` crate decides them.
 
+use menura_contracts::Sha256Hash;
 use menura_contracts::types::audit_record::Access;
 use menura_model::expression::{Expression, Identifier, Reference};
 use menura_model::internal_model::{
-    AccessMode, FieldPath, Metric, RoleName, WindowFrame, WindowMetric,
+    AccessMode, ContextMetric, ContextModifier, FieldPath, InternalModel, Metric,
+    RemovedDimensions, RoleName, WindowFrame, WindowMetric,
 };
 use menura_representations::bound_query::{AuthorizationRule, AuthorizedObject, MetricPath};
 
@@ -285,5 +287,62 @@ fn scy_5_1_8_a_window_metric_is_restricted_by_its_base_and_its_time_dimension() 
     assert_eq!(
         analyst.metric(&semantic("REVENUE_RUNNING")).access,
         Access::Granted
+    );
+}
+
+/// A `share_of_total` metric `name` of the dataset `ORDERS` over the metric `base`.
+fn orders_share(metric_name: &str, base: &str) -> Metric {
+    let mut share = metric(
+        metric_name,
+        Expression::MetricAggregate(Reference {
+            qualifier: None,
+            name: Identifier::regular(base).expect("an identifier"),
+        }),
+    );
+    share.context = Some(ContextMetric {
+        base: name(base),
+        modifier: ContextModifier::ShareOfTotal(RemovedDimensions::All),
+    });
+    share
+}
+
+#[test]
+fn scy_5_1_8_a_dataset_context_metric_reads_the_metric_of_its_own_dataset_first() {
+    let mut parts = model().parts().clone();
+    let orders = parts
+        .datasets
+        .iter_mut()
+        .find(|dataset| dataset.name == name("ORDERS"))
+        .expect("the fixture dataset");
+    orders
+        .metrics
+        .push(orders_share("RAW_COST_SHARE", "RAW_COST"));
+    orders
+        .metrics
+        .push(orders_share("REVENUE_SHARE", "REVENUE"));
+    orders.metrics.push(orders_share("COST_SHARE", "COST"));
+    orders
+        .metrics
+        .sort_by(|left, right| left.name.cmp(&right.name));
+    let model = InternalModel::new(parts, Sha256Hash::try_from("0".repeat(64)).expect("a hash"));
+    let analyst = Authorization::new(&model, &user(&["analyst"]));
+    let of_orders = |metric: &str| MetricPath::Dataset {
+        dataset: name("ORDERS"),
+        metric: name(metric),
+    };
+    // RAW_COST is the dataset metric of ORDERS, which reads the protected column COST.
+    assert_eq!(
+        analyst.metric(&of_orders("RAW_COST_SHARE")).access,
+        Access::Denied
+    );
+    // ORDERS has no metric REVENUE: the base is the model metric REVENUE.
+    assert_eq!(
+        analyst.metric(&of_orders("REVENUE_SHARE")).access,
+        Access::Granted
+    );
+    // ORDERS has no metric COST: the base is the model metric COST, which reads UNIT_COST.
+    assert_eq!(
+        analyst.metric(&of_orders("COST_SHARE")).access,
+        Access::Denied
     );
 }

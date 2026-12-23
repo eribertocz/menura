@@ -1,0 +1,26 @@
+[
+  {
+    "period": "*",
+    "source": "shop.customers",
+    "version": {
+      "origin": "conformance:sqj-summary-grouped",
+      "snapshot": "customers-1"
+    }
+  },
+  {
+    "period": "2026-01-10",
+    "source": "shop.orders_by_customer_day",
+    "version": {
+      "origin": "conformance:sqj-summary-grouped",
+      "snapshot": "orders-2026-01-10"
+    }
+  },
+  {
+    "period": "2026-02-05",
+    "source": "shop.orders_by_customer_day",
+    "version": {
+      "origin": "conformance:sqj-summary-grouped",
+      "snapshot": "orders-2026-02-05"
+    }
+  }
+]

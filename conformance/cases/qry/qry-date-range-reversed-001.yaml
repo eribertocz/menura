@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "sale_count", "alias": "sale_count"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "date_range": {"dimension": "sales.sale_date", "from": "2026-02-14", "to": "2026-01-10"}}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "date_range": {"dimension": "sales.sale_date", "from": "2026-02-14", "to": "2026-01-10"}}}
 expect:
   outcome: "error"
   error: "EQRY-11"

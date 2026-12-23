@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "total_amount", "alias": "total_amount"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "limit": 2, "order_by": [{"output": "total_amount", "direction": "desc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "limit": 2, "order_by": [{"output": "total_amount", "direction": "desc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: qry-limit-001.clickhouse.sql

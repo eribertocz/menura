@@ -21,7 +21,10 @@ pub fn prepare_database(fixture: &ModelFixture) -> Result<Connection, duckdb::Er
     let connection = Connection::open_in_memory_with_flags(config)?;
     apply_session_settings(&connection)?;
     for name in fixture.attached_databases() {
-        connection.execute_batch(&format!("ATTACH ':memory:' AS {};", quote_identifier(name)))?;
+        connection.execute_batch(&format!(
+            "ATTACH ':memory:' AS {};",
+            quote_identifier(&name)
+        ))?;
     }
     connection.execute_batch(&fixture.data_script)?;
     Ok(connection)

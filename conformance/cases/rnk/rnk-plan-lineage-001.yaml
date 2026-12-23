@@ -12,7 +12,7 @@ query:
       - {"metric": "revenue", "alias": "revenue"}
       - {"metric": "units", "alias": "units"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}, {"output": "product_position", "order_by": [{"output": "product", "direction": "asc", "nulls": "last"}], "method": "dense_rank"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "rank_in_region", "partition_by": ["region"], "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "keep": 1}, {"output": "product_position", "order_by": [{"output": "product", "direction": "asc", "nulls": "last"}], "method": "dense_rank"}]}}
 expect:
   outcome: "plan"
   sql: rnk-plan-lineage-001.sql

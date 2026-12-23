@@ -1,6 +1,8 @@
 //! Validation against the schema of the model format (E0B-1, OSS-5.1), with each schema
 //! violation turned into its E0B-4 diagnostic.
 
+use std::collections::HashSet;
+
 use menura_contracts::types::audit_record::OssieFormat;
 use menura_contracts::{SchemaViolation, SchemaViolationKind, schema_violations};
 
@@ -17,19 +19,45 @@ use crate::read::Node;
 /// on `primary_key` and on each `unique_keys` entry of the development line (checked by tests),
 /// is a name-uniqueness rule that E0.d checks with the comparison of E0D-1 and reports as
 /// `E0D-01` (OSS-5.1, E0D-3.1).
+///
+/// A violation that two keywords both report, the same code at the same location about the same
+/// member, gives one diagnostic (OSS-5.5): `source: {}` fails `required` of the `else` of
+/// `Source` and of `TableSource` for `kind`, and gives one `E0B-02` for `kind` and one for
+/// `identifier`.
 pub(crate) fn schema_diagnostics(document: &Node, format: OssieFormat) -> Vec<StructureDiagnostic> {
     match serde_json::from_str::<serde_json::Value>(schema_text(format)) {
-        Ok(schema) => schema_violations(&schema, &to_json(document))
-            .into_iter()
-            .filter(|violation| violation.kind != SchemaViolationKind::UniqueItems)
-            .map(|violation| diagnostic(document, violation))
-            .collect(),
+        Ok(schema) => {
+            let mut reported = HashSet::new();
+            schema_violations(&schema, &to_json(document))
+                .into_iter()
+                .filter(|violation| violation.kind != SchemaViolationKind::UniqueItems)
+                .map(|violation| {
+                    (
+                        missing_member(&violation.kind),
+                        diagnostic(document, violation),
+                    )
+                })
+                .filter(|(member, diagnostic)| {
+                    reported.insert((diagnostic.pointer.clone(), diagnostic.code, member.clone()))
+                })
+                .map(|(_, diagnostic)| diagnostic)
+                .collect()
+        }
         Err(error) => vec![StructureDiagnostic {
             code: StructureCode::WrongType,
             pointer: JsonPointer::root(),
             location: document.location,
             message: format!("the embedded model schema is not valid JSON: {error}"),
         }],
+    }
+}
+
+/// The member a violation is about, when it is not the value at its location: the missing
+/// member of a `required` violation.
+fn missing_member(kind: &SchemaViolationKind) -> Option<String> {
+    match kind {
+        SchemaViolationKind::Required(member) => Some(member.clone()),
+        _ => None,
     }
 }
 
@@ -48,10 +76,13 @@ fn diagnostic(document: &Node, violation: SchemaViolation) -> StructureDiagnosti
 ///
 /// The official schema uses only `type`, `const`, `enum`, `required`, `properties`,
 /// `additionalProperties`, `items`, `minItems`, `oneOf` and `$ref`; the development-line schema
-/// adds `minLength`, `anyOf` and `uniqueItems` (checked by tests). The only `oneOf` of both
-/// chooses between a string and an object (`AIContext`), so failing it is a wrong type. The only
-/// `anyOf`, of the development line, requires `sql` or `dialects` (`Expression`), so failing it
-/// is a missing property. `uniqueItems` never reaches this function ([`schema_diagnostics`]).
+/// adds `minLength`, `anyOf`, `uniqueItems`, `if`, `then`, `else` and type lists (checked by
+/// tests, OSS-5.5). The only `oneOf` of both chooses between a string and an object
+/// (`AIContext`), so failing it is a wrong type. Every `anyOf` of the development line has
+/// alternatives that each only require a member, so failing it is a missing property. A type
+/// list that the value matches no entry of is a `type` violation, a wrong type. `if` never
+/// reports a violation itself; the evaluator reports those of `then` or `else`, each with its
+/// own keyword. `uniqueItems` never reaches this function ([`schema_diagnostics`]).
 fn code_of(pointer: &JsonPointer, kind: &SchemaViolationKind) -> StructureCode {
     let version = JsonPointer::root().member("version");
     match kind {
@@ -125,14 +156,30 @@ mod tests {
                     .into_iter()
                     .flatten()
                     .for_each(|subschema| keywords(subschema, found)),
-                "items" | "additionalProperties" => keywords(member, found),
+                "items" | "additionalProperties" | "if" | "then" | "else" => {
+                    keywords(member, found);
+                }
+                "type" if member.is_array() => found.push(TYPE_LIST.to_owned()),
                 _ => {}
             }
         }
     }
 
-    /// The keywords the development-line schema adds, and the annotation `examples`.
-    const DEVELOPMENT_ONLY: [&str; 4] = ["minLength", "anyOf", "uniqueItems", "examples"];
+    /// The name a type list (`"type": ["string", "object"]`) is recorded under, besides `type`.
+    const TYPE_LIST: &str = "type list";
+
+    /// The keywords the development-line schema adds, type lists, and the annotation
+    /// `examples` (OSS-5.5).
+    const DEVELOPMENT_ONLY: [&str; 8] = [
+        "minLength",
+        "anyOf",
+        "uniqueItems",
+        "if",
+        "then",
+        "else",
+        TYPE_LIST,
+        "examples",
+    ];
 
     fn schema_keywords(text: &str) -> Vec<String> {
         let schema: Json = serde_json::from_str(text).expect("the schema is JSON");
@@ -149,13 +196,32 @@ mod tests {
     }
 
     #[test]
-    fn oss_5_1_the_development_schema_uses_only_mapped_keywords() {
+    fn oss_5_5_the_development_schema_uses_only_mapped_keywords() {
         for name in schema_keywords(DEVELOPMENT_SCHEMA_TEXT) {
             assert!(
                 MAPPED.contains(&name.as_str()) || DEVELOPMENT_ONLY.contains(&name.as_str()),
                 "unmapped keyword {name}"
             );
         }
+    }
+
+    #[test]
+    fn oss_5_5_the_development_schema_uses_conditionals_and_type_lists() {
+        let found = schema_keywords(DEVELOPMENT_SCHEMA_TEXT);
+        for name in ["if", "then", "else", TYPE_LIST] {
+            assert!(found.iter().any(|keyword| keyword == name), "{name} unused");
+        }
+    }
+
+    #[test]
+    fn oss_5_5_the_keyword_check_fails_on_an_unmapped_keyword() {
+        let schema = r#"{"$defs": {"Source": {"else": {"if": {"patternProperties": {}}}}}}"#;
+        let found = schema_keywords(schema);
+        assert!(found.iter().any(|name| name == "patternProperties"));
+        assert!(
+            found.iter().any(|name| !MAPPED.contains(&name.as_str())
+                && !DEVELOPMENT_ONLY.contains(&name.as_str()))
+        );
     }
 
     #[test]

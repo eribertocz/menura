@@ -11,7 +11,7 @@ query:
     metrics: [{"metric": "total_amount", "alias": "total_amount"}]
     filter: "warehouses.city = 'Lima'"
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "filters": ["returns.reason = 'late'"]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "filters": ["returns.reason = 'late'"]}}
 expect:
   outcome: "error"
   error: "E_UNSUPPORTED_FILTER_PATH"

@@ -7,6 +7,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::document::reorder_document;
+use super::generated::{Generation, generated_calls};
 use super::input_order::equal_up_to_input_order;
 use super::permutation::{Permutation, SEED};
 use crate::wrappers::{
@@ -39,19 +40,25 @@ pub struct RunOutputs {
     pub kept: Vec<String>,
 }
 
-/// Computes every call of the suite in `conformance_directory`; when `reorder` is true, every
-/// input document first gets its mappings reordered with the fixed seed.
+/// Computes every call of the suite in `conformance_directory`, then the `compile` call of
+/// every corpus entry and of every input set of `generation` (T8); when `reorder` is true,
+/// every input document first gets its mappings reordered with the fixed seed.
 ///
 /// # Errors
 ///
 /// Returns a [`ParityError`] when a case cannot be read or `core` cannot write a document.
-pub fn run_calls(conformance_directory: &Path, reorder: bool) -> Result<RunOutputs, ParityError> {
+pub fn run_calls(
+    conformance_directory: &Path,
+    reorder: bool,
+    generation: Generation,
+) -> Result<RunOutputs, ParityError> {
     let output_error = |error: crate::RunnerError| ParityError::Output {
         case: conformance_directory.display().to_string(),
         reason: error.to_string(),
     };
     let mut calls = calls_of_cases(conformance_directory).map_err(output_error)?;
     calls.extend(usage_probes(conformance_directory).map_err(output_error)?);
+    calls.extend(generated_calls(conformance_directory, generation).map_err(output_error)?);
     let mut permutation = Permutation::new(SEED);
     let mut outputs = RunOutputs {
         calls: Vec::with_capacity(calls.len()),

@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "revenue", "alias": "revenue"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "first", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "partition_by": ["revenue"]}], "order_by": [{"output": "first", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}], "limit": 2}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "rankings": [{"output": "first", "order_by": [{"output": "revenue", "direction": "desc", "nulls": "last"}], "method": "rank", "partition_by": ["revenue"]}], "order_by": [{"output": "first", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}], "limit": 2}}
 expect:
   outcome: "error"
   error: "EQRY-04"

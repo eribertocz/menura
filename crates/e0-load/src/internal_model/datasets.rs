@@ -32,7 +32,7 @@ pub(super) fn dataset(assembly: &Assembly<'_, '_>, outline: &DatasetOutline<'_>)
         source: outline
             .source
             .as_ref()
-            .map_or_else(String::new, |source| source.text.to_owned()),
+            .map_or_else(String::new, |source| source.text.to_string()),
         fields,
         metrics: by_name(
             outline

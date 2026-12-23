@@ -12,7 +12,7 @@ query:
       - {"metric": "sales", "alias": "sales"}
       - {"metric": "sales_prior_year_at", "alias": "sales_prior_year_at"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.ordered_at", "grain": "quarter"}], "date_range": {"dimension": "orders.ordered_at", "from": "2024-01-01", "to": "2024-03-31"}}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.ordered_at", "grain": "quarter"}], "date_range": {"dimension": "orders.ordered_at", "from": "2024-01-01", "to": "2024-03-31"}}}
 expect:
   outcome: "plan"
   sql_clickhouse: ctx-prior-timestamp-001.clickhouse.sql

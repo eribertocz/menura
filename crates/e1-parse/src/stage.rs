@@ -22,7 +22,7 @@ use crate::warnings::former_name_warnings;
 pub struct ParsedQuery {
     /// The query tree (E1-5).
     pub tree: QueryTree,
-    /// The `WQRY-01` warnings (E1-2.4), in document order.
+    /// The `WQRY-01` warnings (E1-2.4), then the `WQRY-03` warnings (MDL-2.6).
     pub warnings: Vec<ParseWarning>,
 }
 

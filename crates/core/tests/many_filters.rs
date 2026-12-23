@@ -20,7 +20,7 @@ fn amount_with_filters(count: usize) -> String {
         .collect();
     query(&format!(
         r#"{{"dimensions": ["orders.region"], "metrics": ["total_amount"],
-            "nonportable_extensions": [{{"vendor_name": "COMMON",
+            "nonportable_extensions": [{{"vendor_name": "MENURA",
               "data": {{"namespace": "menura", "version": 1,
                 "filters": [{}]}}}}]}}"#,
         filters.join(", ")

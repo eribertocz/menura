@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "sale_count", "alias": "sale_count"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "filters": ["sales.quantity >= 1", "sales.amount < 30", "sales.voided = FALSE", "sales.amount > 5"]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "filters": ["sales.quantity >= 1", "sales.amount < 30", "sales.voided = FALSE", "sales.amount > 5"]}}
 expect:
   outcome: "plan"
   sql: pln-many-filters-grouping-001.sql

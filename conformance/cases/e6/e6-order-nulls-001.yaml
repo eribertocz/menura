@@ -11,7 +11,7 @@ query:
     metrics:
       - {"metric": "sale_count", "alias": "sale_count"}
     nonportable_extensions:
-      - {"vendor_name": "COMMON", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "channel", "direction": "asc", "nulls": "first"}]}}
+      - {"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "order_by": [{"output": "channel", "direction": "asc", "nulls": "first"}]}}
 expect:
   outcome: "plan"
   sql_clickhouse: e6-order-nulls-001.clickhouse.sql

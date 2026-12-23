@@ -1,0 +1,8 @@
+id: oss-5-5-identifier-empty-005
+rules: [OSS-5.5]
+model: oss-5-5-identifier-empty-005
+load_options: {ossie_format: development}
+expect:
+  outcome: load_error
+  error: E0B-06
+  location: {document: model, pointer: /datasets/0/source/identifier}

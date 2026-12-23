@@ -6,6 +6,10 @@ The catalogue of the specification matches the workflows of `.github/workflows/`
   row in CI-1, and every row of CI-1 names such a job;
 - every other workflow has a row in CI-2, and every row of CI-2 names one.
 
+The jobs and workflows of the test rigor checks of CI-7 (`- **CI-7.n** **`name`.**`) are
+catalogued by CI-7 itself until the specification adds their rows to CI-1 and CI-2 after their
+implementation is merged (CI-7.6): a job or workflow named there needs no row yet.
+
 A job is read by its check name, its `name` or else its key; a job of a matrix counts once, by
 the name before its parentheses (`platforms (${{ matrix.platform }})` is `platforms`). The job
 `changes`, which only detects a text-only change for the others (CI-6.2), needs no row. A
@@ -31,6 +35,8 @@ PULL_REQUEST_TRIGGER = "pull_request"
 CHANGES_JOB = "changes"
 PULL_REQUEST_TABLE = "CI-1"
 SCHEDULED_TABLE = "CI-2"
+PENDING_SECTION = "CI-7"
+PENDING_ITEM = re.compile(r"^- \*\*CI-7\.\d+\*\* \*\*`([^`]+)`\.\*\*")
 SECTION = re.compile(r"^## (CI-\d+)\b")
 ROW_NAME = re.compile(r"^\|\s*`([^`]+)`\s*\|")
 MATRIX_SUFFIX = re.compile(r"\s*\(.*\)\s*$")
@@ -65,6 +71,22 @@ def table_rows(specification_text, section):
     if not found or not rows:
         raise CatalogueError(f"{SPECIFICATION} has no table under `## {section}`")
     return rows
+
+
+def pending_checks(specification_text):
+    """The check names of the items of CI-7, catalogued there until CI-1 and CI-2 list them
+    (CI-7.6)."""
+    names = set()
+    current = None
+    for line in specification_text.splitlines():
+        heading = SECTION.match(line)
+        if heading:
+            current = heading.group(1)
+            continue
+        match = PENDING_ITEM.match(line)
+        if current == PENDING_SECTION and match:
+            names.add(match.group(1))
+    return names
 
 
 def catalogue_rows(specification_text):
@@ -120,10 +142,15 @@ def workflow_checks(workflows):
     return jobs, others
 
 
-def differences(rows, workflows):
-    """One message per difference between the catalogue rows and the workflows, sorted."""
+def differences(rows, workflows, pending=frozenset()):
+    """One message per difference between the catalogue rows and the workflows, sorted; a job
+    or workflow named in `pending` (CI-7) needs no row while neither CI-1 nor CI-2 lists it
+    (CI-7.6): once either table lists the name, it is checked like any other."""
     pull_request_rows, scheduled_rows = rows
     jobs, others = workflow_checks(workflows)
+    still_pending = set(pending) - pull_request_rows - scheduled_rows
+    jobs -= still_pending
+    others -= still_pending
     messages = [f"job `{name}` of a pull request workflow has no row in {PULL_REQUEST_TABLE}"
                 for name in sorted(jobs - pull_request_rows)]
     messages += [f"row `{name}` of {PULL_REQUEST_TABLE} names no job of a pull request workflow"
@@ -137,8 +164,9 @@ def main(arguments):
     """Compare the catalogue of the repository at the optional root with its workflows."""
     root = pathlib.Path(arguments[0] if arguments else ".")
     try:
-        rows = catalogue_rows((root / SPECIFICATION).read_text(encoding="utf-8"))
-        messages = differences(rows, read_workflows(root / WORKFLOWS))
+        text = (root / SPECIFICATION).read_text(encoding="utf-8")
+        rows = catalogue_rows(text)
+        messages = differences(rows, read_workflows(root / WORKFLOWS), pending_checks(text))
     except (CatalogueError, OSError) as error:
         print(f"::error title=check-catalogue::CI-3.4: {error}")
         return 1

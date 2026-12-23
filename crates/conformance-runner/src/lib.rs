@@ -62,6 +62,7 @@ mod execution;
 mod expectation_rules;
 mod explain_part;
 pub mod fixture;
+pub mod fuzz_seeds;
 mod golden_json;
 mod inlined_values;
 mod integrity_checks_part;
@@ -75,6 +76,7 @@ mod parameter_values;
 #[cfg(feature = "duckdb")]
 mod plan_execution;
 mod plan_outputs;
+pub mod properties;
 mod query_part;
 pub mod regenerate;
 pub mod report;

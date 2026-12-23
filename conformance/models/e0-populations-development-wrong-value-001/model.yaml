@@ -17,7 +17,7 @@ datasets:
       - name: valid_to
         expression: {sql: valid_to}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, populations: [{name: active_customers, mode: validity, entity: [customer_id], valid_from: valid_from, valid_to: valid_to, partial_period: some_day, required_when: active}]}
   - name: account_months
     source: shop.account_months
@@ -30,7 +30,7 @@ datasets:
       - name: balance
         expression: {sql: balance}
     nonportable_extensions:
-      - vendor_name: COMMON
+      - vendor_name: MENURA
         data: {namespace: menura, version: 1, populations: [{name: monthly_accounts, mode: periodic, entity: [account_id], period: period_start, grain: month}]}
 metrics:
   - name: customer_count
