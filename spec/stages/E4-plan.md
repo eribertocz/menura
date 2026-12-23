@@ -32,9 +32,9 @@ lowering, with row policies, additivity rules and context modifiers applied.
 | E4-3.15 | `ToDate(input, dimension, grain, range)` | Repeat each row of `input` once for each query-grain period of `dimension` whose to-date interval contains the row (E4-8.5) |
 | E4-3.16 | `Lookup(result, value, mapping)` | Attach to each row of `result` the components of the row of `value` that `mapping` selects, or their empty-input values (E4-8.7) |
 | E4-3.17 | `RowPolicy(input, dataset, policies, predicate)` | Keep the rows of `input`, a `Scan` of `dataset` (or, after E5-3.5, of a summary of it), for which `predicate`, the row filter `G AND R` of `dataset` for the user (E4-6.2 to E4-6.4), is TRUE; `policies` is the applicable set of `dataset` (E4-6.13). A row-policy node (E4-6.11). |
-| E4-3.18 | `SetOperation(kind, all, inputs)` | Combine the rows of its inputs by `UNION`, `INTERSECT` or `EXCEPT`, `all` or distinct, NULLs compared equal (SQN-5) |
-| E4-3.19 | `Distinct(input)` | Keep one row of each set of equal rows, NULLs compared equal (SQN-5.4) |
-| E4-3.20 | `WindowFunctions(input, functions)` | Compute the window functions of a SQL-form block over its rows, each with its partition, order and frame (SQN-6) |
+| E4-3.19 | `SetOperation(kind, all, inputs)` | Combine the rows of two inputs by `UNION` (distinct only), `INTERSECT` or `EXCEPT`, `all` or distinct, NULLs compared equal (SQN-5); `UNION ALL` is a `Concatenate` (E4-3.18) |
+| E4-3.20 | `Distinct(input)` | Keep one row of each set of equal rows, NULLs compared equal (SQN-5.4) |
+| E4-3.21 | `WindowFunctions(input, functions)` | Compute the window functions of a SQL-form block over its rows, each with its partition, order and frame (SQN-6) |
 
 The window extension adds the node `Window(input, dimension, window, keys)`, defined by WIN-6.2.
 

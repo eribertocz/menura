@@ -1352,9 +1352,9 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E4-plan.md](stages/E4-plan.md#L32) | 32 | rule | E4-3.15 |
 | [stages/E4-plan.md](stages/E4-plan.md#L33) | 33 | rule | E4-3.16 |
 | [stages/E4-plan.md](stages/E4-plan.md#L34) | 34 | rule | E4-3.17 |
-| [stages/E4-plan.md](stages/E4-plan.md#L35) | 35 | rule | E4-3.18 |
-| [stages/E4-plan.md](stages/E4-plan.md#L36) | 36 | rule | E4-3.19 |
-| [stages/E4-plan.md](stages/E4-plan.md#L37) | 37 | rule | E4-3.20 |
+| [stages/E4-plan.md](stages/E4-plan.md#L35) | 35 | rule | E4-3.19 |
+| [stages/E4-plan.md](stages/E4-plan.md#L36) | 36 | rule | E4-3.20 |
+| [stages/E4-plan.md](stages/E4-plan.md#L37) | 37 | rule | E4-3.21 |
 | [stages/E4-plan.md](stages/E4-plan.md#L43) | 43 | rule | E4-3.11 |
 | [stages/E4-plan.md](stages/E4-plan.md#L45) | 45 | section | E4-4 Branch plan |
 | [stages/E4-plan.md](stages/E4-plan.md#L49) | 49 | rule | E4-4.0a |
