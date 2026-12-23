@@ -130,5 +130,5 @@ fn side<'input>(
 }
 
 fn has(schema: &OutputSchema, name: &ColumnName) -> bool {
-    schema.columns().iter().any(|column| &column.name == name)
+    schema.column(name.as_str()).is_some()
 }

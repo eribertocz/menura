@@ -1,5 +1,7 @@
 //! The compiled plan document (PLN-1), with its lineage (PLN-4) and its explanation (PLN-7).
 
+use std::collections::BTreeSet;
+
 use menura_contracts::ContractKind;
 use menura_contracts::types::common::Decision;
 use menura_contracts::types::compiled_plan::{
@@ -106,6 +108,7 @@ fn relations_read<'handle>(
     plan: &PlanNode,
 ) -> Result<Vec<&'handle str>, InternalError> {
     let mut sources = Vec::new();
+    let mut seen = BTreeSet::new();
     for node in plan.distinct_nodes() {
         if let Operation::Scan { dataset, .. } = node.operation() {
             let Some(found) = handle.model().dataset(dataset) else {
@@ -117,7 +120,7 @@ fn relations_read<'handle>(
                     ),
                 ));
             };
-            if !sources.contains(&found.source.as_str()) {
+            if seen.insert(found.source.as_str()) {
                 sources.push(found.source.as_str());
             }
         }
