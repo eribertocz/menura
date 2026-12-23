@@ -376,3 +376,48 @@ fn e4_6_5c_a_joined_scan_reads_the_visible_rows_of_its_dataset() {
     );
     assert_eq!(semi_join_relationships(&plan), ["ORDERS_TO_CUSTOMERS"]);
 }
+
+#[test]
+fn e4_6_5c_the_visible_rows_of_a_dataset_differ_with_the_chain_datasets_on_its_cycle() {
+    // STORES is reached through CUSTOMERS, with A = {CUSTOMERS, STORES}, and through
+    // WAREHOUSES, with A = {STORES}: two pairs (D, A), so two visible-row nodes. Only the
+    // second follows STORE_OWNER back to CUSTOMERS, which the first has on its chain.
+    let model = linked_model(
+        vec![
+            with_policies(customers(), vec![region_policy()]),
+            home_orders(),
+            with_policies(stores(), vec![region_policy()]),
+            warehouses(),
+        ],
+        &[
+            ORDERS_TO_CUSTOMERS,
+            CUSTOMERS_TO_STORES,
+            STORE_OWNER,
+            ORDERS_TO_WAREHOUSES,
+            WAREHOUSES_TO_STORES,
+        ],
+    );
+    let plan = plan_of(&home_branch(), &model, &analyst());
+
+    assert_eq!(
+        outline(node(&plan, "SemiJoin")),
+        concat!(
+            "SemiJoin ORDERS_TO_WAREHOUSES on WAREHOUSE_ID=WAREHOUSE_ID ",
+            "all(Scan WAREHOUSES [WAREHOUSE_ID]) ",
+            "visible(SemiJoin WAREHOUSES_TO_STORES on STORE_ID=STORE_ID ",
+            "all(Scan STORES [STORE_ID]) ",
+            "visible(SemiJoin STORE_OWNER on OWNER_ID=CUSTOMER_ID ",
+            "all(Scan CUSTOMERS [CUSTOMER_ID]) ",
+            "visible(RowPolicy(Scan CUSTOMERS [CUSTOMER_ID, REGION])) ",
+            "over(RowPolicy(Scan STORES [OWNER_ID, REGION, STORE_ID]))) ",
+            "over(Scan WAREHOUSES [STORE_ID, WAREHOUSE_ID])) ",
+            "over(SemiJoin ORDERS_TO_CUSTOMERS on CUSTOMER_ID=CUSTOMER_ID ",
+            "all(Scan CUSTOMERS [CUSTOMER_ID]) ",
+            "visible(SemiJoin CUSTOMERS_TO_STORES on STORE_ID=STORE_ID ",
+            "all(Scan STORES [STORE_ID]) ",
+            "visible(RowPolicy(Scan STORES [REGION, STORE_ID])) ",
+            "over(RowPolicy(Scan CUSTOMERS [CUSTOMER_ID, REGION, STORE_ID]))) ",
+            "over(Scan ORDERS [AMOUNT, CUSTOMER_ID, WAREHOUSE_ID]))"
+        )
+    );
+}

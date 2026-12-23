@@ -103,3 +103,67 @@ fn finishing_order<'model>(
     }
     finished
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use menura_model::internal_model::{GraphEdge, NormalizedName};
+
+    use super::Cycles;
+
+    fn name(text: &str) -> NormalizedName {
+        NormalizedName::new(text)
+    }
+
+    fn edge(from: &str, to: &str) -> GraphEdge {
+        GraphEdge {
+            relationship: name(&format!("{from}_TO_{to}")),
+            from: name(from),
+            to: name(to),
+            one_to_one: false,
+        }
+    }
+
+    /// `A` ↔ `B` is a cycle; `B` → `C` → `D` leaves it.
+    fn edges() -> Vec<GraphEdge> {
+        vec![
+            edge("A", "B"),
+            edge("B", "A"),
+            edge("B", "C"),
+            edge("C", "D"),
+        ]
+    }
+
+    fn outgoing(edges: &[GraphEdge]) -> BTreeMap<&NormalizedName, Vec<&GraphEdge>> {
+        let mut outgoing: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
+        for edge in edges {
+            outgoing.entry(&edge.from).or_default().push(edge);
+        }
+        outgoing
+    }
+
+    #[test]
+    fn e4_6_5b_two_datasets_lie_on_a_common_cycle_only_in_one_component() {
+        let edges = edges();
+        let cycles = Cycles::new(&outgoing(&edges));
+
+        assert!(cycles.same_cycle(&name("A"), &name("B")));
+        assert!(!cycles.same_cycle(&name("B"), &name("C")));
+        assert!(!cycles.same_cycle(&name("C"), &name("C")));
+        assert!(!cycles.same_cycle(&name("C"), &name("D")));
+    }
+
+    #[test]
+    fn e4_6_5c_the_set_a_holds_the_chain_datasets_of_the_component() {
+        let edges = edges();
+        let cycles = Cycles::new(&outgoing(&edges));
+        let chain = [name("D"), name("B"), name("C"), name("A")];
+
+        assert_eq!(
+            cycles.reached_on_chain(&name("A"), &chain),
+            vec![name("A"), name("B")]
+        );
+        assert!(cycles.reached_on_chain(&name("C"), &chain).is_empty());
+    }
+}
