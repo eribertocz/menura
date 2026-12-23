@@ -35,9 +35,9 @@ concurrency:
 env:
   RUST_TOOLCHAIN: "1.97.0"
   CARGO_DENY_VERSION: "0.20.2"
-  # T17: branch coverage builds with this nightly, pinned by date; nothing built with it is
-  # shipped. cargo-llvm-cov and cargo-mutants are pinned with their SHA-256 in
-  # scripts/ci/fetch_tool.py.
+  # T17: branch coverage and the rustdoc JSON of the Rust surface check (CON-6.6) build with this
+  # nightly, pinned by date; nothing built with it is shipped. cargo-llvm-cov and cargo-mutants
+  # are pinned with their SHA-256 in scripts/ci/fetch_tool.py.
   COVERAGE_TOOLCHAIN: "nightly-2026-05-28"
   # D.06 (#797): the build script of libduckdb-sys never downloads DuckDB itself, since it checks
   # no checksum. A job that builds it first runs scripts/ci/fetch_duckdb.py, which verifies the
@@ -561,9 +561,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # T17: rustdoc JSON needs a nightly, pinned by date and used by this job only to document
-      # the Rust surface (CON-6.6); nothing built with it is shipped.
-      SURFACE_TOOLCHAIN: nightly-2026-12-15
+      # T17: rustdoc JSON needs a nightly; the Rust surface (CON-6.6) is documented with the one
+      # pinned by date for branch coverage. Nothing built with it is shipped.
+      SURFACE_TOOLCHAIN: ${{ env.COVERAGE_TOOLCHAIN }}
     steps:
       - name: Check out the commit with its full history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
