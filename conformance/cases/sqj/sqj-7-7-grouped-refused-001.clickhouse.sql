@@ -23,10 +23,7 @@ WITH
   "menura_4_join" AS (
     SELECT
       "AMOUNT",
-      "STORE_ID",
-      "menura.row_identity",
-      "S.CITY",
-      "S.ID"
+      "S.CITY"
     FROM "menura_2_filter"
     LEFT JOIN "menura_3_scan" ON "STORE_ID" = "S.ID"
   ),

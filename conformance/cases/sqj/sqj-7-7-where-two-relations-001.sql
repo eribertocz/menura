@@ -48,10 +48,7 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row"."CUSTOMER_ID",
-      "menura_row"."ORDER_ID",
-      "menura_row"."REVENUE_SUM",
-      "menura_row"."STATUS"
+      "menura_row".*
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON "menura_row"."CUSTOMER_ID" = "menura_visible"."menura.key_1"
@@ -83,10 +80,7 @@ WITH
   ),
   "menura_13_semijoin" AS (
     SELECT
-      "menura_row"."CUSTOMER_ID",
-      "menura_row"."ORDER_ID",
-      "menura_row"."REVENUE_SUM",
-      "menura_row"."STATUS"
+      "menura_row".*
     FROM "menura_8_semijoin" AS "menura_row"
     JOIN "menura_11_related" AS "menura_related" ON "menura_row"."ORDER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_12_visible" AS "menura_visible" ON "menura_row"."ORDER_ID" = "menura_visible"."menura.key_1"

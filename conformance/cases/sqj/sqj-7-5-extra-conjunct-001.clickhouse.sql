@@ -110,11 +110,6 @@ WITH
   "menura_16_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "ORDER_ID",
-      "menura.row_identity",
-      "C.ACTIVE",
-      "C.ID",
       "C.REGION"
     FROM "menura_13_semijoin"
     LEFT JOIN "menura_15_filter" ON ("CUSTOMER_ID" = "C.ID") AND "C.ACTIVE"
