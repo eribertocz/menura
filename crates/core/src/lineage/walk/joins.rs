@@ -1,10 +1,13 @@
 //! The lineage of the `Join` and `SemiJoin` nodes of a logical plan (PLN-4.4, PLN-4.5,
 //! VAL-2.24).
 
+use std::sync::Arc;
+
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{JoinCondition, TemporalCoverage};
 
-use crate::lineage::provenance::{NodeLineage, Provenance};
+use crate::lineage::provenance::{NodeLineage, Provenance, Reads};
+use crate::lineage::relationships::Relationships;
 
 /// `Join(left, right, relationship)`: the columns of both inputs; each column of `right` also
 /// derives from `relationship` and from the relationships that bring the `left` columns of
@@ -29,11 +32,9 @@ pub(super) fn join(
         coverage.absorb(&time);
         coverage.absorb(&range);
     }
+    let joined = Relationships::joined(relationship, &left_keys.relationships);
     for provenance in right.columns.values_mut() {
-        provenance.relationships.insert(relationship.clone());
-        provenance
-            .relationships
-            .extend(left_keys.relationships.iter().cloned());
+        provenance.relationships.absorb(&joined);
         provenance.fields.extend(coverage.fields.iter().cloned());
     }
     left.read_in_every_branch(&left_keys);
@@ -66,11 +67,12 @@ pub(super) fn relation_join(
 
 /// `SemiJoin`: the columns of `input`; the keys of `on` on both sides, the columns of the
 /// coverage condition of a temporal relationship, and everything the plans of the related rows
-/// read, are read in every branch (PLN-4.5).
+/// read, are read in every branch (PLN-4.5). What the shared visible rows read,
+/// `visible_reads`, is linked (E4-6.5c).
 pub(super) fn semi_join(
     mut input: NodeLineage,
     all: NodeLineage,
-    visible: NodeLineage,
+    (visible, visible_reads): (NodeLineage, Arc<Reads>),
     on: &[JoinCondition],
     temporal: Option<&TemporalCoverage>,
 ) -> NodeLineage {
@@ -87,6 +89,7 @@ pub(super) fn semi_join(
         input.read_in_every_branch(&related_keys);
         input.absorb_reads(related);
     }
+    input.shared.link(&visible_reads);
     input
 }
 

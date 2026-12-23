@@ -2,7 +2,7 @@
 //! context metrics (CTX-5.1.6, CTX-5.1.7, in [`super::context`]): each is classified from the
 //! metrics it reads, which are classified first, since E0.f rejected every cycle.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 use super::diagnostic::ClassificationDiagnostic;
 use super::input::ClassificationInput;
@@ -10,6 +10,7 @@ use super::lookups::Lookups;
 use super::output::{
     Additivity, Classification, ClassifiedMetric, MetricKind, QueryError, UnusableMetric,
 };
+use crate::hashing::HashMap;
 use crate::pointer::{JsonPointer, resolve};
 use crate::read::{Location, Node};
 use crate::references::derived::DerivedMetric;
@@ -40,7 +41,7 @@ pub(super) fn classify_derived(
         structure,
         input,
         lookups: Lookups::new(structure, input, classification),
-        statuses: HashMap::new(),
+        statuses: HashMap::default(),
     };
     for metric in &input.derived.metrics {
         classifier.status(&metric.pointer, classification);

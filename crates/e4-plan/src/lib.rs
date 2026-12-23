@@ -33,6 +33,7 @@ mod columns;
 mod context;
 mod context_time;
 mod coverage;
+mod cycles;
 mod derived_inputs;
 mod dimensions;
 mod error;
@@ -40,6 +41,7 @@ mod expansion;
 mod explanation;
 mod followed;
 mod inline_output;
+mod instance_reads;
 mod joined;
 mod joins;
 mod layout;
@@ -81,7 +83,9 @@ use menura_representations::origin::Origin;
 use menura_representations::paths::Branches;
 use menura_security::AdmittedSecurityContext;
 
+use crate::metrics::MetricOutput;
 use crate::query_rows::{ContextShape, RowSources, query_rows};
+use crate::visibility::SharedVisibleRows;
 use crate::window::WindowKeys;
 
 /// Builds the logical plan of `query` from its `branches`, for the user of `security`, over
@@ -171,10 +175,12 @@ pub fn build_plan_with_contexts(
     let home_origin = Origin::Model(slice::home_dataset(first, model)?.location.clone());
     let project_origin =
         metrics::first_metric_location(&metrics).map_or(home_origin, Origin::Model);
+    let shared = SharedVisibleRows::default();
     let sources = RowSources {
         security,
         model,
         catalog,
+        shared: &shared,
     };
     let rows = match query.joins() {
         Some(joins) => {
@@ -192,18 +198,29 @@ pub fn build_plan_with_contexts(
     let rows = attach_contexts(rows, contexts, &sources)?;
     let with_inputs =
         derived_inputs::compute_inputs(rows, &metrics::input_columns(&metrics), &project_origin)?;
-    let projected = match inline_output::first_inline_metric(query) {
+    let projected = project_outputs(query, with_inputs, outputs, project_origin)?;
+    let ranked = rank::rank(query, projected)?;
+    output::order_and_limit(query, ranked)
+}
+
+/// The `Project` of the outputs of `query` over `rows`: that of its first inline metric, when it
+/// has one, at the origin of that metric.
+fn project_outputs(
+    query: &BoundQuery,
+    rows: PlanNode,
+    outputs: Vec<MetricOutput>,
+    project_origin: Origin,
+) -> Result<PlanNode, PlanError> {
+    match inline_output::first_inline_metric(query) {
         Some(inline) => inline_output::project(
             query,
-            with_inputs,
+            rows,
             outputs,
             &project_origin,
             Origin::Query(inline.clone()),
-        )?,
-        None => output::project(query, with_inputs, outputs, project_origin)?,
-    };
-    let ranked = rank::rank(query, projected)?;
-    output::order_and_limit(query, ranked)
+        ),
+        None => output::project(query, rows, outputs, project_origin),
+    }
 }
 
 /// Fails unless `contexts` are the context queries `expected`, in order, their `paths` aside:

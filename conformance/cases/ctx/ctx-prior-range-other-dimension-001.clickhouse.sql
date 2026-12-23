@@ -9,7 +9,6 @@ WITH
   "menura_2_filter" AS (
     SELECT
       "AMOUNT",
-      "ORDERED_AT",
       "ORDER_DATE"
     FROM "menura_1_scan"
     WHERE ("ORDERED_AT" >= toTimeZone(toDateTime64({p1:Date32}, 6, {p2:String}), 'UTC')) AND ("ORDERED_AT" < toTimeZone(toDateTime64({p3:Date32}, 6, {p2:String}), 'UTC'))
@@ -41,7 +40,6 @@ WITH
   "menura_6_filter" AS (
     SELECT
       "AMOUNT",
-      "ORDERED_AT",
       "ORDER_DATE"
     FROM "menura_5_scan"
     WHERE ("ORDERED_AT" >= toTimeZone(toDateTime64({p1:Date32}, 6, {p2:String}), 'UTC')) AND ("ORDERED_AT" < toTimeZone(toDateTime64({p3:Date32}, 6, {p2:String}), 'UTC'))

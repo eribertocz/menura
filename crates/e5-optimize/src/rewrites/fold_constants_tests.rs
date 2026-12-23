@@ -72,7 +72,7 @@ fn semi_join(input: PlanNode) -> PlanNode {
         key_condition(),
         None,
         policy("CUSTOMERS", true),
-        policy("CUSTOMERS", true),
+        std::sync::Arc::new(policy("CUSTOMERS", true)),
     )))
 }
 

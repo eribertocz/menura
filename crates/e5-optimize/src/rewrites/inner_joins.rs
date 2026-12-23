@@ -5,7 +5,7 @@
 //! A chain of `Join` nodes is examined in path order, from the `Join` over the home side to
 //! the last one, because condition (2) of E5-3.3a depends on the joins before it.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use menura_model::expression::{Expression, Reference};
 use menura_model::internal_model::{CheckKind, NormalizedName, Relationship};
@@ -16,6 +16,7 @@ use menura_representations::names::{ColumnName, ColumnPrefix};
 
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
+use crate::plan_path::PlanPath;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
 
 /// Applies the rewrite to `plan` and adds a record of every `left` join it considered to
@@ -28,18 +29,18 @@ pub(super) fn rewrite(
     if !has_join(&plan) {
         return plan;
     }
-    rewrite_node(&plan, Vec::new(), context, records)
+    rewrite_node(&plan, PlanPath::default(), context, records)
 }
 
 /// Whether the plan rooted at `node` has a `Join` node.
 fn has_join(node: &PlanNode) -> bool {
-    matches!(node.operation(), Operation::Join { .. }) || node.inputs().into_iter().any(has_join)
+    node.any_node(|found| matches!(found.operation(), Operation::Join { .. }))
 }
 
 /// `node`, at `path` in the input plan, with the rewrite applied to every join chain in it.
 fn rewrite_node(
     node: &PlanNode,
-    path: Vec<usize>,
+    path: PlanPath,
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
@@ -47,15 +48,8 @@ fn rewrite_node(
         return rewrite_chain(node, path, context, records);
     }
     map_inputs(node, |index, input| {
-        rewrite_node(input, child(&path, index), context, records)
+        rewrite_node(input, path.child(index), context, records)
     })
-}
-
-/// The path of input `index` of the node at `path`.
-fn child(path: &[usize], index: usize) -> Vec<usize> {
-    let mut steps = path.to_vec();
-    steps.push(index);
-    steps
 }
 
 /// One `Join` of a chain, with its path in the input plan.
@@ -63,7 +57,7 @@ struct ChainJoin<'plan> {
     /// The `Join` node.
     node: &'plan PlanNode,
     /// Its path in the input plan.
-    path: Vec<usize>,
+    path: PlanPath,
     /// Its joined side.
     right: &'plan PlanNode,
     /// The relationship it joins along.
@@ -80,7 +74,7 @@ struct ChainJoin<'plan> {
 
 /// The `Join` at `path` with the joins below it through `left`, in path order, and the home
 /// side below the first one with its path.
-fn unwind(top: &PlanNode, path: Vec<usize>) -> (Vec<ChainJoin<'_>>, &PlanNode, Vec<usize>) {
+fn unwind(top: &PlanNode, path: PlanPath) -> (Vec<ChainJoin<'_>>, &PlanNode, PlanPath) {
     let mut joins = Vec::new();
     let mut node = top;
     let mut node_path = path;
@@ -94,7 +88,7 @@ fn unwind(top: &PlanNode, path: Vec<usize>) -> (Vec<ChainJoin<'_>>, &PlanNode, V
         right_prefix,
     } = node.operation()
     {
-        let left_path = child(&node_path, 0);
+        let left_path = node_path.child(0);
         joins.push(ChainJoin {
             node,
             path: node_path,
@@ -116,15 +110,16 @@ fn unwind(top: &PlanNode, path: Vec<usize>) -> (Vec<ChainJoin<'_>>, &PlanNode, V
 /// when E5-3.3 and E5-3.3a hold, in path order.
 fn rewrite_chain(
     top: &PlanNode,
-    path: Vec<usize>,
+    path: PlanPath,
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
     let (joins, home, home_path) = unwind(top, path);
-    let mut sides = vec![Side {
+    let mut sides = Sides::default();
+    sides.push(Side {
         columns: columns(home),
         reads_every_row: true,
-    }];
+    });
     let mut kinds = Vec::with_capacity(joins.len());
     for join in &joins {
         let decided = match join.kind {
@@ -149,6 +144,44 @@ fn rewrite_chain(
         node = rebuilt_join(join, node, kind, context, records);
     }
     node
+}
+
+/// The sides of a chain before a `Join`, in path order, with the first side that has each
+/// column, so that finding the side of a key does not scan the chain.
+#[derive(Default)]
+struct Sides<'plan> {
+    /// The sides, in path order.
+    sides: Vec<Side<'plan>>,
+    /// For each column, the position of the first side that has it.
+    owners: BTreeMap<&'plan str, usize>,
+}
+
+impl<'plan> Sides<'plan> {
+    /// Adds `side` after the others.
+    fn push(&mut self, side: Side<'plan>) {
+        let position = self.sides.len();
+        for column in &side.columns {
+            self.owners.entry(column).or_insert(position);
+        }
+        self.sides.push(side);
+    }
+
+    /// The first side that has `column`.
+    fn owner(&self, column: &str) -> Option<&Side<'plan>> {
+        self.owners
+            .get(column)
+            .and_then(|position| self.sides.get(*position))
+    }
+}
+
+impl<'plan> FromIterator<Side<'plan>> for Sides<'plan> {
+    fn from_iter<Iterator: IntoIterator<Item = Side<'plan>>>(sides: Iterator) -> Self {
+        let mut all = Self::default();
+        for side in sides {
+            all.push(side);
+        }
+        all
+    }
 }
 
 /// One side of a chain that a later `Join` can join from: the home side, or the joined side of
@@ -178,7 +211,7 @@ fn rebuilt_join(
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
-    let right = rewrite_node(join.right, child(&join.path, 1), context, records);
+    let right = rewrite_node(join.right, join.path.child(1), context, records);
     PlanNode::new(
         Operation::Join {
             left: Box::new(left),
@@ -195,10 +228,10 @@ fn rebuilt_join(
 }
 
 /// The record of the `left` join at `path`: applied, or rejected with its failed condition.
-fn record(path: &[usize], outcome: Result<(), FailedCondition>) -> RewriteRecord {
+fn record(path: &PlanPath, outcome: Result<(), FailedCondition>) -> RewriteRecord {
     RewriteRecord {
         rule: RewriteRule::InnerJoins,
-        subject: RewriteSubject::Node(NodePath::new(path.to_vec())),
+        subject: RewriteSubject::Node(NodePath::new(path.steps())),
         outcome: match outcome {
             Ok(()) => RewriteOutcome::Applied,
             Err(failed) => RewriteOutcome::Rejected {
@@ -237,7 +270,7 @@ impl FailedCondition {
 /// (E5-3.8); otherwise applied, or rejected without `orphan_keys` evidence.
 fn decide(
     join: &ChainJoin<'_>,
-    sides: &[Side<'_>],
+    sides: &Sides<'_>,
     context: &RewriteContext<'_>,
 ) -> Option<Result<(), FailedCondition>> {
     let relationship = context.model.relationship(join.relationship)?;
@@ -298,22 +331,19 @@ fn from_columns_are_not_null(relationship: &Relationship, context: &RewriteConte
 fn from_side_reads_every_row(
     on: &[JoinCondition],
     from_time: Option<&ColumnName>,
-    sides: &[Side<'_>],
+    sides: &Sides<'_>,
 ) -> bool {
     let Some(first) = on.first() else {
         return false;
     };
-    sides
-        .iter()
-        .find(|side| side.columns.contains(first.left.as_str()))
-        .is_some_and(|side| {
-            side.reads_every_row
-                && on
-                    .iter()
-                    .map(|condition| &condition.left)
-                    .chain(from_time)
-                    .all(|column| side.columns.contains(column.as_str()))
-        })
+    sides.owner(first.left.as_str()).is_some_and(|side| {
+        side.reads_every_row
+            && on
+                .iter()
+                .map(|condition| &condition.left)
+                .chain(from_time)
+                .all(|column| side.columns.contains(column.as_str()))
+    })
 }
 
 /// Whether `node` is a `Scan` of `dataset` with no `Filter` or `SemiJoin` over it: no

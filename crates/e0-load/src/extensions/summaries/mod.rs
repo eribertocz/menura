@@ -12,11 +12,10 @@ mod shape;
 pub(crate) use datasets::SummaryDatasets;
 pub(crate) use model::{Grain, SummaryDeclaration, SummaryDimension, SummaryMeasure};
 
-use std::collections::HashSet;
-
 use super::diagnostic::{ExtensionCode, ExtensionDiagnostic};
 use super::output::{ObjectKind, OwnEntry};
 use super::problems::{Problems, report};
+use crate::hashing::HashSet;
 use crate::outline::outline;
 use crate::pointer::JsonPointer;
 use crate::structure::SelectedModel;

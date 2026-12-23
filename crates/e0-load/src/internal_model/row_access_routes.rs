@@ -5,7 +5,7 @@
 //! backward pass from the datasets with `row_access`, then one backward pass from the sources
 //! of those unusable relationships, taken by normalized name.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 
 use menura_model::internal_model::{NormalizedName, RowAccessCut};
 
@@ -13,6 +13,7 @@ use super::ModelInput;
 use super::index::ModelIndex;
 use super::located::declared;
 use crate::cardinality::Cardinality;
+use crate::hashing::HashMap;
 use crate::outline::{DeclaredName, ModelOutline};
 use crate::pointer::JsonPointer;
 

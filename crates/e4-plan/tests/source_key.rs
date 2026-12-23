@@ -90,31 +90,21 @@ fn e0d_3_1_a_join_reads_a_to_column_that_is_a_source_column_through_its_instance
         ["Project", "Aggregate", "Deduplicate", "Join", "Scan"]
     );
     let (home, joined, on, prefix, _) = join_parts(node(&plan, "Join"));
-    assert_eq!(prefix, "ORDERS_TO_CUSTOMERS.");
+    assert_eq!(prefix, "J1.");
     assert_eq!(scan_dataset(home), "ORDERS");
     assert_eq!(scan_dataset(joined), "CUSTOMERS");
     assert_eq!(
         on,
-        [condition(
-            "CUSTOMER_ID",
-            "ORDERS_TO_CUSTOMERS.menura.source.CUSTOMER_ID"
-        )]
+        [condition("CUSTOMER_ID", "J1.menura.source.CUSTOMER_ID")]
     );
     assert_eq!(
         joined.schema().columns(),
         [
-            column("ORDERS_TO_CUSTOMERS.SEGMENT", LogicalType::Text, false),
-            column(
-                "ORDERS_TO_CUSTOMERS.menura.source.CUSTOMER_ID",
-                big_integer(),
-                false
-            ),
+            column("J1.SEGMENT", LogicalType::Text, false),
+            column("J1.menura.source.CUSTOMER_ID", big_integer(), false),
         ]
     );
-    assert_eq!(
-        aggregate_keys(&plan),
-        [column_reference("ORDERS_TO_CUSTOMERS.SEGMENT")]
-    );
+    assert_eq!(aggregate_keys(&plan), [column_reference("J1.SEGMENT")]);
 }
 
 #[test]
@@ -124,10 +114,7 @@ fn e0d_3_1_a_join_reads_a_from_column_that_is_a_source_column_of_the_home_datase
     let (home, _, on, ..) = join_parts(node(&plan, "Join"));
     assert_eq!(
         on,
-        [condition(
-            "menura.source.CUSTOMER_ID",
-            "ORDERS_TO_CUSTOMERS.CUSTOMER_ID"
-        )]
+        [condition("menura.source.CUSTOMER_ID", "J1.CUSTOMER_ID")]
     );
     assert!(
         column_names(home).contains(&"menura.source.CUSTOMER_ID"),
@@ -144,7 +131,7 @@ fn e0d_3_1_e4_4_0c_both_key_columns_can_be_source_columns() {
         on,
         [condition(
             "menura.source.CUSTOMER_ID",
-            "ORDERS_TO_CUSTOMERS.menura.source.CUSTOMER_ID"
+            "J1.menura.source.CUSTOMER_ID"
         )]
     );
 }

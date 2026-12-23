@@ -18,14 +18,13 @@ pub(crate) use output::{
     DerivedInput, DerivedMetric, DerivedMetrics, DerivedOrigin, DerivedRejection,
 };
 
-use std::collections::HashMap;
-
 use menura_contracts::types::audit_record::OssieFormat;
 use menura_model::expression::{Expression, Reference};
 
 use super::walk::metric_aggregates;
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, ElementOutline, ModelOutline, outline};
 use crate::pointer::{JsonPointer, position, resolve};
@@ -140,13 +139,13 @@ struct Metrics<'model, 'document> {
 impl<'model, 'document> Metrics<'model, 'document> {
     /// The first metric and dataset of each name in `model`.
     fn new(model: &'model ModelOutline<'document>) -> Self {
-        let mut metrics = HashMap::new();
+        let mut metrics = HashMap::default();
         for metric in &model.metrics {
             if let Some(name) = &metric.name {
                 metrics.entry(&name.name).or_insert(metric);
             }
         }
-        let mut datasets = HashMap::new();
+        let mut datasets = HashMap::default();
         for dataset in &model.datasets {
             if let Some(name) = &dataset.name {
                 datasets.entry(&name.name).or_insert(dataset);

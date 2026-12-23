@@ -69,30 +69,21 @@ WITH
   ),
   "menura_11_join" AS (
     SELECT
-      "DEPTNO",
       "JOB",
       "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_8_semijoin"
     INNER JOIN "menura_10_filter" ON "DEPTNO" = "D.DEPTNO"
   ),
   "menura_12_filter" AS (
     SELECT
-      "DEPTNO",
-      "JOB",
       "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_11_join"
     WHERE ("JOB" = {p1:String}) OR ("D.LOC" = {p2:String})
   ),
   "menura_13_deduplicate" AS (
     SELECT
-      "DEPTNO",
-      "JOB",
-      "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_12_filter"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "D.LOC", "menura.row_identity") = 1

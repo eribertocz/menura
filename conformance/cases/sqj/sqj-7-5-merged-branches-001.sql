@@ -50,11 +50,7 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row"."AMOUNT",
-      "menura_row"."CUSTOMER_ID",
-      "menura_row"."ORDER_ID",
-      "menura_row"."STATUS",
-      "menura_row"."menura.row_identity"
+      "menura_row".*
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_7_visible" AS "menura_visible" ON "menura_row"."CUSTOMER_ID" = "menura_visible"."menura.key_1"
@@ -86,11 +82,7 @@ WITH
   ),
   "menura_13_semijoin" AS (
     SELECT
-      "menura_row"."AMOUNT",
-      "menura_row"."CUSTOMER_ID",
-      "menura_row"."ORDER_ID",
-      "menura_row"."STATUS",
-      "menura_row"."menura.row_identity"
+      "menura_row".*
     FROM "menura_8_semijoin" AS "menura_row"
     JOIN "menura_11_related" AS "menura_related" ON "menura_row"."ORDER_ID" = "menura_related"."menura.key_1"
     LEFT JOIN "menura_12_visible" AS "menura_visible" ON "menura_row"."ORDER_ID" = "menura_visible"."menura.key_1"
@@ -126,103 +118,84 @@ WITH
       "id" AS "ID"
     FROM "shop"."customers"
   ),
-  "menura_19_scan" AS (
-    SELECT
-      "id" AS "ID"
-    FROM "shop"."customers"
-  ),
-  "menura_20_filter" AS (
-    SELECT
-      "ID"
-    FROM "menura_19_scan"
-    WHERE TRUE AND TRUE
-  ),
-  "menura_21_related" AS (
+  "menura_19_related" AS (
     SELECT
       "ID" AS "menura.key_1",
       COUNT(*) AS "menura.rows"
     FROM "menura_18_scan"
     GROUP BY 1
   ),
-  "menura_22_visible" AS (
+  "menura_20_visible" AS (
     SELECT
       "ID" AS "menura.key_1",
       COUNT(*) AS "menura.rows"
-    FROM "menura_20_filter"
+    FROM "menura_5_filter"
     GROUP BY 1
   ),
-  "menura_23_semijoin" AS (
+  "menura_21_semijoin" AS (
     SELECT
-      "menura_row"."CUSTOMER_ID",
-      "menura_row"."ORDER_ID"
+      "menura_row".*
     FROM "menura_17_filter" AS "menura_row"
-    JOIN "menura_21_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
-    LEFT JOIN "menura_22_visible" AS "menura_visible" ON "menura_row"."CUSTOMER_ID" = "menura_visible"."menura.key_1"
+    JOIN "menura_19_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
+    LEFT JOIN "menura_20_visible" AS "menura_visible" ON "menura_row"."CUSTOMER_ID" = "menura_visible"."menura.key_1"
     WHERE "menura_related"."menura.rows" = "menura_visible"."menura.rows"
   ),
-  "menura_24_related" AS (
+  "menura_22_related" AS (
     SELECT
       "ORDER_ID" AS "menura.key_1",
       COUNT(*) AS "menura.rows"
     FROM "menura_15_scan"
     GROUP BY 1
   ),
-  "menura_25_visible" AS (
+  "menura_23_visible" AS (
     SELECT
       "ORDER_ID" AS "menura.key_1",
       COUNT(*) AS "menura.rows"
-    FROM "menura_23_semijoin"
+    FROM "menura_21_semijoin"
     GROUP BY 1
   ),
-  "menura_26_semijoin" AS (
+  "menura_24_semijoin" AS (
     SELECT
-      "menura_row"."S.ORDER_ID",
-      "menura_row"."S.WEIGHT",
-      "menura_row"."S.menura.row_identity"
+      "menura_row".*
     FROM "menura_14_scan" AS "menura_row"
-    JOIN "menura_24_related" AS "menura_related" ON "menura_row"."S.ORDER_ID" = "menura_related"."menura.key_1"
-    LEFT JOIN "menura_25_visible" AS "menura_visible" ON "menura_row"."S.ORDER_ID" = "menura_visible"."menura.key_1"
+    JOIN "menura_22_related" AS "menura_related" ON "menura_row"."S.ORDER_ID" = "menura_related"."menura.key_1"
+    LEFT JOIN "menura_23_visible" AS "menura_visible" ON "menura_row"."S.ORDER_ID" = "menura_visible"."menura.key_1"
     WHERE "menura_related"."menura.rows" = "menura_visible"."menura.rows"
   ),
-  "menura_27_join" AS (
+  "menura_25_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "ORDER_ID",
       "STATUS",
-      "menura.row_identity",
-      "S.ORDER_ID",
-      "S.WEIGHT",
-      "S.menura.row_identity"
+      "S.WEIGHT"
     FROM "menura_13_semijoin"
-    INNER JOIN "menura_26_semijoin" ON "S.ORDER_ID" = "ORDER_ID"
+    INNER JOIN "menura_24_semijoin" ON "S.ORDER_ID" = "ORDER_ID"
   ),
-  "menura_28_aggregate" AS (
+  "menura_26_aggregate" AS (
     SELECT
       "STATUS" AS "dimension_1",
       CAST(SUM("AMOUNT") AS HUGEINT) AS "metric_1_component_1",
       CAST(SUM("S.WEIGHT") AS HUGEINT) AS "metric_2_component_1"
-    FROM "menura_27_join"
+    FROM "menura_25_join"
     GROUP BY 1
   ),
-  "menura_29_project" AS (
+  "menura_27_project" AS (
     SELECT
       "dimension_1" AS "status",
       "metric_1_component_1" AS "revenue",
       "metric_2_component_1" AS "weight"
-    FROM "menura_28_aggregate"
+    FROM "menura_26_aggregate"
   ),
-  "menura_30_sort" AS (
+  "menura_28_sort" AS (
     SELECT
       "status",
       "revenue",
       "weight"
-    FROM "menura_29_project"
+    FROM "menura_27_project"
     ORDER BY "status" ASC NULLS LAST
   )
 SELECT
   "status",
   "revenue",
   "weight"
-FROM "menura_30_sort"
+FROM "menura_28_sort"
 ORDER BY "status" ASC NULLS LAST

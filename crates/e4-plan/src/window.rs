@@ -147,6 +147,11 @@ pub(crate) struct WindowStep {
 }
 
 impl WindowStep {
+    /// The column of the time value the step reads.
+    pub(crate) fn dimension(&self) -> &ColumnName {
+        &self.dimension
+    }
+
     /// The `Window` of `input`, whose origin is `origin`: its output is the columns of
     /// `input`, then t, never NULL (WIN-6.2).
     ///

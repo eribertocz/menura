@@ -6,10 +6,10 @@ mod period;
 mod schema_rules;
 mod state_rules;
 
-use std::collections::HashSet;
 use std::hash::Hash;
 
 use crate::admission::{AdmissionCode, AdmissionError, IncomingContract, decode};
+use crate::hashing::HashSet;
 use crate::types::catalog::{
     CatalogSchemaContract, CatalogSchemaDocument, CatalogStateContract, CatalogStateDocument,
 };
@@ -148,6 +148,6 @@ impl RuleViolation {
 
 /// The index of the first item equal to an earlier one.
 fn first_repeated<T: Eq + Hash>(items: impl IntoIterator<Item = T>) -> Option<usize> {
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     items.into_iter().position(|item| !seen.insert(item))
 }

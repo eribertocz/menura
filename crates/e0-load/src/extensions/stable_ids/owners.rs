@@ -1,7 +1,6 @@
 //! The `object` (DEP-2) of the elements that declare ids, for the message of `E0C-80`.
 
-use std::collections::HashMap;
-
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DeclaredName, ModelOutline};
 use crate::pointer::JsonPointer;
@@ -33,8 +32,8 @@ pub(super) struct Objects {
 impl Objects {
     /// The objects of the elements of `model`.
     pub(super) fn new(model: &ModelOutline<'_>) -> Self {
-        let mut objects = HashMap::new();
-        let mut datasets = HashMap::new();
+        let mut objects = HashMap::default();
+        let mut datasets = HashMap::default();
         for dataset in &model.datasets {
             let dataset_name = written(dataset.name.as_ref());
             objects.insert(dataset.pointer.clone(), format!("dataset:{dataset_name}"));

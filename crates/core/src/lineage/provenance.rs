@@ -1,8 +1,11 @@
 //! What a plan column derives from, and what a part of the plan reads besides its values.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use menura_model::internal_model::{FieldPath, NormalizedName};
+
+use super::relationships::Relationships;
 
 /// One catalog column: its relation's `source` and its name as the catalog spells it. Ordered
 /// by `source`, then by `column`, comparing code points (PLN-4.5).
@@ -22,7 +25,7 @@ pub(super) struct Provenance {
     /// The model fields its value reads, by normalized name.
     pub(super) fields: BTreeSet<FieldPath>,
     /// The relationships of the `Join` nodes that bring a field it reads to a home dataset.
-    pub(super) relationships: BTreeSet<NormalizedName>,
+    pub(super) relationships: Relationships,
     /// The positions, from 0, of the `Stitch` branches it comes from.
     pub(super) branches: BTreeSet<usize>,
 }
@@ -33,8 +36,7 @@ impl Provenance {
         self.catalog_columns
             .extend(other.catalog_columns.iter().cloned());
         self.fields.extend(other.fields.iter().cloned());
-        self.relationships
-            .extend(other.relationships.iter().cloned());
+        self.relationships.absorb(&other.relationships);
         self.branches.extend(other.branches.iter().copied());
     }
 }
@@ -54,6 +56,10 @@ pub(super) struct Reads {
     /// In a SQL-form query with a join, the relationships its joins follow, which every column
     /// it derives derives from, since every join can remove or pad its rows (SQJ-6.2).
     pub(super) relationships: BTreeSet<NormalizedName>,
+    /// What the shared plans of visible rows it reads (E4-6.5c) read, linked rather than
+    /// copied, so that the lineage of a chain of propagations stays linear in its length
+    /// (R13). [`Reads::flattened`] adds them.
+    linked: Vec<Arc<Reads>>,
 }
 
 impl Reads {
@@ -65,6 +71,45 @@ impl Reads {
         if self.summary.is_none() {
             self.summary = other.summary;
         }
+        for linked in &other.linked {
+            self.link(linked);
+        }
+    }
+
+    /// Adds what the shared plan whose reads are `reads` reads, as a link.
+    pub(super) fn link(&mut self, reads: &Arc<Reads>) {
+        if !self.linked.iter().any(|known| Arc::ptr_eq(known, reads)) {
+            self.linked.push(Arc::clone(reads));
+        }
+    }
+
+    /// Everything these reads read, the linked reads added, each followed once, depth first
+    /// in link order; the first summary found is kept.
+    pub(super) fn flattened(&self) -> Reads {
+        let mut all = Reads {
+            catalog_columns: self.catalog_columns.clone(),
+            datasets: self.datasets.clone(),
+            summary: self.summary.clone(),
+            relationships: self.relationships.clone(),
+            linked: Vec::new(),
+        };
+        let mut visited = BTreeSet::new();
+        let mut pending: Vec<&Arc<Reads>> = self.linked.iter().rev().collect();
+        while let Some(reads) = pending.pop() {
+            if !visited.insert(Arc::as_ptr(reads).addr()) {
+                continue;
+            }
+            all.catalog_columns
+                .extend(reads.catalog_columns.iter().cloned());
+            all.datasets.extend(reads.datasets.iter().cloned());
+            all.relationships
+                .extend(reads.relationships.iter().cloned());
+            if all.summary.is_none() {
+                all.summary.clone_from(&reads.summary);
+            }
+            pending.extend(reads.linked.iter().rev());
+        }
+        all
     }
 }
 

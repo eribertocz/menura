@@ -3,7 +3,7 @@
 //! with `E6-01` before the check of E6-7.12 and before any SQL is written.
 
 use menura_model::internal_model::InternalModel;
-use menura_representations::logical_plan::{Operation, PlanNode};
+use menura_representations::logical_plan::{Operation, PlanNode, VisitedNodes};
 use menura_representations::origin::Origin;
 
 use super::post_order;
@@ -22,7 +22,7 @@ const MAXIMUM_PARTS: usize = 2;
 /// [`GenerateError::InexpressibleSource`] when such a dataset exists.
 pub(crate) fn check_sources(plan: &PlanNode, model: &InternalModel) -> Result<(), GenerateError> {
     let mut nodes = Vec::new();
-    post_order(plan, &mut nodes);
+    post_order(plan, &mut VisitedNodes::default(), &mut nodes);
     let first = nodes
         .iter()
         .filter_map(|node| match node.operation() {

@@ -10,11 +10,11 @@ use crate::body::SelectBody;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
-use crate::steps::{StepWriter, error};
+use crate::steps::{EMPTY_STEP_ITEM, StepWriter, error};
 
 impl<'input> StepWriter<'input> {
     /// The steps of the inputs of the `RelationJoin` `node`, then the step that selects every
-    /// column of `node` from them, joined with the join of its kind and on its condition.
+    /// column of `node` that later nodes read (E6-4.14) from them, joined with the join of its kind and on its condition.
     pub(crate) fn relation_join(
         &mut self,
         node: &'input PlanNode,
@@ -36,12 +36,16 @@ impl<'input> StepWriter<'input> {
         self.column_prefix = None;
         let right_step = right_step?;
         self.parameters.start_node(node.origin());
-        let items = node
+        let mut items = node
             .schema()
             .columns()
             .iter()
+            .filter(|column| self.carried.carries(node, &column.name))
             .map(|column| joined_item(node, left.schema(), right.schema(), column))
             .collect::<Result<Vec<_>, _>>()?;
+        if items.is_empty() {
+            items.push(EMPTY_STEP_ITEM.to_owned());
+        }
         let clause = match (kind, condition) {
             (RelationJoinKind::Cross, None) => format!("CROSS JOIN {}", right_step.name),
             (kind, Some(condition)) => {

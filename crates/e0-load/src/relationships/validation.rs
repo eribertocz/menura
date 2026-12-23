@@ -1,10 +1,11 @@
 //! The checks of each relationship (E0E-3): which relationships are invalid, which are excluded
 //! or never take part in a path, and which become edges.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::BTreeSet;
 
 use super::declarations::{DatasetDeclaration, Place, RelationshipDeclaration, WrittenName};
 use super::diagnostic::{RelationshipCode, RelationshipDiagnostic};
+use crate::hashing::{HashMap, HashSet};
 use crate::names::Name;
 use crate::pointer::JsonPointer;
 
@@ -30,7 +31,7 @@ impl<'model, 'document> Lookup<'model, 'document> {
         unusable: &'model HashSet<&'model JsonPointer>,
         temporal: &'model HashSet<&'model JsonPointer>,
     ) -> Self {
-        let mut by_name = HashMap::new();
+        let mut by_name = HashMap::default();
         for dataset in datasets {
             by_name.entry(&dataset.name.name).or_insert(dataset);
         }

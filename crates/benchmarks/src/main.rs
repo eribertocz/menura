@@ -1,6 +1,6 @@
 //! The benchmark binary (R4).
 //!
-//! - `wall-clock`: the R1 and R2 measures of R6, and R10 reported.
+//! - `wall-clock`: the R1 and R2 measures of R6, and R10.
 //! - `instructions <baseline>`: the Callgrind counts, the R3 sweep and the R7 regression check
 //!   against the baseline file.
 //! - `write-baseline <baseline>`: the Callgrind counts and the R3 sweep, written to the
@@ -8,13 +8,14 @@
 //!   may do this).
 //! - `scenario <name> <compilations>`: one scenario, run under Callgrind by the two commands
 //!   above.
-//! - `sweep`: the model-size sweep of R8, one Callgrind process per size, with the checks of
-//!   R9 and R12 and the report of R14.
-//! - `memory`: two native processes per size and R11 on their peak memory: the one that only
-//!   loads is checked, the one that makes every call is reported.
-//! - `sweep-run <f>` and `load-run <f>`: the process of one size, run by the two commands
-//!   above: every call that runs at that size, or `load` alone; each prints its measures and
-//!   its peak resident set size.
+//! - `sweep`: the model-size sweep of R8, two Callgrind processes per size (M(f) and L(16f)),
+//!   with the checks of R9, R12 and R14.
+//! - `memory`: three native processes per size and R11 on their peak memory: the one that only
+//!   loads M(f), the one that makes every call on M(f), and the one that compiles the lattice
+//!   query on L(16f).
+//! - `load-run <f>`, `sweep-run <f>` and `lattice-run <f>`: the processes of one size, run by
+//!   the two commands above: `load` alone, every call on M(f), or the lattice query on L(16f);
+//!   each prints its measures and its peak resident set size.
 //!
 //! Exit status `0` when every check passes, `1` when a check fails, `2` when the benchmarks
 //! cannot run.
@@ -77,7 +78,8 @@ fn run(arguments: &[String]) -> Result<Option<Report>, BenchmarkError> {
         }
         ["sweep"] => sweep_report(&executable()?, &output_directory()?).map(Some),
         ["memory"] => memory_report(&executable()?).map(Some),
-        ["sweep-run", factor] => sweep_process(factor, SweepScope::AllCalls),
+        ["sweep-run", factor] => sweep_process(factor, SweepScope::ModelCalls),
+        ["lattice-run", factor] => sweep_process(factor, SweepScope::LatticeCalls),
         ["load-run", factor] => sweep_process(factor, SweepScope::LoadOnly),
         ["scenario", name, compilations] => {
             let compilations = compilations
@@ -86,7 +88,7 @@ fn run(arguments: &[String]) -> Result<Option<Report>, BenchmarkError> {
             run_scenario(name, compilations).map(|()| None)
         }
         _ => Err(BenchmarkError::Usage(
-            "usage: menura-benchmarks wall-clock | instructions <baseline> | write-baseline <baseline> | scenario <name> <compilations> | sweep | memory | sweep-run <f> | load-run <f>".to_owned(),
+            "usage: menura-benchmarks wall-clock | instructions <baseline> | write-baseline <baseline> | scenario <name> <compilations> | sweep | memory | sweep-run <f> | load-run <f> | lattice-run <f>".to_owned(),
         )),
     }
 }

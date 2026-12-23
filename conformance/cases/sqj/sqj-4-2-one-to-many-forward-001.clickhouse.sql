@@ -13,18 +13,13 @@ WITH
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "C.CUSTOMER_ID",
       "C.REGION"
     FROM "menura_1_scan"
     LEFT JOIN "menura_2_scan" ON "CUSTOMER_ID" = "C.CUSTOMER_ID"
   ),
   "menura_4_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "C.CUSTOMER_ID",
       "C.REGION"
     FROM "menura_3_join"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "C.REGION", "menura.row_identity") = 1

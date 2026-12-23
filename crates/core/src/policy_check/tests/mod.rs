@@ -116,7 +116,7 @@ pub(super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
             }],
             None,
             related.clone(),
-            row_policy(related, "CUSTOMERS", predicate(true, "SEGMENT")),
+            std::sync::Arc::new(row_policy(related, "CUSTOMERS", predicate(true, "SEGMENT"))),
         )),
         columns,
         origin(),

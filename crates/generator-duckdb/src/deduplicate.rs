@@ -8,7 +8,7 @@ use crate::body::SelectBody;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
-use crate::steps::{StepWriter, error, pass_through};
+use crate::steps::{StepWriter, carried_through, error};
 use crate::window::holds_relation_join;
 
 impl<'input> StepWriter<'input> {
@@ -18,8 +18,9 @@ impl<'input> StepWriter<'input> {
     ///
     /// The rows of one partition share their home row and their group values, so the home
     /// columns and the group are the same whichever row is kept. The other joined columns may
-    /// differ between those rows: the step keeps them because the node's schema is its input's
-    /// (E4-3.5), and the `Aggregate` above reads only the group and the home columns.
+    /// differ between those rows: the node's schema is its input's (E4-3.5), and the step
+    /// carries only the columns read after it (E6-4.14), which the `Aggregate` above reads:
+    /// the group and the home columns.
     pub(crate) fn deduplicate(
         &mut self,
         node: &'input PlanNode,
@@ -54,7 +55,7 @@ impl<'input> StepWriter<'input> {
             partition.join(", ")
         ));
         Ok(SelectBody {
-            items: pass_through(node, input.schema())?,
+            items: carried_through(node, input.schema(), &self.carried)?,
             from: written.name,
             clauses,
         })

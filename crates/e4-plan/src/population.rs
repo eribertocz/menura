@@ -18,7 +18,7 @@ use crate::error::{InvariantViolation, PlanError};
 use crate::followed::PolicyGraph;
 use crate::policy_visits::row_filters_from;
 use crate::scan::scan;
-use crate::visibility::Visibility;
+use crate::visibility::{SharedVisibleRows, Visibility};
 
 /// What the expected pairs of one population are planned from.
 #[derive(Debug, Clone)]
@@ -59,6 +59,23 @@ pub fn plan_population(
     model: &InternalModel,
     catalog: &CatalogSchemaDocument,
 ) -> Result<PlanNode, PlanError> {
+    let shared = SharedVisibleRows::default();
+    plan_population_shared(request, security, model, catalog, &shared)
+}
+
+/// As [`plan_population`], within a plan whose visible rows already planned are `shared`
+/// (E4-6.5c).
+///
+/// # Errors
+///
+/// As [`plan_population`].
+pub(crate) fn plan_population_shared(
+    request: PopulationRequest<'_>,
+    security: &AdmittedSecurityContext,
+    model: &InternalModel,
+    catalog: &CatalogSchemaDocument,
+    shared: &SharedVisibleRows,
+) -> Result<PlanNode, PlanError> {
     let (dataset, population) = declared(model, request.population)?;
     let origin = Origin::Model(population.location.clone());
     let fail = |violation| PlanError::invariant(violation, &origin);
@@ -66,9 +83,13 @@ pub fn plan_population(
         return Err(fail(InvariantViolation::UnusableDataset));
     }
     let rule = population_rule(population).map_err(fail)?;
-    let visible = visible_rows(
-        &request, dataset, population, &rule, security, model, catalog,
-    )?;
+    let readers = Readers {
+        security,
+        model,
+        catalog,
+        shared,
+    };
+    let visible = visible_rows(&request, dataset, population, &rule, &readers)?;
     let schema = output_schema(&visible, &rule, &request.periods, &request.period).map_err(fail)?;
     let PopulationRequest {
         grain,
@@ -100,10 +121,14 @@ fn visible_rows(
     dataset: &Dataset,
     population: &Population,
     rule: &PopulationRule,
-    security: &AdmittedSecurityContext,
-    model: &InternalModel,
-    catalog: &CatalogSchemaDocument,
+    readers: &Readers<'_>,
 ) -> Result<PlanNode, PlanError> {
+    let Readers {
+        security,
+        model,
+        catalog,
+        shared,
+    } = *readers;
     let home = model.dataset(request.home).ok_or_else(|| {
         PlanError::invariant(
             InvariantViolation::UnknownDataset,
@@ -123,6 +148,7 @@ fn visible_rows(
         graph: &graph,
         filters: &filters,
         catalog,
+        shared,
     };
     let mut read: Vec<NormalizedName> = population.named_fields().into_iter().cloned().collect();
     if let Some(required_when) = &rule.required_when {
@@ -130,6 +156,15 @@ fn visible_rows(
     }
     read.extend(visibility.fields(dataset)?);
     visibility.visible_rows(scan(dataset, &read, catalog, None)?, dataset, None)
+}
+
+/// What the visible rows of a population dataset are read with.
+#[derive(Clone, Copy)]
+struct Readers<'input> {
+    security: &'input AdmittedSecurityContext,
+    model: &'input InternalModel,
+    catalog: &'input CatalogSchemaDocument,
+    shared: &'input SharedVisibleRows,
 }
 
 /// The dataset that declares the population `name`, and the population.

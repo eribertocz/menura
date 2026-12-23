@@ -9,7 +9,7 @@
 //! propagated in turn with the relationship that cuts it off. A propagated cause reports no
 //! new warning.
 
-use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeSet, VecDeque};
 
 use menura_model::internal_model::{DiagnosticCode, NormalizedName, RowAccessCut};
 
@@ -20,6 +20,7 @@ use super::row_access_routes::{DeclaredGraph, UNREACHABLE_ROW_ACCESS};
 use crate::classification::ClassificationCode;
 use crate::expressions::{ExpressionDiagnostic, ExpressionPlace};
 use crate::extensions::ExtensionCode;
+use crate::hashing::HashMap;
 use crate::outline::ModelOutline;
 use crate::pointer::JsonPointer;
 use crate::relationships::RelationshipCode;
@@ -81,7 +82,7 @@ impl Usability {
 
     /// Gives every element that reads an element with a cut the smallest cut it reads.
     fn propagate_cuts(&mut self, dependencies: &[(JsonPointer, JsonPointer)]) {
-        let mut readers: HashMap<&JsonPointer, Vec<&JsonPointer>> = HashMap::new();
+        let mut readers: HashMap<&JsonPointer, Vec<&JsonPointer>> = HashMap::default();
         for (reader, read) in dependencies {
             readers.entry(read).or_default().push(reader);
         }
@@ -208,7 +209,7 @@ fn expression_cause(usability: &mut Usability, expression: &ElementExpression<'_
 /// linear in the number of dependencies times the number of distinct codes. The result is the
 /// least fixed point, whatever the order of the queue.
 fn propagate(usability: &mut Usability, dependencies: &[(JsonPointer, JsonPointer)]) {
-    let mut readers: HashMap<&JsonPointer, Vec<&JsonPointer>> = HashMap::new();
+    let mut readers: HashMap<&JsonPointer, Vec<&JsonPointer>> = HashMap::default();
     for (reader, read) in dependencies {
         readers.entry(read).or_default().push(reader);
     }

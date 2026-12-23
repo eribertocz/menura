@@ -15,9 +15,6 @@ WITH
   "menura_3_join" AS (
     SELECT
       "AMOUNT",
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "C.CUSTOMER_ID",
       "C.SEGMENT"
     FROM "menura_1_scan"
     LEFT JOIN "menura_2_scan" ON ("CUSTOMER_ID" = "C.CUSTOMER_ID") AND ("C.SEGMENT" <> CAST($1 AS VARCHAR))

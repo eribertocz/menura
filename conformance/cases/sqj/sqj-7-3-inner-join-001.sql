@@ -13,9 +13,6 @@ WITH
   ),
   "menura_3_join" AS (
     SELECT
-      "DEPTNO",
-      "menura.row_identity",
-      "D.DEPTNO",
       "D.LOC"
     FROM "menura_1_scan"
     INNER JOIN "menura_2_scan" ON "DEPTNO" = "D.DEPTNO"

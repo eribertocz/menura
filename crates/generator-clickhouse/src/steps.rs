@@ -2,8 +2,11 @@
 
 use menura_contracts::types::query::{Direction, NullsOrder};
 use menura_model::expression::Expression;
+use std::collections::BTreeMap;
+
 use menura_representations::logical_plan::{
-    AggregateComponent, NamedExpression, Operation, OutputSchema, PlanNode, SortItem,
+    AggregateComponent, CarriedColumns, NamedExpression, Operation, OutputSchema, PlanNode,
+    SortItem,
 };
 use menura_representations::names::ColumnPrefix;
 
@@ -37,7 +40,15 @@ pub(crate) struct StepWriter<'input> {
     /// Every node written so far, with its step, so that a node read twice is written once
     /// (E6-4.12).
     pub(crate) written: Vec<(&'input PlanNode, WrittenNode)>,
+    /// The step of every node written so far, by the identity of the node: a node that
+    /// several readers share, such as the visible rows of a dataset (E4-6.5c), is emitted once.
+    pub(crate) emitted: BTreeMap<usize, WrittenNode>,
+    /// The columns each step carries (E6-4.14); every column when it is empty.
+    pub(crate) carried: CarriedColumns,
 }
+
+/// A step: its body, the `ORDER BY` its rows keep, and its kind.
+pub(crate) type Step = (SelectBody, Option<String>, &'static str);
 
 impl<'input> StepWriter<'input> {
     /// A writer with no step yet.
@@ -48,12 +59,38 @@ impl<'input> StepWriter<'input> {
             steps: Vec::new(),
             column_prefix: None,
             written: Vec::new(),
+            emitted: BTreeMap::new(),
+            carried: CarriedColumns::default(),
         }
     }
 
-    /// Writes the steps of `node`'s inputs, then the step of `node`.
+    /// A writer with no step yet whose steps carry only the columns read after them
+    /// (E6-4.14), for the plan rooted at `plan`.
+    pub(crate) fn pruning(environment: &'input Environment<'input>, plan: &PlanNode) -> Self {
+        let mut writer = Self::new(environment);
+        writer.carried = CarriedColumns::of(plan);
+        writer
+    }
+
+    /// Writes the steps of `node`'s inputs, then the step of `node`; a node already written is
+    /// not written again (E6-4.12).
     pub(crate) fn write(&mut self, node: &'input PlanNode) -> Result<WrittenNode, GenerateError> {
-        let (body, ordering, kind) = match node.operation() {
+        let identity = std::ptr::from_ref(node).addr();
+        if let Some(written) = self.emitted.get(&identity) {
+            return Ok(written.clone());
+        }
+        let (body, ordering, kind) = self.step(node)?;
+        let name = self.push_step(kind, body);
+        let written = WrittenNode { name, ordering };
+        self.written.push((node, written.clone()));
+        self.emitted.insert(identity, written.clone());
+        Ok(written)
+    }
+
+    /// The step of `node`, after the steps of its inputs: its body, the `ORDER BY` its rows
+    /// keep, and its kind.
+    fn step(&mut self, node: &'input PlanNode) -> Result<Step, GenerateError> {
+        let step = match node.operation() {
             Operation::Filter { input, predicate } => {
                 (self.filter(node, input, predicate)?, None, "filter")
             }
@@ -88,23 +125,14 @@ impl<'input> StepWriter<'input> {
             Operation::Rank { input, rankings } => {
                 (self.rank(node, input, rankings)?, None, "rank")
             }
-            Operation::Sort { input, items } => {
-                let (body, ordering) = self.sort(node, input, items)?;
-                (body, Some(ordering), "sort")
-            }
-            Operation::Limit { input, rows } => {
-                let (body, ordering) = self.limit(node, input, *rows)?;
-                (body, ordering, "limit")
-            }
+            Operation::Sort { input, items } => self.sort(node, input, items)?,
+            Operation::Limit { input, rows } => self.limit(node, input, *rows)?,
             _ => {
                 let (body, kind) = self.relation_step(node)?;
                 (body, None, kind)
             }
         };
-        let name = self.push_step(kind, body);
-        let written = WrittenNode { name, ordering };
-        self.written.push((node, written.clone()));
-        Ok(written)
+        Ok(step)
     }
 
     /// Adds the step `body` of `kind` and returns its quoted name.
@@ -234,46 +262,6 @@ impl<'input> StepWriter<'input> {
         })
     }
 
-    fn sort(
-        &mut self,
-        node: &'input PlanNode,
-        input: &'input PlanNode,
-        items: &[SortItem],
-    ) -> Result<(SelectBody, String), GenerateError> {
-        let written = self.write(input)?;
-        self.parameters.start_node(node.origin());
-        let terms = items
-            .iter()
-            .map(|item| sort_term(node, input.schema(), item))
-            .collect::<Result<Vec<_>, _>>()?;
-        let ordering = format!("ORDER BY {}", terms.join(", "));
-        let body = SelectBody {
-            items: pass_through(node, input.schema())?,
-            from: written.name,
-            clauses: vec![ordering.clone()],
-        };
-        Ok((body, ordering))
-    }
-
-    /// `LIMIT n`, after the order of the `Sort` below it, restated (E6-4.11: `n` is a literal).
-    fn limit(
-        &mut self,
-        node: &'input PlanNode,
-        input: &'input PlanNode,
-        rows: u64,
-    ) -> Result<(SelectBody, Option<String>), GenerateError> {
-        let written = self.write(input)?;
-        self.parameters.start_node(node.origin());
-        let mut clauses: Vec<String> = written.ordering.iter().cloned().collect();
-        clauses.push(format!("LIMIT {rows}"));
-        let body = SelectBody {
-            items: pass_through(node, input.schema())?,
-            from: written.name,
-            clauses,
-        };
-        Ok((body, written.ordering))
-    }
-
     pub(crate) fn writer<'step>(
         &'step mut self,
         node: &'input PlanNode,
@@ -300,7 +288,7 @@ impl<'input> StepWriter<'input> {
 /// The only select item of a step that passes through no column, such as the `Filter` over a
 /// `Scan` with no columns: a constant, so that the step is valid SQL and the later nodes still
 /// count its rows (E6-4.4). Its name is never read.
-const EMPTY_STEP_ITEM: &str = "TRUE AS \"menura.row\"";
+pub(crate) const EMPTY_STEP_ITEM: &str = "TRUE AS \"menura.row\"";
 
 /// The columns of `node`, each read unchanged from `input`; the constant `EMPTY_STEP_ITEM`
 /// when `node` has no column.
@@ -328,9 +316,28 @@ pub(crate) fn pass_through(
         .collect()
 }
 
+/// The columns of `node` that its step carries (E6-4.14), each read unchanged from `input`;
+/// the constant `EMPTY_STEP_ITEM` when it carries none.
+pub(crate) fn carried_through(
+    node: &PlanNode,
+    input: &OutputSchema,
+    carried: &CarriedColumns,
+) -> Result<Vec<String>, GenerateError> {
+    let items: Vec<String> = pass_through(node, input)?
+        .into_iter()
+        .zip(node.schema().columns())
+        .filter(|(_, column)| carried.carries(node, &column.name))
+        .map(|(item, _)| item)
+        .collect();
+    if items.is_empty() {
+        return Ok(vec![EMPTY_STEP_ITEM.to_owned()]);
+    }
+    Ok(items)
+}
+
 /// `"column" ASC NULLS FIRST`: the NULL order is always written (E6-4.8, E6-7.15); a float or
 /// a `uuid` sorts as E6-7.14 states.
-fn sort_term(
+pub(crate) fn sort_term(
     node: &PlanNode,
     input: &OutputSchema,
     item: &SortItem,

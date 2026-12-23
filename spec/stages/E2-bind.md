@@ -55,6 +55,7 @@ their check runs.
 | 2 | `E_EMPTY_AGGREGATION_QUERY` | E1 |
 | 3 | `E_NAME_NOT_FOUND` (unknown or unauthorized) | E2 |
 | 4 | `E_METRIC_IN_DIMENSIONS` | E2 |
+| 4a | `EQRY-16`: an unevaluated measure where it cannot be carried, SQL form (SQN-3.4) | E2 |
 | 5 | `E_FIELD_IN_METRICS` | E2 |
 | 6 | `E_AGGREGATE_IN_WHERE` | E2 |
 | 7 | `E_WINDOW_IN_WHERE` | E2 |
@@ -64,7 +65,7 @@ their check runs.
 | 11 | `E_DEFERRED_WINDOWED_METRIC` | E2 |
 | 12 | `E_AMBIGUOUS_MEASURE_GRAIN` | E2 |
 | 12a | Any element marked unusable in E0 (E0-4 table): its query error code, in this order: `E0B-08`, `E0B-09`, `E0D-03`–`E0D-07`, `E0F-*`, `E0G-01`, `E0G-02`, `E0C-37`, `E0H-01` | E2 |
-| 12b | Typing of SQL `SELECT` items over `AGG(…)` terms (`E0F-03`–`E0F-09`, E1-4.2), in `SELECT` order, then filter typing (`E0F-03`–`E0F-09`, E2-3.6), `E2-01`, `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, then `E_INVALID_QUERY` for a relative range outside the years 0001–9999, then `EQRY-04`, then `EQRY-14` (RNK-3), then `EQRY-15` (SQJ-3.4), in that order | E2 |
+| 12b | Typing of SQL `SELECT` items over `AGG(…)` terms (`E0F-03`–`E0F-09`, E1-4.2), in `SELECT` order, then filter typing (`E0F-03`–`E0F-09`, E2-3.6), `E2-01`, `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, then `E_INVALID_QUERY` for a relative range outside the years 0001–9999, then `EQRY-04`, then `EQRY-14` (RNK-3), then `EQRY-15` (SQJ-3.4), then `EQRY-17` (SQN-5.2), in that order; in the SQL form, the typing of nested queries, `HAVING`, scalar subqueries and window functions (SQN-3.6) is part of the `SELECT` typing step, blocks in query order (SQN-3.1) | E2 |
 | 12c | `E_NOT_YET_SUPPORTED`, before 1.0.0 only (VS-2; before 0.5.0, the SQL form is detected at row 1) | E2 |
 | 13 | `E_NO_PATH` | E3 |
 | 14 | `E_PARTIAL_DIMENSION_REACHABILITY` | E3 |

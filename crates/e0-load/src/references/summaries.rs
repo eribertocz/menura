@@ -8,11 +8,10 @@
 //! `base_aggregate` that does not parse, and a reference form other than `dataset.field`, are
 //! left to E0.f (`E0C-52`, SUM-6.1.3).
 
-use std::collections::HashMap;
-
 use crate::expressions::{ExpressionPlace, parse_element_expression};
 use crate::extensions::summaries::SummaryDeclaration;
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Problems, report_at};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;
@@ -27,7 +26,7 @@ struct Datasets<'model, 'document> {
 impl<'model, 'document> Datasets<'model, 'document> {
     /// The first dataset of each name of `datasets`, unless it is a summary of `extensions`.
     fn new(datasets: &'model [DatasetOutline<'document>], extensions: &Extensions) -> Self {
-        let mut by_name = HashMap::new();
+        let mut by_name = HashMap::default();
         for dataset in datasets {
             if let Some(name) = &dataset.name {
                 by_name.entry(&name.name).or_insert(dataset);

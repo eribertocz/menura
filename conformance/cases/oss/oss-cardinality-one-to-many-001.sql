@@ -7,31 +7,26 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "CUSTOMERS_TO_VISITS.CUSTOMER_ID",
-      "region" AS "CUSTOMERS_TO_VISITS.REGION"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "region" AS "J1.REGION"
     FROM "shop"."customers"
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "menura.row_identity",
-      "CUSTOMERS_TO_VISITS.CUSTOMER_ID",
-      "CUSTOMERS_TO_VISITS.REGION"
+      "J1.REGION"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."CUSTOMERS_TO_VISITS.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID"
   ),
   "menura_4_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "menura.row_identity",
-      "CUSTOMERS_TO_VISITS.CUSTOMER_ID",
-      "CUSTOMERS_TO_VISITS.REGION"
+      "J1.REGION"
     FROM "menura_3_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "CUSTOMERS_TO_VISITS.REGION", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.REGION", "menura.row_identity") = 1
   ),
   "menura_5_aggregate" AS (
     SELECT
-      "CUSTOMERS_TO_VISITS.REGION" AS "dimension_1",
+      "J1.REGION" AS "dimension_1",
       CAST(COUNT(*) AS BIGINT) AS "metric_1_component_1"
     FROM "menura_4_deduplicate"
     GROUP BY 1

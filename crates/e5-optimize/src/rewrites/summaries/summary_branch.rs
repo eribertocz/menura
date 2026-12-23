@@ -1,5 +1,7 @@
 //! E5-3.5a: the branch that reads a summary instead of its home dataset.
 
+use std::collections::BTreeSet;
+
 use menura_model::expression::Expression;
 use menura_representations::logical_plan::{
     JoinCondition, NamedExpression, Operation, OutputSchema, PlanNode, ShiftedRange,
@@ -251,7 +253,7 @@ impl<'input> Mapping<'input> {
 
     /// The `Join` `base` with `left` as its left input, its `from_columns` mapped; `None` along
     /// a temporal relationship, which never uses a summary (VAL-2.19). Its output schema is the
-    /// columns of `left`, then the right columns of `base` as `base` outputs them, nullable
+    /// columns of `left`, then the right columns `base` outputs, as it outputs them, nullable
     /// under a `left` join (E4-4.1).
     fn join(&self, left: PlanNode, base: &PlanNode) -> Option<PlanNode> {
         let Operation::Join {
@@ -269,12 +271,20 @@ impl<'input> Mapping<'input> {
         if temporal.is_some() {
             return None;
         }
-        let base_columns = base.schema().columns();
-        let right_start = base_columns
-            .len()
-            .checked_sub(right.schema().columns().len())?;
+        let right_names: BTreeSet<&str> = right
+            .schema()
+            .columns()
+            .iter()
+            .map(|column| column.name.as_str())
+            .collect();
         let mut columns = left.schema().columns().to_vec();
-        columns.extend(base_columns.get(right_start..)?.iter().cloned());
+        columns.extend(
+            base.schema()
+                .columns()
+                .iter()
+                .filter(|column| right_names.contains(column.name.as_str()))
+                .cloned(),
+        );
         Some(PlanNode::new(
             Operation::Join {
                 left: Box::new(left),

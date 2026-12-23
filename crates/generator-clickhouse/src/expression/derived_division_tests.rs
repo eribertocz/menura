@@ -1,5 +1,6 @@
 //! Golden SQL of `/` and `%` inside a derived metric (E6-4.6, E6-4.6a, DER-3.1).
 
+use crate::catalog_index::CatalogIndex;
 use menura_contracts::types::catalog::{CatalogSchemaContract, CatalogSchemaDocument, Engine};
 use menura_contracts::types::common::{IntegerBits, LogicalType, Token};
 use menura_contracts::{ContractKind, Sha256Hash};
@@ -84,7 +85,7 @@ fn written(
         reference_time: None,
     };
     let environment = Environment {
-        catalog: &catalog,
+        catalog: CatalogIndex::new(&catalog),
         model: &model,
         security: Some(&security),
         time: Some(&time),

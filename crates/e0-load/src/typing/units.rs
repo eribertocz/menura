@@ -4,13 +4,12 @@
 //! An element E0.f gave no logical type is not checked (POP-4.5); an element with a type is
 //! checked even if a later substage makes it unusable (E0.g, E0.h).
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 
 use super::output::Typing;
 use crate::extensions::business::{BUSINESS, UNIT};
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, ObjectKind};
+use crate::hashing::HashMap;
 use crate::pointer::JsonPointer;
 use menura_expressions::typing::{Typed, describe};
 

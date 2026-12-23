@@ -3,12 +3,11 @@
 //! field without a type already has its own diagnostic, and one that does not exist is
 //! reported in E0.e.
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 
 use super::output::{ElementKind, Typing};
 use crate::extensions::ExtensionDiagnostic;
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;

@@ -1,8 +1,6 @@
 //! What every part of the assembly reads: the substage outputs, the model outline, the
 //! compiled variants, the types and the usability of each element.
 
-use std::collections::HashMap;
-
 use menura_model::expression::Expression;
 use menura_model::internal_model::{Descriptions, TypedValue, ValueType};
 use serde_json::{Map, Value as Json};
@@ -20,6 +18,7 @@ use crate::extensions::business::BUSINESS;
 use crate::extensions::security::RowPolicy;
 use crate::extensions::security::resolution::DatasetAccessOf;
 use crate::extensions::stable_ids::ID;
+use crate::hashing::HashMap;
 use crate::outline::ModelOutline;
 use crate::pointer::JsonPointer;
 use crate::read::Node;
@@ -207,7 +206,7 @@ impl<'model, 'document> Assembly<'model, 'document> {
 fn all_by_pointer<'model, Value>(
     pairs: impl Iterator<Item = (&'model JsonPointer, Value)>,
 ) -> HashMap<&'model JsonPointer, Vec<Value>> {
-    let mut found: HashMap<&'model JsonPointer, Vec<Value>> = HashMap::new();
+    let mut found: HashMap<&'model JsonPointer, Vec<Value>> = HashMap::default();
     for (pointer, value) in pairs {
         found.entry(pointer).or_default().push(value);
     }
@@ -218,7 +217,7 @@ fn all_by_pointer<'model, Value>(
 fn first_by_pointer<'model, Value>(
     pairs: impl Iterator<Item = (&'model JsonPointer, Value)>,
 ) -> HashMap<&'model JsonPointer, Value> {
-    let mut found = HashMap::new();
+    let mut found = HashMap::default();
     for (pointer, value) in pairs {
         found.entry(pointer).or_insert(value);
     }

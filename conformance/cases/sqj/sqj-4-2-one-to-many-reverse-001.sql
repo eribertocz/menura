@@ -14,31 +14,22 @@ WITH
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "REGION",
       "menura.row_identity",
-      "V.CUSTOMER_ID",
       "V.VISIT_ID"
     FROM "menura_1_scan"
     LEFT JOIN "menura_2_scan" ON "CUSTOMER_ID" = "V.CUSTOMER_ID"
   ),
   "menura_4_filter" AS (
     SELECT
-      "CUSTOMER_ID",
       "REGION",
-      "menura.row_identity",
-      "V.CUSTOMER_ID",
-      "V.VISIT_ID"
+      "menura.row_identity"
     FROM "menura_3_join"
     WHERE "V.VISIT_ID" > CAST($1 AS BIGINT)
   ),
   "menura_5_deduplicate" AS (
     SELECT
-      "CUSTOMER_ID",
-      "REGION",
-      "menura.row_identity",
-      "V.CUSTOMER_ID",
-      "V.VISIT_ID"
+      "REGION"
     FROM "menura_4_filter"
     QUALIFY ROW_NUMBER() OVER (PARTITION BY "REGION", "menura.row_identity") = 1
   ),

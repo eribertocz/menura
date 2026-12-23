@@ -75,5 +75,4 @@ pub use targets::{
 };
 pub use wall_clock::{
     MEASURED_COMPILATIONS, WARM_UP_COMPILATIONS, percentile_99, time_compile, time_load,
-    time_one_compile,
 };

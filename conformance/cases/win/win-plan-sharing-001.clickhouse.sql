@@ -91,8 +91,7 @@ WITH
   ),
   "menura_13_filter" AS (
     SELECT
-      "BILLED",
-      "INVOICE_DATE"
+      "BILLED"
     FROM "menura_12_filter"
     WHERE ("INVOICE_DATE" >= {p1:Date32}) AND ("INVOICE_DATE" <= {p2:Date32})
   ),

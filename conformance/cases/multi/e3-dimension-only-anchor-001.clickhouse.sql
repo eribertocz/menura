@@ -7,22 +7,20 @@ WITH
   ),
   "menura_2_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "customer_name" AS "ORDERS_CUSTOMERS.CUSTOMER_NAME"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "customer_name" AS "J1.CUSTOMER_NAME"
     FROM "shop"."customers"
   ),
   "menura_3_join" AS (
     SELECT
-      "CUSTOMER_ID",
       "STATUS",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.CUSTOMER_NAME"
+      "J1.CUSTOMER_NAME"
     FROM "menura_1_scan"
-    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."ORDERS_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_2_scan" ON "menura_1_scan"."CUSTOMER_ID" = "menura_2_scan"."J1.CUSTOMER_ID"
   ),
   "menura_4_aggregate" AS (
     SELECT
-      "ORDERS_CUSTOMERS.CUSTOMER_NAME" AS "dimension_1",
+      "J1.CUSTOMER_NAME" AS "dimension_1",
       "STATUS" AS "dimension_2"
     FROM "menura_3_join"
     GROUP BY 1, 2

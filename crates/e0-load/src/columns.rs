@@ -1,11 +1,10 @@
 //! The columns of one catalog relation, as references to them find them (E0D-1.5), shared by
 //! the substages that look columns up.
 
-use std::collections::{HashMap, HashSet};
-
 use menura_contracts::types::catalog::RelationSchema;
 use menura_model::expression::Identifier;
 
+use crate::hashing::{HashMap, HashSet};
 use crate::names::Name;
 
 /// The column names of a catalog relation, each the column's exact spelling.
@@ -20,8 +19,8 @@ pub(crate) struct Columns<'catalog> {
 impl<'catalog> Columns<'catalog> {
     /// The columns of `relation`.
     pub(crate) fn new(relation: &'catalog RelationSchema) -> Self {
-        let mut regular = HashMap::new();
-        let mut exact = HashSet::new();
+        let mut regular = HashMap::default();
+        let mut exact = HashSet::default();
         for column in &relation.columns {
             regular
                 .entry(Name::regular(&column.name))

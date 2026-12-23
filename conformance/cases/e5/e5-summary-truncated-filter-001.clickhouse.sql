@@ -17,7 +17,6 @@ WITH
   "menura_3_filter" AS (
     SELECT
       "AMOUNT",
-      "ORDER_DATE",
       "REGION"
     FROM "menura_2_filter"
     WHERE "ORDER_DATE" >= {p1:Date32}

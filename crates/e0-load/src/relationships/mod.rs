@@ -30,9 +30,8 @@ mod validation;
 pub(crate) use diagnostic::{RelationshipCode, RelationshipDiagnostic};
 pub(crate) use output::{PathCount, Reachable, RelationshipGraph, Relationships};
 
-use std::collections::HashSet;
-
 use crate::extensions::{Extensions, ObjectKind};
+use crate::hashing::HashSet;
 use crate::pointer::{JsonPointer, position};
 use crate::read::Node;
 use crate::references::References;

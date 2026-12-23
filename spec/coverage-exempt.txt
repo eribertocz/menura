@@ -14,14 +14,14 @@ CAT-7.1.7 guarantee of a catalog producer, not of the compiler
 CAT-7.1.8 guarantee of a catalog producer, not of the compiler
 CAT-7.1.9 guarantee of a catalog producer, not of the compiler
 QRY-1.1 statement of which Apache Ossie layers are normative
-QRY-1.2 statement of what conformance is claimed
+QRY-1.2 merged into OSS-2.5 in 1.8.0 (CS-2.6g), kept so that references resolve
 QRY-3.3 pointer to stages E1 to E4
 CHK-2.1 definition of a passing check, run by the catalog producer
 STG-3.1 statement of architecture: what each stage consumes
 STG-3.2 statement of architecture: where row policies are injected
 STG-3.3 statement of architecture: where grain and context are resolved
 E6-3.1 statement of architecture: one generator crate per dialect
-E6-3.2 statement of architecture: dialect knowledge lives in the generator
+E6-3.2 merged into S4 in 1.8.0 (CS-2.6g), kept so that references resolve
 E6-6.2 statement of architecture: which generator builds integrity checks
 E2-5.2 statement of what a conformance case compares
 E4-9.2 row order without order_by is undefined: no behavior to observe
@@ -72,7 +72,6 @@ WF-11.3 specification-session obligation: the version hand-over is checked by th
 WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
 DEV-11 removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
-SQJ-7.5 deferred to 1.7.0 (#893): until then a join branch is never considered for a summary; this exemption is removed when its cases land
 CON-6.1 covered by a test or conformance case of the 1.7.0 issue for the compatibility policy (#806); this exemption is removed when it lands
 CON-6.2 covered by a test or conformance case of the 1.7.0 issue for the compatibility policy (#806); this exemption is removed when it lands
 CON-6.3 covered by a test or conformance case of the 1.7.0 issue for the compatibility policy (#806); this exemption is removed when it lands
@@ -91,15 +90,78 @@ E4-9.3 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters 
 E6-4.16 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 E6-7.17 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 EXE-3.5 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-OSS-2.7 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-2.7a deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-2.7b deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-5.5 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-5.6 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-OSS-5.7 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-DEV-12 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
-SQJ-7.7 deferred to 1.7.0 (#893): this exemption is removed when its cases land
-SQJ-7.8 deferred to 1.7.0 (#893): this exemption is removed when its cases land
-SQJ-7.9 deferred to 1.7.0 (#893): this exemption is removed when its cases land
-MDL-2.6 deferred to 1.7.0 (#920): specified before its implementation; this exemption is removed when its cases land
 PLN-5.5 deferred to 1.7.0 (#938): specified before its implementation; this exemption is removed when its cases land
+E4-3.18 deferred to 1.8.0 (#994): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.9 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.10 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.11 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.12 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.13 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.14 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-2.15 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-4.9 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.10 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-6.5 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-7.11 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-8.4 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-10.1 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-10.2 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
+SQJ-3.6 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-4.8 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.8 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.9 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-6.4 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-7.10 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-8.3 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQN-1.1 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-1.2 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-1.3 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-1.4 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-1.5 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.1 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.2 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.3 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.4 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.5 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.6 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.7 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-2.8 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.1 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.2 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.3 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.4 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.5 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.6 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.7 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.8 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-3.9 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.1 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-4.2 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.3 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.4 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-4.5 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-4.6 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.7 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.8 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.9 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-4.10 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-5.1 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-5.2 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-5.3 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-5.4 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-5.5 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-6.1 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-6.2 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-6.3 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-6.4 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-6.5 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-6.6 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-7.1 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-7.2 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-7.3 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+SQN-7.4 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-7.5 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+SQN-7.6 deferred to 1.8.0 (#1001): specified before its implementation; this exemption is removed when its cases land
+E4-3.19 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+E4-3.20 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
+E4-3.21 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land

@@ -22,8 +22,8 @@ WITH
   ),
   "menura_4_scan" AS (
     SELECT
-      "customer_id" AS "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "region" AS "ORDERS_CUSTOMERS.REGION"
+      "customer_id" AS "J1.CUSTOMER_ID",
+      "region" AS "J1.REGION"
     FROM "shop"."customers"
   ),
   "menura_5_join" AS (
@@ -32,25 +32,22 @@ WITH
       "CUSTOMER_ID",
       "STATUS",
       "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.REGION"
+      "J1.REGION"
     FROM "menura_3_scan"
-    LEFT JOIN "menura_4_scan" ON "menura_3_scan"."CUSTOMER_ID" = "menura_4_scan"."ORDERS_CUSTOMERS.CUSTOMER_ID"
+    LEFT JOIN "menura_4_scan" ON "menura_3_scan"."CUSTOMER_ID" = "menura_4_scan"."J1.CUSTOMER_ID"
   ),
   "menura_6_deduplicate" AS (
     SELECT
       "AMOUNT",
       "CUSTOMER_ID",
       "STATUS",
-      "menura.row_identity",
-      "ORDERS_CUSTOMERS.CUSTOMER_ID",
-      "ORDERS_CUSTOMERS.REGION"
+      "J1.REGION"
     FROM "menura_5_join"
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY "ORDERS_CUSTOMERS.REGION", "menura.row_identity") = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY "J1.REGION", "menura.row_identity") = 1
   ),
   "menura_7_aggregate" AS (
     SELECT
-      "ORDERS_CUSTOMERS.REGION" AS "dimension_1",
+      "J1.REGION" AS "dimension_1",
       accurateCast(sumOrNull(toInt256("AMOUNT")), 'Nullable(Int128)') AS "metric_1_component_1",
       accurateCast(coalesce(count(DISTINCT toInt256("CUSTOMER_ID")), 0), 'Nullable(Int64)') AS "metric_3_component_1",
       accurateCast(sumOrNull(toInt256(if(ifNull("STATUS" = 'OPEN', 0), "AMOUNT", NULL))), 'Nullable(Int128)') AS "metric_4_component_1"

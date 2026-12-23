@@ -17,14 +17,8 @@ WITH
   ),
   "menura_3_join" AS (
     SELECT
-      "DEPTNO",
-      "EMPNO",
       "SAL",
-      "menura.row_identity",
-      "D.DEPTNO",
-      "D.HEAD",
-      "D.LOC",
-      "D.menura.row_identity"
+      "D.LOC"
     FROM "menura_1_scan"
     INNER JOIN "menura_2_scan" ON ("DEPTNO" = "D.DEPTNO") AND ("D.HEAD" = "EMPNO")
   ),

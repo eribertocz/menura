@@ -38,7 +38,7 @@ fn e4_3_2_e4_3_4_join_and_semi_join_keep_their_relationships() {
             }],
             None,
             scan("REGIONS"),
-            scan("REGIONS"),
+            std::sync::Arc::new(scan("REGIONS")),
         )),
         region_schema(),
         in_model("/semantic_model/0/datasets/1/custom_extensions/0"),

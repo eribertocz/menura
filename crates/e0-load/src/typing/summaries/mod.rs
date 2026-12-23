@@ -13,14 +13,13 @@
 
 mod base_aggregate;
 
-use std::collections::HashMap;
-
 use menura_contracts::types::common::LogicalType;
 
 use super::keys::same_kind;
 use super::output::{ElementKind, Typing};
 use crate::extensions::summaries::{SummaryDeclaration, SummaryDimension};
 use crate::extensions::{ExtensionCode, ExtensionDiagnostic, Extensions, Problems, report_at};
+use crate::hashing::HashMap;
 use crate::names::Name;
 use crate::outline::{DatasetOutline, outline};
 use crate::pointer::JsonPointer;
@@ -65,7 +64,7 @@ pub(crate) fn type_summaries(
         structure.semantic_model.node,
         &structure.semantic_model.pointer,
     );
-    let mut by_name = HashMap::new();
+    let mut by_name = HashMap::default();
     for dataset in &model.datasets {
         if let Some(name) = &dataset.name {
             by_name.entry(&name.name).or_insert(dataset);

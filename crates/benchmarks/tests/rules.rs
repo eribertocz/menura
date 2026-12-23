@@ -179,44 +179,72 @@ fn r8_sweep_models_multiply_r1_and_lattices_have_2k_plus_2_datasets() {
 }
 
 #[test]
-fn r8_calls_not_run_until_945_are_reported() {
+fn r8_every_call_runs_at_every_size_and_is_checked() {
+    let measured: Vec<SweepCall> = SweepScope::MEASURED
+        .into_iter()
+        .flat_map(SweepCall::within)
+        .collect();
+    assert_eq!(measured, SweepCall::ALL.to_vec());
     assert_eq!(
-        SweepCall::running_at(SweepSize::Four, SweepScope::AllCalls),
-        vec![
-            SweepCall::Load,
-            SweepCall::DimensionOnly,
-            SweepCall::PropagatedPolicy,
-            SweepCall::StarDimensions
-        ]
+        SweepCall::within(SweepScope::LatticeCalls),
+        vec![SweepCall::LatticeCount]
     );
     assert_eq!(
-        SweepCall::running_at(SweepSize::Ten, SweepScope::AllCalls),
-        vec![SweepCall::Load, SweepCall::DimensionOnly]
-    );
-    assert_eq!(
-        SweepCall::running_at(SweepSize::Two, SweepScope::LoadOnly),
+        SweepCall::within(SweepScope::LoadOnly),
         vec![SweepCall::Load]
     );
     let report = sweep_checks(&measures_of(SweepCall::Load, |factor| 1000 * factor));
     assert!(report.failures.is_empty());
-    assert!(
-        report.lines.contains(
-            &"| R8 | lattice_count on L(160) | not run until #945 | not run |".to_owned()
-        )
+    assert!(!report.lines.iter().any(|line| line.contains("not run")));
+    assert!(!report.lines.iter().any(|line| line.contains("(reported)")
+        && !line.starts_with("| R12 ")
+        && !line.starts_with("| R9 | instructions of lattice_count")));
+    for call in SweepCall::ALL {
+        let steep = sweep_checks(&measures_of(call, |factor| 1000 * factor * factor));
+        let range = format!("instructions of {}, M(1) to M(10)", call.name());
+        let failure = format!("R9: {range} (x100.00 (limit x12.00))");
+        let reported = format!("| R9 | {range} | x100.00 (limit x12.00) | over (reported) |");
+        if call.instructions_are_checked() {
+            assert!(steep.failures.contains(&failure), "{failure}");
+        } else {
+            assert!(steep.failures.is_empty());
+            assert!(steep.lines.contains(&reported), "{reported}");
+        }
+    }
+    assert_eq!(
+        SweepCall::ALL.map(SweepCall::instructions_are_checked),
+        [true, true, true, true, true, false]
     );
-    assert!(report.lines.contains(
-        &"| R8 | q03_propagated_policy on M(10) | not run until #945 | not run |".to_owned()
-    ));
 }
 
-/// The measures of every call at every size where it runs: `instructions(f)` instructions for
-/// `call`; for the others, 1000 for `q01_dimension_only`, whose cost follows the query (R12),
-/// and `1000 × f` for the rest; with a constant `sql` length for each compilation.
+#[test]
+fn r14_sql_length_of_the_chain_and_lattice_queries_fails_when_it_grows_faster() {
+    for call in [SweepCall::ChainEnd, SweepCall::LatticeCount] {
+        let mut measures = measures_of(SweepCall::Load, |factor| 1000 * factor);
+        for size in SweepSize::ALL {
+            if let Some(measure) = measures.get_mut(&(call, size)) {
+                measure.sql_bytes = Some(600 * size.factor() * size.factor());
+            }
+        }
+        let expected = format!(
+            "R14: sql length of {}, M(1) to M(10) (x100.00 (limit x12.00))",
+            call.name()
+        );
+        assert!(
+            sweep_checks(&measures).failures.contains(&expected),
+            "{expected}"
+        );
+    }
+}
+
+/// The measures of every call at every size: `instructions(f)` instructions for `call`; for
+/// the others, 1000 for `q01_dimension_only`, whose cost follows the query (R12), and
+/// `1000 × f` for the rest; with a constant `sql` length for each compilation.
 fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasures {
     let mut measures = SweepMeasures::new();
     for size in SweepSize::ALL {
         let factor = u64::try_from(size.factor()).unwrap_or(u64::MAX);
-        for running in SweepCall::running_at(size, SweepScope::AllCalls) {
+        for running in SweepCall::ALL {
             let cost = if running == call {
                 instructions(factor)
             } else if running == SweepCall::DimensionOnly {
@@ -284,15 +312,6 @@ fn r9_cost_grows_at_most_linearly_plus_ten_percent() {
             "R9: instructions of load, M(1) to M(10) (x100.00 (limit x12.00))",
         ]
     );
-    let reported = measures_of(SweepCall::PropagatedPolicy, |factor| 1000 * factor * factor);
-    let report = sweep_checks(&reported);
-    assert!(report.failures.is_empty());
-    assert!(
-        report
-            .lines
-            .iter()
-            .any(|line| line.ends_with("over (reported) |"))
-    );
 }
 
 #[test]
@@ -318,13 +337,34 @@ fn r11_peak_stays_under_64_mib_plus_64_times_the_input() {
             },
         ],
         input_bytes: 1_715_984,
+        diagnostics_bytes: 0,
     };
     let text = run.render(Some(64_438_272));
     assert_eq!(
         text,
-        "input_bytes 1715984\nload -\nq01_dimension_only 626\npeak_bytes 64438272\n"
+        "input_bytes 1715984\ndiagnostics_bytes 0\nload -\nq01_dimension_only 626\n\
+         peak_bytes 64438272\n"
     );
     assert_eq!(SweepRun::parse(&text).unwrap(), (run, Some(64_438_272)));
+}
+
+#[test]
+fn r11_the_budget_of_the_lattice_counts_the_json_of_its_load_diagnostics() {
+    let run = SweepRun {
+        outcomes: vec![CallOutcome {
+            call: SweepCall::LatticeCount,
+            sql_bytes: Some(628_393),
+        }],
+        input_bytes: 1_000,
+        diagnostics_bytes: 2_000,
+    };
+    assert_eq!(run.budgeted_bytes(), 3_000);
+    assert_eq!(
+        r11_budget(run.budgeted_bytes()),
+        64 * 1024 * 1024 + 64 * 3_000
+    );
+    let text = run.render(Some(1));
+    assert_eq!(SweepRun::parse(&text).unwrap(), (run, Some(1)));
 }
 
 #[test]

@@ -1,12 +1,12 @@
 //! The step of a `Scan` node (E4-3.1): the fields and source columns of a dataset, read from
 //! its catalog relation.
 
-use menura_contracts::types::catalog::RelationSchema;
 use menura_model::internal_model::{Dataset, NormalizedName};
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
 use crate::body::SelectBody;
+use crate::catalog_index::IndexedRelation;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::{Source, classify_source, quote, source_sql};
@@ -47,9 +47,7 @@ impl<'input> StepWriter<'input> {
         let relation = self
             .environment
             .catalog
-            .relations
-            .iter()
-            .find(|relation| relation.source == dataset.source)
+            .relation(&dataset.source)
             .ok_or_else(|| error(InvariantViolation::UnknownRelation, node))?;
         self.parameters.start_node(node.origin());
         let prefix = source_prefix(dataset);
@@ -85,7 +83,7 @@ impl<'input> StepWriter<'input> {
         &mut self,
         node: &'input PlanNode,
         dataset: &Dataset,
-        relation: &'input RelationSchema,
+        relation: &'input IndexedRelation<'input>,
         field_name: &str,
         name: &str,
     ) -> Result<String, GenerateError> {

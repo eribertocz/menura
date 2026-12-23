@@ -98,79 +98,66 @@ WITH
       "supplier_id" AS "SUPPLIER_ID"
     FROM "shop"."suppliers"
   ),
-  "menura_16_scan" AS (
-    SELECT
-      "region" AS "REGION",
-      "supplier_id" AS "SUPPLIER_ID"
-    FROM "shop"."suppliers"
-  ),
-  "menura_17_filter" AS (
-    SELECT
-      "REGION",
-      "SUPPLIER_ID"
-    FROM "menura_16_scan"
-    WHERE (CASE WHEN empty({p1:Array(String)}) THEN FALSE WHEN "REGION" IS NULL THEN NULL WHEN has({p1:Array(String)}, assumeNotNull("REGION")) THEN TRUE WHEN has({p1:Array(String)}, NULL) THEN NULL ELSE FALSE END) AND TRUE
-  ),
-  "menura_18_related" AS (
+  "menura_16_related" AS (
     SELECT
       "SUPPLIER_ID" AS "menura.key_1",
       coalesce(count(), 0) AS "menura.rows"
     FROM "menura_15_scan"
     GROUP BY 1
   ),
-  "menura_19_visible" AS (
+  "menura_17_visible" AS (
     SELECT
       "SUPPLIER_ID" AS "menura.key_1",
       coalesce(count(), 0) AS "menura.rows"
-    FROM "menura_17_filter"
+    FROM "menura_6_filter"
     GROUP BY 1
   ),
-  "menura_20_semijoin" AS (
+  "menura_18_semijoin" AS (
     SELECT
       "menura_row"."SUPPLIER_ID" AS "SUPPLIER_ID",
       "menura_row"."WAREHOUSE_ID" AS "WAREHOUSE_ID"
     FROM "menura_14_scan" AS "menura_row"
-    JOIN "menura_18_related" AS "menura_related" ON "menura_row"."SUPPLIER_ID" = "menura_related"."menura.key_1"
-    LEFT JOIN "menura_19_visible" AS "menura_visible" ON "menura_row"."SUPPLIER_ID" = "menura_visible"."menura.key_1"
+    JOIN "menura_16_related" AS "menura_related" ON "menura_row"."SUPPLIER_ID" = "menura_related"."menura.key_1"
+    LEFT JOIN "menura_17_visible" AS "menura_visible" ON "menura_row"."SUPPLIER_ID" = "menura_visible"."menura.key_1"
     WHERE "menura_related"."menura.rows" = "menura_visible"."menura.rows"
   ),
-  "menura_21_related" AS (
+  "menura_19_related" AS (
     SELECT
       "WAREHOUSE_ID" AS "menura.key_1",
       coalesce(count(), 0) AS "menura.rows"
     FROM "menura_13_scan"
     GROUP BY 1
   ),
-  "menura_22_visible" AS (
+  "menura_20_visible" AS (
     SELECT
       "WAREHOUSE_ID" AS "menura.key_1",
       coalesce(count(), 0) AS "menura.rows"
-    FROM "menura_20_semijoin"
+    FROM "menura_18_semijoin"
     GROUP BY 1
   ),
-  "menura_23_semijoin" AS (
+  "menura_21_semijoin" AS (
     SELECT
       "menura_row"."PRODUCT_ID" AS "PRODUCT_ID",
       "menura_row"."QUANTITY" AS "QUANTITY",
       "menura_row"."WAREHOUSE_ID" AS "WAREHOUSE_ID"
     FROM "menura_12_semijoin" AS "menura_row"
-    JOIN "menura_21_related" AS "menura_related" ON "menura_row"."WAREHOUSE_ID" = "menura_related"."menura.key_1"
-    LEFT JOIN "menura_22_visible" AS "menura_visible" ON "menura_row"."WAREHOUSE_ID" = "menura_visible"."menura.key_1"
+    JOIN "menura_19_related" AS "menura_related" ON "menura_row"."WAREHOUSE_ID" = "menura_related"."menura.key_1"
+    LEFT JOIN "menura_20_visible" AS "menura_visible" ON "menura_row"."WAREHOUSE_ID" = "menura_visible"."menura.key_1"
     WHERE "menura_related"."menura.rows" = "menura_visible"."menura.rows"
   ),
-  "menura_24_aggregate" AS (
+  "menura_22_aggregate" AS (
     SELECT
       accurateCast(sumOrNull(toInt256("QUANTITY")), 'Nullable(Int128)') AS "metric_1_component_1"
-    FROM "menura_23_semijoin"
+    FROM "menura_21_semijoin"
   ),
-  "menura_25_project" AS (
+  "menura_23_project" AS (
     SELECT
       "metric_1_component_1" AS "line_quantity"
-    FROM "menura_24_aggregate"
+    FROM "menura_22_aggregate"
   )
 SELECT
   "line_quantity"
-FROM "menura_25_project"
+FROM "menura_23_project"
 SETTINGS
   join_use_nulls = 1,
   transform_null_in = 0,

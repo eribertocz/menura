@@ -20,11 +20,8 @@ WITH
   ),
   "menura_3_filter" AS (
     SELECT
-      "AMOUNT",
-      "QUANTITY",
       "REGION",
-      "SALE_ID",
-      "VOIDED"
+      "SALE_ID"
     FROM "menura_2_filter"
     WHERE (("QUANTITY" >= CAST($1 AS BIGINT)) AND ("AMOUNT" < CAST($2 AS BIGINT))) AND (("VOIDED" = CAST($3 AS BOOLEAN)) AND ("AMOUNT" > CAST($4 AS BIGINT)))
   ),
