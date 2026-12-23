@@ -15,7 +15,7 @@ for the target dialect. Priorities, in order: correct, then fast, then readable.
 ## E6-3 Structure of the generator
 
 - **E6-3.1** One generator per dialect, each in its own crate. A generator only translates plan nodes; it never decides semantics.
-- **E6-3.2** All dialect knowledge (quoting, function names, casts, truncation, NULL ordering) lives in the generator. No other stage mentions a dialect (S4).
+- **E6-3.2** Merged into S4 in 1.8.0; kept so that references resolve.
 
 ## E6-4 SQL rules (all dialects)
 

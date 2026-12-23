@@ -12,7 +12,7 @@ A query asks for metrics, grouped by dimensions, under filters. It has two forms
 | SQL form | `sql` | Layer 2 relational query interface with `AGG()`, exact semantics, version 1 subset (E1-4) with joins (SQJ) |
 
 - **QRY-1.1** Apache Ossie 0.1.1 defines the semantic model only. Layers 2 and 3 are normative at the tracked development commit (OSS-1.1).
-- **QRY-1.2** Full Layer 2 conformance is not claimed until every Layer 2 suite case passes (OSS-2.5).
+- **QRY-1.2** Merged into OSS-2.5 in 1.8.0; kept so that references resolve.
 
 ## QRY-2 Envelope
 
