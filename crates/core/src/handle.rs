@@ -4,12 +4,15 @@ use std::sync::Arc;
 
 use menura_contracts::types::catalog::{CatalogSchemaDocument, CatalogStateDocument};
 use menura_contracts::types::compiled_plan::Diagnostic;
+use menura_e4_plan::PlanIndex;
 use menura_model::explanation::ExplanationEntry;
 use menura_model::internal_model::InternalModel;
+use menura_security::AuthorizationIndex;
 
 use crate::catalog_state::StateAdmission;
 use crate::load_options::LoadOptions;
 use crate::passed_document::PassedDocument;
+use menura_representations::catalog_index::CatalogIndex;
 
 /// A loaded model: immutable (ARC-5.1). A new model means `load`; a new catalog state means
 /// `with_state`, which shares the loaded model instead of reloading it.
@@ -25,6 +28,12 @@ pub struct Handle {
 #[derive(Debug, PartialEq, Eq)]
 struct Loaded {
     model: InternalModel,
+    /// What authorization reads from the model, whoever the user is, built once (R12).
+    authorization_index: AuthorizationIndex,
+    /// What E4 reads from the model whatever the query, indexed once (R12).
+    plan_index: PlanIndex,
+    /// The relations of the admitted catalog schema and their columns, indexed once (R12).
+    catalog_index: CatalogIndex,
     catalog_schema: CatalogSchemaDocument,
     passed_schema: PassedDocument,
     options: LoadOptions,
@@ -53,6 +62,9 @@ impl Handle {
     pub(crate) fn new(parts: LoadedParts) -> Self {
         Self {
             loaded: Arc::new(Loaded {
+                authorization_index: AuthorizationIndex::new(&parts.model),
+                plan_index: PlanIndex::new(&parts.model),
+                catalog_index: CatalogIndex::new(&parts.catalog_schema),
                 model: parts.model,
                 catalog_schema: parts.catalog_schema,
                 passed_schema: parts.passed_schema,
@@ -87,6 +99,24 @@ impl Handle {
     #[must_use]
     pub(crate) fn model(&self) -> &InternalModel {
         &self.loaded.model
+    }
+
+    /// What authorization reads from the model, whoever the user is: built once by `load`
+    /// and shared by every compilation of the handle (R12).
+    pub(crate) fn authorization_index(&self) -> &AuthorizationIndex {
+        &self.loaded.authorization_index
+    }
+
+    /// What E4 reads from the model whatever the query: indexed once by `load` and shared by
+    /// every plan of the handle (R12).
+    pub(crate) fn plan_index(&self) -> &PlanIndex {
+        &self.loaded.plan_index
+    }
+
+    /// The relations of the admitted catalog schema and their columns: indexed once by
+    /// `load` and shared by every lineage of the handle (R12).
+    pub(crate) fn catalog_index(&self) -> &CatalogIndex {
+        &self.loaded.catalog_index
     }
 
     /// The admitted catalog schema the model was loaded against.

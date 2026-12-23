@@ -13,14 +13,13 @@ use menura_e1_parse::{ParseWarning, parse_query_with_binding};
 use menura_e2_bind::{authorization_decisions, bind};
 use menura_e5_optimize::optimize;
 use menura_model::explanation::ExplanationEntry;
-use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::{AuthorizationDecision, BoundQuery};
 use menura_representations::query_tree::QueryTree;
 use menura_security::{AdmittedSecurityContext, admit_security_context};
 
 use crate::audit::{AuditFacts, audit_record, error_outcome, plan_outcome};
 use crate::compile_options::CompileOptions;
-use crate::dialect_sql::{Sources, query_sql};
+use crate::dialect_sql::{QuerySources, query_sql};
 use crate::explanation::assemble;
 use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
@@ -270,7 +269,7 @@ fn compile_stages(
     };
     warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
     let model = handle.model();
-    let bound = bind_tree(&parsed.tree, model, context, options, trace)?;
+    let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
     let planned = logical_plan(handle, &bound, context, trace)?;
     let applicable = ApplicableSets::of(&planned);
     let optimized = optimize(
@@ -282,16 +281,14 @@ fn compile_stages(
     );
     trace.entries.extend_from_slice(optimized.explanation());
     let plan = optimized.plan();
-    let sources = Sources {
-        catalog: handle.catalog_schema(),
-        model,
-    };
+    let sources = QuerySources::of(handle);
     let generated = checked_generation(&planned, &optimized, model, || {
         query_sql(options.dialect, plan, sources, &bound, context)
     })?;
     let lineage_inputs = LineageInputs {
         model,
         catalog: handle.catalog_schema(),
+        catalog_index: handle.catalog_index(),
         applicable: &applicable,
     };
     if options.audit {
@@ -316,16 +313,17 @@ fn compile_stages(
 /// explanation entries in `trace`.
 fn bind_tree(
     tree: &QueryTree,
-    model: &InternalModel,
+    handle: &Handle,
     context: &AdmittedSecurityContext,
     options: &CompileOptions,
     trace: &mut Trace,
 ) -> Result<BoundQuery, Stop> {
-    let bound = match bind(tree, model, context) {
+    let (model, index) = (handle.model(), handle.authorization_index());
+    let bound = match bind(tree, model, index, context) {
         Ok(bound) => bound,
         Err(error) => {
             if options.audit {
-                trace.authorization = authorization_decisions(tree, model, context);
+                trace.authorization = authorization_decisions(tree, model, index, context);
             }
             return Err(bind_stop(error));
         }

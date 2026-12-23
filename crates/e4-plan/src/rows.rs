@@ -18,6 +18,7 @@ use crate::error::PlanError;
 use crate::instance_reads::InstanceReads;
 use crate::layout::Layout;
 use crate::nodes::{component_expression, compute_dimensions, deduplicate};
+use crate::plan_index::PlanIndex;
 use crate::query_filter::QueryPredicate;
 use crate::to_date::ToDateStep;
 use crate::window::WindowStep;
@@ -35,6 +36,8 @@ pub(crate) struct BranchSource<'input> {
     pub(crate) security: &'input AdmittedSecurityContext,
     /// The model.
     pub(crate) model: &'input InternalModel,
+    /// The per-model index of `model`.
+    pub(crate) index: &'input PlanIndex,
     /// The admitted catalog schema.
     pub(crate) catalog: &'input CatalogSchemaDocument,
     /// Whether the query has a `reference_time` (E4-6.9b).
@@ -87,7 +90,7 @@ pub(crate) fn branch_rows(
     request: RowsRequest<'_>,
 ) -> Result<PlanNode, PlanError> {
     let (home, layout, model, catalog) = (source.home, source.layout, source.model, source.catalog);
-    let graph = followed::PolicyGraph::new(model);
+    let graph = followed::PolicyGraph::new(model, source.index.policies());
     let row_filters = policy_visits::row_filters(
         home,
         model,

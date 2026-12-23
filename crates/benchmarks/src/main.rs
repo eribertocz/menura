@@ -9,7 +9,7 @@
 //! - `scenario <name> <compilations>`: one scenario, run under Callgrind by the two commands
 //!   above.
 //! - `sweep`: the model-size sweep of R8, two Callgrind processes per size (M(f) and L(16f)),
-//!   with the checks of R9 and R14 and the report of R12.
+//!   with the checks of R9, R12 and R14.
 //! - `memory`: three native processes per size and R11 on their peak memory: the one that only
 //!   loads M(f), the one that makes every call on M(f), and the one that compiles the lattice
 //!   query on L(16f).

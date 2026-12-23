@@ -7,12 +7,12 @@
 
 mod support;
 
-use menura_e2_bind::{BindCode, BindError, resolve_and_authorize};
+use menura_e2_bind::{BindCode, BindError};
 use menura_model::internal_model::{GraphEdge, InternalModel};
 use menura_representations::query_tree::{QueryTree, QueryTreeParts};
 
 use support::model::{model_with, name};
-use support::query::{dimension, path, tree, user};
+use support::query::{dimension, path, tree};
 
 const ANALYST: &[&str] = &["analyst"];
 const ADMIN: &[&str] = &["admin"];
@@ -68,11 +68,9 @@ fn one_path(from: &str, to: &str, relationship: &str) -> QueryTree {
 fn e2_4_8_the_authorized_subgraph_excludes_a_relationship_whose_to_key_is_restricted() {
     let model = model_with_a_restricted_to_key();
     let restricted = name("CUSTOMERS_BY_UNIT_COST");
-    let analyst =
-        resolve_and_authorize(&region_of_orders(), &model, &user(ANALYST)).expect("authorized");
+    let analyst = support::run_against(&region_of_orders(), &model, ANALYST).expect("authorized");
     assert!(!analyst.subgraph().relationships().contains(&restricted));
-    let admin =
-        resolve_and_authorize(&region_of_orders(), &model, &user(ADMIN)).expect("authorized");
+    let admin = support::run_against(&region_of_orders(), &model, ADMIN).expect("authorized");
     assert!(admin.subgraph().relationships().contains(&restricted));
 }
 
@@ -80,7 +78,7 @@ fn e2_4_8_the_authorized_subgraph_excludes_a_relationship_whose_to_key_is_restri
 fn e2_4_8_a_relationship_named_with_two_parts_is_not_found() {
     let query = one_path("orders", "customers", "orders.orders_to_customers");
     let model = model_with(|_| {});
-    match resolve_and_authorize(&query, &model, &user(ADMIN)) {
+    match support::run_against(&query, &model, ADMIN) {
         Err(BindError::Diagnostic(diagnostic)) => {
             assert_eq!(diagnostic.code, BindCode::NameNotFound);
             assert_eq!(diagnostic.location.pointer(), PATH_POINTER);

@@ -14,6 +14,7 @@ use menura_model::internal_model::{
     TypedValue, ValueType,
 };
 use menura_representations::bound_query::BoundQuery;
+use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::logical_plan::PlanNode;
 
 use super::plan::{column, scan_of};
@@ -168,9 +169,11 @@ pub(crate) fn generate_summary(
     plan: &PlanNode,
     query: &BoundQuery,
 ) -> Result<GeneratedSql, GenerateError> {
+    let catalog = summary_catalog();
     menura_generator_duckdb::generate_sql(
         plan,
-        &summary_catalog(),
+        &catalog,
+        &CatalogIndex::new(&catalog),
         &summary_model(),
         query,
         &security(),

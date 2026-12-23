@@ -47,10 +47,11 @@ pub(crate) fn logical_plan(
         query: bound,
         contexts: &contexts,
     };
-    let plan = build_plan_with_contexts(&inputs, context, model, handle.catalog_schema())
+    let index = handle.plan_index();
+    let plan = build_plan_with_contexts(&inputs, context, model, index, handle.catalog_schema())
         .map_err(|error| plan_stop(&error))?;
     trace.entries.extend(
-        menura_e4_plan::explanation_with_contexts(&plan, &inputs, model)
+        menura_e4_plan::explanation_with_contexts(&plan, &inputs, model, index)
             .map_err(|error| plan_stop(&error))?,
     );
     trace.rankings = ranking_explanation(bound);

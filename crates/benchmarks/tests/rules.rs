@@ -237,8 +237,9 @@ fn r14_sql_length_of_the_chain_and_lattice_queries_fails_when_it_grows_faster() 
     }
 }
 
-/// The measures of every call at every size: `instructions(f)` instructions for
-/// `call` and `1000 × f` for the others, with a constant `sql` length for each compilation.
+/// The measures of every call at every size: `instructions(f)` instructions for `call`; for
+/// the others, 1000 for `q01_dimension_only`, whose cost follows the query (R12), and
+/// `1000 × f` for the rest; with a constant `sql` length for each compilation.
 fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasures {
     let mut measures = SweepMeasures::new();
     for size in SweepSize::ALL {
@@ -246,6 +247,8 @@ fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasu
         for running in SweepCall::ALL {
             let cost = if running == call {
                 instructions(factor)
+            } else if running == SweepCall::DimensionOnly {
+                1000
             } else {
                 1000 * factor
             };
@@ -365,20 +368,22 @@ fn r11_the_budget_of_the_lattice_counts_the_json_of_its_load_diagnostics() {
 }
 
 #[test]
-fn r12_q01_on_m10_is_reported_against_one_and_a_half_times_m1() {
+fn r12_q01_on_m10_is_checked_against_one_and_a_half_times_m1() {
     assert!(r12_passes(1000, 1500));
     assert!(!r12_passes(1000, 1501));
     let flat = measures_of(SweepCall::DimensionOnly, |_| 1000);
     let report = sweep_checks(&flat);
     assert!(report.lines.contains(
-        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.00 (limit x1.50) | pass (reported) |"
+        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.00 (limit x1.50) | pass |"
             .to_owned()
     ));
-    let steep = measures_of(SweepCall::DimensionOnly, |factor| 1000 * factor);
-    let report = sweep_checks(&steep);
     assert!(report.failures.is_empty());
+    let steep = measures_of(SweepCall::DimensionOnly, |factor| 1000 + 60 * factor);
+    let report = sweep_checks(&steep);
     assert!(report.lines.contains(
-        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x10.00 (limit x1.50) | over (reported) |"
+        &"| R12 | instructions of q01_dimension_only, M(1) to M(10) | x1.50 (limit x1.50) | FAIL |"
             .to_owned()
     ));
+    assert_eq!(report.failures.len(), 1);
+    assert!(report.failures[0].contains("R12"));
 }

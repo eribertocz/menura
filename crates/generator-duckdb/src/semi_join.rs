@@ -117,10 +117,8 @@ impl<'input> StepWriter<'input> {
         let known = self
             .environment
             .model
-            .parts()
-            .relationships
-            .iter()
-            .any(|relationship| &relationship.name == inputs.relationship);
+            .relationship(inputs.relationship)
+            .is_some();
         if !known {
             return Err(error(InvariantViolation::UnknownRelationship, node));
         }
@@ -141,7 +139,7 @@ impl<'input> StepWriter<'input> {
 
 /// Whether `schema` has the column `name`.
 fn has_column(schema: &OutputSchema, name: &ColumnName) -> bool {
-    schema.columns().iter().any(|column| &column.name == name)
+    schema.column(name.as_str()).is_some()
 }
 
 /// The columns of `node`, which are those of its input (E4-3.4): every column of the input

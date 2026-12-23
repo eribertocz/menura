@@ -59,6 +59,7 @@ impl<'model> Layout<'model> {
         branch: &'model Branch,
         home: &'model Dataset,
         model: &'model InternalModel,
+        keys: &RelationshipKeys,
     ) -> Result<Self, PlanError> {
         let mut layout = Self {
             home,
@@ -72,9 +73,8 @@ impl<'model> Layout<'model> {
             .iter()
             .map(|field| field.name.as_str().to_owned())
             .collect();
-        let keys = RelationshipKeys::of(model);
         for instance in branch.join_tree.instances() {
-            let placed = layout.place(instance, model, &keys, &mut taken)?;
+            let placed = layout.place(instance, model, keys, &mut taken)?;
             layout.instances.push(placed);
         }
         let mut identity = String::from(IDENTITY);
@@ -105,7 +105,7 @@ impl<'model> Layout<'model> {
         &self,
         instance: &JoinInstance,
         model: &'model InternalModel,
-        keys: &RelationshipKeys<'model>,
+        keys: &RelationshipKeys,
         taken: &mut BTreeSet<String>,
     ) -> Result<PlacedInstance<'model>, PlanError> {
         let step = &instance.step;
@@ -342,10 +342,7 @@ fn source_key(dataset: &Dataset, key: &NormalizedName) -> NormalizedName {
 /// The names an instance of `dataset` can project under its prefix: its fields, then the
 /// [`source_key`] names of the relationship key columns of `dataset` that are not fields, in
 /// the order of `keys`.
-fn instance_names<'model>(
-    dataset: &'model Dataset,
-    keys: &RelationshipKeys<'model>,
-) -> Vec<NormalizedName> {
+fn instance_names(dataset: &Dataset, keys: &RelationshipKeys) -> Vec<NormalizedName> {
     let mut names: Vec<NormalizedName> = dataset
         .fields
         .iter()
@@ -362,26 +359,28 @@ fn instance_names<'model>(
 
 /// The relationship key columns of each dataset: for every relationship of the model, in
 /// order, its `from_columns` for its `from` dataset, then its `to_columns` for its `to`
-/// dataset. Built once per branch, so that placing an instance never scans the model.
-struct RelationshipKeys<'model>(BTreeMap<&'model NormalizedName, Vec<&'model NormalizedName>>);
+/// dataset. Built once per model, in the [`crate::PlanIndex`], so that placing an instance
+/// never scans the model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct RelationshipKeys(BTreeMap<NormalizedName, Vec<NormalizedName>>);
 
-impl<'model> RelationshipKeys<'model> {
+impl RelationshipKeys {
     /// The key columns of every dataset of `model`.
-    fn of(model: &'model InternalModel) -> Self {
-        let mut keys: BTreeMap<&NormalizedName, Vec<&NormalizedName>> = BTreeMap::new();
+    pub(crate) fn of(model: &InternalModel) -> Self {
+        let mut keys: BTreeMap<NormalizedName, Vec<NormalizedName>> = BTreeMap::new();
         for relationship in &model.parts().relationships {
-            keys.entry(&relationship.from)
+            keys.entry(relationship.from.clone())
                 .or_default()
-                .extend(&relationship.from_columns);
-            keys.entry(&relationship.to)
+                .extend(relationship.from_columns.iter().cloned());
+            keys.entry(relationship.to.clone())
                 .or_default()
-                .extend(&relationship.to_columns);
+                .extend(relationship.to_columns.iter().cloned());
         }
         Self(keys)
     }
 
     /// The key columns of `dataset`, in model order.
-    fn of_dataset(&self, dataset: &NormalizedName) -> &[&'model NormalizedName] {
+    fn of_dataset(&self, dataset: &NormalizedName) -> &[NormalizedName] {
         self.0.get(dataset).map_or(&[], Vec::as_slice)
     }
 }

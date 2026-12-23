@@ -128,7 +128,8 @@ fn e3_3_2_an_ambiguous_date_range_dataset_is_located_at_the_date_range() {
 fn e3_3_2_paths_outside_the_authorized_subgraph_do_not_count() {
     let model = shop();
     let mut parts = parts_with_paths(&model, Vec::new());
-    parts.subgraph = AuthorizedSubgraph::new(
+    parts.subgraph = AuthorizedSubgraph::over(
+        &model.parts().graph,
         vec![name("ORDERS"), name("CALENDAR")],
         vec![name("ORDER_DATE")],
     );

@@ -27,7 +27,7 @@ fn orders_to_customers(metrics: Vec<menura_model::internal_model::Metric>) -> In
 /// `parts` with `ORDERS_CUSTOMERS` authorized.
 fn authorized(parts: BoundQueryParts) -> BoundQueryParts {
     BoundQueryParts {
-        subgraph: subgraph(&["ORDERS_CUSTOMERS"]),
+        subgraph: subgraph(&orders_to_customers(Vec::new()), &["ORDERS_CUSTOMERS"]),
         ..parts
     }
 }

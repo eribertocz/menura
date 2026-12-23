@@ -52,7 +52,7 @@ impl Resolver<'_> {
             .datasets
             .iter()
             .filter(|dataset| !dataset.summary)
-            .filter(move |dataset| subgraph.datasets().binary_search(&dataset.name).is_ok())
+            .filter(move |dataset| subgraph.contains_dataset(&dataset.name))
     }
 
     /// The fields authorized by E2-4.2 on the datasets of the authorized subgraph, each as

@@ -7,7 +7,7 @@ use menura_security::AdmittedSecurityContext;
 
 use super::explanation::policy_roots;
 use crate::error::PlanError;
-use crate::followed::PolicyGraph;
+use crate::followed::{PolicyGraph, PolicyIndex};
 use crate::policy_visits::{RowFilters, row_filters_from};
 
 /// The row filters every `Scan` of the query reads its visible rows with, checked in the order
@@ -25,10 +25,11 @@ pub(crate) fn check_joined_policies(
     branches: &Branches,
     joins: &BoundJoins,
     model: &InternalModel,
+    policies: &PolicyIndex,
     security: &AdmittedSecurityContext,
     has_reference_time: bool,
 ) -> Result<RowFilters, PlanError> {
     let roots: Vec<&Dataset> = policy_roots(branches, joins, model)?;
-    let graph = PolicyGraph::new(model);
+    let graph = PolicyGraph::new(model, policies);
     row_filters_from(&roots, model, &graph, security, has_reference_time)
 }

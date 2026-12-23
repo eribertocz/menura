@@ -1,71 +1,43 @@
-//! The relations of the catalog schema by `source`, and the columns of each by normalized
-//! name, built the first time a statement reads them, so that each `Scan` finds its relation
-//! and its columns without scanning the catalog (R13).
+//! The catalog schema a statement reads, with its relations by `source` and the columns of
+//! each by normalized name, so that each `Scan` finds its relation and its columns without
+//! scanning the catalog (R13). A query reads the index built once per loaded model (R12).
 
-use std::cell::OnceCell;
-use std::collections::BTreeMap;
+use std::borrow::Cow;
 
-use menura_contracts::normalize_unquoted_identifier;
-use menura_contracts::types::catalog::{CatalogSchemaDocument, Column, RelationSchema};
+use menura_contracts::types::catalog::CatalogSchemaDocument;
+use menura_representations::catalog_index::{CatalogIndex, IndexedRelation};
 
-/// The catalog schema, with its relations looked up by `source`.
+/// The admitted catalog schema and its index.
 #[derive(Debug)]
-pub(crate) struct CatalogIndex<'input> {
+pub(crate) struct CatalogView<'input> {
     catalog: &'input CatalogSchemaDocument,
-    relations: OnceCell<BTreeMap<&'input str, IndexedRelation<'input>>>,
+    index: Cow<'input, CatalogIndex>,
 }
 
-/// One catalog relation, with its columns looked up by normalized name.
-#[derive(Debug)]
-pub(crate) struct IndexedRelation<'input> {
-    relation: &'input RelationSchema,
-    columns: OnceCell<BTreeMap<String, &'input Column>>,
-}
+impl<'input> CatalogView<'input> {
+    /// `catalog` read through `index`, the index built from it once per loaded model.
+    pub(crate) fn indexed(
+        catalog: &'input CatalogSchemaDocument,
+        index: &'input CatalogIndex,
+    ) -> Self {
+        Self {
+            catalog,
+            index: Cow::Borrowed(index),
+        }
+    }
 
-impl<'input> CatalogIndex<'input> {
-    /// The index of `catalog`, built on first use.
+    /// `catalog` with an index of its own, for a statement that is not a query, such as an
+    /// integrity check, which runs once per loaded model.
     pub(crate) fn new(catalog: &'input CatalogSchemaDocument) -> Self {
         Self {
             catalog,
-            relations: OnceCell::new(),
+            index: Cow::Owned(CatalogIndex::new(catalog)),
         }
     }
 
     /// The relation whose `source` is `source`, character for character (CAT-4); the first
     /// one when two share it.
-    pub(crate) fn relation(&self, source: &str) -> Option<&IndexedRelation<'input>> {
-        self.relations
-            .get_or_init(|| {
-                let mut relations = BTreeMap::new();
-                for relation in &self.catalog.relations {
-                    relations
-                        .entry(relation.source.as_str())
-                        .or_insert_with(|| IndexedRelation {
-                            relation,
-                            columns: OnceCell::new(),
-                        });
-                }
-                relations
-            })
-            .get(source)
-    }
-}
-
-impl<'input> IndexedRelation<'input> {
-    /// The column whose name, normalized as E0D-1.1, equals `name` normalized the same way
-    /// (CAT-8.2 makes it unique; the first one is kept).
-    pub(crate) fn column(&self, name: &str) -> Option<&'input Column> {
-        self.columns
-            .get_or_init(|| {
-                let mut columns = BTreeMap::new();
-                for column in &self.relation.columns {
-                    columns
-                        .entry(normalize_unquoted_identifier(&column.name))
-                        .or_insert(column);
-                }
-                columns
-            })
-            .get(&normalize_unquoted_identifier(name))
-            .copied()
+    pub(crate) fn relation(&self, source: &str) -> Option<IndexedRelation<'_>> {
+        self.index.relation(self.catalog, source)
     }
 }

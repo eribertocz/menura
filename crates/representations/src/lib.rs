@@ -3,6 +3,9 @@
 #![forbid(unsafe_code)]
 
 pub mod bound_query;
+pub mod catalog_index;
+#[cfg(test)]
+mod catalog_index_tests;
 pub mod check_shapes;
 pub mod columns;
 pub mod logical_plan;
