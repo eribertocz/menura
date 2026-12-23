@@ -240,46 +240,46 @@ Find a rule ID or a section here, then open only that file at that line.
 | [08-conformance-suite.md](08-conformance-suite.md#L126) | 126 | rule | CS-6.4 |
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
-| [09-continuous-integration.md](09-continuous-integration.md#L38) | 38 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L48) | 48 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L50) | 50 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L51) | 51 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-3.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-3.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-3.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L60) | 60 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L61) | 61 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L62) | 62 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L63) | 63 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L64) | 64 | rule | CI-4.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | section | CI-5 Release distribution |
-| [09-continuous-integration.md](09-continuous-integration.md#L75) | 75 | rule | CI-5.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L76) | 76 | rule | CI-5.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L77) | 77 | rule | CI-5.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L79) | 79 | rule | CI-5.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | rule | CI-5.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L81) | 81 | rule | CI-5.7 |
-| [09-continuous-integration.md](09-continuous-integration.md#L82) | 82 | rule | CI-5.8 |
-| [09-continuous-integration.md](09-continuous-integration.md#L83) | 83 | rule | CI-5.9 |
-| [09-continuous-integration.md](09-continuous-integration.md#L84) | 84 | rule | CI-5.10 |
-| [09-continuous-integration.md](09-continuous-integration.md#L85) | 85 | rule | CI-5.11 |
-| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | section | CI-6 Shared runners |
-| [09-continuous-integration.md](09-continuous-integration.md#L94) | 94 | rule | CI-6.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L95) | 95 | rule | CI-6.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L96) | 96 | rule | CI-6.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L97) | 97 | rule | CI-6.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L98) | 98 | rule | CI-6.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L99) | 99 | rule | CI-6.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L100) | 100 | rule | CI-6.7 |
-| [09-continuous-integration.md](09-continuous-integration.md#L102) | 102 | section | CI-7 Test rigor jobs |
-| [09-continuous-integration.md](09-continuous-integration.md#L108) | 108 | rule | CI-7.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L109) | 109 | rule | CI-7.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L110) | 110 | rule | CI-7.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L111) | 111 | rule | CI-7.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L112) | 112 | rule | CI-7.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L113) | 113 | rule | CI-7.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L41) | 41 | section | CI-2 Scheduled |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L57) | 57 | rule | CI-3.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L58) | 58 | rule | CI-3.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L59) | 59 | rule | CI-3.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L61) | 61 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L65) | 65 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L67) | 67 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | section | CI-5 Release distribution |
+| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | rule | CI-5.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L81) | 81 | rule | CI-5.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L82) | 82 | rule | CI-5.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L83) | 83 | rule | CI-5.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L84) | 84 | rule | CI-5.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L85) | 85 | rule | CI-5.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L86) | 86 | rule | CI-5.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | rule | CI-5.8 |
+| [09-continuous-integration.md](09-continuous-integration.md#L88) | 88 | rule | CI-5.9 |
+| [09-continuous-integration.md](09-continuous-integration.md#L89) | 89 | rule | CI-5.10 |
+| [09-continuous-integration.md](09-continuous-integration.md#L90) | 90 | rule | CI-5.11 |
+| [09-continuous-integration.md](09-continuous-integration.md#L92) | 92 | section | CI-6 Shared runners |
+| [09-continuous-integration.md](09-continuous-integration.md#L99) | 99 | rule | CI-6.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L100) | 100 | rule | CI-6.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L101) | 101 | rule | CI-6.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L102) | 102 | rule | CI-6.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L103) | 103 | rule | CI-6.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L104) | 104 | rule | CI-6.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L105) | 105 | rule | CI-6.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L107) | 107 | section | CI-7 Test rigor jobs |
+| [09-continuous-integration.md](09-continuous-integration.md#L113) | 113 | rule | CI-7.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L114) | 114 | rule | CI-7.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L115) | 115 | rule | CI-7.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L116) | 116 | rule | CI-7.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L117) | 117 | rule | CI-7.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L118) | 118 | rule | CI-7.6 |
 | [10-threat-model.md](10-threat-model.md#L1) | 1 | section | 10. Threat model |
 | [10-threat-model.md](10-threat-model.md#L8) | 8 | section | THR-1 Assets |
 | [10-threat-model.md](10-threat-model.md#L10) | 10 | rule | THR-1.1 |
