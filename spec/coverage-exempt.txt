@@ -14,14 +14,14 @@ CAT-7.1.7 guarantee of a catalog producer, not of the compiler
 CAT-7.1.8 guarantee of a catalog producer, not of the compiler
 CAT-7.1.9 guarantee of a catalog producer, not of the compiler
 QRY-1.1 statement of which Apache Ossie layers are normative
-QRY-1.2 statement of what conformance is claimed
+QRY-1.2 merged into OSS-2.5 in 1.8.0 (CS-2.6g), kept so that references resolve
 QRY-3.3 pointer to stages E1 to E4
 CHK-2.1 definition of a passing check, run by the catalog producer
 STG-3.1 statement of architecture: what each stage consumes
 STG-3.2 statement of architecture: where row policies are injected
 STG-3.3 statement of architecture: where grain and context are resolved
 E6-3.1 statement of architecture: one generator crate per dialect
-E6-3.2 statement of architecture: dialect knowledge lives in the generator
+E6-3.2 merged into S4 in 1.8.0 (CS-2.6g), kept so that references resolve
 E6-6.2 statement of architecture: which generator builds integrity checks
 E2-5.2 statement of what a conformance case compares
 E4-9.2 row order without order_by is undefined: no behavior to observe
