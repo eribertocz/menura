@@ -210,7 +210,8 @@ fn r8_calls_not_run_until_945_are_reported() {
 }
 
 /// The measures of every call at every size where it runs: `instructions(f)` instructions for
-/// `call` and `1000 × f` for the others, with a constant `sql` length for each compilation.
+/// `call`; for the others, 1000 for `q01_dimension_only`, whose cost follows the query (R12),
+/// and `1000 × f` for the rest; with a constant `sql` length for each compilation.
 fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasures {
     let mut measures = SweepMeasures::new();
     for size in SweepSize::ALL {
@@ -218,6 +219,8 @@ fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasu
         for running in SweepCall::running_at(size, SweepScope::AllCalls) {
             let cost = if running == call {
                 instructions(factor)
+            } else if running == SweepCall::DimensionOnly {
+                1000
             } else {
                 1000 * factor
             };
