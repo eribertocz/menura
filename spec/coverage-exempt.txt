@@ -76,12 +76,6 @@ CON-6.1 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test nam
 CON-6.5 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 QRY-3.4 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 QRY-3.5 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-QRY-8.1 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-QRY-8.2 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-QRY-8.3 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-QRY-8.4 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-QRY-8.5 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
-E1-3.4 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 E4-9.3 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 E6-4.16 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 E6-7.17 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
