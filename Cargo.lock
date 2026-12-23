@@ -810,7 +810,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "menura-benchmarks"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-core",
  "serde_json",
@@ -818,7 +818,7 @@ dependencies = [
 
 [[package]]
 name = "menura-cli"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "jiff",
  "menura-core",
@@ -827,7 +827,7 @@ dependencies = [
 
 [[package]]
 name = "menura-conformance-runner"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "duckdb",
  "menura-contracts",
@@ -840,7 +840,7 @@ dependencies = [
 
 [[package]]
 name = "menura-contracts"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -849,7 +849,7 @@ dependencies = [
 
 [[package]]
 name = "menura-core"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-e0-load",
@@ -868,7 +868,7 @@ dependencies = [
 
 [[package]]
 name = "menura-e0-load"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "granit-parser",
  "menura-contracts",
@@ -881,7 +881,7 @@ dependencies = [
 
 [[package]]
 name = "menura-e1-parse"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "jiff",
  "jiff-tzdb",
@@ -894,7 +894,7 @@ dependencies = [
 
 [[package]]
 name = "menura-e2-bind"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
@@ -905,7 +905,7 @@ dependencies = [
 
 [[package]]
 name = "menura-e3-paths"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-model",
@@ -914,7 +914,7 @@ dependencies = [
 
 [[package]]
 name = "menura-e4-plan"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
@@ -925,7 +925,7 @@ dependencies = [
 
 [[package]]
 name = "menura-e5-optimize"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
@@ -936,7 +936,7 @@ dependencies = [
 
 [[package]]
 name = "menura-expressions"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-model",
@@ -944,7 +944,7 @@ dependencies = [
 
 [[package]]
 name = "menura-generator-clickhouse"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
@@ -956,7 +956,7 @@ dependencies = [
 
 [[package]]
 name = "menura-generator-duckdb"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "menura-mcp"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-core",
  "serde_json",
@@ -976,14 +976,14 @@ dependencies = [
 
 [[package]]
 name = "menura-model"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
 ]
 
 [[package]]
 name = "menura-python"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-core",
  "pyo3",
@@ -992,7 +992,7 @@ dependencies = [
 
 [[package]]
 name = "menura-representations"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-model",
@@ -1000,7 +1000,7 @@ dependencies = [
 
 [[package]]
 name = "menura-security"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-model",
