@@ -91,3 +91,10 @@ E6-4.16 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters
 E6-7.17 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 EXE-3.5 covered by a conformance case of the 1.7.0 issue for the Layer 3 filters list and result bindings (#809); this exemption is removed when it lands
 PLN-5.5 deferred to 1.7.0 (#938): specified before its implementation; this exemption is removed when its cases land
+SQJ-3.6 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-4.8 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.8 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-5.9 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-6.4 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-7.10 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land
+SQJ-8.3 deferred to 1.8.0 (#992): specified before its implementation; this exemption is removed when its cases land

@@ -19,6 +19,9 @@ index
 stubs
 benchmarks
 determinism
+properties
+coverage
+mutants
 python-wheels (linux-x86_64)
 python-wheels (linux-aarch64)
 python-wheels (windows-x86_64)

@@ -240,46 +240,46 @@ Find a rule ID or a section here, then open only that file at that line.
 | [08-conformance-suite.md](08-conformance-suite.md#L126) | 126 | rule | CS-6.4 |
 | [09-continuous-integration.md](09-continuous-integration.md#L1) | 1 | section | 9. Continuous integration |
 | [09-continuous-integration.md](09-continuous-integration.md#L6) | 6 | section | CI-1 On every pull request and every push to `main` |
-| [09-continuous-integration.md](09-continuous-integration.md#L38) | 38 | section | CI-2 Scheduled |
-| [09-continuous-integration.md](09-continuous-integration.md#L48) | 48 | section | CI-3 Rules |
-| [09-continuous-integration.md](09-continuous-integration.md#L50) | 50 | rule | CI-3.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L51) | 51 | rule | CI-3.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L52) | 52 | rule | CI-3.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | rule | CI-3.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L54) | 54 | rule | CI-3.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | section | CI-4 Compatibility matrix |
-| [09-continuous-integration.md](09-continuous-integration.md#L60) | 60 | rule | CI-4.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L61) | 61 | rule | CI-4.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L62) | 62 | rule | CI-4.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L63) | 63 | rule | CI-4.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L64) | 64 | rule | CI-4.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | section | CI-5 Release distribution |
-| [09-continuous-integration.md](09-continuous-integration.md#L75) | 75 | rule | CI-5.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L76) | 76 | rule | CI-5.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L77) | 77 | rule | CI-5.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L78) | 78 | rule | CI-5.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L79) | 79 | rule | CI-5.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | rule | CI-5.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L81) | 81 | rule | CI-5.7 |
-| [09-continuous-integration.md](09-continuous-integration.md#L82) | 82 | rule | CI-5.8 |
-| [09-continuous-integration.md](09-continuous-integration.md#L83) | 83 | rule | CI-5.9 |
-| [09-continuous-integration.md](09-continuous-integration.md#L84) | 84 | rule | CI-5.10 |
-| [09-continuous-integration.md](09-continuous-integration.md#L85) | 85 | rule | CI-5.11 |
-| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | section | CI-6 Shared runners |
-| [09-continuous-integration.md](09-continuous-integration.md#L94) | 94 | rule | CI-6.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L95) | 95 | rule | CI-6.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L96) | 96 | rule | CI-6.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L97) | 97 | rule | CI-6.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L98) | 98 | rule | CI-6.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L99) | 99 | rule | CI-6.6 |
-| [09-continuous-integration.md](09-continuous-integration.md#L100) | 100 | rule | CI-6.7 |
-| [09-continuous-integration.md](09-continuous-integration.md#L102) | 102 | section | CI-7 Test rigor jobs |
-| [09-continuous-integration.md](09-continuous-integration.md#L108) | 108 | rule | CI-7.1 |
-| [09-continuous-integration.md](09-continuous-integration.md#L109) | 109 | rule | CI-7.2 |
-| [09-continuous-integration.md](09-continuous-integration.md#L110) | 110 | rule | CI-7.3 |
-| [09-continuous-integration.md](09-continuous-integration.md#L111) | 111 | rule | CI-7.4 |
-| [09-continuous-integration.md](09-continuous-integration.md#L112) | 112 | rule | CI-7.5 |
-| [09-continuous-integration.md](09-continuous-integration.md#L113) | 113 | rule | CI-7.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L41) | 41 | section | CI-2 Scheduled |
+| [09-continuous-integration.md](09-continuous-integration.md#L53) | 53 | section | CI-3 Rules |
+| [09-continuous-integration.md](09-continuous-integration.md#L55) | 55 | rule | CI-3.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L56) | 56 | rule | CI-3.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L57) | 57 | rule | CI-3.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L58) | 58 | rule | CI-3.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L59) | 59 | rule | CI-3.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L61) | 61 | section | CI-4 Compatibility matrix |
+| [09-continuous-integration.md](09-continuous-integration.md#L65) | 65 | rule | CI-4.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L66) | 66 | rule | CI-4.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L67) | 67 | rule | CI-4.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L68) | 68 | rule | CI-4.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L69) | 69 | rule | CI-4.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L71) | 71 | section | CI-5 Release distribution |
+| [09-continuous-integration.md](09-continuous-integration.md#L80) | 80 | rule | CI-5.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L81) | 81 | rule | CI-5.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L82) | 82 | rule | CI-5.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L83) | 83 | rule | CI-5.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L84) | 84 | rule | CI-5.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L85) | 85 | rule | CI-5.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L86) | 86 | rule | CI-5.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L87) | 87 | rule | CI-5.8 |
+| [09-continuous-integration.md](09-continuous-integration.md#L88) | 88 | rule | CI-5.9 |
+| [09-continuous-integration.md](09-continuous-integration.md#L89) | 89 | rule | CI-5.10 |
+| [09-continuous-integration.md](09-continuous-integration.md#L90) | 90 | rule | CI-5.11 |
+| [09-continuous-integration.md](09-continuous-integration.md#L92) | 92 | section | CI-6 Shared runners |
+| [09-continuous-integration.md](09-continuous-integration.md#L99) | 99 | rule | CI-6.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L100) | 100 | rule | CI-6.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L101) | 101 | rule | CI-6.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L102) | 102 | rule | CI-6.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L103) | 103 | rule | CI-6.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L104) | 104 | rule | CI-6.6 |
+| [09-continuous-integration.md](09-continuous-integration.md#L105) | 105 | rule | CI-6.7 |
+| [09-continuous-integration.md](09-continuous-integration.md#L107) | 107 | section | CI-7 Test rigor jobs |
+| [09-continuous-integration.md](09-continuous-integration.md#L113) | 113 | rule | CI-7.1 |
+| [09-continuous-integration.md](09-continuous-integration.md#L114) | 114 | rule | CI-7.2 |
+| [09-continuous-integration.md](09-continuous-integration.md#L115) | 115 | rule | CI-7.3 |
+| [09-continuous-integration.md](09-continuous-integration.md#L116) | 116 | rule | CI-7.4 |
+| [09-continuous-integration.md](09-continuous-integration.md#L117) | 117 | rule | CI-7.5 |
+| [09-continuous-integration.md](09-continuous-integration.md#L118) | 118 | rule | CI-7.6 |
 | [10-threat-model.md](10-threat-model.md#L1) | 1 | section | 10. Threat model |
 | [10-threat-model.md](10-threat-model.md#L8) | 8 | section | THR-1 Assets |
 | [10-threat-model.md](10-threat-model.md#L10) | 10 | rule | THR-1.1 |
@@ -1528,38 +1528,45 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-joins.md](stages/sql-joins.md#L47) | 47 | rule | SQJ-3.2 |
 | [stages/sql-joins.md](stages/sql-joins.md#L48) | 48 | rule | SQJ-3.3 |
 | [stages/sql-joins.md](stages/sql-joins.md#L49) | 49 | rule | SQJ-3.4 |
-| [stages/sql-joins.md](stages/sql-joins.md#L50) | 50 | rule | SQJ-3.5 |
-| [stages/sql-joins.md](stages/sql-joins.md#L52) | 52 | section | SQJ-4 Join instances and branches |
-| [stages/sql-joins.md](stages/sql-joins.md#L56) | 56 | rule | SQJ-4.1 |
-| [stages/sql-joins.md](stages/sql-joins.md#L57) | 57 | rule | SQJ-4.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L58) | 58 | rule | SQJ-4.3 |
-| [stages/sql-joins.md](stages/sql-joins.md#L59) | 59 | rule | SQJ-4.4 |
-| [stages/sql-joins.md](stages/sql-joins.md#L60) | 60 | rule | SQJ-4.5 |
-| [stages/sql-joins.md](stages/sql-joins.md#L61) | 61 | rule | SQJ-4.6 |
-| [stages/sql-joins.md](stages/sql-joins.md#L62) | 62 | rule | SQJ-4.7 |
-| [stages/sql-joins.md](stages/sql-joins.md#L64) | 64 | section | SQJ-5 Planning |
-| [stages/sql-joins.md](stages/sql-joins.md#L68) | 68 | rule | SQJ-5.1 |
-| [stages/sql-joins.md](stages/sql-joins.md#L69) | 69 | rule | SQJ-5.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L70) | 70 | rule | SQJ-5.3 |
-| [stages/sql-joins.md](stages/sql-joins.md#L71) | 71 | rule | SQJ-5.4 |
-| [stages/sql-joins.md](stages/sql-joins.md#L72) | 72 | rule | SQJ-5.5 |
-| [stages/sql-joins.md](stages/sql-joins.md#L73) | 73 | rule | SQJ-5.6 |
-| [stages/sql-joins.md](stages/sql-joins.md#L74) | 74 | rule | SQJ-5.7 |
-| [stages/sql-joins.md](stages/sql-joins.md#L76) | 76 | section | SQJ-6 Outputs |
-| [stages/sql-joins.md](stages/sql-joins.md#L80) | 80 | rule | SQJ-6.1 |
-| [stages/sql-joins.md](stages/sql-joins.md#L81) | 81 | rule | SQJ-6.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L82) | 82 | rule | SQJ-6.3 |
-| [stages/sql-joins.md](stages/sql-joins.md#L84) | 84 | section | SQJ-7 Optimization |
-| [stages/sql-joins.md](stages/sql-joins.md#L88) | 88 | rule | SQJ-7.1 |
-| [stages/sql-joins.md](stages/sql-joins.md#L89) | 89 | rule | SQJ-7.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L90) | 90 | rule | SQJ-7.3 |
-| [stages/sql-joins.md](stages/sql-joins.md#L91) | 91 | rule | SQJ-7.4 |
-| [stages/sql-joins.md](stages/sql-joins.md#L92) | 92 | rule | SQJ-7.5 |
-| [stages/sql-joins.md](stages/sql-joins.md#L93) | 93 | rule | SQJ-7.6 |
-| [stages/sql-joins.md](stages/sql-joins.md#L94) | 94 | rule | SQJ-7.7 |
-| [stages/sql-joins.md](stages/sql-joins.md#L95) | 95 | rule | SQJ-7.8 |
-| [stages/sql-joins.md](stages/sql-joins.md#L96) | 96 | rule | SQJ-7.9 |
-| [stages/sql-joins.md](stages/sql-joins.md#L98) | 98 | section | SQJ-8 Generation |
-| [stages/sql-joins.md](stages/sql-joins.md#L102) | 102 | rule | SQJ-8.1 |
-| [stages/sql-joins.md](stages/sql-joins.md#L103) | 103 | rule | SQJ-8.2 |
-| [stages/sql-joins.md](stages/sql-joins.md#L105) | 105 | section | SQJ-9 Diagnostics |
+| [stages/sql-joins.md](stages/sql-joins.md#L50) | 50 | rule | SQJ-3.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L51) | 51 | rule | SQJ-3.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L53) | 53 | section | SQJ-4 Join instances and branches |
+| [stages/sql-joins.md](stages/sql-joins.md#L57) | 57 | rule | SQJ-4.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L58) | 58 | rule | SQJ-4.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L59) | 59 | rule | SQJ-4.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L60) | 60 | rule | SQJ-4.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L61) | 61 | rule | SQJ-4.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L62) | 62 | rule | SQJ-4.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L63) | 63 | rule | SQJ-4.7 |
+| [stages/sql-joins.md](stages/sql-joins.md#L65) | 65 | rule | SQJ-4.8 |
+| [stages/sql-joins.md](stages/sql-joins.md#L67) | 67 | section | SQJ-5 Planning |
+| [stages/sql-joins.md](stages/sql-joins.md#L71) | 71 | rule | SQJ-5.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L72) | 72 | rule | SQJ-5.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L73) | 73 | rule | SQJ-5.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L74) | 74 | rule | SQJ-5.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L75) | 75 | rule | SQJ-5.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L76) | 76 | rule | SQJ-5.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L77) | 77 | rule | SQJ-5.7 |
+| [stages/sql-joins.md](stages/sql-joins.md#L79) | 79 | rule | SQJ-5.8 |
+| [stages/sql-joins.md](stages/sql-joins.md#L80) | 80 | rule | SQJ-5.9 |
+| [stages/sql-joins.md](stages/sql-joins.md#L82) | 82 | section | SQJ-6 Outputs |
+| [stages/sql-joins.md](stages/sql-joins.md#L86) | 86 | rule | SQJ-6.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L87) | 87 | rule | SQJ-6.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L88) | 88 | rule | SQJ-6.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L90) | 90 | rule | SQJ-6.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L92) | 92 | section | SQJ-7 Optimization |
+| [stages/sql-joins.md](stages/sql-joins.md#L96) | 96 | rule | SQJ-7.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L97) | 97 | rule | SQJ-7.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L98) | 98 | rule | SQJ-7.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L99) | 99 | rule | SQJ-7.4 |
+| [stages/sql-joins.md](stages/sql-joins.md#L100) | 100 | rule | SQJ-7.5 |
+| [stages/sql-joins.md](stages/sql-joins.md#L101) | 101 | rule | SQJ-7.6 |
+| [stages/sql-joins.md](stages/sql-joins.md#L102) | 102 | rule | SQJ-7.7 |
+| [stages/sql-joins.md](stages/sql-joins.md#L103) | 103 | rule | SQJ-7.8 |
+| [stages/sql-joins.md](stages/sql-joins.md#L104) | 104 | rule | SQJ-7.9 |
+| [stages/sql-joins.md](stages/sql-joins.md#L106) | 106 | rule | SQJ-7.10 |
+| [stages/sql-joins.md](stages/sql-joins.md#L108) | 108 | section | SQJ-8 Generation |
+| [stages/sql-joins.md](stages/sql-joins.md#L112) | 112 | rule | SQJ-8.1 |
+| [stages/sql-joins.md](stages/sql-joins.md#L113) | 113 | rule | SQJ-8.2 |
+| [stages/sql-joins.md](stages/sql-joins.md#L115) | 115 | rule | SQJ-8.3 |
+| [stages/sql-joins.md](stages/sql-joins.md#L117) | 117 | section | SQJ-9 Diagnostics |
