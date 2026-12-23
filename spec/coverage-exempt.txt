@@ -166,3 +166,4 @@ SQG-9.8 deferred to 1.8.0 (#1023): specified before its implementation; this exe
 SQG-9.9 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
 SQG-9.10 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
 QRY-4.7 deferred to 1.8.0 (#1023): specified before its implementation; this exemption is removed when its cases land
+DSC-3.14 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
