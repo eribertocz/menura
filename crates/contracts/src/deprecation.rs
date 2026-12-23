@@ -115,5 +115,23 @@ mod tests {
             RemovalVersion::parse("10.0.0").map(RemovalVersion::major),
             Some(10)
         );
+        assert_eq!(
+            RemovalVersion::parse("0.0.0").map(RemovalVersion::major),
+            Some(0)
+        );
+        assert!(RemovalVersion::parse("70000.0.0").is_none());
+    }
+
+    #[test]
+    fn con_6_2_a_removal_that_is_not_major_dot_zero_dot_zero_is_not_read() {
+        assert_eq!(
+            serde_json::from_str::<RemovalVersion>("\"3.0.0\"").unwrap(),
+            RemovalVersion { major: 3 }
+        );
+        let error = serde_json::from_str::<RemovalVersion>("\"2.1.0\"").unwrap_err();
+        assert!(
+            error.to_string().contains("is not a version MAJOR.0.0"),
+            "{error}"
+        );
     }
 }

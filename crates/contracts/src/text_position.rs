@@ -14,8 +14,8 @@ pub(crate) fn json_error_position(text: &str, error: &serde_json::Error) -> (u64
     }
     let line = error.line().max(1);
     match error.column() {
-        0 if line > 1 => end_of_line(text, line - 1),
-        0 => (1, 1),
+        // Column 0 is the line feed that ends the line before.
+        0 => end_of_line(text, (line - 1).max(1)),
         byte_column => (
             count(line),
             code_point_column(line_text(text, line), byte_column),
