@@ -9,7 +9,7 @@ use menura_model::expression::{AggregateCall, Expression};
 
 use super::items::{AggregateComponent, JoinCondition, NamedExpression};
 use super::shared_steps::SharedSteps;
-use super::{Operation, PlanNode, TemporalCoverage};
+use super::{Operation, PlanNode, ShiftedRange, TemporalCoverage};
 use crate::names::ColumnName;
 
 /// The names of plan columns.
@@ -137,17 +137,36 @@ fn input_reads<'plan>(
             input,
             predicate,
             range,
-        } => {
-            let mut own = expression_reads(&range.column);
-            own.extend(predicate.iter().flat_map(expression_reads));
-            vec![(input.as_ref(), kept(own))]
-        }
+        } => vec![(
+            input.as_ref(),
+            kept(shifted_filter_reads(predicate.as_ref(), range)),
+        )],
         Operation::Deduplicate {
             input,
             group,
             identity,
         } => vec![(input.as_ref(), kept(deduplicate_reads(group, identity)))],
-        Operation::Join { .. } | Operation::RelationJoin { .. } => join_input_reads(node, read),
+        Operation::Join {
+            left,
+            right,
+            on,
+            temporal,
+            ..
+        } => joined_reads(
+            left,
+            right,
+            kept(join_reads(on, temporal.as_ref())),
+            temporal.is_some(),
+        ),
+        Operation::RelationJoin {
+            left,
+            right,
+            condition,
+            ..
+        } => {
+            let own = condition.as_ref().map(expression_reads).unwrap_or_default();
+            joined_reads(left, right, kept(own), false)
+        }
         _ => node
             .inputs()
             .into_iter()
@@ -156,42 +175,24 @@ fn input_reads<'plan>(
     }
 }
 
-/// Each input of the `Join` or `RelationJoin` `node` with the columns read after it, as
-/// [`input_reads`] states: those read after `node`, `read`, with those of its condition.
-fn join_input_reads<'plan>(
-    node: &'plan PlanNode,
-    read: Option<&Names>,
+/// The two inputs of a join with the columns read after it, `read`. Along a temporal
+/// relationship, a generator may number and rank the rows of the left input with all its
+/// columns (VAL-2.8), so the left input carries them all.
+fn joined_reads<'plan>(
+    left: &'plan PlanNode,
+    right: &'plan PlanNode,
+    read: Option<Names>,
+    temporal: bool,
 ) -> Vec<(&'plan PlanNode, Option<Names>)> {
-    let kept = |own: Names| read.map(|read| read.union(&own).cloned().collect::<Names>());
-    match node.operation() {
-        Operation::Join {
-            left,
-            right,
-            on,
-            temporal,
-            ..
-        } => {
-            // Along a temporal relationship, a generator may number and rank the rows of the
-            // left input with all its columns (VAL-2.8), so the left input carries them all.
-            let read = kept(join_reads(on, temporal.as_ref()));
-            let left_read = read.clone().filter(|_| temporal.is_none());
-            vec![(left.as_ref(), left_read), (right.as_ref(), read)]
-        }
-        Operation::RelationJoin {
-            left,
-            right,
-            condition,
-            ..
-        } => {
-            let read = kept(condition.as_ref().map(expression_reads).unwrap_or_default());
-            vec![(left.as_ref(), read.clone()), (right.as_ref(), read)]
-        }
-        _ => node
-            .inputs()
-            .into_iter()
-            .map(|input| (input, None))
-            .collect(),
-    }
+    let left_read = read.clone().filter(|_| !temporal);
+    vec![(left, left_read), (right, read)]
+}
+
+/// The columns a `ShiftedFilter` reads: its shifted range and its query filters.
+fn shifted_filter_reads(predicate: Option<&Expression>, range: &ShiftedRange) -> Names {
+    let mut read = expression_reads(&range.column);
+    read.extend(predicate.into_iter().flat_map(expression_reads));
+    read
 }
 
 /// The columns a `Deduplicate` reads: its identity and its group.
