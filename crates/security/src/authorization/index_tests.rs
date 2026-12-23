@@ -1,5 +1,6 @@
-//! E2-4.1, E2-4.2 and E2-4.8 as the per-model index decides them: what the keys and time
-//! fields of a relationship read, and the dataset of a metric's population.
+//! E2-4.1, E2-4.2 and E2-4.8 as the per-model index decides them: the relationships of the
+//! authorized subgraph by their ends, keys and time fields, and the dataset of a metric's
+//! population.
 
 use menura_model::internal_model::{
     DeclaredAdditivity, FieldPath, InternalModel, NullHandling, PartialPeriod, Population,
@@ -11,10 +12,13 @@ use menura_representations::bound_query::MetricPath;
 use super::test_model::{model, name, user};
 use super::{Authorization, AuthorizationIndex};
 
-/// Whether a user holding `roles` may read every key of the relationship `relationship`.
+/// Whether the relationship `relationship` is in the authorized subgraph of a user holding
+/// `roles`: both its ends are authorized and the user may read its keys (E2-4.8).
 fn keys_readable(model: &InternalModel, roles: &[&str], relationship: &str) -> bool {
     let index = AuthorizationIndex::new(model);
-    Authorization::new(model, &index, &user(roles)).relationship_keys(&name(relationship))
+    Authorization::new(model, &index, &user(roles))
+        .subgraph()
+        .contains_relationship(&name(relationship))
 }
 
 /// [`model`] with `change` applied to its parts.
@@ -86,12 +90,12 @@ fn e2_4_2_a_restricted_key_field_guards_its_relationship() {
         let keyed = parts
             .relationships
             .iter_mut()
-            .find(|relationship| relationship.name == name("ORDERS_TO_SECRETS"))
+            .find(|relationship| relationship.name == name("ORDERS_TO_CUSTOMERS"))
             .expect("the fixture relationship");
         keyed.from_columns = vec![name("UNIT_COST")];
     });
-    assert!(!keys_readable(&model, &["analyst"], "ORDERS_TO_SECRETS"));
-    assert!(keys_readable(&model, &["admin"], "ORDERS_TO_SECRETS"));
+    assert!(!keys_readable(&model, &["analyst"], "ORDERS_TO_CUSTOMERS"));
+    assert!(keys_readable(&model, &["admin"], "ORDERS_TO_CUSTOMERS"));
 }
 
 #[test]
@@ -112,12 +116,11 @@ fn e2_4_8_the_time_field_of_a_temporal_relationship_guards_it() {
 }
 
 #[test]
-fn e2_4_8_a_relationship_the_model_does_not_hold_reads_nothing_restricted() {
-    assert!(keys_readable(
-        &model(),
-        &["analyst"],
-        "NO_SUCH_RELATIONSHIP"
-    ));
+fn e2_4_8_a_relationship_is_authorized_only_when_both_ends_are() {
+    let model = model();
+    assert!(!keys_readable(&model, &["analyst"], "ORDERS_TO_SECRETS"));
+    assert!(keys_readable(&model, &["admin"], "ORDERS_TO_SECRETS"));
+    assert!(!keys_readable(&model, &["admin"], "NO_SUCH_RELATIONSHIP"));
 }
 
 #[test]

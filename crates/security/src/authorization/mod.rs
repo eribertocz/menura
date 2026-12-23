@@ -6,13 +6,14 @@ mod index;
 #[cfg(test)]
 mod index_tests;
 mod reads;
-mod relationship_keys;
+mod subgraph_rules;
 #[cfg(test)]
 mod test_model;
 #[cfg(test)]
 mod tests;
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 use menura_contracts::types::audit_record::Access;
 use menura_model::internal_model::{FieldPath, InternalModel, NormalizedName, RoleName};
@@ -110,20 +111,6 @@ impl<'model> Authorization<'model> {
             .is_none_or(|roles| self.holds_any(roles))
     }
 
-    /// Whether the user may read every key column of the relationship `name` at both of its
-    /// ends and, for a temporal relationship, its `from_time`, `valid_from` and `valid_to`
-    /// (E2-4.2, E2-4.8, VAL-2.18): a field by its field restrictions, any other column by the
-    /// restrictions that protect that source column (SCY-3.1, SCY-3.1a). Its datasets are
-    /// decided separately. A source column is not an object of the audit record, and the query
-    /// does not name the relationship, so no decision is returned (E2-4.7).
-    #[must_use]
-    pub fn relationship_keys(&self, name: &NormalizedName) -> bool {
-        self.index
-            .relationship_keys
-            .get(name)
-            .is_none_or(|guards| guards.iter().all(|roles| self.holds_any(roles)))
-    }
-
     /// Every dataset the metric `path` reads, with those of its input metrics, ordered by name
     /// (E2-4.1): a query that uses the metric uses them.
     #[must_use]
@@ -154,29 +141,13 @@ impl<'model> Authorization<'model> {
     }
 
     /// The authorized subgraph (E2-4.8): the datasets whose `access` admits the user, and the
-    /// relationships whose two ends are both such datasets.
+    /// relationships whose two ends are both such datasets and whose keys and time fields the
+    /// user may read (E2-4.2). It shares the model's index, so building it reads no dataset or
+    /// relationship: each is decided when asked (R12).
     #[must_use]
     pub fn subgraph(&self) -> AuthorizedSubgraph {
-        let parts = self.model.parts();
-        let datasets: Vec<NormalizedName> = parts
-            .datasets
-            .iter()
-            .filter(|dataset| {
-                dataset
-                    .access
-                    .as_ref()
-                    .is_some_and(|access| self.admits_mode(&access.mode))
-            })
-            .map(|dataset| dataset.name.clone())
-            .collect();
-        let admitted = |name: &NormalizedName| datasets.binary_search(name).is_ok();
-        let relationships = parts
-            .relationships
-            .iter()
-            .filter(|relationship| admitted(&relationship.from) && admitted(&relationship.to))
-            .map(|relationship| relationship.name.clone())
-            .collect();
-        AuthorizedSubgraph::new(datasets, relationships)
+        let roles = self.roles.iter().map(|role| RoleName::new(role.as_str()));
+        AuthorizedSubgraph::of(Arc::clone(&self.index.subgraph), roles)
     }
 
     /// Every dataset `path` reads, with those of its input metrics, without repeats.

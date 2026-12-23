@@ -45,7 +45,7 @@ pub(crate) fn whole_subgraph(model: &InternalModel) -> AuthorizedSubgraph {
         .iter()
         .map(|edge| edge.relationship.clone())
         .collect();
-    AuthorizedSubgraph::new(datasets, relationships)
+    AuthorizedSubgraph::over(graph, datasets, relationships)
 }
 
 /// The `paths` entry at `/query/paths/<index>` from `from` to `to` through `relationships`.

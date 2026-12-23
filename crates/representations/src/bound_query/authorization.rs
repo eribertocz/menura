@@ -1,4 +1,4 @@
-//! The authorization decisions of E2 (E2-4.7) and the authorized subgraph (E2-4.8).
+//! The authorization decisions of E2 (E2-4.7).
 
 use menura_contracts::types::audit_record::Access;
 use menura_model::internal_model::{AccessMode, FieldPath, NormalizedName, RoleName};
@@ -40,52 +40,4 @@ pub struct AuthorizationDecision {
     pub access: Access,
     /// The rule that decided.
     pub rule: AuthorizationRule,
-}
-
-/// The datasets the user may use and the relationships between two of them (E2-4.8).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct AuthorizedSubgraph {
-    datasets: Vec<NormalizedName>,
-    relationships: Vec<NormalizedName>,
-}
-
-impl AuthorizedSubgraph {
-    /// The subgraph of `datasets` and `relationships`, each ordered by name without repeats.
-    #[must_use]
-    pub fn new(datasets: Vec<NormalizedName>, relationships: Vec<NormalizedName>) -> Self {
-        Self {
-            datasets: ordered_without_repeats(datasets),
-            relationships: ordered_without_repeats(relationships),
-        }
-    }
-
-    /// The authorized datasets, ordered by name.
-    #[must_use]
-    pub fn datasets(&self) -> &[NormalizedName] {
-        &self.datasets
-    }
-
-    /// The authorized relationships, ordered by name.
-    #[must_use]
-    pub fn relationships(&self) -> &[NormalizedName] {
-        &self.relationships
-    }
-
-    /// Whether the dataset `name` is authorized.
-    #[must_use]
-    pub fn contains_dataset(&self, name: &NormalizedName) -> bool {
-        self.datasets.binary_search(name).is_ok()
-    }
-
-    /// Whether the relationship `name` is authorized.
-    #[must_use]
-    pub fn contains_relationship(&self, name: &NormalizedName) -> bool {
-        self.relationships.binary_search(name).is_ok()
-    }
-}
-
-fn ordered_without_repeats(mut names: Vec<NormalizedName>) -> Vec<NormalizedName> {
-    names.sort();
-    names.dedup();
-    names
 }

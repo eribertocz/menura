@@ -19,33 +19,26 @@ pub(crate) enum PathsFound {
     Several,
 }
 
-/// The edges of the relationship graph that the authorized subgraph keeps, indexed by
-/// relationship name and the dataset they leave, and by the dataset they leave alone. The two
-/// edges of a `OneToOne` relationship share its name and leave different datasets (OSS-5.3).
+/// The edges of the relationship graph that the authorized subgraph keeps, read through the
+/// subgraph's index by relationship name and by the dataset they leave, only when a search asks
+/// (R12). The two edges of a `OneToOne` relationship share its name and leave different
+/// datasets (OSS-5.3).
 #[derive(Debug)]
 pub(crate) struct AuthorizedEdges<'model> {
-    by_relationship: BTreeMap<(&'model NormalizedName, &'model NormalizedName), &'model GraphEdge>,
-    leaving: BTreeMap<&'model NormalizedName, Vec<&'model GraphEdge>>,
+    graph: &'model RelationshipGraph,
+    subgraph: AuthorizedSubgraph,
     /// What each dataset reaches in the whole graph (E0E-6), which prunes the searches.
     reachability: &'model Reachability,
 }
 
 impl<'model> AuthorizedEdges<'model> {
-    /// The edges of `graph` whose relationship `subgraph` authorizes. The graph holds no
-    /// self-relationship (E0E-3.5), and its edges are ordered by relationship name, so the
-    /// edges leaving each dataset keep that order.
+    /// The edges of `graph` whose relationship `subgraph` authorizes; `subgraph` was built
+    /// over `graph`. The graph holds no self-relationship (E0E-3.5), and its edges are ordered
+    /// by relationship name, so the edges leaving each dataset keep that order.
     pub(crate) fn new(graph: &'model RelationshipGraph, subgraph: &AuthorizedSubgraph) -> Self {
-        let mut by_relationship = BTreeMap::new();
-        let mut leaving: BTreeMap<&NormalizedName, Vec<&GraphEdge>> = BTreeMap::new();
-        for edge in &graph.edges {
-            if subgraph.contains_relationship(&edge.relationship) {
-                by_relationship.insert((&edge.relationship, &edge.from), edge);
-                leaving.entry(&edge.from).or_default().push(edge);
-            }
-        }
         Self {
-            by_relationship,
-            leaving,
+            graph,
+            subgraph: subgraph.clone(),
             reachability: &graph.reachability,
         }
     }
@@ -56,15 +49,18 @@ impl<'model> AuthorizedEdges<'model> {
         relationship: &NormalizedName,
         from: &NormalizedName,
     ) -> Option<&'model GraphEdge> {
-        self.by_relationship.get(&(relationship, from)).copied()
+        self.subgraph
+            .edges_of(self.graph, relationship)
+            .find(|edge| &edge.from == from)
     }
 
     /// Whether the authorized subgraph has an edge of `relationship`, whatever dataset it
     /// leaves.
     pub(crate) fn has_relationship(&self, relationship: &NormalizedName) -> bool {
-        self.by_relationship
-            .keys()
-            .any(|(name, _)| *name == relationship)
+        self.subgraph
+            .edges_of(self.graph, relationship)
+            .next()
+            .is_some()
     }
 
     /// The paths from `from` to `to`, a different dataset: each step crosses an edge in its
@@ -110,7 +106,7 @@ impl<'model> AuthorizedEdges<'model> {
         let mut arrived_by: BTreeMap<&NormalizedName, &'model GraphEdge> = BTreeMap::new();
         let mut pending = VecDeque::from([from]);
         while let Some(dataset) = pending.pop_front() {
-            for edge in self.leaving.get(dataset).into_iter().flatten() {
+            for edge in self.subgraph.leaving(self.graph, dataset) {
                 let next = &edge.to;
                 let taken = next == from || arrived_by.contains_key(next);
                 if taken || avoided.contains(next) || avoided_edge == Some(&edge.relationship) {

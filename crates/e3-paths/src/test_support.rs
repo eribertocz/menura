@@ -198,10 +198,11 @@ pub(crate) fn query(
     )
 }
 
-/// The authorized subgraph with the relationships `relationships` and no dataset: E3 reads
-/// only its relationships.
-pub(crate) fn subgraph(relationships: &[&str]) -> AuthorizedSubgraph {
-    AuthorizedSubgraph::new(
+/// The authorized subgraph with the relationships `relationships` and no dataset, over the
+/// edges of `model`: E3 reads only its relationships.
+pub(crate) fn subgraph(model: &InternalModel, relationships: &[&str]) -> AuthorizedSubgraph {
+    AuthorizedSubgraph::over(
+        &model.parts().graph,
         Vec::new(),
         relationships
             .iter()

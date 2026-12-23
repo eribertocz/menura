@@ -192,16 +192,14 @@ fn e2_4_3_a_derived_metric_needs_every_input() {
 }
 
 #[test]
-fn e2_4_8_the_subgraph_holds_admitted_datasets_and_relationships_between_them() {
+fn e2_4_8_the_subgraph_holds_admitted_datasets_and_readable_relationships_between_them() {
     let model = model();
     let index = AuthorizationIndex::new(&model);
     let analyst = user(&["analyst"]);
     let subgraph = Authorization::new(&model, &index, &analyst).subgraph();
     assert_eq!(subgraph.datasets(), &[name("CUSTOMERS"), name("ORDERS")]);
-    assert_eq!(
-        subgraph.relationships(),
-        &[name("ORDERS_BY_COST"), name("ORDERS_TO_CUSTOMERS")]
-    );
+    // `ORDERS_BY_COST` is keyed by the source column `COST`, restricted to admin (E2-4.2).
+    assert_eq!(subgraph.relationships(), &[name("ORDERS_TO_CUSTOMERS")]);
     let admin = user(&["admin"]);
     let subgraph = Authorization::new(&model, &index, &admin).subgraph();
     assert_eq!(

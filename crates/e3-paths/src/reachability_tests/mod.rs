@@ -53,7 +53,7 @@ fn authorized_query(
     let parts = BoundQueryParts {
         filters,
         date_range,
-        subgraph: subgraph(relationships),
+        subgraph: subgraph(&fixture(), relationships),
         ..BoundQueryParts::default()
     };
     query(dimensions, metrics, parts)

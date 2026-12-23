@@ -4,17 +4,19 @@
 mod authorization;
 mod elements;
 mod joins;
+mod subgraph;
+#[cfg(test)]
+mod subgraph_tests;
 #[cfg(test)]
 mod tests;
 
-pub use authorization::{
-    AuthorizationDecision, AuthorizationRule, AuthorizedObject, AuthorizedSubgraph,
-};
+pub use authorization::{AuthorizationDecision, AuthorizationRule, AuthorizedObject};
 pub use elements::{
     BoundDateRange, BoundDimension, BoundDimensionKind, BoundFilter, BoundMetric, BoundMetricKind,
     BoundOrderItem, BoundPath, BoundRanking, MetricPath,
 };
 pub use joins::{BoundJoin, BoundJoins, BoundRelation, JoinedDimension, relation_reference};
+pub use subgraph::{AuthorizedSubgraph, DatasetRule, RelationshipRule, SubgraphIndex};
 
 use crate::columns::Columns;
 use crate::query_tree::QueryLimit;

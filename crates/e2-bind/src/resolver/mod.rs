@@ -53,24 +53,7 @@ impl<'model> Resolver<'model> {
 
     /// The decisions taken, in order, and the authorized subgraph (E2-4.8).
     pub(crate) fn finish(self) -> (Vec<AuthorizationDecision>, AuthorizedSubgraph) {
-        let subgraph = self.authorized_subgraph();
-        (self.decisions, subgraph)
-    }
-
-    /// The authorized subgraph (E2-4.8): the datasets whose `access` admits the user, and the
-    /// relationships between them whose `from_columns` and `to_columns`, and for a temporal
-    /// relationship its `from_time`, `valid_from` and `valid_to` (VAL-2.18), read only fields
-    /// the user may see (E2-4.2). The query does not name these relationships, so checking their
-    /// keys records no decision (E2-4.7).
-    fn authorized_subgraph(&self) -> AuthorizedSubgraph {
-        let admitted = self.authorization.subgraph();
-        let relationships = admitted
-            .relationships()
-            .iter()
-            .filter(|name| self.authorization.relationship_keys(name))
-            .cloned()
-            .collect();
-        AuthorizedSubgraph::new(admitted.datasets().to_vec(), relationships)
+        (self.decisions, self.authorization.subgraph())
     }
 
     /// Whether `column` is a field of `dataset`.

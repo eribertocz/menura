@@ -1,5 +1,7 @@
 //! The relationships each join of a SQL-form query follows (SQJ-4.2).
 
+use std::collections::BTreeSet;
+
 use menura_model::expression::{BinaryOperator, Expression, Reference};
 use menura_model::internal_model::{InternalModel, NormalizedName, Relationship};
 use menura_representations::bound_query::{BoundJoins, BoundQuery};
@@ -14,13 +16,7 @@ pub(crate) fn followed_joins(
     model: &InternalModel,
 ) -> Vec<FollowedJoin> {
     let paddable = joins.paddable();
-    let candidates: Vec<&Relationship> = query
-        .subgraph()
-        .relationships()
-        .iter()
-        .filter_map(|name| model.relationship(name))
-        .filter(|relationship| relationship.temporal.is_none())
-        .collect();
+    let candidates = candidates(query, joins, model);
     joins
         .joins
         .iter()
@@ -60,6 +56,33 @@ pub(crate) fn followed_joins(
             relationships.sort();
             FollowedJoin { relationships }
         })
+        .collect()
+}
+
+/// The usable, authorized relationships of `query` that are not temporal and lead from the
+/// dataset of one relation of `joins` to the dataset of another, ordered by name: the only
+/// ones a join can follow (E2-4.8, SQJ-4.2). Only the relationships leaving those datasets are
+/// read (R13).
+fn candidates<'model>(
+    query: &BoundQuery,
+    joins: &BoundJoins,
+    model: &'model InternalModel,
+) -> Vec<&'model Relationship> {
+    let datasets: BTreeSet<&NormalizedName> = joins
+        .relations
+        .iter()
+        .map(|relation| &relation.dataset)
+        .collect();
+    let subgraph = query.subgraph();
+    let names: BTreeSet<&NormalizedName> = datasets
+        .iter()
+        .flat_map(|dataset| subgraph.relationships_from(dataset))
+        .collect();
+    names
+        .into_iter()
+        .filter_map(|name| model.relationship(name))
+        .filter(|relationship| relationship.temporal.is_none())
+        .filter(|relationship| datasets.contains(&relationship.to))
         .collect()
 }
 
