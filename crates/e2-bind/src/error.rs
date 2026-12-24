@@ -111,8 +111,7 @@ impl BindCode {
             Self::InvalidRankReference => "EQRY-14",
             Self::JoinedMetricWithoutPlan => "EQRY-15",
             Self::MeasureNotCarried => "EQRY-16",
-            Self::OutsideSubset => "EQRY-05",
-            Self::AmbiguousUsingName => "EQRY-05",
+            Self::OutsideSubset | Self::AmbiguousUsingName => "EQRY-05",
         }
     }
 }

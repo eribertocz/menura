@@ -8,7 +8,7 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::names::OutputName;
 use menura_representations::query_tree::{
     Correlation, JoinSides, QueryDimension, QueryDimensionKind, QueryJoin, QueryJoinCondition,
-    RelationJoinKind, ScalarSubquery,
+    QueryRelation, RelationJoinKind, ScalarSubquery,
 };
 
 use super::block::{Block, query_reference};
@@ -52,23 +52,9 @@ pub(super) fn attach_subqueries(
         relation.alias = Some(alias.clone());
         relation.origin = subquery.origin.clone();
         let sides = JoinSides::chain(block.joins.len());
-        block.joins.push(QueryJoin {
-            kind: if subquery.correlations.is_empty() {
-                RelationJoinKind::Cross
-            } else {
-                RelationJoinKind::Left
-            },
-            relation,
-            condition: correlation_condition(&alias, &subquery.correlations).map(|expression| {
-                QueryJoinCondition {
-                    expression,
-                    origin: subquery.origin.clone(),
-                    literal_origins: Vec::new(),
-                }
-            }),
-            using: None,
-            sides,
-        });
+        block
+            .joins
+            .push(subquery_join(subquery, &alias, relation, sides));
         relations.push(VirtualRelation {
             dataset,
             kind: VirtualKind::Subquery {
@@ -84,6 +70,33 @@ pub(super) fn attach_subqueries(
         aliases.push(alias);
     }
     replace_placeholders(block, &aliases)
+}
+
+/// The join that reads the virtual relation `relation` of `subquery`, exposed as `alias`, at
+/// `sides`: a `LEFT JOIN` on its correlations, or a `CROSS JOIN` when it has none (SQN-4.8).
+fn subquery_join(
+    subquery: &ScalarSubquery,
+    alias: &Identifier,
+    relation: QueryRelation,
+    sides: JoinSides,
+) -> QueryJoin {
+    QueryJoin {
+        kind: if subquery.correlations.is_empty() {
+            RelationJoinKind::Cross
+        } else {
+            RelationJoinKind::Left
+        },
+        relation,
+        condition: correlation_condition(alias, &subquery.correlations).map(|expression| {
+            QueryJoinCondition {
+                expression,
+                origin: subquery.origin.clone(),
+                literal_origins: Vec::new(),
+            }
+        }),
+        using: None,
+        sides,
+    }
 }
 
 /// The tree of the block of `subquery` with its correlation keys as its first columns, named
