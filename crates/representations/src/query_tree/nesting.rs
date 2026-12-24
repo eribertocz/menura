@@ -32,20 +32,6 @@ pub struct QueryNesting {
     pub hidden_metrics: Vec<QueryMetric>,
 }
 
-impl QueryNesting {
-    /// The number from 1 of the scalar subquery that `reference` stands for, when it stands for
-    /// one.
-    #[must_use]
-    pub fn subquery_number(&self, reference: &Reference) -> Option<usize> {
-        let qualifier = reference.qualifier.as_ref()?;
-        if !qualifier.is_delimited() || qualifier.text() != self.subquery_qualifier {
-            return None;
-        }
-        let number: usize = reference.name.text().parse().ok()?;
-        (number >= 1 && number <= self.subqueries.len()).then_some(number)
-    }
-}
-
 /// One common table expression (SQN-2.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QueryCte {
