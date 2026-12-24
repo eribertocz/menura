@@ -238,3 +238,95 @@ fn tree_without_group_by() {
     let tree = tree("SELECT AGG(m) AS m FROM slice.sales HAVING AGG(m) > 1");
     assert!(nesting(&tree).having.is_some());
 }
+
+/// `sql` is `EQRY-05` with a message that names `construct`.
+fn assert_construct(sql: &str, construct: &str) {
+    let error = error(sql);
+    assert_eq!(error.code, ParseErrorCode::Eqry05, "`{sql}`: {error}");
+    assert!(error.message.contains(construct), "`{sql}`: {error}");
+}
+
+#[test]
+fn sqn_2_5_a_subquery_outside_select_where_and_having_is_eqry_05() {
+    let subquery = "(SELECT AGG(m) FROM slice.sales)";
+    for (sql, construct) in [
+        (
+            format!(
+                "SELECT region, AGG(m) AS m FROM slice.sales AS s JOIN slice.sales AS t ON s.region = {subquery} GROUP BY region"
+            ),
+            "a subquery in ON",
+        ),
+        (
+            format!("SELECT region, AGG(m) AS m FROM slice.sales GROUP BY region, {subquery}"),
+            "a subquery in GROUP BY",
+        ),
+        (
+            format!(
+                "SELECT region, AGG(m) AS m FROM slice.sales GROUP BY region ORDER BY region LIMIT {subquery}"
+            ),
+            "a subquery in LIMIT",
+        ),
+        (
+            format!("SELECT AGG(m) AS m FROM slice.sales, LATERAL {subquery} AS t"),
+            "LATERAL",
+        ),
+    ] {
+        assert_construct(&sql, construct);
+    }
+}
+
+#[test]
+fn sqn_2_5_a_scalar_subquery_of_another_shape_is_eqry_05() {
+    let outer = |inner: &str| {
+        format!(
+            "SELECT region, AGG(m) AS m FROM slice.sales WHERE amount > ({inner}) GROUP BY region"
+        )
+    };
+    for (inner, construct) in [
+        (
+            "SELECT AGG(m) FROM slice.sales ORDER BY 1",
+            "a scalar subquery with ORDER BY",
+        ),
+        (
+            "SELECT AGG(m) FROM slice.sales LIMIT 1",
+            "a scalar subquery with LIMIT",
+        ),
+        (
+            "SELECT DISTINCT AGG(m) FROM slice.sales",
+            "a scalar subquery with DISTINCT",
+        ),
+    ] {
+        assert_construct(&outer(inner), construct);
+    }
+}
+
+#[test]
+fn sqn_2_1_a_malformed_with_clause_does_not_parse() {
+    for sql in [
+        "WITH t (SELECT region FROM slice.sales) SELECT AGG(m) AS m FROM t",
+        "WITH t AS SELECT region FROM slice.sales SELECT AGG(m) AS m FROM t",
+        "WITH t AS (SELECT region FROM slice.sales SELECT AGG(m) AS m FROM t",
+        "SELECT region, AGG(m) AS m FROM slice.sales WHERE amount > (SELECT AGG(m) FROM slice.sales",
+    ] {
+        assert_eqry_05(sql);
+    }
+}
+
+#[test]
+fn sqn_2_4_a_qualified_star_expands_to_the_columns_of_its_cte() {
+    let tree = tree(
+        "WITH a AS (SELECT region, m FROM slice.sales), b AS (SELECT a.* FROM a) \
+         SELECT region, AGG(m) AS m FROM b GROUP BY region",
+    );
+    let body = &nesting(&tree).ctes[1].query;
+    assert_eq!(output_names(body), ["region", "m"]);
+}
+
+#[test]
+fn sqn_2_8_text_after_a_multi_line_nested_query_keeps_its_position() {
+    let sql = "SELECT t.region, AGG(t.m) AS m FROM (\nSELECT region, m FROM slice.sales \
+               WHERE region IN ('é', '€', '😀')) AS t GROUP BY t.region ORDER BY 2 OFFSET 1";
+    let error = error(sql);
+    assert_eq!(error.code, ParseErrorCode::Eqry05, "{error}");
+    assert!(error.message.contains("line 2"), "{error}");
+}
