@@ -1,0 +1,20 @@
+id: sqj-7-10-no-summary-001
+rules: [SQJ-7.10, SQJ-5.9]
+asserts:
+  SQJ-7.10: {checks: [explanation, sql], note: "the branch of the query reads the summary (E5-3.5, E5-4), while the branch of the context query is never considered for it and scans orders"}
+  SQJ-5.9: {checks: [sql, rows], note: "the share_of_total context query keeps the left join of the query and is attached by a Lookup"}
+model: sqj-summary-context
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT c.region, AGG(o.revenue) AS revenue, AGG(o.revenue_share) AS share FROM sqj_summary_context.orders AS o LEFT JOIN sqj_summary_context.customers AS c ON o.customer_id = c.id GROUP BY c.region ORDER BY c.region"
+expect:
+  outcome: "plan"
+  sql: "sqj-7-10-no-summary-001.sql"
+  sql_clickhouse: "sqj-7-10-no-summary-001.clickhouse.sql"
+  tolerance: 1e-12
+  row_order: "exact"
+  rows: "sqj-7-10-no-summary-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E4-8.2, E5-3.2, E5-3.5, E5-4, E5-3.1]

@@ -194,19 +194,14 @@ pub fn build_plan_with_contexts(
         catalog,
         shared: &shared,
     };
-    let rows = match query.joins() {
-        Some(joins) => {
-            joined::joined_rows(branches, query, joins, &metrics, &sources, &project_origin)?
-        }
-        None => query_rows(
-            branches,
-            query,
-            &metrics,
-            &sources,
-            &project_origin,
-            ContextShape::default(),
-        )?,
-    };
+    let rows = rows_of(
+        branches,
+        query,
+        &metrics,
+        &sources,
+        &project_origin,
+        ContextShape::default(),
+    )?;
     let rows = attach_contexts(rows, contexts, &sources)?;
     let with_inputs =
         derived_inputs::compute_inputs(rows, &metrics::input_columns(&metrics), &project_origin)?;
@@ -291,6 +286,17 @@ fn check_context_policies(
     let query = context.context.query();
     let metrics = metrics::planned_metrics(query, sources.model)?;
     let has_reference_time = query.time().reference_time.is_some();
+    if let Some(joins) = query.joins() {
+        return joined::check_joined_policies(
+            context.branches,
+            joins,
+            sources.model,
+            sources.index.policies(),
+            sources.security,
+            has_reference_time,
+        )
+        .map(|_| ());
+    }
     query_policies::check_query_policies(
         context.branches,
         &metrics,
@@ -334,7 +340,7 @@ fn context_lookup(
         range_shift: context.context.range_shift(),
         window,
     };
-    let value = query_rows(
+    let value = rows_of(
         context.branches,
         query,
         &metrics,
@@ -343,4 +349,21 @@ fn context_lookup(
         shape,
     )?;
     lookup::lookup(rows, value, position, context.context)
+}
+
+/// The rows of `query`, whose branches are `branches`, up to its `Stitch` or its one branch:
+/// those of a query with a join (SQJ-5) or of a query without one (E4-4, E4-5), the step of a
+/// context or window query given by `shape`.
+fn rows_of(
+    branches: &Branches,
+    query: &BoundQuery,
+    metrics: &[metrics::PlannedMetric<'_>],
+    sources: &RowSources<'_>,
+    origin: &Origin,
+    shape: ContextShape<'_>,
+) -> Result<PlanNode, PlanError> {
+    match query.joins() {
+        Some(joins) => joined::joined_rows(branches, query, joins, metrics, sources, origin, shape),
+        None => query_rows(branches, query, metrics, sources, origin, shape),
+    }
 }

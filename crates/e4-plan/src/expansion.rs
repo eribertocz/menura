@@ -242,10 +242,12 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
             return Err(InvariantViolation::ContextMetric);
         };
         let base = MetricKey::of_term(reference);
-        let index = self
-            .contexts
-            .registry
-            .register(metric, base.path(), self.contexts.origin)?;
+        let index = self.contexts.registry.register(
+            metric,
+            base.path(),
+            self.contexts.origin,
+            self.relation,
+        )?;
         let at_result = self.input(base.clone())?;
         let in_context = self.in_context(base, index)?;
         let is_share = metric

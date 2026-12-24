@@ -68,9 +68,26 @@ pub(crate) fn check_snapshot_grains(
     query: &BoundQuery,
     axes: &[SnapshotAxis<'_>],
 ) -> Result<(), PlanError> {
+    check_snapshot_grains_among(query, axes, |_| true)
+}
+
+/// `E4-03` as [`check_snapshot_grains`] reports it, among the dimensions of `query` whose
+/// position `considered` accepts.
+///
+/// # Errors
+///
+/// [`PlanError::SplitSnapshot`] for the first such dimension that splits a snapshot.
+pub(crate) fn check_snapshot_grains_among(
+    query: &BoundQuery,
+    axes: &[SnapshotAxis<'_>],
+    considered: impl Fn(usize) -> bool,
+) -> Result<(), PlanError> {
     let split = query
         .columns()
         .dimensions()
+        .enumerate()
+        .filter(|(position, _)| considered(*position))
+        .map(|(_, dimension)| dimension)
         .find(|dimension| axes.iter().any(|axis| splits(&dimension.kind, axis)));
     match split {
         Some(dimension) => Err(PlanError::SplitSnapshot(location(dimension).clone())),

@@ -1,0 +1,131 @@
+[
+  {
+    "model_inputs": [
+      "field:ORDERS.ORDER_DATE",
+      "relationship:ORDERS_ACCOUNTS"
+    ],
+    "output": "month",
+    "physical_inputs": [
+      {
+        "column": "account_id",
+        "source": "shop.accounts"
+      },
+      {
+        "column": "account_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_date",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:ACCOUNTS.REGION",
+      "relationship:ORDERS_ACCOUNTS"
+    ],
+    "output": "region",
+    "physical_inputs": [
+      {
+        "column": "account_id",
+        "source": "shop.accounts"
+      },
+      {
+        "column": "region",
+        "source": "shop.accounts"
+      },
+      {
+        "column": "account_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_date",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.AMOUNT",
+      "metric:SALES",
+      "relationship:ORDERS_ACCOUNTS"
+    ],
+    "output": "sales",
+    "physical_inputs": [
+      {
+        "column": "account_id",
+        "source": "shop.accounts"
+      },
+      {
+        "column": "account_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "amount",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.AMOUNT",
+      "metric:SALES",
+      "metric:SALES_SHARE_OF_ALL",
+      "relationship:ORDERS_ACCOUNTS"
+    ],
+    "output": "share",
+    "physical_inputs": [
+      {
+        "column": "account_id",
+        "source": "shop.accounts"
+      },
+      {
+        "column": "account_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "amount",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:ORDERS.AMOUNT",
+      "field:ORDERS.ORDER_DATE",
+      "metric:SALES",
+      "metric:SALES_TRAILING",
+      "relationship:ORDERS_ACCOUNTS"
+    ],
+    "output": "trailing",
+    "physical_inputs": [
+      {
+        "column": "account_id",
+        "source": "shop.accounts"
+      },
+      {
+        "column": "account_id",
+        "source": "shop.orders"
+      },
+      {
+        "column": "amount",
+        "source": "shop.orders"
+      },
+      {
+        "column": "order_date",
+        "source": "shop.orders"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  }
+]

@@ -1,0 +1,18 @@
+id: sqj-3-4-semi-additive-carry-forward-001
+rules: [SQJ-3.4, SQJ-9]
+asserts:
+  SQJ-3.4: {checks: [error, location], note: "a semi-additive metric with missing carry_forward fails condition 2 of SQJ-3.6 in a query with a join: EQRY-15 at /sql"}
+  SQJ-9: {checks: [error], note: "the SQJ-9 table gives EQRY-15 for a time over whose missing is not exclude"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT a.region, AGG(b.carried_balance) AS balance FROM sqj_special.balances AS b LEFT JOIN sqj_special.accounts AS a ON b.account_id = a.account_id GROUP BY a.region"
+expect:
+  outcome: "error"
+  error: "EQRY-15"
+  location:
+    document: "query"
+    pointer: "/sql"
