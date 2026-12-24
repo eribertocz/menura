@@ -1,0 +1,9 @@
+# Contract files that land with their code (WF-6.3a). Owned by the maintainer.
+issue-1018-describe-additivity spec/contracts/model-description.md
+issue-1018-describe-additivity spec/contracts/schemas/model-description.schema.json
+issue-1018-describe-additivity spec/contracts/examples/model-description.example.json
+issue-1018-describe-additivity spec/contracts/corpus/model-description.corpus.json
+issue-1023-wide-table-grouping-sets spec/contracts/query.md
+issue-1023-wide-table-grouping-sets spec/contracts/schemas/query.schema.json
+issue-1023-wide-table-grouping-sets spec/contracts/examples/query.json-form.example.json
+issue-1023-wide-table-grouping-sets spec/contracts/corpus/query.corpus.json
