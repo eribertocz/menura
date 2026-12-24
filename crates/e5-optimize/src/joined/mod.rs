@@ -7,6 +7,7 @@ mod branch;
 mod conditions;
 mod rules;
 mod shared;
+mod special;
 mod summaries;
 
 use menura_model::explanation::ExplanationEntry;
@@ -27,65 +28,110 @@ pub(crate) struct JoinedOptimization {
 }
 
 /// Rewrites `plan`, the plan E4 built for a query whose relations and joins are `joins`, in the
-/// order of E5-3 (SQJ-7). A plan whose rows are not made of the nodes E4 builds is returned
-/// unchanged, with no record.
+/// order of E5-3 (SQJ-7): the rows of the query, then those of each context or window query in
+/// the order of E4-8.8, whose branches never read a summary (SQJ-6.4, SQJ-7.10). Rows not made
+/// of the nodes E4 builds are kept unchanged, with no record.
 pub(crate) fn optimize_joined(
     plan: &PlanNode,
     context: &RewriteContext<'_>,
     joins: &BoundJoins,
 ) -> JoinedOptimization {
-    let unchanged = || JoinedOptimization {
+    let mut optimization = JoinedOptimization {
         plan: plan.clone(),
         records: Vec::new(),
         explanation: Vec::new(),
     };
-    let Some(rows) = rows_node(plan) else {
-        return unchanged();
-    };
+    let mut rewritten = Vec::new();
+    optimization.plan = optimized_node(plan, context, joins, &mut optimization, &mut rewritten);
+    optimization
+}
+
+/// `node`, a node of the plan above its rows, with its rows and the value of each of its
+/// `Lookup` nodes rewritten, in that order; the records and entries are added to `optimization`
+/// and each rewritten rows or `Lookup` node, with its original, to `rewritten`, so that a
+/// `Window` that reads the result rows as its keys (WIN-6.2) reads them rewritten.
+fn optimized_node(
+    node: &PlanNode,
+    context: &RewriteContext<'_>,
+    joins: &BoundJoins,
+    optimization: &mut JoinedOptimization,
+    rewritten: &mut Vec<(PlanNode, PlanNode)>,
+) -> PlanNode {
+    match node.operation() {
+        Operation::Stitch { .. } | Operation::Aggregate { .. } => {
+            let rows = optimized_rows(node, context, joins, true, optimization);
+            rewritten.push((node.clone(), rows.clone()));
+            rows
+        }
+        Operation::Lookup { .. } => {
+            let lookup = map_inputs(node, |index, input| {
+                if index == 0 {
+                    return optimized_node(input, context, joins, optimization, rewritten);
+                }
+                let value = optimized_value(input, context, joins, optimization);
+                rewritten.iter().fold(value, |value, (original, rows)| {
+                    special::replaced(&value, original, rows)
+                })
+            });
+            rewritten.push((node.clone(), lookup.clone()));
+            lookup
+        }
+        Operation::Limit { .. } | Operation::Sort { .. } | Operation::Project { .. } => {
+            map_inputs(node, |_, input| {
+                optimized_node(input, context, joins, optimization, rewritten)
+            })
+        }
+        _ => node.clone(),
+    }
+}
+
+/// `value`, the context or window query of a `Lookup`, with its rows rewritten, under the
+/// `Project` E4 may put above them (E4-8.7).
+fn optimized_value(
+    value: &PlanNode,
+    context: &RewriteContext<'_>,
+    joins: &BoundJoins,
+    optimization: &mut JoinedOptimization,
+) -> PlanNode {
+    match value.operation() {
+        Operation::Stitch { .. } | Operation::Aggregate { .. } => {
+            optimized_rows(value, context, joins, false, optimization)
+        }
+        Operation::Project { .. } => map_inputs(value, |_, input| {
+            optimized_value(input, context, joins, optimization)
+        }),
+        _ => value.clone(),
+    }
+}
+
+/// `rows`, the `Stitch` of the branches of a query or its one branch, rewritten by E5-3.1 to
+/// E5-3.6, E5-3.5 only when `summaries` holds; unchanged, with no record, when its branches
+/// are not made of the nodes E4 builds.
+fn optimized_rows(
+    rows: &PlanNode,
+    context: &RewriteContext<'_>,
+    joins: &BoundJoins,
+    summaries: bool,
+    optimization: &mut JoinedOptimization,
+) -> PlanNode {
     let Some((branches, stitch)) = branches_of(rows) else {
-        return unchanged();
+        return rows.clone();
     };
     let Some(shared) = branches
         .first()
         .and_then(|branch| SharedRows::of(&branch.shared))
     else {
-        return unchanged();
+        return rows.clone();
     };
-    let mut rewrites = Rewrites::new(context, joins, shared, branches);
+    let mut rewrites = Rewrites::new(context, joins, shared, branches, summaries);
     rewrites.run();
     let (shared, branches, records, explanation) = rewrites.finish();
     let Some(shared_plan) = shared.plan() else {
-        return unchanged();
+        return rows.clone();
     };
-    let rebuilt = rebuild_rows(rows, &branches, &shared_plan, stitch.as_ref());
-    JoinedOptimization {
-        plan: replace_rows(plan, rebuilt),
-        records,
-        explanation,
-    }
-}
-
-/// The node of `plan` that holds its rows: the `Stitch` of its branches, or its one branch
-/// `Aggregate`, under its `Limit`, `Sort` and `Project` nodes.
-fn rows_node(plan: &PlanNode) -> Option<&PlanNode> {
-    let mut node = plan;
-    loop {
-        match node.operation() {
-            Operation::Stitch { .. } | Operation::Aggregate { .. } => return Some(node),
-            Operation::Limit { input, .. }
-            | Operation::Sort { input, .. }
-            | Operation::Project { input, .. } => node = input,
-            _ => return None,
-        }
-    }
-}
-
-/// `plan` with its rows node, found as [`rows_node`] finds it, replaced by `rows`.
-fn replace_rows(plan: &PlanNode, rows: PlanNode) -> PlanNode {
-    match plan.operation() {
-        Operation::Stitch { .. } | Operation::Aggregate { .. } => rows,
-        _ => map_inputs(plan, |_, input| replace_rows(input, rows.clone())),
-    }
+    optimization.records.extend(records);
+    optimization.explanation.extend(explanation);
+    rebuild_rows(rows, &branches, &shared_plan, stitch.as_ref())
 }
 
 /// The branches of `rows`, in branch order, with the stitch columns when there are several.

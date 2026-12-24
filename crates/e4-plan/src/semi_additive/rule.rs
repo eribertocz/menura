@@ -100,11 +100,23 @@ pub(crate) fn unit_key(
         over_type,
         snapshot_grain,
     };
+    unit_key_among(query, &axis, |_| true)
+}
+
+/// The result key that bounds each unit of periods of `axis`, as [`unit_key`] finds it, among
+/// the dimensions of `query` whose position `considered` accepts.
+pub(crate) fn unit_key_among(
+    query: &BoundQuery,
+    axis: &SnapshotAxis<'_>,
+    considered: impl Fn(usize) -> bool,
+) -> Option<UnitKey> {
+    let snapshot_grain = axis.snapshot_grain;
     query
         .columns()
         .dimensions()
         .enumerate()
-        .find_map(|(position, dimension)| Some((position, over_grain(&dimension.kind, &axis)?)))
+        .filter(|(position, _)| considered(*position))
+        .find_map(|(position, dimension)| Some((position, over_grain(&dimension.kind, axis)?)))
         .and_then(|(position, grain)| match grain {
             OverGrain::Grain(grain) if !OverGrain::Grain(grain).is_finer_than(snapshot_grain) => {
                 Some(UnitKey {

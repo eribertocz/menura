@@ -65,8 +65,8 @@ pub enum BindCode {
     /// `EQRY-14`: a `rankings` entry that partitions by a metric or rank output, or orders by
     /// a rank output (RNK-3.2, RNK-3.3).
     InvalidRankReference,
-    /// `EQRY-15`: in a query with a join, `AGG(…)` of a semi-additive, context or window
-    /// metric, or of a metric that reads one (SQJ-3.4).
+    /// `EQRY-15`: in a query with a join, `AGG(…)` of a semi-additive metric that SQJ-3.6 does
+    /// not admit, or of a metric that reads one (SQJ-3.4).
     JoinedMetricWithoutPlan,
     /// `EQRY-05`: a `USING` name that two relations of one input of its join have as a field
     /// (row 3, SQJ-2.9, SQJ-2.15).

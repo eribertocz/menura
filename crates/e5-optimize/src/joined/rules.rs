@@ -15,11 +15,12 @@ use super::conditions::{
     measured_relation, only_equalities, visible_rows,
 };
 use super::shared::SharedRows;
-use super::summaries::{select_summary, summary_entry};
 use crate::column_reads::{ColumnNames, add_expression_reads, add_operation_reads};
 use crate::context::RewriteContext;
 use crate::explanation::authorized_executor_entries;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
+
+mod summary_rule;
 
 /// The state of the rewrites of one query with a join.
 pub(super) struct Rewrites<'input> {
@@ -27,6 +28,8 @@ pub(super) struct Rewrites<'input> {
     joins: &'input BoundJoins,
     shared: SharedRows,
     branches: Vec<Branch>,
+    /// Whether E5-3.5 is considered: never for a context or window query (SQJ-7.10).
+    summaries: bool,
     records: Vec<RewriteRecord>,
     explanation: Vec<ExplanationEntry>,
 }
@@ -41,12 +44,13 @@ type Finished = (
 
 impl<'input> Rewrites<'input> {
     /// The rewrites of the plan whose joined rows are `shared` and whose branches are
-    /// `branches`, in branch order.
+    /// `branches`, in branch order; E5-3.5 is considered only when `summaries` holds.
     pub(super) fn new(
         context: &'input RewriteContext<'input>,
         joins: &'input BoundJoins,
         shared: SharedRows,
         mut branches: Vec<Branch>,
+        summaries: bool,
     ) -> Self {
         for branch in &mut branches {
             branch.relations = measured_relation(branch, &shared).into_iter().collect();
@@ -56,6 +60,7 @@ impl<'input> Rewrites<'input> {
             joins,
             shared,
             branches,
+            summaries,
             records: Vec::new(),
             explanation: Vec::new(),
         }
@@ -137,6 +142,9 @@ impl<'input> Rewrites<'input> {
             }
             let aggregate = branch.plan(&self.shared.base);
             add_operation_reads(aggregate.operation(), &mut reads);
+            if let Some(special) = &branch.special {
+                special.add_reads(&mut reads);
+            }
             if let Some(deduplication) = &branch.deduplication {
                 for expression in &deduplication.group {
                     add_expression_reads(expression, &mut reads);
@@ -318,13 +326,13 @@ impl<'input> Rewrites<'input> {
     }
 
     /// E5-3.4 under SQJ-7.4: two or more branches without a `Deduplicate` are merged into the
-    /// first of them, which keeps its position.
+    /// first of them, which keeps its position; a special branch is never merged (SQJ-7.10).
     fn merge_scans(&mut self) {
         let merged: Vec<usize> = self
             .branches
             .iter()
             .enumerate()
-            .filter(|(_, branch)| branch.deduplication.is_none())
+            .filter(|(_, branch)| branch.deduplication.is_none() && branch.special.is_none())
             .map(|(index, _)| index)
             .collect();
         let [first, rest @ ..] = merged.as_slice() else {
@@ -352,30 +360,6 @@ impl<'input> Rewrites<'input> {
             }
         }
         self.record(RewriteRule::MergeScans, subject, None);
-    }
-
-    /// E5-3.5 and E5-4 under SQJ-7.5 to SQJ-7.9: each branch, in branch order, reads the summary
-    /// selected for it, if any; each summary considered is recorded with its subject.
-    fn use_summaries(&mut self) {
-        let prefixes = self.prefixes();
-        for index in 0..self.branches.len() {
-            let Some(branch) = self.branches.get(index) else {
-                continue;
-            };
-            let (chosen, records) = select_summary(branch, &self.shared, self.context, &prefixes);
-            for record in records {
-                self.record_summary(record);
-            }
-            if let (Some(chosen), Some(slot)) = (chosen, self.branches.get_mut(index)) {
-                *slot = chosen;
-            }
-        }
-    }
-
-    /// Records `record`, of E5-3.5, whose subject is the summary considered (SQJ-7.9).
-    fn record_summary(&mut self, record: RewriteRecord) {
-        self.explanation.extend(summary_entry(&record));
-        self.records.push(record);
     }
 
     /// E5-3.6: a branch of one measured instance whose row-policy filter is the constant
