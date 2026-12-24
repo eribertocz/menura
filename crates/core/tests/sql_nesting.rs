@@ -82,15 +82,20 @@ fn sqn_3_6_a_scalar_subquery_compared_with_text_is_a_typing_error() {
 }
 
 #[test]
-fn sqn_3_9_a_context_metric_in_a_nested_block_with_a_join_is_eqry_15() {
-    let error = share(
-        "WITH shares AS (SELECT c.region, AGG(o.sales_share_of_all) AS share \
-         FROM ctx_share.orders AS o JOIN ctx_share.customers AS c ON o.customer_id = c.customer_id \
-         GROUP BY c.region) \
-         SELECT status, AGG(order_count) AS orders FROM ctx_share.orders GROUP BY status",
+fn sqn_3_9_a_context_metric_in_a_nested_block_with_a_join_follows_sqj_3_4() {
+    let plan = share(
+        "WITH joined AS (SELECT c.region, o.sales_share_of_all AS share \
+         FROM ctx_share.orders AS o JOIN ctx_share.customers AS c ON o.customer_id = c.customer_id) \
+         SELECT region, AGG(share) AS share FROM joined GROUP BY region",
     )
-    .unwrap_err();
-    assert_eq!(error, "EQRY-15");
+    .unwrap();
+    let codes: Vec<Option<&str>> = plan
+        .explanation
+        .iter()
+        .map(|entry| entry.code.as_deref())
+        .collect();
+    assert!(codes.contains(&Some("SQN-3.3")));
+    assert!(codes.contains(&Some("E4-8.2")));
 }
 
 #[test]
@@ -151,4 +156,21 @@ fn sqn_7_4_subjects_inside_nested_queries_carry_their_path() {
             .all(|(_, subject, _)| !subject.contains('$')),
         "{subjects:?}"
     );
+}
+
+#[test]
+fn sqn_3_4_a_top_level_query_over_a_cte_without_agg_or_measure_column_stays_eqry_05() {
+    let error =
+        sqj("WITH staff AS (SELECT job, deptno FROM sqj.emp) SELECT job FROM staff").unwrap_err();
+    assert_eq!(error, "EQRY-05");
+}
+
+#[test]
+fn sqn_3_4_a_measure_column_in_the_top_level_result_is_eqry_16() {
+    let error = sqj(
+        "WITH staff AS (SELECT job, sum_sal AS payroll FROM sqj.emp) \
+         SELECT job, payroll FROM staff",
+    )
+    .unwrap_err();
+    assert_eq!(error, "EQRY-16");
 }
