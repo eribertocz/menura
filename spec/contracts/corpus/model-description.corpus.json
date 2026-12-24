@@ -991,8 +991,12 @@
       ]
     },
     {
-      "name": "semi-additive metric whose over field is not authorized (DSC-3.13)",
-      "valid": true,
+      "name": "semi-additive metric without over (DSC-3.13)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
       "patch": [
         {
           "op": "replace",

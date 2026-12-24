@@ -10,13 +10,13 @@ use super::metrics::kind;
 
 /// The additivity the compiler applies to `metric`, as E0.g recorded it (E0G-4), never deduced
 /// again: `non_additive` for every `derived` and `context` metric, and for a `base` metric the
-/// recorded additivity. The `over` of a semi-additive metric is present only when `listing`
-/// lists that field, so the description never names a field the context may not see (E2-4.2).
+/// recorded additivity, with the declared `over` of a semi-additive one.
 ///
 /// # Errors
 ///
 /// An [`InternalError`] when E0 kept a listed metric without its classification, or a
-/// semi-additive one without its `semi_additive` declaration (E0G-4.3).
+/// semi-additive one without its `semi_additive` declaration (E0G-4.3), or when `listing`
+/// does not list its `over`, which the metric reads and so is authorized with it (SCY-5.1.8).
 pub(super) fn additivity(
     metric: &Metric,
     listing: &Listing<'_>,
@@ -32,7 +32,7 @@ pub(super) fn additivity(
         Additivity::Additive => Ok(MetricAdditivity::Additive),
         Additivity::NonAdditive => Ok(MetricAdditivity::NonAdditive),
         Additivity::SemiAdditive => Ok(MetricAdditivity::SemiAdditive {
-            over: listed_over(declared_over(metric)?, listing),
+            over: listed_over(declared_over(metric)?, listing)?,
         }),
     }
 }
@@ -48,10 +48,18 @@ fn declared_over(metric: &Metric) -> Result<&FieldPath, InternalError> {
     }
 }
 
-/// The field reference of `over`, written as a field reference of `datasets` (DSC-3.4), when
-/// `listing` lists it.
-fn listed_over(over: &FieldPath, listing: &Listing<'_>) -> Option<String> {
-    listing
-        .lists_field(over)
-        .then(|| format!("{}.{}", over.dataset.as_str(), over.field.as_str()))
+/// The field reference of `over`, written as a field reference of `datasets` (DSC-3.4).
+///
+/// # Errors
+///
+/// An [`InternalError`] when `listing` does not list it.
+fn listed_over(over: &FieldPath, listing: &Listing<'_>) -> Result<String, InternalError> {
+    if listing.lists_field(over) {
+        Ok(format!("{}.{}", over.dataset.as_str(), over.field.as_str()))
+    } else {
+        Err(InternalError::new(
+            "E2",
+            "a listed semi-additive metric reads an over field that is not listed (SCY-5.1.8)",
+        ))
+    }
 }

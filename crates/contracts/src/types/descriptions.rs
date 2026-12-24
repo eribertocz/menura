@@ -275,10 +275,8 @@ pub enum MetricAdditivity {
     Additive,
     /// A `base` metric that declares `type: semi_additive` (ADD-3.2).
     SemiAdditive {
-        /// The field reference of `datasets` across which it does not add; absent when the
-        /// security context may not see that field (E2-4.2).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        over: Option<String>,
+        /// The field reference of `datasets` across which it does not add (ADD-3.2).
+        over: String,
     },
     /// Always computed from base rows: a non-additive `base` metric, and every `derived` and
     /// `context` metric.

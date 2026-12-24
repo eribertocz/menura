@@ -671,7 +671,7 @@
       }
     },
     "additivity": {
-      "$comment": "From contract version 1.6.0 (DSC-3.13). over names a field of datasets and is present only for semi_additive, when the security context may see that field.",
+      "$comment": "From contract version 1.6.0 (DSC-3.13). over names a field of datasets and is present on every semi_additive metric.",
       "type": "object",
       "oneOf": [
         {
@@ -691,7 +691,8 @@
         {
           "additionalProperties": false,
           "required": [
-            "kind"
+            "kind",
+            "over"
           ],
           "properties": {
             "kind": {
