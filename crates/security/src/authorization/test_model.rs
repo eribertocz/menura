@@ -22,14 +22,16 @@ fn location() -> SourceLocation {
     }
 }
 
-fn reference(qualifier: Option<&str>, field: &str) -> Reference {
+/// The reference `qualifier.field`, or `field` alone.
+pub(super) fn reference(qualifier: Option<&str>, field: &str) -> Reference {
     Reference {
         qualifier: qualifier.map(|text| Identifier::regular(text).expect("an identifier")),
         name: Identifier::regular(field).expect("an identifier"),
     }
 }
 
-fn sum(qualifier: Option<&str>, field: &str) -> Expression {
+/// `SUM` of the reference `qualifier.field`.
+pub(super) fn sum(qualifier: Option<&str>, field: &str) -> Expression {
     Expression::Aggregate {
         call: AggregateCall::Simple {
             function: SimpleAggregate::Sum,

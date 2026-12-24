@@ -1,15 +1,17 @@
-//! E2-4.1, E2-4.2 and E2-4.8 as the per-model index decides them: the relationships of the
-//! authorized subgraph by their ends, keys and time fields, and the dataset of a metric's
-//! population.
+//! E2-4.1, E2-4.2, E2-4.3 and E2-4.8 as the per-model index decides them: the relationships
+//! of the authorized subgraph by their ends, keys and time fields, the dataset of a metric's
+//! population, and what each metric reads (SCY-3.1a, SCY-5.1.8).
 
+use menura_contracts::types::audit_record::Access;
+use menura_model::expression::Expression;
 use menura_model::internal_model::{
-    DeclaredAdditivity, FieldPath, InternalModel, NullHandling, PartialPeriod, Population,
-    PopulationMode, Relationship, Selection, SemiAdditive, SnapshotAggregation, SourceLocation,
-    TemporalJoin, ValidToBound,
+    Dataset, DeclaredAdditivity, DerivedMetric, FieldPath, InternalModel, Metric, ModelParts,
+    NullHandling, PartialPeriod, Population, PopulationMode, Relationship, Selection, SemiAdditive,
+    SnapshotAggregation, SourceLocation, TemporalJoin, ValidToBound,
 };
 use menura_representations::bound_query::MetricPath;
 
-use super::test_model::{model, name, user};
+use super::test_model::{metric, model, model_with, name, reference, sum, user};
 use super::{Authorization, AuthorizationIndex};
 
 /// Whether the relationship `relationship` is in the authorized subgraph of a user holding
@@ -22,7 +24,7 @@ fn keys_readable(model: &InternalModel, roles: &[&str], relationship: &str) -> b
 }
 
 /// [`model`] with `change` applied to its parts.
-fn changed(change: impl FnOnce(&mut menura_model::internal_model::ModelParts)) -> InternalModel {
+fn changed(change: impl FnOnce(&mut ModelParts)) -> InternalModel {
     let source = model();
     let mut parts = source.parts().clone();
     change(&mut parts);
@@ -158,5 +160,98 @@ fn e2_4_1_a_semi_additive_metric_uses_the_dataset_of_its_population() {
     assert_eq!(
         authorization.metric_datasets(&balance),
         vec![name("CUSTOMERS"), name("ORDERS")]
+    );
+}
+
+/// The dataset `ORDERS` of `parts`.
+fn orders_of(parts: &mut ModelParts) -> &mut Dataset {
+    parts
+        .datasets
+        .iter_mut()
+        .find(|dataset| dataset.name == name("ORDERS"))
+        .expect("the fixture dataset")
+}
+
+/// [`model`] with the dataset metrics `extra` added to `ORDERS`, ordered by name.
+fn with_orders_metrics(extra: Vec<Metric>) -> InternalModel {
+    changed(|parts| {
+        let orders = orders_of(parts);
+        orders.metrics.extend(extra);
+        orders
+            .metrics
+            .sort_by(|left, right| left.name.cmp(&right.name));
+    })
+}
+
+/// The access an analyst, then an admin, gets to the metric `path` of `model`.
+fn metric_access(model: &InternalModel, path: &MetricPath) -> [Access; 2] {
+    let index = AuthorizationIndex::new(model);
+    [&["analyst"], &["admin"]].map(|roles| {
+        Authorization::new(model, &index, &user(roles))
+            .metric(path)
+            .access
+    })
+}
+
+fn of_orders(metric: &str) -> MetricPath {
+    MetricPath::Dataset {
+        dataset: name("ORDERS"),
+        metric: name(metric),
+    }
+}
+
+#[test]
+fn e2_4_2_a_key_column_that_no_metric_reads_is_still_protected_by_its_column() {
+    // Without RAW_COST, no metric reads the source column COST directly: only the key of
+    // ORDERS_BY_COST does, and UNIT_COST, restricted to admin, reads the same column.
+    let model = changed(|parts| {
+        orders_of(parts)
+            .metrics
+            .retain(|metric| metric.name != name("RAW_COST"));
+    });
+    assert!(!keys_readable(&model, &["analyst"], "ORDERS_BY_COST"));
+    assert!(keys_readable(&model, &["admin"], "ORDERS_BY_COST"));
+}
+
+#[test]
+fn e2_4_3_a_dataset_metric_reads_a_field_it_qualifies_with_its_dataset() {
+    // `orders.unit_cost` is the field UNIT_COST, restricted to admin, not a source column of
+    // that name; `orders.amount` is the unrestricted field AMOUNT.
+    let model = with_orders_metrics(vec![
+        metric("QUALIFIED_AMOUNT", sum(Some("orders"), "amount")),
+        metric("QUALIFIED_COST", sum(Some("orders"), "unit_cost")),
+    ]);
+    assert_eq!(
+        metric_access(&model, &of_orders("QUALIFIED_COST")),
+        [Access::Denied, Access::Granted]
+    );
+    assert_eq!(
+        metric_access(&model, &of_orders("QUALIFIED_AMOUNT")),
+        [Access::Granted, Access::Granted]
+    );
+}
+
+#[test]
+fn e2_4_3_a_derived_metric_reads_the_dataset_metric_its_formula_names() {
+    // `AGG(orders.raw_cost)` names the dataset metric RAW_COST of ORDERS, which reads the
+    // protected column COST (DER-5.1.2): the derived metric takes its restriction and dataset.
+    let mut derived = metric(
+        "COST_OF_ORDERS",
+        Expression::MetricAggregate(reference(Some("orders"), "raw_cost")),
+    );
+    derived.derived = Some(DerivedMetric {
+        inputs: vec![name("RAW_COST")],
+        on_division_by_zero: None,
+    });
+    let model = model_with(vec![derived]);
+    let path = MetricPath::SemanticModel(name("COST_OF_ORDERS"));
+    assert_eq!(
+        metric_access(&model, &path),
+        [Access::Denied, Access::Granted]
+    );
+    let index = AuthorizationIndex::new(&model);
+    assert_eq!(
+        Authorization::new(&model, &index, &user(&["admin"])).metric_datasets(&path),
+        vec![name("ORDERS")]
     );
 }
