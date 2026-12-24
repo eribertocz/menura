@@ -31,21 +31,16 @@ impl Comparison {
     }
 }
 
-/// `operand`, of `logical_type`, as a side of a comparison compared as `comparison` says: a side
-/// that is not a float, in a comparison with a float, as a `Float64`, as `DuckDB` compares a
-/// decimal or an integer with a float, since `ClickHouse`'s `isNaN` reads numbers of float
-/// types only and it compares no `Decimal` with a float.
+/// `operand`, of `logical_type`, as a side of a comparison compared as `comparison` says: a
+/// decimal side, in a comparison with a float, as a `Float64`, as `DuckDB` compares a decimal
+/// with a float, since `ClickHouse`'s `isNaN` reads no `Decimal`. Any other side is unchanged.
 pub(crate) fn comparison_side(
     comparison: Comparison,
     operand: String,
     logical_type: Option<&LogicalType>,
 ) -> String {
     match (comparison, logical_type) {
-        (Comparison::Float, Some(logical_type))
-            if !matches!(logical_type, LogicalType::Float { .. }) =>
-        {
-            format!("toFloat64({operand})")
-        }
+        (Comparison::Float, Some(LogicalType::Decimal { .. })) => format!("toFloat64({operand})"),
         _ => operand,
     }
 }
@@ -135,7 +130,7 @@ fn float_key(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use menura_contracts::types::common::{FloatBits, LogicalType};
+    use menura_contracts::types::common::{FloatBits, IntegerBits, LogicalType};
 
     use super::{
         Comparison, compared, comparison_side, partition_terms, sort_terms, window_sort_terms,
@@ -201,7 +196,7 @@ mod tests {
     }
 
     #[test]
-    fn e6_7_14_a_decimal_compared_with_a_float_is_read_as_a_float() {
+    fn e6_7_14_only_a_decimal_compared_with_a_float_is_read_as_a_float() {
         let float = LogicalType::Float {
             bits: FloatBits::SixtyFour,
         };
@@ -214,6 +209,15 @@ mod tests {
         let right = comparison_side(comparison, "\"b\"".to_owned(), Some(&float));
         assert_eq!(left, "toFloat64(\"a\")");
         assert_eq!(right, "\"b\"");
+        let integer = LogicalType::Integer {
+            bits: IntegerBits::SixtyFour,
+            signed: true,
+        };
+        let mixed = Comparison::of(Some(&integer), Some(&float));
+        assert_eq!(
+            comparison_side(mixed, "\"c\"".to_owned(), Some(&integer)),
+            "\"c\""
+        );
         let plain = Comparison::of(Some(&decimal), Some(&decimal));
         assert_eq!(
             comparison_side(plain, "\"a\"".to_owned(), Some(&decimal)),
