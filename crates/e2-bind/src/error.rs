@@ -68,6 +68,11 @@ pub enum BindCode {
     /// `EQRY-15`: in a query with a join, `AGG(…)` of a semi-additive, context or window
     /// metric, or of a metric that reads one (SQJ-3.4).
     JoinedMetricWithoutPlan,
+    /// `EQRY-16`: a measure column where a measure cannot be carried (SQN-3.4).
+    MeasureNotCarried,
+    /// `EQRY-05`: a top-level query without aggregation, specified with the ordinary
+    /// aggregates (SQN-1.3, E1-4.6 until then).
+    OutsideSubset,
 }
 
 impl BindCode {
@@ -102,6 +107,8 @@ impl BindCode {
             Self::LimitWithoutTotalOrder => "EQRY-04",
             Self::InvalidRankReference => "EQRY-14",
             Self::JoinedMetricWithoutPlan => "EQRY-15",
+            Self::MeasureNotCarried => "EQRY-16",
+            Self::OutsideSubset => "EQRY-05",
         }
     }
 }

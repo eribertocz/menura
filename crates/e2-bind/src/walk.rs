@@ -96,6 +96,20 @@ pub(crate) fn for_each_reference_mut(
     }
 }
 
+/// Calls `visit` on every node of `expression`, in written order, each node before its
+/// subexpressions; the subexpressions of a node for which `visit` returns `false` are skipped.
+pub(crate) fn for_each_node_mut(
+    expression: &mut Expression,
+    visit: &mut impl FnMut(&mut Expression) -> bool,
+) {
+    if !visit(expression) {
+        return;
+    }
+    for child in children_mut(expression) {
+        for_each_node_mut(child, visit);
+    }
+}
+
 /// The direct subexpressions of `expression`, in written order, mutably: the order of
 /// [`children`].
 fn children_mut(expression: &mut Expression) -> Vec<&mut Expression> {

@@ -22,6 +22,7 @@ mod json_names;
 mod model_elements;
 mod named;
 mod names;
+mod nesting;
 mod not_found;
 mod resolver;
 mod row_12b;
@@ -37,6 +38,10 @@ pub use authorized_query::{
 pub use bind::bind;
 pub use error::{BindCode, BindDiagnostic, BindError, InvariantViolation};
 pub use explanation::explanation;
+pub use nesting::{
+    HavingFilter, NestedBlock, NestedQuery, SUBQUERY_VALUE, VirtualKind, VirtualRelation,
+    prepare_nested,
+};
 
 use menura_model::internal_model::{InternalModel, NormalizedName};
 use menura_representations::bound_query::{
