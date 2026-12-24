@@ -44,10 +44,16 @@ fn typed_conditions<'query>(
 ) -> Vec<(&'query BoundFilter, &'query [QueryLocation])> {
     let mut conditions = Vec::new();
     if let Some(joins) = &query.joins {
-        for (condition, join) in joins.conditions.iter().zip(tree.joins()) {
-            if let (Some(condition), Some(written)) = (condition, &join.condition) {
-                conditions.push((condition, written.literal_origins.as_slice()));
-            }
+        for index in joins.bound.order() {
+            let Some(Some(condition)) = joins.conditions.get(index) else {
+                continue;
+            };
+            let literals = tree
+                .joins()
+                .get(index)
+                .and_then(|join| join.condition.as_ref())
+                .map_or(&[][..], |written| written.literal_origins.as_slice());
+            conditions.push((condition, literals));
         }
     }
     for (index, filter) in query.filters.iter().enumerate() {

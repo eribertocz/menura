@@ -24,8 +24,8 @@ use crate::walk::for_each_reference_mut;
 pub(crate) struct AuthorizedJoins {
     /// The relations and joins in relation form.
     pub(crate) bound: BoundJoins,
-    /// The `ON` condition of each join, in text order, written with model elements; `None`
-    /// for `CROSS JOIN`.
+    /// The `ON` condition of each join, in the order of the joins, written with model
+    /// elements, the one a `USING` list means included; `None` for a cross join.
     pub(crate) conditions: Vec<Option<BoundFilter>>,
 }
 
@@ -81,7 +81,7 @@ fn bound_join(
     join: &ResolvedJoin<'_>,
     scopes: &[RelationScope],
 ) -> Result<(BoundJoin, Option<BoundFilter>), BindError> {
-    let condition = match &join.join.condition {
+    let condition = match &join.condition {
         Some(condition) => Some((
             relation_form(&condition.expression, scopes)
                 .ok_or_else(|| unbound(&condition.origin))?,
@@ -99,6 +99,7 @@ fn bound_join(
         kind: join.join.kind,
         condition: relation_condition,
         origin: join.join.relation.origin.clone(),
+        sides: join.join.sides.clone(),
     };
     Ok((bound, typed))
 }

@@ -7,7 +7,7 @@ use menura_model::expression::Expression;
 use menura_model::internal_model::NormalizedName;
 use menura_representations::names::OutputName;
 use menura_representations::origin::QueryLocation;
-use menura_representations::query_tree::QueryRanking;
+use menura_representations::query_tree::{JoinSides, QueryRanking, join_order};
 
 use crate::authorized_query::ResolvedName;
 use crate::elements::{
@@ -39,8 +39,12 @@ pub(crate) fn check_rows_4_to_9(
 /// name that resolves to a metric is `E_METRIC_IN_DIMENSIONS`, because a join never reads a
 /// measure (SQJ-3.3).
 fn metric_in_conditions(joins: &[ResolvedJoin<'_>]) -> Result<(), BindDiagnostic> {
-    for join in joins {
-        let Some(condition) = &join.join.condition else {
+    let sides: Vec<JoinSides> = joins.iter().map(|join| join.join.sides.clone()).collect();
+    for join in join_order(&sides)
+        .into_iter()
+        .filter_map(|index| joins.get(index))
+    {
+        let Some(condition) = &join.condition else {
             continue;
         };
         let references = nodes(&condition.expression)

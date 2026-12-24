@@ -69,20 +69,8 @@ fn sqj_2_1_left_and_right_stay_functions_before_a_parenthesis() {
 fn sqj_2_2_constructs_outside_the_subset_are_named() {
     for (sql, construct) in [
         (
-            "SELECT AGG(e.m) AS m FROM s.emp AS e JOIN s.dept AS d USING (x)",
-            "USING",
-        ),
-        (
             "SELECT AGG(e.m) AS m FROM s.emp AS e NATURAL JOIN s.dept AS d",
             "NATURAL",
-        ),
-        (
-            "SELECT AGG(e.m) AS m FROM s.emp AS e, s.dept AS d",
-            "relations separated by commas",
-        ),
-        (
-            "SELECT AGG(e.m) AS m FROM s.emp AS e JOIN (s.dept AS d) ON TRUE",
-            "a parenthesized join",
         ),
         (
             "SELECT AGG(e.m) AS m FROM s.emp AS e JOIN LATERAL s.dept AS d ON TRUE",

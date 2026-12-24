@@ -1,0 +1,18 @@
+id: sqj-using-unauthorized-001
+rules: [SQJ-2.9]
+asserts:
+  SQJ-2.9: {checks: [error], note: "a USING name that names a field the user may not read is E_NAME_NOT_FOUND, as an unknown name"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.emp AS m USING (rating)"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  location:
+    document: "query"
+    pointer: "/sql"
