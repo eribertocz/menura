@@ -10,7 +10,7 @@ pub struct FollowedRelationship {
     /// The relationship.
     pub relationship: NormalizedName,
     /// The position in `FROM` of the earlier relation the conjuncts pair the joined relation
-    /// with.
+    /// with: a relation of the join's left input (SQJ-4.9).
     pub earlier: usize,
     /// Whether the joined relation plays the role of `from` (`a`), rather than `to` (`b`).
     pub joined_is_from: bool,
@@ -20,6 +20,9 @@ pub struct FollowedRelationship {
     /// paddable, matches at most one row of the joined relation under `key_uniqueness`
     /// evidence.
     pub forward: bool,
+    /// The position in `FROM` of the joined relation: the relation of the join's right input
+    /// the conjuncts pair (SQJ-4.9).
+    pub joined: usize,
 }
 
 impl FollowedRelationship {
@@ -34,6 +37,7 @@ impl FollowedRelationship {
     ///     joined_is_from: false,
     ///     toward_one: true,
     ///     forward: true,
+    ///     joined: 1,
     /// };
     /// assert_eq!(followed.direction(), "toward the one side, forward");
     /// ```
@@ -47,8 +51,8 @@ impl FollowedRelationship {
     }
 }
 
-/// What one join of `FROM` follows, in text order: the join at index i names the relation at
-/// position i + 1.
+/// What one join of `FROM` follows, in the order of the joins of the bound query: the right
+/// input of the join at index i starts with the relation at position i + 1.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FollowedJoin {
     /// The relationships it follows, ordered by normalized name; possibly none.

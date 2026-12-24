@@ -157,7 +157,7 @@ fn summary_branch(
             .cloned()
             .zip(branch.components.iter().map(|(_, column)| column.clone()))
             .collect(),
-        rows: Some(rows.plan()),
+        rows: Some(rows.plan()?),
         ..branch.clone()
     })
 }

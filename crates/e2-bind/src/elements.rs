@@ -23,6 +23,7 @@ use crate::resolver::{NameScope, Position, RelationScope, Resolver};
 use crate::walk::nodes;
 
 mod joins;
+mod using;
 
 pub(crate) use joins::ResolvedJoin;
 use joins::{condition_targets, resolve_joins};

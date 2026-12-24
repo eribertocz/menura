@@ -147,7 +147,7 @@ fn relation_alias(
 }
 
 /// Whether `token` is a word of [`RELATION_ENDS`].
-fn is_relation_end(sql: &str, token: &Token) -> bool {
+pub(super) fn is_relation_end(sql: &str, token: &Token) -> bool {
     RELATION_ENDS.iter().any(|word| token.is_keyword(sql, word))
 }
 

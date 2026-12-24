@@ -1,0 +1,19 @@
+id: sqj-using-full-001
+rules: [SQJ-2.9, SQJ-10.1]
+asserts:
+  SQJ-2.9: {checks: [rows], note: "USING does not merge columns: after a FULL JOIN, e.deptno and d.deptno stay two columns, one NULL in the padded row"}
+  SQJ-10.1: {checks: [sql, sql_clickhouse, rows], note: "the case sqj-using-full-001 of SQJ-10.1, executed on both engines"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno AS emp_deptno, d.deptno AS dept_deptno, AGG(e.emp_count) AS employees FROM sqj.emp AS e FULL JOIN sqj.dept AS d USING (deptno) GROUP BY e.deptno, d.deptno ORDER BY d.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-using-full-001.sql"
+  sql_clickhouse: "sqj-using-full-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-using-full-001.csv"

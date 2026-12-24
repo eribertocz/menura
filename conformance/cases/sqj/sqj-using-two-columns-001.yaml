@@ -1,0 +1,19 @@
+id: sqj-using-two-columns-001
+rules: [SQJ-2.9, SQJ-10.1]
+asserts:
+  SQJ-2.9: {checks: [sql, rows], note: "USING (ename, job) equates both names, joined with AND, and each measure counts its own rows once"}
+  SQJ-10.1: {checks: [sql, sql_clickhouse, rows], note: "the case sqj-using-two-columns-001 of SQJ-10.1, executed on both engines"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT b.ename, AGG(b.sum_bonus) AS bonus, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.bonus AS b USING (ename, job) GROUP BY b.ename ORDER BY b.ename"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-using-two-columns-001.sql"
+  sql_clickhouse: "sqj-using-two-columns-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-using-two-columns-001.csv"

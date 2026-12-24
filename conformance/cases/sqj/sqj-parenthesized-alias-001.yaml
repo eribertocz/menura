@@ -1,0 +1,20 @@
+id: sqj-parenthesized-alias-001
+rules: [SQJ-2.11, SQJ-2.15, SQJ-10.1]
+asserts:
+  SQJ-2.11: {checks: [error], note: "an alias after a parenthesized join is EQRY-05"}
+  SQJ-2.15: {checks: [error], note: "the alias is a statement-level construct, reported in text order"}
+  SQJ-10.1: {checks: [error], note: "the error case sqj-parenthesized-alias-001 of SQJ-10.1"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.dept AS d LEFT JOIN (sqj.emp AS e JOIN sqj.pet AS p ON p.empno = e.empno) AS x ON e.deptno = d.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"
