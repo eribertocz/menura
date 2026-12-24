@@ -147,6 +147,11 @@ fn input_visits(node: &PlanNode) -> Vec<Visit<'_>> {
             }
             visits
         }
+        // A `Project` read where a `Scan` is read is the plan of a nested query (SQN-4.6): its
+        // `Scan` columns already have their names, so no prefix applies inside it.
+        Operation::Project { input, .. } => {
+            vec![Visit::Prefix(None), Visit::Reach(input, Read::Node)]
+        }
         _ => node
             .inputs()
             .into_iter()
