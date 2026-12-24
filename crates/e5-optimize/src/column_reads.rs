@@ -4,7 +4,8 @@ use std::collections::BTreeSet;
 
 use menura_model::expression::{AggregateCall, Expression};
 use menura_representations::logical_plan::{
-    AggregateComponent, JoinCondition, LookupKey, Operation, RankColumn, TemporalCoverage,
+    AggregateComponent, JoinCondition, LookupKey, NamedExpression, Operation, RankColumn,
+    TemporalCoverage,
 };
 use menura_representations::names::ColumnName;
 
@@ -37,14 +38,7 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         } => add_deduplicate_reads(group, identity, columns),
         Operation::Aggregate {
             keys, components, ..
-        } => {
-            for key in keys {
-                add_expression_reads(&key.expression, columns);
-            }
-            for component in components {
-                add_component_reads(component, columns);
-            }
-        }
+        } => add_aggregate_reads(keys, components, columns),
         Operation::Stitch { keys, .. } => {
             columns.extend(keys.iter().map(|key| key.as_str().to_owned()));
         }
@@ -65,6 +59,20 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         | Operation::Periods { .. }
         | Operation::Snapshot { .. }
         | Operation::Limit { .. } => {}
+    }
+}
+
+/// Adds the columns an `Aggregate` reads: those of its keys and of its components.
+fn add_aggregate_reads(
+    keys: &[NamedExpression],
+    components: &[AggregateComponent],
+    columns: &mut ColumnNames,
+) {
+    for key in keys {
+        add_expression_reads(&key.expression, columns);
+    }
+    for component in components {
+        add_component_reads(component, columns);
     }
 }
 
