@@ -42,11 +42,10 @@ use clauses::{Clause, ClauseKeyword, items, scan};
 use expression::{SqlExpression, comparison_key, parse_expression};
 use from::{WrittenFrom, WrittenJoin, from_clause};
 use group_elements::{Grouping, grouping};
-use grouping::{CheckedGrouping, CheckedItem, check_grouping};
+use grouping::{CheckedItem, check_grouping};
 use grouping_items::grouping_calls_of_items;
 use items::{SelectItem, comparison_name, item_kind, select_item};
 use lexer::{Token, tokenize};
-use menura_representations::grouping::GroupingSets;
 use ordering::{OrderEntry, limit, order_entry, order_item};
 use position::{Failure, location, outside_subset, unparsable};
 use qualified::check_qualified;
@@ -145,7 +144,7 @@ fn checked_tree(
         order,
         limit,
         joins,
-        grouping: grouping_sets(grouping, &items),
+        grouping: grouping.into_tree_sets(&items),
         ..QueryTreeParts::default()
     };
     Ok(QueryTree::in_select_order(
@@ -154,20 +153,6 @@ fn checked_tree(
         time,
         parts,
     ))
-}
-
-/// The grouping sets of the query tree: those of `grouping` when `GROUP BY` has a grouping
-/// element (SQG-2) or an item is a grouping item (SQG-3.3); `None` otherwise, so that a query
-/// without either is compiled as E1-4 states (SQG-1).
-fn grouping_sets(grouping: CheckedGrouping, items: &[CheckedItem]) -> Option<GroupingSets> {
-    let has_items = items
-        .iter()
-        .any(|checked| checked.kind == items::ItemKind::Grouping);
-    if grouping.has_elements || has_items {
-        GroupingSets::new(grouping.sets)
-    } else {
-        None
-    }
 }
 
 /// The `SELECT` items in order (E1-4.11 step 2), then E1-4.6 (step 3); `joined` holds the

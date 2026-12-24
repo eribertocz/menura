@@ -2,7 +2,7 @@
 //! "GROUP BY", E1-4.7, E1-4.11), with the grouping elements of SQG-2 (SQG-4.1 step 5).
 
 use menura_model::expression::Expression;
-use menura_representations::grouping::{GroupingSet, MAXIMUM_GROUPING_SETS};
+use menura_representations::grouping::{GroupingSet, GroupingSets, MAXIMUM_GROUPING_SETS};
 
 use super::expression::SqlExpression;
 use super::group_elements::{GroupElement, GroupEntry, Grouping};
@@ -33,6 +33,22 @@ pub(super) struct CheckedGrouping {
     /// Whether `GROUP BY` has a grouping element of SQG-2: `ROLLUP`, `CUBE`, `GROUPING SETS`
     /// or `( )`.
     pub(super) has_elements: bool,
+}
+
+impl CheckedGrouping {
+    /// The grouping sets of the query tree: these sets when `GROUP BY` has a grouping element
+    /// (SQG-2) or one of `items` is a grouping item (SQG-3.3); `None` otherwise, so that a query
+    /// without either is compiled as E1-4 states (SQG-1).
+    pub(super) fn into_tree_sets(self, items: &[CheckedItem]) -> Option<GroupingSets> {
+        let has_items = items
+            .iter()
+            .any(|checked| checked.kind == ItemKind::Grouping);
+        if self.has_elements || has_items {
+            GroupingSets::new(self.sets)
+        } else {
+            None
+        }
+    }
 }
 
 /// Checks `grouping` against `items` (E1-4.11 step 5, SQG-4.1) and gives its grouping sets.
