@@ -4,32 +4,32 @@
 //! unfiltered `Scan` of the related dataset D' and the plan of V(D'), built the same way with
 //! D' added to the current chain, so cycles are cut where they come back. The plan of V(D') is
 //! built once per plan for each pair (D', A), A the datasets of the chain that D' reaches, and
-//! shared by every `SemiJoin` that reads it (E4-6.5c, R13).
+//! shared by every `SemiJoin` that reads it (E4-6.5c, R13). The plans are built with an
+//! explicit stack, never by recursion, so the depth of a plan cannot exhaust the thread stack.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
-use menura_model::expression::Expression;
 use menura_model::internal_model::{
     Dataset, GraphEdge, InternalModel, NormalizedName, Relationship,
 };
-use menura_representations::logical_plan::{
-    JoinCondition, Operation, PlanNode, RowPolicyOperation, SemiJoinOperation,
-};
+use menura_representations::logical_plan::{Operation, PlanNode, RowPolicyOperation};
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
-use crate::columns::{column_reference, over_scan, read_fields};
+use crate::columns::{over_scan, read_fields};
 use crate::coverage::{PlacedCoverage, placed_coverage};
 use crate::error::{InvariantViolation, PlanError};
 use crate::followed::PolicyGraph;
-use crate::joins::coverage;
 use crate::layout::key_name;
 use crate::policy_visits::{RowFilter, RowFilters};
-use crate::rewrite::rewrite;
 use crate::scan::scan;
+use crate::visible_parts::{
+    Building, PendingSemiJoin, SharedKey, column_of, key_pairs, prefixed, related_fields,
+    unknown_relationship,
+};
 
 /// What the visible rows of every dataset are built from.
 #[derive(Debug, Clone, Copy)]
@@ -45,10 +45,6 @@ pub(crate) struct Visibility<'plan> {
     /// The visible rows already planned in this plan.
     pub(crate) shared: &'plan SharedVisibleRows,
 }
-
-/// The pair (D, A) of E4-6.5c: a dataset and the datasets of the current chain it reaches,
-/// ordered by name.
-type SharedKey = (NormalizedName, Vec<NormalizedName>);
 
 /// The plans of visible rows built so far in one plan, by pair (D, A), each shared by every
 /// `SemiJoin` that reads it (E4-6.5c). One per plan: the branches, context queries and
@@ -66,7 +62,7 @@ impl SharedVisibleRows {
     }
 }
 
-impl Visibility<'_> {
+impl<'plan> Visibility<'plan> {
     /// The fields of `dataset` its visible rows read over its own `Scan`: those of its own row
     /// filter, then the [`key_name`] of the `from_columns` of every relationship it follows.
     ///
@@ -108,7 +104,7 @@ impl Visibility<'_> {
         dataset: &Dataset,
         prefix: Option<&ColumnPrefix>,
     ) -> Result<PlanNode, PlanError> {
-        self.visible_on_chain(scan, dataset, prefix, std::slice::from_ref(&dataset.name))
+        self.visible_on_chain(scan, dataset, prefix, vec![dataset.name.clone()])
     }
 
     fn fields_on_chain(
@@ -142,13 +138,56 @@ impl Visibility<'_> {
         Ok(fields)
     }
 
-    fn visible_on_chain(
+    /// The visible rows of `dataset`, the last dataset of `chain`, over `scanned`, whose
+    /// columns are under `prefix`. The plans of the visible rows that its `SemiJoin`s read are
+    /// built with an explicit stack of the datasets whose visible rows are being built, not
+    /// by recursion, so the depth of the plan never exhausts the thread stack (R13).
+    fn visible_on_chain<'walk>(
         &self,
         scanned: PlanNode,
-        dataset: &Dataset,
-        prefix: Option<&ColumnPrefix>,
-        chain: &[NormalizedName],
-    ) -> Result<PlanNode, PlanError> {
+        dataset: &'walk Dataset,
+        prefix: Option<&'walk ColumnPrefix>,
+        chain: Vec<NormalizedName>,
+    ) -> Result<PlanNode, PlanError>
+    where
+        'plan: 'walk,
+    {
+        let mut current = self.building(scanned, dataset, prefix, chain)?;
+        let mut waiting: Vec<(Building<'walk>, PendingSemiJoin<'plan>)> = Vec::new();
+        loop {
+            if let Some(edge) = current.edges.next() {
+                let pending = self.pending_semi_join(&current, edge)?;
+                if let Some(found) = self.shared.get(&pending.key) {
+                    current.node = pending.semi_join(current.node, found)?;
+                } else {
+                    let next = self.shared_building(&pending)?;
+                    waiting.push((current, pending));
+                    current = next;
+                }
+                continue;
+            }
+            let Some((mut reader, pending)) = waiting.pop() else {
+                return Ok(current.node);
+            };
+            let node = Arc::new(current.node);
+            self.shared.insert(pending.key.clone(), Arc::clone(&node));
+            reader.node = pending.semi_join(reader.node, node)?;
+            current = reader;
+        }
+    }
+
+    /// The start of the visible rows of `dataset` over `scanned`: its own `RowPolicy`, with
+    /// the relationships it follows still to join.
+    fn building<'walk>(
+        &self,
+        scanned: PlanNode,
+        dataset: &'walk Dataset,
+        prefix: Option<&'walk ColumnPrefix>,
+        chain: Vec<NormalizedName>,
+    ) -> Result<Building<'walk>, PlanError>
+    where
+        'plan: 'walk,
+    {
         let mut node = scanned;
         if let Some(own) = self.own_filter(dataset)? {
             let origin = Origin::Model(own.location.clone());
@@ -167,10 +206,14 @@ impl Visibility<'_> {
                 origin,
             );
         }
-        for edge in self.graph.followed(&dataset.name, chain) {
-            node = self.semi_join(node, dataset, edge, prefix, chain)?;
-        }
-        Ok(node)
+        let edges = self.graph.followed(&dataset.name, &chain).into_iter();
+        Ok(Building {
+            dataset,
+            prefix,
+            chain,
+            node,
+            edges,
+        })
     }
 
     /// The row filter of `dataset`; `None` when it has no policy. A dataset with policies
@@ -187,7 +230,11 @@ impl Visibility<'_> {
     }
 
     /// The dataset `edge` reaches, which E0 must not mark unusable.
-    fn related_dataset(&self, edge: &GraphEdge, origin: &Origin) -> Result<&Dataset, PlanError> {
+    fn related_dataset(
+        &self,
+        edge: &GraphEdge,
+        origin: &Origin,
+    ) -> Result<&'plan Dataset, PlanError> {
         let related = self
             .model
             .dataset(&edge.to)
@@ -220,32 +267,23 @@ impl Visibility<'_> {
         .map_err(|violation| PlanError::invariant(violation, origin))
     }
 
-    /// The plan of the visible rows of `dataset`, the last dataset of `chain`, that every
-    /// `SemiJoin` reading them shares (E4-6.5c): built at its first reader for its pair (D, A),
-    /// over a `Scan` of the columns that every relationship arriving at `dataset` compares
-    /// (see [`Self::arriving_fields`]) and those its own visibility reads.
+    /// The start of the plan of the visible rows that `pending` reads, shared by every
+    /// `SemiJoin` reading them (E4-6.5c): built at its first reader for its pair (D, A), over
+    /// a `Scan` of the columns that every relationship arriving at its dataset compares (see
+    /// [`Self::arriving_fields`]) and those its own visibility reads.
     ///
     /// # Errors
     ///
     /// As [`Self::visible_rows`].
-    fn shared_visible(
+    fn shared_building(
         &self,
-        dataset: &Dataset,
-        chain: &[NormalizedName],
-    ) -> Result<Arc<PlanNode>, PlanError> {
-        let key = (
-            dataset.name.clone(),
-            self.graph.reached_on_chain(&dataset.name, chain),
-        );
-        if let Some(found) = self.shared.get(&key) {
-            return Ok(found);
-        }
-        let mut fields = self.arriving_fields(dataset)?;
-        fields.extend(self.fields_on_chain(dataset, chain)?);
-        let scanned = scan(dataset, &fields, self.catalog, None)?;
-        let node = Arc::new(self.visible_on_chain(scanned, dataset, None, chain)?);
-        self.shared.insert(key, Arc::clone(&node));
-        Ok(node)
+        pending: &PendingSemiJoin<'plan>,
+    ) -> Result<Building<'plan>, PlanError> {
+        let related = pending.related;
+        let mut fields = self.arriving_fields(related)?;
+        fields.extend(self.fields_on_chain(related, &pending.related_chain)?);
+        let scanned = scan(related, &fields, self.catalog, None)?;
+        self.building(scanned, related, None, pending.related_chain.clone())
     }
 
     /// The columns a `SemiJoin` along any usable relationship arriving at `dataset` compares
@@ -272,121 +310,43 @@ impl Visibility<'_> {
         Ok(fields)
     }
 
-    /// The `SemiJoin` of `input`, rows of `dataset`, along `edge`.
-    fn semi_join(
+    /// What the `SemiJoin` of the visible rows that `building` builds along `edge` needs
+    /// before the visible rows of the related dataset: the relationship, the related dataset
+    /// and its chain, the key pairs, the temporal coverage, the unfiltered `Scan` and the pair
+    /// (D, A) of the visible rows it reads.
+    fn pending_semi_join(
         &self,
-        input: PlanNode,
-        dataset: &Dataset,
+        building: &Building<'_>,
         edge: &GraphEdge,
-        prefix: Option<&ColumnPrefix>,
-        chain: &[NormalizedName],
-    ) -> Result<PlanNode, PlanError> {
+    ) -> Result<PendingSemiJoin<'plan>, PlanError> {
+        let dataset = building.dataset;
         let relationship = self
             .model
             .relationship(&edge.relationship)
             .ok_or_else(|| unknown_relationship(dataset))?
             .leaving(&edge.from);
-        let relationship = relationship.as_ref();
         let origin = Origin::Model(relationship.location.clone());
         let related = self.related_dataset(edge, &origin)?;
-        let on = key_pairs(relationship, dataset, related, prefix);
-        let placed = self.placed(relationship, prefix, &origin)?;
+        let on = key_pairs(&relationship, dataset, related, building.prefix);
+        let placed = self.placed(&relationship, building.prefix, &origin)?;
         let related_chain = self
             .graph
-            .stepped_chain(chain, &dataset.name, &related.name);
-        let all_fields = related_fields(relationship, related, placed.as_ref());
+            .stepped_chain(&building.chain, &dataset.name, &related.name);
+        let all_fields = related_fields(&relationship, related, placed.as_ref());
         let related_all = scan(related, &all_fields, self.catalog, None)?;
-        let related_visible = self.shared_visible(related, &related_chain)?;
-        let temporal = placed
-            .map(|placed| coverage(&placed, input.schema(), related_all.schema()))
-            .transpose()
-            .map_err(|violation| PlanError::invariant(violation, &origin))?;
-        let schema = input.schema().clone();
-        Ok(PlanNode::new(
-            Operation::SemiJoin(SemiJoinOperation::new(
-                input,
-                relationship.name.clone(),
-                on,
-                temporal,
-                related_all,
-                related_visible,
-            )),
-            schema,
+        let key = (
+            related.name.clone(),
+            self.graph.reached_on_chain(&related.name, &related_chain),
+        );
+        Ok(PendingSemiJoin {
+            relationship: relationship.name.clone(),
             origin,
-        ))
-    }
-}
-
-/// The columns the `Scan`s of `related`, the related dataset of a `SemiJoin` along
-/// `relationship`, read: the [`key_name`] of each of its `to_columns`, then the range of
-/// `placed` when it is temporal.
-fn related_fields(
-    relationship: &Relationship,
-    related: &Dataset,
-    placed: Option<&PlacedCoverage>,
-) -> Vec<NormalizedName> {
-    let mut fields: Vec<NormalizedName> = relationship
-        .to_columns
-        .iter()
-        .map(|key| key_name(related, key))
-        .collect();
-    if let Some(placed) = placed {
-        for column in [&placed.valid_from, &placed.valid_to] {
-            fields.push(NormalizedName::new(column.as_str()));
-        }
-    }
-    fields
-}
-
-/// The equalities of `relationship` from `dataset` to `related`: the [`key_name`] of each
-/// `from_columns` key of `dataset` as a column of the input under `prefix`, with the
-/// [`key_name`] of its paired `to_columns` key of `related`. A key that is a source column and
-/// not a field is read under the source prefix of its dataset (E0D-3.1).
-fn key_pairs(
-    relationship: &Relationship,
-    dataset: &Dataset,
-    related: &Dataset,
-    prefix: Option<&ColumnPrefix>,
-) -> Vec<JoinCondition> {
-    relationship
-        .from_columns
-        .iter()
-        .zip(&relationship.to_columns)
-        .map(|(from, to)| JoinCondition {
-            left: column_of(&key_name(dataset, from), prefix),
-            right: ColumnName::new(key_name(related, to).as_str()),
+            related,
+            related_chain,
+            on,
+            placed,
+            related_all,
+            key,
         })
-        .collect()
-}
-
-fn unknown_relationship(dataset: &Dataset) -> PlanError {
-    PlanError::invariant(
-        InvariantViolation::UnknownRelationship,
-        &Origin::Model(dataset.location.clone()),
-    )
-}
-
-/// The `Scan` column of `field` under `prefix`.
-fn column_of(field: &NormalizedName, prefix: Option<&ColumnPrefix>) -> ColumnName {
-    prefix.map_or_else(
-        || ColumnName::new(field.as_str()),
-        |prefix| prefix.column(field.as_str()),
-    )
-}
-
-/// `predicate`, over the unprefixed `Scan` columns, with every column under `prefix`.
-fn prefixed(
-    predicate: &Expression,
-    prefix: Option<&ColumnPrefix>,
-) -> Result<Expression, InvariantViolation> {
-    let Some(prefix) = prefix else {
-        return Ok(predicate.clone());
-    };
-    rewrite(predicate, &mut |node| match node {
-        Expression::Reference(reference) => column_reference(
-            column_of(&NormalizedName::new(reference.name.text()), Some(prefix)).as_str(),
-        )
-        .map(Some),
-        _ => Ok(None),
-    })
+    }
 }

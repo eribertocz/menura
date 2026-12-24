@@ -69,6 +69,7 @@ mod stitch;
 mod to_date;
 mod typing;
 mod visibility;
+mod visible_parts;
 mod window;
 
 pub use context::{ContextBranches, ContextQuery};
