@@ -12,7 +12,7 @@
 # ossie-update skill changes this file (CS-3.2).
 
 query/a04_having_on_unselected_measure:
-  reason: the top-level LIMIT is ordered by AGG(sum_sal) alone, and QRY-4.6, which SQN-4.9 keeps, requires every dimension in the order (EQRY-04)
+  reason: "EQRY-04: LIMIT ordered by a metric alone; QRY-4.6 requires every dimension output (SQN-4.9)"
   fixed_in: "1.9.0"
   issue: "#1001"
 query/a09_rollup_not_average_of_averages:
