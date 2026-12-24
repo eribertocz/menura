@@ -1,6 +1,8 @@
 //! The joined rows every branch of a query with a join reads (SQJ-5.1 steps 1 to 3): the
-//! visible rows of each relation of `FROM`, one `RelationJoin` per join in text order, the
-//! `WHERE` filter, and the expression dimensions.
+//! visible rows of each relation of `FROM`, one `RelationJoin` per join in join order over the
+//! join tree (SQJ-5.10), the `WHERE` filter, and the expression dimensions.
+
+use std::collections::BTreeMap;
 
 use menura_model::expression::Expression;
 use menura_model::internal_model::{Dataset, NormalizedName};
@@ -110,11 +112,7 @@ impl JoinedRows<'_> {
         };
         let mut read = expressions.reads();
         read.extend(self.policy_reads(&visibility)?);
-        let mut node = self.relation_rows(0, &read, &visibility)?;
-        for (index, condition) in conditions.into_iter().enumerate() {
-            let right = self.relation_rows(index + 1, &read, &visibility)?;
-            node = self.relation_join(node, right, index, condition)?;
-        }
+        let mut node = self.joined(conditions, &read, &visibility)?;
         if let Some((predicate, origin)) = predicate {
             node = filter(node, predicate, origin);
         }
@@ -122,6 +120,36 @@ impl JoinedRows<'_> {
             node = compute_dimensions(node, computed)?;
         }
         Ok(SharedRows { node, keys })
+    }
+
+    /// The visible rows of every relation, combined by one `RelationJoin` per join in join
+    /// order: each joins the rows of its left input with those of its right input, a relation
+    /// or the result of the joins inside its parentheses (SQJ-5.1 step 2, SQJ-5.10).
+    fn joined(
+        &self,
+        mut conditions: Vec<Option<Expression>>,
+        read: &[NormalizedName],
+        visibility: &Visibility<'_>,
+    ) -> Result<PlanNode, PlanError> {
+        let missing = || {
+            PlanError::invariant(
+                InvariantViolation::UnknownDataset,
+                &crate::slice::query_root(),
+            )
+        };
+        let mut inputs: BTreeMap<usize, PlanNode> = BTreeMap::new();
+        for position in 0..self.joins.relations.len() {
+            inputs.insert(position, self.relation_rows(position, read, visibility)?);
+        }
+        for index in self.joins.order() {
+            let sides = &self.joins.joins.get(index).ok_or_else(missing)?.sides;
+            let left = inputs.remove(&sides.left.start).ok_or_else(missing)?;
+            let right = inputs.remove(&sides.right.start).ok_or_else(missing)?;
+            let condition = conditions.get_mut(index).and_then(Option::take);
+            let joined = self.relation_join(left, right, index, condition)?;
+            inputs.insert(sides.left.start, joined);
+        }
+        inputs.remove(&0).ok_or_else(missing)
     }
 
     /// The keys of the dimensions, in output order: a field dimension reads its column, and an
@@ -234,9 +262,9 @@ impl JoinedRows<'_> {
         visibility.visible_rows(scanned, dataset, self.columns.prefix(position))
     }
 
-    /// The `RelationJoin` of the join at `index` of `left` with `right`, the visible rows of
-    /// the relation it names, on `condition` (SQJ-5.1 step 2, SQJ-5.3). A column of a side the
-    /// join pads is nullable (SQJ-4.6).
+    /// The `RelationJoin` of the join at `index` of `left`, the rows of its left input, with
+    /// `right`, the rows of its right input, on `condition` (SQJ-5.1 step 2, SQJ-5.3,
+    /// SQJ-5.10). A column of a side the join pads is nullable (SQJ-4.6, SQJ-4.9).
     fn relation_join(
         &self,
         left: PlanNode,

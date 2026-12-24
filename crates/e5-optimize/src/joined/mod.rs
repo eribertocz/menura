@@ -54,7 +54,9 @@ pub(crate) fn optimize_joined(
     let mut rewrites = Rewrites::new(context, joins, shared, branches);
     rewrites.run();
     let (shared, branches, records, explanation) = rewrites.finish();
-    let shared_plan = shared.plan();
+    let Some(shared_plan) = shared.plan() else {
+        return unchanged();
+    };
     let rebuilt = rebuild_rows(rows, &branches, &shared_plan, stitch.as_ref());
     JoinedOptimization {
         plan: replace_rows(plan, rebuilt),

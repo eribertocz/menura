@@ -62,13 +62,19 @@ impl<'input> Rewrites<'input> {
     }
 
     /// Runs E5-3.1 to E5-3.6 in that order, then records the `E5-4` entry of each summary
-    /// used (E5-4 step 5).
+    /// used (E5-4 step 5). With a comma or a parenthesized join whose right input has more than
+    /// one relation, E5-3.2, E5-3.4 and E5-3.5 are neither applied nor recorded (SQJ-7.11).
     pub(super) fn run(&mut self) {
+        let tree = self.joins.is_tree();
         self.remove_unused_joins();
-        self.skip_deduplications();
+        if !tree {
+            self.skip_deduplications();
+        }
         self.inner_joins();
-        self.merge_scans();
-        self.use_summaries();
+        if !tree {
+            self.merge_scans();
+            self.use_summaries();
+        }
         self.fold_constants();
         let executor = authorized_executor_entries(&self.records);
         self.explanation.extend(executor);
@@ -154,10 +160,12 @@ impl<'input> Rewrites<'input> {
         reads
     }
 
-    /// E5-3.1 under SQJ-7.1: a `left` join whose relation is not a measured instance and none of
-    /// whose columns a dimension, a later `ON` condition, `WHERE` or an identity reads is
-    /// removed, the last join first, so a chain of unused joins is removed whole. Joins of other
-    /// kinds are never removed, nor recorded (SQJ-7.6).
+    /// E5-3.1 under SQJ-7.1 and SQJ-7.11: a `left` join whose right input is one relation that
+    /// is not a measured instance, and none of whose columns a dimension, another `ON`
+    /// condition, `WHERE` or an identity reads, is removed, the last join first, so a chain of
+    /// unused joins is removed whole. Only a later `ON` condition can read that relation, which
+    /// is in the scope of no earlier join (SQJ-2.14). Joins of other kinds are never removed,
+    /// nor recorded (SQJ-7.6).
     fn remove_unused_joins(&mut self) {
         let reads = self.upper_reads();
         let mut removed = Vec::new();
@@ -166,8 +174,10 @@ impl<'input> Rewrites<'input> {
                 continue;
             };
             let mut later = reads.clone();
-            for kept in self.shared.joins.iter().skip(index + 1) {
-                if let Some(condition) = &kept.condition {
+            for (other, kept) in self.shared.joins.iter().enumerate() {
+                if other != index
+                    && let Some(condition) = &kept.condition
+                {
                     add_expression_reads(condition, &mut later);
                 }
             }
@@ -178,6 +188,7 @@ impl<'input> Rewrites<'input> {
                 .iter()
                 .any(|column| later.contains(column.name.as_str()));
             if join.written_kind == RelationJoinKind::Left
+                && join.sides.has_one_right_relation()
                 && !self.is_measured(join.relation)
                 && !read
             {
@@ -258,13 +269,14 @@ impl<'input> Rewrites<'input> {
             .holds(CheckKind::KeyUniqueness, &followed.relationship)
     }
 
-    /// E5-3.3 under SQJ-7.3: each `left` join, in text order, that follows a relationship
-    /// forward with no other conjunct in its `ON`, when conditions (1) and (3) of E5-3.3a hold.
+    /// E5-3.3 under SQJ-7.3 and SQJ-7.11: each `left` join whose right input is one relation,
+    /// in text order, that follows a relationship forward with no other conjunct in its `ON`,
+    /// when conditions (1) and (3) of E5-3.3a hold.
     fn inner_joins(&mut self) {
         let prefixes = self.prefixes();
         let mut decisions = Vec::new();
         for (index, join) in self.shared.joins.iter().enumerate() {
-            if join.kind != RelationJoinKind::Left {
+            if join.kind != RelationJoinKind::Left || !join.sides.has_one_right_relation() {
                 continue;
             }
             let Some(relationship) = join.relationships.iter().find_map(|followed| {

@@ -54,9 +54,11 @@ fn follows_text(follows: &[menura_representations::paths::FollowedRelationship])
     format!("it follows {}", each.join(", "))
 }
 
-/// The `SQJ-4.2` entry of each join of `joins`, in text order: its kind, the relationships it
-/// follows with their direction, and the relations it pads; never its `ON` condition (SQJ-6.1,
-/// PLN-4.2).
+/// The `SQJ-4.2` entry of each join of `joins`, in join order, the cross join of a comma
+/// included: its kind, the relationships it follows with their direction, and the relations it
+/// pads; never its `ON` condition (SQJ-6.1, SQJ-6.5, PLN-4.2). Its subject is the joined
+/// relation of the first relationship it follows or, when it follows none, the first relation
+/// of its right input.
 fn join_entries(joins: &BoundJoins, followed: &[FollowedJoin]) -> Vec<ExplanationEntry> {
     let names: Vec<&str> = joins
         .relations
@@ -64,23 +66,24 @@ fn join_entries(joins: &BoundJoins, followed: &[FollowedJoin]) -> Vec<Explanatio
         .map(|relation| relation.written.as_str())
         .collect();
     joins
-        .joins
-        .iter()
-        .enumerate()
+        .order()
+        .into_iter()
+        .filter_map(|index| joins.joins.get(index).map(|join| (index, join)))
         .map(|(index, join)| {
-            let joined = index + 1;
-            let follows = follows_text(
-                followed
-                    .get(index)
-                    .map(|followed| followed.relationships.as_slice())
-                    .unwrap_or_default(),
-            );
+            let relationships = followed
+                .get(index)
+                .map(|followed| followed.relationships.as_slice())
+                .unwrap_or_default();
+            let joined = relationships
+                .first()
+                .map_or(join.sides.right.start, |first| first.joined);
+            let follows = follows_text(relationships);
             let mut padded: Vec<&str> = Vec::new();
             if join.kind.pads_earlier() {
-                padded.extend(names.iter().take(joined));
+                padded.extend(names.get(join.sides.left.clone()).unwrap_or_default());
             }
             if join.kind.pads_joined() {
-                padded.extend(names.get(joined));
+                padded.extend(names.get(join.sides.right.clone()).unwrap_or_default());
             }
             let pads = if padded.is_empty() {
                 "pads no relation".to_owned()
