@@ -3,71 +3,64 @@
 Rewritten whole at every hand-over (WF-11.2), at most one page. Read it after `AGENTS.md`,
 then [lessons.md](lessons.md). Implementation sessions do not read it.
 
-**Written on 2026-12-21, after the 1.6.2 release.**
+**Written on 2026-12-24, after the 1.7.0 release.**
 
 ## Released
 
-1.6.2, tag `v1.6.2` on `04a91693`, 2026-12-21: the first Menura release with its files
-attached (archives, wheels, sheet, checksums, Sigstore bundles); `ornis-delivery 0.1.1 check`
-passes. 1.6.0 (`9ff29d35`) and 1.6.1 (`ac7b6433`) attached no files: 1.6.0 failed its own
-static-link check, 1.6.1 failed DLV-4 because `ornis` 0.1.0 had no Menura signing identity
-(fixed in `ornis` 0.1.1, pinned by #919). Accipiter waits for 1.6.2. Content of 1.6.x:
-Layer 2 joins along `ManyToOne` (SQJ), filter terms in the compiled plan (PLN-9, for
-Accipiter), release archives, wheels, checksums, SBOM and signatures, `menura --version`,
-threat model, required checks owned by the specification, Apache Ossie line `c964cb7`.
+1.7.0, tag `v1.7.0` on `1f5b3a1a`, 2026-12-24, published by the maintainer after every check
+on that commit passed, macOS included (CI-4.5). Apache Ossie first, no new extension: CON-6
+compatibility policy, Layer 3 `filters` and result bindings, Ossie at `438b953`, `REGEXP_LIKE`,
+row-policy nodes, join-branch summaries, model-size sweep and memory budget, model indexed per
+handle (R12), property tests, fuzzing, coverage and mutation floors. Verify that
+`release-distribution` and `release-assets` passed (release checklist steps 9 to 12).
 
-## Next version: 1.7.0, not specified yet
+## Next version: 1.8.0, specified, implementation not authorized yet
 
-The maintainer decided on 2026-12-20 that WF-11.1 does not apply at this hand-over: the 1.7.0
-plan is not clear enough to specify. The next session first proposes the 1.7.0 plan to the
-maintainer, then specifies it and creates the issues by area (WF-4.1). Its five-day dates are
-set when it opens (7.2a rule 2); the roadmap row says 2027-02-28 as an upper bound.
-Candidates already open: #800 (property tests, fuzzing, coverage, mutation; moved from 1.6.0),
-#806, #808, #809, #811 (audit of 2026-12-14), #893 (SQJ-7.5, exempt until then), DEV-11
-(object dataset source, #884 closed, rule still exempt), #888 (Apache Ossie cases at `c964cb7`).
+The maintainer authorizes 1.8.0 implementation sessions explicitly; none has started. It
+opens on that authorization; its target date is the fifth day after (7.2a rule 2), and the
+roadmap row says 2027-03-31 as an upper bound. Issues, in order: #997 first (it carries the
+WF-6.3a scope allowance), then #992, #994, #995, #1001 then #1002, #1014, #810, #812, #998,
+and #1018 and #1023 last. Before the #1018 and #1023 sessions start, the maintainer lists their
+schema, example and corpus paths in `.github/contract-paths.txt` (WF-6.3a). #1001 moves the two
+Apache Ossie cases of the 1.8.0 row to `fixed_in: "1.9.0"`; #995 removes the entries of the two
+parenthesized-join cases it makes pass (OSS-2.4a).
 
-## Neighbors, read on 2026-12-20
+## Neighbors, read on 2026-12-24
 
-Dependency board: https://github.com/eribertocz/ornis/issues/28 (DEP-4 met; DEP-14, Accipiter
-0.5.0 wants Menura 1.6.0 by 2026-12-23, is met).
+Dependency board: https://github.com/eribertocz/ornis/issues/28.
 
 | Neighbor | Pinned | Last published |
 |---|---|---|
-| Apache Ossie | model `osi-0.1.1-rc1`; suites at `c964cb7` | `osi-0.1.1-rc1` |
-| DuckDB | 2.0.1 | 2.0.1, LTS to 2027-10-22 |
-| ClickHouse | 26.3.80.13 | 26.3.80.13 |
-| ornis | 0.1.1, archive SHA-256 pinned (#919) | 0.1.1 |
+| Apache Ossie | suites at `438b953` (2026-12-23) | `438b953`, read from the public git proxy |
+| DuckDB | 2.0.1 | 2.0.1, checked by #1026 on 2026-12-23 |
+| ClickHouse | 26.3.80.13 | checked by #1026 on 2026-12-23 |
+| ornis | 0.1.1 | 0.1.1 per #850 (this session cannot read `eribertocz/ornis`) |
 
 ## Open items
 
-- **Releases.** Tag only after `main`'s CI on the tag commit has finished: `release-assets`
-  needs it (CI-4.5); on 1.6.2 it failed once for that reason and passed on its one re-run.
-
-- #797 (supply chain): implemented by #896 except two criteria not verified here (no
-  `cargo deny` in the session container): no permanent `cargo deny` warning, and the baseline
-  check against the last tag. Verify, then close or split.
-- #802 (separate session identity) is the maintainer's and did not ship in 1.6.0, though the
-  1.6.0 row of 7.2 lists it (7.2a rule 11): move it to a later row once the maintainer decides.
-- PR #868 is superseded by #870 and still open: only the maintainer can close it.
-- #863 (Accipiter) is delivered by #876; the requester closes it.
+- #921: required checks differ from the specification; the ruleset and `scripts/setup_repository.sh`
+  (squash merging only, WF-6.1) are the maintainer's.
+- #802 is listed in the 1.6.0 row but did not ship; the maintainer decides where it goes.
+- #888 and #691: studies of old Apache Ossie commits, superseded by the 46 pending cases at `438b953`.
 
 ## Requests to other modules
 
-- `ornis` (#850): released 0.1.1 with Menura's signing identity; the 1.6.2 check result is
-  posted there. A scheduled task checks #850 every 12 h.
-- Accipiter (#863): `filter_terms` shipped in 1.6.0.
+- `ornis` (#850) and Accipiter (#863): no news; a scheduled task checks both every 12 h.
+- Nucifraga #1008 and #1017: answered; 2.7 and 2.3 in 1.8.0; 2.12, 2.13, 2.14 in 1.9.0; 2.6 and
+  2.2 in 1.10.0; 2.4, 2.10, 2.11 tentative 1.11.0. Their 1.9.0 specifications are not written.
 
 ## Maintainer decisions since the last hand-over
 
-#800 moved to 1.7.0; tag 1.6.0 as soon as complete (after `ornis` 0.1.0); 1.6.1 and 1.6.2 patches
-for the release files; 1.6.2 tagged before `main`'s CI finished, by the maintainer's choice; no 1.7.0 specification at this
-hand-over. Standing: macOS may be pending at merge, never at the tag
-(CI-4.5); no change of plan, scope or release order without explicit approval.
+1.7.0 is Apache Ossie first; always the latest Apache Ossie, read online; no 1.8.0
+implementation without authorization; Nucifraga requests are judged by what is good for the
+platform; one session per job and read-only subagents (WF-6.9, WF-6.10); squash merging only;
+macOS may be pending at merge, never at the tag; merge and tag links always with full SHA.
 
 ## Pending decisions
 
-Where #802 goes; the 1.7.0 plan; whether #809 (Apache Ossie `filters`) enters 1.7.0.
+Where #802 goes; authorization of 1.8.0 implementation; whether 1.9.0 specifies the two moved Apache Ossie cases.
 
 ## To verify
 
-`cargo deny --locked check` on `v1.6.2` (release checklist step 12); install 1.6.2 as a user (step 11).
+Release checklist steps 9 to 12 on `v1.7.0`; then write the 1.9.0 specifications (events,
+verified queries, metric tests).

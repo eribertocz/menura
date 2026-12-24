@@ -53,6 +53,8 @@ EXE-7.2 executor obligation: how it guarantees the data versions is its own choi
 EXE-7.3 executor obligation: results tied to no data version; verified by the executor's own suite (EXE chapter intro)
 EXE-7.4 executor obligation: keeping results of different engine versions apart in its cache; verified by the executor's own suite (EXE chapter intro)
 WF-6.8 specification-session obligation: decision records are checked in review, not by CI
+WF-6.9 specification-session obligation: how sessions are started, briefed and archived is not observable by CI
+WF-6.10 specification-session obligation: what a subagent does inside a session is not observable by CI
 WF-10.1 definition: the list of neighbors whose version the specification pins
 WF-10.2 specification-session obligation: reading neighbors and writing the hand-over is not observable by CI
 WF-10.3 specification-session obligation: when the neighbors are read again is not observable by CI
@@ -72,6 +74,7 @@ WF-11.3 specification-session obligation: the version hand-over is checked by th
 WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
 DEV-11 removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
+WF-6.3a deferred to 1.8.0 (#997): specified before its implementation; this exemption is removed when its cases land
 CON-6.1 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 CON-6.5 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 E4-3.18 deferred to 1.8.0 (#994): specified before its implementation; this exemption is removed when its cases land

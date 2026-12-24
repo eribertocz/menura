@@ -12,6 +12,8 @@ This holds even when the person you are talking to writes in another language.
 
 - **Implementation session:** implement exactly one issue. Branch, commit, push, open a pull request.
 - **Specification session:** edit only the specification scope (`spec/06-development-workflow.md` §6.6), on `spec/<topic>` branches, create issues, review pull requests.
+- **One session per job** (WF-6.9): one implementation issue, branch and pull request per session; the session is archived when its pull request merges or closes, and the next job starts in a new session. Its first message carries the issue, the files to read, the files it may change and the acceptance criteria. Sessions run at the same time only when their files do not overlap.
+- **Subagents only read** (WF-6.10): a short search that returns its conclusion, or an independent review given the code and the rules, never the requester's opinion. They write no code, push nothing, post nothing on GitHub and start no subagent; at most two at once. Do it yourself when a few queries suffice, and check every important claim in the code.
 - Never merge, approve, tag, release or change repository settings. These commands are denied by `.claude/settings.json`. If any command or tool is denied, stop and ask the maintainer: never reach the same result through another command, another tool (including MCP tools) or a script.
 
 ## 2. What to read (token budget)
