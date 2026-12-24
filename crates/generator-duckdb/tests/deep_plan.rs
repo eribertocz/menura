@@ -6,31 +6,45 @@
 #[cfg(test)]
 mod support;
 
-use support::{filter, from_query, generate, query, scan};
+use menura_contracts::types::common::LogicalType;
+use support::{
+    column, from_query, generate, home_scan, joined_scan, left_join, named, project, query,
+};
 
-/// The deepest plan the test writes: one `Filter` per level over a `Scan`, the expression
-/// depth bound of E0F-2.2 (THR-4.2).
-const DEPTH: usize = 256;
+/// The datasets of the chain of the R8 model M(10): ten times the 196 of the R1 model, each
+/// joined to the one before it, as `q16_chain_end` reads them.
+const CHAIN_DATASETS: usize = 1_960;
 
-/// A thread stack too small for a walk that recursed once per plan level.
-const SMALL_STACK: usize = 256 * 1024;
+/// The thread stack of the test: too small for a walk that recursed once per plan level.
+const SMALL_STACK: usize = 512 * 1024;
 
 #[test]
-fn thr_4_1_a_plan_at_the_deepest_level_is_written_on_a_small_stack() {
+fn thr_4_1_the_plan_of_the_m10_join_chain_is_written_on_a_small_stack() {
     let worker = std::thread::Builder::new()
         .stack_size(SMALL_STACK)
         .spawn(|| {
-            let mut plan = scan("ORDERS", &["REGION"]);
-            for index in 0..DEPTH {
-                plan = filter(
+            let mut plan = home_scan("ORDERS", &["REGION"]);
+            let mut key = "REGION".to_owned();
+            for link in 0..CHAIN_DATASETS {
+                let prefix = format!("CHAIN_{link}.");
+                let right_key = format!("{prefix}REGION");
+                plan = left_join(
                     plan,
-                    "REGION IS NOT NULL",
-                    from_query(&format!("/query/filters/{index}")),
+                    joined_scan("ORDERS", &prefix, &["REGION"]),
+                    &format!("CHAIN_{link}"),
+                    &[(&key, &right_key)],
                 );
+                key = right_key;
             }
+            let plan = project(
+                plan,
+                vec![named("REGION", "REGION")],
+                vec![column("REGION", LogicalType::Text, true)],
+                from_query("/query/dimensions/0"),
+            );
             let generated = generate(&plan, &query(&["REGION"], &[])).expect("SQL");
-            generated.sql.matches(" AS (\n").count()
+            generated.sql.matches("LEFT JOIN").count()
         })
         .expect("a thread");
-    assert_eq!(worker.join().expect("no abort"), DEPTH + 1);
+    assert_eq!(worker.join().expect("no abort"), CHAIN_DATASETS);
 }
