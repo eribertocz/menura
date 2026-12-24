@@ -238,3 +238,29 @@ fn sqg_3_2_a_typing_problem_of_a_grouping_item_has_its_e0f_code() {
     assert!(first.code.starts_with("E0F-"), "{first:?}");
     assert_eq!(first.location.as_ref().unwrap().pointer, "/sql");
 }
+
+#[test]
+fn sqg_3_5_a_key_of_every_set_needs_no_grouping_item_in_the_ordering() {
+    let plan = plan(
+        "SELECT e.deptno, e.job, GROUPING (e.job) AS g, AGG(e.emp_count) AS n \
+         FROM sqj.emp AS e GROUP BY e.deptno, ROLLUP (e.job) \
+         ORDER BY e.deptno, e.job NULLS LAST, g LIMIT 5",
+    )
+    .unwrap();
+    assert_eq!(plan.result_schema.len(), 4);
+}
+
+#[test]
+fn sqg_3_5_only_a_lone_grouping_term_completes_the_ordering() {
+    let result = compile_sql(
+        &sqj().unwrap(),
+        SQJ_ANALYST,
+        "SELECT e.deptno, GROUPING (e.deptno) + 1 AS g, AGG(e.emp_count) AS n \
+         FROM sqj.emp AS e GROUP BY ROLLUP (e.deptno) ORDER BY e.deptno, g LIMIT 5",
+    )
+    .unwrap();
+    let CompileResult::Error(error) = result else {
+        panic!("the query compiles");
+    };
+    assert_eq!(error.errors[0].code, "EQRY-04");
+}
