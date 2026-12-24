@@ -1,5 +1,7 @@
 id: e0-structure-document-order-001
 rules: [E0B-3.6]
+asserts:
+  E0B-3.6: {checks: [error], note: "the diagnostic locates its node by JSON Pointer"}
 model: e0-structure-document-order-001
 expect:
   outcome: load_error

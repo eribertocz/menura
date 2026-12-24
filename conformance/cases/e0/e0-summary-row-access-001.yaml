@@ -1,5 +1,10 @@
 id: e0-summary-row-access-001
 rules: [SUM-3.6, SUM-6, SUM-6.1.6, E0C-55]
+asserts:
+  SUM-3.6: {checks: [error], note: "a summary cannot declare its own row_access, so it is E0C-55"}
+  SUM-6: {checks: [error], note: "the summary validation table gives E0C-55 for this condition"}
+  SUM-6.1.6: {checks: [error], note: "E0C-55: a summary needs internal access and declares no row_access or metrics of its own"}
+  E0C-55: {checks: [error], note: "E0C-55 is the first error, its condition: summary declares row_access, or at least one dataset metric (development format; an empty metrics list declares none)"}
 model: e0-summary-row-access-001
 expect:
   outcome: load_error

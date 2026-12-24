@@ -1,5 +1,10 @@
 id: e0-extensions-development-unknown-key-001
 rules: [MDL-2.4, E0C-2.4, E0C-2.8, E0C-02]
+asserts:
+  MDL-2.4: {checks: [outcome], note: "the development-line entry nonportable_extensions is read under ossie_format development, reaching outcome load_error"}
+  E0C-2.4: {checks: [error], note: "a key that the extension's schema does not define inside data is the error E0C-02"}
+  E0C-2.8: {checks: [error], note: "development-format data is read as the JSON value it represents and the E0C rules apply, giving E0C-02"}
+  E0C-02: {checks: [error], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: e0-extensions-development-unknown-key-001
 load_options: {ossie_format: development}
 expect:

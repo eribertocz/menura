@@ -1,5 +1,8 @@
 id: e0-metrics-arguments-read-two-datasets-001
 rules: [E0G-2.3, W0G-01]
+asserts:
+  E0G-2.3: {checks: [error, warnings], note: "aggregate arguments reading two datasets give E_AMBIGUOUS_MEASURE_GRAIN (W0G-01)"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-metrics
 security_context: analyst.json
 query:

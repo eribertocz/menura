@@ -1,5 +1,7 @@
 id: e1-sql-mixed-item-001
 rules: [E1-4.8]
+asserts:
+  E1-4.8: {checks: [error, location], note: "an item mixing field references with AGG terms is EQRY-05 at /sql until 1.8.0"}
 model: slice
 security_context: auditor.json
 query:

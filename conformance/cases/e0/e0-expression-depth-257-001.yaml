@@ -1,5 +1,7 @@
 id: e0-expression-depth-257-001
 rules: [E0F-2.2]
+asserts:
+  E0F-2.2: {checks: [error, warnings], note: "an expression tree deeper than 256 levels is outside the subset (W0F-01) and the query gives E0F-02"}
 model: e0-expression-depth
 security_context: analyst.json
 query:

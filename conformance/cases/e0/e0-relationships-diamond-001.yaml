@@ -1,5 +1,11 @@
 id: e0-relationships-diamond-001
 rules: [E0E-2.1, E0E-2.2, E0E-4.1, E0E-4.2, W0E-01]
+asserts:
+  E0E-2.1: {checks: [rows, warnings], note: "summaries are not nodes of the graph; the other datasets are, so the plan joins them"}
+  E0E-2.2: {checks: [rows], note: "each relationship is one edge from its many side to its one side, as the result of the join shows"}
+  E0E-4.1: {checks: [rows, warnings], note: "more than one path between two datasets is allowed: the model loads with W0E-01 and the plan runs"}
+  E0E-4.2: {checks: [warnings], note: "E0 emits W0E-01 for the pair of datasets with more than one path"}
+  W0E-01: {checks: [warnings], note: "W0E-01 is among the warnings, its condition: more than one path between two datasets"}
 model: e0-relationships
 security_context: analyst.json
 query:

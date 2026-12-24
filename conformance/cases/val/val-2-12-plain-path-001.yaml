@@ -1,5 +1,8 @@
 id: val-2-12-plain-path-001
 rules: [VAL-2.12, QRY-4.3]
+asserts:
+  VAL-2.12: {checks: [rows, warnings], note: "a temporal relationship is a graph edge like any other, so a plain path works through it"}
+  QRY-4.3: {checks: [rows], note: "the paths entry chains relationships from from to to, choosing the path used"}
 model: val-temporal
 security_context: analyst.json
 query:

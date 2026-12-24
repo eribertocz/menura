@@ -1,5 +1,7 @@
 id: e0-typing-null-operand-001
 rules: [E0F-3.2]
+asserts:
+  E0F-3.2: {checks: [rows, warnings], note: "NULL takes the type of the other operand and the expression compiles"}
 model: e0-typing
 security_context: analyst.json
 query:

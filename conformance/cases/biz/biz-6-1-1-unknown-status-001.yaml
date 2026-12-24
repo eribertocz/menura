@@ -1,5 +1,9 @@
 id: biz-6-1-1-unknown-status-001
 rules: [BIZ-6.1.1, E0C-03, BIZ-6.1.4]
+asserts:
+  BIZ-6.1.1: {checks: [error, location], note: "a business value of the wrong shape is E0C-03 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-03: {checks: [error, location], note: "E0C-03 is the first error, its condition: wrong value type of an extension key of ours"}
+  BIZ-6.1.4: {checks: [outcome, error], note: "the business code E0C-03 rejects the model: loading fails"}
 model: biz-6-1-1-unknown-status-001
 expect:
   outcome: load_error

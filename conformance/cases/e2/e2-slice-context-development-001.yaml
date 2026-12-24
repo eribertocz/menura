@@ -1,5 +1,12 @@
 id: e2-slice-context-development-001
 rules: [VS-1, VS-1f, E2-5.4, CTX-2.1, CTX-3.1, E4-8.6]
+asserts:
+  VS-1: {checks: [error, location], note: "the slice check is reached, and the context modifier's grain error is E4-02 at /query/metrics/0"}
+  VS-1f: {checks: [error, location], note: "context metrics are in the slice, so compile never returns E_NOT_YET_SUPPORTED: E4-02 at /query/metrics/0"}
+  E2-5.4: {checks: [error, location], note: "row 12c reports the first element needing a capability outside the slice: E4-02 at /query/metrics/0"}
+  CTX-2.1: {checks: [error, location], note: "a development-format context metric of the form AGG(base) loads; queried without its time dimension it gives E4-02 at /query/metrics/0"}
+  CTX-3.1: {checks: [error, location], note: "a period_to_date or prior_period metric without its time dimension at an allowed grain is E4-02 at /query/metrics/0"}
+  E4-8.6: {checks: [error, location], note: "the context modifier needs exactly one query time key at a grain that fits its period: E4-02 at /query/metrics/0"}
 model: e0-context-development
 security_context: analyst.json
 query:

@@ -1,5 +1,7 @@
 id: e6-decimal-cast-001
 rules: [E6-4.5]
+asserts:
+  E6-4.5: {checks: [sql_clickhouse, rows], note: "every metric result is cast to its fixed result type, as the SQL and rows show"}
 model: slice
 security_context: auditor.json
 query:

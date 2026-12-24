@@ -3,6 +3,8 @@
 use std::fs;
 use std::path::Path;
 
+pub use crate::asserts_check::AssertsRequirement;
+use crate::asserts_check::check_asserts;
 use crate::case::{Case, Outcome};
 use crate::error::{RunnerError, RunnerErrorKind};
 use crate::expectation_rules::check_output_expectations;
@@ -12,25 +14,43 @@ use crate::expectation_rules::check_output_expectations;
 /// # Errors
 ///
 /// Returns a [`RunnerError`] when the file cannot be read or parsed, when its name differs from
-/// its `id` (CS-1), or when it breaks CS-2.1, CS-2.2, CS-2.11 to CS-2.15, or the security
-/// context or error code requirement of CS-2.
+/// its `id` (CS-1), or when it breaks CS-2.1, CS-2.2, CS-2.6e, CS-2.11 to CS-2.15, or the
+/// security context or error code requirement of CS-2. Its `asserts` member is required when
+/// the gate of CS-2.6h has passed ([`AssertsRequirement::for_case_file`]).
 pub fn read_case(path: &Path) -> Result<Case, RunnerError> {
     let text = fs::read_to_string(path)
         .map_err(|error| RunnerError::new(RunnerErrorKind::Unreadable(error), path))?;
-    let case = parse_case(&text).map_err(|kind| RunnerError::new(kind, path))?;
+    let requirement = AssertsRequirement::for_case_file(path);
+    let case =
+        parse_case_requiring(&text, requirement).map_err(|kind| RunnerError::new(kind, path))?;
     check_file_name(&case, path).map_err(|kind| RunnerError::new(kind, path))?;
     Ok(case)
 }
 
-/// Parses the text of a case file and checks the rules a case must meet by itself.
+/// Parses the text of a case file and checks the rules a case must meet by itself; an
+/// `asserts` member is validated when the case has one (CS-2.6e).
 ///
 /// # Errors
 ///
 /// Returns the [`RunnerErrorKind`] of the first rule the case breaks.
 pub fn parse_case(text: &str) -> Result<Case, RunnerErrorKind> {
+    parse_case_requiring(text, AssertsRequirement::WhenPresent)
+}
+
+/// Parses the text of a case file and checks the rules a case must meet by itself, requiring an
+/// `asserts` member when `requirement` says so (CS-2.6e, CS-2.6h).
+///
+/// # Errors
+///
+/// Returns the [`RunnerErrorKind`] of the first rule the case breaks.
+pub fn parse_case_requiring(
+    text: &str,
+    requirement: AssertsRequirement,
+) -> Result<Case, RunnerErrorKind> {
     let case: Case = serde_saphyr::from_str(text)
         .map_err(|error| RunnerErrorKind::Malformed(error.to_string()))?;
     check_case(&case)?;
+    check_asserts(&case, requirement)?;
     Ok(case)
 }
 

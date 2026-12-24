@@ -1,5 +1,8 @@
 id: e0-extensions-not-json-001
 rules: [E0C-1.2, W0C-01]
+asserts:
+  E0C-1.2: {checks: [warnings, rows], note: "a COMMON entry whose data is not valid JSON is kept, not interpreted, with W0C-01"}
+  W0C-01: {checks: [warnings], note: "W0C-01 is among the warnings, its condition: COMMON entry whose data is not valid JSON; kept, not interpreted"}
 model: e0-extensions-not-json-001
 security_context: analyst.json
 query:

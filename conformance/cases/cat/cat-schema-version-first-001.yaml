@@ -1,5 +1,7 @@
 id: cat-schema-version-first-001
 rules: [CAT-9.1]
+asserts:
+  CAT-9.1: {checks: [error], note: "contract and contract_version are checked before the JSON Schema, so the first error is ECAT-02"}
 model: cat-schema-version-first-001
 expect:
   outcome: load_error

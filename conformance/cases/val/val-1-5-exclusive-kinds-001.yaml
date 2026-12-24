@@ -1,5 +1,9 @@
 id: val-1-5-exclusive-kinds-001
 rules: [VAL-1.5, VAL-1.4, E0C-72]
+asserts:
+  VAL-1.5: {checks: [error, location], note: "the validity keys are validated as VAL-1.5 states: E0C-72 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  VAL-1.4: {checks: [error, location], note: "an exclusive bound with mismatched kinds is E0C-72 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  E0C-72: {checks: [error, location], note: "E0C-72 is the first error, its condition: under valid_to_bound: exclusive, valid_from and valid_to are not both date, or not both timestamp with the same with_time_zone"}
 model: val-1-5-exclusive-kinds-001
 expect:
   outcome: load_error

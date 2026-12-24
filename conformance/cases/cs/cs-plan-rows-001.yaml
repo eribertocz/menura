@@ -1,5 +1,14 @@
 id: cs-plan-rows-001
 rules: [CS-2.2, CS-2.4, CS-2.4a, CS-2.8, E4-4, E6-4.5, E6-5.4, VS-1]
+asserts:
+  CS-2.2: {checks: [rows], note: "an outcome plan case has rows, so its SQL is executed and the result compared"}
+  CS-2.4: {checks: [rows], note: "the rows are compared as CS-2.4 states, with NULLs equal and floats within the tolerance"}
+  CS-2.4a: {checks: [rows], note: "the rows file is read as RFC 4180 CSV with its header compared to the result schema"}
+  CS-2.8: {checks: [rows], note: "the case's load and query parts both run and pass"}
+  E4-4: {checks: [sql_clickhouse, rows], note: "the branch plan scans, joins, filters, deduplicates and aggregates in the E4-4 order, as the SQL shows"}
+  E6-4.5: {checks: [sql_clickhouse, rows], note: "every metric result is cast to its fixed result type, as the SQL and rows show"}
+  E6-5.4: {checks: [sql_clickhouse, rows], note: "the SQL is executed on DuckDB with non-default session settings and returns the expected rows"}
+  VS-1: {checks: [sql_clickhouse, rows], note: "the single-dataset query is in the 0.3.0 slice and compiles"}
 model: slice
 security_context: auditor.json
 query:

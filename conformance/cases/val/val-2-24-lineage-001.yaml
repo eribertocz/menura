@@ -1,5 +1,10 @@
 id: val-2-24-lineage-001
 rules: [VAL-2.24, PLN-4.4, PLN-4.5, PLN-7.3]
+asserts:
+  VAL-2.24: {checks: [lineage], note: "the lineage lists the temporal relationship, its from_time and its population's validity fields"}
+  PLN-4.4: {checks: [lineage], note: "model_inputs lists every model element the column derives from, transitively"}
+  PLN-4.5: {checks: [lineage], note: "physical_inputs lists every catalog column read to compute the column, filters and joins included"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, E4-4.0e, E4-4.1, VAL-2.8, E5-3.2"}
 model: val-temporal-overlap
 security_context: analyst.json
 query:

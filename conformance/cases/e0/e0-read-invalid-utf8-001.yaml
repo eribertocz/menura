@@ -1,5 +1,8 @@
 id: e0-read-invalid-utf8-001
 rules: [E0A-2.1, MDL-1.2]
+asserts:
+  E0A-2.1: {checks: [error], note: "a model that is not valid UTF-8 is E0A-01"}
+  MDL-1.2: {checks: [error], note: "the document is read as the official loader reads it, so invalid UTF-8 is E0A-01"}
 model: e0-read-invalid-utf8-001
 expect:
   outcome: load_error

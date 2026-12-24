@@ -1,5 +1,7 @@
 id: e0-window-function-in-metric-001
 rules: [E0F-2.4]
+asserts:
+  E0F-2.4: {checks: [error], note: "a window function in a metric is E_DEFERRED_WINDOWED_METRIC, never E0F-02"}
 model: expressions
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: e0-references-development-missing-field-001
 rules: [OSS-5.1, E0D-04, W0D-01]
+asserts:
+  OSS-5.1: {checks: [outcome], note: "the development-line document is read against the development schema and reaches outcome error"}
+  E0D-04: {checks: [error], note: "E0D-04 is the first error, its condition: metric refers to a missing dataset or field"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
 model: e0-references-development-missing
 security_context: analyst.json
 query:

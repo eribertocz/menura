@@ -1,5 +1,8 @@
 id: e3-unsupported-filter-path-filters-001
 rules: [E3-3.6, E3-3.1a]
+asserts:
+  E3-3.6: {checks: [error, location], note: "a filter dataset not reachable from every metric is E_UNSUPPORTED_FILTER_PATH located at its filter: /query/nonportable_extensions/0/data/filters/1"}
+  E3-3.1a: {checks: [error, location], note: "the filter and date_range datasets are needed datasets, checked for reachability: E_UNSUPPORTED_FILTER_PATH at /query/nonportable_extensions/0/data/filters/1"}
 model: e3-reachability
 security_context: analyst.json
 query:

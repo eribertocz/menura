@@ -1,5 +1,7 @@
 id: sqj-2-5-on-not-boolean-001
 rules: [SQJ-2.5]
+asserts:
+  SQJ-2.5: {checks: [error], note: "the ON condition must be a boolean expression over the named and earlier relations: E0F-06"}
 model: sqj
 security_context: analyst.json
 query:

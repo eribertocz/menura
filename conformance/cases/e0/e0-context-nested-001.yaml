@@ -1,5 +1,9 @@
 id: e0-context-nested-001
 rules: [CTX-5, CTX-5.1.3, E0C-64]
+asserts:
+  CTX-5: {checks: [error], note: "the context declaration fails its validation with E0C-64"}
+  CTX-5.1.3: {checks: [error], note: "the base check of E0.d reports E0C-64"}
+  E0C-64: {checks: [error], note: "E0C-64 is the first error, its condition: base is itself a modified metric (a context or window metric), or reads one (version 1 allows one level)"}
 model: e0-context-nested-001
 expect:
   outcome: load_error

@@ -1,5 +1,9 @@
 id: e0-summary-coverage-001
 rules: [SUM-6, SUM-6.1.2, E0C-54]
+asserts:
+  SUM-6: {checks: [error], note: "the summary validation table gives E0C-54 for this condition"}
+  SUM-6.1.2: {checks: [error], note: "the names of the aggregate must resolve as SUM-6.1.2 states: E0C-54"}
+  E0C-54: {checks: [error], note: "E0C-54 is the first error, its condition: coverage_field is not a time dimension of the summary"}
 model: e0-summary-coverage-001
 expect:
   outcome: load_error

@@ -1,5 +1,10 @@
 id: biz-3-1-four-letters-001
 rules: [BIZ-3.1, BIZ-6.1.2, E0C-81, BIZ-6.1.4]
+asserts:
+  BIZ-3.1: {checks: [error, location], note: "a currency not of the form three upper-case letters is E0C-81 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  BIZ-6.1.2: {checks: [error, location], note: "the value check runs only on values of the right JSON type and is located at the entry's data, E0C-81 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-81: {checks: [error, location], note: "E0C-81 is the first error, its condition: a unit member value is not of the form of BIZ-3.1 (currency) or BIZ-3.2 (ucum)"}
+  BIZ-6.1.4: {checks: [outcome, error], note: "the business code E0C-81 rejects the model: loading fails"}
 model: biz-3-1-four-letters-001
 expect:
   outcome: load_error

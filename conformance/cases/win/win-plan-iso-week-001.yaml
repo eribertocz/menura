@@ -1,5 +1,11 @@
 id: win-plan-iso-week-001
 rules: [WIN-4.1, WIN-5.1, WIN-5.4, WIN-7.3, E6-4.10]
+asserts:
+  WIN-4.1: {checks: [sql, rows], note: "the period index counts whole periods at the grain, ISO weeks from Monday, as the SQL shows"}
+  WIN-5.1: {checks: [sql, rows], note: "the time key is the query dimension of the time_dimension at its grain, DATE_TRUNC counting in SQL"}
+  WIN-5.4: {checks: [sql, rows], note: "the trailing window's query grain equals its grain, so it compiles"}
+  WIN-7.3: {checks: [sql, rows], note: "the period index uses no setting-dependent function, as the SQL shows"}
+  E6-4.10: {checks: [sql, rows], note: "the ISO week computation does not depend on session settings, as the SQL shows"}
 model: win-plan
 security_context: admin.json
 query:

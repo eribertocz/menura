@@ -1,5 +1,9 @@
 id: e0-structure-location-001
 rules: [E0A-2.7, CS-2.9, E0B-03]
+asserts:
+  E0A-2.7: {checks: [location], note: "the error keeps the node's line and column in its location"}
+  CS-2.9: {checks: [error, location], note: "the location of the first error is compared: document and pointer exactly, here /semantic_model/0/datasets/0/fields/1/label"}
+  E0B-03: {checks: [error, location], note: "E0B-03 is the first error, its condition: wrong type"}
 model: e0-structure-wrong-type-001
 expect:
   outcome: load_error

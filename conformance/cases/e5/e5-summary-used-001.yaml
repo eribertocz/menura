@@ -1,5 +1,15 @@
 id: e5-summary-used-001
 rules: [E5-4, E5-3.5, E5-3.5a, SUM-3.1, SUM-3.8, E6-4.15, CAT-7.2.1, E5-2.2, VS-1d]
+asserts:
+  E5-4: {checks: [sql, rows, oracle], note: "among valid summaries the smallest row_count_estimate wins, ties by normalized name"}
+  E5-3.5: {checks: [sql, rows], note: "the summary replaces the home Scan when every summary condition holds, as the SQL shows"}
+  E5-3.5a: {checks: [sql, rows], note: "the summary branch scans the summary and maps base fields to its dimension fields, as the SQL shows"}
+  SUM-3.1: {checks: [sql, rows, oracle], note: "every component recomposes exactly from a summary measure, so the summary is used with the same rows"}
+  SUM-3.8: {checks: [sql, rows, oracle], note: "the recomposed component keeps the base component's logical type, so the rows match the base"}
+  E6-4.15: {checks: [sql, rows, oracle], note: "each recomposed summary component is cast to the base component's result type, so the rows equal the base's"}
+  CAT-7.2.1: {checks: [sql, rows], note: "periods neither the base partitions nor built_from list satisfy the conditions, so the summary is used"}
+  E5-2.2: {checks: [sql, rows], note: "the output plan uses only E4-3 nodes, so the summary is read by an ordinary scan, as the SQL shows"}
+  VS-1d: {checks: [sql, rows], note: "E5 changes the plan but not which queries compile or their results"}
 model: e5-summary-selection
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: val-2-10-unmatched-001
 rules: [VAL-2.10, VAL-2.13, E4-4.1]
+asserts:
+  VAL-2.10: {checks: [sql, rows], note: "a from row whose time no version covers matches nothing and falls in the NULL group"}
+  VAL-2.13: {checks: [sql, rows], note: "overlapping versions make a from row match each, never assumed unique, as the rows show"}
+  E4-4.1: {checks: [sql, rows], note: "a row whose from_time no version covers falls into the kept NULL group, as the rows show"}
 model: val-temporal-overlap
 security_context: analyst.json
 query:

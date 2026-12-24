@@ -1,5 +1,7 @@
 id: sec-no-access-001
 rules: [SEC-3.7]
+asserts:
+  SEC-3.7: {checks: [error, location], note: "without access the dataset is denied by default: E_NAME_NOT_FOUND at /query/dimensions/0"}
 model: e0-security
 security_context: admin.json
 query:

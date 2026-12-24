@@ -1,5 +1,12 @@
 id: e0-populations-valid-001
 rules: [POP-2, POP-4.1, POP-4.2, POP-4.3, POP-4.4, POP-4.5]
+asserts:
+  POP-2: {checks: [sql_clickhouse, rows], note: "the population declared with the POP-2 schema loads and is used, as the rows show"}
+  POP-4.1: {checks: [sql_clickhouse, rows], note: "a population with name, mode, entity and its mode's keys loads"}
+  POP-4.2: {checks: [sql_clickhouse, rows], note: "population values of the right form load"}
+  POP-4.3: {checks: [sql_clickhouse, rows], note: "the population's field names name fields of its dataset, so it loads"}
+  POP-4.4: {checks: [sql_clickhouse, rows], note: "a valid required_when expression loads"}
+  POP-4.5: {checks: [sql_clickhouse, rows], note: "the population's typed fields satisfy the conditions, so it loads"}
 model: e0-populations
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

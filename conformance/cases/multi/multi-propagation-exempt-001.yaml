@@ -1,5 +1,9 @@
 id: multi-propagation-exempt-001
 rules: [E4-6.3, E4-6.5, E4-6.5a]
+asserts:
+  E4-6.3: {checks: [sql_clickhouse, rows], note: "an exemption removes only that policy, and being exempt from every role-scoped policy makes G TRUE"}
+  E4-6.5: {checks: [sql_clickhouse, rows, oracle], note: "visible rows follow every many-to-one relationship to datasets with policies, as the rows show"}
+  E4-6.5a: {checks: [sql_clickhouse, rows, oracle], note: "a row is visible only if a related row exists and every related row is visible; a NULL key is never visible"}
 model: multi-propagation
 security_context: auditor.json
 oracle: "multi-propagation-exempt-001.oracle.sql"

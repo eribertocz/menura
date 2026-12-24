@@ -1,5 +1,7 @@
 id: e0f-12-4-multiline-010
 rules: [E0F-12.4]
+asserts:
+  E0F-12.4: {checks: [rows], note: "the pattern is read in RE2 syntax with its default flags, as the rows show"}
 model: regexp-like
 security_context: analyst.json
 query:

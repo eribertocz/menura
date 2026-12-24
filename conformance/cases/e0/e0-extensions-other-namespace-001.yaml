@@ -1,5 +1,10 @@
 id: e0-extensions-other-namespace-001
 rules: [E0C-1.1, MDL-2.1, MDL-2.3, MDL-2.5]
+asserts:
+  E0C-1.1: {checks: [rows], note: "an entry in another namespace is kept and never interpreted, and the model compiles"}
+  MDL-2.1: {checks: [sql_clickhouse, rows], note: "another vendor's entry is preserved and ignored, so the model compiles"}
+  MDL-2.3: {checks: [sql_clickhouse, rows], note: "only the configured namespace is interpreted, so the other namespace's entry is ignored"}
+  MDL-2.5: {checks: [sql_clickhouse, rows], note: "a COMMON entry with another namespace is kept uninterpreted, so the model compiles as without it"}
 model: e0-extensions-other-namespace-001
 security_context: analyst.json
 query:

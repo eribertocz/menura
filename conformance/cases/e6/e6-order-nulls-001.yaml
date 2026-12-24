@@ -1,5 +1,8 @@
 id: e6-order-nulls-001
 rules: [E6-4.8, QRY-4.5]
+asserts:
+  E6-4.8: {checks: [sql_clickhouse, rows], note: "ORDER BY writes NULLS FIRST or NULLS LAST explicitly, as the SQL shows"}
+  QRY-4.5: {checks: [rows], note: "order_by orders by output names with explicit direction and nulls, as the ordered rows show"}
 model: slice
 security_context: manager-open.json
 query:

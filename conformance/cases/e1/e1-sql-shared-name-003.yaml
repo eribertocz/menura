@@ -1,5 +1,7 @@
 id: e1-sql-shared-name-003
 rules: [E1-4.9]
+asserts:
+  E1-4.9: {checks: [rows], note: "a name shared by a field and a metric is looked up by its position, so the query compiles"}
 model: e1-sql-shared-names
 security_context: analyst.json
 query:

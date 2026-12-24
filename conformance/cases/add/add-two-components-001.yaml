@@ -1,5 +1,7 @@
 id: add-two-components-001
 rules: [E4-7.1]
+asserts:
+  E4-7.1: {checks: [sql_clickhouse, rows], note: "each component is evaluated per row, entity and snapshot period, aggregated per entity and then recomposed"}
 model: next-semi-additive
 security_context: analyst.json
 query:

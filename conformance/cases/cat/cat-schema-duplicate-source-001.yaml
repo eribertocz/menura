@@ -1,5 +1,8 @@
 id: cat-schema-duplicate-source-001
 rules: [CAT-8.1, CAT-9]
+asserts:
+  CAT-8.1: {checks: [error], note: "a source repeated in the schema document breaks CAT-8 item 1: ECAT-03"}
+  CAT-9: {checks: [error], note: "a schema document error stops load with its code ECAT-03"}
 model: cat-schema-duplicate-source-001
 expect:
   outcome: load_error

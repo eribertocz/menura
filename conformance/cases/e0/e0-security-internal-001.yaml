@@ -1,5 +1,9 @@
 id: e0-security-internal-001
 rules: [SCY-3, SCY-5, E0C-44]
+asserts:
+  SCY-3: {checks: [error], note: "internal mode is reserved for summaries, so a plain dataset with it is E0C-44"}
+  SCY-5: {checks: [error], note: "the security validation table gives E0C-44 for this condition"}
+  E0C-44: {checks: [error], note: "E0C-44 is the first error, its condition: mode: internal on a dataset that is not a summary"}
 model: e0-security-internal-001
 expect:
   outcome: load_error

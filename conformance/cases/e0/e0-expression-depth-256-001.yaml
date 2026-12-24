@@ -1,5 +1,7 @@
 id: e0-expression-depth-256-001
 rules: [E0F-2.2]
+asserts:
+  E0F-2.2: {checks: [rows], note: "the expression is inside the closed subset, at most 256 levels deep, and compiles"}
 model: e0-expression-depth
 security_context: analyst.json
 query:

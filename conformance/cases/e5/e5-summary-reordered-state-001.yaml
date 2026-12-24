@@ -1,5 +1,7 @@
 id: e5-summary-reordered-state-001
 rules: [E5-2.3]
+asserts:
+  E5-2.3: {checks: [sql, rows, oracle], note: "a catalog state with reordered keys gives the same plan and the same SQL"}
 model: e5-summary-reordered-state
 security_context: analyst.json
 query:

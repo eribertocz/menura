@@ -1,5 +1,10 @@
 id: e0-populations-duplicate-name-001
 rules: [POP-4, POP-4.3, POP-4.6, E0C-20]
+asserts:
+  POP-4: {checks: [error], note: "the population validation reports E0C-20 for its condition"}
+  POP-4.3: {checks: [error], note: "population field names must name fields of the declaring dataset, and names be unique: E0C-20"}
+  POP-4.6: {checks: [error], note: "the population diagnostic E0C-20 is reported in the substage the code table assigns"}
+  E0C-20: {checks: [error], note: "E0C-20 is the first error, its condition: duplicate population name"}
 model: e0-populations-duplicate-name-001
 expect:
   outcome: load_error

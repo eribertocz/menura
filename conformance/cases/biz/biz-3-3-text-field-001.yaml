@@ -1,5 +1,10 @@
 id: biz-3-3-text-field-001
 rules: [BIZ-3.3, BIZ-6.1.3, E0C-85, BIZ-6.1.4]
+asserts:
+  BIZ-3.3: {checks: [error, location], note: "unit on an element typed as text is E0C-85 at /semantic_model/0/datasets/1/fields/2/custom_extensions/0/data"}
+  BIZ-6.1.3: {checks: [error, location], note: "E0C-85 runs in E0.f on an element it typed, even one a later substage makes unusable, at /semantic_model/0/datasets/1/fields/2/custom_extensions/0/data"}
+  E0C-85: {checks: [error, location], note: "E0C-85 is the first error, its condition: unit on a field or metric whose logical type is not integer, decimal or float (BIZ-3.3)"}
+  BIZ-6.1.4: {checks: [outcome, error], note: "the business code E0C-85 rejects the model: loading fails"}
 model: biz-3-3-text-field-001
 expect:
   outcome: load_error

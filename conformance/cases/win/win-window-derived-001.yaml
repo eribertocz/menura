@@ -1,5 +1,10 @@
 id: win-window-derived-001
 rules: [WIN-8, DER-2.2, DER-5.1.2, E0C-74]
+asserts:
+  WIN-8: {checks: [error], note: "the WIN-8 table gives E0C-74 for this window condition"}
+  DER-2.2: {checks: [error], note: "a metric marked both derived and window is refused with E0C-74"}
+  DER-5.1.2: {checks: [error], note: "the inputs check of E0.d reports E0C-74"}
+  E0C-74: {checks: [error], note: "E0C-74 is the first error, its condition: base names no model metric; the window metric's expression is not exactly AGG(<base>); or the metric also has derived or context (E0C-74 only, never E0C-60)"}
 model: win-window-derived
 expect:
   outcome: load_error

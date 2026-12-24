@@ -1,5 +1,11 @@
 id: e0f-12-1-partial-001
 rules: [E0F-12.1, E0F-10.2, E2-3.6, E6-5.8, E6-7.18]
+asserts:
+  E0F-12.1: {checks: [rows], note: "REGEXP_LIKE is a partial match unless anchored, and the empty pattern matches every non-NULL text"}
+  E0F-10.2: {checks: [rows], note: "the text function of E0F-10.2 compiles and gives the rows"}
+  E2-3.6: {checks: [rows, sql], note: "the filter using REGEXP_LIKE types as boolean and the plan runs"}
+  E6-5.8: {checks: [sql, rows], note: "REGEXP_LIKE is generated as regexp_matches, a partial RE2 match, as the SQL shows"}
+  E6-7.18: {checks: [sql_clickhouse, rows], note: "REGEXP_LIKE is generated as match with (?-s) on ClickHouse, as the SQL shows"}
 model: regexp-like
 security_context: analyst.json
 query:

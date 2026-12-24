@@ -1,5 +1,7 @@
 id: sample-load-error-001
 rules: [CS-2]
+asserts:
+  CS-2: {checks: [error], note: "the case format of CS-2 reads a case whose outcome load_error names its expected code E0D-02"}
 model: sample-missing-source
 expect:
   outcome: load_error

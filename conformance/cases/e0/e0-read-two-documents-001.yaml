@@ -1,5 +1,7 @@
 id: e0-read-two-documents-001
 rules: [E0A-2.6]
+asserts:
+  E0A-2.6: {checks: [error], note: "a file with two YAML documents is E0A-03"}
 model: e0-read-two-documents-001
 expect:
   outcome: load_error

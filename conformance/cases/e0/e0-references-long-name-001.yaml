@@ -1,5 +1,9 @@
 id: e0-references-long-name-001
 rules: [E0D-1.2, E0D-01, DEV-9]
+asserts:
+  E0D-1.2: {checks: [error], note: "a declared name with a control character or more than 128 characters is E0D-01"}
+  E0D-01: {checks: [error], note: "E0D-01 is the first error, the code of the condition this case sets up"}
+  DEV-9: {checks: [error], note: "an identifier longer than 128 characters is E0D-01"}
 model: e0-references-long-name-001
 expect:
   outcome: load_error

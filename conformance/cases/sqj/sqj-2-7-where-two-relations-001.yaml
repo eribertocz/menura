@@ -1,5 +1,8 @@
 id: sqj-2-7-where-two-relations-001
 rules: [SQJ-2.7, SQJ-8.1]
+asserts:
+  SQJ-2.7: {checks: [sql, rows], note: "WHERE may read fields of several relations as one predicate over the joined rows"}
+  SQJ-8.1: {checks: [sql], note: "the join is generated with its kind and ON condition, query values bound as parameters"}
 model: sqj
 security_context: analyst.json
 query:

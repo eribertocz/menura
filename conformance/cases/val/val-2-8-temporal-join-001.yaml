@@ -1,5 +1,15 @@
 id: val-2-8-temporal-join-001
 rules: [VAL-2.7, VAL-2.8, VAL-2.10, VAL-2.12, VAL-2.13, VAL-2.22, VAL-2.24, E4-3.2, E4-4.1]
+asserts:
+  VAL-2.7: {checks: [sql, rows], note: "a row covers a value from its valid_from up to its end, open-ended rows included, as the rows show"}
+  VAL-2.8: {checks: [sql, rows], note: "a from row matches the version whose key equals and whose interval covers its from_time"}
+  VAL-2.10: {checks: [sql, rows], note: "a from row whose time no version covers matches nothing and falls in the NULL group"}
+  VAL-2.12: {checks: [rows, warnings], note: "a temporal relationship is a graph edge like any other, so a plain path works through it"}
+  VAL-2.13: {checks: [sql, rows], note: "overlapping versions make a from row match each, never assumed unique, as the rows show"}
+  VAL-2.22: {checks: [sql, rows], note: "a from row with k covering versions gives k joined rows, as the rows show"}
+  VAL-2.24: {checks: [lineage], note: "the lineage lists the temporal relationship, its from_time and its population's validity fields"}
+  E4-3.2: {checks: [sql, rows], note: "the temporal relationship's Join condition adds the validity interval, as the SQL shows"}
+  E4-4.1: {checks: [sql, rows], note: "rows not matched by the temporal join fall into the kept NULL group, as the rows show"}
 model: val-temporal
 security_context: analyst.json
 query:

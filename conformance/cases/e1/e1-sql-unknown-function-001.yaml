@@ -1,5 +1,7 @@
 id: e1-sql-unknown-function-001
 rules: [E1-4.12]
+asserts:
+  E1-4.12: {checks: [error, location], note: "an invalid scalar expression of the SQL form gets the wide-table code, E0F-02, at /sql"}
 model: slice
 security_context: auditor.json
 query:

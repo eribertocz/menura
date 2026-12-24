@@ -1,5 +1,10 @@
 id: add-missing-zero-hidden-entity-001
 rules: [ADD-4.2, ADD-4.3, E4-7.6, E2-4.9]
+asserts:
+  ADD-4.2: {checks: [rows], note: "an entity counts as missing only where its population expects it in the period, as the result or runtime code shows"}
+  ADD-4.3: {checks: [rows], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
+  E4-7.6: {checks: [sql_clickhouse, rows], note: "a row added for missing zero takes its entity from the population and NULL for other fields"}
+  E2-4.9: {checks: [rows], note: "row policies apply to every read of the dataset, population reads included, as the rows show"}
 model: next-semi-additive-policy
 security_context: north.json
 query:

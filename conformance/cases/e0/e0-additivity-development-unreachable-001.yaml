@@ -1,5 +1,10 @@
 id: e0-additivity-development-unreachable-001
 rules: [MDL-2.4, ADD-5.1.6, E0G-1.4, E0C-16]
+asserts:
+  MDL-2.4: {checks: [outcome], note: "the development-line entry nonportable_extensions is read under ossie_format development, reaching outcome load_error"}
+  ADD-5.1.6: {checks: [error], note: "the fields of over or entity are not reachable from the metric's single home dataset, giving E0C-16"}
+  E0G-1.4: {checks: [error], note: "the dataset metric's home dataset is its own, and the additivity fields are not reachable from it: E0C-16"}
+  E0C-16: {checks: [error], note: "E0C-16 is the first error, the code of the condition this case sets up"}
 model: e0-additivity-development-unreachable-001
 load_options: {ossie_format: development}
 expect:

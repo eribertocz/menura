@@ -1,5 +1,8 @@
 id: scy-key-column-restricted-001
 rules: [SCY-3.1a, E2-4.2]
+asserts:
+  SCY-3.1a: {checks: [error], note: "the key field reading a restricted column is restricted too, so there is no path: E_NO_PATH"}
+  E2-4.2: {checks: [error], note: "a relationship reading a key field the user may not see is not authorized, so there is no path: E_NO_PATH"}
 model: scy-key-column-restricted
 security_context: analyst.json
 query:

@@ -1,5 +1,11 @@
 id: pln-lineage-single-001
 rules: [PLN-4, PLN-4.1, PLN-4.3, PLN-4.4, PLN-4.5]
+asserts:
+  PLN-4: {checks: [lineage], note: "the lineage has one entry per output column with its model and physical inputs"}
+  PLN-4.1: {checks: [lineage], note: "the lineage entries map onto the OpenLineage column-lineage facet: physical inputs and output field"}
+  PLN-4.3: {checks: [lineage], note: "lineage has one entry per result_schema column, in result_schema order"}
+  PLN-4.4: {checks: [lineage], note: "model_inputs lists every model element the column derives from, transitively"}
+  PLN-4.5: {checks: [lineage], note: "physical_inputs lists every catalog column read to compute the column, filters and joins included"}
 model: pln-lineage
 security_context: analyst.json
 query:

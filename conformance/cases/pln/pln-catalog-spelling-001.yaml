@@ -1,5 +1,8 @@
 id: pln-catalog-spelling-001
 rules: [PLN-2.2, STG-3.6]
+asserts:
+  PLN-2.2: {checks: [sql, rows], note: "identifiers are quoted exactly as the catalog spells them, as the SQL shows"}
+  STG-3.6: {checks: [warnings, rows], note: "the warning informs without blocking, so the query compiles and runs"}
 model: e0-references-catalog-columns
 security_context: analyst.json
 query:

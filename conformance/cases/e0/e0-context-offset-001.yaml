@@ -1,5 +1,9 @@
 id: e0-context-offset-001
 rules: [CTX-5, CTX-5.1.1, E0C-62]
+asserts:
+  CTX-5: {checks: [error], note: "the context declaration fails its validation with E0C-62"}
+  CTX-5.1.1: {checks: [error], note: "an offset that is not a positive integer is E0C-62"}
+  E0C-62: {checks: [error], note: "E0C-62 is the first error, its condition: offset is not a positive integer"}
 model: e0-context-offset-001
 expect:
   outcome: load_error

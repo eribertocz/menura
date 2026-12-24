@@ -1,5 +1,7 @@
 id: e2-metric-in-dimensions-001
 rules: [E2-3.3]
+asserts:
+  E2-3.3: {checks: [error, location], note: "a dimension must name a field and a metric a metric: E_METRIC_IN_DIMENSIONS at /query/dimensions/0"}
 model: slice
 security_context: auditor.json
 query:

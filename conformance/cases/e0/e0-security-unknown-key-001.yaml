@@ -1,5 +1,9 @@
 id: e0-security-unknown-key-001
 rules: [SCY-5.1.2, E0C-2.4, E0C-02]
+asserts:
+  SCY-5.1.2: {checks: [error], note: "the security_context entry has the exact SCY-5.1.2 shape: E0C-02"}
+  E0C-2.4: {checks: [error], note: "a key that the extension's schema does not define inside data is the error E0C-02"}
+  E0C-02: {checks: [error], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: e0-security-unknown-key-001
 expect:
   outcome: load_error

@@ -1,5 +1,8 @@
 id: e0-internal-model-001
-rules: [E0H-1.1, E0H-1.2, E0H-1.3, E0H-1.4, E0H-1.5, E0H-2, E0H-2.1, E0H-2.2, E0H-2.3, E0H-3.1, E0H-3.2, E0H-3.3, E0H-3.4, E0H-4.3, MDL-3.1, CHK-3]
+rules: [E0H-1.2, E0H-2.3]
+asserts:
+  E0H-1.2: {checks: [rows, sql_clickhouse], note: "E1 to E6 compile and run the plan from what E0 resolved, the types, the graph and its components, as the SQL and rows show"}
+  E0H-2.3: {checks: [rows, warnings], note: "the relationship made unusable after E0.e (W0F-01) leaves the graph, so one path remains and the query runs"}
 model: e0-internal-model
 security_context: analyst.json
 query:

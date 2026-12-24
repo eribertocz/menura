@@ -1,5 +1,8 @@
 id: e1-sql-from-parts-001
 rules: [E1-4.11, QRY-5.1]
+asserts:
+  E1-4.11: {checks: [error, location], note: "the SQL-form checks run in the E1-4.11 order, so the first failure is EQRY-05 at /sql"}
+  QRY-5.1: {checks: [error, location], note: "the SQL form reads model datasets as relations model.dataset; EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

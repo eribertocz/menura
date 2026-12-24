@@ -1,5 +1,9 @@
 id: win-plan-partial-period-001
 rules: [WIN-4.4, WIN-4.3, WIN-4.5]
+asserts:
+  WIN-4.4: {checks: [sql, rows], note: "partial and empty periods count whole in the window, as the rows show"}
+  WIN-4.3: {checks: [sql, rows], note: "the date_range on the time dimension selects result rows only; other filters restrict the input"}
+  WIN-4.5: {checks: [sql, rows], note: "the window metric's result rows are those of its base, as the rows show"}
 model: win-plan
 security_context: admin.json
 query:

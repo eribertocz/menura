@@ -1,5 +1,9 @@
 id: e0-metrics-no-aggregate-001
 rules: [E0G-2.7, E0G-02, W0G-01]
+asserts:
+  E0G-2.7: {checks: [error, warnings], note: "a base metric with no aggregate is E0G-02 (W0G-01)"}
+  E0G-02: {checks: [error], note: "E0G-02 is the first error, the code of the condition this case sets up"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-metrics
 security_context: analyst.json
 query:

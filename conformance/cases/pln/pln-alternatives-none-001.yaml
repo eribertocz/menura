@@ -1,5 +1,8 @@
 id: pln-alternatives-none-001
 rules: [CS-2.17, PLN-5.4]
+asserts:
+  CS-2.17: {checks: [alternatives, error], note: "the alternatives of the first diagnostic are compared item by item, an empty list asserting none"}
+  PLN-5.4: {checks: [error, alternatives], note: "the E_NAME_NOT_FOUND diagnostic carries the alternatives the user may write instead, or none"}
 model: slice
 security_context: auditor.json
 query:

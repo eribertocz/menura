@@ -1,5 +1,7 @@
 id: e1-sql-group-position-001
 rules: [E1-4.7]
+asserts:
+  E1-4.7: {checks: [error, location], note: "a non-aggregated item not in GROUP BY, or a GROUP BY position outside the items, is EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

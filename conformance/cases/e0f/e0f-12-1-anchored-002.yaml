@@ -1,5 +1,7 @@
 id: e0f-12-1-anchored-002
 rules: [E0F-12.1]
+asserts:
+  E0F-12.1: {checks: [rows], note: "REGEXP_LIKE is a partial match unless anchored, and the empty pattern matches every non-NULL text"}
 model: regexp-like
 security_context: analyst.json
 query:

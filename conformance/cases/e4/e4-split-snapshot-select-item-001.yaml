@@ -1,5 +1,8 @@
 id: e4-split-snapshot-select-item-001
 rules: [E4-03, E4-7.8]
+asserts:
+  E4-03: {checks: [error, location], note: "E4-03 is the first error, the code of the condition this case sets up"}
+  E4-7.8: {checks: [error, location], note: "a query grain finer than the snapshot grain splits the snapshot: E4-03 at /sql"}
 model: next-semi-additive
 security_context: analyst.json
 query:

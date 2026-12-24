@@ -1,5 +1,10 @@
 id: sid-6-1-2-two-kinds-001
 rules: [SID-6.1.2, SID-2.4, E0C-80, SID-6.1.5]
+asserts:
+  SID-6.1.2: {checks: [error, location], note: "ids are taken in document order, so the duplicate is reported at /semantic_model/0/datasets/1/fields/0/custom_extensions/0/data with E0C-80"}
+  SID-2.4: {checks: [error, location], note: "ids equal after ASCII lower-case mapping are E0C-80 at /semantic_model/0/datasets/1/fields/0/custom_extensions/0/data"}
+  E0C-80: {checks: [error, location], note: "E0C-80 is the first error, its condition: two elements declare ids that are equal after ASCII lower-case mapping (SID-2.4)"}
+  SID-6.1.5: {checks: [error], note: "E0C-80 rejects the model, as every E0C code except E0C-37 does"}
 model: sid-6-1-2-two-kinds-001
 expect:
   outcome: load_error

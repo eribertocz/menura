@@ -1,5 +1,8 @@
 id: multi-propagation-dimension-only-002
 rules: [E4-6.5c, E4-6.7]
+asserts:
+  E4-6.5c: {checks: [sql_clickhouse, rows, oracle], note: "every Scan, joined or anchor, reads only the visible rows of its dataset"}
+  E4-6.7: {checks: [sql_clickhouse, rows], note: "a dimension-only query is governed by its own datasets' policies, not those of metric datasets"}
 model: multi-propagation
 security_context: south.json
 oracle: "multi-propagation-dimension-only-002.oracle.sql"

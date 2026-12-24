@@ -1,5 +1,10 @@
 id: rnk-error-collision-001
 rules: [RNK-3.4, RNK-8, RNK-8.1.1, E2-5.5]
+asserts:
+  RNK-3.4: {checks: [error, location], note: "a rank output is an output name, so it takes part in the name and order checks: E_NAME_COLLISION at /query/nonportable_extensions/0/data/rankings/0/output"}
+  RNK-8: {checks: [error, location], note: "the RNK-8 table gives E_NAME_COLLISION for this ranking condition, at /query/nonportable_extensions/0/data/rankings/0/output"}
+  RNK-8.1.1: {checks: [error, location], note: "E_NAME_COLLISION is located at the offending ranking item, /query/nonportable_extensions/0/data/rankings/0/output"}
+  E2-5.5: {checks: [error, location], note: "output names equal after upper-case mapping are E_NAME_COLLISION at /query/nonportable_extensions/0/data/rankings/0/output"}
 model: rnk-plan
 security_context: admin.json
 query:

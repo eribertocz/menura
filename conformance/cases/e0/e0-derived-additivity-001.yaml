@@ -1,5 +1,9 @@
 id: e0-derived-additivity-001
 rules: [DER-5, DER-5.1.1, E0C-36]
+asserts:
+  DER-5: {checks: [error], note: "the derived validation reports E0C-36"}
+  DER-5.1.1: {checks: [error], note: "a derived metric with additivity is E0C-36"}
+  E0C-36: {checks: [error], note: "E0C-36 is the first error, its condition: derived metric with an additivity extension"}
 model: e0-derived-additivity-001
 expect:
   outcome: load_error

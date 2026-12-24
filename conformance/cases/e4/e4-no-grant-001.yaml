@@ -1,5 +1,7 @@
 id: e4-no-grant-001
 rules: [E4-6.4]
+asserts:
+  E4-6.4: {checks: [sql_clickhouse, rows], note: "with no role-scoped policy granting the user, G is FALSE and no rows are returned, without an error"}
 model: slice
 security_context: guest.json
 query:

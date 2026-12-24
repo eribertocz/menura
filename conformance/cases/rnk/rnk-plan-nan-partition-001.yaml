@@ -1,5 +1,9 @@
 id: rnk-plan-nan-partition-001
 rules: [RNK-4.1, RNK-4.2, RNK-7.4]
+asserts:
+  RNK-4.1: {checks: [sql, rows], note: "values are equal when both NULL or equal in their logical type, NaN equal to NaN, so peers share a rank"}
+  RNK-4.2: {checks: [sql, rows], note: "each partition is the rows equal on every partition output, the NULL group one value"}
+  RNK-7.4: {checks: [sql_clickhouse, rows], note: "on ClickHouse the rank is cast to Int64 and NaN partitions and peers compare equal"}
 model: rnk-nan
 security_context: admin.json
 query:

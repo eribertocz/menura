@@ -1,5 +1,9 @@
 id: e4-simple-plan-001
 rules: [E3-4.1, E4-4.2, E6-6.1]
+asserts:
+  E3-4.1: {checks: [sql, rows], note: "the components of one home dataset form a single branch, compiled into one aggregate"}
+  E4-4.2: {checks: [sql, rows], note: "a plan without Stitch, Lookup or remaining Deduplicate compiles to one aggregate query over the joins"}
+  E6-6.1: {checks: [sql, rows], note: "the result is built as PLN-1 to PLN-6 specify, as the rows show"}
 model: slice
 security_context: auditor.json
 query:

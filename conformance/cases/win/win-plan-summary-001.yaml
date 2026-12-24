@@ -1,5 +1,8 @@
 id: win-plan-summary-001
 rules: [WIN-6.4, E4-8.9]
+asserts:
+  WIN-6.4: {checks: [explanation, sql], note: "the window branch does not consider a summary, as the explanation records"}
+  E4-8.9: {checks: [explanation, sql], note: "the window branch does not use the summary while the query branch does, as the explanation records"}
 model: win-plan-summary
 security_context: analyst.json
 query:

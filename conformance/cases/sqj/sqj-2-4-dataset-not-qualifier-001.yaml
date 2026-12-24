@@ -1,5 +1,8 @@
 id: sqj-2-4-dataset-not-qualifier-001
 rules: [SQJ-2.4, SQJ-3.1]
+asserts:
+  SQJ-2.4: {checks: [error], note: "in a query with a join every reference must be qualified by an exposed name: E_NAME_NOT_FOUND"}
+  SQJ-3.1: {checks: [error, location], note: "a dataset name that is not an exposed name qualifies nothing: E_NAME_NOT_FOUND at /sql"}
 model: sqj
 security_context: analyst.json
 query:

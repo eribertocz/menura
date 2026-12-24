@@ -1,5 +1,7 @@
 id: biz-3-4-canonical-tags-001
 rules: [BIZ-3.4]
+asserts:
+  BIZ-3.4: {checks: [document], note: "translation keys that are canonical language tags are accepted"}
 model: sid-biz-full
 expect:
   outcome: integrity_checks

@@ -1,5 +1,10 @@
 id: e0f-12-4-invalid-sql-016
 rules: [E0F-12.4, E0F-09, E2-3.6, PLN-5]
+asserts:
+  E0F-12.4: {checks: [error, location], note: "an invalid RE2 pattern in the SQL form is E0F-09 at /sql"}
+  E0F-09: {checks: [error, location], note: "E0F-09 is the first error, the code of the condition this case sets up"}
+  E2-3.6: {checks: [error, location], note: "the SQL-form condition's pattern error keeps its E0.f code E0F-09 at /sql"}
+  PLN-5: {checks: [error, location], note: "the compile error carries the diagnostic E0F-09 located at /sql"}
 model: regexp-like
 security_context: analyst.json
 query:

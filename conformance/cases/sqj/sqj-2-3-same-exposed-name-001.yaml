@@ -1,5 +1,7 @@
 id: sqj-2-3-same-exposed-name-001
 rules: [SQJ-2.3]
+asserts:
+  SQJ-2.3: {checks: [error], note: "two relations with the same exposed name are EQRY-05"}
 model: sqj
 security_context: analyst.json
 query:

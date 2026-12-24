@@ -1,5 +1,7 @@
 id: e5-inner-join-policy-001
 rules: [E5-3.3a]
+asserts:
+  E5-3.3a: {checks: [sql, rows], note: "the left join becomes inner only when every inner-join condition holds, as the SQL shows"}
 model: e5-inner-joins
 security_context: analyst.json
 query:

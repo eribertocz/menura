@@ -1,5 +1,8 @@
 id: qry-filters-one-001
 rules: [QRY-3.4, E1-3.2]
+asserts:
+  QRY-3.4: {checks: [sql, rows], note: "filters is a list of filter texts; an empty list is no filter and one entry filters the rows"}
+  E1-3.2: {checks: [rows, sql], note: "the filters entry is parsed as an expression and applied"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

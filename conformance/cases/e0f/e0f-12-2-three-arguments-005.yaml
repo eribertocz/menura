@@ -1,5 +1,9 @@
 id: e0f-12-2-three-arguments-005
 rules: [E0F-12.2, E0F-02, E0F-8]
+asserts:
+  E0F-12.2: {checks: [error, warnings], note: "REGEXP_LIKE with a third argument is E0F-02 (W0F-01)"}
+  E0F-02: {checks: [error], note: "E0F-02 is the first error, the code of the condition this case sets up"}
+  E0F-8: {checks: [error, warnings], note: "the diagnostic code of the E0F-8 table, E0F-02, is reported for the element (W0F-01)"}
 model: regexp-like-invalid
 security_context: analyst.json
 query:

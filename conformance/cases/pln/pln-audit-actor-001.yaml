@@ -1,5 +1,9 @@
 id: pln-audit-actor-001
 rules: [CS-2.18, CS-2.13, PLN-6.8]
+asserts:
+  CS-2.18: {checks: [audit], note: "the actor of compile_options is passed to compile, and the audit golden file holds it"}
+  CS-2.13: {checks: [audit], note: "the case is compiled with audit true and its audit record, without producer, equals the golden file"}
+  PLN-6.8: {checks: [audit], note: "the actor compile option is written unchanged as actor in the audit record"}
 model: slice
 security_context: outsider.json
 compile_options: {actor: "agent-7"}

@@ -1,5 +1,8 @@
 id: oss-5-6-table-source-dot-002
 rules: [OSS-5.6, E6-4.3]
+asserts:
+  OSS-5.6: {checks: [sql, rows], note: "the table source's identifier parts are read as its canonical text and quoted part by part"}
+  E6-4.3: {checks: [sql, rows], note: "identifiers are quoted and the relation name is quoted part by part, as the SQL shows"}
 model: oss-table-source-dot
 security_context: analyst.json
 query:

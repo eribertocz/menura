@@ -1,5 +1,9 @@
 id: val-temporal-cardinality-001
 rules: [VAL-2.1, E0C-73, OSS-5.3]
+asserts:
+  VAL-2.1: {checks: [error, location], note: "a temporal relationship must be many-to-one: E0C-73 at /relationships/0/nonportable_extensions/0/data"}
+  E0C-73: {checks: [error, location], note: "E0C-73 is the first error, its condition: a temporal relationship declares a cardinality other than ManyToOne (OSS-5.3; development-line format only)"}
+  OSS-5.3: {checks: [error, location], note: "a temporal relationship must be many-to-one, so this cardinality is E0C-73 at /relationships/0/nonportable_extensions/0/data"}
 model: val-temporal-cardinality-001
 load_options: {ossie_format: development}
 expect:

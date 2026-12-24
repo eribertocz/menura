@@ -1,5 +1,9 @@
 id: dev-10-millisecond-001
 rules: [E0F-02, E0F-2.6, DEV-10]
+asserts:
+  E0F-02: {checks: [error], note: "E0F-02 is the first error, the code of the condition this case sets up"}
+  E0F-2.6: {checks: [error, warnings], note: "a function the subset does not list makes the element unusable (W0F-01), and the query gives E0F-02"}
+  DEV-10: {checks: [error, warnings], note: "EXTRACT of MILLISECOND is outside the subset: the field is unusable (W0F-01) and the query gives E0F-02"}
 model: expressions
 security_context: analyst.json
 query:

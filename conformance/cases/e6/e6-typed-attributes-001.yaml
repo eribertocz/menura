@@ -1,5 +1,9 @@
 id: e6-typed-attributes-001
 rules: [E6-5.7, SEC-3.5, E6-4.2c]
+asserts:
+  E6-5.7: {checks: [sql, rows], note: "each attribute parameter is cast to its declared logical type, as the SQL shows"}
+  SEC-3.5: {checks: [sql], note: "attribute values reach the SQL only as bound parameters, as the SQL shows"}
+  E6-4.2c: {checks: [sql], note: "every use of a parameter is written CAST($n AS type), as the SQL shows"}
 model: slice-typed-attributes
 security_context: viewer.json
 query:

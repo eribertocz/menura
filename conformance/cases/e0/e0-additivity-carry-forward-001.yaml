@@ -1,5 +1,10 @@
 id: e0-additivity-carry-forward-001
 rules: [ADD-5, ADD-5.1.2, ADD-5.1.4, E0C-13]
+asserts:
+  ADD-5: {checks: [error], note: "the additivity declaration breaks an ADD-5 validation and loading fails with E0C-13"}
+  ADD-5.1.2: {checks: [error], note: "a max_carry_forward that is an integer not greater than 0 is reported as E0C-13"}
+  ADD-5.1.4: {checks: [error], note: "the pairing rule of selection or of max_carry_forward and on_stale is broken, giving E0C-13"}
+  E0C-13: {checks: [error], note: "E0C-13 is the first error, the code of the condition this case sets up"}
 model: e0-additivity-carry-forward-001
 expect:
   outcome: load_error

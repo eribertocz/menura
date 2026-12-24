@@ -1,5 +1,10 @@
 id: e4-role-scoped-policy-001
 rules: [E4-6.1, E4-6.2, E6-5.3, E6-5.7]
+asserts:
+  E4-6.1: {checks: [sql_clickhouse, rows], note: "row policies are applied directly over the Scan of their dataset, so only visible rows are read"}
+  E4-6.2: {checks: [sql_clickhouse, rows], note: "the row filter is G AND R, the role-scoped OR combined with the unscoped AND, as the rows show"}
+  E6-5.3: {checks: [sql_clickhouse, rows], note: "list parameters are tested with IN (SELECT unnest(CAST($n AS T[]))), as the SQL shows"}
+  E6-5.7: {checks: [sql_clickhouse, rows], note: "a security attribute parameter has the logical type of its declaration, as the SQL shows"}
 model: slice
 security_context: analyst-north.json
 query:

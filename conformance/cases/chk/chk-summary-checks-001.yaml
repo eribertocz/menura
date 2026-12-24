@@ -1,5 +1,20 @@
 id: chk-summary-checks-001
 rules: [SUM-5, CHK-2.4, CHK-2.6, CHK-3, CHK-5.1, CHK-5.2, CHK-5.4, CHK-5.5, CHK-5.6, CHK-6.6, CHK-7.1, CHK-7.2, CHK-7.3, CHK-7.4]
+asserts:
+  SUM-5: {checks: [document], note: "each summary gets an integrity check recomputing it from the base within its coverage"}
+  CHK-2.4: {checks: [document], note: "each check's sources lists every relation its query reads, once, sorted by source"}
+  CHK-2.6: {checks: [document], note: "result columns holding field values are named by the field's normalized name, followed by the added columns"}
+  CHK-3: {checks: [document], note: "each check's definition_hash is the hash of its kind, target and definition, or the summary definition hash"}
+  CHK-5.1: {checks: [document], note: "each summary check carries the build query computed from the same logical plan as the check"}
+  CHK-5.2: {checks: [document], note: "the build query and the summary check take the time zone as the bound time_zone parameter"}
+  CHK-5.4: {checks: [document], note: "every summary check carries build with sql, parameters and columns, and no other kind does"}
+  CHK-5.5: {checks: [document], note: "build.columns lists the summary's catalog columns in its field order"}
+  CHK-5.6: {checks: [document], note: "the build query reads only the base rows in the bound period range"}
+  CHK-6.6: {checks: [document], note: "the summary check full-outer-joins the recomputed base aggregate with the summary rows on every dimension"}
+  CHK-7.1: {checks: [document], note: "each parameter has a position, a logical_type and exactly one of value or binding"}
+  CHK-7.2: {checks: [document], note: "the summary check and its build query use the time_zone, period_from and period_to slots, each once, as text"}
+  CHK-7.3: {checks: [document], note: "a query has a time_zone slot exactly when it computes a day or period from a timestamp with time zone"}
+  CHK-7.4: {checks: [document], note: "the summary check and its build query have exactly one period_from and one period_to slot"}
 model: chk-summaries
 expect:
   outcome: "integrity_checks"

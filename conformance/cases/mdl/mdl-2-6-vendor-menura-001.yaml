@@ -1,5 +1,7 @@
 id: mdl-2-6-vendor-menura-001
 rules: [MDL-2.6]
+asserts:
+  MDL-2.6: {checks: [sql, rows], note: "the vendor token MENURA or the accepted COMMON form carries the extension, and the query compiles"}
 model: mdl-2-6-vendor-menura
 security_context: analyst.json
 query:

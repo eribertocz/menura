@@ -1,5 +1,11 @@
 id: add-carried-null-unexpected-error-001
 rules: [E6-4.6b, ADD-4.3, ADD-4.4, ADD-4.5, ADD-7]
+asserts:
+  E6-4.6b: {checks: [error, sql_clickhouse], note: "the semi-additive runtime condition is raised in SQL as error('RADD-02: ...'), so execution fails with RADD-02"}
+  ADD-4.3: {checks: [error], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
+  ADD-4.4: {checks: [error], note: "a row of an entity the population does not expect is included, excluded or fails execution as the unexpected option states"}
+  ADD-4.5: {checks: [error], note: "NULL values follow the nulls option: as_missing, keep, zero, or a runtime failure"}
+  ADD-7: {checks: [error], note: "execution fails with the runtime code RADD-02 of the condition the policy forbids"}
 model: add-carried-null-unexpected-error-001
 security_context: analyst.json
 query:

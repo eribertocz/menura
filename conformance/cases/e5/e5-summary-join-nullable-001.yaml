@@ -1,5 +1,8 @@
 id: e5-summary-join-nullable-001
 rules: [E5-3.5a, E4-4.1]
+asserts:
+  E5-3.5a: {checks: [sql, rows], note: "the summary branch keeps the joins the summary does not make redundant, as the SQL shows"}
+  E4-4.1: {checks: [explanation, rows], note: "the plan can produce a NULL group, which is kept and stated in the explanation as E4-4.1"}
 model: e5-summary-join
 security_context: analyst.json
 query:

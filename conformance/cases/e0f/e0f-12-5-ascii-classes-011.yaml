@@ -1,5 +1,7 @@
 id: e0f-12-5-ascii-classes-011
 rules: [E0F-12.5]
+asserts:
+  E0F-12.5: {checks: [rows], note: "the classes \\d, \\w and \\s are ASCII, as the rows show"}
 model: regexp-like
 security_context: analyst.json
 query:

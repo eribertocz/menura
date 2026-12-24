@@ -1,5 +1,10 @@
 id: multi-propagation-source-key-002
 rules: [E4-6.1, E4-4.0b, E4-6.5, PLN-5.1a]
+asserts:
+  E4-6.1: {checks: [sql, rows], note: "the policy and its propagation sit directly over the home Scan, as the SQL shows"}
+  E4-4.0b: {checks: [sql, rows], note: "the home Scan applies its row policies and their propagation, so it reads only visible rows"}
+  E4-6.5: {checks: [sql, rows], note: "the visible rows include the propagation along the relationship, as the SQL shows"}
+  PLN-5.1a: {checks: [sql, rows], note: "the plan passes the row-policy check of E5-6.1, so no E_INTERNAL is reported and the query runs"}
 model: multi-propagation-source-key
 security_context: clerk.json
 query:

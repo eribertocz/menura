@@ -1,5 +1,8 @@
 id: cs-slice-060-001
 rules: [VS-1d, VS-3]
+asserts:
+  VS-1d: {checks: [sql, rows], note: "E5 changes the plan but not which queries compile or their results"}
+  VS-3: {checks: [sql, rows], note: "the widened slice admits the query, which compiles"}
 model: slice-060
 security_context: analyst.json
 query:

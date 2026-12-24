@@ -1,5 +1,9 @@
 id: e4-context-share-row-policy-001
 rules: [E4-6.8, E4-8.2, E4-8.3]
+asserts:
+  E4-6.8: {checks: [sql_clickhouse, rows], note: "the context modifier removes query dimensions or filters but never the row policies, as the rows show"}
+  E4-8.2: {checks: [sql_clickhouse, rows], note: "the context query keeps the row policies, as the rows show"}
+  E4-8.3: {checks: [sql_clickhouse, rows], note: "share_of_total keeps the row policies in its context query, as the rows show"}
 model: ctx-share
 security_context: analyst.json
 query:

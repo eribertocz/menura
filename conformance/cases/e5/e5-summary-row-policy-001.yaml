@@ -1,5 +1,10 @@
 id: e5-summary-row-policy-001
-rules: [E5-4, E5-3.7, SUM-3.6]
+rules: [E5-4, E5-3.7, SUM-3.6, STG-3.2]
+asserts:
+  E5-4: {checks: [sql, rows, oracle], note: "the summary that can apply the row policy is selected, as the SQL shows"}
+  E5-3.7: {checks: [sql, rows, oracle], note: "the summary is used only because the row policy applies to it exactly, kept in the SQL"}
+  SUM-3.6: {checks: [sql, rows, oracle], note: "the base's applicable policy can be applied to the summary columns, so it is used under the policy"}
+  STG-3.2: {checks: [sql, rows, oracle], note: "the row policy is injected in E4 before E5, so the summary E5 selects is read under it and the rows match the oracle"}
 model: e5-summary-selection
 security_context: north.json
 query:

@@ -1,5 +1,8 @@
 id: cat-state-summary-built-from-weeks-001
 rules: [CAT-8.8, CAT-9]
+asserts:
+  CAT-8.8: {checks: [warnings, rows], note: "built_from periods of a grain from which the coverage grain does not derive exactly break CAT-8 item 8: WCAT-03"}
+  CAT-9: {checks: [warnings, rows], note: "a state violating a CAT-8 rule is ignored with WCAT-03 and the plan still runs"}
 model: cat-state-summary-built-from-weeks-001
 security_context: analyst.json
 query:

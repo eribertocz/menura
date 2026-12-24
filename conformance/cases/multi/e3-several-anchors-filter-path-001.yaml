@@ -1,5 +1,7 @@
 id: e3-several-anchors-filter-path-001
 rules: [E3-5.2]
+asserts:
+  E3-5.2: {checks: [error, location], note: "with several anchors the filter reachability is checked first: E_UNSUPPORTED_FILTER_PATH at /query/filter"}
 model: e3-reachability
 security_context: analyst.json
 query:

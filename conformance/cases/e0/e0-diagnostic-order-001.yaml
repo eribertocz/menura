@@ -1,5 +1,10 @@
 id: e0-diagnostic-order-001
 rules: [E0-4.3, PLN-5.1, CS-2.9, E0C-02]
+asserts:
+  E0-4.3: {checks: [error, location], note: "diagnostics are ordered by substage, then document order, then code, so the first is E0C-02 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  PLN-5.1: {checks: [error, location], note: "the first error follows the E0-4.3 precedence: E0C-02 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  CS-2.9: {checks: [error, location], note: "the location of the first error is compared: document and pointer exactly, here /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-02: {checks: [error, location], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: e0-diagnostic-order
 expect:
   outcome: load_error

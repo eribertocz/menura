@@ -1,5 +1,8 @@
 id: val-2-4-entity-keys-001
 rules: [VAL-2.4, E0C-69]
+asserts:
+  VAL-2.4: {checks: [error, location], note: "a population entity differing from the to_columns is E0C-69 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-69: {checks: [error, location], note: "E0C-69 is the first error, its condition: the population's entity and the relationship's to_columns are not the same set of columns"}
 model: val-2-4-entity-keys-001
 expect:
   outcome: load_error

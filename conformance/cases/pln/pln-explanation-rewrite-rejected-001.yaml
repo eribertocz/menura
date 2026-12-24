@@ -1,5 +1,9 @@
 id: pln-explanation-rewrite-rejected-001
 rules: [PLN-7.3, E5-2.2, E5-3.8]
+asserts:
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, E4-4.0e, E4-4.1, E4-6.10, E5-3.2"}
+  E5-2.2: {checks: [explanation, sql_clickhouse], note: "the applied and rejected rewrites are recorded in the explanation, while the SQL uses only E4-3 nodes"}
+  E5-3.8: {checks: [explanation], note: "every rewrite applied or rejected is recorded in the explanation, here DEV-4, E4-4.0e, E4-4.1, E4-6.10, E5-3.2"}
 model: e5-inner-joins
 security_context: analyst.json
 query:

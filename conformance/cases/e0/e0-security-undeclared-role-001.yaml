@@ -1,5 +1,9 @@
 id: e0-security-undeclared-role-001
 rules: [SCY-5, SCY-5.1.5, E0C-47]
+asserts:
+  SCY-5: {checks: [error], note: "the security validation table gives E0C-47 for this condition"}
+  SCY-5.1.5: {checks: [error], note: "the row_access list follows SCY-5.1.5: E0C-47"}
+  E0C-47: {checks: [error], note: "E0C-47 is the first error, its condition: undeclared role in roles, exempt_roles or fields"}
 model: e0-security-undeclared-role-001
 expect:
   outcome: load_error

@@ -1,5 +1,8 @@
 id: e0-typing-literal-common-type-002
 rules: [E0F-3.1, E0F-03]
+asserts:
+  E0F-3.1: {checks: [error, location], note: "the comparison has no common type, so the filter is E0F-03 at /query/filter"}
+  E0F-03: {checks: [error, location], note: "E0F-03 is the first error, the code of the condition this case sets up"}
 model: e0-literal-range
 security_context: analyst.json
 query:

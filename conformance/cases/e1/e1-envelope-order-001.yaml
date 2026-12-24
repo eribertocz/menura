@@ -1,5 +1,8 @@
 id: e1-envelope-order-001
 rules: [E1-2.1, E1-2.2]
+asserts:
+  E1-2.1: {checks: [error, location], note: "the envelope is checked in order before the JSON Schema, so the first error is EQRY-08 at /contract"}
+  E1-2.2: {checks: [error, location], note: "the error is located as E1-2.2 states: EQRY-08 at /contract"}
 model: slice
 security_context: auditor.json
 query:

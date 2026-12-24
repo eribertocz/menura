@@ -1,5 +1,10 @@
 id: ctx-share-shared-query-001
 rules: [E4-8.2, E4-8.8, PLN-7.3, PLN-4.4]
+asserts:
+  E4-8.2: {checks: [sql, rows], note: "the context query has the base metric only, without order_by, limit or rankings, as the SQL shows"}
+  E4-8.8: {checks: [sql, rows], note: "context and window queries are ordered by the first metric that needs each, as the SQL shows"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, E4-4.0e, E4-4.1, E4-8.2, E5-3.2, E5-3.3"}
+  PLN-4.4: {checks: [lineage], note: "model_inputs lists every model element the column derives from, transitively"}
 model: ctx-share
 security_context: analyst.json
 query:

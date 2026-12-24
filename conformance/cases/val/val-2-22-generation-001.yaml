@@ -1,5 +1,9 @@
 id: val-2-22-generation-001
 rules: [VAL-2.22, VAL-2.15, VAL-2.14]
+asserts:
+  VAL-2.22: {checks: [sql, rows], note: "a from row with k covering versions gives k joined rows, as the rows show"}
+  VAL-2.15: {checks: [sql, rows], note: "the temporal join stays left without temporal_orphans evidence, as the SQL shows"}
+  VAL-2.14: {checks: [sql, rows], note: "the temporal join's Deduplicate stays without population evidence, as the SQL shows"}
 model: val-temporal-evidence
 security_context: analyst.json
 query:

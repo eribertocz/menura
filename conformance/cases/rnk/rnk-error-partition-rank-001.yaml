@@ -1,5 +1,9 @@
 id: rnk-error-partition-rank-001
 rules: [RNK-3.2, RNK-3.4, RNK-8]
+asserts:
+  RNK-3.2: {checks: [error, location], note: "a partition_by item naming a metric or rank output is EQRY-14 at /query/nonportable_extensions/0/data/rankings/1/partition_by/0"}
+  RNK-3.4: {checks: [error, location], note: "a rank output named in partition_by is EQRY-14 at /query/nonportable_extensions/0/data/rankings/1/partition_by/0"}
+  RNK-8: {checks: [error, location], note: "the RNK-8 table gives EQRY-14 for this ranking condition, at /query/nonportable_extensions/0/data/rankings/1/partition_by/0"}
 model: rnk-plan
 security_context: admin.json
 query:

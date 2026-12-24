@@ -1,5 +1,8 @@
 id: e0-literal-float-out-of-range-004
 rules: [E0F-9.3, E0F-02]
+asserts:
+  E0F-9.3: {checks: [error, warnings], note: "a float literal out of range in the model makes the element unusable (W0F-01): E0F-02"}
+  E0F-02: {checks: [error], note: "E0F-02 is the first error, the code of the condition this case sets up"}
 model: e0-literal-range
 security_context: analyst.json
 query:

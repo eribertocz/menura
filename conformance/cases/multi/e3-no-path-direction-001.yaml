@@ -1,5 +1,7 @@
 id: e3-no-path-direction-001
 rules: [E3-3.1]
+asserts:
+  E3-3.1: {checks: [error, location], note: "steps follow relationships from many to one only, so no path reaches the dimension dataset: E_NO_PATH at /query/dimensions/0"}
 model: e3-reachability
 security_context: analyst.json
 query:

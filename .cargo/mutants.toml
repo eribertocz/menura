@@ -11,4 +11,16 @@ copy_vcs = true
 # T16: one pattern per equivalent mutant, each preceded by a comment that gives the reason. A
 # pattern is a regular expression matched against the mutant's name as `cargo mutants --list`
 # prints it.
-exclude_re = []
+exclude_re = [
+  # context_base in crates/security/src/authorization/reads.rs, its guard replaced with `true`:
+  # equivalent. A context metric's expression is exactly `AGG(base)` (CTX-2.1, CTX-5.1.3;
+  # anything else is E0C-60 at load), so metric_reads already reads the model metric `base`; the
+  # mutant's extra input, the metric `base` of the metric's own dataset, names no metric when that
+  # dataset has none of that name, so it adds no restriction and no dataset.
+  'replace match guard dataset\.metrics\.iter\(\)\.any\(\|metric\| &metric\.name == base\) with true in context_base',
+  # context_base, `==` replaced with `!=` in its guard: equivalent to the guard replaced with
+  # `true`, above. The context metric itself is a metric of its dataset whose name differs from
+  # its base (CTX-5.1.3: a base that is itself a context metric is E0C-64), so the guard is
+  # always true.
+  'replace == with != in context_base',
+]

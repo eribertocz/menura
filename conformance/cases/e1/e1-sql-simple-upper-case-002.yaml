@@ -1,5 +1,8 @@
 id: e1-sql-simple-upper-case-002
 rules: [E1-4.7, E0D-1.1]
+asserts:
+  E1-4.7: {checks: [error, location], note: "a non-aggregated item not in GROUP BY, or a GROUP BY position outside the items, is EQRY-05 at /sql"}
+  E0D-1.1: {checks: [error, location], note: "unquoted identifiers are normalized to upper case and quoted ones compared exactly, so the name does not resolve: EQRY-05 at /sql"}
 model: e1-sql-simple-upper-case
 security_context: analyst.json
 query:

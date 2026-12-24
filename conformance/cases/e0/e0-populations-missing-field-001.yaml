@@ -1,5 +1,12 @@
 id: e0-populations-missing-field-001
 rules: [POP-4, POP-4.3, POP-4.6, E0C-22, E0C-2.5, E0D-3.2]
+asserts:
+  POP-4: {checks: [error], note: "the population validation reports E0C-22 for its condition"}
+  POP-4.3: {checks: [error], note: "population field names must name fields of the declaring dataset, and names be unique: E0C-22"}
+  POP-4.6: {checks: [error], note: "the population diagnostic E0C-22 is reported in the substage the code table assigns"}
+  E0C-22: {checks: [error], note: "E0C-22 is the first error, its condition: a referenced field does not exist in the dataset"}
+  E0C-2.5: {checks: [error], note: "the population extension is then validated by its own chapter, which reports E0C-22"}
+  E0D-3.2: {checks: [error], note: "the population extension's own code E0C-22 is used for its missing reference instead of the generic one"}
 model: e0-populations-missing-field-001
 expect:
   outcome: load_error

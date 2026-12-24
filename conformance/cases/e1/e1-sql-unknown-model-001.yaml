@@ -1,5 +1,8 @@
 id: e1-sql-unknown-model-001
 rules: [E1-4.9, QRY-5.1]
+asserts:
+  E1-4.9: {checks: [error, location], note: "the name check needing the model runs in E2 and gives E_NAME_NOT_FOUND at /sql"}
+  QRY-5.1: {checks: [error, location], note: "the SQL form reads model datasets as relations model.dataset; E_NAME_NOT_FOUND at /sql"}
 model: slice
 security_context: auditor.json
 query:

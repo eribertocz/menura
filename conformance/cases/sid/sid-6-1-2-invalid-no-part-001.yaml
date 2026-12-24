@@ -1,5 +1,8 @@
 id: sid-6-1-2-invalid-no-part-001
 rules: [SID-6.1.2, E0C-79]
+asserts:
+  SID-6.1.2: {checks: [error, location], note: "ids are taken in document order, so the duplicate is reported at /semantic_model/0/datasets/1/custom_extensions/0/data with E0C-79"}
+  E0C-79: {checks: [error, location], note: "E0C-79 is the first error, its condition: an id is a string that does not match SID-2.2"}
 model: sid-6-1-2-invalid-no-part-001
 expect:
   outcome: load_error

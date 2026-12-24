@@ -1,5 +1,8 @@
 id: e1-sql-check-order-001
 rules: [E1-4.11, E1-4.12]
+asserts:
+  E1-4.11: {checks: [error, location], note: "the SQL-form checks run in the E1-4.11 order, so the first failure is EQRY-13 at /sql"}
+  E1-4.12: {checks: [error, location], note: "the item checks run before the expression's own validity, so the first failure is EQRY-13 at /sql"}
 model: slice
 security_context: auditor.json
 query:

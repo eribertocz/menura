@@ -1,5 +1,9 @@
 id: e0f-12-2-three-arguments-filter-012
 rules: [E0F-12.2, E0F-02, E2-3.6]
+asserts:
+  E0F-12.2: {checks: [error], note: "REGEXP_LIKE with a third argument in a query filter is E0F-02"}
+  E0F-02: {checks: [error], note: "E0F-02 is the first error, the code of the condition this case sets up"}
+  E2-3.6: {checks: [error], note: "the filter is typed as in E0.f, with the E0.f code E0F-02"}
 model: regexp-like
 security_context: analyst.json
 query:

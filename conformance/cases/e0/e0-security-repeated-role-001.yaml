@@ -1,5 +1,8 @@
 id: e0-security-repeated-role-001
 rules: [SCY-5.1.3, E0C-03]
+asserts:
+  SCY-5.1.3: {checks: [error], note: "the access object follows SCY-5.1.3: E0C-03"}
+  E0C-03: {checks: [error], note: "E0C-03 is the first error, its condition: wrong value type of an extension key of ours"}
 model: e0-security-repeated-role-001
 expect:
   outcome: load_error

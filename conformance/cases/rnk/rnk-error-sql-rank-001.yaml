@@ -1,5 +1,7 @@
 id: rnk-error-sql-rank-001
 rules: [RNK-1.3]
+asserts:
+  RNK-1.3: {checks: [error, location], note: "a window function in the SQL form stays EQRY-05 at /sql"}
 model: rnk-plan
 security_context: admin.json
 query:

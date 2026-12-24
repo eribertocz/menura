@@ -1,5 +1,7 @@
 id: e6-literals-002
 rules: [E6-4.11]
+asserts:
+  E6-4.11: {checks: [sql], note: "literals appear only for closed-set or validated values such as grains, LIMIT and keep, as the SQL shows"}
 model: slice
 security_context: guest.json
 query:

@@ -1,5 +1,9 @@
 id: add-carry-forward-001
 rules: [ADD-4.3, E4-7.5, E4-7.4]
+asserts:
+  ADD-4.3: {checks: [rows], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
+  E4-7.5: {checks: [sql_clickhouse, rows], note: "the carry-forward read keeps policies and filters and drops only the date_range on over"}
+  E4-7.4: {checks: [sql_clickhouse, rows], note: "the date_range on over bounds the evaluation unit, as the rows show"}
 model: next-semi-additive
 security_context: analyst.json
 query:

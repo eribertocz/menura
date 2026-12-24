@@ -1,5 +1,9 @@
 id: rnk-error-keep-zero-001
 rules: [RNK-2.6, RNK-2.5, RNK-8]
+asserts:
+  RNK-2.6: {checks: [error], note: "E_INVALID_QUERY: the rankings entry fails the JSON Schema"}
+  RNK-2.5: {checks: [error], note: "a keep that is not a positive integer is E_INVALID_QUERY"}
+  RNK-8: {checks: [error], note: "the shape fails the JSON Schema: E_INVALID_QUERY, as the RNK-8 table states"}
 model: rnk-plan
 security_context: admin.json
 query:

@@ -1,5 +1,8 @@
 id: qry-json-binding-002
 rules: [QRY-8.4, E4-9.3]
+asserts:
+  QRY-8.4: {checks: [error, location], note: "with result_binding json equal result_schema names are E_NAME_COLLISION at the later output, /query/metrics/1"}
+  E4-9.3: {checks: [error, location], note: "with result_binding json, equal output names are E_NAME_COLLISION at the second name, /query/metrics/1"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

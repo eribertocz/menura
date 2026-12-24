@@ -1,5 +1,9 @@
 id: val-2-14-key-evidence-001
 rules: [VAL-2.14, VAL-2.15, E5-3.2a]
+asserts:
+  VAL-2.14: {checks: [explanation, sql], note: "for a temporal join only population evidence lets the Deduplicate go, as the explanation records"}
+  VAL-2.15: {checks: [explanation, sql], note: "the temporal join becomes inner only with temporal_orphans evidence and a non-null from_time"}
+  E5-3.2a: {checks: [explanation, sql], note: "key evidence alone does not remove the Deduplicate of the temporal join, as the explanation records"}
 model: val-temporal-key-evidence
 security_context: analyst.json
 query:

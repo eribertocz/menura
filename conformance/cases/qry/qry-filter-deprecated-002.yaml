@@ -1,5 +1,9 @@
 id: qry-filter-deprecated-002
-rules: [QRY-3.5, E1-2.4]
+rules: [QRY-3.5, E1-2.4, CON-6.1]
+asserts:
+  QRY-3.5: {checks: [warnings, rows], note: "the deprecated member filter is read as filters with one entry and reports WQRY-02"}
+  E1-2.4: {checks: [warnings, rows], note: "the former contract name reports WQRY-01, and the deprecated filter reports WQRY-02 after it"}
+  CON-6.1: {checks: [warnings, rows], note: "the deprecated forms are still accepted by Menura 1.x, each with its deprecation warning: WQRY-01, WQRY-02"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

@@ -1,5 +1,9 @@
 id: e0-development-without-option-001
 rules: [MDL-1.1, MDL-2.4, OSS-5.1]
+asserts:
+  MDL-1.1: {checks: [error], note: "a development-line document without ossie_format development is rejected with E0B-02"}
+  MDL-2.4: {checks: [error], note: "without ossie_format development the development-line form is rejected with E0B-02"}
+  OSS-5.1: {checks: [error], note: "without ossie_format development the development-line document is rejected with E0B-02"}
 model: e0-development-format
 expect:
   outcome: load_error

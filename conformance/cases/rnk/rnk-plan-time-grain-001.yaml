@@ -1,5 +1,10 @@
 id: rnk-plan-time-grain-001
 rules: [RNK-4.2, RNK-2.2, RNK-2.3, E2-5.5]
+asserts:
+  RNK-4.2: {checks: [sql, rows], note: "each partition is the rows equal on every partition output, the NULL group one value"}
+  RNK-2.2: {checks: [sql, rows], note: "partition_by lists dimension outputs, each partition ranked on its own"}
+  RNK-2.3: {checks: [sql, rows], note: "order_by items give output, direction and nulls, ordering each partition"}
+  E2-5.5: {checks: [sql, rows], note: "the rank output name differs from every other output name after upper-case mapping, so the query compiles"}
 model: rnk-plan
 security_context: admin.json
 query:

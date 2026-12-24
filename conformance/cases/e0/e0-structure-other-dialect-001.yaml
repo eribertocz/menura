@@ -1,5 +1,8 @@
 id: e0-structure-other-dialect-001
 rules: [E0B-3.4, W0B-01]
+asserts:
+  E0B-3.4: {checks: [warnings, rows], note: "a variant in another dialect is kept, not compiled, with W0B-01"}
+  W0B-01: {checks: [warnings], note: "W0B-01 is among the warnings, its condition: variant in a dialect other than ANSI_SQL; not compiled"}
 model: e0-structure-variants
 security_context: analyst.json
 query:

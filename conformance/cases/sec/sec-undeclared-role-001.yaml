@@ -1,5 +1,7 @@
 id: sec-undeclared-role-001
 rules: [SEC-3.2]
+asserts:
+  SEC-3.2: {checks: [error, location], note: "the undeclared role grants nothing, so the dataset stays hidden: E_NAME_NOT_FOUND at /query/dimensions/0"}
 model: slice
 security_context: outsider.json
 query:

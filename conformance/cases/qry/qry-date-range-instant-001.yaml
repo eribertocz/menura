@@ -1,5 +1,9 @@
 id: qry-date-range-instant-001
 rules: [QRY-4.2, E6-4.10, E6-4.2b]
+asserts:
+  QRY-4.2: {checks: [sql_clickhouse, rows], note: "the date_range keeps the rows within its inclusive bounds, as the rows show"}
+  E6-4.10: {checks: [sql_clickhouse, rows], note: "the SQL does not depend on session settings, so the rows are the same with non-default settings"}
+  E6-4.2b: {checks: [sql_clickhouse, rows], note: "the date bound against a timestamp becomes the start of that day in the query time zone"}
 model: slice
 security_context: auditor.json
 query:

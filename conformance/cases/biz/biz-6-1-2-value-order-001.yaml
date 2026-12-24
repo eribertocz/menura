@@ -1,5 +1,11 @@
 id: biz-6-1-2-value-order-001
 rules: [BIZ-6.1.2, E0C-81, E0C-82, E0C-83, E0C-84]
+asserts:
+  BIZ-6.1.2: {checks: [error, location], note: "with offending values of several codes at one data member, the first error is the lowest code, E0C-81 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-81: {checks: [error, location], note: "E0C-81 is the first error, its condition: a unit member value is not of the form of BIZ-3.1 (currency) or BIZ-3.2 (ucum)"}
+  E0C-82: {checks: [error, location], note: "the data member also holds an E0C-82 value, yet the first error is the lower code E0C-81 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-83: {checks: [error, location], note: "the data member also holds an E0C-83 value, yet the first error is the lower code E0C-81 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-84: {checks: [error, location], note: "the data member also holds an E0C-84 value, yet the first error is the lower code E0C-81 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
 model: biz-6-1-2-value-order-001
 expect:
   outcome: load_error

@@ -1,5 +1,9 @@
 id: cat-schema-unknown-member-001
 rules: [CAT-3.1, CAT-3.3, CAT-9]
+asserts:
+  CAT-3.1: {checks: [error], note: "a schema document breaking its JSON Schema fails the structural level with ECAT-01"}
+  CAT-3.3: {checks: [error], note: "an unknown member is refused because every object is closed: ECAT-01"}
+  CAT-9: {checks: [error], note: "a schema document error stops load with its code ECAT-01"}
 model: cat-schema-unknown-member-001
 expect:
   outcome: load_error

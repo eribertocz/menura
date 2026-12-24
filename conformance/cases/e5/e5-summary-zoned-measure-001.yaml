@@ -1,5 +1,7 @@
 id: e5-summary-zoned-measure-001
 rules: [SUM-3.2a]
+asserts:
+  SUM-3.2a: {checks: [sql, rows, oracle], note: "a measure depending on the query time zone keeps the summary from being used"}
 model: e5-summary-exclusions
 security_context: analyst.json
 query:

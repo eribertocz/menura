@@ -1,5 +1,7 @@
 id: e2-unusable-row-access-001
 rules: [E2-5]
+asserts:
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E0H-01 at /query/dimensions/0"}
 model: e0-row-access-unreachable
 security_context: analyst.json
 query:

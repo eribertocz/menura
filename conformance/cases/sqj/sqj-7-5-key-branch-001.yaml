@@ -1,5 +1,7 @@
 id: sqj-7-5-key-branch-001
 rules: [SQJ-7.5]
+asserts:
+  SQJ-7.5: {checks: [explanation, sql], note: "a branch is considered for a summary only under SQJ-7.5, as the explanation records"}
 model: sqj-summary
 security_context: analyst.json
 query:

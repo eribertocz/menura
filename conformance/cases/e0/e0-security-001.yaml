@@ -1,5 +1,16 @@
 id: e0-security-001
 rules: [SCY-2.1, SCY-2.2, SCY-4.1, SCY-5, SCY-5.1.1, SCY-5.1.2, SCY-5.1.3, SCY-5.1.5, SCY-5.1.6, W0C-41]
+asserts:
+  SCY-2.1: {checks: [sql_clickhouse, rows], note: "the security_context with roles and attributes loads and the query runs"}
+  SCY-2.2: {checks: [sql_clickhouse, rows], note: "the declared attribute types are accepted and used by the policies"}
+  SCY-4.1: {checks: [sql_clickhouse, rows], note: "the list attribute is used as the single item of an IN list, as the rows show"}
+  SCY-5: {checks: [warnings, rows], note: "a dataset without access is inaccessible and reports W0C-41, as SCY-5 lists"}
+  SCY-5.1.1: {checks: [sql_clickhouse, rows], note: "roles and attribute names compare as exact strings, so the policy applies"}
+  SCY-5.1.2: {checks: [sql_clickhouse, rows], note: "the security_context with exactly roles and attributes loads"}
+  SCY-5.1.3: {checks: [sql_clickhouse, rows], note: "the access objects have valid modes and keys, so the model loads"}
+  SCY-5.1.5: {checks: [sql_clickhouse, rows], note: "the row_access list is well formed, so the model loads"}
+  SCY-5.1.6: {checks: [sql_clickhouse, rows], note: "the policy conditions parse as boolean row-level expressions, so the model loads"}
+  W0C-41: {checks: [warnings], note: "W0C-41 is among the warnings, its condition: a dataset has no access; it is inaccessible"}
 model: e0-security
 security_context: analyst.json
 query:

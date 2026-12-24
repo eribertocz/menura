@@ -1,5 +1,8 @@
 id: sec-list-item-type-001
 rules: [SEC-3.3, SEC-3.8]
+asserts:
+  SEC-3.3: {checks: [error, location], note: "an attribute value of the wrong type is ESEC-01 at /attributes/regions/1"}
+  SEC-3.8: {checks: [error, location], note: "the security context checks run in SEC-3.8 order, so the first failure is ESEC-01 at /attributes/regions/1"}
 model: slice
 security_context: analyst-number-region.json
 query:

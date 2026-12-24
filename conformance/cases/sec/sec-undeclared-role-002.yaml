@@ -1,5 +1,8 @@
 id: sec-undeclared-role-002
 rules: [SEC-3.2, SEC-3.2a]
+asserts:
+  SEC-3.2: {checks: [sql_clickhouse, rows], note: "an undeclared role grants nothing and is ignored, not an error"}
+  SEC-3.2a: {checks: [sql_clickhouse, rows], note: "an undeclared attribute is ignored, so the query runs"}
 model: slice
 security_context: analyst-unsorted.json
 query:

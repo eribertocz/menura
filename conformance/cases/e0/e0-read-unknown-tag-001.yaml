@@ -1,5 +1,7 @@
 id: e0-read-unknown-tag-001
 rules: [E0A-2.2]
+asserts:
+  E0A-2.2: {checks: [error], note: "YAML safe loading rejects the document with E0A-05"}
 model: e0-read-unknown-tag-001
 expect:
   outcome: load_error

@@ -1,5 +1,10 @@
 id: multi-propagation-diamond-002
 rules: [E4-6.5, E4-6.6, E2-4.5, E3-3.7]
+asserts:
+  E4-6.5: {checks: [sql_clickhouse, rows, oracle], note: "visible rows follow every many-to-one relationship to datasets with policies, as the rows show"}
+  E4-6.6: {checks: [sql_clickhouse, rows, oracle], note: "a row must be visible along each of its relationships to datasets with policies"}
+  E2-4.5: {checks: [rows, oracle], note: "a dataset joined only to apply a row policy needs no authorization and adds no output column"}
+  E3-3.7: {checks: [rows, oracle], note: "the datasets needed only by row policies are joined by E4, so the rows are filtered without any path in the query"}
 model: multi-propagation
 security_context: south.json
 oracle: "multi-propagation-diamond-002.oracle.sql"

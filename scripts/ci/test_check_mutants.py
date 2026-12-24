@@ -7,10 +7,11 @@ The outcomes fixture has the shape cargo-mutants 27 writes in `outcomes.json`: o
 scenario, the baseline first, each mutant under `scenario.Mutant` with its file, and the outcome in
 `summary`.
 """
+import contextlib
+import io
 import json
 import pathlib
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -19,6 +20,19 @@ import check_mutants  # noqa: E402
 import mutants_watch  # noqa: E402
 
 SCOPE = frozenset({"crates/security/src/reads.rs"})
+IN_SCOPE = "crates/security/src/reads.rs"
+ELSEWHERE = "crates/core/src/lib.rs"
+ERROR = check_mutants.Level.ERROR
+WARNING = check_mutants.Level.WARNING
+
+
+def silent(decide, *arguments):
+    """Runs a deciding function and asserts it wrote nothing: its findings are its result."""
+    written = io.StringIO()
+    with contextlib.redirect_stdout(written), contextlib.redirect_stderr(written):
+        verdict = decide(*arguments)
+    assert written.getvalue() == "", written.getvalue()
+    return verdict
 
 
 def mutant(file, summary, line=3, name=None):
@@ -57,54 +71,71 @@ class ReadOutcomesTest(unittest.TestCase):
 
 class DiffTest(unittest.TestCase):
     def run_diff(self, *mutants):
-        return check_mutants.run_diff(check_mutants.read_outcomes(outcomes(*mutants)), SCOPE)
+        return silent(check_mutants.run_diff, check_mutants.read_outcomes(outcomes(*mutants)), SCOPE)
 
     def test_t15_a_missed_mutant_in_the_scope_fails(self):
-        self.assertEqual(self.run_diff(mutant("crates/security/src/reads.rs", "MissedMutant")), 1)
+        verdict = self.run_diff(mutant(IN_SCOPE, "MissedMutant"))
+        self.assertEqual(verdict.status, 1)
+        self.assertEqual(verdict.findings, (check_mutants.Annotation(
+            ERROR, "mutants", "T15: missed in the mutation scope: crates/security/src/reads.rs:3:5: replace body with () in f"
+        ),))
 
     def test_t15_a_missed_mutant_elsewhere_is_reported_only(self):
-        self.assertEqual(self.run_diff(mutant("crates/core/src/lib.rs", "MissedMutant")), 0)
+        verdict = self.run_diff(mutant(ELSEWHERE, "MissedMutant"))
+        self.assertEqual(verdict.status, 0)
+        self.assertEqual(verdict.findings, (
+            check_mutants.Annotation(
+                WARNING, "mutants", "T15: missed outside the mutation scope: crates/core/src/lib.rs:3:5: replace body with () in f"
+            ),
+            check_mutants.Note("1 mutants tested; none of the mutation scope was missed (T15)."),
+        ))
 
     def test_t15_caught_timed_out_and_unviable_mutants_pass(self):
-        file = "crates/security/src/reads.rs"
-        self.assertEqual(
-            self.run_diff(mutant(file, "CaughtMutant"), mutant(file, "Timeout"), mutant(file, "Unviable")), 0
-        )
+        verdict = self.run_diff(mutant(IN_SCOPE, "CaughtMutant"), mutant(IN_SCOPE, "Timeout"), mutant(IN_SCOPE, "Unviable"))
+        self.assertEqual(verdict.status, 0)
+        self.assertEqual(verdict.findings, (check_mutants.Note("3 mutants tested; none of the mutation scope was missed (T15)."),))
 
     def test_ci_7_3_a_run_without_mutants_passes(self):
-        self.assertEqual(self.run_diff(), 0)
+        self.assertEqual(self.run_diff().status, 0)
 
 
 class ScoreTest(unittest.TestCase):
     def test_t15_the_score_counts_caught_and_timed_out_over_judged_without_unviable(self):
-        file = "crates/security/src/reads.rs"
         read = check_mutants.read_outcomes(outcomes(
-            mutant(file, "CaughtMutant"), mutant(file, "Timeout"), mutant(file, "MissedMutant"),
-            mutant(file, "Unviable"), mutant("crates/core/src/lib.rs", "MissedMutant"),
+            mutant(IN_SCOPE, "CaughtMutant"), mutant(IN_SCOPE, "Timeout"), mutant(IN_SCOPE, "MissedMutant"),
+            mutant(IN_SCOPE, "Unviable"), mutant(ELSEWHERE, "MissedMutant"),
         ))
         self.assertEqual(check_mutants.score_tenths(read, SCOPE), 666)
 
-    def test_ci_7_5_a_score_below_the_floor_fails_and_writes_the_report(self):
-        file = "crates/security/src/reads.rs"
-        read = check_mutants.read_outcomes(outcomes(mutant(file, "CaughtMutant"), mutant(file, "MissedMutant")))
-        with tempfile.TemporaryDirectory() as directory:
-            report = pathlib.Path(directory) / "report.md"
-            status = check_mutants.run_full(read, SCOPE, '{"mutation": 50.1}', report, "https://run")
-            self.assertEqual(status, 1)
-            body = report.read_text(encoding="utf-8")
-        self.assertIn("Score: 50.0 %", body)
-        self.assertIn("Floor: 50.1 %", body)
-        self.assertIn("- `crates/security/src/reads.rs:3:5: replace body with () in f`", body)
-        self.assertIn("Run: https://run", body)
+    def test_ci_7_5_a_score_below_the_floor_fails_with_the_report(self):
+        read = check_mutants.read_outcomes(outcomes(mutant(IN_SCOPE, "CaughtMutant"), mutant(IN_SCOPE, "MissedMutant")))
+        verdict = silent(check_mutants.run_full, read, SCOPE, '{"mutation": 50.1}', "https://run")
+        self.assertEqual(verdict.status, 1)
+        self.assertEqual(verdict.findings, (
+            check_mutants.Note("Mutation score of the mutation scope: 50.0 % (floor 50.1 %)."),
+            check_mutants.Annotation(ERROR, "mutants-full", "T15: the score 50.0 % is below the floor 50.1 %"),
+        ))
+        self.assertIn("Score: 50.0 %", verdict.report)
+        self.assertIn("Floor: 50.1 %", verdict.report)
+        self.assertIn("- `crates/security/src/reads.rs:3:5: replace body with () in f`", verdict.report)
+        self.assertIn("Run: https://run", verdict.report)
 
-    def test_ci_7_5_a_score_at_the_floor_passes(self):
-        file = "crates/security/src/reads.rs"
-        read = check_mutants.read_outcomes(outcomes(mutant(file, "CaughtMutant"), mutant(file, "MissedMutant")))
-        self.assertEqual(check_mutants.run_full(read, SCOPE, '{"mutation": 50.0}', "unused", None), 0)
+    def test_ci_7_5_a_score_at_the_floor_passes_without_a_report(self):
+        read = check_mutants.read_outcomes(outcomes(mutant(IN_SCOPE, "CaughtMutant"), mutant(IN_SCOPE, "MissedMutant")))
+        verdict = silent(check_mutants.run_full, read, SCOPE, '{"mutation": 50.0}', None)
+        self.assertEqual(verdict.status, 0)
+        self.assertIsNone(verdict.report)
 
     def test_t15_a_floor_with_two_decimals_is_refused(self):
         with self.assertRaises(check_mutants.MutantsError):
             check_mutants.read_floor('{"mutation": 50.05}')
+
+
+class AnnotationTest(unittest.TestCase):
+    def test_ci_7_3_an_annotation_renders_as_a_workflow_command(self):
+        annotation = check_mutants.Annotation(ERROR, "mutants", "T15: message")
+        self.assertEqual(annotation.render(), "::error title=mutants::T15: message")
+        self.assertEqual(check_mutants.Note("plain").render(), "plain")
 
 
 class WatchTest(unittest.TestCase):

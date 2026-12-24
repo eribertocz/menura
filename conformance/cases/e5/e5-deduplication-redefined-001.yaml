@@ -1,5 +1,9 @@
 id: e5-deduplication-redefined-001
 rules: [CHK-3.1, CHK-4.1, CAT-7.3]
+asserts:
+  CHK-3.1: {checks: [explanation, rows], note: "the model change altered the check's hash, so the old passing result no longer counts and the Deduplicate stays"}
+  CHK-4.1: {checks: [explanation, rows], note: "without passing evidence for the current versions the plan takes the safe form: the explanation keeps the Deduplicate"}
+  CAT-7.3: {checks: [explanation, rows], note: "a check whose definition_hash differs from the current check is not evidence, so the Deduplicate stays"}
 model: e5-deduplication-redefined
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: e0-populations-unknown-key-001
 rules: [POP-4.1, E0C-2.4, E0C-02]
+asserts:
+  POP-4.1: {checks: [error], note: "a key POP-2 does not define is E0C-02"}
+  E0C-2.4: {checks: [error], note: "a key that the extension's schema does not define inside data is the error E0C-02"}
+  E0C-02: {checks: [error], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: e0-populations-unknown-key-001
 expect:
   outcome: load_error

@@ -1,5 +1,7 @@
 id: qry-filter-and-filters-001
 rules: [QRY-4.4]
+asserts:
+  QRY-4.4: {checks: [sql_clickhouse, rows], note: "the extension filters are combined with AND with the query filter, as the rows show"}
 model: slice
 security_context: auditor.json
 query:

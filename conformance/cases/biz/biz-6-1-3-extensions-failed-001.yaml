@@ -1,5 +1,9 @@
 id: biz-6-1-3-extensions-failed-001
 rules: [BIZ-6.1.3, E0-3.3, E0C-02]
+asserts:
+  BIZ-6.1.3: {checks: [error, location], note: "when E0.c fails with E0C-02, E0C-85 does not run, so the first error is E0C-02 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  E0-3.3: {checks: [error], note: "after E0.c fails, the extension checks of later substages do not run, so the first error is E0C-02"}
+  E0C-02: {checks: [error, location], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: biz-6-1-3-extensions-failed-001
 expect:
   outcome: load_error

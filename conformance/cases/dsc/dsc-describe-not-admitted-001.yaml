@@ -1,5 +1,7 @@
 id: dsc-describe-not-admitted-001
 rules: [DSC-3.12]
+asserts:
+  DSC-3.12: {checks: [document], note: "a context that is not admitted gives the compile error of SEC-3.8 and no description"}
 model: dsc-describe
 security_context: not-admitted.json
 expect:

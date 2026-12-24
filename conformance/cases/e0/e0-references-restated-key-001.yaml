@@ -1,5 +1,8 @@
 id: e0-references-restated-key-001
 rules: [E0D-3.1, W0D-02]
+asserts:
+  E0D-3.1: {checks: [rows, warnings], note: "key names that restate the same key give W0D-02 twice and the plan runs"}
+  W0D-02: {checks: [warnings], note: "W0D-02 is among the warnings, its condition: a unique_keys entry restates primary_key or an earlier unique_keys entry (E0D-3.1); the model is valid"}
 model: e0-references-restated-key
 security_context: analyst.json
 query:

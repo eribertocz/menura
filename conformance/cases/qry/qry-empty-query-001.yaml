@@ -1,5 +1,7 @@
 id: qry-empty-query-001
 rules: [QRY-3.1]
+asserts:
+  QRY-3.1: {checks: [error, location], note: "E_EMPTY_AGGREGATION_QUERY at /query: an empty query, a null value or an unknown key is rejected"}
 model: slice
 security_context: auditor.json
 query:

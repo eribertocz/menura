@@ -1,5 +1,9 @@
 id: e6-sql-parameters-001
 rules: [E6-4.2, E1-4.2, E4-7.9]
+asserts:
+  E6-4.2: {checks: [sql], note: "every value of the query or security context is a positional bound parameter, as the SQL shows"}
+  E1-4.2: {checks: [sql, rows], note: "an expression over AGG terms compiles with its literals as parameters"}
+  E4-7.9: {checks: [sql, rows], note: "the non-additive metric plans as its deduced additivity, as the SQL shows"}
 model: next-semi-additive
 security_context: analyst.json
 query:

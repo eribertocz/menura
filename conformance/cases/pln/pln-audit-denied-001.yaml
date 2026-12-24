@@ -1,5 +1,12 @@
 id: pln-audit-denied-001
 rules: [CS-2.13, VS-1e, PLN-6, PLN-6.5, PLN-6.6, E2-4.7]
+asserts:
+  CS-2.13: {checks: [audit], note: "the case is compiled with audit true and its audit record, without producer, equals the golden file"}
+  VS-1e: {checks: [audit], note: "compile with audit true is in the slice and emits the audit record"}
+  PLN-6: {checks: [audit], note: "the audit record holds the inputs, subject, outcome and decisions of the compilation"}
+  PLN-6.5: {checks: [audit], note: "authorization has one entry per object authorized, in the order E2 authorizes them"}
+  PLN-6.6: {checks: [audit], note: "for the compile error, row_policies is empty and decisions holds the entries of the stages completed before it"}
+  E2-4.7: {checks: [audit], note: "the authorization decisions are recorded in the audit record"}
 model: slice
 security_context: outsider.json
 query:

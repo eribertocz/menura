@@ -1,5 +1,14 @@
 id: rnk-plan-lineage-001
-rules: [RNK-6.5, RNK-6.6, PLN-4.8, PLN-7.2, PLN-7.3, PLN-1, RNK-5.4]
+rules: [RNK-6.5, RNK-6.6, PLN-4.8, PLN-7.2, PLN-7.3, PLN-1, RNK-5.4, OSS-2.6]
+asserts:
+  RNK-6.5: {checks: [explanation], note: "E4 records one RNK-6.5 entry per rankings entry, in index order: DEV-4, RNK-6.5"}
+  RNK-6.6: {checks: [lineage], note: "the rank column's lineage is the union of the lineage of the outputs it reads"}
+  PLN-4.8: {checks: [lineage], note: "the branches behind each column decide its inputs: every branch for a dimension, its own for a metric"}
+  PLN-7.2: {checks: [explanation], note: "each entry's subject uses one of the PLN-7.2 kinds, as the explanation shows"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, RNK-6.5"}
+  PLN-1: {checks: [lineage, explanation], note: "the compiled plan carries its lineage and explanation"}
+  RNK-5.4: {checks: [lineage, rows], note: "the rank column's lineage carries the row policies behind its inputs"}
+  OSS-2.6: {checks: [explanation], note: "the ranking extension's decisions are recorded under its own rule code RNK-6.5, never as Apache Ossie behavior"}
 model: rnk-plan
 security_context: analyst.json
 query:

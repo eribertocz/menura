@@ -1,5 +1,9 @@
 id: win-window-wrong-value-001
 rules: [WIN-2.4, WIN-8.1.1, E0C-03]
+asserts:
+  WIN-2.4: {checks: [error], note: "periods must be a positive integer: E0C-03"}
+  WIN-8.1.1: {checks: [error], note: "the window object follows the WIN-8.1.1 shape: E0C-03"}
+  E0C-03: {checks: [error], note: "E0C-03 is the first error, its condition: wrong value type of an extension key of ours"}
 model: win-window-wrong-value
 expect:
   outcome: load_error

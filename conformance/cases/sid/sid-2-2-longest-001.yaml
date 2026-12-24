@@ -1,5 +1,7 @@
 id: sid-2-2-longest-001
 rules: [SID-2.2]
+asserts:
+  SID-2.2: {checks: [document], note: "an id matching the SID-2.2 syntax, up to 128 characters, is accepted"}
 model: sid-2-2-longest-001
 expect:
   outcome: integrity_checks

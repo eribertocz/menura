@@ -1,5 +1,9 @@
 id: e4-unscoped-and-scoped-001
 rules: [E4-6.2, E4-6.9, E6-5.3]
+asserts:
+  E4-6.2: {checks: [sql_clickhouse, rows], note: "the row filter is G AND R, the role-scoped OR combined with the unscoped AND, as the rows show"}
+  E4-6.9: {checks: [sql_clickhouse, rows], note: "attribute values are bound parameters and a policy not applicable needs no attribute"}
+  E6-5.3: {checks: [sql_clickhouse, rows], note: "list parameters are tested with IN (SELECT unnest(CAST($n AS T[]))), as the SQL shows"}
 model: slice
 security_context: manager.json
 query:

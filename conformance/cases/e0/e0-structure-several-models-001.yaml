@@ -1,5 +1,9 @@
 id: e0-structure-several-models-001
 rules: [E0B-3.2, E0B-07, DEV-7]
+asserts:
+  E0B-3.2: {checks: [error], note: "without exactly one semantic model to compile, load fails with E0B-07"}
+  E0B-07: {checks: [error], note: "E0B-07 is the first error, the code of the condition this case sets up"}
+  DEV-7: {checks: [error], note: "a document with several semantic models and no model_name is E0B-07"}
 model: e0-structure-several-models-001
 expect:
   outcome: load_error

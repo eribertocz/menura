@@ -1,5 +1,9 @@
 id: biz-3-6-repeated-synonym-001
 rules: [BIZ-3.6, BIZ-6.1.2, E0C-84]
+asserts:
+  BIZ-3.6: {checks: [error, location], note: "synonyms that are the same sequence of code points are repeats, E0C-84 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  BIZ-6.1.2: {checks: [error, location], note: "the value check runs only on values of the right JSON type and is located at the entry's data, E0C-84 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-84: {checks: [error, location], note: "E0C-84 is the first error, its condition: a synonyms list repeats a string (BIZ-3.6)"}
 model: biz-3-6-repeated-synonym-001
 expect:
   outcome: load_error

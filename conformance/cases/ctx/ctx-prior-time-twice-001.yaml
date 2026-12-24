@@ -1,5 +1,9 @@
 id: ctx-prior-time-twice-001
 rules: [E4-02, CTX-3.1, E4-8.6]
+asserts:
+  E4-02: {checks: [error, location], note: "E4-02 is the first error, the code of the condition this case sets up"}
+  CTX-3.1: {checks: [error, location], note: "a period_to_date or prior_period metric without its time dimension at an allowed grain is E4-02 at /query/metrics/0"}
+  E4-8.6: {checks: [error, location], note: "the context modifier needs exactly one query time key at a grain that fits its period: E4-02 at /query/metrics/0"}
 model: ctx-prior
 security_context: analyst.json
 query:

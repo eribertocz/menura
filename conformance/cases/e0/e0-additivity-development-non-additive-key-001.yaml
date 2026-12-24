@@ -1,5 +1,9 @@
 id: e0-additivity-development-non-additive-key-001
 rules: [MDL-2.4, ADD-5.1.1, E0C-10]
+asserts:
+  MDL-2.4: {checks: [outcome], note: "the development-line entry nonportable_extensions is read under ossie_format development, reaching outcome load_error"}
+  ADD-5.1.1: {checks: [error], note: "a key outside those the additivity type allows, or a missing required key, gives E0C-10"}
+  E0C-10: {checks: [error], note: "E0C-10 is the first error, the code of the condition this case sets up"}
 model: e0-additivity-development-non-additive-key-001
 load_options: {ossie_format: development}
 expect:

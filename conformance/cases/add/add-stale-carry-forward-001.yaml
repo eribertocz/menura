@@ -1,5 +1,7 @@
 id: add-stale-carry-forward-001
 rules: [ADD-4.3]
+asserts:
+  ADD-4.3: {checks: [rows], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
 model: next-semi-additive
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: add-stale-carry-forward-error-001
 rules: [ADD-4.3, ADD-7]
+asserts:
+  ADD-4.3: {checks: [error], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
+  ADD-7: {checks: [error], note: "execution fails with the runtime code RADD-04 of the condition the policy forbids"}
 model: next-semi-additive
 security_context: analyst.json
 query:

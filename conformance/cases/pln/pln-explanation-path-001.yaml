@@ -1,5 +1,8 @@
 id: pln-explanation-path-001
 rules: [PLN-7.1, PLN-7.3]
+asserts:
+  PLN-7.1: {checks: [explanation], note: "entries are ordered by step, then emission order, a repeated code and subject written once: DEV-4, E3-3.3, E4-4.0e, E4-4.1, E5-3.2, E5-3.3"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, E3-3.3, E4-4.0e, E4-4.1, E5-3.2, E5-3.3"}
 model: e3-path-choice
 security_context: analyst.json
 query:

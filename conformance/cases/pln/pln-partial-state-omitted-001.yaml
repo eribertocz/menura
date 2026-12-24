@@ -1,5 +1,9 @@
 id: pln-partial-state-omitted-001
 rules: [PLN-3.3, PLN-3.3a, CAT-8.4]
+asserts:
+  PLN-3.3: {checks: [data_versions], note: "data_versions lists the version of every period read, or * for a relation that is not partitioned"}
+  PLN-3.3a: {checks: [data_versions], note: "every Scan reads every period of its relation, so the versions of all periods are listed"}
+  CAT-8.4: {checks: [data_versions, rows], note: "a state listing only some sources of the schema is admitted, and its data_versions show the listed ones"}
 model: pln-partial-state
 security_context: analyst.json
 query:

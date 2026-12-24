@@ -1,5 +1,7 @@
 id: e3-partial-dimension-reachability-001
 rules: [E3-3.5]
+asserts:
+  E3-3.5: {checks: [error, location], note: "dimension datasets must be reachable from every metric: E_PARTIAL_DIMENSION_REACHABILITY at /query/dimensions/0"}
 model: e3-reachability
 security_context: analyst.json
 query:

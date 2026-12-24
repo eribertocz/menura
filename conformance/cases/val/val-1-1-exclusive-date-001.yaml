@@ -1,5 +1,9 @@
 id: val-1-1-exclusive-date-001
 rules: [VAL-1.1, VAL-1.3, POP-3.5]
+asserts:
+  VAL-1.1: {checks: [sql_clickhouse, rows], note: "with an exclusive valid_to a row covers values before its end only, as the rows show"}
+  VAL-1.3: {checks: [sql_clickhouse, rows], note: "the last day of a row with an exclusive valid_to is the day before it, as the rows show"}
+  POP-3.5: {checks: [sql_clickhouse, rows], note: "values belong to their day in the query time zone and periods follow partial_period, as the rows show"}
 model: val-validity-range
 security_context: analyst.json
 query:

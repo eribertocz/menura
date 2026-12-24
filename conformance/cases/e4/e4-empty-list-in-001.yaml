@@ -1,5 +1,8 @@
 id: e4-empty-list-in-001
 rules: [E4-6.9a, E6-5.3]
+asserts:
+  E4-6.9a: {checks: [sql_clickhouse, rows], note: "over an empty list attribute IN is FALSE and NOT IN is TRUE whatever the value, NULL included"}
+  E6-5.3: {checks: [sql_clickhouse, rows], note: "list parameters are tested with IN (SELECT unnest(CAST($n AS T[]))), as the SQL shows"}
 model: slice
 security_context: analyst-empty.json
 query:

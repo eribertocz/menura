@@ -1,5 +1,7 @@
 id: mdl-2-6-0-1-1-common-007
 rules: [MDL-2.6]
+asserts:
+  MDL-2.6: {checks: [sql, rows], note: "the vendor token MENURA or the accepted COMMON form carries the extension, and the query compiles"}
 model: slice
 security_context: manager.json
 query:

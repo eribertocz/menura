@@ -1,5 +1,8 @@
 id: e1-sql-depth-257-003
 rules: [E1-4.5, E1-4.11]
+asserts:
+  E1-4.5: {checks: [error, location], note: "a SQL text that does not parse, or is deeper than the bound, is EQRY-05 at /sql"}
+  E1-4.11: {checks: [error, location], note: "the SQL-form checks run in the E1-4.11 order, so the first failure is EQRY-05 at /sql"}
 model: e0-expression-depth
 security_context: analyst.json
 query:

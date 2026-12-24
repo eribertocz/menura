@@ -1,5 +1,7 @@
 id: sample-runtime-error-001
 rules: [CS-2.5]
+asserts:
+  CS-2.5: {checks: [outcome, error], note: "a runtime-policy case expects outcome runtime_error with the runtime code RADD-03"}
 model: sample
 security_context: analyst.json
 query:

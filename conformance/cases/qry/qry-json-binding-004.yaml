@@ -1,5 +1,8 @@
 id: qry-json-binding-004
 rules: [QRY-8.5, E2-5]
+asserts:
+  QRY-8.5: {checks: [error, location], note: "a SQL-form query compiled with result_binding json is E_INVALID_QUERY at /sql"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E_INVALID_QUERY at /sql"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

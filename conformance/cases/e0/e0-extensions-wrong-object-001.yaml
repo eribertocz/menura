@@ -1,5 +1,8 @@
 id: e0-extensions-wrong-object-001
 rules: [E0C-2.3, E0C-05]
+asserts:
+  E0C-2.3: {checks: [error], note: "an extension key on an object type it is not valid for is E0C-05"}
+  E0C-05: {checks: [error], note: "E0C-05 is the first error, its condition: extension key on the wrong object type"}
 model: e0-extensions-wrong-object-001
 expect:
   outcome: load_error

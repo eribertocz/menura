@@ -1,5 +1,7 @@
 id: biz-3-7-translated-synonyms-001
 rules: [BIZ-3.7]
+asserts:
+  BIZ-3.7: {checks: [document], note: "translated synonyms that repeat the base ai_context synonyms are accepted as translations, not base synonyms"}
 model: sid-biz-full
 expect:
   outcome: integrity_checks

@@ -1,5 +1,12 @@
 id: e0-additivity-relaxes-001
 rules: [ADD-2.2, ADD-5.1.8, E0G-4.1, E0G-4.3, E0G-01, W0G-01]
+asserts:
+  ADD-2.2: {checks: [error, warnings], note: "a declaration that would relax the deduced behavior is refused: the metric is unusable (W0G-01) and querying it gives E0G-01"}
+  ADD-5.1.8: {checks: [error, warnings], note: "E0G-4.1 or E0G-4.2 is checked in E0.g on a classified base metric: the metric is unusable (W0G-01) and the query gives E0G-01"}
+  E0G-4.1: {checks: [error, warnings], note: "a declaration that relaxes the deduced class is E0G-01, making the metric unusable (W0G-01)"}
+  E0G-4.3: {checks: [error, warnings], note: "the declaration validated by E0.c is checked in E0.g, which reports W0G-01 and the query code E0G-01"}
+  E0G-01: {checks: [error], note: "E0G-01 is the first error, the code of the condition this case sets up"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-additivity-conflicts
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

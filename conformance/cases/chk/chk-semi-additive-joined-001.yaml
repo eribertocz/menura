@@ -1,5 +1,7 @@
 id: chk-semi-additive-joined-001
 rules: [CHK-6.5a]
+asserts:
+  CHK-6.5a: {checks: [document], note: "a semi-additive metric whose over or entity is on a joined dataset gets no semi_additive check, and the other checks remain"}
 model: chk-semi-additive-joined
 expect:
   outcome: "integrity_checks"

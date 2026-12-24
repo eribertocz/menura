@@ -1,5 +1,8 @@
 id: cat-state-valid-001
-rules: [CAT-2.1, CAT-4.2, CAT-8.9]
+rules: [CAT-2.1, CAT-8.9]
+asserts:
+  CAT-2.1: {checks: [rows], note: "a state document with its own document_id beside the schema document is admitted and the plan compiles and runs"}
+  CAT-8.9: {checks: [rows], note: "a state whose partitions list every period with data is admitted and the plan runs"}
 model: cat-state-valid-001
 security_context: analyst.json
 query:

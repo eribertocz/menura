@@ -1,5 +1,9 @@
 id: win-window-cycle-001
 rules: [WIN-8.1.2, DER-5.1.4, E0C-34]
+asserts:
+  WIN-8.1.2: {checks: [error], note: "the window's edge to its base closes a cycle: E0C-34"}
+  DER-5.1.4: {checks: [error], note: "a cycle in the metric graph is E0C-34"}
+  E0C-34: {checks: [error], note: "E0C-34 is the first error, its condition: dependency cycle; the message lists the full cycle (a → b → a)"}
 model: win-window-cycle
 expect:
   outcome: load_error

@@ -1,5 +1,8 @@
 id: e6-date-grain-001
 rules: [E6-5.2, QRY-4.1]
+asserts:
+  E6-5.2: {checks: [sql_clickhouse, rows], note: "time grains use date_trunc in the query time zone, as the SQL and rows show"}
+  QRY-4.1: {checks: [sql_clickhouse, rows], note: "the time grain truncates the time dimension, as the rows show"}
 model: slice
 security_context: auditor.json
 query:

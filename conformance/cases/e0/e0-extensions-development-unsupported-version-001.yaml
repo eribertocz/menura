@@ -1,5 +1,10 @@
 id: e0-extensions-development-unsupported-version-001
 rules: [MDL-2.4, E0C-2.1, E0C-2.8, E0C-01]
+asserts:
+  MDL-2.4: {checks: [outcome], note: "the development-line entry nonportable_extensions is read under ossie_format development, reaching outcome load_error"}
+  E0C-2.1: {checks: [error], note: "a data.version other than the integer 1 is E0C-01"}
+  E0C-2.8: {checks: [error], note: "development-format data is read as the JSON value it represents and the E0C rules apply, giving E0C-01"}
+  E0C-01: {checks: [error], note: "E0C-01 is the first error, its condition: data.version missing, or not the integer 1"}
 model: e0-extensions-development-unsupported-version-001
 load_options: {ossie_format: development}
 expect:
