@@ -14,7 +14,7 @@ use menura_contracts::types::common::Grain;
 use menura_representations::logical_plan::{Operation, PlanNode, ToDateGrains, ToDateRange};
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::{Dialect, ToDateSeries};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -63,7 +63,7 @@ impl<'input> StepWriter<'input> {
             conditions.push(self.overlaps(*range, grains.query, &series.start));
         }
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: format!("{} AS {ROWS}", written.name),
             clauses: vec![series.join, format!("WHERE {}", conditions.join(" AND "))],
         })

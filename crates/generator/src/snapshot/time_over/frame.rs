@@ -3,6 +3,7 @@
 use menura_contracts::types::common::Grain;
 use menura_representations::logical_plan::{PlanNode, SnapshotRule, TimeSnapshot};
 
+use crate::body::SelectItem;
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -100,6 +101,14 @@ pub(super) fn qualified(alias: &str, columns: &[String]) -> Vec<String> {
     columns
         .iter()
         .map(|column| format!("{alias}.{column}"))
+        .collect()
+}
+
+/// Each of `columns` of the relation `alias`, as a select item.
+pub(super) fn column_items(alias: &str, columns: &[String]) -> Vec<SelectItem> {
+    columns
+        .iter()
+        .map(|column| SelectItem::column(alias, column))
         .collect()
 }
 

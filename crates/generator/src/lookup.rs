@@ -12,7 +12,7 @@
 
 use menura_representations::logical_plan::{LookupColumn, LookupKey, Operation, PlanNode};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -67,7 +67,7 @@ impl<'input> StepWriter<'input> {
         }
         let condition = match_condition(self.dialect(), node, result, value, mapping)?;
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: format!("{result_name} AS {RESULT}"),
             clauses: vec![format!("LEFT JOIN {present} AS {CONTEXT} ON {condition}")],
         })

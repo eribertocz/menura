@@ -1,14 +1,59 @@
 //! The text of one `SELECT` and of the whole statement, in the fixed format of E6-4.9:
 //! keywords in upper case, one clause per line, two-space indentation, no trailing spaces.
-//! The dialect writes each select item and the lines that end the statement.
+//! The dialect writes each column item and the lines that end the statement.
 
 use crate::dialect::Dialect;
+
+/// One select item, kept structured until the statement is printed, so that no dialect reads
+/// SQL text back (E6-7.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum SelectItem {
+    /// The column `column` of the relation `relation` of the `FROM`, read under its own name:
+    /// both are quoted identifiers.
+    Column {
+        /// The quoted name of the relation.
+        relation: String,
+        /// The quoted name of the column.
+        column: String,
+    },
+    /// Any other item, written as it is.
+    Text(String),
+}
+
+impl SelectItem {
+    /// The column `column` of the relation `relation`, both quoted identifiers.
+    pub(crate) fn column(relation: &str, column: &str) -> Self {
+        Self::Column {
+            relation: relation.to_owned(),
+            column: column.to_owned(),
+        }
+    }
+
+    /// The text of the item as `dialect` writes it.
+    fn written(&self, dialect: &dyn Dialect) -> String {
+        match self {
+            Self::Column { relation, column } => dialect.select_column(relation, column),
+            Self::Text(text) => text.clone(),
+        }
+    }
+}
+
+impl From<String> for SelectItem {
+    fn from(text: String) -> Self {
+        Self::Text(text)
+    }
+}
+
+/// `items` as select items written as they are.
+pub(crate) fn text_items(items: Vec<String>) -> Vec<SelectItem> {
+    items.into_iter().map(SelectItem::Text).collect()
+}
 
 /// One `SELECT`: its items, its `FROM` and its further clauses, in order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct SelectBody {
     /// The select items, in order.
-    pub(crate) items: Vec<String>,
+    pub(crate) items: Vec<SelectItem>,
     /// The text after `FROM`.
     pub(crate) from: String,
     /// The clauses after `FROM`, in order, each on its own line (`WHERE …`, `LIMIT …`).
@@ -25,7 +70,7 @@ impl SelectBody {
         let last = self.items.len().saturating_sub(1);
         for (index, item) in self.items.iter().enumerate() {
             let separator = if index == last { "" } else { "," };
-            let item = dialect.select_item(item);
+            let item = item.written(dialect);
             lines.push(format!("{indent}{INDENT}{item}{separator}"));
         }
         match self.from.rsplit_once('\n') {

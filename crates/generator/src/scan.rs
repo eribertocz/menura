@@ -5,7 +5,7 @@ use menura_model::internal_model::{Dataset, NormalizedName};
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::{Source, classify_source, quote, source_sql};
@@ -71,7 +71,7 @@ impl<'input> StepWriter<'input> {
             items.push(empty_scan_item(&prefix));
         }
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: source_sql(&source),
             clauses: Vec::new(),
         })

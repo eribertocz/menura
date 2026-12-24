@@ -4,9 +4,9 @@
 use menura_model::internal_model::NullHandling;
 use menura_representations::logical_plan::PlanNode;
 
-use super::frame::{EXPECTED, Frame, PERIOD, equalities, qualified};
+use super::frame::{EXPECTED, Frame, PERIOD, column_items, equalities};
 use super::reads_unexpected;
-use crate::body::SelectBody;
+use crate::body::{SelectBody, SelectItem, text_items};
 use crate::dialect::Dialect;
 use crate::error::GenerateError;
 use crate::expression::Columns;
@@ -54,7 +54,7 @@ impl<'input> StepWriter<'input> {
             clauses.push(format!("HAVING {}", known.join(" AND ")));
         }
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: source_name.to_owned(),
             clauses,
         })
@@ -65,9 +65,9 @@ impl<'input> StepWriter<'input> {
 /// `error`, the rows stay as they are: the condition is raised by the reduction.
 pub(super) fn checked(dialect: &dyn Dialect, frame: &Frame<'_>, values: &str) -> SelectBody {
     let rule = frame.rule;
-    let mut items = qualified(VALUE, &frame.keys);
-    items.extend(qualified(VALUE, &frame.entity));
-    items.push(format!("{VALUE}.{PERIOD}"));
+    let mut items = column_items(VALUE, &frame.keys);
+    items.extend(column_items(VALUE, &frame.entity));
+    items.push(SelectItem::column(VALUE, PERIOD));
     let nulls = match rule.nulls {
         NullHandling::Zero => NullHandling::Zero,
         NullHandling::Keep | NullHandling::AsMissing | NullHandling::Error => NullHandling::Keep,
@@ -75,10 +75,10 @@ pub(super) fn checked(dialect: &dyn Dialect, frame: &Frame<'_>, values: &str) ->
     let mut conditions = Vec::new();
     for component in &frame.components {
         let value = format!("{VALUE}.{component}");
-        items.push(format!(
+        items.push(SelectItem::Text(format!(
             "{} AS {component}",
             handle_null(dialect, &value, nulls, &rule.metric)
-        ));
+        )));
         if rule.nulls == NullHandling::AsMissing {
             conditions.push(format!("{value} IS NOT NULL"));
         }

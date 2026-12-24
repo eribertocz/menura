@@ -7,7 +7,7 @@ use menura_contracts::types::common::Grain;
 use menura_representations::logical_plan::{Operation, PlanNode, PopulationRule};
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::condition_join::condition_join;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
@@ -65,7 +65,7 @@ impl<'input> StepWriter<'input> {
                 let condition =
                     self.expression(node, Columns::Input(inputs.input.schema()), condition)?;
                 let required = SelectBody {
-                    items: pass_through(inputs.input, inputs.input.schema())?,
+                    items: text_items(pass_through(inputs.input, inputs.input.schema())?),
                     from: input.name,
                     clauses: vec![format!("WHERE {condition}")],
                 };
@@ -84,7 +84,7 @@ impl<'input> StepWriter<'input> {
             inputs.grain,
         )?;
         let body = SelectBody {
-            items: output_items(node, inputs.rule, &period)?,
+            items: text_items(output_items(node, inputs.rule, &period)?),
             from: format!("{rows} AS {ROW}"),
             clauses: condition_join(
                 self.dialect(),

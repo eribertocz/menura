@@ -10,7 +10,7 @@ use menura_model::expression::{BinaryOperator, Expression};
 use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode, SchemaColumn};
 use menura_representations::query_tree::RelationJoinKind;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
@@ -66,7 +66,7 @@ impl<'input> StepWriter<'input> {
             (_, None) => return Err(error(InvariantViolation::JoinWithoutKeys, node)),
         };
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: left_step.name,
             clauses,
         })

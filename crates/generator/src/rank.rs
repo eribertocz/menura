@@ -7,7 +7,7 @@
 use menura_contracts::types::query::{Direction, NullsOrder};
 use menura_representations::logical_plan::{OutputSchema, PlanNode, RankColumn, SortItem};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -46,7 +46,7 @@ impl<'input> StepWriter<'input> {
             items.push(format!("{value} AS {}", quote(ranking.name.as_str())));
         }
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: written.name,
             clauses: Vec::new(),
         })

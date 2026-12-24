@@ -11,10 +11,6 @@ use crate::types::physical_type;
 use crate::values::text_sql;
 
 impl DialectStatements for DuckDb {
-    fn select_item(&self, item: &str) -> String {
-        item.to_owned()
-    }
-
     /// `error('message')`: the runtime error, raised only on the rows that compute it, so the
     /// condition is the caller's `CASE` (E6-4.6a, E6-4.6b).
     fn raise(&self, _condition: &str, message: &str) -> String {
@@ -125,6 +121,14 @@ mod tests {
 
     fn raised(condition: AdditivityCondition, metric: &str) -> String {
         condition.raise_sql(&DuckDb, &NormalizedName::new(metric), "TRUE")
+    }
+
+    #[test]
+    fn e6_4_9_a_column_item_keeps_the_name_duckdb_gives_it() {
+        assert_eq!(
+            DuckDb.select_column("\"menura_row\"", "\"ORDER_ID\""),
+            "\"menura_row\".\"ORDER_ID\""
+        );
     }
 
     #[test]

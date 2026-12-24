@@ -8,7 +8,7 @@ use menura_representations::logical_plan::{
 };
 use menura_representations::names::ColumnPrefix;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::{Columns, Environment, ExpressionWriter};
@@ -228,7 +228,7 @@ impl<'input> StepWriter<'input> {
             vec![format!("GROUP BY {}", ordinals.join(", "))]
         };
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: written.name,
             clauses,
         })
@@ -261,7 +261,7 @@ impl<'input> StepWriter<'input> {
             items.push(format!("{value} AS {}", quote(named.name.as_str())));
         }
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: written.name,
             clauses: Vec::new(),
         })

@@ -17,7 +17,7 @@ use menura_model::internal_model::{InternalModel, NormalizedName};
 use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::names::ColumnName;
 
-use crate::body::{SelectBody, statement};
+use crate::body::{SelectBody, statement, text_items};
 use crate::catalog_index::CatalogView;
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -71,7 +71,7 @@ pub fn generate_check_sql(
     let mut writer = StepWriter::new(&environment);
     let written = writer.write(plan)?;
     let last = SelectBody {
-        items: pass_through(plan, plan.schema())?,
+        items: text_items(pass_through(plan, plan.schema())?),
         from: written.name,
         clauses: written.ordering.into_iter().collect(),
     };

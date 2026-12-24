@@ -10,7 +10,7 @@
 use menura_contracts::types::common::LogicalType;
 use menura_representations::logical_plan::{JoinKind, OutputSchema, PlanNode, SchemaColumn};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, SelectItem, text_items};
 use crate::coverage::{CoverageSide, coverage_conditions};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -67,7 +67,7 @@ impl<'input> StepWriter<'input> {
             JoinKind::Inner => format!("WHERE {} = 1", added.covers),
         };
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: ranked,
             clauses: vec![kept],
         })
@@ -80,7 +80,7 @@ impl<'input> StepWriter<'input> {
         self.push_step(
             "rows",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: left_step.to_owned(),
                 clauses: Vec::new(),
             },
@@ -118,11 +118,11 @@ impl<'input> StepWriter<'input> {
             },
         )?;
         let mut items = joined_columns(left, right, added);
-        items.push(format!(
+        items.push(SelectItem::Text(format!(
             "CASE WHEN {} THEN 1 ELSE 0 END AS {}",
             covering.join(" AND "),
             added.covers
-        ));
+        )));
         Ok(self.push_step(
             "versions",
             SelectBody {
@@ -155,7 +155,7 @@ impl<'input> StepWriter<'input> {
         self.push_step(
             "covered",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: joined.to_owned(),
                 clauses: Vec::new(),
             },
@@ -197,15 +197,15 @@ fn temporal_item(
 
 /// The columns of the joined step: those of the numbered left row with its number, then those
 /// of the version.
-fn joined_columns(left: &OutputSchema, right: &OutputSchema, added: &Added) -> Vec<String> {
+fn joined_columns(left: &OutputSchema, right: &OutputSchema, added: &Added) -> Vec<SelectItem> {
     quoted(left)
         .iter()
         .chain([&added.row])
-        .map(|column| format!("{ROW}.{column}"))
+        .map(|column| SelectItem::column(ROW, column))
         .chain(
             quoted(right)
                 .iter()
-                .map(|column| format!("{VERSION}.{column}")),
+                .map(|column| SelectItem::column(VERSION, column)),
         )
         .collect()
 }

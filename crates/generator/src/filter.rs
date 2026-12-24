@@ -5,7 +5,7 @@
 use menura_model::expression::Expression;
 use menura_representations::logical_plan::{Operation, PlanNode};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::GenerateError;
 use crate::expression::Columns;
 use crate::steps::{StepWriter, carried_through, pass_through};
@@ -43,7 +43,7 @@ impl<'input> StepWriter<'input> {
         self.parameters.finish_trace();
         let condition = condition?;
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: written.name,
             clauses: vec![format!("WHERE {condition}")],
         })

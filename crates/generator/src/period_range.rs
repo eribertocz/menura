@@ -5,7 +5,7 @@ use menura_contracts::types::descriptions::Binding;
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::steps::{StepWriter, error, pass_through};
@@ -35,7 +35,7 @@ impl<'input> StepWriter<'input> {
         let from = dialect.placeholder(self.parameters.bind_slot(Binding::PeriodFrom), &text);
         let to = dialect.placeholder(self.parameters.bind_slot(Binding::PeriodTo), &text);
         Ok(SelectBody {
-            items: pass_through(node, input.schema())?,
+            items: text_items(pass_through(node, input.schema())?),
             from: written.name,
             clauses: vec![format!(
                 "WHERE {day} >= {} AND {day} <= {}",

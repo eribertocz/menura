@@ -6,7 +6,7 @@ use menura_representations::logical_plan::SnapshotMissing;
 
 use super::frame::{EXPECTED, Frame, PERIOD, UNIT, equalities, qualified, truncated};
 use super::per_entity_edge;
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::Dialect;
 use crate::snapshot::group_by;
 use crate::steps::StepWriter;
@@ -39,7 +39,7 @@ impl StepWriter<'_> {
         }
         let present = SelectBody {
             clauses: group_by(present.len()),
-            items: present,
+            items: text_items(present),
             from: checked.to_owned(),
         };
         let present = self.push_step("present", present);
@@ -69,7 +69,7 @@ fn expected_items(frame: &Frame<'_>) -> Vec<String> {
 fn all_missing(frame: &Frame<'_>, present: &str) -> SelectBody {
     let entity = equalities(PRESENT, &frame.entity, EXPECTED, &frame.expected_entity);
     SelectBody {
-        items: expected_items(frame),
+        items: text_items(expected_items(frame)),
         from: format!("{} AS {EXPECTED}", frame.expected),
         clauses: vec![
             format!(
@@ -96,7 +96,7 @@ fn edges(
     let grouped = items.len();
     items.push(format!("{function}({column}) AS {PERIOD}"));
     SelectBody {
-        items,
+        items: text_items(items),
         from: periods.clone(),
         clauses: group_by(grouped),
     }
@@ -111,7 +111,7 @@ fn edge_missing(frame: &Frame<'_>, present: &str, edges: &str, has_unit: bool) -
         entity
     };
     SelectBody {
-        items: expected_items(frame),
+        items: text_items(expected_items(frame)),
         from: format!("{} AS {EXPECTED}", frame.expected),
         clauses: vec![
             format!(

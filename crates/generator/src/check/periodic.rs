@@ -8,7 +8,7 @@ use menura_representations::names::ColumnName;
 use super::sql::{
     aliased, all_not_null, column, column_names, expect_names, known_columns, ordinals, synthesized,
 };
-use crate::body::SelectBody;
+use crate::body::{SelectBody, SelectItem, text_items};
 use crate::error::GenerateError;
 use crate::population::membership::column_type;
 use crate::steps::{StepWriter, pass_through};
@@ -38,7 +38,7 @@ impl<'input> StepWriter<'input> {
             items: values
                 .iter()
                 .zip(&check.result_columns)
-                .map(|(value, name)| aliased(value, name))
+                .map(|(value, name)| SelectItem::Text(aliased(value, name)))
                 .collect(),
             from: periods,
             clauses: vec![
@@ -64,7 +64,7 @@ impl<'input> StepWriter<'input> {
         Ok(self.push_step(
             "periods",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: written.name,
                 clauses: Vec::new(),
             },

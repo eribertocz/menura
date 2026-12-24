@@ -10,8 +10,11 @@ use crate::error::GenerateError;
 
 /// How a dialect writes the parts of a statement that are not expressions of the query.
 pub trait DialectStatements {
-    /// The select item `item`, `value AS "name"` or a bare value, as the dialect writes it.
-    fn select_item(&self, item: &str) -> String;
+    /// The select item that reads the column `column` of the relation `relation` of the
+    /// `FROM` under its own name, both quoted identifiers: `relation.column` by default.
+    fn select_column(&self, relation: &str, column: &str) -> String {
+        format!("{relation}.{column}")
+    }
 
     /// The lines after the last clause of the statement, such as its settings; none by
     /// default.

@@ -13,7 +13,7 @@ use menura_representations::logical_plan::{
     JoinCondition, OutputSchema, PlanNode, TemporalCoverage,
 };
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, SelectItem, text_items};
 use crate::coverage::{CoverageSide, coverage_conditions};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -101,7 +101,7 @@ impl<'input> StepWriter<'input> {
         self.push_step(
             "rows",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: input.to_owned(),
                 clauses: Vec::new(),
             },
@@ -131,7 +131,7 @@ impl<'input> StepWriter<'input> {
         let ranked = self.push_step(
             "covered",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: joined,
                 clauses: Vec::new(),
             },
@@ -141,7 +141,7 @@ impl<'input> StepWriter<'input> {
         Ok(self.push_step(
             "counted",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: ranked,
                 clauses: vec![format!("WHERE {} = 1", added.rank)],
             },
@@ -174,16 +174,16 @@ impl<'input> StepWriter<'input> {
             },
         )?;
         let keys = key_conditions(dialect, node, semi_join.on, schema, counted.versions_schema)?;
-        let mut items: Vec<String> = counted
+        let mut items: Vec<SelectItem> = counted
             .carried
             .iter()
-            .map(|column| format!("{ROW}.{column}"))
+            .map(|column| SelectItem::column(ROW, column))
             .collect();
-        items.push(format!(
+        items.push(SelectItem::Text(format!(
             "CASE WHEN {} THEN 1 ELSE 0 END AS {}",
             conditions.join(" AND "),
             added.covers
-        ));
+        )));
         Ok(self.push_step(
             "versions",
             SelectBody {
@@ -227,7 +227,7 @@ fn quoted(schema: &OutputSchema) -> Vec<String> {
 /// version and as many visible covering versions.
 fn kept_rows(columns: Vec<String>, counted: String, added: &Added) -> SelectBody {
     SelectBody {
-        items: columns,
+        items: text_items(columns),
         from: counted,
         clauses: vec![format!(
             "WHERE {related} >= 1 AND {related} = {visible}",

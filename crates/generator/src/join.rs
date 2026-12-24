@@ -6,7 +6,7 @@ use menura_representations::logical_plan::{
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::coverage::{CoverageSide, coverage_conditions};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -116,7 +116,7 @@ impl<'input> StepWriter<'input> {
             JoinKind::Inner => "INNER JOIN",
         };
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: left_step.name,
             clauses: vec![format!(
                 "{keyword} {} ON {}",

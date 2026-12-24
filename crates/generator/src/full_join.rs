@@ -4,7 +4,7 @@
 use menura_representations::logical_plan::{JoinCondition, OutputSchema, PlanNode};
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
 use crate::join_keys::{KeySide, null_safe_key_equality};
@@ -51,7 +51,7 @@ impl<'input> StepWriter<'input> {
             .collect::<Vec<_>>()
             .join(" AND ");
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: left_step.name,
             clauses: vec![format!(
                 "FULL OUTER JOIN {} ON {condition}",

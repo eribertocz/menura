@@ -4,7 +4,7 @@ use menura_model::expression::Expression;
 use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
@@ -55,7 +55,7 @@ impl<'input> StepWriter<'input> {
             partition.join(", ")
         ));
         Ok(SelectBody {
-            items: carried_through(node, input.schema(), &self.carried)?,
+            items: text_items(carried_through(node, input.schema(), &self.carried)?),
             from: written.name,
             clauses,
         })

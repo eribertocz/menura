@@ -4,8 +4,8 @@
 use menura_model::internal_model::{NullHandling, StaleHandling};
 use menura_representations::logical_plan::{PlanNode, SnapshotMissing};
 
-use super::frame::{Frame, PERIOD, STALE, equalities, qualified, truncated};
-use crate::body::SelectBody;
+use super::frame::{Frame, PERIOD, STALE, column_items, equalities, qualified, truncated};
+use crate::body::{SelectBody, SelectItem, text_items};
 use crate::condition_join::join_with_condition;
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -71,7 +71,7 @@ impl<'input> StepWriter<'input> {
         let day = self.day_sql(node, added, &period, &period_type)?;
         items.push(format!("{day} AS {PERIOD}"));
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: name.to_owned(),
             clauses: Vec::new(),
         })
@@ -89,9 +89,9 @@ impl<'input> StepWriter<'input> {
         on_stale: StaleHandling,
     ) -> Result<SelectBody, GenerateError> {
         let mut items = self.pair_keys(frame, MISSING)?;
-        items.extend(qualified(FILL, &frame.entity));
-        items.push(format!("{MISSING}.{PERIOD}"));
-        items.extend(qualified(FILL, &frame.components));
+        items.extend(column_items(FILL, &frame.entity));
+        items.push(SelectItem::column(MISSING, PERIOD));
+        items.extend(column_items(FILL, &frame.components));
         let age = self.dialect().periods_between(
             frame.time.grain,
             &format!("{FILL}.{PERIOD}"),
@@ -105,7 +105,7 @@ impl<'input> StepWriter<'input> {
         let latest = match on_stale {
             StaleHandling::Exclude => format!("{rank} AND {age} <= {limit}"),
             StaleHandling::Error => {
-                items.push(format!("{age} > {limit} AS {STALE}"));
+                items.push(SelectItem::Text(format!("{age} > {limit} AS {STALE}")));
                 rank
             }
         };
@@ -130,16 +130,16 @@ impl<'input> StepWriter<'input> {
         &mut self,
         frame: &Frame<'input>,
         pair: &str,
-    ) -> Result<Vec<String>, GenerateError> {
+    ) -> Result<Vec<SelectItem>, GenerateError> {
         let mut items = Vec::new();
         for (key, name) in frame.rule.keys.iter().zip(&frame.keys) {
             match &frame.time.unit {
                 Some(unit) if unit.column == key.name => {
                     let start = truncated(self.dialect(), &format!("{pair}.{PERIOD}"), unit.grain);
                     let value = self.unit_value(frame, &start, key.name.as_str())?;
-                    items.push(format!("{value} AS {name}"));
+                    items.push(SelectItem::Text(format!("{value} AS {name}")));
                 }
-                _ => items.push(format!("{FILL}.{name}")),
+                _ => items.push(SelectItem::column(FILL, name)),
             }
         }
         Ok(items)
@@ -173,15 +173,15 @@ fn zero_values(
     missing: &str,
     added: &str,
 ) -> Result<SelectBody, GenerateError> {
-    let mut items = qualified(FILL, &frame.keys);
-    items.extend(qualified(FILL, &frame.entity));
-    items.push(format!("{FILL}.{PERIOD}"));
+    let mut items = column_items(FILL, &frame.keys);
+    items.extend(column_items(FILL, &frame.entity));
+    items.push(SelectItem::column(FILL, PERIOD));
     for component in &frame.rule.components {
         let zero = cast_column(dialect, frame.node, component.name.as_str(), "0")?;
-        items.push(format!(
+        items.push(SelectItem::Text(format!(
             "{zero} AS {}",
             crate::identifiers::quote(component.name.as_str())
-        ));
+        )));
     }
     let entity = equalities(FILL, &frame.entity, MISSING, &frame.entity);
     Ok(SelectBody {

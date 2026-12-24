@@ -92,7 +92,7 @@ use menura_representations::catalog_index::CatalogIndex;
 use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
-use crate::body::{SelectBody, statement};
+use crate::body::{SelectBody, statement, text_items};
 use crate::catalog_index::CatalogView;
 use crate::steps::StepWriter;
 
@@ -150,7 +150,7 @@ pub fn generate_sql(
     let written = writer.write(plan)?;
     let result_schema = result_schema::result_schema(dialect, plan, query)?;
     let last = SelectBody {
-        items: result_schema::output_items(plan, query),
+        items: text_items(result_schema::output_items(plan, query)),
         from: written.name,
         clauses: written.ordering.into_iter().collect(),
     };

@@ -8,7 +8,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_representations::names::ColumnName;
 
 use super::sql::{aliased, column, column_names, synthesized};
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::condition_join::condition_join;
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -40,7 +40,7 @@ impl<'input> StepWriter<'input> {
         let covered = self.push_step(
             "covered",
             SelectBody {
-                items: vec![aliased(&column(Some(ROW), &row), &row)],
+                items: text_items(vec![aliased(&column(Some(ROW), &row), &row)]),
                 from: format!("{numbered} AS {ROW}"),
                 clauses: condition_join(
                     self.dialect(),
@@ -60,7 +60,7 @@ impl<'input> StepWriter<'input> {
             .collect::<Result<Vec<_>, _>>()?;
         let row = column(None, &row);
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: numbered,
             clauses: vec![format!("WHERE {row} NOT IN (SELECT {row} FROM {covered})")],
         })
@@ -86,7 +86,7 @@ impl<'input> StepWriter<'input> {
         Ok(self.push_step(
             "rows",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: written.to_owned(),
                 clauses: Vec::new(),
             },

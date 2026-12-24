@@ -11,7 +11,7 @@ use menura_representations::logical_plan::SnapshotMissing;
 use super::frame::{EXPECTED, Frame, PERIOD, STALE, VIOLATION};
 use super::values::{VALUE, expected_join};
 use crate::additivity_error::AdditivityCondition;
-use crate::body::{SelectBody, union_all};
+use crate::body::{SelectBody, text_items, union_all};
 use crate::dialect::Dialect;
 use crate::error::GenerateError;
 use crate::snapshot::group_by;
@@ -89,7 +89,7 @@ impl StepWriter<'_> {
         let grouped = items.len();
         items.push(format!("{function}({PERIOD}) AS {PERIOD}"));
         let selected = SelectBody {
-            items,
+            items: text_items(items),
             from: values.to_owned(),
             clauses: group_by(grouped),
         };
@@ -109,7 +109,7 @@ impl StepWriter<'_> {
             format!("{CANDIDATE}.{name}")
         })?);
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: format!("{candidates} AS {CANDIDATE}"),
             clauses: vec![format!(
                 "JOIN {selected} AS {SELECTED} ON {}",
@@ -122,7 +122,7 @@ impl StepWriter<'_> {
 /// `SELECT columns FROM from`.
 fn select(columns: &[String], from: &str) -> SelectBody {
     SelectBody {
-        items: columns.to_vec(),
+        items: text_items(columns.to_vec()),
         from: from.to_owned(),
         clauses: Vec::new(),
     }
@@ -192,7 +192,7 @@ fn combined(
         format!("{function}({name})")
     })?);
     Ok(SelectBody {
-        items,
+        items: text_items(items),
         from: candidates.to_owned(),
         clauses: group_by(grouped),
     })
@@ -210,7 +210,7 @@ fn per_entity(
     let mut items = grouping(dialect, frame, str::to_owned, false)?;
     items.extend(cast_components(dialect, frame, str::to_owned)?);
     Ok(SelectBody {
-        items,
+        items: text_items(items),
         from: candidates.to_owned(),
         clauses: vec![format!(
             "QUALIFY ROW_NUMBER() OVER (PARTITION BY {partition} ORDER BY {PERIOD} {direction} NULLS LAST) = 1"
@@ -231,7 +231,7 @@ fn violations(dialect: &dyn Dialect, frame: &Frame<'_>, steps: &Steps) -> Vec<Se
     }
     if frame.time.unexpected == UnexpectedHandling::Error {
         branches.push(SelectBody {
-            items: vec![text(AdditivityCondition::UnexpectedRow)],
+            items: text_items(vec![text(AdditivityCondition::UnexpectedRow)]),
             from: format!("{} AS {VALUE}", steps.values),
             clauses: vec![
                 expected_join(frame),
@@ -289,7 +289,7 @@ fn raise(
         );
     }
     Ok(SelectBody {
-        items,
+        items: text_items(items),
         from: violations.to_owned(),
         clauses: vec![format!("HAVING {first} IS NOT NULL")],
     })

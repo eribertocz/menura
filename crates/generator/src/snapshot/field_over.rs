@@ -7,7 +7,7 @@ use menura_representations::logical_plan::{PlanNode, SnapshotRule};
 
 use super::group_by;
 use super::nulls::handle_null;
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
@@ -47,7 +47,7 @@ impl<'input> StepWriter<'input> {
             ));
         }
         let values = SelectBody {
-            items,
+            items: text_items(items),
             from: written.name,
             clauses: group_by(grouped),
         };
@@ -69,7 +69,7 @@ impl<'input> StepWriter<'input> {
             items.push(format!("{value} AS {name}"));
         }
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: values,
             clauses: group_by(rule.keys.len() + rule.entity.len()),
         })

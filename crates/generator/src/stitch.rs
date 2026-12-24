@@ -11,7 +11,7 @@
 use menura_representations::logical_plan::{Operation, PlanNode, StitchColumn};
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -91,7 +91,7 @@ impl<'input> StepWriter<'input> {
             .map(|(index, name)| branch_join(self.dialect(), index, name, keys))
             .collect();
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from,
             clauses,
         })
@@ -120,7 +120,7 @@ pub(crate) fn present_rows(branch: &PlanNode, name: &str, presence: &str) -> Sel
         .collect();
     items.push(format!("TRUE AS {}", quote(presence)));
     SelectBody {
-        items,
+        items: text_items(items),
         from: name.to_owned(),
         clauses: Vec::new(),
     }
@@ -200,7 +200,7 @@ fn distinct_keys(
         clauses.push(format!("FROM {name}"));
     }
     Some(SelectBody {
-        items,
+        items: text_items(items),
         from: first.clone(),
         clauses,
     })

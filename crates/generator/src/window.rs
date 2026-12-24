@@ -15,7 +15,7 @@ use menura_representations::logical_plan::{
 };
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -65,7 +65,7 @@ impl<'input> StepWriter<'input> {
         let mut items = input_items(node, input, period)?;
         items.push(format!("{KEYS}.{key_name} AS {}", quote(period.as_str())));
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: format!("{} AS {ROWS}", written.name),
             clauses: vec![
                 format!(

@@ -3,7 +3,7 @@
 
 use menura_representations::logical_plan::{PlanNode, SortItem};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::GenerateError;
 use crate::steps::{Step, StepWriter, pass_through};
 use crate::typed_columns::sort_term;
@@ -24,7 +24,7 @@ impl<'input> StepWriter<'input> {
             .collect::<Result<Vec<_>, _>>()?;
         let ordering = format!("ORDER BY {}", terms.join(", "));
         let body = SelectBody {
-            items: pass_through(node, input.schema())?,
+            items: text_items(pass_through(node, input.schema())?),
             from: written.name,
             clauses: vec![ordering.clone()],
         };
@@ -43,7 +43,7 @@ impl<'input> StepWriter<'input> {
         let mut clauses: Vec<String> = written.ordering.iter().cloned().collect();
         clauses.push(format!("LIMIT {rows}"));
         let body = SelectBody {
-            items: pass_through(node, input.schema())?,
+            items: text_items(pass_through(node, input.schema())?),
             from: written.name,
             clauses,
         };

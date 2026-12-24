@@ -14,7 +14,7 @@ use menura_representations::logical_plan::{
 };
 use menura_representations::names::ColumnName;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, SelectItem, text_items};
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
 use crate::identifiers::quote;
@@ -158,7 +158,7 @@ fn kept_columns(
     dialect: &dyn Dialect,
     node: &PlanNode,
     input: &OutputSchema,
-) -> Result<Vec<String>, GenerateError> {
+) -> Result<Vec<SelectItem>, GenerateError> {
     if !dialect.keeps_names_through_star() {
         return node
             .schema()
@@ -166,7 +166,7 @@ fn kept_columns(
             .iter()
             .map(|column| {
                 if has_column(input, &column.name) {
-                    Ok(format!("{ROW}.{}", quote(column.name.as_str())))
+                    Ok(SelectItem::column(ROW, &quote(column.name.as_str())))
                 } else {
                     Err(error(InvariantViolation::UnknownColumn, node))
                 }
@@ -174,7 +174,7 @@ fn kept_columns(
             .collect();
     }
     if node.schema().is_shared_with(input) || node.schema() == input {
-        Ok(vec![format!("{ROW}.*")])
+        Ok(vec![SelectItem::Text(format!("{ROW}.*"))])
     } else {
         Err(error(InvariantViolation::UnknownColumn, node))
     }
@@ -195,7 +195,7 @@ fn key_counts(dialect: &dyn Dialect, on: &[JoinCondition], related: &str) -> Sel
         .collect();
     items.push(format!("{} AS {ROWS}", dialect.count_rows()));
     SelectBody {
-        items,
+        items: text_items(items),
         from: related.to_owned(),
         clauses: vec![format!("GROUP BY {}", groups.join(", "))],
     }

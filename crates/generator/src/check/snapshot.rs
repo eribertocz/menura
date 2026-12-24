@@ -8,7 +8,7 @@ use super::sql::{
     aliased, all_equal, all_not_null, column, expect_names, known_columns, ordinals, synthesized,
     violation,
 };
-use crate::body::{SelectBody, union_all};
+use crate::body::{SelectBody, text_items, union_all};
 use crate::condition_join::condition_join;
 use crate::dialect::Dialect;
 use crate::error::{GenerateError, InvariantViolation};
@@ -50,7 +50,7 @@ impl<'input> StepWriter<'input> {
         let seen = self.push_step(
             "seen",
             SelectBody {
-                items: pair_items(None, &snapshots),
+                items: text_items(pair_items(None, &snapshots)),
                 from: snapshots.step.clone(),
                 clauses: vec![format!("GROUP BY {}", ordinals(snapshots.entity.len() + 1))],
             },
@@ -102,7 +102,7 @@ impl<'input> StepWriter<'input> {
         let step = self.push_step(
             "snapshots",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: written.name,
                 clauses: vec![format!("WHERE {}", all_not_null(&present))],
             },
@@ -126,8 +126,8 @@ impl<'input> StepWriter<'input> {
             "bounds",
             SelectBody {
                 items: vec![
-                    format!("{} AS {first}", dialect.minimum_or_null(&period)),
-                    format!("{} AS {last}", dialect.maximum_or_null(&period)),
+                    format!("{} AS {first}", dialect.minimum_or_null(&period)).into(),
+                    format!("{} AS {last}", dialect.maximum_or_null(&period)).into(),
                 ],
                 from: snapshots.step.clone(),
                 clauses: Vec::new(),
@@ -136,10 +136,9 @@ impl<'input> StepWriter<'input> {
         let starts = self.push_step(
             "starts",
             SelectBody {
-                items: vec![format!(
-                    "{} AS {start}",
-                    dialect.period_series(grain, first, last)
-                )],
+                items: vec![
+                    format!("{} AS {start}", dialect.period_series(grain, first, last)).into(),
+                ],
                 from: bounds,
                 clauses: Vec::new(),
             },
@@ -147,7 +146,10 @@ impl<'input> StepWriter<'input> {
         self.push_step(
             "series",
             SelectBody {
-                items: vec![aliased(&dialect.series_period(start), &snapshots.period)],
+                items: text_items(vec![aliased(
+                    &dialect.series_period(start),
+                    &snapshots.period,
+                )]),
                 from: starts,
                 clauses: Vec::new(),
             },
@@ -192,7 +194,7 @@ impl<'input> StepWriter<'input> {
         Ok(self.push_step(
             "expected",
             SelectBody {
-                items,
+                items: text_items(items),
                 from: format!("{rows} AS {ROW}"),
                 clauses: condition_join(
                     self.dialect(),
@@ -221,7 +223,7 @@ impl<'input> StepWriter<'input> {
         let condition =
             self.expression(population, Columns::Input(population.schema()), condition)?;
         let required = SelectBody {
-            items: pass_through(population, population.schema())?,
+            items: text_items(pass_through(population, population.schema())?),
             from: written.name,
             clauses: vec![format!("WHERE {condition}")],
         };
@@ -272,7 +274,7 @@ fn duplicate_body(
     let mut values = snapshots.entity.clone();
     values.push(column(None, &snapshots.period));
     SelectBody {
-        items: result_items(dialect, check, &values, "duplicate_snapshot"),
+        items: text_items(result_items(dialect, check, &values, "duplicate_snapshot")),
         from: snapshots.step.clone(),
         clauses: vec![
             format!("GROUP BY {}", ordinals(snapshots.entity.len() + 1)),
@@ -305,7 +307,7 @@ fn gap_body(
     let period = column(None, &snapshots.period);
     values.push(period.clone());
     Ok(SelectBody {
-        items: result_items(dialect, check, &values, "gap"),
+        items: text_items(result_items(dialect, check, &values, "gap")),
         from: series.to_owned(),
         clauses: vec![format!(
             "WHERE {period} NOT IN (SELECT {period} FROM {seen})"
@@ -335,7 +337,7 @@ fn absent_body(
     let values = qualified(present.1);
     let on = all_equal(&values, &qualified(absent.1));
     SelectBody {
-        items: result_items(dialect, check, &values, name),
+        items: text_items(result_items(dialect, check, &values, name)),
         from: format!("{} AS {}", present.0, present.1),
         clauses: vec![
             format!("LEFT JOIN {} AS {} ON {on}", absent.0, absent.1),

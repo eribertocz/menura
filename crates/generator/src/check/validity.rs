@@ -9,7 +9,7 @@ use super::sql::{
     aliased, all_equal, all_not_null, column, column_names, expect_names, known_columns,
     synthesized, violation,
 };
-use crate::body::{SelectBody, union_all};
+use crate::body::{SelectBody, text_items, union_all};
 use crate::condition_join::condition_join;
 use crate::dialect::Dialect;
 use crate::error::GenerateError;
@@ -106,7 +106,7 @@ impl<'input> StepWriter<'input> {
         let from = column(None, &columns.from);
         let to = column(None, &columns.to);
         let invalid = SelectBody {
-            items: items("invalid_interval"),
+            items: text_items(items("invalid_interval")),
             from: days.clone(),
             clauses: vec![format!(
                 "WHERE {from} IS NOT NULL AND {to} IS NOT NULL AND {from} {} {to}",
@@ -115,7 +115,7 @@ impl<'input> StepWriter<'input> {
         };
         let row = column(None, &columns.row);
         let overlap = SelectBody {
-            items: items("overlap"),
+            items: text_items(items("overlap")),
             from: days,
             clauses: vec![format!("WHERE {row} IN (SELECT {row} FROM {overlaps})")],
         };
@@ -163,7 +163,7 @@ impl<'input> StepWriter<'input> {
             &columns.row,
         ));
         let body = SelectBody {
-            items,
+            items: text_items(items),
             from: written.to_owned(),
             clauses: Vec::new(),
         };
@@ -199,7 +199,10 @@ fn overlaps_body(
     ];
     conditions.extend(range_conditions(columns));
     SelectBody {
-        items: vec![aliased(&column(Some(ROW), &columns.row), &columns.row)],
+        items: text_items(vec![aliased(
+            &column(Some(ROW), &columns.row),
+            &columns.row,
+        )]),
         from: format!("{days} AS {ROW}"),
         clauses: condition_join(
             dialect,

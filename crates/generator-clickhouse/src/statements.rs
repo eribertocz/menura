@@ -1,4 +1,4 @@
-//! The statement pieces of [`ClickHouse`]: select items named explicitly, the `SETTINGS`
+//! The statement pieces of [`ClickHouse`]: column items named explicitly, the `SETTINGS`
 //! clause, `throwIf`, the orderings of E6-7.14 and E6-7.15, null-safe equalities (E6-7.4),
 //! the aggregates the steps add, and the shapes `ClickHouse` cannot join or union on (E6-7).
 
@@ -19,8 +19,12 @@ use crate::types::physical_type;
 const INDENT: &str = "  ";
 
 impl DialectStatements for ClickHouse {
-    fn select_item(&self, item: &str) -> String {
-        named_item(item)
+    /// `"relation"."column" AS "column"`: `ClickHouse` may name a qualified column
+    /// `relation.column` across a join, so a step that reads it by `"column"` would not find
+    /// it; an explicit name keeps the output names of every step independent of that naming
+    /// (E6-7.1).
+    fn select_column(&self, relation: &str, column: &str) -> String {
+        format!("{relation}.{column} AS {column}")
     }
 
     /// The `SETTINGS` clause, one setting per line (E6-7.8, E6-4.9).
@@ -144,73 +148,22 @@ impl DialectStatements for ClickHouse {
     }
 }
 
-/// `item`, named explicitly when it is a qualified column `"alias"."column"` and nothing else:
-/// `"alias"."column" AS "column"`. `ClickHouse` may name such an item `alias.column` across a
-/// join, so a step that reads it by `"column"` would not find it; an explicit name keeps the
-/// output names of every step independent of that naming (E6-7.1).
-fn named_item(item: &str) -> String {
-    match qualified_column(item) {
-        Some(column) => format!("{item} AS {column}"),
-        None => item.to_owned(),
-    }
-}
-
-/// The quoted column of `item` when `item` is exactly `"alias"."column"`.
-fn qualified_column(item: &str) -> Option<&str> {
-    let (_, rest) = quoted_prefix(item)?;
-    let column = rest.strip_prefix('.')?;
-    let (column_length, rest) = quoted_prefix(column)?;
-    rest.is_empty().then_some(&column[..column_length])
-}
-
-/// The length of the quoted identifier that starts `text`, every inner double quote doubled
-/// (E6-7.1), and the text after it.
-fn quoted_prefix(text: &str) -> Option<(usize, &str)> {
-    let body = text.strip_prefix('"')?;
-    let mut characters = body.char_indices().peekable();
-    while let Some((index, character)) = characters.next() {
-        if character != '"' {
-            continue;
-        }
-        if characters.next_if(|(_, next)| *next == '"').is_none() {
-            let length = index + 2;
-            return Some((length, &text[length..]));
-        }
-    }
-    None
-}
-
 #[cfg(test)]
 mod tests {
     use menura_generator::DialectStatements;
 
-    use super::named_item;
     use crate::dialect::ClickHouse;
 
     #[test]
-    fn e6_7_1_a_qualified_column_is_selected_under_its_own_name() {
+    fn e6_7_1_a_column_item_is_selected_under_its_own_name() {
         assert_eq!(
-            named_item("\"menura_fill\".\"entity_1\""),
+            ClickHouse.select_column("\"menura_fill\"", "\"entity_1\""),
             "\"menura_fill\".\"entity_1\" AS \"entity_1\""
         );
         assert_eq!(
-            named_item("\"a\"\"b\".\"c.\"\"d\""),
+            ClickHouse.select_column("\"a\"\"b\"", "\"c.\"\"d\""),
             "\"a\"\"b\".\"c.\"\"d\" AS \"c.\"\"d\""
         );
-    }
-
-    #[test]
-    fn e6_7_1_other_items_keep_their_text() {
-        for item in [
-            "\"entity_1\"",
-            "\"menura_fill\".\"entity_1\" AS \"entity_1\"",
-            "\"menura_value\".\"x\" = \"menura_expected\".\"y\"",
-            "NULL AS \"entity_1\"",
-            "max(\"a\".\"b\")",
-            "\"a\".\"b\".\"c\"",
-        ] {
-            assert_eq!(named_item(item), item);
-        }
     }
 
     #[test]

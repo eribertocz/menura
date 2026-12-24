@@ -4,7 +4,7 @@
 use menura_model::expression::Expression;
 use menura_representations::logical_plan::{PlanNode, ShiftedRange};
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::GenerateError;
 use crate::expression::Columns;
 use crate::steps::{StepWriter, carried_through};
@@ -34,7 +34,7 @@ impl<'input> StepWriter<'input> {
             .write(&range.predicate())?;
         conditions.push(format!("({bounds})"));
         Ok(SelectBody {
-            items,
+            items: text_items(items),
             from: written.name,
             clauses: vec![format!("WHERE {}", conditions.join(" AND "))],
         })

@@ -6,7 +6,7 @@ use menura_model::expression::{DateValue, Expression, Literal};
 use menura_representations::logical_plan::{Operation, PeriodShift, PlanNode};
 use serde_json::Value;
 
-use crate::body::SelectBody;
+use crate::body::{SelectBody, text_items};
 use crate::error::{GenerateError, InvariantViolation};
 use crate::expression::Columns;
 use crate::identifiers::quote;
@@ -63,7 +63,7 @@ impl<'input> StepWriter<'input> {
             None => (self.date_parameter(from), self.date_parameter(to)),
         };
         Ok(SelectBody {
-            items: vec![format!("{value} AS {}", quote(column.name.as_str()))],
+            items: text_items(vec![format!("{value} AS {}", quote(column.name.as_str()))]),
             from: dialect.period_series_table(grain, &from, &to),
             clauses: Vec::new(),
         })
