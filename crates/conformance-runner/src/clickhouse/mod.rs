@@ -12,6 +12,7 @@
 mod case_check;
 mod check_parity;
 mod copy_check;
+mod generated;
 mod http;
 mod parameters;
 mod results;
@@ -25,6 +26,7 @@ use std::path::Path;
 use duckdb::Connection;
 use menura_core::Handle;
 
+pub(crate) use generated::rows_on_clickhouse;
 pub use server::ClickhouseServer;
 
 use crate::case::{Case, Outcome};
