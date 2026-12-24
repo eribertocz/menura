@@ -3,10 +3,10 @@
 
 use menura_model::expression::{Expression, ScalarFunction};
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The call of a conditional `function`, before the cast to its result type `result`.
     ///
     /// Each function is written by a step of its own, so that each level of a nested call

@@ -10,7 +10,6 @@
 mod needs;
 mod open_end;
 mod sources;
-pub(crate) mod walk;
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::{Dataset, InternalModel, TypedValue, ValueType};
@@ -21,9 +20,8 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::{Operation, PlanNode, VisitedNodes};
 use menura_representations::origin::{Origin, QueryLocation};
 
-use crate::error::GenerateError;
-use crate::relation_join::is_join_condition;
 use crate::types::is_inexpressible_value;
+use menura_generator::{GenerateError, is_join_condition};
 use menura_representations::query_tree::RelationJoinKind;
 use needs::{Needs, Scope, after_nanosecond_range, is_nanosecond_timestamp, outside_date32};
 use open_end::check_node_open_end;

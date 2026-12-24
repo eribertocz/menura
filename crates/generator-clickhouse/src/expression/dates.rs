@@ -5,10 +5,10 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{DateUnit, Expression, ExtractPart, ScalarFunction};
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// A part of a date or timestamp, or `TO_DATE` and `TO_TIMESTAMP`, before the cast to the
     /// result type.
     pub(super) fn date_function(

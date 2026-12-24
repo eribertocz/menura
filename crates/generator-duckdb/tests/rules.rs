@@ -65,7 +65,10 @@ fn e6_2_result_schema_follows_the_output_columns() {
 #[test]
 fn e6_2_a_result_schema_that_does_not_match_the_query_is_an_error() {
     let error = generate(&region_count(), &query(&["REGION"], &[])).unwrap_err();
-    assert_eq!(error.violation, InvariantViolation::ResultColumnMismatch);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::ResultColumnMismatch)
+    );
 }
 
 #[test]
@@ -118,7 +121,7 @@ fn e6_3_1_inconsistent_plans_are_internal_errors() {
     ];
     for (plan, violation) in cases {
         let error = generate(&plan, &query(&["REGION"], &[])).unwrap_err();
-        assert_eq!(error.violation, violation);
+        assert_eq!(error.violation(), Some(violation));
     }
 }
 

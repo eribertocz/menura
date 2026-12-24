@@ -9,7 +9,7 @@ mod support;
 use menura_contracts::types::common::LogicalType;
 use menura_contracts::types::compiled_plan::InputDocument;
 use menura_contracts::types::descriptions::{Binding, CheckParameter};
-use menura_generator_clickhouse::{GenerateError, generate_check_sql};
+use menura_generator_clickhouse::{ClickHouse, GenerateError, generate_check_sql};
 use menura_model::expression::DateValue;
 use menura_model::internal_model::{
     FieldPath, NormalizedName, OpenEnd, PartialPeriod, ValidToBound,
@@ -126,7 +126,7 @@ fn e6_7_12_a_field_without_time_zone_is_e6_01_at_its_dimension() {
             subject: Some("field:ORDERS.SHIPPED_AT".to_owned()),
         }
     );
-    let diagnostic = error.to_diagnostic().expect("a diagnostic");
+    let diagnostic = error.to_diagnostic(&ClickHouse).expect("a diagnostic");
     assert_eq!(diagnostic.code, "E6-01");
     assert!(
         diagnostic
@@ -189,7 +189,7 @@ fn e6_7_12_a_value_only_the_model_reads_is_e6_01_at_its_dataset() {
         }
     );
     let location = error
-        .to_diagnostic()
+        .to_diagnostic(&ClickHouse)
         .and_then(|diagnostic| diagnostic.location);
     assert_eq!(
         location.map(|location| location.document),

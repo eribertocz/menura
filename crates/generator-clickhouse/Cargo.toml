@@ -13,6 +13,7 @@ menura-model.workspace = true
 menura-expressions.workspace = true
 menura-representations.workspace = true
 menura-security.workspace = true
+menura-generator.workspace = true
 serde_json = "1"
 
 [lints]

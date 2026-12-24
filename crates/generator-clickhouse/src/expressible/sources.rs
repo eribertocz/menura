@@ -7,8 +7,8 @@ use menura_representations::logical_plan::{Operation, PlanNode, VisitedNodes};
 use menura_representations::origin::Origin;
 
 use super::post_order;
-use crate::error::GenerateError;
-use crate::identifiers::{Source, classify_source};
+use menura_generator::GenerateError;
+use menura_generator::{Source, classify_source};
 
 /// The most parts a relation `source` may have: `database.table` (E6-7.1).
 const MAXIMUM_PARTS: usize = 2;

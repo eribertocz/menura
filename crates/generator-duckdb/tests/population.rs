@@ -107,7 +107,7 @@ fn e4_3_12_an_entity_column_outside_the_input_is_an_invariant_violation() {
         Grain::Month,
     );
     let error = generate_population(&plan).expect_err("an unknown column");
-    assert_eq!(error.violation, InvariantViolation::UnknownColumn);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownColumn));
 }
 
 #[test]
