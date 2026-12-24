@@ -62,7 +62,7 @@ fn oss_5_1_the_development_schema_is_embedded_with_its_source() {
     assert_eq!(DEVELOPMENT_SCHEMA_SOURCE.tag, None);
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.commit,
-        "58478883eb6e9e2bd99dacda30a116de0c269cbb"
+        "438b953e991c0e119e9c508592c0552bcc48fad8"
     );
     assert_eq!(
         DEVELOPMENT_SCHEMA_SOURCE.path,

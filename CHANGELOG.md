@@ -4,6 +4,63 @@ Every version of Menura, newest first. Each section is generated from the Conven
 subjects of the version (`scripts/release/changelog.py`), during the release checklist
 (`docs/release-checklist.md`). Versions before 1.6.0 are described by their GitHub releases.
 
+## [1.7.0] - 2026-12-23
+
+### Added
+
+- **e0f**: REGEXP_LIKE in the expression subset, DuckDB and ClickHouse (#941) (#955)
+- **e4**: row-policy nodes as a distinct plan type, checked after E5 (#942) (#957)
+- **benchmarks**: model-size sweep, memory budget, linear load (#944) (#963)
+- track Ossie 58478883: table source object, portability ladder (#940) (#973)
+- track Apache Ossie 438b953 (validator-only change after 58478883; vendored suites identical) (#1026)
+- **e5**: summaries for the branches of a query with a join (#943) (#971)
+- **e4, e6**: shared visible rows, short instance names and pruning of carried columns (#945) (#977)
+- compatibility and deprecation policy (#938) (#970)
+- **qry**: Layer 3 filters list and the SQL and JSON result bindings (#939) (#1012)
+
+### Performance
+
+- index the model once per handle so compile cost depends on the query (R12) (#953) (#1013)
+
+### Specification
+
+- R9 lattice instruction count reported; position of WQRY-03 (#974) (#975)
+- R11 budget of the lattice counts its load diagnostics (#978) (#979)
+- remove the coverage exemptions of #940 and #943 (#980) (#981)
+- cases set result_binding and expect E_UNSUPPORTED_QUERY on ClickHouse (#982) (#984)
+- list properties, coverage and mutants as required checks (#987) (#988)
+- R9 counts each call after settling the heap (#986) (#990)
+- semi-additive, context and window metrics in SQL queries with a join (#991) (#993)
+- 1.8.0 SQL-form grouping sets and join forms (#996) (#999)
+- coverage means verification (#807) (#1000)
+- the pull-request mutants job mutates the mutation scope only (#1005) (#1006)
+- 1.8.0 nested queries chapter (SQN) (#1003) (#1004)
+- remove the coverage exemptions covered by #970 (#1009) (#1010)
+- remove the coverage exemptions covered by #939 (#1015) (#1016)
+- describe states whether each metric adds (#1019) (#1020)
+- describe lists desired_direction (#1021) (#1022)
+- subtotals in the wide-table form (#1024) (#1025)
+- remove the remaining coverage exemptions of #939 (#1027) (#1028)
+- 1.7.0 tracks Apache Ossie 438b953 (#1029) (#1030)
+
+### Maintenance
+
+- **spec**: hand-over after 1.6.0 (#914) (#915)
+- **spec**: plan 1.10.0 as the integral review in six areas (#922) (#928)
+- **spec**: add the Apache Ossie 100% area to 1.10.0 (#931) (#932)
+- **spec**: plan 1.7.0 as Apache Ossie first, without new extensions (#933) (#934)
+- **spec**: always the latest Apache Ossie and a whole-repository inventory (#936) (#937)
+- **spec**: specify 1.7.0 in five areas, Apache Ossie first (#949)
+- **spec**: policy check after constant folding and E4-6.10 under no grant (#950) (#951)
+- **contracts**: take contract versions from the published schemas (#938) (#956)
+- **spec**: publish compile error 1.3.0 with removal (#961) (#962)
+- **spec**: RE2 forms of the pinned engines, folded summary chain, 1.7.0 issue list (#959) (#960)
+- **spec**: location column at the end of the text, excused captured outputs (#964) (#965)
+- **spec**: remove the row-policy node coverage exemptions (#966) (#967)
+- **spec**: CI-7 jobs count as catalogued until CI-7.6 lists them (#968) (#969)
+- property tests and fuzz targets (#946) (#972)
+- coverage floors and mutation testing (#947) (#976)
+
 ## [1.6.2] - 2026-12-21
 
 ### Fixed
