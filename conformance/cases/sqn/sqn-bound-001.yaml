@@ -1,0 +1,15 @@
+id: sqn-bound-001
+rules: [SQN-1.5]
+asserts:
+  SQN-1.5: {checks: [error], note: "a query with 17 levels of nested derived tables is past the bound of 16: EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(e.sum_sal) AS sum_sal FROM sqj.emp AS e JOIN (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM (SELECT deptno FROM sqj.emp) AS t0) AS t1) AS t2) AS t3) AS t4) AS t5) AS t6) AS t7) AS t8) AS t9) AS t10) AS t11) AS t12) AS t13) AS t14) AS t15) AS t16) AS t ON e.deptno = t.deptno GROUP BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

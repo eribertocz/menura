@@ -1,0 +1,15 @@
+id: sqn-measure-006
+rules: [SQN-3.2]
+asserts:
+  SQN-3.2: {checks: [error], note: "the measure column payroll outside AGG, in WHERE of the outer block, is E_METRIC_IN_DIMENSIONS"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll FROM sqj.emp) SELECT deptno, AGG(payroll) AS payroll FROM staff WHERE payroll > 1000 GROUP BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_METRIC_IN_DIMENSIONS"

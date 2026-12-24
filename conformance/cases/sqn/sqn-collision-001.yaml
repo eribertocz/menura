@@ -1,0 +1,15 @@
+id: sqn-collision-001
+rules: [SQN-3.8]
+asserts:
+  SQN-3.8: {checks: [error], note: "two equal output names in a derived table are E_NAME_COLLISION"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(e.sum_sal) AS sum_sal FROM sqj.emp AS e JOIN (SELECT deptno AS code, job AS code FROM sqj.emp) AS t ON e.deptno = t.code GROUP BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_COLLISION"

@@ -1,0 +1,51 @@
+[
+  {
+    "model_inputs": [
+      "field:EMP.DEPTNO",
+      "field:EMP.SAL",
+      "metric:AVERAGE_SAL"
+    ],
+    "output": "deptno",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      },
+      {
+        "column": "sal",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "field:EMP.DEPTNO",
+      "field:EMP.SAL",
+      "metric:AVERAGE_SAL",
+      "metric:EMP_COUNT"
+    ],
+    "output": "emp_count",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      },
+      {
+        "column": "sal",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  }
+]

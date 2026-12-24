@@ -1,0 +1,17 @@
+id: sqn-order-001
+rules: [SQN-2.8, SQN-3.1]
+asserts:
+  SQN-2.8: {checks: [error], note: "the E1 checks pass for every block, so the query reaches E2"}
+  SQN-3.1: {checks: [error, alternatives], note: "with an unknown name in the CTE and in the top-level query, the CTE's comes first in query order"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT jobb, AGG(sum_sal) AS sum_sal FROM sqj.emp GROUP BY jobb) SELECT dnamex, AGG(dept_count) AS departments FROM sqj.dept GROUP BY dnamex"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  alternatives: ["field:EMP.JOB"]

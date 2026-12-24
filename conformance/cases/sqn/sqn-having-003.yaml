@@ -1,0 +1,20 @@
+id: sqn-having-003
+rules: [SQN-1.3, SQN-4.2, SQN-4.3]
+asserts:
+  SQN-1.3: {checks: [rows], note: "a block with HAVING is aggregated, so it has one group without GROUP BY"}
+  SQN-4.2: {checks: [sql], note: "HAVING reads an AGG term no SELECT item contains"}
+  SQN-4.3: {checks: [rows], note: "HAVING removes the only group, so the result has no row"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(sum_sal) AS sum_sal FROM sqj.emp HAVING AGG(emp_count) > 100"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-having-003.sql"
+  sql_clickhouse: "sqn-having-003.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-having-003.csv"

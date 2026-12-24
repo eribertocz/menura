@@ -1,0 +1,19 @@
+id: sqn-cte-003
+rules: [SQN-2.1, SQN-4.6]
+asserts:
+  SQN-2.1: {checks: [rows], note: "the value CTE dept_pay is read twice, by two references with the aliases a and b"}
+  SQN-4.6: {checks: [sql, rows], note: "each reference reads the plan of the value CTE where a Scan would be read, as the right input of a join"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH dept_pay AS (SELECT deptno, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY deptno) SELECT d.dname, a.payroll, AGG(d.dept_count) AS departments FROM sqj.dept AS d JOIN dept_pay AS a ON d.deptno = a.deptno JOIN dept_pay AS b ON a.deptno = b.deptno WHERE b.payroll > 9000 GROUP BY d.dname, a.payroll ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-cte-003.sql"
+  sql_clickhouse: "sqn-cte-003.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-cte-003.csv"

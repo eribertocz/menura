@@ -1,0 +1,18 @@
+id: sqn-derived-002
+rules: [SQN-4.6]
+asserts:
+  SQN-4.6: {checks: [sql, rows], note: "the derived table repeats deptno 30 four times, and AGG counts each employee once, not once per joined row (B19)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(e.sum_sal) AS sum_sal FROM sqj.emp AS e JOIN (SELECT deptno FROM sqj.emp WHERE job = 'SALESMAN') AS t ON e.deptno = t.deptno GROUP BY e.job ORDER BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-derived-002.sql"
+  sql_clickhouse: "sqn-derived-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-derived-002.csv"
