@@ -2,6 +2,8 @@
 
 mod elements;
 mod join_tree;
+#[cfg(test)]
+mod join_tree_tests;
 mod joins;
 mod reference;
 #[cfg(test)]

@@ -181,3 +181,28 @@ fn sqj_2_15_statement_level_constructs_come_before_the_select_items() {
     );
     assert!(message.contains("written twice in USING"), "{message}");
 }
+
+#[test]
+fn sqj_2_11_a_from_clause_that_does_not_parse_names_what_it_expected() {
+    for (sql, expected) in [
+        (
+            "SELECT AGG(e.m) AS m FROM s.bonus AS b CROSS JOIN (s.emp AS e, s.dept AS d)",
+            "expected `)`",
+        ),
+        (
+            "SELECT AGG(e.m) AS m FROM s.emp AS e LEFT s.dept AS d ON e.deptno = d.deptno",
+            "expected JOIN",
+        ),
+    ] {
+        let message = eqry_05_message(sql);
+        assert!(message.contains(expected), "`{sql}`: {message}");
+    }
+}
+
+#[test]
+fn sqj_2_11_an_on_condition_that_does_not_parse_inside_parentheses_is_eqry_05() {
+    assert_eqry_05(
+        "SELECT AGG(e.m) AS m FROM s.emp AS e JOIN (s.dept AS d JOIN s.loc AS l ON d.loc =) \
+         ON e.deptno = d.deptno",
+    );
+}
