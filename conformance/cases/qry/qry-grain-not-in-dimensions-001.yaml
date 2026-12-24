@@ -1,5 +1,7 @@
 id: qry-grain-not-in-dimensions-001
 rules: [QRY-4.1]
+asserts:
+  QRY-4.1: {checks: [error, location], note: "a time grain on a dimension not in dimensions is EQRY-09 at /query/nonportable_extensions/0/data/time_grains/0"}
 model: slice
 security_context: auditor.json
 query:

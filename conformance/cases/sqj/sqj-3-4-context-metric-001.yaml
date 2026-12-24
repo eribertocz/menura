@@ -1,5 +1,8 @@
 id: sqj-3-4-context-metric-001
 rules: [SQJ-3.4, SQJ-9]
+asserts:
+  SQJ-3.4: {checks: [error, location], note: "AGG of a context metric in a query with a join is EQRY-15 at /sql"}
+  SQJ-9: {checks: [error], note: "the SQJ-9 table gives EQRY-15 for this join condition"}
 model: ctx-share
 security_context: analyst.json
 query:

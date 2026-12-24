@@ -1,5 +1,9 @@
 id: biz-3-4-underscore-001
 rules: [BIZ-3.4, BIZ-6.1.2, E0C-83]
+asserts:
+  BIZ-3.4: {checks: [error, location], note: "a translations member name that is not a canonical language tag is E0C-83 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  BIZ-6.1.2: {checks: [error, location], note: "the value check runs only on values of the right JSON type and is located at the entry's data, E0C-83 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-83: {checks: [error, location], note: "E0C-83 is the first error, its condition: a member name of translations is not a language tag of BIZ-3.4"}
 model: biz-3-4-underscore-001
 expect:
   outcome: load_error

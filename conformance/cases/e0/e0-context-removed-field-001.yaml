@@ -1,5 +1,10 @@
 id: e0-context-removed-field-001
 rules: [CTX-5, CTX-5.1.2, CTX-5.1.3, E0C-63]
+asserts:
+  CTX-5: {checks: [error], note: "the context declaration fails its validation with E0C-63"}
+  CTX-5.1.2: {checks: [error], note: "a remove item written dataset.field that names no field is E0C-63"}
+  CTX-5.1.3: {checks: [error], note: "the base check passes and the remove field check reports E0C-63"}
+  E0C-63: {checks: [error], note: "E0C-63 is the first error, its condition: a remove field does not exist"}
 model: e0-context-removed-field-001
 expect:
   outcome: load_error

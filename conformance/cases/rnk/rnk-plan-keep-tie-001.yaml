@@ -1,5 +1,9 @@
 id: rnk-plan-keep-tie-001
 rules: [RNK-2.5, RNK-4.7, RNK-4.4]
+asserts:
+  RNK-2.5: {checks: [sql, rows], note: "keep N keeps only the rows whose rank is at most N"}
+  RNK-4.7: {checks: [sql, rows], note: "keep returns the rows whose rank is at most N, peers at rank N all kept"}
+  RNK-4.4: {checks: [sql, rows], note: "the rank is 1 plus the rows that precede, or for dense_rank the preceding peer classes"}
 model: rnk-plan
 security_context: admin.json
 query:

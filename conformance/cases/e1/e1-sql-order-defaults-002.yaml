@@ -1,5 +1,8 @@
 id: e1-sql-order-defaults-002
 rules: [E1-4.10, E1-4.3]
+asserts:
+  E1-4.10: {checks: [rows, oracle], note: "ORDER BY without direction is ASC and NULLs sort as the largest value, as the ordered rows show"}
+  E1-4.3: {checks: [rows], note: "result columns keep the SELECT order, as the rows header shows"}
 model: slice
 security_context: auditor.json
 oracle: "e1-sql-order-defaults-002.oracle.sql"

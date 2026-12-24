@@ -1,5 +1,8 @@
 id: e4-current-date-row-policy-with-reference-time-001
 rules: [QRY-2, E4-6.9b]
+asserts:
+  QRY-2: {checks: [rows], note: "with reference_time the row policy using CURRENT_DATE runs"}
+  E4-6.9b: {checks: [sql_clickhouse, rows], note: "with reference_time the policy using CURRENT_DATE compiles and filters the rows"}
 model: current-date
 security_context: analyst.json
 query:

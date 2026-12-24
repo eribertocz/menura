@@ -1,5 +1,9 @@
 id: val-2-17-propagation-001
 rules: [VAL-2.17, E4-6.5a, E4-3.4]
+asserts:
+  VAL-2.17: {checks: [sql, rows], note: "a row is visible only if a covering version exists and every covering version is visible"}
+  E4-6.5a: {checks: [sql, rows], note: "along the temporal relationship only the covering version must be visible, as the rows show"}
+  E4-3.4: {checks: [sql, rows], note: "along the temporal relationship the SemiJoin also requires the validity condition, as the SQL shows"}
 model: val-temporal-policy
 security_context: analyst.json
 query:

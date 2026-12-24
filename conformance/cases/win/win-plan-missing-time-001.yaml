@@ -1,5 +1,9 @@
 id: win-plan-missing-time-001
 rules: [E4-04, WIN-5.2, WIN-8]
+asserts:
+  E4-04: {checks: [error, location], note: "E4-04 is the first error, the code of the condition this case sets up"}
+  WIN-5.2: {checks: [error, location], note: "a query reading a window metric needs exactly one time key at a grain: E4-04 at /query/metrics/1"}
+  WIN-8: {checks: [error, location], note: "a query reading a window metric without a time key is E4-04 at /query/metrics/1"}
 model: win-plan
 security_context: admin.json
 query:

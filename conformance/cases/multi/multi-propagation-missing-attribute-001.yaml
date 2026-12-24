@@ -1,5 +1,8 @@
 id: multi-propagation-missing-attribute-001
 rules: [E4-6.9, E2-5]
+asserts:
+  E4-6.9: {checks: [error, location], note: "an applicable policy needing an absent attribute fails with ESEC-02 at /attributes"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: ESEC-02 at /attributes"}
 model: multi-propagation
 security_context: north.json
 query:

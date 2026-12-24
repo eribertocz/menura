@@ -1,5 +1,7 @@
 id: e0-read-yes-boolean-001
 rules: [E0A-2.2]
+asserts:
+  E0A-2.2: {checks: [error], note: "YAML 1.1 reads yes as a boolean, so the string property gets the wrong type, E0B-03"}
 model: e0-read-yes-boolean-001
 expect:
   outcome: load_error

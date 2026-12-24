@@ -1,5 +1,10 @@
 id: ctx-prior-summary-uncovered-001
 rules: [E4-8.9, CTX-3.6, E4-8.4, CAT-7.2]
+asserts:
+  E4-8.9: {checks: [sql, rows], note: "a context query branch uses a summary under the same conditions as a query branch, as the SQL shows"}
+  CTX-3.6: {checks: [sql, rows], note: "the modified metric uses a summary only when its base is recomposable and the summary covers the modified range"}
+  E4-8.4: {checks: [sql, rows], note: "prior_period's context query shifts the date_range by the period, as the SQL shows"}
+  CAT-7.2: {checks: [sql, rows], note: "the summary validity conditions decide whether the summary is used, as the SQL shows, with the base rows"}
 model: ctx-prior-summary
 security_context: analyst.json
 query:

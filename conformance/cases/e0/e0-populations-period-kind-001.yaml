@@ -1,5 +1,10 @@
 id: e0-populations-period-kind-001
 rules: [POP-4, POP-4.5, POP-4.6, E0C-24]
+asserts:
+  POP-4: {checks: [error], note: "the population validation reports E0C-24 for its condition"}
+  POP-4.5: {checks: [error], note: "the structural conditions are checked whatever the field types: E0C-24"}
+  POP-4.6: {checks: [error], note: "the population diagnostic E0C-24 is reported in the substage the code table assigns"}
+  E0C-24: {checks: [error], note: "E0C-24 is the first error, its condition: valid_from, valid_to or period is not of kind date or timestamp"}
 model: e0-populations-period-kind-001
 expect:
   outcome: load_error

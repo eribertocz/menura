@@ -1,5 +1,7 @@
 id: sqj-1-1-no-agg-001
 rules: [SQJ-1.1]
+asserts:
+  SQJ-1.1: {checks: [error], note: "a construct outside the SQL subset and its join extension stays EQRY-05"}
 model: sqj
 security_context: analyst.json
 query:

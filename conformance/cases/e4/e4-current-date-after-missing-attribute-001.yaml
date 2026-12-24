@@ -1,5 +1,8 @@
 id: e4-current-date-after-missing-attribute-001
 rules: [E4-6.9, E4-6.9b]
+asserts:
+  E4-6.9: {checks: [error, location], note: "an applicable policy needing an absent attribute fails with ESEC-02 at /attributes"}
+  E4-6.9b: {checks: [error, location], note: "the missing attribute is reported before the missing reference_time: ESEC-02 at /attributes"}
 model: current-date
 security_context: auditor.json
 query:

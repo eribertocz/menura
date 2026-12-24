@@ -1,5 +1,9 @@
 id: der-division-by-zero-null-001
 rules: [DER-3.1, DER-4.2, DER-5.1.3]
+asserts:
+  DER-3.1: {checks: [rows], note: "with on_division_by_zero null a division by zero yields NULL in the rows"}
+  DER-4.2: {checks: [rows, oracle], note: "the derived value is computed from inputs recomputed at the query grain, never re-aggregated"}
+  DER-5.1.3: {checks: [rows, oracle], note: "a formula with / divides, so its on_division_by_zero rule applies, yielding NULL"}
 model: multi-derived
 security_context: analyst.json
 oracle: "der-division-by-zero-null-001.oracle.sql"

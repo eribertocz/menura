@@ -1,5 +1,8 @@
 id: e1-sql-check-order-002
 rules: [E1-4.11, E1-4.12]
+asserts:
+  E1-4.11: {checks: [error, location], note: "the SQL-form checks run in the E1-4.11 order, so the first failure is E0F-02 at /sql"}
+  E1-4.12: {checks: [error, location], note: "an invalid scalar expression of the SQL form gets the wide-table code, E0F-02, at /sql"}
 model: slice
 security_context: auditor.json
 query:

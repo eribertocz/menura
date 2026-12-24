@@ -1,5 +1,9 @@
 id: e0-metrics-windowed-metric-001
 rules: [E0G-2.2, E0G-2.8, W0F-01]
+asserts:
+  E0G-2.2: {checks: [error, warnings], note: "a window function in a metric gives E_DEFERRED_WINDOWED_METRIC"}
+  E0G-2.8: {checks: [error, warnings], note: "E0.g does not report again what E0.f reported, and a metric breaking several rules gets one warning with the first code"}
+  W0F-01: {checks: [warnings], note: "W0F-01 is among the warnings, its condition: an E0F problem; the element is unusable (E0-4.1)"}
 model: e0-metrics
 security_context: analyst.json
 query:

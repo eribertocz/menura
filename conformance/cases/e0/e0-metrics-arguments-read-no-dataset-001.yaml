@@ -1,5 +1,8 @@
 id: e0-metrics-arguments-read-no-dataset-001
 rules: [E0G-2.5, W0G-01]
+asserts:
+  E0G-2.5: {checks: [error, warnings], note: "an aggregate reading no dataset in a model metric gives E_AMBIGUOUS_MEASURE_GRAIN (W0G-01)"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-metrics
 security_context: analyst.json
 query:

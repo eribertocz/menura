@@ -1,5 +1,9 @@
 id: e5-deduplication-unverified-001
 rules: [CHK-2.3, CHK-4.1, CAT-7.1.6]
+asserts:
+  CHK-2.3: {checks: [explanation, rows], note: "the state holds no completed check result, so without evidence the plan keeps the safe Deduplicate"}
+  CHK-4.1: {checks: [explanation, rows], note: "without passing evidence for the current versions the plan takes the safe form: the explanation keeps the Deduplicate"}
+  CAT-7.1.6: {checks: [explanation, rows], note: "the state reports no completed check result, so there is no evidence and the Deduplicate of E4-4.0e stays"}
 model: e5-deduplication-unverified
 security_context: analyst.json
 query:

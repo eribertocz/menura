@@ -1,5 +1,8 @@
 id: e1-sql-depth-257-001
 rules: [E1-4.5, E0F-2.2]
+asserts:
+  E1-4.5: {checks: [error, location], note: "a SQL text that does not parse, or is deeper than the bound, is EQRY-05 at /sql"}
+  E0F-2.2: {checks: [error, location], note: "a SQL-form expression deeper than 256 levels is refused with EQRY-05 at /sql"}
 model: e0-expression-depth
 security_context: analyst.json
 query:

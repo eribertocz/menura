@@ -1,5 +1,9 @@
 id: val-2-20-unusable-population-checks-001
 rules: [VAL-2.20, E0H-4.3, E0-4.2a]
+asserts:
+  VAL-2.20: {checks: [document], note: "the unusable temporal relationship records no check, as the document shows"}
+  E0H-4.3: {checks: [document], note: "the population made unusable has no check, while the usable elements keep theirs"}
+  E0-4.2a: {checks: [document], note: "the population made unusable by propagation gets no integrity check"}
 model: val-temporal-unusable
 expect:
   outcome: integrity_checks

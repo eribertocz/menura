@@ -1,5 +1,9 @@
 id: e2-plan-order-snapshot-window-001
 rules: [E2-5, E2-5.3, WIN-5.2]
+asserts:
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E4-03 at /query/nonportable_extensions/0/data/time_grains/0"}
+  E2-5.3: {checks: [error, location], note: "errors of one row are ordered by the query tree, so the first is E4-03 at /query/nonportable_extensions/0/data/time_grains/0"}
+  WIN-5.2: {checks: [error, location], note: "the snapshot error comes first in query order: E4-03 at /query/nonportable_extensions/0/data/time_grains/0"}
 model: e2-plan-error-order
 security_context: admin.json
 query:

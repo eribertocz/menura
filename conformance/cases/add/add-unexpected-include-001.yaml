@@ -1,5 +1,7 @@
 id: add-unexpected-include-001
 rules: [ADD-4.4]
+asserts:
+  ADD-4.4: {checks: [rows], note: "a row of an entity the population does not expect is included, excluded or fails execution as the unexpected option states"}
 model: next-semi-additive-rules
 security_context: analyst.json
 query:

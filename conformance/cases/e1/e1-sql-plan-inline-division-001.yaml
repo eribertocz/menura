@@ -1,5 +1,7 @@
 id: e1-sql-plan-inline-division-001
 rules: [E1-4.2]
+asserts:
+  E1-4.2: {checks: [rows, oracle], note: "an arithmetic SELECT item over AGG terms is evaluated per group with the derived-metric rules"}
 model: slice
 security_context: auditor.json
 oracle: "e1-sql-plan-inline-division-001.oracle.sql"

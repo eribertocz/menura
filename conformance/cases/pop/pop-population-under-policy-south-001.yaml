@@ -1,5 +1,11 @@
 id: pop-population-under-policy-south-001
 rules: [E2-4.9, E4-3.12, POP-3.1, POP-3.3, POP-3.4]
+asserts:
+  E2-4.9: {checks: [rows], note: "row policies apply to every read of the dataset, population reads included, as the rows show"}
+  E4-3.12: {checks: [sql_clickhouse, rows], note: "the Population outputs the expected entity and period pairs, read from the visible rows of its dataset"}
+  POP-3.1: {checks: [sql_clickhouse, rows], note: "a validity population expects an entity in the periods its validity covers per partial_period"}
+  POP-3.3: {checks: [sql_clickhouse, rows], note: "required_when must also hold for an entity to be expected, as the rows show"}
+  POP-3.4: {checks: [sql_clickhouse, rows], note: "an entity with several non-overlapping validity rows is expected in each covered period"}
 model: next-population-policy
 security_context: south.json
 query:

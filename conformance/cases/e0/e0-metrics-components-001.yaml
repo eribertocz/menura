@@ -1,5 +1,9 @@
 id: e0-metrics-components-001
 rules: [E0G-1.1, E0G-1.2, E0G-1.3]
+asserts:
+  E0G-1.1: {checks: [rows], note: "each aggregate is a component whose home dataset is the dataset its arguments read"}
+  E0G-1.2: {checks: [rows], note: "each component is evaluated over its home dataset's rows, then the scalar expression applied"}
+  E0G-1.3: {checks: [rows], note: "joins never change an aggregate: each home row contributes once"}
 model: e0-metrics
 security_context: analyst.json
 query:

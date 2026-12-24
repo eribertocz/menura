@@ -1,5 +1,17 @@
 id: chk-relationship-checks-001
 rules: [CHK-2, CHK-2.2, CHK-2.4, CHK-2.5, CHK-2.6, CHK-3, CHK-4.2, CHK-6.1, CHK-6.2, CHK-7.1, E0H-4.3]
+asserts:
+  CHK-2: {checks: [document], note: "the integrity-check document has every member of CHK-2 for each check: id, kind, target, sources, sql, parameters, columns and hash"}
+  CHK-2.2: {checks: [document], note: "the check queries read the relations with no row policy applied"}
+  CHK-2.4: {checks: [document], note: "each check's sources lists every relation its query reads, once, sorted by source"}
+  CHK-2.5: {checks: [document], note: "no check query has a LIMIT or any other bound on the rows it returns"}
+  CHK-2.6: {checks: [document], note: "result columns holding field values are named by the field's normalized name, followed by the added columns"}
+  CHK-3: {checks: [document], note: "each check's definition_hash is the hash of its kind, target and definition, or the summary definition hash"}
+  CHK-4.2: {checks: [document], note: "the check queries are generated in the duckdb dialect by the same generator as compiled plans"}
+  CHK-6.1: {checks: [document], note: "the key_uniqueness check groups the to_columns with all values non-NULL and COUNT(*) > 1, returning row_count"}
+  CHK-6.2: {checks: [document], note: "the orphan_keys check is an anti-join on the from_columns, ignoring rows with a NULL key"}
+  CHK-7.1: {checks: [document], note: "each parameter has a position, a logical_type and exactly one of value or binding"}
+  E0H-4.3: {checks: [document], note: "E0 records one check per usable relationship, population and semi-additive metric, as the document lists"}
 model: chk-relationships
 expect:
   outcome: "integrity_checks"

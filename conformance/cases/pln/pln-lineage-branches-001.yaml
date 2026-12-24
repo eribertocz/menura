@@ -1,5 +1,8 @@
 id: pln-lineage-branches-001
 rules: [PLN-4.4, PLN-4.8]
+asserts:
+  PLN-4.4: {checks: [lineage], note: "model_inputs lists every model element the column derives from, transitively"}
+  PLN-4.8: {checks: [lineage], note: "the branches behind each column decide its inputs: every branch for a dimension, its own for a metric"}
 model: pln-lineage
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: e1-filter-window-005
 rules: [E1-3.2, E0F-9.4]
+asserts:
+  E1-3.2: {checks: [error, location], note: "the filter is parsed as an expression of the E0F-2 language, giving E0F-02 at /query/filter"}
+  E0F-9.4: {checks: [error], note: "a call form E0F-10 does not list is outside the subset, E0F-02"}
 model: slice
 security_context: auditor.json
 query:

@@ -1,5 +1,9 @@
 id: win-plan-empty-month-001
 rules: [WIN-4.4, WIN-4.2, WIN-7.2]
+asserts:
+  WIN-4.4: {checks: [sql, rows], note: "partial and empty periods count whole in the window, as the rows show"}
+  WIN-4.2: {checks: [sql, rows], note: "the value at each period reads the source rows of the periods in its window, as the rows show"}
+  WIN-7.2: {checks: [sql, rows], note: "the window is computed with SQL window functions only under the WIN-7.2 conditions, as the SQL shows"}
 model: win-plan
 security_context: admin.json
 query:

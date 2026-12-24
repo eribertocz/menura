@@ -1,5 +1,10 @@
 id: e4-stitch-two-facts-001
 rules: [E4-3.7, E4-5.0a, E4-5.0c, PLN-1]
+asserts:
+  E4-3.7: {checks: [sql_clickhouse, rows, oracle], note: "the Stitch combines the two branches by the dimension keys"}
+  E4-5.0a: {checks: [rows, oracle], note: "the stitch keys are the distinct dimension tuples present in at least one branch, NULLs equal"}
+  E4-5.0c: {checks: [rows, oracle], note: "metrics are computed from their components after stitching, as the rows show"}
+  PLN-1: {checks: [sql_clickhouse, rows], note: "the compiled plan carries its SQL, result schema and parameters, executed into the rows shown"}
 model: e4-stitch
 security_context: analyst.json
 oracle: "e4-stitch-two-facts-001.oracle.sql"

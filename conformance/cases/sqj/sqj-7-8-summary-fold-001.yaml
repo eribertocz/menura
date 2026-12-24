@@ -1,5 +1,9 @@
 id: sqj-7-8-summary-fold-001
 rules: [SQJ-7.8, E5-3.6, E5-6.1]
+asserts:
+  SQJ-7.8: {checks: [sql, rows], note: "the summary replaces only the Scan of the FROM relation, under its policy chain, as the SQL shows"}
+  E5-3.6: {checks: [explanation, sql], note: "the FALSE policy folds the branch to an empty input, recorded as E5-3.6"}
+  E5-6.1: {checks: [explanation, sql], note: "the policy nodes of every Scan survive the summary and fold rewrites, as the SQL shows"}
 model: sqj-summary-grouped
 security_context: guest.json
 query:

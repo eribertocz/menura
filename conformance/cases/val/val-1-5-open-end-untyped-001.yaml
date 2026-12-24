@@ -1,5 +1,10 @@
 id: val-1-5-open-end-untyped-001
 rules: [VAL-1.5, POP-4.5, E0C-24, W0F-01]
+asserts:
+  VAL-1.5: {checks: [error, location], note: "the validity keys are validated as VAL-1.5 states: E0C-24 at /semantic_model/0/datasets/1/custom_extensions/0/data"}
+  POP-4.5: {checks: [error, location], note: "the structural condition is checked even with an untyped field: E0C-24 at /semantic_model/0/datasets/1/custom_extensions/0/data"}
+  E0C-24: {checks: [error, location], note: "E0C-24 is the first error, its condition: valid_from, valid_to or period is not of kind date or timestamp"}
+  W0F-01: {checks: [warnings], note: "W0F-01 is among the warnings, its condition: an E0F problem; the element is unusable (E0-4.1)"}
 model: val-1-5-open-end-untyped-001
 expect:
   outcome: load_error

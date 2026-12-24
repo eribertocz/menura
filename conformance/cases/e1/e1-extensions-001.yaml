@@ -1,5 +1,7 @@
 id: e1-extensions-001
 rules: [E1-3.3]
+asserts:
+  E1-3.3: {checks: [rows], note: "the query's extensions are parsed as QRY-4 defines and applied"}
 model: slice
 security_context: auditor.json
 query:

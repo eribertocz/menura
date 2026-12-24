@@ -1,5 +1,10 @@
 id: e0f-12-4-invalid-filter-015
 rules: [E0F-12.4, E0F-09, E2-3.6, E2-5]
+asserts:
+  E0F-12.4: {checks: [error, location], note: "an invalid RE2 pattern in a query filter is E0F-09 at /query/filter"}
+  E0F-09: {checks: [error, location], note: "E0F-09 is the first error, the code of the condition this case sets up"}
+  E2-3.6: {checks: [error, location], note: "the filter's pattern error is reported with its E0.f code E0F-09 at /query/filter"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E0F-09 at /query/filter"}
 model: regexp-like
 security_context: analyst.json
 query:

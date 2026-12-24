@@ -1,5 +1,8 @@
 id: val-2-21-time-zone-001
 rules: [VAL-2.21, VAL-2.9]
+asserts:
+  VAL-2.21: {checks: [sql, rows], note: "the coverage reads no query value, so no parameter is added and the time zone changes nothing"}
+  VAL-2.9: {checks: [sql, rows], note: "the instants are compared directly, whatever the query time zone, as the rows show"}
 model: val-temporal-overlap
 security_context: analyst.json
 query:

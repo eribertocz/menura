@@ -1,5 +1,8 @@
 id: win-plan-time-twice-001
 rules: [E4-04, WIN-5.2]
+asserts:
+  E4-04: {checks: [error, location], note: "E4-04 is the first error, the code of the condition this case sets up"}
+  WIN-5.2: {checks: [error, location], note: "a query reading a window metric needs exactly one time key at a grain: E4-04 at /query/metrics/0"}
 model: win-plan
 security_context: admin.json
 query:

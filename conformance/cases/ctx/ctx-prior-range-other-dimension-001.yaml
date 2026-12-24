@@ -1,5 +1,8 @@
 id: ctx-prior-range-other-dimension-001
 rules: [CTX-3.2, E4-8.4]
+asserts:
+  CTX-3.2: {checks: [rows], note: "prior_period shifts only the time key and the date range on time_dimension, leaving other filters unchanged"}
+  E4-8.4: {checks: [sql_clickhouse, rows], note: "a date_range on another dimension stays unchanged in the context query"}
 model: ctx-prior
 security_context: analyst.json
 query:

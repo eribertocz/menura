@@ -1,5 +1,9 @@
 id: win-window-nested-001
 rules: [WIN-3.4, WIN-8, E0C-77]
+asserts:
+  WIN-3.4: {checks: [error], note: "a base that is or reads a window or context metric is rejected: E0C-77"}
+  WIN-8: {checks: [error], note: "the WIN-8 table gives E0C-77 for this window condition"}
+  E0C-77: {checks: [error], note: "E0C-77 is the first error, its condition: the base is a window or context metric, or reads one through derived metrics (WIN-3.4)"}
 model: win-window-nested
 expect:
   outcome: load_error

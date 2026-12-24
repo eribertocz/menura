@@ -1,5 +1,8 @@
 id: sqj-2-2-using-001
 rules: [SQJ-2.2, SQJ-9]
+asserts:
+  SQJ-2.2: {checks: [error], note: "the join construct outside the subset is EQRY-05"}
+  SQJ-9: {checks: [error], note: "the SQJ-9 table gives EQRY-05 for this join condition"}
 model: sqj
 security_context: analyst.json
 query:

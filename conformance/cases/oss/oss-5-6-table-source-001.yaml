@@ -1,5 +1,10 @@
 id: oss-5-6-table-source-001
 rules: [OSS-5.6, E6-4.3, CAT-4, E0D-2]
+asserts:
+  OSS-5.6: {checks: [sql, rows], note: "the table source's identifier parts are read as its canonical text and quoted part by part"}
+  E6-4.3: {checks: [sql, rows], note: "identifiers are quoted and the relation name is quoted part by part, as the SQL shows"}
+  CAT-4: {checks: [sql, rows], note: "the relation's source matches the dataset's table source object, so the model loads and the plan reads it"}
+  E0D-2: {checks: [sql, rows], note: "dataset names are unique within the model, so the dataset loads and its source is read"}
 model: oss-table-source
 security_context: analyst.json
 query:

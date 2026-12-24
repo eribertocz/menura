@@ -1,5 +1,9 @@
 id: e0-structure-no-ansi-variant-001
 rules: [E0B-3.3, W0B-02, OSS-2.2]
+asserts:
+  E0B-3.3: {checks: [warnings, rows], note: "an expression without exactly one ANSI_SQL variant makes its element unusable with W0B-02, and other queries run"}
+  W0B-02: {checks: [warnings], note: "W0B-02 is among the warnings, its condition: no single ANSI_SQL variant; the field or metric is unusable"}
+  OSS-2.2: {checks: [warnings, rows], note: "the element without an ANSI_SQL variant is marked unusable with W0B-02 and the model still loads"}
 model: e0-structure-variants
 security_context: analyst.json
 query:

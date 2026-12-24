@@ -1,5 +1,7 @@
 id: e3-no-path-metric-datasets-001
 rules: [E3-3.4]
+asserts:
+  E3-3.4: {checks: [error, location], note: "a dataset reachable from only some of the metric's component datasets is not reachable from the metric: E_NO_PATH at /query/dimensions/0"}
 model: e3-reachability
 security_context: analyst.json
 query:

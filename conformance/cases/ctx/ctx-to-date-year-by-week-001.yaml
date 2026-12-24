@@ -1,5 +1,13 @@
 id: ctx-to-date-year-by-week-001
 rules: [E4-8.5, E4-8.6, E4-8.7, E4-3.15, CTX-3a.1, CTX-3a.4, E6-4.14]
+asserts:
+  E4-8.5: {checks: [sql, rows], note: "period_to_date's context query drops the date_range on the time dimension and adds a ToDate, as the SQL shows"}
+  E4-8.6: {checks: [sql, rows], note: "the time key is the time dimension at its week grain, as the SQL shows"}
+  E4-8.7: {checks: [sql, rows], note: "the Lookup attaches the context query's components, each result row matching at most one row, empty-input values otherwise"}
+  E4-3.15: {checks: [rows], note: "the ToDate node repeats each row for every query-grain period whose to-date interval contains it"}
+  CTX-3a.1: {checks: [rows], note: "period_to_date sums the base from the start of the grain period to each row's period, the date range only selecting rows"}
+  CTX-3a.4: {checks: [rows], note: "without a date_range the rows are the base's rows and each modified value is computed from all data"}
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
 model: ctx-to-date
 security_context: analyst.json
 query:

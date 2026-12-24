@@ -1,5 +1,7 @@
 id: rnk-plan-row-policy-exempt-001
 rules: [RNK-5.4]
+asserts:
+  RNK-5.4: {checks: [sql, rows], note: "the ranking counts only visible rows, as the rows show"}
 model: rnk-plan
 security_context: admin.json
 query:

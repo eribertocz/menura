@@ -4,6 +4,8 @@ use std::fmt;
 use std::io;
 use std::path::PathBuf;
 
+use crate::case::RuleId;
+
 /// A failure of the runner, carrying the rule of `spec/08-conformance-suite.md` it enforces and
 /// the file or folder where it happened.
 #[derive(Debug)]
@@ -59,6 +61,9 @@ pub enum RunnerErrorKind {
     /// `ossie/portability-outcomes.yaml` is out of step with the manifest of the portability
     /// ladder, or expects an outcome it may not (OSS-2.7b).
     PortabilityOutcomes(String),
+    /// The `asserts` member of a case breaks CS-2.6e, or is missing once it is required
+    /// (CS-2.6h).
+    Asserts(AssertsProblem),
     /// A case names an `oracle` without `outcome: plan`, so it has no rows to compare (CS-4.8).
     DifferentialWithoutPlan,
     /// The reviewed file of divergences classifies the same case twice (CS-4.8).
@@ -87,6 +92,54 @@ pub enum RunnerErrorKind {
     MalformedChanges(String),
 }
 
+/// What is wrong with the `asserts` member of a case (CS-2.6e).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AssertsProblem {
+    /// The case has no `asserts` member, and the gate of CS-2.6h has passed.
+    Missing,
+    /// A key of `asserts` is not a rule ID of `rules`.
+    KeyNotInRules(RuleId),
+    /// A rule ID of `rules` has no key in `asserts`.
+    RuleWithoutKey(RuleId),
+    /// The entry of a rule has an empty `checks`.
+    EmptyChecks(RuleId),
+    /// The entry of a rule checks a member the case does not have.
+    AbsentMember {
+        /// The rule of the entry.
+        rule: RuleId,
+        /// The member, as a case writes it.
+        member: &'static str,
+    },
+    /// The entry of a rule has an empty `note`.
+    EmptyNote(RuleId),
+    /// The `note` of a rule's entry has more than 200 characters.
+    NoteTooLong(RuleId),
+}
+
+impl fmt::Display for AssertsProblem {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Missing => formatter.write_str("the case has no `asserts` member"),
+            Self::KeyNotInRules(rule) => write!(formatter, "key `{rule}` is not in `rules`"),
+            Self::RuleWithoutKey(rule) => {
+                write!(formatter, "rule `{rule}` of `rules` has no entry")
+            }
+            Self::EmptyChecks(rule) => write!(formatter, "the `checks` of `{rule}` is empty"),
+            Self::AbsentMember { rule, member } => write!(
+                formatter,
+                "the `checks` of `{rule}` lists `{member}`, which the case does not have"
+            ),
+            Self::EmptyNote(rule) => write!(formatter, "the `note` of `{rule}` is empty"),
+            Self::NoteTooLong(rule) => {
+                write!(
+                    formatter,
+                    "the `note` of `{rule}` has more than 200 characters"
+                )
+            }
+        }
+    }
+}
+
 impl RunnerErrorKind {
     /// The rule of `spec/08-conformance-suite.md` this failure enforces.
     #[must_use]
@@ -104,6 +157,7 @@ impl RunnerErrorKind {
             | Self::FixedInWithoutRoadmapRow { .. } => "OSS-2.4",
             Self::InvalidRunnerContext(_) => "CS-4.5",
             Self::PortabilityOutcomes(_) => "OSS-2.7b",
+            Self::Asserts(_) => "CS-2.6e",
             Self::DifferentialWithoutPlan
             | Self::RepeatedDivergence(_)
             | Self::UnknownDivergence(_) => "CS-4.8",
@@ -148,6 +202,7 @@ impl fmt::Display for RunnerErrorKind {
             | Self::FixedInWithoutRoadmapRow { .. }
             | Self::InvalidRunnerContext(_)
             | Self::PortabilityOutcomes(_) => self.fmt_ossie(formatter),
+            Self::Asserts(problem) => write!(formatter, "`asserts`: {problem}"),
             Self::DifferentialWithoutPlan => {
                 formatter.write_str("`oracle` requires `outcome: plan`")
             }

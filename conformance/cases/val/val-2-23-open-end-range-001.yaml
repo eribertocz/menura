@@ -1,5 +1,8 @@
 id: val-2-23-open-end-range-001
 rules: [VAL-2.23, E6-7.12]
+asserts:
+  VAL-2.23: {checks: [clickhouse], note: "the open-end value has no ClickHouse type, so the clickhouse dialect declines with E6-01"}
+  E6-7.12: {checks: [clickhouse], note: "a value without a ClickHouse type makes the clickhouse dialect decline with E6-01"}
 model: val-temporal-far-end
 security_context: analyst.json
 query:

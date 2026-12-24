@@ -1,5 +1,7 @@
 id: e5-fold-constants-no-keys-001
 rules: [E5-3.6]
+asserts:
+  E5-3.6: {checks: [sql, rows], note: "a branch whose policy filter is FALSE becomes an empty input, as the SQL and rows show"}
 model: e5-fold-constants
 security_context: guest.json
 query:

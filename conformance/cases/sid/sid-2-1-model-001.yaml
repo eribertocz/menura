@@ -1,5 +1,10 @@
 id: sid-2-1-model-001
 rules: [SID-2.1, SID-6.1.1, E0C-05, MDL-2]
+asserts:
+  SID-2.1: {checks: [error, location], note: "id on the semantic model is not allowed: E0C-05 at /semantic_model/0/custom_extensions/0/data"}
+  SID-6.1.1: {checks: [error, location], note: "E0C-05 at /semantic_model/0/custom_extensions/0/data: an id that is not a string is E0C-03 and one not matching SID-2.2 is E0C-79"}
+  E0C-05: {checks: [error, location], note: "E0C-05 is the first error, its condition: extension key on the wrong object type"}
+  MDL-2: {checks: [error, location], note: "the extension entry has the exact MDL-2 shape, so a misplaced one is E0C-05 at /semantic_model/0/custom_extensions/0/data"}
 model: sid-2-1-model-001
 expect:
   outcome: load_error

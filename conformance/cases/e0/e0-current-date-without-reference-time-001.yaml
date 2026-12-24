@@ -1,5 +1,7 @@
 id: e0-current-date-without-reference-time-001
 rules: [E0F-2.3]
+asserts:
+  E0F-2.3: {checks: [error], note: "CURRENT_DATE needs the query's reference_time; without it the query fails with EQRY-03"}
 model: expressions
 security_context: analyst.json
 query:

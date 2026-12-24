@@ -1,5 +1,9 @@
 id: val-1-5-open-end-value-001
 rules: [VAL-1.5, VAL-1.2, E0C-66]
+asserts:
+  VAL-1.5: {checks: [error, location], note: "the validity keys are validated as VAL-1.5 states: E0C-66 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  VAL-1.2: {checks: [error, location], note: "an open_end value that is not valid is E0C-66 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  E0C-66: {checks: [error, location], note: "E0C-66 is the first error, its condition: open_end is not a value of the type of valid_to in its CON-4 form"}
 model: val-1-5-open-end-value-001
 expect:
   outcome: load_error

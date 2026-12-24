@@ -1,5 +1,10 @@
 id: qry-sql-bind-001
 rules: [QRY-5.1, QRY-5.2, DEV-8, E2-3.3]
+asserts:
+  QRY-5.1: {checks: [rows], note: "the model dataset is read as the relation model.dataset, so the query runs"}
+  QRY-5.2: {checks: [rows], note: "the metric whose components are homed on the relation is exposed and usable as AGG"}
+  DEV-8: {checks: [rows], note: "a model metric whose components share home dataset D is a measure of relation D in the SQL form"}
+  E2-3.3: {checks: [rows], note: "the SQL form's dimension names a field and its AGG names a metric, so the query binds"}
 model: slice
 security_context: auditor.json
 query:

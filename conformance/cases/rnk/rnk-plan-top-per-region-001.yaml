@@ -1,5 +1,32 @@
 id: rnk-plan-top-per-region-001
 rules: [RNK-1.1, RNK-2.1, RNK-2.2, RNK-2.3, RNK-2.4, RNK-2.5, RNK-3.1, RNK-3.5, RNK-4.2, RNK-4.3, RNK-4.4, RNK-4.6, RNK-4.7, RNK-6.1, RNK-6.2, RNK-6.7, RNK-7.1, RNK-7.2, RNK-7.3, RNK-7.4, QRY-4.5, E1-5, E6-4.11, E6-4.12, E6-4.14, PLN-1]
+asserts:
+  RNK-1.1: {checks: [sql, rows], note: "rankings is a key of the query's compiler extension, compiled into the rank column"}
+  RNK-2.1: {checks: [sql, rows], note: "the rank column is named by output, read as an alias"}
+  RNK-2.2: {checks: [sql, rows], note: "partition_by lists dimension outputs, each partition ranked on its own"}
+  RNK-2.3: {checks: [sql, rows], note: "order_by items give output, direction and nulls, ordering each partition"}
+  RNK-2.4: {checks: [sql, rows], note: "rank gives ties the same rank with gaps, dense_rank without gaps, as the rows show"}
+  RNK-2.5: {checks: [sql, rows], note: "keep N keeps only the rows whose rank is at most N"}
+  RNK-3.1: {checks: [sql, rows], note: "the ranking items name output names of the query, as the SQL shows"}
+  RNK-3.5: {checks: [sql, rows], note: "rank outputs follow the metrics in rankings order, as the columns show"}
+  RNK-4.2: {checks: [sql, rows], note: "each partition is the rows equal on every partition output, the NULL group one value"}
+  RNK-4.3: {checks: [sql, rows], note: "precedence follows each order item's direction and nulls placement, as the ranks show"}
+  RNK-4.4: {checks: [sql, rows], note: "the rank is 1 plus the rows that precede, or for dense_rank the preceding peer classes"}
+  RNK-4.6: {checks: [sql, rows], note: "the rank depends only on values, peers sharing a rank, as the rows show"}
+  RNK-4.7: {checks: [sql, rows], note: "keep returns the rows whose rank is at most N, peers at rank N all kept"}
+  RNK-6.1: {checks: [sql, rows], note: "one Rank node and its keep Filter follow the Project, before Sort and Limit, as the SQL shows"}
+  RNK-6.2: {checks: [sql, rows], note: "the Rank node adds one column per entry and never adds or removes rows"}
+  RNK-6.7: {checks: [sql, rows], note: "each rank output is a 64-bit signed integer column that is never NULL"}
+  RNK-7.1: {checks: [sql, rows], note: "Rank is one common table expression with RANK() or DENSE_RANK() OVER the partition and order"}
+  RNK-7.2: {checks: [sql, rows], note: "keep is a separate CTE with WHERE over the rank columns, never QUALIFY, keep a literal"}
+  RNK-7.3: {checks: [sql, rows], note: "the Rank's input is emitted before it, its shape fixed by the golden file"}
+  RNK-7.4: {checks: [sql_clickhouse, rows], note: "on ClickHouse the rank is cast to Int64 and NaN partitions and peers compare equal"}
+  QRY-4.5: {checks: [sql, rows], note: "order_by orders by output names with explicit direction and nulls, as the SQL shows"}
+  E1-5: {checks: [rows, sql], note: "the query tree holds the dimensions, metrics and ranking items, compiled into the ranked rows"}
+  E6-4.11: {checks: [sql], note: "literals appear only for closed-set or validated values such as grains, LIMIT and keep, as the SQL shows"}
+  E6-4.12: {checks: [sql, rows], note: "joined Scan columns are prefixed by a short deterministic name of their join instance, as the SQL shows"}
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
+  PLN-1: {checks: [sql, rows], note: "the compiled plan carries its SQL and result schema, executed into the rows shown"}
 model: rnk-plan
 security_context: admin.json
 query:

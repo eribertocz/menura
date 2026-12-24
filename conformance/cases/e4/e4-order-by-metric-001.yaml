@@ -1,5 +1,7 @@
 id: e4-order-by-metric-001
 rules: [E4-9.1]
+asserts:
+  E4-9.1: {checks: [sql_clickhouse, rows], note: "the Sort uses only the query's explicit order_by items, as the ordered rows show"}
 model: slice
 security_context: auditor.json
 query:

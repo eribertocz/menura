@@ -1,5 +1,7 @@
 id: e2-policy-join-001
 rules: [VS-1b]
+asserts:
+  VS-1b: {checks: [sql_clickhouse, rows], note: "the wide-table query over several datasets is in the slice and compiles"}
 model: slice
 security_context: analyst-north.json
 query:

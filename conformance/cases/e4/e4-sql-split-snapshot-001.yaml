@@ -1,5 +1,7 @@
 id: e4-sql-split-snapshot-001
 rules: [E4-7.8]
+asserts:
+  E4-7.8: {checks: [error, location], note: "a query grain finer than the snapshot grain splits the snapshot: E4-03 at /sql"}
 model: next-semi-additive
 security_context: analyst.json
 query:

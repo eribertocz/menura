@@ -1,5 +1,10 @@
 id: win-plan-cumulative-years-001
 rules: [WIN-5.3, WIN-4.2, WIN-4.6, WIN-6.3]
+asserts:
+  WIN-5.3: {checks: [sql, rows], note: "the cumulative value is the running total to the end of each period, as the rows show"}
+  WIN-4.2: {checks: [sql, rows], note: "the value at each period reads the source rows of the periods in its window, as the rows show"}
+  WIN-4.6: {checks: [sql, rows], note: "an empty input set gives the components' empty-input values, as the rows show"}
+  WIN-6.3: {checks: [sql, rows], note: "the Window keys are the distinct non-NULL time keys of the result rows, before Sort and Limit"}
 model: win-plan
 security_context: admin.json
 query:

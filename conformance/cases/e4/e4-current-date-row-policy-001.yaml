@@ -1,5 +1,8 @@
 id: e4-current-date-row-policy-001
 rules: [QRY-2, E4-6.9b]
+asserts:
+  QRY-2: {checks: [error, location], note: "a query element using CURRENT_DATE without reference_time is EQRY-03 at /query"}
+  E4-6.9b: {checks: [error, location], note: "an applicable policy using CURRENT_DATE without reference_time fails with EQRY-03 at /query"}
 model: current-date
 security_context: analyst.json
 query:

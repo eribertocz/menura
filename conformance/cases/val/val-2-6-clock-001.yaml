@@ -1,5 +1,8 @@
 id: val-2-6-clock-001
 rules: [VAL-2.6, E0C-71]
+asserts:
+  VAL-2.6: {checks: [error, location], note: "a from_time using the clock is E0C-71 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-71: {checks: [error, location], note: "E0C-71 is the first error, its condition: from_time uses CURRENT_DATE, CURRENT_TIME or CURRENT_TIMESTAMP, directly or through other fields"}
 model: val-2-6-clock-001
 expect:
   outcome: load_error

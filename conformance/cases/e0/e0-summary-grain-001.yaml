@@ -1,5 +1,9 @@
 id: e0-summary-grain-001
 rules: [SUM-6, SUM-6.1.4, E0C-53]
+asserts:
+  SUM-6: {checks: [error], note: "the summary validation table gives E0C-53 for this condition"}
+  SUM-6.1.4: {checks: [error], note: "a dimension has grain exactly when its base is a time field, else E0C-53"}
+  E0C-53: {checks: [error], note: "E0C-53 is the first error, its condition: time dimension without grain, or grain on a non-time field"}
 model: e0-summary-grain-001
 expect:
   outcome: load_error

@@ -1,5 +1,8 @@
 id: val-2-3-population-001
 rules: [VAL-2.3, E0C-68]
+asserts:
+  VAL-2.3: {checks: [error, location], note: "a population that is not a validity population of the to dataset is E0C-68 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-68: {checks: [error, location], note: "E0C-68 is the first error, its condition: temporal.population names no validity population of the relationship's to dataset"}
 model: val-2-3-population-001
 expect:
   outcome: load_error

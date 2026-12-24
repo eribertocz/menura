@@ -1,5 +1,9 @@
 id: biz-1-2-display-name-001
 rules: [BIZ-1.2, BIZ-6.1.1, E0C-02]
+asserts:
+  BIZ-1.2: {checks: [error, location], note: "a display_name key in business, which belongs to the Apache Ossie members, is an unknown key E0C-02 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  BIZ-6.1.1: {checks: [error, location], note: "display_name is not a key of business, so it is E0C-02 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-02: {checks: [error, location], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: biz-1-2-display-name-001
 expect:
   outcome: load_error

@@ -1,5 +1,10 @@
 id: mdl-2-6-query-vendor-common-005
-rules: [MDL-2.6, WQRY-03, QRY-4]
+rules: [MDL-2.6, WQRY-03, QRY-4, CON-6.1]
+asserts:
+  MDL-2.6: {checks: [warnings, rows], note: "a query entry under vendor COMMON is accepted with WQRY-03"}
+  WQRY-03: {checks: [warnings], note: "WQRY-03 is among the warnings, the code of the condition this case sets up"}
+  QRY-4: {checks: [warnings, rows], note: "the query extension entry under vendor COMMON is accepted with WQRY-03"}
+  CON-6.1: {checks: [warnings, rows], note: "the query entry under vendor COMMON is still accepted by Menura 1.x, with its deprecation warning WQRY-03"}
 model: mdl-2-6-vendor-menura
 security_context: analyst.json
 query:

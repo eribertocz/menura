@@ -1,5 +1,8 @@
 id: qry-equal-names-003
 rules: [QRY-8.1, E2-5.5]
+asserts:
+  QRY-8.1: {checks: [error, location], note: "equal output names in the SQL form are E_NAME_COLLISION at /sql"}
+  E2-5.5: {checks: [error, location], note: "output names equal after upper-case mapping are E_NAME_COLLISION at /sql"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

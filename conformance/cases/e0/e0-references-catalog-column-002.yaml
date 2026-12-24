@@ -1,5 +1,9 @@
 id: e0-references-catalog-column-002
 rules: [E0D-1.5, E0D-03, W0D-01]
+asserts:
+  E0D-1.5: {checks: [error, warnings], note: "no catalog column matches the reference as E0D-1.5 compares it, so the field is unusable (W0D-01) and the query gives E0D-03"}
+  E0D-03: {checks: [error], note: "E0D-03 is the first error, the code of the condition this case sets up"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
 model: e0-references-catalog-columns
 security_context: analyst.json
 query:

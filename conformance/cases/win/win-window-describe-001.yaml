@@ -1,5 +1,20 @@
 id: win-window-describe-001
 rules: [WIN-2.1, WIN-2.2, WIN-2.3, WIN-2.4, WIN-2.5, WIN-3.1, WIN-3.2, WIN-3.4, WIN-8.1.2, WIN-8.1.4, DER-2.2, DER-5.1.2, DER-5.1.4, DSC-4.2]
+asserts:
+  WIN-2.1: {checks: [document], note: "describe shows the window's base metric"}
+  WIN-2.2: {checks: [document], note: "describe shows the window's time_dimension"}
+  WIN-2.3: {checks: [document], note: "describe shows the window's type"}
+  WIN-2.4: {checks: [document], note: "describe shows the trailing window's periods"}
+  WIN-2.5: {checks: [document], note: "describe shows the trailing window's grain"}
+  WIN-3.1: {checks: [document], note: "the window over a non-additive base is described as a usable metric"}
+  WIN-3.2: {checks: [document], note: "describe shows the window over a derived base"}
+  WIN-3.4: {checks: [document], note: "a derived metric reading a window metric is allowed and described"}
+  WIN-8.1.2: {checks: [document], note: "the window adds one edge to its base, and describe shows the metric graph without cycle"}
+  WIN-8.1.4: {checks: [document], note: "describe shows the window metric's type as the base's, nullable"}
+  DER-2.2: {checks: [document], note: "window metrics using AGG of a model metric are listed by describe as usable metrics"}
+  DER-5.1.2: {checks: [document], note: "the window metrics' AGG inputs name existing metrics, so describe lists them"}
+  DER-5.1.4: {checks: [document], note: "the window edges add no cycle, so describe lists the metrics"}
+  DSC-4.2: {checks: [document], note: "the profile lists exactly the query forms, extensions and functions of the release's slice"}
 model: win-window
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

@@ -1,5 +1,7 @@
 id: e0-read-merge-key-001
 rules: [E0A-2.4]
+asserts:
+  E0A-2.4: {checks: [rows], note: "anchors, aliases and the merge key are expanded and the model compiles"}
 model: e0-read-merge-key-001
 security_context: analyst.json
 query:

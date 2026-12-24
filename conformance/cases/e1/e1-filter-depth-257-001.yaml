@@ -1,5 +1,8 @@
 id: e1-filter-depth-257-001
 rules: [E0F-2.2, E1-3.2]
+asserts:
+  E0F-2.2: {checks: [error, location], note: "a filter tree deeper than 256 levels is outside the subset: E0F-02 at /query/filter"}
+  E1-3.2: {checks: [error, location], note: "the filter is parsed as an expression of the E0F-2 language, giving E0F-02 at /query/filter"}
 model: e0-expression-depth
 security_context: analyst.json
 query:

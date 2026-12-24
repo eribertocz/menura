@@ -1,5 +1,8 @@
 id: cat-state-unknown-member-001
 rules: [CAT-3.3, CAT-9]
+asserts:
+  CAT-3.3: {checks: [warnings, rows], note: "an unknown member in the state document breaks its closed schema, so the state is ignored with WCAT-01"}
+  CAT-9: {checks: [warnings, rows], note: "a state that breaks its JSON Schema is ignored with WCAT-01 and the plan still runs"}
 model: cat-state-unknown-member-001
 security_context: analyst.json
 query:

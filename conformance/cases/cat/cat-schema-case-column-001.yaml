@@ -1,5 +1,9 @@
 id: cat-schema-case-column-001
 rules: [CAT-8.2, CAT-9, ECAT-03]
+asserts:
+  CAT-8.2: {checks: [error], note: "two column names equal after normalization break CAT-8 item 2: ECAT-03"}
+  CAT-9: {checks: [error], note: "a schema document error stops load with its code ECAT-03"}
+  ECAT-03: {checks: [error], note: "ECAT-03 is the first error, its condition: load fails"}
 model: cat-schema-case-column-001
 expect:
   outcome: load_error

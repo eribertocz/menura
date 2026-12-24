@@ -1,5 +1,7 @@
 id: e1-extension-namespace-001
 rules: [E1-3.3]
+asserts:
+  E1-3.3: {checks: [error], note: "an extension entry outside the QRY-4 definition is refused with E_INVALID_QUERY"}
 model: slice
 security_context: auditor.json
 query:

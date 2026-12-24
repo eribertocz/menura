@@ -1,5 +1,7 @@
 id: qry-date-range-reversed-001
 rules: [QRY-4.2]
+asserts:
+  QRY-4.2: {checks: [error, location], note: "a date_range with from after to is EQRY-11 at /query/nonportable_extensions/0/data/date_range"}
 model: slice
 security_context: auditor.json
 query:

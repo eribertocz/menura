@@ -1,5 +1,8 @@
 id: con-repeated-member-state-001
 rules: [CON-1, CAT-9.1]
+asserts:
+  CON-1: {checks: [warnings, rows], note: "a state document holding one member name twice is not valid JSON, so it is ignored with WCAT-01"}
+  CAT-9.1: {checks: [warnings], note: "a state with a repeated member is not valid JSON, so it is ignored with WCAT-01"}
 model: con-repeated-member-state-001
 security_context: analyst.json
 query:

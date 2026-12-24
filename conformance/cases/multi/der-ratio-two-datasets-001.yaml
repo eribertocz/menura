@@ -1,5 +1,10 @@
 id: der-ratio-two-datasets-001
 rules: [DER-4.3, DER-4.1, DER-5.1.6, E0G-5.2]
+asserts:
+  DER-4.3: {checks: [rows, oracle], note: "inputs from different home datasets are computed in separate branches and combined by the formula"}
+  DER-4.1: {checks: [rows, oracle], note: "each input is computed at the query grain first, then the formula is applied row by row, a quotient of sums"}
+  DER-5.1.6: {checks: [rows], note: "a derived metric is classified from its inputs, home datasets their union, and compiles across them"}
+  E0G-5.2: {checks: [rows], note: "the derived metric's home datasets are the union of its inputs', and it compiles over them"}
 model: multi-derived
 security_context: analyst.json
 oracle: "der-ratio-two-datasets-001.oracle.sql"

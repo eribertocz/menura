@@ -1,5 +1,9 @@
 id: e0-literal-float-out-of-range-001
 rules: [E0F-9.3, E0F-02, PLN-5.1a]
+asserts:
+  E0F-9.3: {checks: [error, location], note: "a float literal out of range is outside the subset: E0F-02 at /query/filter"}
+  E0F-02: {checks: [error, location], note: "E0F-02 is the first error, the code of the condition this case sets up"}
+  PLN-5.1a: {checks: [error, location], note: "the condition has a specification code, so it is reported as E0F-02, never as E_INTERNAL"}
 model: e0-literal-range
 security_context: analyst.json
 query:

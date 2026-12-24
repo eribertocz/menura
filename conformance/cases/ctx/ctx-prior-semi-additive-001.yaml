@@ -1,5 +1,10 @@
 id: ctx-prior-semi-additive-001
 rules: [E4-8.4, E4-7.5, CTX-3.2, E6-4.14]
+asserts:
+  E4-8.4: {checks: [sql, rows], note: "prior_period's context query shifts the date_range by the period, as the SQL shows"}
+  E4-7.5: {checks: [sql, rows], note: "the carry-forward read drops only the date_range on over, as the SQL shows"}
+  CTX-3.2: {checks: [rows], note: "prior_period shifts only the time key and the date range on time_dimension, leaving other filters unchanged"}
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
 model: ctx-prior-semi-additive
 security_context: analyst.json
 query:

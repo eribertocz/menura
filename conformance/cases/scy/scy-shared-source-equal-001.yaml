@@ -1,5 +1,8 @@
 id: scy-shared-source-equal-001
 rules: [SCY-5.1.8, SCY-3.1a]
+asserts:
+  SCY-5.1.8: {checks: [document], note: "the field reading a restricted source column gets the intersection of restrictions, as the document shows"}
+  SCY-3.1a: {checks: [document], note: "a field reading the same source column as a restricted field gets the same restriction, as the document shows"}
 model: scy-shared-source-equal
 security_context: not-admitted.json
 expect:

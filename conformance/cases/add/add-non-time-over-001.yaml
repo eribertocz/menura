@@ -1,5 +1,8 @@
 id: add-non-time-over-001
 rules: [ADD-4.6, E4-7.1]
+asserts:
+  ADD-4.6: {checks: [rows], note: "after the rule across over, entity values are combined across the other dimensions with the metric's recomposition function"}
+  E4-7.1: {checks: [sql_clickhouse, rows], note: "each component is evaluated per row, entity and snapshot period, aggregated per entity and then recomposed"}
 model: next-semi-additive
 security_context: analyst.json
 query:

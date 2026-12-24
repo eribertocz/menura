@@ -1,5 +1,8 @@
 id: mdl-2-6-vendor-other-namespace-004
 rules: [MDL-2.6, MDL-2.5]
+asserts:
+  MDL-2.6: {checks: [sql, rows], note: "the vendor token MENURA or the accepted COMMON form carries the extension, and the query compiles"}
+  MDL-2.5: {checks: [sql_clickhouse, rows], note: "a COMMON entry with another namespace is kept uninterpreted, so the model compiles as without it"}
 model: mdl-2-6-vendor-other-namespace
 security_context: analyst.json
 query:

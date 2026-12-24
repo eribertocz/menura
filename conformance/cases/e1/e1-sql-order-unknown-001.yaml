@@ -1,5 +1,7 @@
 id: e1-sql-order-unknown-001
 rules: [E1-4]
+asserts:
+  E1-4: {checks: [error, location], note: "a SQL construct outside the version 1 subset is EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

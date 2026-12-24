@@ -1,5 +1,10 @@
 id: der-ratio-one-dataset-001
 rules: [DER-2.1, DER-2.3, DER-4.1, DER-5.1.3]
+asserts:
+  DER-2.1: {checks: [rows], note: "the formula is the ANSI_SQL expression referring to metrics with AGG, computed as the rows show"}
+  DER-2.3: {checks: [rows], note: "a formula of arithmetic and scalar functions over AGG terms compiles and gives the rows"}
+  DER-4.1: {checks: [rows, oracle], note: "each input is computed at the query grain first, then the formula is applied row by row, a quotient of sums"}
+  DER-5.1.3: {checks: [rows, oracle], note: "AGG terms take their metrics' types and the quotient formula is typed and computed"}
 model: multi-derived
 security_context: analyst.json
 oracle: "der-ratio-one-dataset-001.oracle.sql"

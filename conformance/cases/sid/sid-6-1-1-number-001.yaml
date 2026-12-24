@@ -1,5 +1,8 @@
 id: sid-6-1-1-number-001
 rules: [SID-6.1.1, E0C-03]
+asserts:
+  SID-6.1.1: {checks: [error, location], note: "E0C-03 at /semantic_model/0/datasets/1/fields/4/custom_extensions/0/data: an id that is not a string is E0C-03 and one not matching SID-2.2 is E0C-79"}
+  E0C-03: {checks: [error, location], note: "E0C-03 is the first error, its condition: wrong value type of an extension key of ours"}
 model: sid-6-1-1-number-001
 expect:
   outcome: load_error

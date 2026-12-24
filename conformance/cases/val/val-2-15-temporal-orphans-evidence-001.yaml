@@ -1,5 +1,9 @@
 id: val-2-15-temporal-orphans-evidence-001
 rules: [VAL-2.15, E5-3.3, E5-3.3a]
+asserts:
+  VAL-2.15: {checks: [explanation, sql], note: "the temporal join becomes inner only with temporal_orphans evidence and a non-null from_time"}
+  E5-3.3: {checks: [explanation, sql], note: "temporal_orphans evidence turns the temporal left join inner, recorded as E5-3.3"}
+  E5-3.3a: {checks: [explanation, sql], note: "with temporal_orphans evidence and non-null keys the join becomes inner, recorded as E5-3.3"}
 model: val-temporal-evidence
 security_context: analyst.json
 query:

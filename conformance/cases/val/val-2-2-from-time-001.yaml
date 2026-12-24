@@ -1,5 +1,8 @@
 id: val-2-2-from-time-001
 rules: [VAL-2.2, E0C-67]
+asserts:
+  VAL-2.2: {checks: [error, location], note: "a from_time naming no field of the from dataset is E0C-67 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-67: {checks: [error, location], note: "E0C-67 is the first error, its condition: temporal.from_time names no field of the relationship's from dataset"}
 model: val-2-2-from-time-001
 expect:
   outcome: load_error

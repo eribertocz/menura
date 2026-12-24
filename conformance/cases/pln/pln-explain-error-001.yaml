@@ -1,5 +1,9 @@
 id: pln-explain-error-001
 rules: [CS-2.16, PLN-8.2, PLN-8.3]
+asserts:
+  CS-2.16: {checks: [error, location], note: "explain run on the error case returns the same compile error, E_NAME_NOT_FOUND at /query/dimensions/0"}
+  PLN-8.2: {checks: [error, location], note: "explain returns the identical compile error: E_NAME_NOT_FOUND at /query/dimensions/0"}
+  PLN-8.3: {checks: [outcome, error], note: "explain is also run with audit true and must return the compile error E_NAME_NOT_FOUND without any audit record"}
 model: slice
 security_context: auditor.json
 compile_options: {actor: "agent-7"}

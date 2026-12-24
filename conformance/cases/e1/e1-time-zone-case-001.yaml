@@ -1,5 +1,9 @@
 id: e1-time-zone-case-001
 rules: [E1-2.1, E1-2.2, E1-2.3]
+asserts:
+  E1-2.1: {checks: [error, location], note: "the envelope is checked in order before the JSON Schema, so the first error is EQRY-02 at /time_zone"}
+  E1-2.2: {checks: [error, location], note: "the error is located as E1-2.2 states: EQRY-02 at /time_zone"}
+  E1-2.3: {checks: [error, location], note: "a time zone whose spelling differs in case is not a known IANA name: EQRY-02 at /time_zone"}
 model: slice
 security_context: auditor.json
 query:

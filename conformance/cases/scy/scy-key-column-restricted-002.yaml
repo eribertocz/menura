@@ -1,5 +1,8 @@
 id: scy-key-column-restricted-002
 rules: [SCY-3.1a, E2-4.2]
+asserts:
+  SCY-3.1a: {checks: [sql_clickhouse, rows], note: "the user holds the role of the restricted column, so the key field is usable and the query runs"}
+  E2-4.2: {checks: [rows], note: "the user may see the key fields, so the relationship is authorized and the query runs"}
 model: scy-key-column-restricted
 security_context: admin.json
 query:

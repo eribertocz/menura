@@ -1,5 +1,7 @@
 id: add-nulls-keep-001
 rules: [ADD-4.5]
+asserts:
+  ADD-4.5: {checks: [rows], note: "NULL values follow the nulls option: as_missing, keep, zero, or a runtime failure"}
 model: next-semi-additive-rules
 security_context: analyst.json
 query:

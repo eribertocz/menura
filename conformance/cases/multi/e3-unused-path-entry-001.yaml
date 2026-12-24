@@ -1,5 +1,8 @@
 id: e3-unused-path-entry-001
 rules: [E3-3.3, E2-5]
+asserts:
+  E3-3.3: {checks: [error, location], note: "a paths entry whose to is not a needed dataset is E3-01 at /query/nonportable_extensions/0/data/paths/0"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E3-01 at /query/nonportable_extensions/0/data/paths/0"}
 model: e3-path-choice
 security_context: analyst.json
 query:

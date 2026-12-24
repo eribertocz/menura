@@ -1,5 +1,7 @@
 id: e0-typing-integer-times-decimal-001
 rules: [E0F-5a]
+asserts:
+  E0F-5a: {checks: [rows], note: "the scalar expressions return the result types of the E0F-5a table, as the rows show"}
 model: e0-typing
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: sqj-7-7-base-policy-001
 rules: [SQJ-7.7, SQJ-7.9, E5-3.5]
+asserts:
+  SQJ-7.7: {checks: [explanation, sql], note: "the summary is used only when it meets every E5-3.5 condition for the FROM dataset, as recorded"}
+  SQJ-7.9: {checks: [explanation, lineage], note: "the summary entries have subject summary:name and the lineage names the summary used"}
+  E5-3.5: {checks: [explanation, sql], note: "the summary is used and the base policy is applied to it, recorded as E5-3.5"}
 model: sqj-summary
 security_context: clerk.json
 query:

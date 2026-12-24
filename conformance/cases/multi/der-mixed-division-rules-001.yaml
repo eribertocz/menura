@@ -1,5 +1,9 @@
 id: der-mixed-division-rules-001
 rules: [DER-3.1, DER-2.4, E6-4.6a]
+asserts:
+  DER-3.1: {checks: [error], note: "the input whose rule is error divides by zero, so execution fails with RDER-01"}
+  DER-2.4: {checks: [error], note: "a derived metric over another derived metric keeps each one's division rule, and the error rule fails execution with RDER-01"}
+  E6-4.6a: {checks: [error, sql_clickhouse], note: "a division by zero in a metric with on_division_by_zero error raises RDER-01 through error()"}
 model: multi-derived
 security_context: analyst.json
 query:

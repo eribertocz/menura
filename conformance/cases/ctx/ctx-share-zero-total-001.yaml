@@ -1,5 +1,8 @@
 id: ctx-share-zero-total-001
 rules: [CTX-3.4, E4-8.3]
+asserts:
+  CTX-3.4: {checks: [rows], note: "a zero total makes the share NULL"}
+  E4-8.3: {checks: [sql_clickhouse, rows], note: "the share divides by the context total, as the rows show"}
 model: ctx-share
 security_context: analyst.json
 query:

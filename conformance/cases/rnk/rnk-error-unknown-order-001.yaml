@@ -1,5 +1,9 @@
 id: rnk-error-unknown-order-001
 rules: [RNK-3.1, RNK-8, RNK-8.1.1]
+asserts:
+  RNK-3.1: {checks: [error, location], note: "a ranking item naming no output name is EQRY-10 at /query/nonportable_extensions/0/data/rankings/0/order_by/1"}
+  RNK-8: {checks: [error, location], note: "the RNK-8 table gives EQRY-10 for this ranking condition, at /query/nonportable_extensions/0/data/rankings/0/order_by/1"}
+  RNK-8.1.1: {checks: [error, location], note: "EQRY-10 is located at the offending ranking item, /query/nonportable_extensions/0/data/rankings/0/order_by/1"}
 model: rnk-plan
 security_context: admin.json
 query:

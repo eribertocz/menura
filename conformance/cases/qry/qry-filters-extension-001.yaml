@@ -1,5 +1,9 @@
 id: qry-filters-extension-001
 rules: [QRY-4.4, E3-3.1a, E2-5.3]
+asserts:
+  QRY-4.4: {checks: [sql_clickhouse, rows], note: "the extension filters are combined with AND with the query filter, as the rows show"}
+  E3-3.1a: {checks: [sql, rows], note: "the dataset read by an extension filters item is a needed filter dataset and is joined, as the SQL shows"}
+  E2-5.3: {checks: [rows, sql], note: "the extension filters items are placed in query order after the query filter and the plan runs"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

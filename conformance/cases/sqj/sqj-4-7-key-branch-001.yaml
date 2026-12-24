@@ -1,5 +1,11 @@
 id: sqj-4-7-key-branch-001
 rules: [SQJ-4.6, SQJ-4.7, SQJ-5.2, SQJ-5.5, SQJ-6.3]
+asserts:
+  SQJ-4.6: {checks: [sql, rows], note: "the outer join pads instances with NULL rows, as the rows show"}
+  SQJ-4.7: {checks: [explanation, rows], note: "with every measured instance paddable a key branch supplies every group, recorded as SQJ-4.7"}
+  SQJ-5.2: {checks: [sql, rows], note: "a padded row with NULL identity is removed before aggregation but still forms its group"}
+  SQJ-5.5: {checks: [sql, rows], note: "a dimension from a padded instance is NULL in the padding rows and its NULL group is kept"}
+  SQJ-6.3: {checks: [sql, rows], note: "result columns keep the SELECT order and names without qualifier, as the rows show"}
 model: sqj
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: e4-current-date-exempt-policy-001
 rules: [QRY-2, E4-6.9b]
+asserts:
+  QRY-2: {checks: [rows], note: "a policy the user is exempt from needs no reference_time, so the query runs"}
+  E4-6.9b: {checks: [sql_clickhouse, rows], note: "a policy using CURRENT_DATE that the user is exempt from needs no reference_time"}
 model: current-date
 security_context: admin.json
 query:

@@ -1,5 +1,8 @@
 id: e1-sql-plan-inline-metric-001
 rules: [E1-4.2, E1-4.3]
+asserts:
+  E1-4.2: {checks: [rows, oracle], note: "an arithmetic SELECT item over AGG terms is evaluated per group with the derived-metric rules"}
+  E1-4.3: {checks: [rows], note: "result columns keep the SELECT order, as the rows header shows"}
 model: slice
 security_context: auditor.json
 oracle: "e1-sql-plan-inline-metric-001.oracle.sql"

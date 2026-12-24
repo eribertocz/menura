@@ -1,5 +1,8 @@
 id: val-2-17-one-covering-version-hidden-001
 rules: [VAL-2.17, E4-6.5a]
+asserts:
+  VAL-2.17: {checks: [sql, rows], note: "a row is visible only if a covering version exists and every covering version is visible"}
+  E4-6.5a: {checks: [sql, rows], note: "along the temporal relationship a row is hidden when its covering version is not visible"}
 model: val-temporal-overlap-policy
 security_context: analyst.json
 query:

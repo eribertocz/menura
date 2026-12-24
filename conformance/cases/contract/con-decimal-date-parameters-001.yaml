@@ -1,5 +1,8 @@
 id: con-decimal-date-parameters-001
 rules: [CON-4, E6-4.2a]
+asserts:
+  CON-4: {checks: [rows, sql_clickhouse], note: "decimal and date values are encoded as canonical strings and bind to the right values when executed"}
+  E6-4.2a: {checks: [sql_clickhouse, rows], note: "the decimal and date literals are bound with their own logical types, as the rows show"}
 model: slice
 security_context: auditor.json
 query:

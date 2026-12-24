@@ -1,5 +1,10 @@
 id: e0-populations-invalid-condition-001
 rules: [POP-4, POP-4.4, POP-4.6, E0C-23]
+asserts:
+  POP-4: {checks: [error], note: "the population validation reports E0C-23 for its condition"}
+  POP-4.4: {checks: [error], note: "a required_when text that is not a valid row-level expression of the dataset is E0C-23"}
+  POP-4.6: {checks: [error], note: "the population diagnostic E0C-23 is reported in the substage the code table assigns"}
+  E0C-23: {checks: [error], note: "E0C-23 is the first error, its condition: required_when is not a valid boolean expression over the dataset"}
 model: e0-populations-invalid-condition-001
 expect:
   outcome: load_error

@@ -1,5 +1,8 @@
 id: e1-sql-quoted-identifier-control-character-001
 rules: [E1-2.2, E1-4.5]
+asserts:
+  E1-2.2: {checks: [error, location], note: "the error is located as E1-2.2 states: EQRY-05 at /sql"}
+  E1-4.5: {checks: [error, location], note: "a SQL text that does not parse, or is deeper than the bound, is EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

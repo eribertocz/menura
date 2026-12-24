@@ -1,5 +1,9 @@
 id: e0-relationships-not-a-key-001
 rules: [E0E-3.2, E0E-3.3, W0E-02]
+asserts:
+  E0E-3.2: {checks: [rows, warnings], note: "to_columns matching no key of to is valid but produces W0E-02"}
+  E0E-3.3: {checks: [rows, warnings], note: "under violated cardinality each home row counts once in each group it matches"}
+  W0E-02: {checks: [warnings], note: "W0E-02 is among the warnings, its condition: to_columns is not a declared key of to"}
 model: e0-relationships
 security_context: analyst.json
 query:

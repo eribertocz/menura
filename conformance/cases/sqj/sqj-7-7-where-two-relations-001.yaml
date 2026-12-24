@@ -1,5 +1,8 @@
 id: sqj-7-7-where-two-relations-001
 rules: [SQJ-7.7, SQJ-7.8]
+asserts:
+  SQJ-7.7: {checks: [explanation, sql], note: "the summary is used only when it meets every E5-3.5 condition for the FROM dataset, as recorded"}
+  SQJ-7.8: {checks: [sql, rows], note: "the summary replaces only the Scan of the FROM relation, under its policy chain, as the SQL shows"}
 model: sqj-summary
 security_context: analyst.json
 query:

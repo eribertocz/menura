@@ -1,5 +1,9 @@
 id: e0-relationships-summary-001
-rules: [E0E-2.1, E0E-3.6, E0E-02, W0E-04]
+rules: [E0E-2.1, E0E-3.6, W0E-04]
+asserts:
+  E0E-2.1: {checks: [error, warnings], note: "a summary is not a graph node, so the relationship to it is unusable (W0E-04) and the query gives E_NAME_NOT_FOUND"}
+  E0E-3.6: {checks: [error, warnings], note: "a relationship to a summary dataset is E0E-02, making it unusable (W0E-04)"}
+  W0E-04: {checks: [warnings], note: "W0E-04 is among the warnings, its condition: invalid relationship; excluded from the graph (E0-4.1)"}
 model: e0-relationships
 security_context: analyst.json
 query:

@@ -1,5 +1,7 @@
 id: e3-several-anchors-001
 rules: [E3-5.1]
+asserts:
+  E3-5.1: {checks: [error, location], note: "more than one anchor is E_AMBIGUOUS_PATH at /query/dimensions"}
 model: e3-reachability
 security_context: analyst.json
 query:

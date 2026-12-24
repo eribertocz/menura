@@ -1,5 +1,9 @@
 id: win-plan-order-limit-001
 rules: [WIN-6.1, WIN-6.3, E4-9.1]
+asserts:
+  WIN-6.1: {checks: [sql, rows], note: "the window metric is planned as a window query attached by a Lookup, as the SQL shows"}
+  WIN-6.3: {checks: [sql, rows], note: "the Window keys are the distinct non-NULL time keys of the result rows, before Sort and Limit"}
+  E4-9.1: {checks: [sql, rows], note: "the Sort uses only the query's explicit order_by items, as the SQL shows"}
 model: win-plan
 security_context: admin.json
 query:

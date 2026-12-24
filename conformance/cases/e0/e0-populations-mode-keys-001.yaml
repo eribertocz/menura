@@ -1,5 +1,10 @@
 id: e0-populations-mode-keys-001
 rules: [POP-4, POP-4.1, POP-4.6, E0C-21]
+asserts:
+  POP-4: {checks: [error], note: "the population validation reports E0C-21 for its condition"}
+  POP-4.1: {checks: [error], note: "a population item without its mode's keys, or with the other mode's, is E0C-21"}
+  POP-4.6: {checks: [error], note: "the population diagnostic E0C-21 is reported in the substage the code table assigns"}
+  E0C-21: {checks: [error], note: "E0C-21 is the first error, its condition: missing key for the declared mode, or a key of the other mode"}
 model: e0-populations-mode-keys-001
 expect:
   outcome: load_error

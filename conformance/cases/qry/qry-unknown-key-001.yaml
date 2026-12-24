@@ -1,5 +1,8 @@
 id: qry-unknown-key-001
 rules: [QRY-3.1, CON-1]
+asserts:
+  QRY-3.1: {checks: [error, location], note: "E_INVALID_QUERY at /query/having: an empty query, a null value or an unknown key is rejected"}
+  CON-1: {checks: [error, location], note: "the query object is closed, so the unknown member having is E_INVALID_QUERY at /query/having"}
 model: slice
 security_context: auditor.json
 query:

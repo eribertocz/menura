@@ -1,5 +1,8 @@
 id: rnk-describe-001
 rules: [DSC-4.2, RNK-1.1]
+asserts:
+  DSC-4.2: {checks: [document], note: "the profile lists exactly the query forms, extensions and functions of the release's slice"}
+  RNK-1.1: {checks: [document], note: "rankings is a query extension, never a model metric, so describe lists no rank metric"}
 model: rnk-plan
 security_context: admin.json
 expect:

@@ -1,5 +1,9 @@
 id: oss-5-6-table-source-catalog-mismatch-003
 rules: [OSS-5.6, CAT-4, E0D-2]
+asserts:
+  OSS-5.6: {checks: [error, location], note: "the table source's canonical text names no catalog relation, so it is E0D-02 at /datasets/0/source"}
+  CAT-4: {checks: [error, location], note: "a dataset source that no catalog relation's source matches is E0D-02 at /datasets/0/source"}
+  E0D-2: {checks: [error, location], note: "the dataset's source is checked against the catalog after uniqueness, giving E0D-02 at /datasets/0/source"}
 model: oss-table-source-catalog-mismatch
 load_options: {ossie_format: development}
 expect:

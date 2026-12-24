@@ -1,5 +1,10 @@
 id: sid-6-1-1-non-ascii-001
 rules: [SID-6.1.1, SID-2.2, E0C-79, SID-6.1.5]
+asserts:
+  SID-6.1.1: {checks: [error, location], note: "E0C-79 at /semantic_model/0/datasets/1/custom_extensions/0/data: an id that is not a string is E0C-03 and one not matching SID-2.2 is E0C-79"}
+  SID-2.2: {checks: [error, location], note: "an id with a non-ASCII character does not match the id syntax: E0C-79 at /semantic_model/0/datasets/1/custom_extensions/0/data"}
+  E0C-79: {checks: [error, location], note: "E0C-79 is the first error, its condition: an id is a string that does not match SID-2.2"}
+  SID-6.1.5: {checks: [error], note: "E0C-79 rejects the model, as every E0C code except E0C-37 does"}
 model: sid-6-1-1-non-ascii-001
 expect:
   outcome: load_error

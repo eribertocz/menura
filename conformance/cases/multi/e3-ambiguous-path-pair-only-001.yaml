@@ -1,5 +1,8 @@
 id: e3-ambiguous-path-pair-only-001
 rules: [E3-3.2, QRY-4.3]
+asserts:
+  E3-3.2: {checks: [error, location], note: "two paths lead to the needed dataset and none is chosen, so the query fails with E_AMBIGUOUS_PATH at /query/dimensions/1"}
+  QRY-4.3: {checks: [error, location], note: "the paths entry governs only its own pair, so the other pair stays ambiguous: E_AMBIGUOUS_PATH at /query/dimensions/1"}
 model: e3-path-choice
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: e4-missing-attribute-001
 rules: [E4-6.9, SEC-3.4]
+asserts:
+  E4-6.9: {checks: [error, location], note: "an applicable policy needing an absent attribute fails with ESEC-02 at /attributes"}
+  SEC-3.4: {checks: [error, location], note: "a policy reading an attribute the context lacks fails with ESEC-02 at /attributes, no default used"}
 model: slice
 security_context: analyst-missing.json
 query:

@@ -1,5 +1,8 @@
 id: win-plan-avg-base-001
 rules: [WIN-3.5, WIN-3.1]
+asserts:
+  WIN-3.5: {checks: [sql, rows], note: "the average of period totals is the trailing sum divided by N, a window over AVG averaging rows"}
+  WIN-3.1: {checks: [sql, rows], note: "the window changes which source rows each component reads, any base additivity allowed"}
 model: win-plan-average
 security_context: analyst.json
 query:

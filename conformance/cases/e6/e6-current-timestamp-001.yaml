@@ -1,5 +1,8 @@
 id: e6-current-timestamp-001
 rules: [E6-4.10, QRY-2]
+asserts:
+  E6-4.10: {checks: [rows], note: "the time-zone conversion uses the query time zone, not the session, as the rows show"}
+  QRY-2: {checks: [rows], note: "reference_time fixes CURRENT_TIMESTAMP, as the rows show"}
 model: slice
 security_context: auditor.json
 query:

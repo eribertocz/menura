@@ -1,5 +1,8 @@
 id: scy-shared-source-order-001
 rules: [SCY-5.1.8, E0-4.3]
+asserts:
+  SCY-5.1.8: {checks: [warnings, document], note: "the shared-source warnings are reported in E0-4.3 order"}
+  E0-4.3: {checks: [warnings], note: "the load warnings come in substage order, then document order: W0C-41, W0D-01, W0C-42, W0C-42"}
 model: scy-shared-source-order
 security_context: not-admitted.json
 expect:

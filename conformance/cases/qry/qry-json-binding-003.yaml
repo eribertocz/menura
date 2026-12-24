@@ -1,5 +1,8 @@
 id: qry-json-binding-003
 rules: [QRY-8.4, E2-5]
+asserts:
+  QRY-8.4: {checks: [error, location], note: "the JSON collision check comes after earlier E2-5 rows, so the cross-dataset filter is reported first"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E_CROSS_DATASET_FILTER at /query/filters/0"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

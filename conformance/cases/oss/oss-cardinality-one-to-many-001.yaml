@@ -1,5 +1,9 @@
 id: oss-cardinality-one-to-many-001
 rules: [OSS-5.3, E3-3.1, E0E-2.2]
+asserts:
+  OSS-5.3: {checks: [sql, rows, warnings], note: "the relationship's cardinality sets the step direction, so the path runs as the SQL shows"}
+  E3-3.1: {checks: [sql, rows], note: "the one_to_many relationship is crossed from its many side, so the path exists and the query runs"}
+  E0E-2.2: {checks: [rows], note: "each relationship is one edge from its many side to its one side, as the result of the join shows"}
 model: oss-cardinality
 security_context: analyst.json
 query:

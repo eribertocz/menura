@@ -1,5 +1,9 @@
 id: e5-fold-constants-keys-001
 rules: [E5-3.6, E5-2.1, VS-1d]
+asserts:
+  E5-3.6: {checks: [sql, rows], note: "a branch whose policy filter is FALSE becomes an empty input, as the SQL and rows show"}
+  E5-2.1: {checks: [sql, rows], note: "without a catalog state E5 applies only the rewrites that need no evidence, as the SQL shows"}
+  VS-1d: {checks: [sql, rows], note: "E5 changes the plan but not which queries compile or their results"}
 model: e5-fold-constants
 security_context: guest.json
 query:

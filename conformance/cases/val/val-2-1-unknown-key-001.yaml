@@ -1,5 +1,8 @@
 id: val-2-1-unknown-key-001
 rules: [VAL-2.1, E0C-02]
+asserts:
+  VAL-2.1: {checks: [error, location], note: "the temporal object has exactly from_time and population, non-empty: E0C-02 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-02: {checks: [error, location], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: val-2-1-unknown-key-001
 expect:
   outcome: load_error

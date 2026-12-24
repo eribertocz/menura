@@ -1,5 +1,7 @@
 id: con-attribute-order-001
 rules: [CON-5]
+asserts:
+  CON-5: {checks: [error, location], note: "the security context's attributes are ordered by normalized name, so the first error is at attribute regions"}
 model: slice
 security_context: viewer-two-wrong-types.json
 query:

@@ -1,5 +1,7 @@
 id: cs-describe-001
 rules: [CS-2.15]
+asserts:
+  CS-2.15: {checks: [document], note: "the outcome runs the function with dialect duckdb or the case's context and compares its document with the golden file"}
 model: slice
 security_context: auditor.json
 expect:

@@ -1,5 +1,15 @@
 id: biz-2-1-every-key-001
 rules: [BIZ-2.1, BIZ-2.2, BIZ-2.3, BIZ-2.4, BIZ-3.1, BIZ-3.2, BIZ-3.5, BIZ-3.6, BIZ-1.3]
+asserts:
+  BIZ-2.1: {checks: [document], note: "a unit with currency or ucum on a numeric field or metric is accepted"}
+  BIZ-2.2: {checks: [document], note: "a non-empty owner string is accepted on datasets, fields and metrics"}
+  BIZ-2.3: {checks: [document], note: "a certification with status, date and authority is accepted"}
+  BIZ-2.4: {checks: [document], note: "translations keyed by language tag with display_name, description and synonyms are accepted"}
+  BIZ-3.1: {checks: [document], note: "a currency of three upper-case letters is accepted by form only"}
+  BIZ-3.2: {checks: [document], note: "a ucum code of printable characters with balanced braces is accepted by form"}
+  BIZ-3.5: {checks: [document], note: "a valid certification date is accepted"}
+  BIZ-3.6: {checks: [document], note: "business strings are kept exactly as declared and the checks are produced"}
+  BIZ-1.3: {checks: [document], note: "business metadata is read as a compiler extension and leaves the integrity checks unchanged"}
 model: sid-biz-full
 expect:
   outcome: integrity_checks

@@ -1,5 +1,12 @@
 id: e0-context-development-001
 rules: [MDL-2.4, CTX-2.1, CTX-5.1.1, CTX-5.1.3, CTX-5.1.4, CTX-5.1.7]
+asserts:
+  MDL-2.4: {checks: [outcome], note: "the development-line entry nonportable_extensions is read under ossie_format development, reaching outcome plan"}
+  CTX-2.1: {checks: [rows], note: "a context metric whose expression is AGG of its base loads and evaluates the base in the modified context"}
+  CTX-5.1.1: {checks: [rows], note: "a context object of valid shape in the development format loads and compiles"}
+  CTX-5.1.3: {checks: [rows], note: "the base names a model metric of the development format, so the model loads and compiles"}
+  CTX-5.1.4: {checks: [rows], note: "time_dimension is a reachable time field in the development format, so the model loads and compiles"}
+  CTX-5.1.7: {checks: [rows], note: "the context metrics take their base's type, or a float for share_of_total, as the result shows"}
 model: e0-context-development
 security_context: analyst.json
 query:

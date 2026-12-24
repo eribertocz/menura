@@ -1,5 +1,7 @@
 id: e0-literal-float-underflow-002
 rules: [E0F-9.3]
+asserts:
+  E0F-9.3: {checks: [rows], note: "literals are read with the lexical rules of E0F-9.3, as the rows show"}
 model: e0-literal-range
 security_context: analyst.json
 query:

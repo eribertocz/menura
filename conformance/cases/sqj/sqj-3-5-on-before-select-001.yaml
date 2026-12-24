@@ -1,5 +1,7 @@
 id: sqj-3-5-on-before-select-001
 rules: [SQJ-3.5]
+asserts:
+  SQJ-3.5: {checks: [error, location], note: "the query order puts each ON before SELECT, so the ON error is reported first at /sql"}
 model: sqj
 security_context: analyst.json
 query:

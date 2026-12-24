@@ -1,5 +1,8 @@
 id: pln-many-filters-grouping-001
 rules: [PLN-5.1a, E4-4.0d]
+asserts:
+  PLN-5.1a: {checks: [sql, rows], note: "many filters compile without an internal failure, so no E_INTERNAL is reported and the query runs"}
+  E4-4.0d: {checks: [sql, rows], note: "the query filters apply as one conjunction after the joins, as the SQL shows"}
 model: slice
 security_context: auditor.json
 query:

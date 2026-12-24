@@ -1,5 +1,9 @@
 id: oss-cardinality-one-to-many-002
 rules: [OSS-5.3, E3-3.1, E0E-2.3]
+asserts:
+  OSS-5.3: {checks: [error], note: "the one_to_many relationship's steps go from its many side only, so the reverse query has no path: E_NO_PATH"}
+  E3-3.1: {checks: [error], note: "the relationship can only be crossed from its many side, so the reverse query finds no path: E_NO_PATH"}
+  E0E-2.3: {checks: [error], note: "an edge is never traversed from one to many, so the query has no path: E_NO_PATH"}
 model: oss-cardinality
 security_context: analyst.json
 query:

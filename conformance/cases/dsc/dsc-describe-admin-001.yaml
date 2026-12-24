@@ -1,5 +1,26 @@
 id: dsc-describe-admin-001
 rules: [DSC-1, DSC-2, DSC-3.1, DSC-3.2, DSC-3.2a, DSC-3.3, DSC-3.4, DSC-3.5, DSC-3.6, DSC-3.7, DSC-3.8, DSC-3.9, DSC-3.10, DSC-3.11, DSC-4, DSC-4.1, DSC-4.2, DSC-4.3, DSC-4.4, DSC-4.5]
+asserts:
+  DSC-1: {checks: [document], note: "describe returns what this context may ask: its datasets, fields, metrics and paths"}
+  DSC-2: {checks: [document], note: "the description has the members of DSC-2: hashes, datasets, metrics, reachable datasets, paths and capabilities"}
+  DSC-3.1: {checks: [document], note: "only objects the context is authorized to use are listed, with each dataset's sql_metrics"}
+  DSC-3.2: {checks: [document], note: "the summary with access internal is not listed"}
+  DSC-3.2a: {checks: [document], note: "reachable_datasets and ambiguous_paths are computed over the authorized subgraph"}
+  DSC-3.3: {checks: [document], note: "no data value, attribute value or row-policy condition appears in the description"}
+  DSC-3.4: {checks: [document], note: "every list is ordered by normalized name"}
+  DSC-3.5: {checks: [document], note: "describe needs no catalog state: the description comes from the model and context alone"}
+  DSC-3.6: {checks: [document], note: "ai_context is given with its value, source pointer and model hash, and trust label"}
+  DSC-3.7: {checks: [document], note: "unusable elements and unsupported fields are omitted from the description"}
+  DSC-3.8: {checks: [document], note: "time_grains lists the five grains for date and timestamp fields and is empty for the others"}
+  DSC-3.9: {checks: [document], note: "ambiguous_paths lists each pair with two paths over the authorized subgraph, with its two smallest paths"}
+  DSC-3.10: {checks: [document], note: "each path is the list of normalized relationship names from from to to"}
+  DSC-3.11: {checks: [document], note: "label, description, ai_context, id and business appear only when the element declares them, never as null"}
+  DSC-4: {checks: [document], note: "the description carries the capability profile with every member of the DSC-4 table"}
+  DSC-4.1: {checks: [document], note: "capabilities is present and the same for this model and context as the release's profile"}
+  DSC-4.2: {checks: [document], note: "the profile lists exactly the query forms, extensions and functions of the release's slice"}
+  DSC-4.3: {checks: [document], note: "every list of the profile is sorted without duplicates"}
+  DSC-4.4: {checks: [document], note: "describe returns the release's expected profile byte for byte"}
+  DSC-4.5: {checks: [document], note: "the profile sits beside unchanged hashes: model_hash and security_fingerprint do not depend on it"}
 model: dsc-describe
 security_context: admin.json
 expect:

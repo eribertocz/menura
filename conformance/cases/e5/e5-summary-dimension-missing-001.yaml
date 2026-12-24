@@ -1,5 +1,7 @@
 id: e5-summary-dimension-missing-001
 rules: [SUM-3.3]
+asserts:
+  SUM-3.3: {checks: [sql, rows, oracle], note: "the summary is used only when every query dimension is kept at its grain, as the SQL shows"}
 model: e5-summary-selection
 security_context: analyst.json
 query:

@@ -1,5 +1,12 @@
 id: val-2-13-inclusive-overlap-001
 rules: [VAL-2.13, VAL-2.7, VAL-2.9, VAL-2.10, VAL-2.22, E4-4.0e]
+asserts:
+  VAL-2.13: {checks: [sql, rows], note: "overlapping versions make a from row match each, never assumed unique, as the rows show"}
+  VAL-2.7: {checks: [sql, rows], note: "a row covers a value from its valid_from up to its end, open-ended rows included, as the rows show"}
+  VAL-2.9: {checks: [sql, rows], note: "the coverage compares values in their common kind, as the rows show"}
+  VAL-2.10: {checks: [sql, rows], note: "a from row whose time no version covers matches nothing and falls in the NULL group"}
+  VAL-2.22: {checks: [sql, rows], note: "a from row with k covering versions gives k joined rows, as the rows show"}
+  E4-4.0e: {checks: [sql, rows], note: "a branch with a join and a metric component deduplicates before aggregating, as the SQL shows"}
 model: val-temporal-overlap
 security_context: analyst.json
 query:

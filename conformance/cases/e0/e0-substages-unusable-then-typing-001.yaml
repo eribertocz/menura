@@ -1,5 +1,10 @@
 id: e0-substages-unusable-then-typing-001
 rules: [E0-3.1, E0D-03, W0D-01, W0F-01]
+asserts:
+  E0-3.1: {checks: [error, warnings], note: "E0.d's unusable diagnostic (W0D-01) does not fail it, so E0.f still runs and reports W0F-01"}
+  E0D-03: {checks: [error], note: "E0D-03 is the first error, the code of the condition this case sets up"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
+  W0F-01: {checks: [warnings], note: "W0F-01 is among the warnings, its condition: an E0F problem; the element is unusable (E0-4.1)"}
 model: e0-substages-unusable-then-typing
 security_context: analyst.json
 query:

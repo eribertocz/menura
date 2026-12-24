@@ -1,5 +1,7 @@
 id: multi-short-instance-names-001
 rules: [E6-4.12]
+asserts:
+  E6-4.12: {checks: [sql, rows], note: "joined Scan columns are prefixed by a short deterministic name of their join instance, as the SQL shows"}
 model: multi-shared-rows
 security_context: north.json
 oracle: "multi-short-instance-names-001.oracle.sql"

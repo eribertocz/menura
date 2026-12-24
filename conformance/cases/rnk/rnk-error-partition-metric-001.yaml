@@ -1,5 +1,12 @@
 id: rnk-error-partition-metric-001
 rules: [RNK-3.2, RNK-8, RNK-8.1.1, RNK-8.1.3, QRY-7, E2-6]
+asserts:
+  RNK-3.2: {checks: [error, location], note: "a partition_by item naming a metric or rank output is EQRY-14 at /query/nonportable_extensions/0/data/rankings/0/partition_by/1"}
+  RNK-8: {checks: [error, location], note: "the RNK-8 table gives EQRY-14 for this ranking condition, at /query/nonportable_extensions/0/data/rankings/0/partition_by/1"}
+  RNK-8.1.1: {checks: [error, location], note: "EQRY-14 is located at the offending ranking item, /query/nonportable_extensions/0/data/rankings/0/partition_by/1"}
+  RNK-8.1.3: {checks: [error, location], note: "the condition is known in E2, so it is the compile error EQRY-14 at /query/nonportable_extensions/0/data/rankings/0/partition_by/1, not a runtime error"}
+  QRY-7: {checks: [error, location], note: "the QRY-7 table assigns EQRY-14 to this condition, located at /query/nonportable_extensions/0/data/rankings/0/partition_by/1"}
+  E2-6: {checks: [error, location], note: "a ranking partition naming something that is not a usable dimension is the E2-6 diagnostic EQRY-14, as in QRY-7, at /query/nonportable_extensions/0/data/rankings/0/partition_by/1"}
 model: rnk-plan
 security_context: admin.json
 query:

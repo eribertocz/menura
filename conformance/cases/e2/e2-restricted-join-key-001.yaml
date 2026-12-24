@@ -1,5 +1,9 @@
 id: e2-restricted-join-key-001
 rules: [E2-4.2, E2-4.8, SCY-3.1]
+asserts:
+  E2-4.2: {checks: [error, location], note: "a field the query names must be authorized by its field restrictions; this one fails with E_NAME_NOT_FOUND at /query/nonportable_extensions/0/data/paths/0"}
+  E2-4.8: {checks: [error], note: "the authorized subgraph excludes what the user may not use, so the query fails with E_NAME_NOT_FOUND"}
+  SCY-3.1: {checks: [error, location], note: "the relationship reading a restricted key field is not authorized: E_NAME_NOT_FOUND at /query/nonportable_extensions/0/data/paths/0"}
 model: e2-restricted-join-key
 security_context: analyst.json
 query:

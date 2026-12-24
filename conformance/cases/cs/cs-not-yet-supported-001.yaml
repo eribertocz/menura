@@ -1,5 +1,15 @@
 id: cs-not-yet-supported-001
 rules: [CS-2.8, VS-2, VS-4, E2-5.4, E2-5.4a, VS-1c, VS-3, VS-1f, E4-02]
+asserts:
+  CS-2.8: {checks: [error, location], note: "a query part whose compilation returns the expected not-yet-supported code is checked like any error, here E4-02 at /query/metrics/1"}
+  VS-2: {checks: [error, location], note: "the query is inside the slice, so no E_NOT_YET_SUPPORTED is returned: E4-02 at /query/metrics/1"}
+  VS-4: {checks: [error, location], note: "the case expects a real error, not E_NOT_YET_SUPPORTED, so it is compared and passes: E4-02 at /query/metrics/1"}
+  E2-5.4: {checks: [error, location], note: "row 12c reports the first element needing a capability outside the slice: E4-02 at /query/metrics/1"}
+  E2-5.4a: {checks: [error, location], note: "the capability of the whole query is located at the element E2-5.4a names: E4-02 at /query/metrics/1"}
+  VS-1c: {checks: [error, location], note: "every query is in the slice, so the query fails on its own error E4-02, not E_NOT_YET_SUPPORTED"}
+  VS-3: {checks: [error, location], note: "E_NOT_YET_SUPPORTED is gone from the widened slice, so the query fails with E4-02 at /query/metrics/1"}
+  VS-1f: {checks: [error, location], note: "context metrics are in the slice, so compile never returns E_NOT_YET_SUPPORTED: E4-02 at /query/metrics/1"}
+  E4-02: {checks: [error, location], note: "E4-02 is the first error, the code of the condition this case sets up"}
 model: e0-context
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

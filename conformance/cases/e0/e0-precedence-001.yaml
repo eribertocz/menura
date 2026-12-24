@@ -1,5 +1,7 @@
 id: e0-precedence-001
 rules: [E0F-9.2]
+asserts:
+  E0F-9.2: {checks: [rows], note: "operators bind with the E0F-9.2 precedence, as the rows show"}
 model: expressions
 security_context: analyst.json
 query:

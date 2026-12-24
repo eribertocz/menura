@@ -1,5 +1,7 @@
 id: scy-shared-source-row-policy-001
 rules: [SCY-5.1.8]
+asserts:
+  SCY-5.1.8: {checks: [document], note: "the field reading a restricted source column gets the intersection of restrictions, as the document shows"}
 model: scy-shared-source-row-policy
 security_context: not-admitted.json
 expect:

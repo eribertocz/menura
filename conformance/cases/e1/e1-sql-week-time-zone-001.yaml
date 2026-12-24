@@ -1,5 +1,7 @@
 id: e1-sql-week-time-zone-001
 rules: [E1-4.4]
+asserts:
+  E1-4.4: {checks: [rows], note: "DATE_TRUNC truncates to ISO weeks starting Monday in the query time zone"}
 model: slice
 security_context: auditor.json
 query:

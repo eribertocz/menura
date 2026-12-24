@@ -1,5 +1,10 @@
 id: win-plan-null-group-001
 rules: [WIN-4.7, WIN-4.2, E4-4.1, E4-5.0a]
+asserts:
+  WIN-4.7: {checks: [sql, rows], note: "every non-time query dimension partitions the window, the NULL group included"}
+  WIN-4.2: {checks: [sql, rows], note: "the value at each period reads the source rows of the periods in its window, as the rows show"}
+  E4-4.1: {checks: [sql, rows], note: "unmatched rows form a kept NULL group, as the rows show"}
+  E4-5.0a: {checks: [sql, rows], note: "the NULL key from one branch is a stitch key, its row kept, as the rows show"}
 model: win-plan
 security_context: admin.json
 query:

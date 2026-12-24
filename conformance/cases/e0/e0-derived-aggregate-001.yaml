@@ -1,5 +1,10 @@
 id: e0-derived-aggregate-001
 rules: [DER-2.3, DER-5, DER-5.1.3, E0C-30]
+asserts:
+  DER-2.3: {checks: [error], note: "an aggregate function in the formula is forbidden: E0C-30"}
+  DER-5: {checks: [error], note: "the derived validation reports E0C-30"}
+  DER-5.1.3: {checks: [error], note: "the formula check of E0.f reports E0C-30"}
+  E0C-30: {checks: [error], note: "E0C-30 is the first error, its condition: aggregate function in the formula"}
 model: e0-derived-aggregate-001
 expect:
   outcome: load_error

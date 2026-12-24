@@ -1,5 +1,7 @@
 id: e1-sql-where-agg-001
 rules: [E1-4.11]
+asserts:
+  E1-4.11: {checks: [error, location], note: "the SQL-form checks run in the E1-4.11 order, so the first failure is EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

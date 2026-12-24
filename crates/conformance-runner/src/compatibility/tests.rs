@@ -198,3 +198,59 @@ fn cs_6_1_a_document_whose_digest_is_not_its_name_is_malformed() {
     }
     assert!(replay_captures(&conformance).is_err());
 }
+
+/// Copies the capture of [`VERSION`] under `conformance` into the folder of `version`, with the
+/// version and tag of `calls.json` rewritten to name it.
+fn copy_capture(conformance: &Path, version: &str) {
+    let source = conformance.join("compat").join(VERSION);
+    let target = conformance.join("compat").join(version);
+    for folder in ["documents", "schemas"] {
+        fs::create_dir_all(target.join(folder)).unwrap();
+        for entry in fs::read_dir(source.join(folder)).unwrap() {
+            let path = entry.unwrap().path();
+            fs::copy(&path, target.join(folder).join(path.file_name().unwrap())).unwrap();
+        }
+    }
+    let mut calls: Value =
+        serde_json::from_str(&fs::read_to_string(source.join("calls.json")).unwrap()).unwrap();
+    calls["version"] = json!(version);
+    calls["tag"] = json!(format!("v{version}"));
+    fs::write(target.join("calls.json"), calls.to_string()).unwrap();
+}
+
+#[test]
+fn con_6_5_the_captures_of_every_release_tag_are_replayed() {
+    let conformance = capture("menura-con-6-5-every-tag", |output| output);
+    copy_capture(&conformance, "1.5.0");
+    let results = replay_captures(&conformance).unwrap();
+    let names: Vec<&str> = results.iter().map(|result| result.id.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            format!("compat-1.5.0-{CASE}"),
+            format!("compat-{VERSION}-{CASE}")
+        ]
+    );
+    assert!(
+        results
+            .iter()
+            .all(|result| result.status == CaseStatus::Passed)
+    );
+}
+
+#[test]
+fn cs_6_3_a_current_schema_that_requires_a_new_member_fails_the_replay() {
+    let conformance = capture("menura-con-0-4-required-member", |output| output);
+    let current = conformance.join("../spec/contracts/schemas/compile-error.schema.json");
+    let mut schema: Value = serde_json::from_str(&fs::read_to_string(&current).unwrap()).unwrap();
+    schema["required"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("added_member"));
+    fs::write(&current, schema.to_string()).unwrap();
+    let results = replay_captures(&conformance).unwrap();
+    let CaseStatus::Failed(reason) = &results[0].status else {
+        panic!("a captured output passed a current schema that requires a new member");
+    };
+    assert!(reason.contains("(CS-6.3)"), "{reason}");
+}

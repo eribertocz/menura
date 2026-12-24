@@ -1,5 +1,9 @@
 id: e4-stitch-count-empty-001
 rules: [E4-5.0b, PLN-1, E6-4.7]
+asserts:
+  E4-5.0b: {checks: [rows, oracle], note: "a branch without a row for a key gives its components their empty-input value, COUNT 0 and SUM NULL"}
+  PLN-1: {checks: [sql_clickhouse, rows], note: "the compiled plan carries its SQL, result schema and parameters, executed into the rows shown"}
+  E6-4.7: {checks: [sql_clickhouse, rows, oracle], note: "stitching compares keys with IS NOT DISTINCT FROM and detects missing rows with a presence column"}
 model: e4-stitch
 security_context: analyst.json
 oracle: "e4-stitch-count-empty-001.oracle.sql"

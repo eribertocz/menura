@@ -1,5 +1,9 @@
 id: val-2-14-population-evidence-001
 rules: [VAL-2.14, E5-3.2, E5-3.2a]
+asserts:
+  VAL-2.14: {checks: [explanation, sql], note: "for a temporal join only population evidence lets the Deduplicate go, as the explanation records"}
+  E5-3.2: {checks: [explanation, sql], note: "population evidence removes the Deduplicate of the temporal join, recorded as E5-3.2"}
+  E5-3.2a: {checks: [explanation, sql], note: "population evidence lets the Deduplicate of the temporal join be removed, recorded as E5-3.2"}
 model: val-temporal-evidence
 security_context: analyst.json
 query:

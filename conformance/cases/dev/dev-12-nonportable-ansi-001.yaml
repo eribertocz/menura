@@ -1,5 +1,9 @@
 id: dev-12-nonportable-ansi-001
-rules: [DEV-12, W0B-04]
+rules: [DEV-12, W0B-04, CON-6.1]
+asserts:
+  DEV-12: {checks: [warnings, sql], note: "an expression with no sql and one ANSI_SQL entry is read as its sql, deprecated with W0B-04"}
+  W0B-04: {checks: [warnings], note: "W0B-04 is among the warnings, its condition: deprecated: an expression without sql compiled from its single ANSI_SQL entry of nonportable_dialects (DEV-12); removed in 2.0.0"}
+  CON-6.1: {checks: [warnings, rows], note: "the deprecated form is still accepted by Menura 1.x, with its deprecation warning W0B-04"}
 model: dev-12-nonportable-ansi
 security_context: analyst.json
 query:

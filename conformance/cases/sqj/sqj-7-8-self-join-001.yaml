@@ -1,5 +1,12 @@
 id: sqj-7-8-self-join-001
 rules: [SQJ-7.8, SQJ-7.9, PLN-3.3, PLN-3.3a, PLN-4.5, PLN-4.6]
+asserts:
+  SQJ-7.8: {checks: [sql, rows], note: "the summary replaces only the Scan of the FROM relation, under its policy chain, as the SQL shows"}
+  SQJ-7.9: {checks: [explanation, lineage], note: "the summary entries have subject summary:name and the lineage names the summary used"}
+  PLN-3.3: {checks: [data_versions], note: "data_versions lists the version of every period read, or * for a relation that is not partitioned"}
+  PLN-3.3a: {checks: [data_versions], note: "every Scan reads every period of its relation, so the versions of all periods are listed"}
+  PLN-4.5: {checks: [lineage], note: "physical_inputs lists every catalog column read to compute the column, filters and joins included"}
+  PLN-4.6: {checks: [lineage], note: "summary names the summary serving the column's first branch that uses one, or null"}
 model: sqj-summary
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: e3-role-playing-001
 rules: [E3-4.2a, QRY-4.3, E3-4.2]
+asserts:
+  E3-4.2a: {checks: [rows, oracle], note: "the same dataset reached along two paths is two join instances, so each role yields its own value"}
+  QRY-4.3: {checks: [rows], note: "the paths entry chains relationships from from to to, choosing the path used"}
+  E3-4.2: {checks: [rows, oracle], note: "the join tree joins the paths to every dimension dataset, so the rows match the oracle"}
 model: e3-path-choice
 security_context: analyst.json
 oracle: "e3-role-playing-001.oracle.sql"

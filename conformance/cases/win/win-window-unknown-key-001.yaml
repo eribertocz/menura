@@ -1,5 +1,10 @@
 id: win-window-unknown-key-001
 rules: [WIN-2.3, WIN-8.1.1, E0C-2.4, E0C-02]
+asserts:
+  WIN-2.3: {checks: [error], note: "the window's type and keys follow WIN-2, so an unknown key is E0C-02"}
+  WIN-8.1.1: {checks: [error], note: "the window object follows the WIN-8.1.1 shape: E0C-02"}
+  E0C-2.4: {checks: [error], note: "a key that the extension's schema does not define inside data is the error E0C-02"}
+  E0C-02: {checks: [error], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
 model: win-window-unknown-key
 expect:
   outcome: load_error

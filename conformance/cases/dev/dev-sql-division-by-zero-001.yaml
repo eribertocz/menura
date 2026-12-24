@@ -1,5 +1,8 @@
 id: dev-sql-division-by-zero-001
 rules: [DEV-6, E0F-6.1]
+asserts:
+  DEV-6: {checks: [rows], note: "a division by zero in the SQL form yields NULL rather than the engine's error"}
+  E0F-6.1: {checks: [rows], note: "a division by zero outside derived metrics yields NULL whatever the engine does"}
 model: slice
 security_context: auditor.json
 query:

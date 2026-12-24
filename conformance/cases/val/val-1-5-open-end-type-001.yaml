@@ -1,5 +1,10 @@
 id: val-1-5-open-end-type-001
 rules: [VAL-1.5, VAL-1.2, POP-4.2, E0C-03]
+asserts:
+  VAL-1.5: {checks: [error, location], note: "the validity keys are validated as VAL-1.5 states: E0C-03 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  VAL-1.2: {checks: [error, location], note: "an open_end that is not a value of the valid_to type is E0C-03 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  POP-4.2: {checks: [error, location], note: "a population open_end value of the wrong form is E0C-03 at /semantic_model/0/datasets/0/custom_extensions/0/data"}
+  E0C-03: {checks: [error, location], note: "E0C-03 is the first error, its condition: wrong value type of an extension key of ours"}
 model: val-1-5-open-end-type-001
 expect:
   outcome: load_error

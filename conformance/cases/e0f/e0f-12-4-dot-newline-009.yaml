@@ -1,5 +1,9 @@
 id: e0f-12-4-dot-newline-009
 rules: [E0F-12.4, E6-5.8, E6-7.18]
+asserts:
+  E0F-12.4: {checks: [rows], note: "the pattern is read in RE2 syntax with its default flags, as the rows show"}
+  E6-5.8: {checks: [sql_clickhouse, rows], note: "REGEXP_LIKE is generated as regexp_matches with its default flags, as the rows show"}
+  E6-7.18: {checks: [sql_clickhouse, rows], note: "the (?-s) prefix keeps the dot from matching a line feed on ClickHouse, as the rows show"}
 model: regexp-like
 security_context: analyst.json
 query:

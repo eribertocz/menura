@@ -1,5 +1,7 @@
 id: e0-read-unconstructible-value-001
 rules: [E0A-2.5]
+asserts:
+  E0A-2.5: {checks: [error], note: "a value the loader cannot construct is E0A-05"}
 model: e0-read-unconstructible-value-001
 expect:
   outcome: load_error

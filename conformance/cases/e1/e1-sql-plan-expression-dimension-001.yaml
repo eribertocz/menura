@@ -1,5 +1,9 @@
 id: e1-sql-plan-expression-dimension-001
 rules: [E1-4.1, E1-4.3, QRY-5.1]
+asserts:
+  E1-4.1: {checks: [rows, oracle], note: "AGG over a relation's rows that pass WHERE, grouped by an expression, matches the oracle"}
+  E1-4.3: {checks: [rows], note: "result columns keep the SELECT order, as the rows header shows"}
+  QRY-5.1: {checks: [rows, oracle], note: "the model dataset is read as the relation model.dataset, so the query runs"}
 model: slice
 security_context: auditor.json
 oracle: "e1-sql-plan-expression-dimension-001.oracle.sql"

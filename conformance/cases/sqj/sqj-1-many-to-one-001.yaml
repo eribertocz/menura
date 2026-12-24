@@ -1,5 +1,14 @@
 id: sqj-1-many-to-one-001
 rules: [SQJ-1, SQJ-1.2, SQJ-1.3, SQJ-2.1, SQJ-5.1, SQJ-6.1, SQJ-6.2, SQJ-8.1]
+asserts:
+  SQJ-1: {checks: [sql, rows], note: "each AGG is evaluated over its own source rows without duplication across the join, as the rows show"}
+  SQJ-1.2: {checks: [sql, rows], note: "the join pairs rows by its kind and ON condition only, as the SQL shows"}
+  SQJ-1.3: {checks: [sql, rows], note: "the query with a join lowers to branches of Scan, Join, Deduplicate and Aggregate, as the SQL shows"}
+  SQJ-2.1: {checks: [sql, rows], note: "the join kind is read as standard SQL, as the SQL and rows show"}
+  SQJ-5.1: {checks: [sql, rows], note: "each branch scans every FROM relation, joins in text order, filters, deduplicates and aggregates"}
+  SQJ-6.1: {checks: [explanation], note: "E3 records one SQJ-4.2 entry per join, with relation subjects, as the explanation shows"}
+  SQJ-6.2: {checks: [lineage], note: "every result column's model_inputs include every relationship the joins follow"}
+  SQJ-8.1: {checks: [sql], note: "the join is generated with its kind and ON condition, query values bound as parameters"}
 model: sqj
 security_context: analyst.json
 query:

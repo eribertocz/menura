@@ -1,5 +1,11 @@
 id: e0-references-unknown-column-001
 rules: [E0D-03, W0D-01, E0-4.1, E0-4.2, E0-4.4]
+asserts:
+  E0D-03: {checks: [error], note: "E0D-03 is the first error, the code of the condition this case sets up"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
+  E0-4.1: {checks: [error, warnings], note: "a missing column makes the field unusable with a load warning W0D-01, and querying it gives E0D-03"}
+  E0-4.2: {checks: [error, warnings], note: "a problem with a construct Apache Ossie accepts makes the element unusable (W0D-01) instead of rejecting the model"}
+  E0-4.4: {checks: [error, warnings], note: "a missing column makes the field unusable rather than rejecting the model, so only the query fails, with E0D-03"}
 model: e0-references-missing
 security_context: analyst.json
 query:

@@ -1,5 +1,7 @@
 id: sqj-3-1-unknown-relation-001
 rules: [SQJ-3.1]
+asserts:
+  SQJ-3.1: {checks: [error, alternatives], note: "each FROM relation resolves as E1-4.9 states, so this one is E_NAME_NOT_FOUND"}
 model: sqj
 security_context: analyst.json
 query:

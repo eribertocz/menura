@@ -1,5 +1,9 @@
 id: e0-typing-development-dataset-metric-001
 rules: [OSS-5.1, E0F-5, E0F-5a]
+asserts:
+  OSS-5.1: {checks: [outcome], note: "the development-line document is read against the development schema and reaches outcome plan"}
+  E0F-5: {checks: [rows], note: "the aggregates return the result types of the E0F-5 table, enforced by casts, as the rows show"}
+  E0F-5a: {checks: [rows], note: "the scalar expressions return the result types of the E0F-5a table, as the rows show"}
 model: e0-typing-development
 security_context: analyst.json
 query:

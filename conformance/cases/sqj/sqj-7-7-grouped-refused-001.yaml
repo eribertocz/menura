@@ -1,5 +1,8 @@
 id: sqj-7-7-grouped-refused-001
 rules: [SQJ-7.7, E5-3.5]
+asserts:
+  SQJ-7.7: {checks: [explanation, sql], note: "the summary is used only when it meets every E5-3.5 condition for the FROM dataset, as recorded"}
+  E5-3.5: {checks: [explanation, sql], note: "the summary is considered and rejected, recorded as E5-3.5 without E5-4"}
 model: sqj-summary-grouped
 security_context: analyst.json
 query:

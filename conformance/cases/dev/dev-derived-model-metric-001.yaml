@@ -1,5 +1,7 @@
 id: dev-derived-model-metric-001
 rules: [DEV-5]
+asserts:
+  DEV-5: {checks: [rows], note: "a model metric using AGG of another model metric compiles, as the deviation allows"}
 model: dev-derived-model-metric
 security_context: analyst.json
 query:

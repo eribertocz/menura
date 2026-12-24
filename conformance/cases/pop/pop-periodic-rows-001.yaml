@@ -1,5 +1,11 @@
 id: pop-periodic-rows-001
 rules: [POP-3.2, POP-3.6, POP-3.5, POP-3.7, E4-3.12]
+asserts:
+  POP-3.2: {checks: [sql_clickhouse, rows], note: "a periodic population expects an entity in a period when its row for that period exists"}
+  POP-3.6: {checks: [sql_clickhouse, rows], note: "a periodic row is for the period its truncated period value equals, a NULL never expected"}
+  POP-3.5: {checks: [sql_clickhouse, rows], note: "values belong to their day in the query time zone and periods follow partial_period, as the rows show"}
+  POP-3.7: {checks: [sql_clickhouse, rows], note: "a population row with a NULL entity field is never expected, as the rows show"}
+  E4-3.12: {checks: [sql_clickhouse, rows], note: "the Population outputs the expected entity and period pairs, read from the visible rows of its dataset"}
 model: pop-expected-entities
 security_context: analyst.json
 query:

@@ -1,5 +1,7 @@
 id: qry-sql-unknown-dataset-001
 rules: [QRY-5.1]
+asserts:
+  QRY-5.1: {checks: [error, location], note: "the SQL form reads model datasets as relations model.dataset; E_NAME_NOT_FOUND at /sql"}
 model: slice
 security_context: auditor.json
 query:

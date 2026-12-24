@@ -1,5 +1,8 @@
 id: oss-5-7-source-kind-query-001
 rules: [OSS-5.7, OSS-5.5]
+asserts:
+  OSS-5.7: {checks: [error, location], note: "a source kind other than table is outside the schema's enumeration: E0B-05 at /datasets/0/source/kind"}
+  OSS-5.5: {checks: [error, location], note: "the schema violation is reported with the failing keyword's code, E0B-05, at the failing value /datasets/0/source/kind"}
 model: oss-5-7-source-kind-query-001
 load_options: {ossie_format: development}
 expect:

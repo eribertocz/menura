@@ -1,5 +1,7 @@
 id: qry-filters-cross-001
 rules: [QRY-3.4]
+asserts:
+  QRY-3.4: {checks: [error, location], note: "each filters entry follows the filter rules, so a cross-dataset filter is E_CROSS_DATASET_FILTER at /query/filters/0"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

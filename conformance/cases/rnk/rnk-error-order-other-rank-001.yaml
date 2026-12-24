@@ -1,5 +1,8 @@
 id: rnk-error-order-other-rank-001
 rules: [RNK-3.3, RNK-8]
+asserts:
+  RNK-3.3: {checks: [error, location], note: "an order_by item naming a rank output is EQRY-14 at /query/nonportable_extensions/0/data/rankings/1/order_by/0"}
+  RNK-8: {checks: [error, location], note: "the RNK-8 table gives EQRY-14 for this ranking condition, at /query/nonportable_extensions/0/data/rankings/1/order_by/0"}
 model: rnk-plan
 security_context: admin.json
 query:

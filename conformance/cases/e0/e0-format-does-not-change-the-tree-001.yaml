@@ -1,5 +1,8 @@
 id: e0-format-does-not-change-the-tree-001
 rules: [E0H-1.3, E0F-2.1]
+asserts:
+  E0H-1.3: {checks: [rows], note: "formulas differing only in format give the same tree and the same rows"}
+  E0F-2.1: {checks: [rows], note: "ANSI_SQL expressions are interpreted with OSSIE_SQL_2026 semantics, whatever their format, as the rows show"}
 model: expressions
 security_context: analyst.json
 query:

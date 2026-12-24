@@ -1,5 +1,12 @@
 id: cs-slice-060-004
 rules: [VS-1d, VS-1e, VS-3, VS-2, VS-1f, E4-02]
+asserts:
+  VS-1d: {checks: [error, location], note: "the query is in the slice, so it fails with its own error E4-02 at /query/metrics/1"}
+  VS-1e: {checks: [error, location], note: "the query is in the slice, so it fails with its own error E4-02 at /query/metrics/1"}
+  VS-3: {checks: [error, location], note: "E_NOT_YET_SUPPORTED is gone from the widened slice, so the query fails with E4-02 at /query/metrics/1"}
+  VS-2: {checks: [error, location], note: "the query is inside the slice, so no E_NOT_YET_SUPPORTED is returned: E4-02 at /query/metrics/1"}
+  VS-1f: {checks: [error, location], note: "context metrics are in the slice, so compile never returns E_NOT_YET_SUPPORTED: E4-02 at /query/metrics/1"}
+  E4-02: {checks: [error, location], note: "E4-02 is the first error, the code of the condition this case sets up"}
 model: slice-060-no-state
 security_context: analyst.json
 query:

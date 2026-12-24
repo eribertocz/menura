@@ -1,5 +1,9 @@
 id: e0f-12-3-column-pattern-006
 rules: [E0F-12.3, E0F-03, E0F-5a]
+asserts:
+  E0F-12.3: {checks: [error], note: "a REGEXP_LIKE pattern that is not a text literal, or a text argument that is not text, is E0F-03"}
+  E0F-03: {checks: [error], note: "E0F-03 is the first error, the code of the condition this case sets up"}
+  E0F-5a: {checks: [error, warnings], note: "REGEXP_LIKE whose pattern is not a text literal is E0F-03 (W0F-01)"}
 model: regexp-like-invalid
 security_context: analyst.json
 query:

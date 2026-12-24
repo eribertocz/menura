@@ -1,5 +1,8 @@
 id: add-last-per-entity-001
 rules: [ADD-4.1, E4-7.7]
+asserts:
+  ADD-4.1: {checks: [rows], note: "the rows show the selection rule of the semi-additive metric: one common period for global_period, each entity's own row for per_entity"}
+  E4-7.7: {checks: [sql_clickhouse, rows], note: "under per_entity an entity expected in the last or first period without a row is missing"}
 model: next-semi-additive
 security_context: analyst.json
 query:

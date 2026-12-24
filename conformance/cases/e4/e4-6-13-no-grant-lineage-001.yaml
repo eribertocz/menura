@@ -1,5 +1,9 @@
 id: e4-6-13-no-grant-lineage-001
 rules: [E4-6.13, E4-6.4, PLN-4.7]
+asserts:
+  E4-6.13: {checks: [rows, lineage], note: "the applicable policies are computed once per compilation, and the lineage records them"}
+  E4-6.4: {checks: [rows, lineage], note: "with no granting policy the user sees no rows, without an error"}
+  PLN-4.7: {checks: [lineage], note: "security_policies lists every row policy applied behind the column, written dataset.policy"}
 model: e4-no-grant
 security_context: guest.json
 query:

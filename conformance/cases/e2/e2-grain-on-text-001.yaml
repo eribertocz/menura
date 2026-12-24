@@ -1,5 +1,7 @@
 id: e2-grain-on-text-001
 rules: [E2-3.4]
+asserts:
+  E2-3.4: {checks: [error, location], note: "a time grain on a field that is not a time field is E2-01 at /query/nonportable_extensions/0/data/time_grains/0"}
 model: slice
 security_context: auditor.json
 query:

@@ -1,5 +1,7 @@
 id: sqj-2-8-statement-first-001
 rules: [SQJ-2.8]
+asserts:
+  SQJ-2.8: {checks: [error], note: "statement-level constructs are checked first, in text order: EQRY-05"}
 model: sqj
 security_context: analyst.json
 query:

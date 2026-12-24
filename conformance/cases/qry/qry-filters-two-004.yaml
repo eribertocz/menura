@@ -1,5 +1,9 @@
 id: qry-filters-two-004
 rules: [E1-3.2, E1-3.4, E2-5]
+asserts:
+  E1-3.2: {checks: [error, location], note: "the filter is parsed as an expression of the E0F-2 language, giving E0F-01 at /query/filters/1"}
+  E1-3.4: {checks: [error, location], note: "the filter members and count are checked as E1-3.4 orders them: E0F-01 at /query/filters/1"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E0F-01 at /query/filters/1"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

@@ -1,5 +1,8 @@
 id: win-window-context-001
 rules: [WIN-8, E0C-74]
+asserts:
+  WIN-8: {checks: [error], note: "the WIN-8 table gives E0C-74 for this window condition"}
+  E0C-74: {checks: [error], note: "E0C-74 is the first error, its condition: base names no model metric; the window metric's expression is not exactly AGG(<base>); or the metric also has derived or context (E0C-74 only, never E0C-60)"}
 model: win-window-context
 expect:
   outcome: load_error

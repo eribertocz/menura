@@ -1,5 +1,8 @@
 id: pln-explanation-context-001
 rules: [PLN-7.2, PLN-7.3]
+asserts:
+  PLN-7.2: {checks: [explanation], note: "each entry's subject uses one of the PLN-7.2 kinds, as the explanation shows"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, SEC-3.2, SEC-3.2a"}
 model: slice
 security_context: analyst-unsorted.json
 query:

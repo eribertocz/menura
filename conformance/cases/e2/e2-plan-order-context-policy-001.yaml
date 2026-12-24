@@ -1,5 +1,9 @@
 id: e2-plan-order-context-policy-001
 rules: [E2-5, E2-5.3, E4-8.2]
+asserts:
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: ESEC-02 at /attributes"}
+  E2-5.3: {checks: [error, location], note: "errors of one row are ordered by the query tree, so the first is ESEC-02 at /attributes"}
+  E4-8.2: {checks: [error, location], note: "the context query applies the same row policies, so their missing attribute fails: ESEC-02 at /attributes"}
 model: e2-plan-error-order
 security_context: analyst-missing.json
 query:

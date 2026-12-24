@@ -32,6 +32,7 @@
 )]
 
 mod alternatives_check;
+mod asserts_check;
 mod audit_check;
 #[cfg(feature = "duckdb")]
 mod calendar;
@@ -89,7 +90,7 @@ mod sql_literals;
 pub mod time_zone_check;
 pub mod wrappers;
 
-pub use error::{RunnerError, RunnerErrorKind};
+pub use error::{AssertsProblem, RunnerError, RunnerErrorKind};
 pub use regenerate::{Regeneration, regenerate};
 pub use report::{CaseResult, CaseStatus, Report};
 #[cfg(feature = "duckdb")]

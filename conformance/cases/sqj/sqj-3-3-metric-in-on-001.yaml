@@ -1,5 +1,8 @@
 id: sqj-3-3-metric-in-on-001
 rules: [SQJ-3.3, SQJ-9]
+asserts:
+  SQJ-3.3: {checks: [error], note: "AGG names a metric and every other position a field: E_METRIC_IN_DIMENSIONS"}
+  SQJ-9: {checks: [error], note: "the SQJ-9 table gives E_METRIC_IN_DIMENSIONS for this join condition"}
 model: sqj
 security_context: analyst.json
 query:

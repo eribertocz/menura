@@ -1,5 +1,10 @@
 id: ctx-prior-no-date-range-001
 rules: [CTX-3a.4, CTX-3.2, E4-8.1, E4-8.7]
+asserts:
+  CTX-3a.4: {checks: [rows], note: "without a date_range the rows are the base's rows and each modified value is computed from all data"}
+  CTX-3.2: {checks: [rows], note: "prior_period shifts only the time key and the date range on time_dimension, leaving other filters unchanged"}
+  E4-8.1: {checks: [sql, rows], note: "the context base metric's components join the query's branches and B is output only if selected"}
+  E4-8.7: {checks: [sql, rows], note: "the Lookup attaches the context query's components, each result row matching at most one row, empty-input values otherwise"}
 model: ctx-prior
 security_context: analyst.json
 query:

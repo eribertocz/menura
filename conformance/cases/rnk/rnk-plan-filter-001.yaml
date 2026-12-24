@@ -1,5 +1,8 @@
 id: rnk-plan-filter-001
 rules: [RNK-1.2, RNK-5.1]
+asserts:
+  RNK-1.2: {checks: [sql, rows], note: "the filter changes which rows rank first, the ranking ranking the rows left"}
+  RNK-5.1: {checks: [sql, rows], note: "filters restrict source rows before the ranking, which ranks the rows left"}
 model: rnk-plan
 security_context: admin.json
 query:

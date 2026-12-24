@@ -1,5 +1,8 @@
 id: rnk-error-limit-rank-001
 rules: [RNK-3.4, QRY-4.6]
+asserts:
+  RNK-3.4: {checks: [error, location], note: "a rank output is an output name, so it takes part in the name and order checks: EQRY-04 at /query/nonportable_extensions/0/data/limit"}
+  QRY-4.6: {checks: [error, location], note: "limit with an order_by not covering every dimension output is EQRY-04 at /query/nonportable_extensions/0/data/limit"}
 model: rnk-plan
 security_context: admin.json
 query:

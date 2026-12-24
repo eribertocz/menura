@@ -1,5 +1,9 @@
 id: e0-security-aggregate-condition-001
 rules: [SCY-4.2, SCY-5.1.6, E0C-46]
+asserts:
+  SCY-4.2: {checks: [error], note: "an aggregate in a policy condition is E0C-46"}
+  SCY-5.1.6: {checks: [error], note: "the policy condition must be a boolean row-level expression of declared attributes, else E0C-46"}
+  E0C-46: {checks: [error], note: "E0C-46 is the first error, its condition: invalid condition, or an undeclared attribute"}
 model: e0-security-aggregate-condition-001
 expect:
   outcome: load_error

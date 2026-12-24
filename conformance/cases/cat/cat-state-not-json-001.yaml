@@ -1,5 +1,8 @@
 id: cat-state-not-json-001
 rules: [CAT-2.3, CAT-9.1]
+asserts:
+  CAT-2.3: {checks: [warnings, rows], note: "a state that is not JSON gets WCAT-01 and never affects model validation: the model loads and the plan runs"}
+  CAT-9.1: {checks: [warnings], note: "a state that is not valid JSON gets WCAT-01, the first check of the order"}
 model: cat-state-not-json-001
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: e0-summary-missing-field-001
 rules: [SUM-6, SUM-6.1.2, E0C-51]
+asserts:
+  SUM-6: {checks: [error], note: "the summary validation table gives E0C-51 for this condition"}
+  SUM-6.1.2: {checks: [error], note: "the names of the aggregate must resolve as SUM-6.1.2 states: E0C-51"}
+  E0C-51: {checks: [error], note: "E0C-51 is the first error, its condition: a field or base does not exist"}
 model: e0-summary-missing-field-001
 expect:
   outcome: load_error

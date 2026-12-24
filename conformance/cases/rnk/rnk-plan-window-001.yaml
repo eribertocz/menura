@@ -1,5 +1,8 @@
 id: rnk-plan-window-001
 rules: [RNK-5.2, RNK-6.3]
+asserts:
+  RNK-5.2: {checks: [sql, rows], note: "the context or window metric keeps its unranked value, as the rows show"}
+  RNK-6.3: {checks: [sql, rows], note: "the context or window query has no rankings, as the SQL shows"}
 model: rnk-plan
 security_context: admin.json
 query:

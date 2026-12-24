@@ -145,6 +145,74 @@ mod tests {
     }
 
     #[test]
+    fn cat_4_4_maps_every_listed_duckdb_type_exactly_as_the_table_states() {
+        let integer =
+            |bits: u8, signed: bool| json!({"kind": "integer", "bits": bits, "signed": signed});
+        let timestamp = |precision: &str, with_time_zone: bool| json!({"kind": "timestamp", "precision": precision, "with_time_zone": with_time_zone});
+        let rows = [
+            ("BOOLEAN", json!({"kind": "boolean"})),
+            ("TINYINT", integer(8, true)),
+            ("SMALLINT", integer(16, true)),
+            ("INTEGER", integer(32, true)),
+            ("BIGINT", integer(64, true)),
+            ("HUGEINT", integer(128, true)),
+            ("UTINYINT", integer(8, false)),
+            ("USMALLINT", integer(16, false)),
+            ("UINTEGER", integer(32, false)),
+            ("UBIGINT", integer(64, false)),
+            ("UHUGEINT", integer(128, false)),
+            (
+                "DECIMAL(38,0)",
+                json!({"kind": "decimal", "precision": 38, "scale": 0}),
+            ),
+            ("FLOAT", json!({"kind": "float", "bits": 32})),
+            ("DOUBLE", json!({"kind": "float", "bits": 64})),
+            ("VARCHAR", json!({"kind": "text"})),
+            ("BLOB", json!({"kind": "binary"})),
+            ("UUID", json!({"kind": "uuid"})),
+            ("DATE", json!({"kind": "date"})),
+            ("TIME", json!({"kind": "time"})),
+            ("INTERVAL", json!({"kind": "interval"})),
+            ("TIMESTAMP_S", timestamp("s", false)),
+            ("TIMESTAMP_MS", timestamp("ms", false)),
+            ("TIMESTAMP", timestamp("us", false)),
+            ("TIMESTAMP_NS", timestamp("ns", false)),
+            ("TIMESTAMP WITH TIME ZONE", timestamp("us", true)),
+            ("TIMESTAMPTZ", timestamp("us", true)),
+            (
+                "DATE[]",
+                json!({"kind": "list", "element": {"kind": "date"}}),
+            ),
+            (
+                "DECIMAL(7,2)[][]",
+                json!({"kind": "list", "element": {"kind": "list", "element": {"kind": "decimal", "precision": 7, "scale": 2}}}),
+            ),
+        ];
+        for (name, expected) in rows {
+            assert_eq!(logical_type(name), expected, "{name}");
+        }
+    }
+
+    #[test]
+    fn cat_4_4_maps_every_type_of_the_unsupported_row_to_unsupported() {
+        for name in [
+            "STRUCT(a INTEGER)",
+            "MAP(VARCHAR, INTEGER)",
+            "UNION(a INTEGER, b VARCHAR)",
+            "INTEGER[3]",
+            "ENUM('a', 'b')",
+            "BIT",
+            "TIMETZ",
+            "VARINT",
+            "JSON",
+            "JSON[]",
+            "TIMETZ[]",
+        ] {
+            assert_eq!(logical_type(name), json!({"kind": "unsupported"}), "{name}");
+        }
+    }
+
+    #[test]
     fn cs_4_4_describes_every_created_table() {
         let relations = [CreatedRelation {
             source: "scott.emp".to_owned(),

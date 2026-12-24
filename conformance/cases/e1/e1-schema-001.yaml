@@ -1,5 +1,7 @@
 id: e1-schema-001
 rules: [E1-2.1]
+asserts:
+  E1-2.1: {checks: [error], note: "a query that breaks its JSON Schema after the envelope checks is E_INVALID_QUERY"}
 model: slice
 security_context: auditor.json
 query:

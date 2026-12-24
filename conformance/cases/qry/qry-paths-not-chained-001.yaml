@@ -1,5 +1,7 @@
 id: qry-paths-not-chained-001
 rules: [QRY-4.3]
+asserts:
+  QRY-4.3: {checks: [error, location], note: "relationships that do not chain from from to to are EQRY-12 at /query/nonportable_extensions/0/data/paths/0"}
 model: slice
 security_context: manager.json
 query:

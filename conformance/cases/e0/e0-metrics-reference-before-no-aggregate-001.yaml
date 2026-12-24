@@ -1,5 +1,8 @@
 id: e0-metrics-reference-before-no-aggregate-001
 rules: [E0G-2.8, W0G-01]
+asserts:
+  E0G-2.8: {checks: [error, warnings], note: "E0.g does not report again what E0.f reported, and a metric breaking several rules gets one warning with the first code"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-metrics
 security_context: analyst.json
 query:
