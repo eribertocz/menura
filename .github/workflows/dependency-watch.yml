@@ -27,6 +27,7 @@ env:
 
 jobs:
   dependency-watch:
+    # enforces:
     name: dependency-watch
     runs-on: ubuntu-latest
     timeout-minutes: 20

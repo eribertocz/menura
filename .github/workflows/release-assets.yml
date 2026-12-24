@@ -31,6 +31,7 @@ concurrency:
 
 jobs:
   release-assets:
+    # enforces:
     name: release-assets
     runs-on: ubuntu-latest
     timeout-minutes: 15

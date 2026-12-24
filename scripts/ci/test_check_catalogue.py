@@ -3,6 +3,8 @@
 Run: python3 -m unittest discover -s scripts/ci -p 'test_check_catalogue.py'
 Requires PyYAML.
 """
+import contextlib
+import io
 import pathlib
 import sys
 import tempfile
@@ -202,6 +204,120 @@ class CatalogueTest(unittest.TestCase):
     def test_ci_3_4_a_specification_without_its_table_fails(self):
         with self.assertRaises(check_catalogue.CatalogueError):
             catalogue(SPECIFICATION.replace("## CI-2 Scheduled", "## Scheduled"))
+
+
+DECLARED_SPECIFICATION = SPECIFICATION.replace(
+    "| `format` | `cargo fmt --check` | Q3 | Yes |",
+    "| `format` | `cargo fmt --check` | Q3, R8–R14, Contracts chapter | Yes |",
+)
+
+DECLARED_CI = """\
+name: ci
+on:
+  pull_request:
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+  format:
+    # enforces: Q3, R8–R14
+    name: format
+    runs-on: ubuntu-latest
+  platforms:
+    # enforces: PLT-1
+    name: platforms (${{ matrix.platform }})
+    steps:
+      - name: Check PLT-1 and WF-6.3
+        run: echo x
+"""
+
+DECLARED_GUARDS = GUARDS.replace("  scope:\n", "  scope:\n    # enforces: WF-6.3\n")
+DECLARED_WATCH = WATCH.replace("  dependency-watch:\n", "  dependency-watch:\n    # enforces:\n")
+
+
+def declared(*texts):
+    """The declaration differences of DECLARED_SPECIFICATION and the given workflow texts."""
+    enforces = check_catalogue.catalogue_enforces(DECLARED_SPECIFICATION)
+    return check_catalogue.declaration_differences(enforces, workflows(*texts))
+
+
+class DeclarationTest(unittest.TestCase):
+    """CI-3.4 and CS-2.6c: the declaration line of each job lists the Enforces column of its row."""
+
+    def test_ci_3_4_reads_the_enforces_column_of_ci_1_and_none_for_ci_2(self):
+        self.assertEqual(
+            check_catalogue.catalogue_enforces(DECLARED_SPECIFICATION),
+            ({"format": ("Q3", "R8–R14"), "platforms": ("PLT-1",), "scope": ("WF-6.3",)}, {"dependency-watch": ()}),
+        )
+
+    def test_ci_3_4_reads_the_first_line_inside_each_job_mapping(self):
+        self.assertEqual(
+            check_catalogue.declaration_lines(DECLARED_CI),
+            {"format": ("Q3", "R8–R14"), "platforms": ("PLT-1",)},
+        )
+        self.assertEqual(check_catalogue.declaration_lines(DECLARED_WATCH), {"dependency-watch": ()})
+
+    def test_ci_3_4_a_declaration_below_the_first_line_is_not_read(self):
+        late = DECLARED_GUARDS.replace("    # enforces: WF-6.3\n", "").replace(
+            "runs-on: ubuntu-latest\n", "runs-on: ubuntu-latest\n    # enforces: WF-6.3\n")
+        self.assertEqual(check_catalogue.declaration_lines(late), {})
+
+    def test_ci_3_4_matching_declarations_have_no_difference(self):
+        self.assertEqual(declared(DECLARED_CI, DECLARED_GUARDS, DECLARED_WATCH), [])
+
+    def test_ci_3_4_a_missing_declaration_line_is_a_difference(self):
+        self.assertEqual(
+            declared(DECLARED_CI, GUARDS, WATCH),
+            [
+                "job `scope` of workflow `workflow-guards` has no declaration line `# enforces: WF-6.3` "
+                "as the first line of its mapping",
+                "job `dependency-watch` of workflow `dependency-watch` has no declaration line `# enforces:` "
+                "as the first line of its mapping",
+            ],
+        )
+
+    def test_ci_3_4_a_declaration_that_differs_from_its_row_is_a_difference(self):
+        for written in ("R8–R14, Q3", "Q3", "Q3, R8, R9, R10, R11, R12, R13, R14"):
+            with self.subTest(written=written):
+                ci = DECLARED_CI.replace("# enforces: Q3, R8–R14", f"# enforces: {written}")
+                self.assertEqual(
+                    declared(ci, DECLARED_GUARDS, DECLARED_WATCH),
+                    [f"job `format` of workflow `ci` declares `{written}`, its row of CI-1 enforces `Q3, R8–R14`"],
+                )
+
+    def test_ci_3_4_the_changes_job_needs_no_declaration_line(self):
+        enforces = check_catalogue.catalogue_enforces(DECLARED_SPECIFICATION)
+        checks = [job.check for _, job, _ in check_catalogue.expected_declarations(enforces, workflows(DECLARED_CI))]
+        self.assertEqual(checks, ["format", "platforms"])
+
+    def run_main(self, ci, gate):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "spec").mkdir()
+            (root / "spec" / "09-continuous-integration.md").write_text(DECLARED_SPECIFICATION, encoding="utf-8")
+            if gate:
+                (root / "spec" / "review-only.txt").write_text("", encoding="utf-8")
+            folder = root / ".github" / "workflows"
+            folder.mkdir(parents=True)
+            for name, text in (("ci.yml", ci), ("guards.yml", DECLARED_GUARDS), ("watch.yml", DECLARED_WATCH)):
+                (folder / name).write_text(text, encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = check_catalogue.main([directory])
+        return status, output.getvalue()
+
+    def test_cs_2_6h_a_difference_is_a_warning_before_the_gate(self):
+        status, output = self.run_main(DECLARED_CI.replace("# enforces: PLT-1", "# enforces: PLT-2"), gate=False)
+        self.assertEqual(status, 0)
+        self.assertIn("::warning title=check-catalogue::CS-2.6h: reported until spec/review-only.txt exists: "
+                      "job `platforms` of workflow `ci` declares `PLT-2`", output)
+
+    def test_ci_3_4_a_difference_fails_from_the_gate(self):
+        status, output = self.run_main(DECLARED_CI.replace("# enforces: PLT-1", "# enforces: PLT-2"), gate=True)
+        self.assertEqual(status, 1)
+        self.assertIn("::error title=check-catalogue::CI-3.4, CS-2.6c: job `platforms` of workflow `ci`", output)
+
+    def test_ci_3_4_matching_declarations_pass_from_the_gate(self):
+        self.assertEqual(self.run_main(DECLARED_CI, gate=True)[0], 0)
 
 
 if __name__ == "__main__":
