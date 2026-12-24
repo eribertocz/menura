@@ -263,7 +263,7 @@ mod tests {
     }
 
     #[test]
-    fn oss_2_5_a_case_in_the_expected_failure_list_is_never_reported_as_passed() {
+    fn oss_2_4_a_listed_case_is_never_reported_as_passed() {
         let outcomes = || {
             [
                 CaseOutcome::Matched,

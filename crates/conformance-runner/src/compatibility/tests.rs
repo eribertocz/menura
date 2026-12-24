@@ -239,7 +239,7 @@ fn con_6_5_the_captures_of_every_release_tag_are_replayed() {
 }
 
 #[test]
-fn con_0_4_a_contract_change_that_requires_a_new_member_in_the_same_major_version_fails() {
+fn cs_6_3_a_current_schema_that_requires_a_new_member_fails_the_replay() {
     let conformance = capture("menura-con-0-4-required-member", |output| output);
     let current = conformance.join("../spec/contracts/schemas/compile-error.schema.json");
     let mut schema: Value = serde_json::from_str(&fs::read_to_string(&current).unwrap()).unwrap();
