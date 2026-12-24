@@ -7,7 +7,7 @@ use menura_model::expression::{BinaryOperator, Expression, Identifier, Reference
 use menura_representations::columns::OutputColumn;
 use menura_representations::names::OutputName;
 use menura_representations::query_tree::{
-    Correlation, QueryDimension, QueryDimensionKind, QueryJoin, QueryJoinCondition,
+    Correlation, JoinSides, QueryDimension, QueryDimensionKind, QueryJoin, QueryJoinCondition,
     RelationJoinKind, ScalarSubquery,
 };
 
@@ -51,6 +51,7 @@ pub(super) fn attach_subqueries(
         let mut relation = virtual_relation(preparer.model, &dataset, &block.relation);
         relation.alias = Some(alias.clone());
         relation.origin = subquery.origin.clone();
+        let sides = JoinSides::chain(block.joins.len());
         block.joins.push(QueryJoin {
             kind: if subquery.correlations.is_empty() {
                 RelationJoinKind::Cross
@@ -65,6 +66,8 @@ pub(super) fn attach_subqueries(
                     literal_origins: Vec::new(),
                 }
             }),
+            using: None,
+            sides,
         });
         relations.push(VirtualRelation {
             dataset,

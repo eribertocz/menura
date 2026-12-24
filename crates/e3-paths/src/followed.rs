@@ -6,10 +6,12 @@ use menura_model::expression::{BinaryOperator, Expression, Reference};
 use menura_model::internal_model::{InternalModel, NormalizedName, Relationship};
 use menura_representations::bound_query::{BoundJoins, BoundQuery};
 use menura_representations::paths::{FollowedJoin, FollowedRelationship};
+use menura_representations::query_tree::JoinSides;
 
-/// What each join of `joins` follows, in text order: among the usable, authorized relationships
-/// of `query` that are not temporal (E2-4.8), those whose column pairs its `ON` condition
-/// equates between the joined relation and one earlier relation (SQJ-4.2).
+/// What each join of `joins` follows, in the order of the joins: among the usable, authorized
+/// relationships of `query` that are not temporal (E2-4.8), those whose column pairs its `ON`
+/// condition equates between a relation of its right input, the joined relation, and a relation
+/// of its left input (SQJ-4.2, SQJ-4.9).
 pub(crate) fn followed_joins(
     query: &BoundQuery,
     joins: &BoundJoins,
@@ -20,9 +22,7 @@ pub(crate) fn followed_joins(
     joins
         .joins
         .iter()
-        .enumerate()
-        .map(|(index, join)| {
-            let joined = index + 1;
+        .map(|join| {
             let equalities = join
                 .condition
                 .as_ref()
@@ -32,24 +32,27 @@ pub(crate) fn followed_joins(
                 .iter()
                 .filter_map(|relationship| {
                     let roles = Roles {
-                        joined,
+                        sides: &join.sides,
                         joins,
                         equalities: &equalities,
                     };
-                    let (a, b) = roles.matching(relationship)?;
+                    let (a, b, joined) = roles.matching(relationship)?;
                     let earlier = if a == joined { b } else { a };
                     // E0 stores every relationship with its many side as `from`, a written
                     // `OneToMany` one with its sides exchanged, so it always has the edge from
                     // `from` to `to` (E0E-2.2, OSS-5.3); only a `OneToOne` one also has the edge
                     // from `to` to `from`.
                     let toward_one = b == joined || one_to_one(query, model, relationship);
-                    let forward = b == joined && !paddable.get(a).copied().unwrap_or(true);
+                    let forward = b == joined
+                        && join.sides.has_one_right_relation()
+                        && !paddable.get(a).copied().unwrap_or(true);
                     Some(FollowedRelationship {
                         relationship: relationship.name.clone(),
                         earlier,
                         joined_is_from: a == joined,
                         toward_one,
                         forward,
+                        joined,
                     })
                 })
                 .collect();
@@ -133,29 +136,36 @@ fn side(reference: &Reference, joins: &BoundJoins) -> Option<(usize, NormalizedN
     Some((relation, NormalizedName::new(reference.name.text())))
 }
 
-/// The roles a join may give the relations of a relationship (SQJ-4.2).
+/// The roles a join may give the relations of a relationship (SQJ-4.2, SQJ-4.9).
 struct Roles<'input> {
-    /// The position of the joined relation.
-    joined: usize,
+    /// The inputs of the join.
+    sides: &'input JoinSides,
     joins: &'input BoundJoins,
     equalities: &'input [Equality],
 }
 
 impl Roles<'_> {
     /// The positions of the relations `a`, whose dataset is the relationship's `from`, and `b`,
-    /// whose dataset is its `to`, when one of them is the joined relation, the other an earlier
-    /// relation, and every column pair is equated between them. The joined relation as `b` is
-    /// tried first.
-    fn matching(&self, relationship: &Relationship) -> Option<(usize, usize)> {
+    /// whose dataset is its `to`, and of the joined relation, when one of `a` and `b` is a
+    /// relation of the right input, the joined relation, the other a relation of the left
+    /// input, and every column pair is equated between them. The relations of the right input
+    /// are tried in text order, each first as `b`; those of the left input in text order.
+    fn matching(&self, relationship: &Relationship) -> Option<(usize, usize, usize)> {
         let dataset = |position: usize| {
             self.joins
                 .relations
                 .get(position)
                 .map(|relation| &relation.dataset)
         };
-        (0..self.joined)
-            .flat_map(|earlier| [(earlier, self.joined), (self.joined, earlier)])
-            .find(|&(a, b)| {
+        let left = self.sides.left.clone();
+        self.sides
+            .right
+            .clone()
+            .flat_map(|joined| {
+                left.clone()
+                    .flat_map(move |earlier| [(earlier, joined, joined), (joined, earlier, joined)])
+            })
+            .find(|&(a, b, _)| {
                 dataset(a) == Some(&relationship.from)
                     && dataset(b) == Some(&relationship.to)
                     && self.pairs_equated(relationship, a, b)

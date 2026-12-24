@@ -126,9 +126,11 @@ fn optimized_rows(
     let mut rewrites = Rewrites::new(context, joins, shared, branches, summaries);
     rewrites.run();
     let (shared, branches, records, explanation) = rewrites.finish();
+    let Some(shared_plan) = shared.plan() else {
+        return rows.clone();
+    };
     optimization.records.extend(records);
     optimization.explanation.extend(explanation);
-    let shared_plan = shared.plan();
     rebuild_rows(rows, &branches, &shared_plan, stitch.as_ref())
 }
 

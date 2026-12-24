@@ -1,0 +1,21 @@
+id: sqj-comma-precedence-001
+rules: [SQJ-2.10, SQJ-2.14, SQJ-5.10, SQJ-10.1]
+asserts:
+  SQJ-2.10: {checks: [rows], note: "a comma binds more loosely than RIGHT JOIN: the department without employees is still crossed with every grade"}
+  SQJ-2.14: {checks: [sql], note: "the join inside the second item comes before the cross join of the comma"}
+  SQJ-5.10: {checks: [sql, rows], note: "the items are combined by a cross join after the join of the second item"}
+  SQJ-10.1: {checks: [sql, sql_clickhouse, rows], note: "the case sqj-comma-precedence-001 of SQJ-10.1, executed on both engines"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, AGG(s.grade_count) AS grades FROM sqj.salgrade AS s, sqj.emp AS e RIGHT JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-comma-precedence-001.sql"
+  sql_clickhouse: "sqj-comma-precedence-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-comma-precedence-001.csv"

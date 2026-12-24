@@ -73,6 +73,9 @@ pub enum BindCode {
     /// `EQRY-05`: a top-level query without aggregation, specified with the ordinary
     /// aggregates (SQN-1.3, E1-4.6 until then).
     OutsideSubset,
+    /// `EQRY-05`: a `USING` name that two relations of one input of its join have as a field
+    /// (row 3, SQJ-2.9, SQJ-2.15).
+    AmbiguousUsingName,
 }
 
 impl BindCode {
@@ -109,6 +112,7 @@ impl BindCode {
             Self::JoinedMetricWithoutPlan => "EQRY-15",
             Self::MeasureNotCarried => "EQRY-16",
             Self::OutsideSubset => "EQRY-05",
+            Self::AmbiguousUsingName => "EQRY-05",
         }
     }
 }

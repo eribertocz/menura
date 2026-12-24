@@ -1,6 +1,9 @@
 //! The query tree: the output of E1 (E1-5), with every element as written and its origin.
 
 mod elements;
+mod join_tree;
+#[cfg(test)]
+mod join_tree_tests;
 mod joins;
 mod nesting;
 mod reference;
@@ -12,6 +15,7 @@ pub use elements::{
     QueryMetricKind, QueryOrderItem, QueryPartitionItem, QueryPath, QueryRanking, QueryRelation,
     QueryWindowedCall, TimeGrainChoice,
 };
+pub use join_tree::{JoinSides, QueryUsing, QueryUsingName, join_order, paddable_relations};
 pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
 pub use nesting::{
     Correlation, NestedRelation, QueryCte, QueryNesting, ScalarSubquery, SubqueryClause,

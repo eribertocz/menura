@@ -1,6 +1,7 @@
 //! Unit tests of the SQL form (E1-4), named after their rule IDs, and their helpers.
 
 mod check_order;
+mod join_trees;
 mod joins;
 mod nesting;
 mod subset;

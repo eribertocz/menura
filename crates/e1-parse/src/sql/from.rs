@@ -1,21 +1,35 @@
-//! The `FROM` clause: one relation, then the joins of SQJ-2, read left to right (SQJ-2.1).
-//! Each construct of SQJ-2.2 and the second of two equal exposed names (SQJ-2.3) is reported
-//! where a reader going from left to right meets it (SQJ-2.8).
+//! The `FROM` clause: its items separated by commas (SQJ-2.10), each a relation or a
+//! parenthesized `from_item` (SQJ-2.11) followed by the joins of SQJ-2, read left to right
+//! (SQJ-2.1). Each construct outside the subset (SQJ-2.2, SQJ-2.12, SQJ-2.13, SQJ-2.15) and the
+//! second of two equal exposed names (SQJ-2.3) is reported where a reader going from left to
+//! right meets it (SQJ-2.8).
 
-use menura_representations::query_tree::{QueryRelation, RelationJoinKind};
+use std::ops::Range;
+
+use menura_representations::query_tree::{JoinSides, QueryRelation, QueryUsing, RelationJoinKind};
 
 use super::clauses::{Clause, next_offset};
 use super::expression::{SqlExpression, parse_expression};
 use super::lexer::Token;
 use super::position::{Failure, outside_subset, unparsable};
-use super::relation::{WrittenRelation, dotted_length, written_relation};
+use super::relation::{
+    WrittenRelation, dotted_length, identifier, is_relation_end, written_relation,
+};
+use super::using::using_list;
+
+mod keywords;
+
+/// The deepest nesting of parenthesized `from_item`s the parser reads: the expression depth of
+/// E0F-2.2 (SQJ-2.11, E1-4.5).
+const MAXIMUM_DEPTH: usize = 256;
 
 /// The `FROM` clause as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct WrittenFrom {
     /// The first relation.
     pub(super) relation: QueryRelation,
-    /// The joins, in text order.
+    /// The joins, in the text order of the relations they name: the right input of the join at
+    /// index i starts with the relation at position i + 1 (SQJ-2.14).
     pub(super) joins: Vec<WrittenJoin>,
     /// For each relation, in text order, the offset of its first byte when its name has one
     /// part (SQN-2.2); `None` for a model relation.
@@ -25,12 +39,16 @@ pub(super) struct WrittenFrom {
 /// One join as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct WrittenJoin {
-    /// Its kind.
+    /// Its kind; `Cross` for the cross join of a comma.
     pub(super) kind: RelationJoinKind,
-    /// The relation it names.
+    /// The first relation of its right input.
     pub(super) relation: QueryRelation,
-    /// Its `ON` condition; `None` for `CROSS JOIN`.
+    /// Its `ON` condition; `None` for a cross join and a `USING` join.
     pub(super) condition: Option<SqlExpression>,
+    /// Its `USING` list, when written.
+    pub(super) using: Option<QueryUsing>,
+    /// Its inputs (SQJ-2.14).
+    pub(super) sides: JoinSides,
 }
 
 /// Join keywords that SQJ-2.2 places outside the subset.
@@ -49,6 +67,12 @@ struct FromReader<'text> {
     end: usize,
     /// The exposed names read so far, after the upper-case mapping.
     names: Vec<String>,
+    /// The relations read so far, in text order.
+    relations: Vec<QueryRelation>,
+    /// The join whose right input starts with the relation at each position, when read.
+    joins: Vec<Option<WrittenJoin>>,
+    /// The offset of the first parenthesis that opens a `from_item`.
+    parenthesis: Option<usize>,
     /// For each relation read so far, the offset of a name of one part.
     one_part: Vec<Option<usize>>,
 }
@@ -58,8 +82,9 @@ struct FromReader<'text> {
 /// # Errors
 ///
 /// `EQRY-05` for the first construct outside the subset in text order: a relation that is not
-/// `<model>.<dataset>` or is parenthesized, a construct of SQJ-2.2, the second of two equal
-/// exposed names (SQJ-2.3), or a text that does not parse, an `ON` condition included.
+/// `<model>.<dataset>`, a parenthesized relation without a join, a construct of SQJ-2.2,
+/// SQJ-2.12, SQJ-2.13 or SQJ-2.15, the second of two equal exposed names (SQJ-2.3), or a text
+/// that does not parse, an `ON` condition included.
 pub(super) fn from_clause(
     sql: &str,
     tokens: &[Token],
@@ -75,6 +100,9 @@ pub(super) fn from_clause(
         end,
         names: Vec::new(),
         one_part: Vec::new(),
+        relations: Vec::new(),
+        joins: Vec::new(),
+        parenthesis: None,
     };
     reader.read()
 }
@@ -95,23 +123,60 @@ impl FromReader<'_> {
             .is_some_and(|token| token.is_keyword(self.sql, word))
     }
 
+    fn is_symbol(&self, index: usize, symbol: char) -> bool {
+        self.token(index)
+            .is_some_and(|token| token.is_symbol(symbol))
+    }
+
     fn outside(&self, index: usize, construct: &str) -> Failure {
         outside_subset(self.sql, self.offset(index), construct)
     }
 
+    /// The items of `FROM`, combined left to right by the cross joins of their commas
+    /// (SQJ-2.10).
     fn read(&mut self) -> Result<WrittenFrom, Failure> {
-        if self
-            .token(self.start)
-            .is_some_and(|token| token.is_symbol('('))
-        {
-            return Err(self.outside(self.start, "a parenthesized relation in FROM"));
-        }
-        let (first, mut index) = self.relation(self.start)?;
-        let mut joins = Vec::new();
-        while index < self.stop {
-            let (join, next) = self.join(index)?;
-            joins.push(join);
+        let (first, mut index) = self.item(self.start, 0)?;
+        let mut combined = first;
+        while self.is_symbol(index, ',') {
+            let (item, next) = self.item(index + 1, 0)?;
+            let sides = JoinSides {
+                left: combined.clone(),
+                right: item.clone(),
+                comma: true,
+            };
+            self.place(RelationJoinKind::Cross, sides, None, None)?;
+            combined = combined.start..item.end;
             index = next;
+        }
+        if index < self.stop {
+            return Err(unparsable(
+                self.sql,
+                self.offset(index),
+                "expected the end of FROM",
+            ));
+        }
+        self.written()
+    }
+
+    /// The clause as written, once every relation and join is read.
+    fn written(&mut self) -> Result<WrittenFrom, Failure> {
+        let mut relations = std::mem::take(&mut self.relations).into_iter();
+        let first = relations
+            .next()
+            .ok_or_else(|| unparsable(self.sql, self.after, "expected a relation"))?;
+        let joins = std::mem::take(&mut self.joins)
+            .into_iter()
+            .skip(1)
+            .collect::<Option<Vec<WrittenJoin>>>()
+            .ok_or_else(|| unparsable(self.sql, self.after, "expected a join"))?;
+        if joins.is_empty()
+            && let Some(parenthesis) = self.parenthesis
+        {
+            return Err(outside_subset(
+                self.sql,
+                parenthesis,
+                "a parenthesized relation in FROM",
+            ));
         }
         Ok(WrittenFrom {
             relation: first,
@@ -120,9 +185,90 @@ impl FromReader<'_> {
         })
     }
 
+    /// Records the join of `kind` whose inputs are `sides`.
+    fn place(
+        &mut self,
+        kind: RelationJoinKind,
+        sides: JoinSides,
+        condition: Option<SqlExpression>,
+        using: Option<QueryUsing>,
+    ) -> Result<(), Failure> {
+        let position = sides.right.start;
+        let relation = self
+            .relations
+            .get(position)
+            .cloned()
+            .ok_or_else(|| unparsable(self.sql, self.after, "expected a relation"))?;
+        if let Some(slot) = self.joins.get_mut(position) {
+            *slot = Some(WrittenJoin {
+                kind,
+                relation,
+                condition,
+                using,
+                sides,
+            });
+        }
+        Ok(())
+    }
+
+    /// The `from_item` at token `index`, at parenthesis depth `depth`: a `primary`, then its
+    /// joins. Returns the positions of its relations and the index after it.
+    fn item(&mut self, index: usize, depth: usize) -> Result<(Range<usize>, usize), Failure> {
+        let (first, mut next) = self.primary(index, depth)?;
+        let mut item = first;
+        while next < self.stop && !self.is_symbol(next, ',') && !self.is_symbol(next, ')') {
+            let (kind, target) = self.join_kind(next)?;
+            self.check_target(target)?;
+            let (right, after_right) = self.primary(target, depth)?;
+            let sides = JoinSides {
+                left: item.clone(),
+                right: right.clone(),
+                comma: false,
+            };
+            let (condition, using, after) = self.join_specification(kind, after_right)?;
+            self.place(kind, sides, condition, using)?;
+            item = item.start..right.end;
+            next = after;
+        }
+        Ok((item, next))
+    }
+
+    /// The `primary` at token `index`: a relation, or a parenthesized `from_item` without an
+    /// alias (SQJ-2.11). Returns the positions of its relations and the index after it.
+    fn primary(&mut self, index: usize, depth: usize) -> Result<(Range<usize>, usize), Failure> {
+        if self.is_word(index, "LATERAL") {
+            return Err(self.outside(index, "LATERAL"));
+        }
+        if !self.is_symbol(index, '(') {
+            let (position, next) = self.relation(index)?;
+            return Ok((position..position + 1, next));
+        }
+        if depth >= MAXIMUM_DEPTH {
+            return Err(unparsable(
+                self.sql,
+                self.offset(index),
+                "the parentheses of FROM are nested deeper than the bound of the expression depth",
+            ));
+        }
+        self.parenthesis.get_or_insert(self.offset(index));
+        let (item, close) = self.item(index + 1, depth + 1)?;
+        if !self.is_symbol(close, ')') {
+            return Err(unparsable(self.sql, self.offset(close), "expected `)`"));
+        }
+        let after = close + 1;
+        let alias = self.is_word(after, "AS")
+            || self.token(after).is_some_and(|token| {
+                identifier(self.sql, token).is_some() && !is_relation_end(self.sql, token)
+            });
+        if alias {
+            return Err(self.outside(after, "an alias after a parenthesized join"));
+        }
+        Ok((item, after))
+    }
+
     /// The relation at token `index`, checked against the exposed names before it, and the
     /// index after it.
-    fn relation(&mut self, index: usize) -> Result<(QueryRelation, usize), Failure> {
+    fn relation(&mut self, index: usize) -> Result<(usize, usize), Failure> {
         let slice = self.tokens.get(index..self.stop).unwrap_or_default();
         let written: WrittenRelation = written_relation(self.sql, slice, self.after)?;
         let name = written.exposed_name();
@@ -136,33 +282,33 @@ impl FromReader<'_> {
         self.names.push(name);
         self.one_part
             .push(written.one_part.then(|| self.offset(index)));
-        Ok((written.relation, index + written.length))
+        let position = self.relations.len();
+        self.relations.push(written.relation);
+        self.joins.push(None);
+        Ok((position, index + written.length))
     }
 
-    /// The join that starts at token `index`, and the index after it.
-    fn join(&mut self, index: usize) -> Result<(WrittenJoin, usize), Failure> {
-        let (kind, after_keyword) = self.join_kind(index)?;
-        let target = after_keyword;
-        self.check_target(target)?;
-        let (relation, after_relation) = self.relation(target)?;
+    /// The `ON` condition or `USING` list of a join of `kind` that starts at token `index`, and
+    /// the index after it; neither for `CROSS JOIN`.
+    fn join_specification(
+        &self,
+        kind: RelationJoinKind,
+        index: usize,
+    ) -> Result<(Option<SqlExpression>, Option<QueryUsing>, usize), Failure> {
         if kind == RelationJoinKind::Cross {
-            if self.is_word(after_relation, "ON") {
-                return Err(self.outside(after_relation, "CROSS JOIN with ON"));
+            if self.is_word(index, "ON") {
+                return Err(self.outside(index, "CROSS JOIN with ON"));
             }
-            let join = WrittenJoin {
-                kind,
-                relation,
-                condition: None,
-            };
-            return Ok((join, after_relation));
+            return Ok((None, None, index));
         }
-        if self.is_word(after_relation, "USING") {
-            return Err(self.outside(after_relation, "USING"));
+        if self.is_word(index, "USING") {
+            let (using, after) = using_list(self.sql, self.tokens, index, self.stop, self.after)?;
+            return Ok((None, Some(using), after));
         }
-        if !self.is_word(after_relation, "ON") {
-            return Err(self.outside(after_relation, "a JOIN without ON"));
+        if !self.is_word(index, "ON") {
+            return Err(self.outside(index, "a JOIN without ON"));
         }
-        let condition_start = after_relation + 1;
+        let condition_start = index + 1;
         let condition_end = self.condition_end(condition_start);
         let condition = parse_expression(
             self.sql,
@@ -170,124 +316,17 @@ impl FromReader<'_> {
             condition_start..condition_end,
             self.end,
         )?;
-        let join = WrittenJoin {
-            kind,
-            relation,
-            condition: Some(condition),
-        };
-        Ok((join, condition_end))
+        Ok((Some(condition), None, condition_end))
     }
 
-    /// `EQRY-05` unless a relation of SQJ-2 starts at token `index`.
+    /// `EQRY-05` when a function call, rather than a relation of SQJ-2 or a parenthesized
+    /// `from_item`, starts at token `index`.
     fn check_target(&self, index: usize) -> Result<(), Failure> {
-        if self.token(index).is_some_and(|token| token.is_symbol('(')) {
-            return Err(self.outside(index, "a parenthesized join"));
-        }
-        if self.is_word(index, "LATERAL") {
-            return Err(self.outside(index, "LATERAL"));
-        }
         let slice = self.tokens.get(index..self.stop).unwrap_or_default();
         let length = dotted_length(self.sql, slice);
         if length > 0 && slice.get(length).is_some_and(|token| token.is_symbol('(')) {
             return Err(self.outside(index, "a join to something other than a relation"));
         }
         Ok(())
-    }
-
-    /// The kind of the join whose keywords start at token `index`, and the index after them.
-    fn join_kind(&self, index: usize) -> Result<(RelationJoinKind, usize), Failure> {
-        let token = self.token(index);
-        if token.is_some_and(|token| token.is_symbol(',')) {
-            return Err(self.outside(index, "relations separated by commas"));
-        }
-        if self.is_word(index, "NATURAL") {
-            return Err(self.outside(index, "NATURAL"));
-        }
-        if let Some(word) = self.other_join(index) {
-            return Err(self.outside(index, &format!("{word} JOIN")));
-        }
-        let (kind, mut next) = if self.is_word(index, "JOIN") {
-            return Ok((RelationJoinKind::Inner, index + 1));
-        } else if self.is_word(index, "INNER") {
-            (RelationJoinKind::Inner, index + 1)
-        } else if self.is_word(index, "CROSS") {
-            (RelationJoinKind::Cross, index + 1)
-        } else if self.is_word(index, "LEFT") {
-            (RelationJoinKind::Left, index + 1)
-        } else if self.is_word(index, "RIGHT") {
-            (RelationJoinKind::Right, index + 1)
-        } else if self.is_word(index, "FULL") {
-            (RelationJoinKind::Full, index + 1)
-        } else {
-            return Err(unparsable(
-                self.sql,
-                self.offset(index),
-                "expected the end of FROM",
-            ));
-        };
-        if let Some(word) = self.other_join(next) {
-            return Err(self.outside(next, &format!("{word} JOIN")));
-        }
-        let outer = matches!(
-            kind,
-            RelationJoinKind::Left | RelationJoinKind::Right | RelationJoinKind::Full
-        );
-        if outer && self.is_word(next, "OUTER") {
-            next += 1;
-        }
-        if !self.is_word(next, "JOIN") {
-            return Err(unparsable(self.sql, self.offset(next), "expected JOIN"));
-        }
-        Ok((kind, next + 1))
-    }
-
-    /// The keyword of SQJ-2.2 at token `index` that names another join, such as `SEMI`.
-    fn other_join(&self, index: usize) -> Option<&'static str> {
-        OTHER_JOINS
-            .iter()
-            .find(|word| self.is_word(index, word))
-            .copied()
-    }
-
-    /// The index where the `ON` condition that starts at `start` ends: the next join, comma or
-    /// construct of SQJ-2.2 at parenthesis depth 0, or the end of the clause.
-    fn condition_end(&self, start: usize) -> usize {
-        let mut depth = 0_usize;
-        let mut index = start;
-        while let Some(token) = self.token(index) {
-            if token.is_symbol('(') {
-                depth += 1;
-            } else if token.is_symbol(')') {
-                depth = depth.saturating_sub(1);
-            } else if depth == 0 && self.starts_join(index) {
-                return index;
-            }
-            index += 1;
-        }
-        self.stop
-    }
-
-    /// Whether a join, a comma or a construct of SQJ-2.2 starts at token `index`.
-    fn starts_join(&self, index: usize) -> bool {
-        let Some(token) = self.token(index) else {
-            return false;
-        };
-        if token.is_symbol(',') || self.is_word(index, "JOIN") || self.is_word(index, "NATURAL") {
-            return true;
-        }
-        let next_is_join = |words: &[&str]| words.iter().any(|word| self.is_word(index + 1, word));
-        if ["INNER", "CROSS"]
-            .iter()
-            .any(|word| self.is_word(index, word))
-        {
-            return next_is_join(&["JOIN"]);
-        }
-        if ["LEFT", "RIGHT", "FULL"]
-            .iter()
-            .any(|word| self.is_word(index, word))
-        {
-            return next_is_join(&["JOIN", "OUTER", "SEMI", "ANTI", "ASOF"]);
-        }
-        self.other_join(index).is_some() && next_is_join(&["JOIN"])
     }
 }

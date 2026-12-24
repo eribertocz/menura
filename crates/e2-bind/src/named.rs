@@ -98,7 +98,7 @@ fn join_elements(join: &ResolvedJoin<'_>) -> Vec<NamedElement> {
         written: written_identifier(&join.join.relation.dataset),
         origin: join.join.relation.origin.clone(),
     }];
-    if let Some(condition) = &join.join.condition {
+    if let Some(condition) = &join.condition {
         let references = nodes(&condition.expression)
             .into_iter()
             .filter_map(reference_of);

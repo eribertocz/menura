@@ -13,7 +13,7 @@ use menura_representations::bound_query::{
     RelationshipRule, SubgraphIndex, relation_reference,
 };
 use menura_representations::paths::FollowedRelationship;
-use menura_representations::query_tree::RelationJoinKind;
+use menura_representations::query_tree::{JoinSides, RelationJoinKind};
 
 use crate::followed::followed_joins;
 use crate::test_support::{at, name, query};
@@ -97,6 +97,7 @@ fn people_join_badges() -> BoundJoins {
                 right: reference("P", "ID"),
             }),
             origin: at("/query/relations/1"),
+            sides: JoinSides::chain(0),
         }],
         dimensions: Vec::new(),
         filter: None,
@@ -107,8 +108,17 @@ fn people_join_badges() -> BoundJoins {
 /// What the only join of `PEOPLE P JOIN BADGES B` follows over `model`, with both datasets and
 /// `BADGE_OWNER` authorized.
 fn followed(model: &InternalModel) -> Vec<FollowedRelationship> {
-    let joins = people_join_badges();
-    let datasets = ["BADGES", "PEOPLE"].map(|dataset| (name(dataset), DatasetRule::Authenticated));
+    followed_by_join(model, &people_join_badges())
+        .into_iter()
+        .flatten()
+        .collect()
+}
+
+/// What each join of `joins` follows over `model`, with `BADGES`, `PEOPLE` and `TEAMS` and
+/// `BADGE_OWNER` authorized.
+fn followed_by_join(model: &InternalModel, joins: &BoundJoins) -> Vec<Vec<FollowedRelationship>> {
+    let datasets =
+        ["BADGES", "PEOPLE", "TEAMS"].map(|dataset| (name(dataset), DatasetRule::Authenticated));
     let rule = RelationshipRule {
         ends: Some((name("BADGES"), name("PEOPLE"))),
         guards: Vec::new(),
@@ -125,9 +135,9 @@ fn followed(model: &InternalModel) -> Vec<FollowedRelationship> {
         ..BoundQueryParts::default()
     };
     let query = query(Vec::new(), Vec::new(), parts);
-    followed_joins(&query, &joins, model)
+    followed_joins(&query, joins, model)
         .into_iter()
-        .flat_map(|join| join.relationships)
+        .map(|join| join.relationships)
         .collect()
 }
 
@@ -138,6 +148,7 @@ fn badge_owner_followed(toward_one: bool) -> Vec<FollowedRelationship> {
         joined_is_from: true,
         toward_one,
         forward: false,
+        joined: 1,
     }]
 }
 
@@ -149,4 +160,82 @@ fn sqj_4_2_a_join_from_the_one_side_of_a_many_to_one_relationship_is_not_toward_
 #[test]
 fn sqj_4_2_a_join_from_either_side_of_a_one_to_one_relationship_is_toward_one() {
     assert_eq!(followed(&badges_model(true)), badge_owner_followed(true));
+}
+
+/// `FROM BADGES B JOIN (PEOPLE P CROSS JOIN TEAMS T) ON B.OWNER_ID = P.ID`.
+fn badges_join_people_and_teams() -> BoundJoins {
+    let reference = |relation: &str, field: &str| {
+        Box::new(Expression::Reference(
+            relation_reference(&name(relation), &name(field)).expect("names are not empty"),
+        ))
+    };
+    BoundJoins {
+        relations: vec![
+            relation("BADGES", "B", 0),
+            relation("PEOPLE", "P", 1),
+            relation("TEAMS", "T", 2),
+        ],
+        joins: vec![
+            BoundJoin {
+                kind: RelationJoinKind::Inner,
+                condition: Some(Expression::Binary {
+                    operator: BinaryOperator::Equal,
+                    left: reference("B", "OWNER_ID"),
+                    right: reference("P", "ID"),
+                }),
+                origin: at("/query/relations/1"),
+                sides: JoinSides {
+                    left: 0..1,
+                    right: 1..3,
+                    comma: false,
+                },
+            },
+            BoundJoin {
+                kind: RelationJoinKind::Cross,
+                condition: None,
+                origin: at("/query/relations/2"),
+                sides: JoinSides {
+                    left: 1..2,
+                    right: 2..3,
+                    comma: false,
+                },
+            },
+        ],
+        dimensions: Vec::new(),
+        filter: None,
+        metric_relations: Vec::new(),
+    }
+}
+
+#[test]
+fn sqj_4_9_a_join_follows_a_relationship_to_a_relation_of_its_parenthesized_right_input() {
+    let followed = followed_by_join(&badges_model(false), &badges_join_people_and_teams());
+    let expected = vec![
+        vec![FollowedRelationship {
+            relationship: name("BADGE_OWNER"),
+            earlier: 0,
+            joined_is_from: false,
+            toward_one: true,
+            forward: false,
+            joined: 1,
+        }],
+        Vec::new(),
+    ];
+    assert_eq!(followed, expected);
+}
+
+#[test]
+fn sqj_4_9_a_join_follows_forward_only_when_its_right_input_is_one_relation() {
+    let mut joins = badges_join_people_and_teams();
+    joins.relations.truncate(2);
+    joins.joins.truncate(1);
+    if let Some(join) = joins.joins.first_mut() {
+        join.sides = JoinSides::chain(0);
+    }
+    let followed = followed_by_join(&badges_model(false), &joins);
+    assert!(
+        followed.iter().flatten().all(|followed| followed.forward),
+        "{followed:?}"
+    );
+    assert_eq!(followed.iter().flatten().count(), 1);
 }

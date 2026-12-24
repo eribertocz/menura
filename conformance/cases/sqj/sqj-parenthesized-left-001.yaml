@@ -1,0 +1,23 @@
+id: sqj-parenthesized-left-001
+rules: [SQJ-2.11, SQJ-4.9, SQJ-5.10, SQJ-6.5, SQJ-10.1]
+asserts:
+  SQJ-2.11: {checks: [rows], note: "the left join pads e and p together: departments without an owned pet keep their row"}
+  SQJ-4.9: {checks: [rows], note: "p is paddable through the left join of the parenthesized input, so it counts 0 for padded rows"}
+  SQJ-5.10: {checks: [sql], note: "the join inside the parentheses is the right input of the left join"}
+  SQJ-6.5: {checks: [explanation], note: "one SQJ-4.2 entry per join, in join order"}
+  SQJ-10.1: {checks: [sql, sql_clickhouse, rows], note: "the case sqj-parenthesized-left-001 of SQJ-10.1, executed on both engines"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, AGG(d.dept_count) AS departments, AGG(p.pet_count) AS pets FROM sqj.dept AS d LEFT JOIN (sqj.emp AS e JOIN sqj.pet AS p ON p.empno = e.empno) ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-parenthesized-left-001.sql"
+  sql_clickhouse: "sqj-parenthesized-left-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-parenthesized-left-001.csv"
+  explanation: [DEV-4, SQJ-4.2, SQJ-4.2, E4-4.0e, E4-4.0e]

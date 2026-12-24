@@ -1,0 +1,20 @@
+id: sqj-parenthesized-scope-001
+rules: [SQJ-2.11, SQJ-2.14, SQJ-10.1]
+asserts:
+  SQJ-2.11: {checks: [error], note: "a join inside parentheses cannot read a relation outside them: E_NAME_NOT_FOUND"}
+  SQJ-2.14: {checks: [error], note: "the ON condition inside the parentheses reads only its two inputs; d is not in scope"}
+  SQJ-10.1: {checks: [error], note: "the error case sqj-parenthesized-scope-001 of SQJ-10.1"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.dept AS d LEFT JOIN (sqj.emp AS e JOIN sqj.pet AS p ON p.empno = e.empno AND e.deptno = d.deptno) ON e.deptno = d.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"
+  location:
+    document: "query"
+    pointer: "/sql"

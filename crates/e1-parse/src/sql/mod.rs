@@ -26,14 +26,15 @@ mod shape;
 #[cfg(test)]
 mod tests;
 mod tree;
+mod using;
 
 use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
 use menura_representations::query_tree::{
-    Correlation, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit, QueryMetric, QueryTree,
-    QueryTreeParts,
+    Correlation, JoinSides, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit, QueryMetric,
+    QueryTree, QueryTreeParts, join_order,
 };
 use menura_representations::time::QueryTime;
 
@@ -109,8 +110,7 @@ fn checked_tree(
     let qualifiers = removed_qualifiers(&written.from);
     let key = |expression: &SqlExpression| comparison_key(sql, tokens, expression, &qualifiers);
     let (items, aggregated) = block_items(sql, &mut written, joined, &key, context)?;
-    let joins = written.from.joins.iter().map(|join| query_join(sql, join));
-    let joins = joins.collect::<Result<Vec<_>, _>>()?;
+    let joins = query_joins(sql, &written.from.joins)?;
     let own = names.clone().unwrap_or_else(|| qualifiers.clone());
     let (filters, correlations) = match &written.filter {
         Some(filter) => nesting::where_filter(sql, filter, joined.is_some(), &own, context)?,
@@ -263,6 +263,19 @@ fn exposed_names(from: &WrittenFrom) -> Option<Vec<String>> {
     )
 }
 
+/// The joins of the query tree, in the order of `joins`, their `ON` conditions checked in join
+/// order, which is the text order of the conditions (SQJ-2.8 step 3a, SQJ-2.14).
+fn query_joins(sql: &str, joins: &[WrittenJoin]) -> Result<Vec<QueryJoin>, Failure> {
+    let sides: Vec<JoinSides> = joins.iter().map(|join| join.sides.clone()).collect();
+    let mut checked: Vec<Option<QueryJoin>> = vec![None; joins.len()];
+    for index in join_order(&sides) {
+        if let (Some(join), Some(slot)) = (joins.get(index), checked.get_mut(index)) {
+            *slot = Some(query_join(sql, join)?);
+        }
+    }
+    Ok(checked.into_iter().flatten().collect())
+}
+
 /// The join `join` of the query tree, its `ON` condition checked (SQJ-2.8 step 3a).
 ///
 /// # Errors
@@ -293,6 +306,8 @@ fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
         kind: join.kind,
         relation: join.relation.clone(),
         condition,
+        using: join.using.clone(),
+        sides: join.sides.clone(),
     })
 }
 
