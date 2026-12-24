@@ -117,6 +117,11 @@ impl ToDatePlan {
         self.step_over(dimension, layout.synthesized(PERIOD), keys)
     }
 
+    /// The position of the time key among the query's dimensions (E4-8.6).
+    pub(crate) fn position(&self) -> usize {
+        self.position
+    }
+
     /// The step of a branch whose keys are `keys`, its time value read from the column
     /// `dimension` and its period t written to the column `period`.
     ///

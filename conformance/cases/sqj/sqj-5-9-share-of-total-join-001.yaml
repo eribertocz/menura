@@ -1,0 +1,19 @@
+id: sqj-5-9-share-of-total-join-001
+rules: [SQJ-5.9, SQJ-8.3]
+asserts:
+  SQJ-5.9: {checks: [sql, rows], note: "the share_of_total context query keeps the join and drops the removed joined field accounts.branch"}
+  SQJ-8.3: {checks: [sql, sql_clickhouse, rows], note: "the joined context query and its Lookup are generated on DuckDB and ClickHouse"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT a.region, a.branch, AGG(o.sales) AS sales, AGG(o.sales_share_in_region) AS share FROM sqj_special.orders AS o JOIN sqj_special.accounts AS a ON o.account_id = a.account_id GROUP BY a.region, a.branch ORDER BY a.region, a.branch"
+expect:
+  outcome: "plan"
+  sql: "sqj-5-9-share-of-total-join-001.sql"
+  sql_clickhouse: "sqj-5-9-share-of-total-join-001.clickhouse.sql"
+  tolerance: 1e-12
+  row_order: "exact"
+  rows: "sqj-5-9-share-of-total-join-001.csv"

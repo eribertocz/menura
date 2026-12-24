@@ -9,6 +9,7 @@ mod names;
 mod policies;
 mod rows;
 mod semi_additive;
+mod steps;
 
 use menura_model::internal_model::Dataset;
 use menura_representations::bound_query::{BoundJoins, BoundQuery};
@@ -20,7 +21,7 @@ use crate::dimensions::at;
 use crate::error::{InvariantViolation, PlanError};
 use crate::metrics::{PlannedMetric, branch_components};
 use crate::nodes::{aggregate, deduplicate};
-use crate::query_rows::RowSources;
+use crate::query_rows::{ContextShape, RowSources};
 use crate::{slice, stitch};
 use names::RelationColumns;
 use rows::{JoinedRows, SharedRows};
@@ -42,6 +43,7 @@ pub(crate) fn joined_rows(
     metrics: &[PlannedMetric<'_>],
     sources: &RowSources<'_>,
     stitch_origin: &Origin,
+    shape: ContextShape<'_>,
 ) -> Result<PlanNode, PlanError> {
     let model = sources.model;
     let has_reference_time = query.time().reference_time.is_some();
@@ -76,14 +78,20 @@ pub(crate) fn joined_rows(
             shared: &shared,
             components,
             metrics,
+            shape,
         };
         plans.push(branch_plan(&inputs, &rows, sources)?);
     }
     semi_additive::check_split_snapshots(query, joins, branches, metrics, sources)?;
+    stitched(plans, stitch_origin)
+}
+
+/// The rows of the branch plans `plans`: the one branch, or their `Stitch` at `origin`.
+fn stitched(mut plans: Vec<PlanNode>, origin: &Origin) -> Result<PlanNode, PlanError> {
     match plans.len() {
         0 => Err(slice::no_branch()),
         1 => plans.pop().ok_or_else(slice::no_branch),
-        _ => stitch::stitch(plans, stitch_origin.clone()),
+        _ => stitch::stitch(plans, origin.clone()),
     }
 }
 
@@ -93,16 +101,47 @@ struct BranchInputs<'input> {
     shared: &'input SharedRows,
     components: Vec<AggregateComponent>,
     metrics: &'input [PlannedMetric<'input>],
+    /// What a branch of a context or window query takes before its `Deduplicate` (SQJ-5.9).
+    shape: ContextShape<'input>,
 }
 
 /// The plan of the branch of `inputs` over its shared rows, up to its `Aggregate`: for a
 /// measured instance, `Deduplicate` by the dimension keys and its identity, then the
 /// `Aggregate` of its components, or for a semi-additive branch the nodes of E4-7 (SQJ-5.8);
-/// for the key branch, the `Aggregate` of the keys alone (SQJ-5.1).
+/// in a `period_to_date` context query or a window query, its `ToDate` or `Window` precedes
+/// the `Deduplicate`, whose keys then read the period t (SQJ-5.9); for the key branch, the
+/// `Aggregate` of the keys alone (SQJ-5.1).
 fn branch_plan(
     inputs: &BranchInputs<'_>,
     rows: &JoinedRows<'_>,
     sources: &RowSources<'_>,
+) -> Result<PlanNode, PlanError> {
+    let BranchInputs { branch, shared, .. } = *inputs;
+    let home = slice::home_dataset(branch, sources.model)?;
+    let origin = Origin::Model(home.location.clone());
+    let keys: Vec<NamedExpression> = shared.keys.clone();
+    match branch.kind {
+        BranchKind::Relation { position } => {
+            measured_plan(inputs, rows, sources, position, home, &origin)
+        }
+        BranchKind::Keys => aggregate(shared.node.clone(), keys, Vec::new(), &origin),
+        BranchKind::Plain | BranchKind::SemiAdditive { .. } => Err(PlanError::invariant(
+            InvariantViolation::ContextMetric,
+            &origin,
+        )),
+    }
+}
+
+/// The plan of the branch of `inputs`, of the measured instance at `position` whose dataset is
+/// `home`: its `ToDate` or `Window` when the query has one (SQJ-5.9), its `Deduplicate`, then
+/// its `Aggregate` or the nodes of E4-7 (SQJ-5.8).
+fn measured_plan(
+    inputs: &BranchInputs<'_>,
+    rows: &JoinedRows<'_>,
+    sources: &RowSources<'_>,
+    position: usize,
+    home: &Dataset,
+    origin: &Origin,
 ) -> Result<PlanNode, PlanError> {
     let BranchInputs {
         branch,
@@ -111,39 +150,36 @@ fn branch_plan(
         ..
     } = *inputs;
     let components = inputs.components.clone();
-    let home = slice::home_dataset(branch, sources.model)?;
-    let origin = Origin::Model(home.location.clone());
-    let keys: Vec<NamedExpression> = shared.keys.clone();
-    match branch.kind {
-        BranchKind::Relation { position } => {
-            let identity = rows
-                .columns
-                .identity(position)
-                .ok_or_else(|| PlanError::invariant(InvariantViolation::UnknownDataset, &origin))?;
-            let node = deduplicate(shared.node.clone(), &keys, identity.clone(), origin.clone());
-            match semi_additive::semi_additive_of(branch, metrics) {
-                Some(metric) => semi_additive::plan(
-                    semi_additive::SemiAdditiveRows {
-                        input: node,
-                        position,
-                        home,
-                        keys: &keys,
-                        components: &components,
-                    },
-                    metric,
-                    rows.query,
-                    rows.joins,
-                    rows.columns,
-                    sources,
-                ),
-                None => aggregate(node, keys, components, &origin),
-            }
-        }
-        BranchKind::Keys => aggregate(shared.node.clone(), keys, Vec::new(), &origin),
-        BranchKind::Plain | BranchKind::SemiAdditive { .. } => Err(PlanError::invariant(
-            InvariantViolation::ContextMetric,
-            &origin,
-        )),
+    let keys = &shared.keys;
+    let identity = rows
+        .columns
+        .identity(position)
+        .ok_or_else(|| PlanError::invariant(InvariantViolation::UnknownDataset, origin))?;
+    let step = steps::rows_step(&inputs.shape, rows.joins, rows.columns, keys)
+        .map_err(|violation| PlanError::invariant(violation, origin))?;
+    if let Some(step) = step {
+        let repeated = step.node(shared.node.clone(), origin)?;
+        let keys = step.keys().to_vec();
+        let node = deduplicate(repeated, &keys, identity.clone(), origin.clone());
+        return aggregate(node, keys, components, origin);
+    }
+    let node = deduplicate(shared.node.clone(), keys, identity.clone(), origin.clone());
+    match semi_additive::semi_additive_of(branch, metrics) {
+        Some(metric) => semi_additive::plan(
+            semi_additive::SemiAdditiveRows {
+                input: node,
+                position,
+                home,
+                keys,
+                components: &components,
+            },
+            metric,
+            rows.query,
+            rows.joins,
+            rows.columns,
+            sources,
+        ),
+        None => aggregate(node, keys.clone(), components, origin),
     }
 }
 

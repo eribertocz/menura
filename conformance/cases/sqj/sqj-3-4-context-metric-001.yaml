@@ -1,18 +1,20 @@
 id: sqj-3-4-context-metric-001
-rules: [SQJ-3.4, SQJ-9]
+rules: [SQJ-3.4, SQJ-5.9, SQJ-8.3]
 asserts:
-  SQJ-3.4: {checks: [error, location], note: "AGG of a context metric in a query with a join is EQRY-15 at /sql"}
-  SQJ-9: {checks: [error], note: "the SQJ-9 table gives EQRY-15 for this join condition"}
+  SQJ-3.4: {checks: [outcome, rows], note: "AGG of a share_of_total metric in a query with a join is admitted and planned"}
+  SQJ-5.9: {checks: [sql, rows], note: "the context query keeps the joins of the query: the order of an unknown customer is outside both the rows and the total"}
+  SQJ-8.3: {checks: [sql, sql_clickhouse, rows], note: "the Lookup of the joined context query is generated on DuckDB and ClickHouse"}
 model: ctx-share
 security_context: analyst.json
 query:
   contract: "menura.query"
   contract_version: "1.1.0"
   time_zone: "UTC"
-  sql: "SELECT c.region, AGG(o.sales_share_of_all) AS share FROM ctx_share.orders AS o JOIN ctx_share.customers AS c ON o.customer_id = c.customer_id GROUP BY c.region"
+  sql: "SELECT c.region, AGG(o.sales_share_of_all) AS share FROM ctx_share.orders AS o JOIN ctx_share.customers AS c ON o.customer_id = c.customer_id GROUP BY c.region ORDER BY c.region"
 expect:
-  outcome: "error"
-  error: "EQRY-15"
-  location:
-    document: "query"
-    pointer: "/sql"
+  outcome: "plan"
+  sql: "sqj-3-4-context-metric-001.sql"
+  sql_clickhouse: "sqj-3-4-context-metric-001.clickhouse.sql"
+  tolerance: 1e-12
+  row_order: "exact"
+  rows: "sqj-3-4-context-metric-001.csv"

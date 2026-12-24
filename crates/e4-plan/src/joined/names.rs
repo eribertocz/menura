@@ -23,6 +23,8 @@ pub(super) struct RelationColumns {
     prefixes: Vec<Option<ColumnPrefix>>,
     /// The synthesized row identity of each relation, used only for a measured instance.
     identities: Vec<ColumnName>,
+    /// Every column name a field or a row identity takes.
+    taken: BTreeSet<String>,
 }
 
 impl RelationColumns {
@@ -61,7 +63,18 @@ impl RelationColumns {
         Self {
             prefixes,
             identities,
+            taken,
         }
+    }
+
+    /// A synthesized column named after `base`, made unique so that it is no column of the
+    /// plan: the period t of a `ToDate` or a `Window` (SQJ-5.9).
+    pub(super) fn synthesized(&self, base: &str) -> ColumnName {
+        let mut name = base.to_owned();
+        while self.taken.contains(&name) {
+            name.push('.');
+        }
+        ColumnName::new(&name)
     }
 
     /// The prefix of the relation at `position`; `None` for the first one.

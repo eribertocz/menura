@@ -9,14 +9,24 @@ use menura_representations::bound_query::BoundJoins;
 use menura_representations::paths::{BranchKind, Branches};
 
 use super::relation_dataset;
+use crate::ContextBranches;
 use crate::error::PlanError;
 
 /// The entries of E4 for a query with a join, in the order of PLN-7.3: one `E4-4.0e` entry per
-/// branch of a measured instance, in branch order (SQJ-4.5), subject that instance; one
+/// branch of a measured instance, in branch order (SQJ-4.5), subject that instance, then those
+/// of the branches of each context or window query of `contexts`, in the order of E4-8.8; one
 /// `E4-4.1` entry per paddable instance a dimension reads, in text order; and one `SQJ-4.7`
-/// entry when a key branch is added, subject the first relation.
-pub(crate) fn entries(branches: &Branches, joins: &BoundJoins) -> Vec<ExplanationEntry> {
+/// entry when a key branch is added, subject the first relation. A context or window query
+/// records no `E4-4.1` or `SQJ-4.7` entry of its own (SQJ-6.4).
+pub(crate) fn entries(
+    branches: &Branches,
+    joins: &BoundJoins,
+    contexts: &[ContextBranches<'_>],
+) -> Vec<ExplanationEntry> {
     let mut entries = deduplications(branches, joins);
+    for context in contexts {
+        entries.extend(deduplications(context.branches, joins));
+    }
     entries.extend(null_groups(joins));
     if branches
         .as_slice()

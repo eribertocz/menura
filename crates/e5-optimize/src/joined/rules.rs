@@ -27,6 +27,8 @@ pub(super) struct Rewrites<'input> {
     joins: &'input BoundJoins,
     shared: SharedRows,
     branches: Vec<Branch>,
+    /// Whether E5-3.5 is considered: never for a context or window query (SQJ-7.10).
+    summaries: bool,
     records: Vec<RewriteRecord>,
     explanation: Vec<ExplanationEntry>,
 }
@@ -41,12 +43,13 @@ type Finished = (
 
 impl<'input> Rewrites<'input> {
     /// The rewrites of the plan whose joined rows are `shared` and whose branches are
-    /// `branches`, in branch order.
+    /// `branches`, in branch order; E5-3.5 is considered only when `summaries` holds.
     pub(super) fn new(
         context: &'input RewriteContext<'input>,
         joins: &'input BoundJoins,
         shared: SharedRows,
         mut branches: Vec<Branch>,
+        summaries: bool,
     ) -> Self {
         for branch in &mut branches {
             branch.relations = measured_relation(branch, &shared).into_iter().collect();
@@ -56,6 +59,7 @@ impl<'input> Rewrites<'input> {
             joins,
             shared,
             branches,
+            summaries,
             records: Vec::new(),
             explanation: Vec::new(),
         }
@@ -309,7 +313,7 @@ impl<'input> Rewrites<'input> {
     }
 
     /// E5-3.4 under SQJ-7.4: two or more branches without a `Deduplicate` are merged into the
-    /// first of them, which keeps its position.
+    /// first of them, which keeps its position; a special branch is never merged (SQJ-7.10).
     fn merge_scans(&mut self) {
         let merged: Vec<usize> = self
             .branches
@@ -346,14 +350,15 @@ impl<'input> Rewrites<'input> {
     }
 
     /// E5-3.5 and E5-4 under SQJ-7.5 to SQJ-7.9: each branch, in branch order, reads the summary
-    /// selected for it, if any; each summary considered is recorded with its subject.
+    /// selected for it, if any; each summary considered is recorded with its subject. A special
+    /// branch, and any branch of a context or window query, is never considered (SQJ-7.10).
     fn use_summaries(&mut self) {
         let prefixes = self.prefixes();
         for index in 0..self.branches.len() {
             let Some(branch) = self.branches.get(index) else {
                 continue;
             };
-            if branch.special.is_some() {
+            if branch.special.is_some() || !self.summaries {
                 continue;
             }
             let (chosen, records) = select_summary(branch, &self.shared, self.context, &prefixes);

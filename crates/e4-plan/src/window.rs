@@ -97,6 +97,11 @@ impl WindowPlan {
         self.step_over(dimension, layout.synthesized(PERIOD), keys, result)
     }
 
+    /// The position of the time key among the query's dimensions (WIN-5.1).
+    pub(crate) fn position(&self) -> usize {
+        self.position
+    }
+
     /// The step of a branch whose keys are `keys`, its time value read from the column
     /// `dimension`, its period t written to the column `period`, and its periods read from the
     /// result rows `result` (WIN-6.3).

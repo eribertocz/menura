@@ -138,7 +138,7 @@ impl Special {
 }
 
 /// `node` with every node equal to `target` replaced by `replacement`.
-fn replaced(node: &PlanNode, target: &PlanNode, replacement: &PlanNode) -> PlanNode {
+pub(super) fn replaced(node: &PlanNode, target: &PlanNode, replacement: &PlanNode) -> PlanNode {
     if node == target {
         return replacement.clone();
     }
