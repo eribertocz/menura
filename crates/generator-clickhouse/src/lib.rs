@@ -6,8 +6,9 @@
 //! one common table expression per plan node (E6-4.1, E6-4.4), binds every query and security
 //! value as a typed parameter `{pn:<type>}` (E6-4.2, E6-7.3), ends with the `SETTINGS` clause
 //! of E6-7.8 and builds the result schema (PLN-1) with the `ClickHouse` type names of E6-7.2.
-//! [`generate_check_sql`] and its siblings write the query of an integrity check with the same
-//! steps (CHK-4.2, E6-7.11).
+//! [`generate_check_sql`] and [`generate_snapshot_check_sql`] write the query of an integrity
+//! check with the same steps (CHK-4.2, E6-7.11); the population and temporal-orphans checks are
+//! written by the functions of `menura-generator` with [`ClickHouse`].
 //!
 //! Before any SQL is written, a plan that scans a relation `source` of three or more parts
 //! stops with `E6-01` (E6-7.1); then a plan that reads or returns a `time`, an `interval` or a
@@ -51,10 +52,7 @@ mod types;
 mod values;
 
 pub use dialect::ClickHouse;
-pub use generate::{
-    generate_check_sql, generate_periodic_check_sql, generate_snapshot_check_sql, generate_sql,
-    generate_temporal_orphans_check_sql, generate_validity_check_sql,
-};
+pub use generate::{generate_check_sql, generate_snapshot_check_sql, generate_sql};
 pub use menura_generator::{
     CheckInputs, ComparisonBindings, Dialect, FilterBindings, GenerateError, GeneratedCheckSql,
     GeneratedSql, InvariantViolation, PeriodicCheck, SideBindings, SnapshotCheck, SnapshotTime,
