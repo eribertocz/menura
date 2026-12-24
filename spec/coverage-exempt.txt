@@ -53,6 +53,8 @@ EXE-7.2 executor obligation: how it guarantees the data versions is its own choi
 EXE-7.3 executor obligation: results tied to no data version; verified by the executor's own suite (EXE chapter intro)
 EXE-7.4 executor obligation: keeping results of different engine versions apart in its cache; verified by the executor's own suite (EXE chapter intro)
 WF-6.8 specification-session obligation: decision records are checked in review, not by CI
+WF-6.9 specification-session obligation: how sessions are started, briefed and archived is not observable by CI
+WF-6.10 specification-session obligation: what a subagent does inside a session is not observable by CI
 WF-10.1 definition: the list of neighbors whose version the specification pins
 WF-10.2 specification-session obligation: reading neighbors and writing the hand-over is not observable by CI
 WF-10.3 specification-session obligation: when the neighbors are read again is not observable by CI

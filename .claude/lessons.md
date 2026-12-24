@@ -52,3 +52,10 @@ The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never
 
 - Write short messages; read only the sections needed; use `--jq` to cut API output.
 - Use background watchers for CI instead of polling in the conversation.
+- A contract's schema, example and corpus for a new member land with the implementation that reads them: the Rust contract types reject unknown fields, so a specification-only pull request keeps only the prose.
+- Give an implementation session its whole scope in the first message; a later message may arrive after it pushes (#1031 first missed the Ossie commit).
+- After each merge, merge `main` into every open pull request and test each pair with `git merge-tree` before giving links.
+- Never let a subagent write or push; an implementation job gets its own session (WF-6.9, WF-6.10).
+- Give the tag link only after every check on the tag commit has passed, macOS included, prefilled with tag, target and title, together with the release notes of 7.1 rule 10 (added, changed, fixed, deprecated, contract versions produced and accepted).
+- Read Apache Ossie through the public git proxy (`git clone https://github.com/apache/ossie`); its GitHub API is not available here.
+- Only squash merging is enabled; the changelog script reads the squash subjects.

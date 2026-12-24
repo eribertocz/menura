@@ -144,19 +144,21 @@ Find a rule ID or a section here, then open only that file at that line.
 | [06-development-workflow.md](06-development-workflow.md#L77) | 77 | rule | WF-6.6a |
 | [06-development-workflow.md](06-development-workflow.md#L78) | 78 | rule | WF-6.7 |
 | [06-development-workflow.md](06-development-workflow.md#L79) | 79 | rule | WF-6.8 |
-| [06-development-workflow.md](06-development-workflow.md#L81) | 81 | section | 6.7 Pull request review |
-| [06-development-workflow.md](06-development-workflow.md#L90) | 90 | section | 6.8 Who owns the CI rules |
-| [06-development-workflow.md](06-development-workflow.md#L92) | 92 | rule | WF-8.0 |
-| [06-development-workflow.md](06-development-workflow.md#L104) | 104 | section | 6.9 Language |
-| [06-development-workflow.md](06-development-workflow.md#L106) | 106 | rule | WF-9.1 |
-| [06-development-workflow.md](06-development-workflow.md#L107) | 107 | rule | WF-9.2 |
-| [06-development-workflow.md](06-development-workflow.md#L108) | 108 | rule | WF-9.3 |
-| [06-development-workflow.md](06-development-workflow.md#L110) | 110 | section | 6.10 Version hand-over |
-| [06-development-workflow.md](06-development-workflow.md#L115) | 115 | rule | WF-11.1 |
-| [06-development-workflow.md](06-development-workflow.md#L116) | 116 | rule | WF-11.2 |
-| [06-development-workflow.md](06-development-workflow.md#L117) | 117 | rule | WF-11.3 |
-| [06-development-workflow.md](06-development-workflow.md#L118) | 118 | rule | WF-11.4 |
-| [06-development-workflow.md](06-development-workflow.md#L119) | 119 | rule | WF-11.5 |
+| [06-development-workflow.md](06-development-workflow.md#L80) | 80 | rule | WF-6.9 |
+| [06-development-workflow.md](06-development-workflow.md#L81) | 81 | rule | WF-6.10 |
+| [06-development-workflow.md](06-development-workflow.md#L83) | 83 | section | 6.7 Pull request review |
+| [06-development-workflow.md](06-development-workflow.md#L92) | 92 | section | 6.8 Who owns the CI rules |
+| [06-development-workflow.md](06-development-workflow.md#L94) | 94 | rule | WF-8.0 |
+| [06-development-workflow.md](06-development-workflow.md#L106) | 106 | section | 6.9 Language |
+| [06-development-workflow.md](06-development-workflow.md#L108) | 108 | rule | WF-9.1 |
+| [06-development-workflow.md](06-development-workflow.md#L109) | 109 | rule | WF-9.2 |
+| [06-development-workflow.md](06-development-workflow.md#L110) | 110 | rule | WF-9.3 |
+| [06-development-workflow.md](06-development-workflow.md#L112) | 112 | section | 6.10 Version hand-over |
+| [06-development-workflow.md](06-development-workflow.md#L117) | 117 | rule | WF-11.1 |
+| [06-development-workflow.md](06-development-workflow.md#L118) | 118 | rule | WF-11.2 |
+| [06-development-workflow.md](06-development-workflow.md#L119) | 119 | rule | WF-11.3 |
+| [06-development-workflow.md](06-development-workflow.md#L120) | 120 | rule | WF-11.4 |
+| [06-development-workflow.md](06-development-workflow.md#L121) | 121 | rule | WF-11.5 |
 | [07-roadmap.md](07-roadmap.md#L1) | 1 | section | 7. Roadmap |
 | [07-roadmap.md](07-roadmap.md#L8) | 8 | section | 7.1 Path to the MVP |
 | [07-roadmap.md](07-roadmap.md#L27) | 27 | section | 7.1a Gates |
