@@ -17,6 +17,9 @@ pub(super) struct WrittenFrom {
     pub(super) relation: QueryRelation,
     /// The joins, in text order.
     pub(super) joins: Vec<WrittenJoin>,
+    /// For each relation, in text order, the offset of its first byte when its name has one
+    /// part (SQN-2.2); `None` for a model relation.
+    pub(super) one_part: Vec<Option<usize>>,
 }
 
 /// One join as written.
@@ -46,6 +49,8 @@ struct FromReader<'text> {
     end: usize,
     /// The exposed names read so far, after the upper-case mapping.
     names: Vec<String>,
+    /// For each relation read so far, the offset of a name of one part.
+    one_part: Vec<Option<usize>>,
 }
 
 /// Reads the `FROM` clause `clause` of `tokens`; the text is read up to byte `end`.
@@ -69,6 +74,7 @@ pub(super) fn from_clause(
         after: next_offset(tokens, clause.tokens.end, end),
         end,
         names: Vec::new(),
+        one_part: Vec::new(),
     };
     reader.read()
 }
@@ -110,6 +116,7 @@ impl FromReader<'_> {
         Ok(WrittenFrom {
             relation: first,
             joins,
+            one_part: std::mem::take(&mut self.one_part),
         })
     }
 
@@ -127,6 +134,8 @@ impl FromReader<'_> {
             ));
         }
         self.names.push(name);
+        self.one_part
+            .push(written.one_part.then(|| self.offset(index)));
         Ok((written.relation, index + written.length))
     }
 

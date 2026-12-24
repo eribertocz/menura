@@ -75,7 +75,7 @@ pub(super) fn check_grouping(
     let ungrouped = items
         .iter()
         .zip(&grouped)
-        .find(|(checked, grouped)| !checked.kind.is_aggregated() && !**grouped);
+        .find(|(checked, grouped)| checked.kind.is_grouped() && !**grouped);
     match ungrouped {
         Some((CheckedItem { item, .. }, _)) => Err(outside_subset(
             sql,
@@ -114,7 +114,7 @@ fn grouped_item(
             };
             if items
                 .get(index)
-                .is_some_and(|checked| checked.kind.is_aggregated())
+                .is_some_and(|checked| !checked.kind.is_grouped())
             {
                 return Err(outside_subset(
                     sql,
@@ -146,7 +146,7 @@ pub(super) fn non_aggregated_match(key: Option<&Expression>, items: &Items) -> O
     let key = key?;
     items
         .iter()
-        .position(|checked| !checked.kind.is_aggregated() && checked.key.as_ref() == Some(key))
+        .position(|checked| checked.kind.is_grouped() && checked.key.as_ref() == Some(key))
 }
 
 /// The name of an expression that is one unqualified identifier, as E0D-1.1 compares it.

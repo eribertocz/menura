@@ -16,6 +16,8 @@ pub enum ParseErrorCode {
     Eqry01,
     /// `EQRY-02`: unknown time zone (E1-2.3).
     Eqry02,
+    /// `EQRY-04`: a nested SQL query with `LIMIT` and without `ORDER BY` (SQN-2.7).
+    Eqry04,
     /// `EQRY-05`: a SQL text that does not parse, or a construct outside the version 1
     /// subset (E1-4).
     Eqry05,
@@ -49,6 +51,7 @@ impl ParseErrorCode {
             Self::Eqry08 => "EQRY-08",
             Self::Eqry01 => "EQRY-01",
             Self::Eqry02 => "EQRY-02",
+            Self::Eqry04 => "EQRY-04",
             Self::Eqry05 => "EQRY-05",
             Self::Eqry06 => "EQRY-06",
             Self::Eqry13 => "EQRY-13",
@@ -224,6 +227,7 @@ mod tests {
             ParseErrorCode::Eqry08,
             ParseErrorCode::Eqry01,
             ParseErrorCode::Eqry02,
+            ParseErrorCode::Eqry04,
             ParseErrorCode::Eqry05,
             ParseErrorCode::Eqry06,
             ParseErrorCode::Eqry13,

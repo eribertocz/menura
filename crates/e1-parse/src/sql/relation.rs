@@ -37,6 +37,9 @@ pub(super) struct WrittenRelation {
     pub(super) name_offset: usize,
     /// The number of tokens it spans.
     pub(super) length: usize,
+    /// Whether its name has one part: a common table expression or a derived table, whose
+    /// model and dataset parts are both that name (SQN-2.2).
+    pub(super) one_part: bool,
 }
 
 impl WrittenRelation {
@@ -51,18 +54,19 @@ impl WrittenRelation {
     }
 }
 
-/// Reads the relation at the start of `slice`: a name of exactly two parts, then an optional
+/// Reads the relation at the start of `slice`: a name of one or two parts, then an optional
 /// `[AS] alias`. `after` is the offset where the clause ends.
 ///
 /// # Errors
 ///
-/// `EQRY-05` for a name that is not `<model>.<dataset>`, or `AS` without an alias.
+/// `EQRY-05` for a name of three or more parts (SQN-2.2), or `AS` without an alias.
 pub(super) fn written_relation(
     sql: &str,
     slice: &[Token],
     after: usize,
 ) -> Result<WrittenRelation, Failure> {
     let (model, dataset, name_length) = relation_name(sql, slice)?;
+    let one_part = name_length == 1;
     let dataset_offset = slice
         .get(name_length.saturating_sub(1))
         .map_or(after, |token| token.start);
@@ -83,6 +87,7 @@ pub(super) fn written_relation(
         },
         name_offset,
         length: name_length + alias_length,
+        one_part,
     })
 }
 
@@ -103,7 +108,8 @@ pub(super) fn dotted_length(sql: &str, slice: &[Token]) -> usize {
     index
 }
 
-/// The model and dataset names that `slice` starts with, and the number of their tokens.
+/// The model and dataset names that `slice` starts with, and the number of their tokens; a name
+/// of one part is both.
 fn relation_name(sql: &str, slice: &[Token]) -> Result<(Identifier, Identifier, usize), Failure> {
     let length = dotted_length(sql, slice);
     let parts: Vec<Identifier> = slice
@@ -113,14 +119,21 @@ fn relation_name(sql: &str, slice: &[Token]) -> Result<(Identifier, Identifier, 
         .filter_map(|token| identifier(sql, token))
         .collect();
     let start = slice.first().map_or(sql.len(), |token| token.start);
-    let [model, dataset] = <[Identifier; 2]>::try_from(parts).map_err(|_| {
+    let outside = || {
         outside_subset(
             sql,
             start,
-            "a FROM relation that is not `<model>.<dataset>`",
+            "a FROM relation that is not `<model>.<dataset>` or a CTE name",
         )
-    })?;
-    Ok((model, dataset, length))
+    };
+    match parts.as_slice() {
+        [name] => Ok((name.clone(), name.clone(), length)),
+        [_, _] => {
+            let [model, dataset] = <[Identifier; 2]>::try_from(parts).map_err(|_| outside())?;
+            Ok((model, dataset, length))
+        }
+        _ => Err(outside()),
+    }
 }
 
 /// The alias that starts `rest`, the tokens after the relation name, `[[AS] alias]`, and the

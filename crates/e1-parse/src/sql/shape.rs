@@ -10,6 +10,8 @@ pub(super) struct Contents {
     pub(super) field_reference: bool,
     /// An `AGG(…)` or `MEASURE(…)` term.
     pub(super) metric_aggregate: bool,
+    /// A reference that stands for a scalar subquery (SQN-2.5).
+    pub(super) subquery: bool,
     /// The first construct the SQL form does not accept: an aggregate function such as `SUM`,
     /// or `USER_ATTRIBUTE`.
     pub(super) unsupported: Option<&'static str>,
@@ -17,10 +19,19 @@ pub(super) struct Contents {
 
 /// The contents of `expression`.
 pub(super) fn contents(expression: &Expression) -> Contents {
+    contents_reading(expression, None)
+}
+
+/// The contents of `expression`, in which a reference qualified by the delimited identifier
+/// `subqueries` stands for a scalar subquery (SQN-2.5).
+pub(super) fn contents_reading(expression: &Expression, subqueries: Option<&str>) -> Contents {
     let mut found = Contents::default();
     let mut pending = vec![expression];
     while let Some(expression) = pending.pop() {
         match expression {
+            Expression::Reference(reference) if is_subquery(reference, subqueries) => {
+                found.subquery = true;
+            }
             Expression::Reference(_) => found.field_reference = true,
             Expression::MetricAggregate(_) => found.metric_aggregate = true,
             Expression::Aggregate { .. } => {
@@ -36,6 +47,17 @@ pub(super) fn contents(expression: &Expression) -> Contents {
         pending.extend(children(expression));
     }
     found
+}
+
+/// Whether `reference` is qualified by the delimited identifier `subqueries`: it stands for a
+/// scalar subquery (SQN-2.5).
+pub(super) fn is_subquery(reference: &Reference, subqueries: Option<&str>) -> bool {
+    match (&reference.qualifier, subqueries) {
+        (Some(qualifier), Some(subqueries)) => {
+            qualifier.is_delimited() && qualifier.text() == subqueries
+        }
+        _ => false,
+    }
 }
 
 /// Every field reference and `AGG(…)` argument of `expression`, in written order.
@@ -56,7 +78,7 @@ pub(super) fn references(expression: &Expression) -> Vec<&Reference> {
 }
 
 /// The direct subexpressions of `expression`.
-fn children(expression: &Expression) -> Vec<&Expression> {
+pub(super) fn children(expression: &Expression) -> Vec<&Expression> {
     match expression {
         Expression::Literal(_)
         | Expression::Reference(_)

@@ -2,6 +2,7 @@
 
 mod check_order;
 mod joins;
+mod nesting;
 mod subset;
 
 use menura_representations::columns::OutputColumn;

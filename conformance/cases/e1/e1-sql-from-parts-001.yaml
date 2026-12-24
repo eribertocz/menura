@@ -2,14 +2,14 @@ id: e1-sql-from-parts-001
 rules: [E1-4.11, QRY-5.1]
 asserts:
   E1-4.11: {checks: [error, location], note: "the SQL-form checks run in the E1-4.11 order, so the first failure is EQRY-05 at /sql"}
-  QRY-5.1: {checks: [error, location], note: "the SQL form reads model datasets as relations model.dataset; EQRY-05 at /sql"}
+  QRY-5.1: {checks: [error, location], note: "the SQL form reads model datasets as relations model.dataset; a relation of three parts is EQRY-05 at /sql (SQN-2.2)"}
 model: slice
 security_context: auditor.json
 query:
   contract: "menura.query"
   contract_version: "1.1.0"
   time_zone: "UTC"
-  sql: "SELECT region, AGG(sale_count) AS n FROM sales GROUP BY region"
+  sql: "SELECT region, AGG(sale_count) AS n FROM slice.sales.extra GROUP BY region"
 expect:
   outcome: "error"
   error: "EQRY-05"
