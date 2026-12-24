@@ -127,7 +127,7 @@ pub(super) fn check_split_snapshots(
     metrics: &[PlannedMetric<'_>],
     sources: &RowSources<'_>,
 ) -> Result<(), PlanError> {
-    let mut axes = Vec::new();
+    let mut placed_axes = Vec::new();
     for branch in branches.as_slice() {
         let (Some((metric, declaration)), BranchKind::Relation { position }) =
             (semi_additive_of(branch, metrics), &branch.kind)
@@ -146,10 +146,10 @@ pub(super) fn check_split_snapshots(
             over_type,
             snapshot_grain,
         };
-        axes.push((axis, *position));
+        placed_axes.push((axis, *position));
     }
     for dimension in 0..joins.dimensions.len() {
-        let read: Vec<SnapshotAxis<'_>> = axes
+        let read: Vec<SnapshotAxis<'_>> = placed_axes
             .iter()
             .filter(|(_, position)| reads_through(joins, dimension, *position))
             .map(|(axis, _)| *axis)

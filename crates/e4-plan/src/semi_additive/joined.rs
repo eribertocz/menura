@@ -109,11 +109,10 @@ fn time_snapshot(
     let origin = Origin::Model(branch.metric.location.clone());
     let fail = |violation| PlanError::invariant(violation, &origin);
     let declaration = branch.declaration;
-    let (Some(population), Some(MissingHandling::Exclude), Some(unexpected)) = (
-        &declaration.population,
-        declaration.missing,
-        declaration.unexpected,
-    ) else {
+    let missing = declaration.missing;
+    let (Some(population), Some(MissingHandling::Exclude), Some(unexpected)) =
+        (&declaration.population, missing, declaration.unexpected)
+    else {
         return Err(fail(InvariantViolation::UnknownPopulation));
     };
     let period = Expression::DateTrunc {
@@ -121,13 +120,12 @@ fn time_snapshot(
         operand: Box::new(over),
     };
     let over_type = over_type(declaration, branch.home).map_err(fail)?;
-    let periods = periods_with_data(branch.input.clone(), period.clone(), &origin)?;
     let expected = plan_population_shared(
         PopulationRequest {
             home: &branch.home.name,
             population,
             grain,
-            periods,
+            periods: periods_with_data(branch.input.clone(), period.clone(), &origin)?,
             period: ColumnName::new(PERIOD),
             has_reference_time: branch.query.time().reference_time.is_some(),
         },
@@ -143,9 +141,9 @@ fn time_snapshot(
         snapshot_grain: grain,
     };
     Ok(TimeSnapshot {
+        unit: unit_key_among(branch.query, &axis, branch.through_instance),
         period,
         grain,
-        unit: unit_key_among(branch.query, &axis, branch.through_instance),
         missing: SnapshotMissing::Exclude,
         expected: Box::new(expected),
         unexpected,
