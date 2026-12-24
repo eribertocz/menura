@@ -10,13 +10,13 @@ tool can check them; the rest are checked in review against this chapter.
 | S1 | Each crate has one responsibility. Each stage (E0–E6) is its own crate. |
 | S2 | Each module and each file has one responsibility, stated in its first doc comment. A file whose description needs "and" MUST be split. |
 | S3 | Data types (plan, model, catalog) live apart from the logic that transforms them. |
-| S4 | Dialect-specific code exists only in generator crates (E6): all dialect knowledge (quoting, function names, casts, truncation, NULL ordering) lives there. No other crate may mention a dialect. |
+| S4 | Dialect-specific code exists only in the dialect generator crates (E6), `generator-duckdb` and `generator-clickhouse`: all dialect knowledge (quoting, function names, casts, truncation, NULL ordering) lives there. From 1.8.0 the crate `generator` holds the dialect-neutral part of E6 (the walk of the plan, structured select items, the one E6 error type) behind the dialect interface that each dialect crate implements; it mentions no dialect. No other crate may mention a dialect. |
 | S5 | Security logic exists only in the security crate. Other crates call it and never re-implement it. |
 
 ## 5.2 Dependency direction
 
 ```
-contracts  ←  model  ←  expressions  ←  representations  ←  security  ←  e0 … e5  ←  generator-duckdb (e6)  ←  core  ←  wrappers (python, cli, mcp, http)
+contracts  ←  model  ←  expressions  ←  representations  ←  security  ←  e0 … e5  ←  generator (e6)  ←  generator-duckdb, generator-clickhouse (e6 dialects)  ←  core  ←  wrappers (python, cli, mcp, http)
 ```
 
 `expressions` holds the expression parser and its normalization (S10), used by E0, E1 and `security`. `representations` holds the data passed between stages (S9) and depends on `model`, because a bound query and a plan refer to model elements. `security` holds access and row-policy logic (S5) and is used by E0, E2, E4 and E5. `core` orchestrates the stages and calls the generator for plans and integrity checks. The test-tooling crate `conformance-runner` (ARC-5.3) depends on `core` and `contracts`; nothing depends on it.
