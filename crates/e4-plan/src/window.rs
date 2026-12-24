@@ -94,7 +94,23 @@ impl WindowPlan {
     ) -> Result<WindowStep, InvariantViolation> {
         let element = QueryElement::Dimension(self.position);
         let dimension = layout.element_column(&element, &self.field)?;
-        let period = layout.synthesized(PERIOD);
+        self.step_over(dimension, layout.synthesized(PERIOD), keys, result)
+    }
+
+    /// The step of a branch whose keys are `keys`, its time value read from the column
+    /// `dimension`, its period t written to the column `period`, and its periods read from the
+    /// result rows `result` (WIN-6.3).
+    ///
+    /// # Errors
+    ///
+    /// An internal error when `keys` or the result rows have no time key.
+    pub(crate) fn step_over(
+        &self,
+        dimension: ColumnName,
+        period: ColumnName,
+        keys: &[NamedExpression],
+        result: &PlanNode,
+    ) -> Result<WindowStep, InvariantViolation> {
         let key = dimension_column(self.position);
         let key_column = result
             .schema()
