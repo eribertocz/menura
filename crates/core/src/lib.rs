@@ -29,8 +29,9 @@
 //!   [`DiagnosticLocation`], [`FilterOperator`], [`FilterTerm`], [`InputDocument`], [`ChangeKind`],
 //!   [`ElementDependencies`], [`MetricDependencies`], [`ModelChange`],
 //!   [`ModelDependenciesDocument`], [`ModelDiffDocument`], [`AiContext`], [`AmbiguousPath`],
-//!   [`DescribedDataset`], [`DescribedField`], [`DescribedMetric`], [`IntegrityChecksDocument`],
-//!   [`MetricKind`], [`ModelDescriptionDocument`], [`MigrationChange`],
+//!   [`DescribedDataset`], [`DescribedField`], [`DescribedMetric`], [`DesiredDirection`],
+//!   [`IntegrityChecksDocument`], [`MetricAdditivity`], [`MetricKind`],
+//!   [`ModelDescriptionDocument`], [`MigrationChange`],
 //!   [`MigrationReportDocument`] and [`MigrationRule`].
 //! - Command-line usage: [`Argument`], [`CommandName`], [`UsageError`] and [`UsageReason`].
 //!
@@ -101,8 +102,8 @@ pub use menura_contracts::types::dependencies::{
     ModelDiffDocument,
 };
 pub use menura_contracts::types::descriptions::{
-    AiContext, AmbiguousPath, DescribedDataset, DescribedField, DescribedMetric,
-    IntegrityChecksDocument, MetricKind, ModelDescriptionDocument,
+    AiContext, AmbiguousPath, DescribedDataset, DescribedField, DescribedMetric, DesiredDirection,
+    IntegrityChecksDocument, MetricAdditivity, MetricKind, ModelDescriptionDocument,
 };
 pub use menura_contracts::types::migration_report::{
     MigrationChange, MigrationReportDocument, MigrationRule,

@@ -1,0 +1,10 @@
+id: dsc-3-13-non-additive-deduced-001
+rules: [DSC-3.13]
+asserts:
+  DSC-3.13: { checks: [document], note: "the AVG metric average_amount and the COUNT(DISTINCT) metric customer_count are listed with additivity {kind: non_additive}" }
+model: dsc-additivity
+security_context: admin.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-13-non-additive-deduced-001.describe.json

@@ -1,4 +1,4 @@
-//! The `metrics` member of a description (DSC-2, E3-3.4).
+//! The `metrics` member of a description (DSC-2, DSC-3.13, DSC-3.14, E3-3.4).
 
 use menura_contracts::Sha256Hash;
 use menura_contracts::compare_names;
@@ -7,6 +7,7 @@ use menura_model::internal_model::Metric;
 
 use crate::compile::InternalError;
 
+use super::additivity::additivity;
 use super::ai_context::ai_context;
 use super::graph::DescribedGraph;
 use super::listing::{ListedMetric, Listing};
@@ -17,7 +18,8 @@ use super::metadata::{business, id};
 ///
 /// # Errors
 ///
-/// An [`InternalError`] when the internal model keeps business metadata of a shape E0 rejects.
+/// An [`InternalError`] when the internal model keeps business metadata of a shape E0 rejects,
+/// or a metric whose additivity E0 did not record (DSC-3.13).
 pub(super) fn described_metrics(
     listing: &Listing<'_>,
     graph: &DescribedGraph<'_>,
@@ -26,7 +28,7 @@ pub(super) fn described_metrics(
     let mut metrics: Vec<DescribedMetric> = listing
         .metrics
         .iter()
-        .map(|listed| described_metric(listed, graph, model_hash))
+        .map(|listed| described_metric(listed, listing, graph, model_hash))
         .collect::<Result<_, _>>()?;
     metrics.sort_by(|left, right| compare_names(&left.reference, &right.reference));
     Ok(metrics)
@@ -34,6 +36,7 @@ pub(super) fn described_metrics(
 
 fn described_metric(
     listed: &ListedMetric<'_>,
+    listing: &Listing<'_>,
     graph: &DescribedGraph<'_>,
     model_hash: &Sha256Hash,
 ) -> Result<DescribedMetric, InternalError> {
@@ -49,6 +52,8 @@ fn described_metric(
         description: metric.descriptions.description.clone(),
         logical_type: listed.logical_type.clone(),
         kind: kind(metric),
+        additivity: Some(additivity(metric, listing)?),
+        desired_direction: metric.descriptions.desired_direction,
         reachable_datasets: graph.reached_by_all(homes),
         ai_context: ai_context(&metric.descriptions, &metric.location, model_hash),
         id: id(&metric.descriptions),

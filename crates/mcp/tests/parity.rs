@@ -190,6 +190,35 @@ fn arc_6_9_compile_and_explain_equal_the_cli() {
     }
 }
 
+/// The shop model and catalog schema, a model that fails to load, a context that is not
+/// admitted, and a query.
+fn failing_inputs(test: &str) -> [Input; 5] {
+    [
+        document("model", &shop_path("model.yaml")).unwrap(),
+        document("catalog_schema", &shop_path("catalog-schema.json")).unwrap(),
+        document("model", &scratch(test, "broken.yaml", "version: 1\n")).unwrap(),
+        document("security_context", &scratch(test, "context.json", "{}")).unwrap(),
+        document("query", &scratch(test, "query.json", QUERY)).unwrap(),
+    ]
+}
+
+/// `describe` with a context that is not admitted (DSC-3.12), and `explain` with a model that
+/// does not load: the failure document and `isError` equal the CLI's output and exit status.
+#[test]
+fn arc_6_9_load_and_context_failures_equal_the_cli() {
+    let [model, schema, broken, refused, query] = failing_inputs("failures");
+    let admitted = document(
+        "security_context",
+        &scratch("failures", "admitted.json", CONTEXT),
+    )
+    .unwrap();
+    assert_parity("describe", &[copy(&model), copy(&schema), copy(&refused)]);
+    assert_parity(
+        "explain",
+        &[copy(&broken), copy(&schema), copy(&query), copy(&admitted)],
+    );
+}
+
 #[test]
 fn arc_6_9_the_audit_record_equals_the_one_the_cli_writes() {
     for (test, query) in [("audit_plan", QUERY), ("audit_error", "{}")] {

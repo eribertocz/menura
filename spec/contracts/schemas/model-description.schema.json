@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eribertocz.github.io/menura/spec/contracts/model-description/1.5.0",
+  "$id": "https://eribertocz.github.io/menura/spec/contracts/model-description/1.6.0",
   "title": "Model description document",
   "type": "object",
   "additionalProperties": false,
@@ -151,6 +151,16 @@
               "base",
               "derived",
               "context"
+            ]
+          },
+          "additivity": {
+            "$ref": "#/$defs/additivity"
+          },
+          "desired_direction": {
+            "enum": [
+              "higher_is_better",
+              "lower_is_better",
+              "neutral"
             ]
           },
           "reachable_datasets": {
@@ -659,6 +669,42 @@
           }
         }
       }
+    },
+    "additivity": {
+      "$comment": "From contract version 1.6.0 (DSC-3.13). over names a field of datasets and is present on every semi_additive metric.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "additive",
+                "non_additive"
+              ]
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "over"
+          ],
+          "properties": {
+            "kind": {
+              "const": "semi_additive"
+            },
+            "over": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
     }
   },
   "allOf": [

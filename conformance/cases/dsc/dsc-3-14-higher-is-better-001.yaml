@@ -1,0 +1,10 @@
+id: dsc-3-14-higher-is-better-001
+rules: [DSC-3.14]
+asserts:
+  DSC-3.14: { checks: [document], note: "total_amount, which declares desired_direction higher_is_better, is listed with desired_direction higher_is_better" }
+model: dsc-additivity
+security_context: admin.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-14-higher-is-better-001.describe.json

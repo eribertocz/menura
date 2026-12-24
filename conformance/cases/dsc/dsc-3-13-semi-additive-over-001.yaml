@@ -1,0 +1,10 @@
+id: dsc-3-13-semi-additive-over-001
+rules: [DSC-3.13]
+asserts:
+  DSC-3.13: { checks: [document], note: "the balance total_balance, declared semi_additive, has kind semi_additive and over BALANCES.SNAPSHOT_DAY for a context that sees that field" }
+model: dsc-additivity
+security_context: admin.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-13-semi-additive-over-001.describe.json

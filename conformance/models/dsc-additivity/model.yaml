@@ -1,0 +1,86 @@
+version: "0.3.0.dev0"
+name: dsc_additivity
+description: 'Development-line model with one metric per branch of DSC-3.13 and DSC-3.14: additive, non-additive by deduction and by declaration, semi-additive over a field only admin sees, derived, context, and a margin only admin may use'
+nonportable_extensions:
+  - vendor_name: MENURA
+    data: {namespace: menura, version: 1, security_context: {roles: [admin, analyst], attributes: []}}
+datasets:
+  - name: orders
+    source: shop.orders
+    primary_key: [order_id]
+    fields:
+      - name: order_id
+        expression: {sql: order_id}
+      - name: customer_id
+        expression: {sql: customer_id}
+      - name: amount
+        expression: {sql: amount}
+      - name: refund
+        expression: {sql: refund}
+      - name: margin
+        expression: {sql: margin}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst], fields: [{names: [margin], roles: [admin]}]}}
+  - name: balances
+    source: shop.balances
+    primary_key: [account_id, snapshot_day]
+    fields:
+      - name: account_id
+        expression: {sql: account_id}
+      - name: snapshot_day
+        expression: {sql: snapshot_day}
+        dimension: {is_time: true}
+      - name: balance
+        expression: {sql: balance}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst], fields: [{names: [snapshot_day], roles: [admin]}]}}
+  - name: accounts
+    source: shop.accounts
+    primary_key: [account_id]
+    fields:
+      - name: account_id
+        expression: {sql: account_id}
+      - name: opened_on
+        expression: {sql: opened_on}
+      - name: closed_on
+        expression: {sql: closed_on}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [admin, analyst]}, populations: [{name: open_accounts, mode: validity, entity: [account_id], valid_from: opened_on, valid_to: closed_on, partial_period: any_day}]}
+metrics:
+  - name: total_amount
+    expression: {sql: SUM(orders.amount)}
+    extended_metadata:
+      desired_direction: higher_is_better
+  - name: average_amount
+    expression: {sql: AVG(orders.amount)}
+    extended_metadata:
+      desired_direction: neutral
+  - name: customer_count
+    expression: {sql: COUNT(DISTINCT orders.customer_id)}
+  - name: total_refund
+    expression: {sql: SUM(orders.refund)}
+    extended_metadata:
+      desired_direction: lower_is_better
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, additivity: {type: non_additive}}
+  - name: total_balance
+    expression: {sql: SUM(balances.balance)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, additivity: {type: semi_additive, over: balances.snapshot_day, entity: [balances.account_id], aggregation: last, selection: global_period, snapshot_grain: month, population: open_accounts, missing: exclude, unexpected: exclude, nulls: keep}}
+  - name: amount_per_customer
+    expression: {sql: AGG(total_amount) / AGG(customer_count)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, derived: {on_division_by_zero: "null"}}
+  - name: amount_share
+    expression: {sql: AGG(total_amount)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, context: {base: total_amount, modifier: {type: share_of_total, remove: all}}}
+  - name: total_margin
+    expression: {sql: SUM(orders.margin)}

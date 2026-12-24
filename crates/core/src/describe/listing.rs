@@ -83,6 +83,20 @@ impl<'model> Listing<'model> {
             .binary_search_by(|listed| listed.dataset.name.cmp(name))
             .is_ok()
     }
+
+    /// Whether the field `path` is listed, as a field of a listed dataset.
+    pub(super) fn lists_field(&self, path: &FieldPath) -> bool {
+        self.datasets
+            .binary_search_by(|listed| listed.dataset.name.cmp(&path.dataset))
+            .ok()
+            .and_then(|position| self.datasets.get(position))
+            .is_some_and(|listed| {
+                listed
+                    .fields
+                    .iter()
+                    .any(|(field, _)| field.name == path.field)
+            })
+    }
 }
 
 /// Whether `dataset` is listed: authorized (DSC-3.1), not a summary (DSC-3.2), usable

@@ -308,6 +308,9 @@
   ],
   "metrics": [
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "business": {
         "unit": {
           "ucum": "{orders}"
