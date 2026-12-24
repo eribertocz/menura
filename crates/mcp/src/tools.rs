@@ -56,10 +56,9 @@ pub(crate) fn tool_description(command: CommandName) -> &'static str {
         CommandName::Migrate => {
             "Rewrites the deprecated forms of a model and returns the migration report, or the compile error; it takes no catalog."
         }
-        CommandName::Diff => {
+        CommandName::Diff | _ => {
             "Loads two models with the same load options, old first, and returns the diff of their dependencies, or the compile error."
         }
-        _ => "",
     }
 }
 

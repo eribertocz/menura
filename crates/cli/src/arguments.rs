@@ -163,19 +163,13 @@ fn build(command: CommandName, given: &mut Given) -> Result<Command, menura_core
             model: required(given, Argument::Model)?,
             load_options: path(given, Argument::LoadOptions),
         }),
-        CommandName::Diff => Command::Diff(DiffFiles {
+        CommandName::Diff | _ => Command::Diff(DiffFiles {
             old_model: required(given, Argument::OldModel)?,
             old_catalog_schema: required(given, Argument::OldCatalogSchema)?,
             new_model: required(given, Argument::NewModel)?,
             new_catalog_schema: required(given, Argument::NewCatalogSchema)?,
             load_options: path(given, Argument::LoadOptions),
         }),
-        _ => {
-            return Err(menura_core::UsageError::new(
-                None,
-                UsageReason::UnknownCommand(command.name().to_owned()),
-            ));
-        }
     })
 }
 

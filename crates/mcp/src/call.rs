@@ -2,12 +2,11 @@
 //! documents of the members instead of files (ARC-6.1, ARC-6.8).
 
 use menura_core::{
-    Argument, CommandName, CompileErrorDocument, CompileRequest, CompileResult, DescribeResult,
-    Dialect, Handle, LoadOptions, OutputError, UsageError, UsageReason, audit_record_json,
-    compile_request, dependencies, dependencies_json, describe, description_json, diff, diff_json,
-    document_json, explain_request, integrity_checks, integrity_checks_json, load, migrate,
-    migration_report_json, parse_compile_request, parse_dialect, parse_load_options, plan_json,
-    validate,
+    Argument, CommandName, CompileErrorDocument, CompileRequest, CompileResult, Dialect, Handle,
+    LoadOptions, OutputError, UsageError, audit_record_json, compile_request, dependencies,
+    dependencies_json, describe, diff, diff_json, document_json, explain_request, integrity_checks,
+    integrity_checks_json, load, migrate, migration_report_json, parse_compile_request,
+    parse_dialect, parse_load_options, validate,
 };
 
 use crate::arguments::ToolCall;
@@ -29,8 +28,6 @@ pub(crate) enum CallFailure {
     Usage(UsageError),
     /// The output document could not be written as JSON.
     Output(OutputError),
-    /// `core` returned a result added after this server, named for the message.
-    Unknown(&'static str),
 }
 
 impl From<UsageError> for CallFailure {
@@ -59,11 +56,7 @@ pub(crate) fn run_call(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         CommandName::IntegrityChecks => run_integrity_checks(call),
         CommandName::Dependencies => run_dependencies(call),
         CommandName::Migrate => run_migrate(call),
-        CommandName::Diff => run_diff(call),
-        _ => Err(CallFailure::Usage(UsageError::new(
-            None,
-            UsageReason::UnknownCommand(call.command.name().to_owned()),
-        ))),
+        CommandName::Diff | _ => run_diff(call),
     }
 }
 
@@ -154,7 +147,7 @@ fn run_compile(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         call.required(Argument::SecurityContext)?,
         &request,
     );
-    let mut output = compile_output(compilation.result)?;
+    let mut output = compile_output(&compilation.result)?;
     if let Some(record) = &compilation.audit {
         output.texts.push(audit_record_json(record)?);
     }
@@ -167,7 +160,7 @@ fn run_explain(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         Ok(handle) => handle,
         Err(error) => return failure(&error),
     };
-    compile_output(explain_request(
+    compile_output(&explain_request(
         &handle,
         call.required(Argument::Query)?,
         call.required(Argument::SecurityContext)?,
@@ -175,12 +168,11 @@ fn run_explain(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
     ))
 }
 
-fn compile_output(result: CompileResult) -> Result<ToolOutput, CallFailure> {
-    match result {
-        CompileResult::Plan(plan) => Ok(success(plan_json(&plan)?)),
-        CompileResult::Error(error) => failure(&error),
-        _ => Err(CallFailure::Unknown("a compile result")),
-    }
+fn compile_output(result: &CompileResult) -> Result<ToolOutput, CallFailure> {
+    Ok(ToolOutput {
+        texts: vec![result.json()?],
+        is_error: result.is_error(),
+    })
 }
 
 fn run_describe(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
@@ -188,11 +180,11 @@ fn run_describe(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         Ok(handle) => handle,
         Err(error) => return failure(&error),
     };
-    match describe(&handle, call.required(Argument::SecurityContext)?) {
-        DescribeResult::Description(document) => Ok(success(description_json(&document)?)),
-        DescribeResult::Error(error) => failure(&error),
-        _ => Err(CallFailure::Unknown("a describe result")),
-    }
+    let result = describe(&handle, call.required(Argument::SecurityContext)?);
+    Ok(ToolOutput {
+        texts: vec![result.json()?],
+        is_error: result.is_error(),
+    })
 }
 
 fn run_integrity_checks(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
