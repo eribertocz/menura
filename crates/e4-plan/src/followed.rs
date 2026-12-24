@@ -218,7 +218,7 @@ impl<'model> PolicyGraph<'model> {
             model,
             known: BTreeMap::new(),
         };
-        walk.towards(std::slice::from_ref(home)).unwrap_or_default()
+        walk.towards(home).unwrap_or_default()
     }
 
     fn leaving(
@@ -238,6 +238,8 @@ impl<'model> PolicyGraph<'model> {
 type ChainKey = (NormalizedName, Vec<NormalizedName>);
 
 /// A walk of [`PolicyGraph::temporal_towards`] that remembers what each pair (D, A) leads to.
+/// It keeps the chains it is walking on an explicit stack, not by recursion, so the depth of
+/// the plan never exhausts the thread stack (R13).
 struct TemporalWalk<'walk, 'model> {
     graph: &'walk PolicyGraph<'model>,
     target: &'walk NormalizedName,
@@ -247,38 +249,89 @@ struct TemporalWalk<'walk, 'model> {
     known: BTreeMap<ChainKey, Option<BTreeSet<&'model NormalizedName>>>,
 }
 
+/// One chain of a [`TemporalWalk`] while its relationships are walked.
+struct WalkedChain<'model> {
+    /// The chain, from the home dataset.
+    chain: Vec<NormalizedName>,
+    /// The pair (D, A) of its last dataset.
+    key: ChainKey,
+    /// The relationships followed from its last dataset that are still to walk.
+    edges: std::vec::IntoIter<&'model GraphEdge>,
+    /// The temporal relationships found so far on the chains from it that reach the target;
+    /// `None` while none does.
+    found: Option<BTreeSet<&'model NormalizedName>>,
+}
+
 impl<'model> TemporalWalk<'_, 'model> {
-    /// The temporal relationships followed from the last dataset of `chain` on the chains that
-    /// reach `target`; `None` when no chain from it reaches `target`.
-    fn towards(&mut self, chain: &[NormalizedName]) -> Option<BTreeSet<&'model NormalizedName>> {
-        let current = chain.last()?;
-        let key = (current.clone(), self.graph.reached_on_chain(current, chain));
-        if let Some(known) = self.known.get(&key) {
-            return known.clone();
-        }
-        let mut found: Option<BTreeSet<&'model NormalizedName>> = None;
-        for edge in self.graph.followed(current, chain) {
-            let mut next_chain = chain.to_vec();
-            next_chain.push(edge.to.clone());
-            let further = if &edge.to == self.target {
-                Some(BTreeSet::new())
-            } else {
-                self.towards(&next_chain)
-            };
-            let Some(further) = further else {
+    /// The temporal relationships followed from `home` on the chains that reach `target`;
+    /// `None` when no chain from it reaches `target`.
+    fn towards(&mut self, home: &NormalizedName) -> Option<BTreeSet<&'model NormalizedName>> {
+        let chain = vec![home.clone()];
+        let key = self.key(home, &chain);
+        let mut current = self.walked(chain, key);
+        let mut waiting: Vec<(WalkedChain<'model>, &'model GraphEdge)> = Vec::new();
+        loop {
+            if let Some(edge) = current.edges.next() {
+                if &edge.to == self.target {
+                    self.absorb(&mut current.found, Some(BTreeSet::new()), edge);
+                    continue;
+                }
+                let mut next_chain = current.chain.clone();
+                next_chain.push(edge.to.clone());
+                let key = self.key(&edge.to, &next_chain);
+                if let Some(known) = self.known.get(&key).cloned() {
+                    self.absorb(&mut current.found, known, edge);
+                } else {
+                    let next = self.walked(next_chain, key);
+                    waiting.push((current, edge));
+                    current = next;
+                }
                 continue;
-            };
-            let reached = found.get_or_insert_with(BTreeSet::new);
-            reached.extend(further);
-            let is_temporal = self
-                .model
-                .relationship(&edge.relationship)
-                .is_some_and(|relationship| relationship.temporal.is_some());
-            if is_temporal {
-                reached.insert(&edge.relationship);
             }
+            self.known.insert(current.key, current.found.clone());
+            let Some((mut reader, edge)) = waiting.pop() else {
+                return current.found;
+            };
+            self.absorb(&mut reader.found, current.found, edge);
+            current = reader;
         }
-        self.known.insert(key, found.clone());
-        found
+    }
+
+    /// The pair (D, A) of `dataset`, the last dataset of `chain`.
+    fn key(&self, dataset: &NormalizedName, chain: &[NormalizedName]) -> ChainKey {
+        (dataset.clone(), self.graph.reached_on_chain(dataset, chain))
+    }
+
+    /// The start of the walk of `chain`, whose pair (D, A) is `key`.
+    fn walked(&self, chain: Vec<NormalizedName>, key: ChainKey) -> WalkedChain<'model> {
+        let edges = self.graph.followed(&key.0, &chain).into_iter();
+        WalkedChain {
+            chain,
+            key,
+            edges,
+            found: None,
+        }
+    }
+
+    /// Adds to `found` what the chains along `edge` lead to, `further`, and `edge` itself when
+    /// it is temporal; nothing when no chain along `edge` reaches the target.
+    fn absorb(
+        &self,
+        found: &mut Option<BTreeSet<&'model NormalizedName>>,
+        further: Option<BTreeSet<&'model NormalizedName>>,
+        edge: &'model GraphEdge,
+    ) {
+        let Some(further) = further else {
+            return;
+        };
+        let reached = found.get_or_insert_with(BTreeSet::new);
+        reached.extend(further);
+        let is_temporal = self
+            .model
+            .relationship(&edge.relationship)
+            .is_some_and(|relationship| relationship.temporal.is_some());
+        if is_temporal {
+            reached.insert(&edge.relationship);
+        }
     }
 }
