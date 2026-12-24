@@ -1,0 +1,21 @@
+id: sqj-6-4-explanation-001
+rules: [SQJ-6.4, SQJ-5.9]
+asserts:
+  SQJ-6.4: {checks: [explanation, lineage], note: "E4-8.2 and WIN-6.1 follow the query entries, with no SQJ-4.2 or E4-4.1 of their own; the E5-3.1 of the context query follows the query E5 entries"}
+  SQJ-5.9: {checks: [sql, rows], note: "a share_of_total context query and a trailing window query are planned over the same left join as the query"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT DATE_TRUNC('month', o.order_date) AS month, a.region, AGG(o.sales) AS sales, AGG(o.sales_share_of_all) AS share, AGG(o.sales_trailing) AS trailing FROM sqj_special.orders AS o LEFT JOIN sqj_special.accounts AS a ON o.account_id = a.account_id GROUP BY 1, 2 ORDER BY 2, 1"
+expect:
+  outcome: "plan"
+  sql: "sqj-6-4-explanation-001.sql"
+  sql_clickhouse: "sqj-6-4-explanation-001.clickhouse.sql"
+  tolerance: 1e-12
+  row_order: "exact"
+  rows: "sqj-6-4-explanation-001.csv"
+  explanation: [DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E4-8.2, WIN-6.1, E5-3.2, E5-3.3, E5-3.1]
+  lineage: "sqj-6-4-explanation-001.lineage.json"

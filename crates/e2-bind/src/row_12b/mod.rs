@@ -83,7 +83,11 @@ pub(crate) fn check_row_12b(
     order::check_limit(&query.columns, &order, tree.limit())?;
     order::check_grouping_limit(&query.columns, &order, tree.limit(), tree.grouping())?;
     rankings::check_rank_references(&query.columns, &rankings)?;
-    joined_metrics::check_joined_metrics(model, &query.columns, query.joins.is_some())?;
+    joined_metrics::check_joined_metrics(
+        model,
+        &query.columns,
+        query.joins.as_ref().map(|joins| &joins.bound),
+    )?;
     Ok(Row12bBindings {
         grains,
         order,

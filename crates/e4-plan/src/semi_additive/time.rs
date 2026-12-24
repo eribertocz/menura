@@ -130,7 +130,7 @@ fn periods_of_range(
 
 /// Without a `date_range` on `over`, the periods with data (E4-7.3): the distinct `period` of the rows of the branch, which
 /// passed the row policies and the query filters, for any entity.
-fn periods_with_data(
+pub(super) fn periods_with_data(
     input: PlanNode,
     period: Expression,
     origin: &Origin,

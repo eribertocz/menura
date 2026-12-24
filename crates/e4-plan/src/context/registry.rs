@@ -10,8 +10,8 @@ use menura_model::internal_model::{
     ContextModifier, FieldPath, InternalModel, Metric, NormalizedName, RemovedDimensions,
 };
 use menura_representations::bound_query::{
-    BoundDimension, BoundDimensionKind, BoundMetric, BoundMetricKind, BoundQuery, BoundQueryParts,
-    MetricPath,
+    BoundDimension, BoundDimensionKind, BoundJoins, BoundMetric, BoundMetricKind, BoundQuery,
+    BoundQueryParts, MetricPath,
 };
 use menura_representations::columns::Columns;
 use menura_representations::logical_plan::PeriodShift;
@@ -48,8 +48,10 @@ impl<'query> ContextRegistry<'query> {
     }
 
     /// The position of the context query of `metric`, a context metric over `base` read by the
-    /// query metric written at `origin`: the one an earlier context metric with the same base
-    /// and normalized modifier needs, or a new one after the others (E4-8.2, E4-8.8).
+    /// query metric written at `origin`, in a query with a join through the relation at
+    /// `relation` of `FROM`: the one an earlier context metric with the same base and
+    /// normalized modifier, read through the same relation, needs, or a new one after the
+    /// others (E4-8.2, E4-8.8, SQJ-5.9).
     ///
     /// # Errors
     ///
@@ -60,6 +62,7 @@ impl<'query> ContextRegistry<'query> {
         metric: &Metric,
         base: MetricPath,
         origin: &QueryLocation,
+        relation: Option<usize>,
     ) -> Result<usize, InvariantViolation> {
         let modifier = match (&metric.context, &metric.window) {
             (Some(context), _) => self.normalized(&context.modifier),
@@ -69,12 +72,21 @@ impl<'query> ContextRegistry<'query> {
             },
             (None, None) => return Err(InvariantViolation::ContextMetric),
         };
-        let key = ContextKey { base, modifier };
+        let key = ContextKey {
+            base,
+            modifier,
+            relation,
+        };
         if let Some(position) = self.found.iter().position(|found| found.key == key) {
             return Ok(position);
         }
         let (kept, time, without_range) = self.shape(&key.modifier);
-        let query = self.context_query(&key.base, &kept, without_range, origin);
+        let shape = ContextShape {
+            kept: &kept,
+            without_range,
+            relation,
+        };
+        let query = self.context_query(&key.base, &shape, origin);
         self.found.push(ContextQuery {
             query,
             metric: metric.name.clone(),
@@ -201,18 +213,24 @@ impl<'query> ContextRegistry<'query> {
             .collect()
     }
 
-    /// The bound query of a context query over `base` that keeps the query dimensions at
-    /// `kept`: the query's filters, `paths` and authorization unchanged, no `order_by` and no
-    /// `limit`, and its `date_range` unless it is on `without_range` (E4-8.2, E4-8.3,
-    /// E4-8.5). Its metric is written where the query metric that reads the context metric
-    /// is, at `origin`.
+    /// The bound query of a context query over `base` of `shape`: the query dimensions it
+    /// keeps, the query's filters, `paths` and authorization unchanged, no `order_by` and no
+    /// `limit`, and its `date_range` unless it is on the time dimension it drops (E4-8.2,
+    /// E4-8.3, E4-8.5). In a query with a join, it has the same `FROM` clause, joins, `ON`
+    /// conditions and `WHERE`, its metric read through the relation of `shape` (SQJ-5.9). Its
+    /// metric is written where the query metric that reads the context metric is, at
+    /// `origin`.
     fn context_query(
         &self,
         base: &MetricPath,
-        kept: &[usize],
-        without_range: Option<&FieldPath>,
+        shape: &ContextShape<'_>,
         origin: &QueryLocation,
     ) -> BoundQuery {
+        let ContextShape {
+            kept,
+            without_range,
+            relation,
+        } = *shape;
         let dimensions: Vec<BoundDimension> = self
             .query
             .columns()
@@ -237,7 +255,10 @@ impl<'query> ContextRegistry<'query> {
             order: Vec::new(),
             limit: None,
             rankings: Vec::new(),
-            joins: None,
+            joins: self
+                .query
+                .joins()
+                .map(|joins| context_joins(joins, kept, relation)),
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
             grouping: None,
@@ -247,6 +268,34 @@ impl<'query> ContextRegistry<'query> {
             self.query.time().clone(),
             parts,
         )
+    }
+}
+
+/// What a context query keeps of its query: the positions of the query dimensions it keeps,
+/// the time dimension whose `date_range` it drops, and in a query with a join the relation its
+/// metric is read through.
+#[derive(Debug, Clone, Copy)]
+struct ContextShape<'shape> {
+    kept: &'shape [usize],
+    without_range: Option<&'shape FieldPath>,
+    relation: Option<usize>,
+}
+
+/// The relations and joins of the context query of a query with a join, whose relations and
+/// joins are `joins`: the same `FROM` clause, joins, `ON` conditions and `WHERE`, the query
+/// dimensions at `kept`, and one metric of one `AGG(…)` term read through the relation at
+/// `relation` (SQJ-5.9).
+fn context_joins(joins: &BoundJoins, kept: &[usize], relation: Option<usize>) -> BoundJoins {
+    BoundJoins {
+        dimensions: joins
+            .dimensions
+            .iter()
+            .enumerate()
+            .filter(|(position, _)| kept.contains(position))
+            .map(|(_, dimension)| dimension.clone())
+            .collect(),
+        metric_relations: vec![relation.into_iter().collect()],
+        ..joins.clone()
     }
 }
 

@@ -68,7 +68,7 @@ impl ContextQuery {
             order: Vec::new(),
             limit: None,
             rankings: Vec::new(),
-            joins: None,
+            joins: self.query.joins().cloned(),
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
             grouping: None,
@@ -224,11 +224,14 @@ pub struct ContextBranches<'input> {
 }
 
 /// What two context metrics share a context query by: the same base and the same normalized
-/// modifier (E4-8.2).
+/// modifier (E4-8.2), and in a query with a join the same measured instance (SQJ-5.9).
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ContextKey {
     base: MetricPath,
     modifier: NormalizedModifier,
+    /// In a query with a join, the position in `FROM` of the relation the context metric is
+    /// read through; `None` otherwise.
+    relation: Option<usize>,
 }
 
 /// A modifier, normalized as E4-8.2 compares it.

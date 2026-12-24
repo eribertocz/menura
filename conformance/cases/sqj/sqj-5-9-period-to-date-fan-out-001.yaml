@@ -1,0 +1,18 @@
+id: sqj-5-9-period-to-date-fan-out-001
+rules: [SQJ-5.9]
+asserts:
+  SQJ-5.9: {checks: [sql, rows], note: "ToDate repeats the joined rows before the Deduplicate, so the lines of an order do not multiply its amount in the year to date"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT DATE_TRUNC('month', o.order_date) AS month, AGG(o.sales) AS sales, AGG(o.sales_ytd) AS ytd FROM sqj_special.orders AS o JOIN sqj_special.lines AS l ON l.order_id = o.order_id GROUP BY 1 ORDER BY 1"
+expect:
+  outcome: "plan"
+  sql: "sqj-5-9-period-to-date-fan-out-001.sql"
+  sql_clickhouse: "sqj-5-9-period-to-date-fan-out-001.clickhouse.sql"
+  tolerance: 1e-12
+  row_order: "exact"
+  rows: "sqj-5-9-period-to-date-fan-out-001.csv"

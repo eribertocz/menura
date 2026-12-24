@@ -1,0 +1,18 @@
+id: sqj-5-9-two-time-keys-001
+rules: [SQJ-5.9, E4-04]
+asserts:
+  SQJ-5.9: {checks: [error, location], note: "two dimension items read the window's time_dimension through a relation of its dataset, so the window query has no single time key"}
+  E4-04: {checks: [error, location], note: "E4-04 is the first error, at the SELECT item of the window metric"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT o.order_date AS day, DATE_TRUNC('month', o.order_date) AS month, AGG(o.sales_trailing) AS trailing FROM sqj_special.orders AS o JOIN sqj_special.accounts AS a ON o.account_id = a.account_id GROUP BY 1, 2"
+expect:
+  outcome: "error"
+  error: "E4-04"
+  location:
+    document: "query"
+    pointer: "/sql"
