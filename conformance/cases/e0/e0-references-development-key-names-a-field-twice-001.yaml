@@ -1,5 +1,10 @@
 id: e0-references-development-key-names-a-field-twice-001
 rules: [E0D-3.1, E0D-01, OSS-5.1, DEV-2]
+asserts:
+  E0D-3.1: {checks: [error, location], note: "a primary_key naming one field twice is E0D-01 at /datasets/0/primary_key/1"}
+  E0D-01: {checks: [error, location], note: "E0D-01 is the first error, the code of the condition this case sets up"}
+  OSS-5.1: {checks: [error, location], note: "uniqueItems on primary_key is name-unique, so naming a field twice is E0D-01 at /datasets/0/primary_key/1"}
+  DEV-2: {checks: [error], note: "names that differ only in case, or a key naming one field twice, collide with E0D-01"}
 model: e0-references-development-key-names-a-field-twice-001
 load_options: {ossie_format: development}
 expect:

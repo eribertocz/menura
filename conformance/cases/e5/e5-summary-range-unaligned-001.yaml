@@ -1,5 +1,7 @@
 id: e5-summary-range-unaligned-001
 rules: [SUM-3.5]
+asserts:
+  SUM-3.5: {checks: [sql, rows, oracle], note: "the date range must align with the summary's grain for the summary to be used, as the SQL shows"}
 model: e5-summary-selection
 security_context: analyst.json
 query:

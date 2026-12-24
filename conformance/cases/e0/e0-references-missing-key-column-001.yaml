@@ -1,5 +1,9 @@
 id: e0-references-missing-key-column-001
 rules: [E0D-3.1, E0D-06, W0D-01]
+asserts:
+  E0D-3.1: {checks: [error, warnings], note: "a key name resolves to a field, else to a source column, and fails here with E0D-06, making the element unusable"}
+  E0D-06: {checks: [error], note: "E0D-06 is the first error, its condition: key or relationship column names neither a field nor a source column"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
 model: e0-references-missing
 security_context: analyst.json
 query:

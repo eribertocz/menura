@@ -1,5 +1,9 @@
 id: ctx-prior-other-filter-001
 rules: [CTX-3.2, E4-8.4, E4-8.7]
+asserts:
+  CTX-3.2: {checks: [rows], note: "prior_period shifts only the time key and the date range on time_dimension, leaving other filters unchanged"}
+  E4-8.4: {checks: [sql_clickhouse, rows], note: "prior_period keeps the other filters unchanged, as the rows show"}
+  E4-8.7: {checks: [sql_clickhouse, rows], note: "the Lookup attaches the shifted values, as the rows show"}
 model: ctx-prior
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: sqj-7-9-two-branches-001
 rules: [SQJ-7.9, PLN-4.6]
+asserts:
+  SQJ-7.9: {checks: [lineage, explanation], note: "each branch's summary is recorded and the lineage names the first branch's summary"}
+  PLN-4.6: {checks: [lineage], note: "summary names the summary serving the column's first branch that uses one, or null"}
 model: sqj-summary
 security_context: analyst.json
 query:

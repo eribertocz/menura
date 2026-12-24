@@ -1,5 +1,11 @@
 id: e0-derived-outside-derived-001
 rules: [DER-2.2, DER-5, DER-5.1.2, E0C-37, W0G-01]
+asserts:
+  DER-2.2: {checks: [error, warnings], note: "AGG of a model metric in a metric not marked derived makes it unusable (W0G-01) and the query gives E0C-37"}
+  DER-5: {checks: [error, warnings], note: "AGG in a metric not marked derived makes it unusable (W0G-01), and the query gives E0C-37"}
+  DER-5.1.2: {checks: [error, warnings], note: "AGG in a metric neither derived, context nor window makes it unusable (W0G-01), so the query gives E0C-37"}
+  E0C-37: {checks: [error], note: "E0C-37 is the first error, the code of the condition this case sets up"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-derived-unusable
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

@@ -1,5 +1,11 @@
 id: ctx-share-derived-base-001
 rules: [E4-8.1, E4-8.2, E4-8.7, CTX-3.5, E6-4.14]
+asserts:
+  E4-8.1: {checks: [sql, rows], note: "the context base metric's components join the query's branches and B is output only if selected"}
+  E4-8.2: {checks: [sql, rows], note: "the context query has the base metric only, without order_by, limit or rankings, as the SQL shows"}
+  E4-8.7: {checks: [sql, rows], note: "the Lookup attaches the context query's components, each result row matching at most one row, empty-input values otherwise"}
+  CTX-3.5: {checks: [rows], note: "each modified metric is evaluated in its own context query and attached to the rows by the query keys"}
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
 model: ctx-share
 security_context: analyst.json
 query:

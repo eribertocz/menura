@@ -1,5 +1,9 @@
 id: add-stitch-additive-001
 rules: [E3-4.1, E3-4.3, E4-7.9]
+asserts:
+  E3-4.1: {checks: [sql_clickhouse, rows], note: "components with the same home dataset form one branch, stitched by the query keys, as the SQL shows"}
+  E3-4.3: {checks: [sql_clickhouse, rows], note: "branches are ordered by the normalized name of their home dataset, as the SQL order shows"}
+  E4-7.9: {checks: [sql_clickhouse, rows], note: "the non-additive metric plans as its deduced additivity, as the SQL shows"}
 model: next-semi-additive
 security_context: analyst.json
 query:

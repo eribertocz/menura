@@ -1,5 +1,10 @@
 id: cat-schema-former-name-001
-rules: [CON-0.5, CAT-3.2, WCAT-05]
+rules: [CON-0.5, CAT-3.2, WCAT-05, CON-6.1]
+asserts:
+  CON-0.5: {checks: [warnings, rows], note: "a document under the former name semantic_compiler is read as menura with its deprecation warning"}
+  CAT-3.2: {checks: [warnings, rows], note: "a schema document of a known major version is accepted, here under the former name with WCAT-05"}
+  WCAT-05: {checks: [warnings], note: "WCAT-05 is among the warnings, its condition: document accepted"}
+  CON-6.1: {checks: [warnings, rows], note: "the former contract name is still accepted by Menura 1.x, with its deprecation warning WCAT-05"}
 model: cat-schema-former-name-001
 security_context: analyst.json
 query:

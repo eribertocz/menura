@@ -1,5 +1,7 @@
 id: multi-join-pruning-001
 rules: [E6-4.14]
+asserts:
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
 model: multi-shared-rows
 security_context: north.json
 oracle: "multi-join-pruning-001.oracle.sql"

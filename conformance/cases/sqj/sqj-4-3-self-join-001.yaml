@@ -1,5 +1,10 @@
 id: sqj-4-3-self-join-001
 rules: [SQJ-4.3, SQJ-4.4, SQJ-4.5, SQJ-5.4]
+asserts:
+  SQJ-4.3: {checks: [sql, rows], note: "each measured instance has its own branch, as the SQL shows"}
+  SQJ-4.4: {checks: [sql, rows], note: "every branch's join tree is the whole FROM clause, as the SQL shows"}
+  SQJ-4.5: {checks: [sql, rows], note: "branches are ordered by the position of their measured instance in FROM"}
+  SQJ-5.4: {checks: [sql, rows], note: "the branches are stitched by the dimension keys, as the SQL shows"}
 model: sqj
 security_context: analyst.json
 query:

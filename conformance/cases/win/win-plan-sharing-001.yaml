@@ -1,5 +1,11 @@
 id: win-plan-sharing-001
 rules: [WIN-6.1, WIN-6.5, E4-8.2, E4-8.8, PLN-7.3]
+asserts:
+  WIN-6.1: {checks: [explanation, sql], note: "window queries that are equal are shared, as the explanation's WIN-6.1 entries record"}
+  WIN-6.5: {checks: [explanation], note: "E4 records one WIN-6.1 entry per window query after every E4-8.2 entry: DEV-4, E4-8.2, WIN-6.1"}
+  E4-8.2: {checks: [sql, rows], note: "the context query has the base metric only, without order_by, limit or rankings, as the SQL shows"}
+  E4-8.8: {checks: [sql, rows], note: "context and window queries are ordered by the first metric that needs each, as the SQL shows"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, E4-8.2, WIN-6.1"}
 model: win-plan
 security_context: admin.json
 query:

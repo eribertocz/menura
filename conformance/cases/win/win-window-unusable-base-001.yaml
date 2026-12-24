@@ -1,5 +1,9 @@
 id: win-window-unusable-base-001
 rules: [WIN-8.1.3, WIN-8.1.5, W0G-01]
+asserts:
+  WIN-8.1.3: {checks: [error, warnings], note: "a window over an unusable base is unusable with W0G-01, and the query gets the base's code"}
+  WIN-8.1.5: {checks: [error, warnings], note: "the code E_DEFERRED_WINDOWED_METRIC comes from the base, not from the window extension"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: win-window-unusable
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

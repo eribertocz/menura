@@ -1,5 +1,9 @@
 id: val-2-19-summary-not-used-001
 rules: [VAL-2.19, E5-3.5, SUM-3.2]
+asserts:
+  VAL-2.19: {checks: [explanation, sql], note: "the branch with a temporal join never uses a summary, recorded as rejected E5-3.5"}
+  E5-3.5: {checks: [explanation, sql], note: "the summary over a temporal join is rejected, recorded as E5-3.5 without E5-4"}
+  SUM-3.2: {checks: [explanation, sql], note: "the branch with a temporal join is excluded from summaries, as the explanation records"}
 model: val-temporal-summary
 security_context: analyst.json
 query:

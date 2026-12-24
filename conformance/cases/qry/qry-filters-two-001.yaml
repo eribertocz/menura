@@ -1,5 +1,9 @@
 id: qry-filters-two-001
 rules: [QRY-3.4, E1-3.4, E2-5]
+asserts:
+  QRY-3.4: {checks: [error, location], note: "a filters list of two entries is E_DEFERRED_MULTIPLE_FILTERS at its second entry"}
+  E1-3.4: {checks: [error, location], note: "the filter members and count are checked as E1-3.4 orders them: E_DEFERRED_MULTIPLE_FILTERS at /query/filters/1"}
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E_DEFERRED_MULTIPLE_FILTERS at /query/filters/1"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

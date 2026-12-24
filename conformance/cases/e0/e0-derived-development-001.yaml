@@ -1,5 +1,10 @@
 id: e0-derived-development-001
 rules: [DER-2.2, DER-5.1.2, DER-5.1.6, E0G-5.2]
+asserts:
+  DER-2.2: {checks: [rows], note: "AGG of a metric inside a derived, context or window metric, or of a dataset metric in the development line, compiles"}
+  DER-5.1.2: {checks: [rows], note: "AGG(dataset.metric) names a dataset metric of the development format, so the model compiles"}
+  DER-5.1.6: {checks: [rows], note: "a derived metric is classified from its inputs, home datasets their union, and compiles across them"}
+  E0G-5.2: {checks: [rows], note: "the derived metric's home datasets are the union of its inputs', and it compiles over them"}
 model: e0-derived-development
 security_context: analyst.json
 query:

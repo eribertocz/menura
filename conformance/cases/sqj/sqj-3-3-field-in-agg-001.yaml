@@ -1,5 +1,7 @@
 id: sqj-3-3-field-in-agg-001
 rules: [SQJ-3.3]
+asserts:
+  SQJ-3.3: {checks: [error], note: "AGG names a metric and every other position a field: E_FIELD_IN_METRICS"}
 model: sqj
 security_context: analyst.json
 query:

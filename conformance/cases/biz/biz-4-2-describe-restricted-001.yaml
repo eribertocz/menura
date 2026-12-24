@@ -1,5 +1,10 @@
 id: biz-4-2-describe-restricted-001
 rules: [BIZ-4.2, BIZ-4.1, SID-4.2, DSC-3.11]
+asserts:
+  BIZ-4.2: {checks: [document], note: "a field restricted to roles the context lacks is absent from describe together with its business member"}
+  BIZ-4.1: {checks: [document], note: "describe exposes the declared business object on each listed element that declares it"}
+  SID-4.2: {checks: [document], note: "describe writes the id of each listed element that declares one"}
+  DSC-3.11: {checks: [document], note: "label, description, ai_context, id and business appear only when the element declares them, never as null"}
 model: sid-biz-describe
 security_context: analyst.json
 expect:

@@ -1,5 +1,9 @@
 id: pln-explanation-load-option-001
 rules: [PLN-1, PLN-7, PLN-7.3]
+asserts:
+  PLN-1: {checks: [explanation, rows], note: "the compiled plan carries its explanation, here DEV-4"}
+  PLN-7: {checks: [explanation], note: "each explanation entry records one decision by its rule code, here DEV-4"}
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4"}
 model: slice
 security_context: auditor.json
 query:

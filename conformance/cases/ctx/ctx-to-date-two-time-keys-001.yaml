@@ -1,5 +1,9 @@
 id: ctx-to-date-two-time-keys-001
 rules: [E4-8.6, CTX-3.1, E4-10]
+asserts:
+  E4-8.6: {checks: [error, location], note: "the context modifier needs exactly one query time key at a grain that fits its period: E4-02 at /sql"}
+  CTX-3.1: {checks: [error, location], note: "a period_to_date or prior_period metric without its time dimension at an allowed grain is E4-02 at /sql"}
+  E4-10: {checks: [error, location], note: "the E4-10 table gives E4-02 when the context modifier lacks a usable time key, at /sql"}
 model: ctx-to-date
 security_context: analyst.json
 query:

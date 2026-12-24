@@ -1,5 +1,10 @@
 id: e4-stitch-member-one-branch-001
 rules: [E4-5.0a, E4-5.0b, E4-5.1, E4-4.0d]
+asserts:
+  E4-5.0a: {checks: [rows, oracle], note: "the stitch keys are the distinct dimension tuples present in at least one branch, NULLs equal"}
+  E4-5.0b: {checks: [rows, oracle], note: "a branch without a row for a key gives its components their empty-input value, COUNT 0 and SUM NULL"}
+  E4-5.1: {checks: [rows, oracle], note: "a NULL group supplies values while a missing branch row supplies empty-input values"}
+  E4-4.0d: {checks: [sql_clickhouse, rows], note: "the query filters apply as one conjunction after the joins, FALSE and NULL removing rows"}
 model: e4-stitch
 security_context: analyst.json
 oracle: "e4-stitch-member-one-branch-001.oracle.sql"

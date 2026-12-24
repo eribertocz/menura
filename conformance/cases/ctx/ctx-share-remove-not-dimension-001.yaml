@@ -1,5 +1,8 @@
 id: ctx-share-remove-not-dimension-001
 rules: [CTX-3a.5, E4-8.3]
+asserts:
+  CTX-3a.5: {checks: [rows], note: "a remove field that is not a query dimension has no effect on the share"}
+  E4-8.3: {checks: [sql_clickhouse, rows], note: "removing a field that is not a query dimension leaves the context query's dimensions unchanged"}
 model: ctx-share
 security_context: analyst.json
 query:

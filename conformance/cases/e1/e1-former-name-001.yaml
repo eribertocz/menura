@@ -1,5 +1,8 @@
 id: e1-former-name-001
-rules: [E1-2.4]
+rules: [E1-2.4, CON-6.1]
+asserts:
+  E1-2.4: {checks: [warnings, rows], note: "the former contract name reports WQRY-01 at /contract and the former extension namespace at its data/namespace"}
+  CON-6.1: {checks: [warnings, rows], note: "the former contract name is still accepted by Menura 1.x, with its deprecation warning WQRY-01"}
 model: slice
 security_context: auditor.json
 query:

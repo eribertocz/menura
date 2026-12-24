@@ -1,5 +1,7 @@
 id: e2-authorized-subgraph-001
 rules: [E2-4.8]
+asserts:
+  E2-4.8: {checks: [error], note: "the authorized subgraph excludes what the user may not use, so the query fails with E_NAME_NOT_FOUND"}
 model: slice
 security_context: analyst-north.json
 query:

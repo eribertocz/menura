@@ -1,5 +1,9 @@
 id: biz-3-5-february-30-001
 rules: [BIZ-3.5, BIZ-6.1.2, E0C-82]
+asserts:
+  BIZ-3.5: {checks: [error, location], note: "a date that is not a real Gregorian date in YYYY-MM-DD form is E0C-82 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  BIZ-6.1.2: {checks: [error, location], note: "the value check runs only on values of the right JSON type and is located at the entry's data, E0C-82 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-82: {checks: [error, location], note: "E0C-82 is the first error, its condition: a certification date is a string that is not a valid date (BIZ-3.5)"}
 model: biz-3-5-february-30-001
 expect:
   outcome: load_error

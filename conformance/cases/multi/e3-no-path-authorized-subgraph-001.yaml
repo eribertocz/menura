@@ -1,5 +1,8 @@
 id: e3-no-path-authorized-subgraph-001
 rules: [E3-3.1, E2-4.8]
+asserts:
+  E3-3.1: {checks: [error, location], note: "steps follow relationships from many to one only, so no path reaches the dimension dataset: E_NO_PATH at /query/dimensions/0"}
+  E2-4.8: {checks: [error], note: "the authorized subgraph excludes what the user may not use, so the query fails with E_NO_PATH"}
 model: e3-reachability
 security_context: guest.json
 query:

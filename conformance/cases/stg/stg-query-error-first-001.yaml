@@ -1,5 +1,7 @@
 id: stg-query-error-first-001
 rules: [STG-3.5]
+asserts:
+  STG-3.5: {checks: [error, location], note: "the query error stops compilation at its stage, following E2-5: EQRY-10 at /query/nonportable_extensions/0/data/order_by/0"}
 model: slice
 security_context: analyst-missing.json
 query:

@@ -1,5 +1,8 @@
 id: cs-lineage-001
 rules: [CS-2.10, CS-2.11]
+asserts:
+  CS-2.10: {checks: [lineage], note: "the lineage golden JSON file is compared with the plan's lineage after canonical JSON"}
+  CS-2.11: {checks: [lineage], note: "the lineage expectation, allowed with outcome plan, holds the plan's lineage array"}
 model: slice
 security_context: auditor.json
 query:

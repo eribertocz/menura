@@ -1,5 +1,10 @@
 id: e0-derived-no-metric-001
 rules: [DER-2.1, DER-5, DER-5.1.2, E0C-33]
+asserts:
+  DER-2.1: {checks: [error], note: "a derived formula must refer to metrics with AGG; one naming none is E0C-33"}
+  DER-5: {checks: [error], note: "the derived validation reports E0C-33"}
+  DER-5.1.2: {checks: [error], note: "the inputs check of E0.d reports E0C-33"}
+  E0C-33: {checks: [error], note: "E0C-33 is the first error, its condition: the formula refers to no metric"}
 model: e0-derived-no-metric-001
 expect:
   outcome: load_error

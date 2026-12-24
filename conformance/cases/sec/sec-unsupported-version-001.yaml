@@ -1,5 +1,7 @@
 id: sec-unsupported-version-001
 rules: [SEC-3.8]
+asserts:
+  SEC-3.8: {checks: [error, location], note: "the security context checks run in SEC-3.8 order, so the first failure is ESEC-03 at /contract_version"}
 model: slice
 security_context: unsupported-version.json
 query:

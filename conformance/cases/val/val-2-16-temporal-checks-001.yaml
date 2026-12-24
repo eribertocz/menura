@@ -1,5 +1,10 @@
 id: val-2-16-temporal-checks-001
 rules: [VAL-2.16, VAL-2.16a, CHK-2.6, CHK-7.3]
+asserts:
+  VAL-2.16: {checks: [document], note: "a temporal relationship records one temporal_orphans check and no key checks"}
+  VAL-2.16a: {checks: [document], note: "the temporal_orphans query returns from rows with non-NULL keys and time and no covering version"}
+  CHK-2.6: {checks: [document], note: "result columns holding field values are named by the field's normalized name, followed by the added columns"}
+  CHK-7.3: {checks: [document], note: "a query has a time_zone slot exactly when it computes a day or period from a timestamp with time zone"}
 model: val-temporal
 expect:
   outcome: "integrity_checks"

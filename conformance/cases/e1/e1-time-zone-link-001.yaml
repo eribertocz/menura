@@ -1,5 +1,7 @@
 id: e1-time-zone-link-001
 rules: [E1-2.3]
+asserts:
+  E1-2.3: {checks: [rows], note: "the IANA link US/Eastern is a known name and the query compiles"}
 model: slice
 security_context: auditor.json
 query:

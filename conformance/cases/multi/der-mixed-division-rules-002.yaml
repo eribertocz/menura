@@ -1,5 +1,10 @@
 id: der-mixed-division-rules-002
 rules: [DER-3.1, DER-2.4, DER-4.3, E6-4.6a]
+asserts:
+  DER-3.1: {checks: [rows], note: "with on_division_by_zero null a division by zero yields NULL in the rows"}
+  DER-2.4: {checks: [rows], note: "a derived metric over another derived metric compiles and gives the rows"}
+  DER-4.3: {checks: [rows, oracle], note: "inputs from different home datasets are computed in separate branches and combined by the formula"}
+  E6-4.6a: {checks: [sql_clickhouse, rows, oracle], note: "only the division under on_division_by_zero error raises, so the null rule's division gives NULL here"}
 model: multi-derived
 security_context: analyst.json
 oracle: "der-mixed-division-rules-002.oracle.sql"

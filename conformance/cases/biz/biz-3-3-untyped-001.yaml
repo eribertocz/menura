@@ -1,5 +1,8 @@
 id: biz-3-3-untyped-001
 rules: [BIZ-3.3, BIZ-6.1.3]
+asserts:
+  BIZ-3.3: {checks: [document, warnings], note: "unit on an element E0.f could not type (W0F-01) is not checked, so no E0C-85 and the checks are produced"}
+  BIZ-6.1.3: {checks: [document, warnings], note: "an element E0.f could not type (W0F-01) gets no E0C-85, so integrity checks are produced"}
 model: biz-3-3-untyped-001
 expect:
   outcome: integrity_checks

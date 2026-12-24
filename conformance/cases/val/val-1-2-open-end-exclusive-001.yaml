@@ -1,5 +1,8 @@
 id: val-1-2-open-end-exclusive-001
 rules: [VAL-1.2, VAL-1.1]
+asserts:
+  VAL-1.2: {checks: [sql_clickhouse, rows], note: "a row whose valid_to equals open_end is open-ended, as the rows show"}
+  VAL-1.1: {checks: [sql_clickhouse, rows], note: "with an exclusive valid_to a row covers values before its end only, as the rows show"}
 model: val-validity-range
 security_context: analyst.json
 query:

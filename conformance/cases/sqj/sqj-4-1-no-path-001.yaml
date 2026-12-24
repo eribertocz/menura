@@ -1,5 +1,8 @@
 id: sqj-4-1-no-path-001
 rules: [SQJ-4.1, SQJ-4.2]
+asserts:
+  SQJ-4.1: {checks: [explanation, rows], note: "each FROM relation is one join instance and no path is resolved, as the explanation records"}
+  SQJ-4.2: {checks: [explanation], note: "the join follows the relationship whose key equality its ON holds, recorded as SQJ-4.2"}
 model: sqj
 security_context: analyst.json
 query:

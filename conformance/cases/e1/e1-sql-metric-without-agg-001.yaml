@@ -1,5 +1,7 @@
 id: e1-sql-metric-without-agg-001
 rules: [E1-4.9]
+asserts:
+  E1-4.9: {checks: [error, location], note: "the name check needing the model runs in E2 and gives E_METRIC_IN_DIMENSIONS at /sql"}
 model: slice
 security_context: auditor.json
 query:

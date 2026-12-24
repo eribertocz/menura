@@ -1,5 +1,9 @@
 id: pln-explain-001
 rules: [PLN-8, PLN-8.1, CS-2.16]
+asserts:
+  PLN-8: {checks: [outcome], note: "for this plan case the runner also runs explain, which must equal the compiled plan except contract, sql and parameters"}
+  PLN-8.1: {checks: [outcome], note: "for this plan case the runner also runs explain, which must equal the compiled plan except contract, sql and parameters"}
+  CS-2.16: {checks: [outcome], note: "explain run on the plan case's inputs returns the plan's members, which the runner compares"}
 model: slice
 security_context: auditor.json
 query:

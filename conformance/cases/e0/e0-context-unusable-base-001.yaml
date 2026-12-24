@@ -1,5 +1,8 @@
 id: e0-context-unusable-base-001
 rules: [CTX-5.1.6, W0G-01]
+asserts:
+  CTX-5.1.6: {checks: [error, warnings], note: "a context metric over an unusable base is unusable with W0G-01, and its query error is the base's E0C-37"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-context-unusable
 load_options: {grant_authenticated_to_all: true}
 security_context: analyst.json

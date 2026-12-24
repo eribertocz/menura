@@ -1,5 +1,10 @@
 id: e0-substages-catalog-schema-first-001
 rules: [E0-3.2, CAT-9.1, CAT-3.2, W0B-02]
+asserts:
+  E0-3.2: {checks: [error, location, warnings], note: "the catalog schema's ECAT-02 comes first, and E0.a to E0.c still run, reporting W0B-02"}
+  CAT-9.1: {checks: [error, location], note: "the schema's contract_version is checked first, so ECAT-02 at /contract_version comes before the E0 errors"}
+  CAT-3.2: {checks: [error, location], note: "a schema document whose contract_version is not supported is ECAT-02 at /contract_version"}
+  W0B-02: {checks: [warnings], note: "W0B-02 is among the warnings, its condition: no single ANSI_SQL variant; the field or metric is unusable"}
 model: e0-substages-catalog-schema-first
 expect:
   outcome: load_error

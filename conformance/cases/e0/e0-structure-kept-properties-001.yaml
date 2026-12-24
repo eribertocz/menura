@@ -1,5 +1,9 @@
 id: e0-structure-kept-properties-001
 rules: [E0B-1.2, E0B-3.5, OSS-2.1]
+asserts:
+  E0B-1.2: {checks: [warnings, rows], note: "the open AIContext and the declared properties are accepted, and the plan runs"}
+  E0B-3.5: {checks: [warnings, rows], note: "dialects, vendors and ai_context are kept and do not change the result"}
+  OSS-2.1: {checks: [warnings, rows], note: "a document the official schema accepts loads, its unknown properties kept with warnings"}
 model: e0-structure-variants
 security_context: analyst.json
 query:

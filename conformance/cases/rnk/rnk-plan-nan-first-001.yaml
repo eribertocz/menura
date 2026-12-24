@@ -1,5 +1,8 @@
 id: rnk-plan-nan-first-001
 rules: [RNK-4.3, RNK-7.4]
+asserts:
+  RNK-4.3: {checks: [sql, rows], note: "precedence follows each order item's direction and nulls placement, as the ranks show"}
+  RNK-7.4: {checks: [sql_clickhouse, rows], note: "on ClickHouse the rank is cast to Int64 and NaN partitions and peers compare equal"}
 model: rnk-nan
 security_context: admin.json
 query:

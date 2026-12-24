@@ -1,5 +1,7 @@
 id: e5-summary-truncated-dimension-001
 rules: [SUM-3.3a]
+asserts:
+  SUM-3.3a: {checks: [sql, rows, oracle], note: "a truncated summary dimension serves only grains and ranges aligned on it, as the SQL shows"}
 model: e5-summary-selection
 security_context: analyst.json
 query:

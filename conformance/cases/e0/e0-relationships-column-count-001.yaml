@@ -1,5 +1,8 @@
 id: e0-relationships-column-count-001
-rules: [E0E-3.1, E0E-01, W0E-04]
+rules: [E0E-3.1, W0E-04]
+asserts:
+  E0E-3.1: {checks: [error, warnings], note: "from_columns and to_columns of different lengths make the relationship unusable with E0E-01 (W0E-04)"}
+  W0E-04: {checks: [warnings], note: "W0E-04 is among the warnings, its condition: invalid relationship; excluded from the graph (E0-4.1)"}
 model: e0-relationships
 security_context: analyst.json
 query:

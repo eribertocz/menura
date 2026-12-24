@@ -1,5 +1,8 @@
 id: con-repeated-member-schema-001
 rules: [CON-1, CAT-9.1]
+asserts:
+  CON-1: {checks: [error, location], note: "a document holding one member name twice is not valid JSON, rejected at the empty pointer as ECAT-01"}
+  CAT-9.1: {checks: [error, location], note: "a schema document with a repeated member is not valid JSON: ECAT-01 at the empty pointer"}
 model: con-repeated-member-schema-001
 expect:
   outcome: load_error

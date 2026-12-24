@@ -1,5 +1,7 @@
 id: sqj-5-7-row-policies-001
 rules: [SQJ-5.7]
+asserts:
+  SQJ-5.7: {checks: [sql, rows], note: "every Scan reads the visible rows of its dataset whatever its join kind, as the rows show"}
 model: sqj
 security_context: regional.json
 query:

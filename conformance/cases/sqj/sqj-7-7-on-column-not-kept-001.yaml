@@ -1,5 +1,9 @@
 id: sqj-7-7-on-column-not-kept-001
 rules: [SQJ-7.7, E5-3.5, E5-3.8]
+asserts:
+  SQJ-7.7: {checks: [explanation, sql], note: "the summary is used only when it meets every E5-3.5 condition for the FROM dataset, as recorded"}
+  E5-3.5: {checks: [explanation, sql], note: "the summary lacking the ON column is rejected, recorded as E5-3.5 without E5-4"}
+  E5-3.8: {checks: [explanation], note: "every rewrite applied or rejected is recorded in the explanation, here DEV-4, SQJ-4.2, E4-4.0e, E4-4.1, E5-3.2, E5-3.3, E5-3.5"}
 model: sqj-summary
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: e0-security-grant-authenticated-001
 rules: [SCY-3.0, SCY-5.1.7, DEV-4]
+asserts:
+  SCY-3.0: {checks: [sql_clickhouse, rows], note: "with grant_authenticated_to_all a dataset without access is open to any authenticated user"}
+  SCY-5.1.7: {checks: [sql_clickhouse, rows], note: "with grant_authenticated_to_all the dataset without access is read as authenticated, no W0C-41"}
+  DEV-4: {checks: [rows], note: "datasets without access are granted to authenticated users only with grant_authenticated_to_all true, so the query runs"}
 model: e0-security
 security_context: analyst.json
 query:

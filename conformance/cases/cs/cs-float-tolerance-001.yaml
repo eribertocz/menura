@@ -1,5 +1,10 @@
 id: cs-float-tolerance-001
 rules: [CS-2.4, E6-4.6, E6-4.10, E6-5.4]
+asserts:
+  CS-2.4: {checks: [rows], note: "the rows are compared as CS-2.4 states, with NULLs equal and floats within the tolerance"}
+  E6-4.6: {checks: [sql_clickhouse, rows], note: "division is generated as CASE WHEN d = 0 THEN NULL ELSE n / d END, as the SQL shows"}
+  E6-4.10: {checks: [sql_clickhouse, rows], note: "the SQL does not depend on session settings, so the rows are the same with non-default settings"}
+  E6-5.4: {checks: [sql_clickhouse, rows], note: "the SQL is executed on DuckDB with non-default session settings and returns the expected rows"}
 model: slice
 security_context: manager.json
 query:

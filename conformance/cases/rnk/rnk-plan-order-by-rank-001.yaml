@@ -1,5 +1,9 @@
 id: rnk-plan-order-by-rank-001
-rules: [QRY-4.5, RNK-3.4, RNK-4.8, E4-9.2]
+rules: [QRY-4.5, RNK-3.4, RNK-4.8]
+asserts:
+  QRY-4.5: {checks: [sql, rows], note: "order_by may name a rank output, as the SQL shows"}
+  RNK-3.4: {checks: [sql, rows], note: "the query order_by may name the rank output, as the SQL shows"}
+  RNK-4.8: {checks: [sql, rows], note: "order_by and limit apply after keep, limit a global cut, as the SQL shows"}
 model: rnk-plan
 security_context: admin.json
 query:

@@ -1,5 +1,9 @@
 id: sid-2-1-dataset-metric-001
 rules: [SID-2.1, BIZ-6.1.1, MDL-2.4]
+asserts:
+  SID-2.1: {checks: [document], note: "id is accepted on every element SID-2.1 lists and carried into the document"}
+  BIZ-6.1.1: {checks: [document], note: "business on a dataset metric of the development format has a valid shape and the checks are produced"}
+  MDL-2.4: {checks: [outcome], note: "the development-line entry nonportable_extensions is read under ossie_format development, reaching outcome integrity_checks"}
 model: sid-biz-development
 load_options: {ossie_format: development}
 expect:

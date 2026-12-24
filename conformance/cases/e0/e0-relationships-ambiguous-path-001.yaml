@@ -1,5 +1,8 @@
 id: e0-relationships-ambiguous-path-001
 rules: [E0E-4.3, W0E-01]
+asserts:
+  E0E-4.3: {checks: [error, warnings], note: "the compiler never chooses between the two paths (W0E-01): a query needing the pair without paths is E_AMBIGUOUS_PATH"}
+  W0E-01: {checks: [warnings], note: "W0E-01 is among the warnings, its condition: more than one path between two datasets"}
 model: e0-relationships
 security_context: analyst.json
 query:

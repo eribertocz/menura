@@ -1,5 +1,7 @@
 id: qry-limit-without-order-001
 rules: [QRY-4.6]
+asserts:
+  QRY-4.6: {checks: [error], note: "limit without an order_by covering every dimension output is EQRY-04"}
 model: slice
 security_context: auditor.json
 query:

@@ -1,5 +1,9 @@
 id: qry-json-binding-001
 rules: [QRY-8.3, E1-5.1, PLN-1]
+asserts:
+  QRY-8.3: {checks: [sql, rows], note: "with result_binding json each column has an expression and a name in result_schema"}
+  E1-5.1: {checks: [rows], note: "output names are the alias or the last part of the reference as written, never normalized"}
+  PLN-1: {checks: [sql, rows], note: "the compiled plan's result schema follows the JSON result binding, as the rows show"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

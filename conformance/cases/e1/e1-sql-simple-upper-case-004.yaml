@@ -1,5 +1,7 @@
 id: e1-sql-simple-upper-case-004
 rules: [E0D-1.1]
+asserts:
+  E0D-1.1: {checks: [error, location], note: "unquoted identifiers are normalized to upper case and quoted ones compared exactly, so the name does not resolve: E_NAME_NOT_FOUND at /sql"}
 model: e1-sql-simple-upper-case
 security_context: analyst.json
 query:

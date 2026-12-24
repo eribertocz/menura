@@ -1,5 +1,13 @@
 id: e6-literals-001
 rules: [E6-4.11, E6-4.1, E6-4.4, E6-4.9, E6-5.1, PLN-2.1, PLN-2.3]
+asserts:
+  E6-4.11: {checks: [sql], note: "literals appear only for closed-set or validated values such as grains, LIMIT and keep, as the SQL shows"}
+  E6-4.1: {checks: [sql], note: "the generated SQL is one read-only SELECT statement with WITH"}
+  E6-4.4: {checks: [sql], note: "every plan node is a named common table expression in plan order, as the SQL shows"}
+  E6-4.9: {checks: [sql], note: "the SQL has upper-case keywords, one clause per line and two-space indentation, compared byte for byte"}
+  E6-5.1: {checks: [sql], note: "identifiers are quoted with double quotes, as the SQL shows"}
+  PLN-2.1: {checks: [sql], note: "query values are bound parameters and literals appear only for closed-set or validated values"}
+  PLN-2.3: {checks: [sql], note: "the statement is a single read-only SELECT preceded by WITH"}
 model: slice
 security_context: auditor.json
 query:

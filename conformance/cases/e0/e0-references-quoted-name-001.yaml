@@ -1,5 +1,8 @@
 id: e0-references-quoted-name-001
 rules: [E0D-1.1, W0D-01]
+asserts:
+  E0D-1.1: {checks: [rows, warnings], note: "a double-quoted identifier is compared exactly and the plan runs"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
 model: e0-references-identifiers
 security_context: analyst.json
 query:

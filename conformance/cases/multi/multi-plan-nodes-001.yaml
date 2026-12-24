@@ -1,5 +1,28 @@
 id: multi-plan-nodes-001
 rules: [E4-3.1, E4-3.2, E4-3.3, E4-3.4, E4-3.5, E4-3.6, E4-3.8, E4-3.9, E4-3.10, E4-3.11, E4-4.0a, E4-4.0b, E4-4.0c, E4-4.0e, E4-4.0f, E4-4.0g, E4-6.10, E3-4.3, E6-4.7, E6-4.12, E6-4.13, VS-1b]
+asserts:
+  E4-3.1: {checks: [sql, rows], note: "every Scan reads only the visible rows of its dataset, as the SQL and rows show"}
+  E4-3.2: {checks: [sql, rows], note: "joins along each relationship use its key equality as condition, as the SQL shows"}
+  E4-3.3: {checks: [sql, rows], note: "the Filter keeps rows whose predicate is TRUE, as the SQL and rows show"}
+  E4-3.4: {checks: [sql, rows], note: "the propagated policy is a SemiJoin keeping rows whose related rows pass it, as the SQL shows"}
+  E4-3.5: {checks: [sql, rows], note: "the Deduplicate keeps one row per group and home identity before aggregation, as the SQL shows"}
+  E4-3.6: {checks: [sql, rows], note: "the Aggregate groups by the keys and evaluates the components, as the SQL shows"}
+  E4-3.8: {checks: [sql, rows], note: "the Project computes the output columns, as the SQL shows"}
+  E4-3.9: {checks: [sql, rows], note: "the Sort orders the rows, as the SQL and the ordered rows show"}
+  E4-3.10: {checks: [sql, rows], note: "the Limit limits the rows, as the SQL shows"}
+  E4-3.11: {checks: [sql, rows], note: "node column names and input order follow E6-4.12, as the SQL shows"}
+  E4-4.0a: {checks: [sql, rows], note: "the branch starts with a Scan of the home dataset, as the SQL shows"}
+  E4-4.0b: {checks: [sql, rows], note: "the home Scan applies its row policies and their propagation, so it reads only visible rows"}
+  E4-4.0c: {checks: [sql, rows], note: "the join tree is joined with left joins in path order, one per join instance, as the SQL shows"}
+  E4-4.0e: {checks: [sql, rows], note: "a branch with a join and a metric component deduplicates before aggregating, as the SQL shows"}
+  E4-4.0f: {checks: [sql, rows], note: "the identity is a row number synthesized over the home Scan, as the SQL shows"}
+  E4-4.0g: {checks: [sql, rows], note: "the branch aggregates by the dimension keys with its components, as the SQL shows"}
+  E4-6.10: {checks: [sql, rows], note: "joins added only for propagation add no output column, as the rows show"}
+  E3-4.3: {checks: [sql_clickhouse, rows], note: "branches are ordered by the normalized name of their home dataset, as the SQL order shows"}
+  E6-4.7: {checks: [sql, rows], note: "stitching compares keys with IS NOT DISTINCT FROM and detects missing rows with a presence column"}
+  E6-4.12: {checks: [sql, rows], note: "joined Scan columns are prefixed by a short deterministic name of their join instance, as the SQL shows"}
+  E6-4.13: {checks: [sql, rows], note: "join keys of different accepted types are compared in their common type with casts on both sides"}
+  VS-1b: {checks: [sql, rows], note: "the multi-dataset wide-table query is in the slice and compiles"}
 model: multi-plan-nodes
 security_context: north.json
 oracle: "multi-plan-nodes-001.oracle.sql"

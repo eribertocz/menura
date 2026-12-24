@@ -1,5 +1,9 @@
 id: e0-typing-key-types-001
-rules: [E0F-05, E0F-4.1, E0E-3.7, W0F-01]
+rules: [E0F-4.1, E0E-3.7, W0F-01]
+asserts:
+  E0F-4.1: {checks: [rows, warnings], note: "a relationship key pair of different kinds is E0F-05, making the relationship unusable (W0F-01)"}
+  E0E-3.7: {checks: [rows, warnings], note: "relationship key types are checked in E0.f, where the mismatch is W0F-01"}
+  W0F-01: {checks: [warnings], note: "W0F-01 is among the warnings, its condition: an E0F problem; the element is unusable (E0-4.1)"}
 model: e0-typing
 security_context: analyst.json
 query:

@@ -1,5 +1,10 @@
 id: e0-extensions-two-entries-001
 rules: [E0C-2.2, E0C-2.6, E0C-04, MDL-2.1]
+asserts:
+  E0C-2.2: {checks: [error], note: "an object with two entries of ours is E0C-04"}
+  E0C-2.6: {checks: [error], note: "E0C-04 is located at the repeating entry, while other E0C diagnostics sit at the entry's data member"}
+  E0C-04: {checks: [error], note: "E0C-04 is the first error, its condition: more than one entry of ours on the same object"}
+  MDL-2.1: {checks: [error], note: "at most one menura entry per object, so a second is E0C-04"}
 model: e0-extensions-two-entries-001
 expect:
   outcome: load_error

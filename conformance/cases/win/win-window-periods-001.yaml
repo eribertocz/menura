@@ -1,5 +1,10 @@
 id: win-window-periods-001
 rules: [WIN-2.4, WIN-8, WIN-8.1.1, E0C-76]
+asserts:
+  WIN-2.4: {checks: [error], note: "periods must be a positive integer: E0C-76"}
+  WIN-8: {checks: [error], note: "the WIN-8 table gives E0C-76 for this window condition"}
+  WIN-8.1.1: {checks: [error], note: "the window object follows the WIN-8.1.1 shape: E0C-76"}
+  E0C-76: {checks: [error], note: "E0C-76 is the first error, its condition: periods is not a positive integer"}
 model: win-window-periods
 expect:
   outcome: load_error

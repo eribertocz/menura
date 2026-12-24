@@ -1,5 +1,8 @@
 id: cat-schema-duplicate-column-001
 rules: [CAT-8.2, CAT-9]
+asserts:
+  CAT-8.2: {checks: [error], note: "two column names equal after normalization break CAT-8 item 2: ECAT-03"}
+  CAT-9: {checks: [error], note: "a schema document error stops load with its code ECAT-03"}
 model: cat-schema-duplicate-column-001
 expect:
   outcome: load_error

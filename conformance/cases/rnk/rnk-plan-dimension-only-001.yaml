@@ -1,5 +1,7 @@
 id: rnk-plan-dimension-only-001
 rules: [RNK-5.7]
+asserts:
+  RNK-5.7: {checks: [sql, rows], note: "a query without dimensions has one row ranked 1; a dimension-only query ranks by dimensions"}
 model: rnk-plan
 security_context: admin.json
 query:

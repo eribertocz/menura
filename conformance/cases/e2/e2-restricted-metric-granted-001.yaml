@@ -1,5 +1,8 @@
 id: e2-restricted-metric-granted-001
 rules: [E2-4.2, E2-4.3]
+asserts:
+  E2-4.2: {checks: [rows], note: "the context holds a role of the field restriction, so the field is authorized and the query runs"}
+  E2-4.3: {checks: [rows], note: "the user holds a role of the metric's restriction, so the metric is authorized and the query runs"}
 model: slice
 security_context: manager.json
 query:

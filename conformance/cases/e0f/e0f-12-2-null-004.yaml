@@ -1,5 +1,10 @@
 id: e0f-12-2-null-004
 rules: [E0F-12.2, E0F-5a, E6-5.8, E6-7.18]
+asserts:
+  E0F-12.2: {checks: [rows], note: "REGEXP_LIKE is NULL when the text is NULL"}
+  E0F-5a: {checks: [rows], note: "REGEXP_LIKE is typed boolean, NULL when the text is NULL, as the rows show"}
+  E6-5.8: {checks: [sql, rows], note: "REGEXP_LIKE is generated as regexp_matches, a partial RE2 match, as the SQL shows"}
+  E6-7.18: {checks: [sql_clickhouse, rows], note: "REGEXP_LIKE is generated as match with (?-s) on ClickHouse, as the SQL shows"}
 model: regexp-like
 security_context: analyst.json
 query:

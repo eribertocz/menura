@@ -1,5 +1,12 @@
 id: sid-2-1-every-element-001
 rules: [SID-2.1, SID-2.2, SID-2.3, SID-6.1.3, SCY-5.1.5, MDL-2]
+asserts:
+  SID-2.1: {checks: [document], note: "id is accepted on every element SID-2.1 lists and carried into the document"}
+  SID-2.2: {checks: [document], note: "an id matching the SID-2.2 syntax, up to 128 characters, is accepted"}
+  SID-2.3: {checks: [document], note: "ids are written everywhere exactly as declared, as the document shows"}
+  SID-6.1.3: {checks: [document], note: "ids of every element, summaries included, stay in the document"}
+  SCY-5.1.5: {checks: [document], note: "the policy's id is accepted and carried into the document"}
+  MDL-2: {checks: [document], note: "every capability outside Apache Ossie sits in the object's custom_extensions entry, as the document shows"}
 model: sid-biz-full
 expect:
   outcome: integrity_checks

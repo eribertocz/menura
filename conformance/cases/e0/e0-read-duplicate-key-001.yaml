@@ -1,5 +1,8 @@
 id: e0-read-duplicate-key-001
 rules: [E0A-2.3, DEV-1]
+asserts:
+  E0A-2.3: {checks: [error], note: "a duplicate key is E0A-04"}
+  DEV-1: {checks: [error], note: "a duplicate YAML key is an error, E0A-04, not the last value winning"}
 model: e0-read-duplicate-key-001
 expect:
   outcome: load_error

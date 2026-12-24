@@ -1,5 +1,7 @@
 id: oss-5-5-source-no-kind-003
 rules: [OSS-5.5]
+asserts:
+  OSS-5.5: {checks: [error, location], note: "the schema violation is reported with the failing keyword's code, E0B-02, at the failing value /datasets/0/source"}
 model: oss-5-5-source-no-kind-003
 load_options: {ossie_format: development}
 expect:

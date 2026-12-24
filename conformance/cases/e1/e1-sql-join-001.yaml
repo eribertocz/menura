@@ -1,5 +1,8 @@
 id: e1-sql-join-001
 rules: [E1-4, QRY-5.3]
+asserts:
+  E1-4: {checks: [error, location], note: "a SQL construct outside the version 1 subset is EQRY-05 at /sql"}
+  QRY-5.3: {checks: [error, location], note: "the SQL form accepts only the version 1 subset, so this construct is EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

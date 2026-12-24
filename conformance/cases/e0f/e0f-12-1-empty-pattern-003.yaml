@@ -1,5 +1,8 @@
 id: e0f-12-1-empty-pattern-003
 rules: [E0F-12.1, E0F-12.2]
+asserts:
+  E0F-12.1: {checks: [rows], note: "REGEXP_LIKE is a partial match unless anchored, and the empty pattern matches every non-NULL text"}
+  E0F-12.2: {checks: [rows], note: "REGEXP_LIKE is NULL when the text is NULL"}
 model: regexp-like
 security_context: analyst.json
 query:

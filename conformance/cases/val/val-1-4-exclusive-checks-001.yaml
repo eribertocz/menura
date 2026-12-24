@@ -1,5 +1,10 @@
 id: val-1-4-exclusive-checks-001
 rules: [VAL-1.4, VAL-1.2, CHK-6.3, CHK-7.3]
+asserts:
+  VAL-1.4: {checks: [document], note: "with an exclusive bound the integrity check compares values, not days, as the document shows"}
+  VAL-1.2: {checks: [document], note: "the integrity check treats the open_end value as an open end"}
+  CHK-6.3: {checks: [document], note: "the validity population check unions invalid intervals and overlapping rows with their violation labels"}
+  CHK-7.3: {checks: [document], note: "a query has a time_zone slot exactly when it computes a day or period from a timestamp with time zone"}
 model: val-validity-checks
 expect:
   outcome: "integrity_checks"

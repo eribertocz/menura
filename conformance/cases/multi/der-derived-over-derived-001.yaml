@@ -1,5 +1,8 @@
 id: der-derived-over-derived-001
 rules: [DER-2.4, DER-4.2]
+asserts:
+  DER-2.4: {checks: [rows], note: "a derived metric over another derived metric compiles and gives the rows"}
+  DER-4.2: {checks: [rows, oracle], note: "the derived value is computed from inputs recomputed at the query grain, never re-aggregated"}
 model: multi-derived
 security_context: analyst.json
 oracle: "der-derived-over-derived-001.oracle.sql"

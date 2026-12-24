@@ -1,5 +1,7 @@
 id: e5-summary-float-argument-001
 rules: [SUM-3.2]
+asserts:
+  SUM-3.2: {checks: [sql, rows, oracle], note: "the excluded metric does not use the summary, so the SQL reads the base dataset"}
 model: e5-summary-exclusions
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: rnk-error-order-query-first-001
 rules: [RNK-8.1.2, E2-5.3, QRY-4.5]
+asserts:
+  RNK-8.1.2: {checks: [error, location], note: "ranking entries come after limit in query order, so the first error is EQRY-10 at /query/nonportable_extensions/0/data/order_by/0"}
+  E2-5.3: {checks: [error, location], note: "errors of one row are ordered by the query tree, so the first is EQRY-10 at /query/nonportable_extensions/0/data/order_by/0"}
+  QRY-4.5: {checks: [error, location], note: "an order_by output that is not an output name is EQRY-10 at /query/nonportable_extensions/0/data/order_by/0"}
 model: rnk-plan
 security_context: admin.json
 query:

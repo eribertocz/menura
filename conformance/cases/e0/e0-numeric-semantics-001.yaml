@@ -1,5 +1,7 @@
 id: e0-numeric-semantics-001
 rules: [E0F-2.5]
+asserts:
+  E0F-2.5: {checks: [rows], note: "/ is true division between integers and ROUND rounds half away from zero"}
 model: expressions
 security_context: analyst.json
 query:

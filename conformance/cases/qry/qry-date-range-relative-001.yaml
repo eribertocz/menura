@@ -1,5 +1,7 @@
 id: qry-date-range-relative-001
 rules: [QRY-4.2]
+asserts:
+  QRY-4.2: {checks: [sql_clickhouse, rows], note: "the date_range keeps the rows within its inclusive bounds, as the rows show"}
 model: slice
 security_context: auditor.json
 query:

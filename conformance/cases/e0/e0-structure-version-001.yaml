@@ -1,5 +1,9 @@
 id: e0-structure-version-001
 rules: [E0B-3.1, E0B-01, MDL-1.1]
+asserts:
+  E0B-3.1: {checks: [error], note: "a version other than 0.1.1 is E0B-01"}
+  E0B-01: {checks: [error], note: "E0B-01 is the first error, the code of the condition this case sets up"}
+  MDL-1.1: {checks: [error], note: "a document valid against neither accepted schema is rejected with E0B-01"}
 model: e0-structure-version-001
 expect:
   outcome: load_error

@@ -1,5 +1,8 @@
 id: e2-order-by-case-001
 rules: [E2-5.5, QRY-4.5]
+asserts:
+  E2-5.5: {checks: [rows], note: "an order_by name differing only in case matches the output name, as the ordered rows show"}
+  QRY-4.5: {checks: [rows], note: "order_by orders by output names with explicit direction and nulls, as the ordered rows show"}
 model: slice
 security_context: auditor.json
 query:

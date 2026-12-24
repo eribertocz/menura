@@ -1,5 +1,8 @@
 id: qry-sql-metric-not-exposed-001
 rules: [QRY-5.2, DEV-8]
+asserts:
+  QRY-5.2: {checks: [error, location], note: "a metric whose components are not all homed on the relation is not exposed: E_NAME_NOT_FOUND at /sql"}
+  DEV-8: {checks: [error, location], note: "a model metric with no single home dataset is not exposed as a measure, so naming it is E_NAME_NOT_FOUND at /sql"}
 model: slice
 security_context: auditor.json
 query:

@@ -1,5 +1,10 @@
 id: ctx-to-date-summary-001
 rules: [E4-8.9, CTX-3.6, E5-3.5, E4-8.5]
+asserts:
+  E4-8.9: {checks: [sql, rows], note: "the branch with a ToDate does not consider a summary, so the SQL reads the base dataset"}
+  CTX-3.6: {checks: [sql, rows], note: "the modified metric uses a summary only when its base is recomposable and the summary covers the modified range"}
+  E5-3.5: {checks: [sql, rows], note: "the context branch with a ToDate is not considered for the summary, so the SQL reads the base dataset"}
+  E4-8.5: {checks: [sql, rows], note: "period_to_date's context query drops the date_range on the time dimension and adds a ToDate, as the SQL shows"}
 model: e5-summary-selection
 security_context: analyst.json
 query:

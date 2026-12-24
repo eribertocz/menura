@@ -1,5 +1,8 @@
 id: e0-metric-call-003
 rules: [E0F-2.6, E0F-2.4]
+asserts:
+  E0F-2.6: {checks: [error, warnings], note: "a function the subset does not list makes the element unusable (W0F-01), and the query gives E_DEFERRED_WINDOWED_METRIC"}
+  E0F-2.4: {checks: [error], note: "a window function in a metric is E_DEFERRED_WINDOWED_METRIC, never E0F-02"}
 model: e0-metric-call-windowed
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: rnk-error-order-partition-first-001
 rules: [RNK-8.1.2, E2-5.3]
+asserts:
+  RNK-8.1.2: {checks: [error, location], note: "ranking entries come after limit in query order, so the first error is EQRY-14 at /query/nonportable_extensions/0/data/rankings/0/partition_by/0"}
+  E2-5.3: {checks: [error, location], note: "errors of one row are ordered by the query tree, so the first is EQRY-14 at /query/nonportable_extensions/0/data/rankings/0/partition_by/0"}
 model: rnk-plan
 security_context: admin.json
 query:

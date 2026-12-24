@@ -1,5 +1,12 @@
 id: pln-audit-row-policies-001
 rules: [CS-2.13, VS-1e, PLN-6, PLN-6.1, PLN-6.5, PLN-6.6]
+asserts:
+  CS-2.13: {checks: [audit], note: "the case is compiled with audit true and its audit record, without producer, equals the golden file"}
+  VS-1e: {checks: [audit], note: "compile with audit true is in the slice and emits the audit record"}
+  PLN-6: {checks: [audit], note: "the audit record holds the inputs, subject, outcome and decisions of the compilation"}
+  PLN-6.1: {checks: [audit], note: "the audit record contains no data value and no attribute value"}
+  PLN-6.5: {checks: [audit], note: "authorization has one entry per object authorized, in the order E2 authorizes them"}
+  PLN-6.6: {checks: [audit], note: "row_policies lists the applied policies and decisions holds the explanation entries"}
 model: slice
 security_context: analyst-north.json
 query:

@@ -1,5 +1,8 @@
 id: sqj-4-2-one-to-many-forward-001
 rules: [SQJ-4.2, SQJ-7.3]
+asserts:
+  SQJ-4.2: {checks: [explanation, sql], note: "the ON key equality follows the relationship, recorded as SQJ-4.2"}
+  SQJ-7.3: {checks: [explanation, sql], note: "the left join becomes inner only when it follows a relationship forward with evidence, recorded as E5-3.3"}
 model: oss-cardinality
 security_context: analyst.json
 query:

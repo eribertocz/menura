@@ -1,5 +1,9 @@
 id: e0-security-no-context-001
 rules: [SCY-2.1, SCY-5.1.7, W0C-40]
+asserts:
+  SCY-2.1: {checks: [warnings, rows], note: "the security_context declares roles and attributes; a model without it reports W0C-40"}
+  SCY-5.1.7: {checks: [warnings, rows], note: "a model without security_context reports W0C-40"}
+  W0C-40: {checks: [warnings], note: "W0C-40 is among the warnings, its condition: the model has no security_context"}
 model: e0-security-no-context-001
 security_context: no-roles.json
 query:

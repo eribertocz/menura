@@ -1,5 +1,7 @@
 id: qry-limit-001
 rules: [QRY-4.6]
+asserts:
+  QRY-4.6: {checks: [rows], note: "limit with an order_by including every dimension output keeps the first rows"}
 model: slice
 security_context: auditor.json
 query:

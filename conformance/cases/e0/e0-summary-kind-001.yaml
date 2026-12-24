@@ -1,5 +1,9 @@
 id: e0-summary-kind-001
 rules: [SUM-6, SUM-6.1.5, E0C-57]
+asserts:
+  SUM-6: {checks: [error], note: "the summary validation table gives E0C-57 for this condition"}
+  SUM-6.1.5: {checks: [error], note: "a summary field kind differing from its base's is E0C-57"}
+  E0C-57: {checks: [error], note: "E0C-57 is the first error, its condition: a summary field's logical kind differs from its base: the base field's for a dimension, the base_aggregate result type for a measure"}
 model: e0-summary-kind-001
 expect:
   outcome: load_error

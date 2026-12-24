@@ -1,6 +1,9 @@
 # A security context with a character outside ASCII before the error: the column counts code points, not bytes.
 id: pln-5-5-code-points-001
 rules: [PLN-5.5, SEC-3.8]
+asserts:
+  PLN-5.5: {checks: [error, location], note: "line and column count from 1 in Unicode code points, as the location shows"}
+  SEC-3.8: {checks: [error, location], note: "the security context checks run in SEC-3.8 order, so the first failure is ESEC-01 at the document root"}
 model: slice
 security_context: not-json-code-points.json
 query:

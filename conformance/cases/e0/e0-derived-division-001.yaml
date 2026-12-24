@@ -1,5 +1,10 @@
 id: e0-derived-division-001
 rules: [DER-3, DER-5, DER-5.1.3, E0C-35]
+asserts:
+  DER-3: {checks: [error], note: "a formula that divides without on_division_by_zero is E0C-35"}
+  DER-5: {checks: [error], note: "the derived validation reports E0C-35"}
+  DER-5.1.3: {checks: [error], note: "the formula check of E0.f reports E0C-35"}
+  E0C-35: {checks: [error], note: "E0C-35 is the first error, its condition: the formula divides and on_division_by_zero is missing"}
 model: e0-derived-division-001
 expect:
   outcome: load_error

@@ -1,5 +1,13 @@
 id: sid-4-2-describe-001
 rules: [SID-4.2, BIZ-4.1, BIZ-4.3, BIZ-3.6, DSC-3.11, DSC-4.2, DSC-4.3]
+asserts:
+  SID-4.2: {checks: [document], note: "describe writes the id of each listed element that declares one"}
+  BIZ-4.1: {checks: [document], note: "describe exposes the declared business object on each listed element that declares it"}
+  BIZ-4.3: {checks: [document], note: "business text is returned as model content, without a trust label of its own"}
+  BIZ-3.6: {checks: [document], note: "describe returns the business strings exactly as declared, in their list order"}
+  DSC-3.11: {checks: [document], note: "label, description, ai_context, id and business appear only when the element declares them, never as null"}
+  DSC-4.2: {checks: [document], note: "the profile lists exactly the query forms, extensions and functions of the release's slice"}
+  DSC-4.3: {checks: [document], note: "every list of the profile is sorted without duplicates"}
 model: sid-biz-describe
 security_context: finance.json
 expect:

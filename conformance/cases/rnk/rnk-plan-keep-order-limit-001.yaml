@@ -1,5 +1,9 @@
 id: rnk-plan-keep-order-limit-001
 rules: [RNK-4.8, RNK-6.1, E4-9.1]
+asserts:
+  RNK-4.8: {checks: [sql, rows], note: "order_by and limit apply after keep, limit a global cut, as the SQL shows"}
+  RNK-6.1: {checks: [sql, rows], note: "one Rank node and its keep Filter follow the Project, before Sort and Limit, as the SQL shows"}
+  E4-9.1: {checks: [sql, rows], note: "the Sort uses only the query's explicit order_by items, as the SQL shows"}
 model: rnk-plan
 security_context: admin.json
 query:

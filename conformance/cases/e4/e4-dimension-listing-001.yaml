@@ -1,5 +1,7 @@
 id: e4-dimension-listing-001
 rules: [E4-6.7]
+asserts:
+  E4-6.7: {checks: [sql_clickhouse, rows], note: "a dimension-only query is governed by its own datasets' policies, not those of metric datasets"}
 model: slice
 security_context: manager-closed.json
 query:

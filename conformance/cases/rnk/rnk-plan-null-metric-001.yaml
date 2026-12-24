@@ -1,5 +1,10 @@
 id: rnk-plan-null-metric-001
 rules: [RNK-2.3, RNK-4.3, RNK-5.3, RNK-4.1]
+asserts:
+  RNK-2.3: {checks: [sql, rows], note: "order_by items give output, direction and nulls, ordering each partition"}
+  RNK-4.3: {checks: [sql, rows], note: "precedence follows each order item's direction and nulls placement, as the ranks show"}
+  RNK-5.3: {checks: [sql, rows], note: "the derived metric's NULL from division by zero is ranked as placed by nulls"}
+  RNK-4.1: {checks: [sql, rows], note: "values are equal when both NULL or equal in their logical type, NaN equal to NaN, so peers share a rank"}
 model: rnk-plan
 security_context: admin.json
 query:

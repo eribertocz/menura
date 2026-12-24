@@ -1,5 +1,8 @@
 id: val-2-18-authorized-from-time-001
 rules: [VAL-2.18, E2-4.8]
+asserts:
+  VAL-2.18: {checks: [rows], note: "the temporal relationship's time fields are authorized, so it is in the subgraph and the query runs"}
+  E2-4.8: {checks: [rows], note: "the temporal relationship's from_time is authorized, so it is in the subgraph and the query runs"}
 model: val-temporal-restricted-from-time
 security_context: auditor.json
 query:

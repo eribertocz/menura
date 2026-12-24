@@ -1,5 +1,7 @@
 id: pln-explanation-relative-range-001
 rules: [PLN-7.3]
+asserts:
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, QRY-4.2"}
 model: slice
 security_context: auditor.json
 query:

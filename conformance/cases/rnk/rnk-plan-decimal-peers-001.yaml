@@ -1,5 +1,10 @@
 id: rnk-plan-decimal-peers-001
 rules: [RNK-4, RNK-4.1, RNK-4.3, RNK-7.1]
+asserts:
+  RNK-4: {checks: [sql, rows], note: "the ranking ranks the rows of the unranked result, as the rows show"}
+  RNK-4.1: {checks: [sql, rows], note: "values are equal when both NULL or equal in their logical type, NaN equal to NaN, so peers share a rank"}
+  RNK-4.3: {checks: [sql, rows], note: "precedence follows each order item's direction and nulls placement, as the ranks show"}
+  RNK-7.1: {checks: [sql, rows], note: "Rank is one common table expression with RANK() or DENSE_RANK() OVER the partition and order"}
 model: rnk-plan
 security_context: admin.json
 query:

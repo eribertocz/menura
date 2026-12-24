@@ -1,5 +1,10 @@
 id: e0-summary-access-001
 rules: [SUM-2, SUM-6, SUM-6.1.6, E0C-56]
+asserts:
+  SUM-2: {checks: [error], note: "a summary must have internal access, so this one is E0C-56"}
+  SUM-6: {checks: [error], note: "the summary validation table gives E0C-56 for this condition"}
+  SUM-6.1.6: {checks: [error], note: "E0C-56: a summary needs internal access and declares no row_access or metrics of its own"}
+  E0C-56: {checks: [error], note: "E0C-56 is the first error, its condition: summary access is not internal"}
 model: e0-summary-access-001
 expect:
   outcome: load_error

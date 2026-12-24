@@ -1,5 +1,7 @@
 id: e2-precedence-001
 rules: [E2-5]
+asserts:
+  E2-5: {checks: [error, location], note: "of the error conditions the query meets, the first in the E2-5 table is raised: E_NAME_NOT_FOUND at /query/metrics/1"}
 model: slice
 security_context: auditor.json
 query:

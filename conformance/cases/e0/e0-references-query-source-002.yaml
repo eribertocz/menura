@@ -1,5 +1,7 @@
 id: e0-references-query-source-002
 rules: [E0D-3.3]
+asserts:
+  E0D-3.3: {checks: [rows], note: "a read-only query source starting with SELECT passes E0D-08 and the plan reads it"}
 model: e0-references-query-source
 security_context: analyst.json
 query:

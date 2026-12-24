@@ -1,5 +1,9 @@
 id: e2-current-date-dimension-field-001
 rules: [QRY-2, E2-5.6, E0F-2.3]
+asserts:
+  QRY-2: {checks: [error, location], note: "a query element using CURRENT_DATE without reference_time is EQRY-03 at /query/dimensions/0"}
+  E2-5.6: {checks: [error, location], note: "a metric or dimension using CURRENT_DATE without reference_time is EQRY-03 at /query/dimensions/0"}
+  E0F-2.3: {checks: [error, location], note: "a field using CURRENT_DATE queried without reference_time is EQRY-03 at /query/dimensions/0"}
 model: current-date
 security_context: admin.json
 query:

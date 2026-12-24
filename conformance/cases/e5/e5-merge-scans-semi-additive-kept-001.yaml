@@ -1,5 +1,9 @@
 id: e5-merge-scans-semi-additive-kept-001
 rules: [E5-3.4, E5-3.4a, E5-2.1]
+asserts:
+  E5-3.4: {checks: [sql, rows], note: "a semi-additive branch is not merged with the plain branch, as the SQL shows"}
+  E5-3.4a: {checks: [sql, rows], note: "the semi-additive branch differs from the plain one, so the two are not identical and stay apart"}
+  E5-2.1: {checks: [sql, rows], note: "without a catalog state E5 applies only the rewrites that need no evidence, as the SQL shows"}
 model: e5-merge-scans
 security_context: analyst.json
 query:

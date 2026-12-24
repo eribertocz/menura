@@ -1,5 +1,10 @@
 id: e0-typing-result-types-001
 rules: [E0F-5, E0F-5a, E0F-6.1, E0F-7.1]
+asserts:
+  E0F-5: {checks: [rows], note: "the aggregates return the result types of the E0F-5 table, enforced by casts, as the rows show"}
+  E0F-5a: {checks: [rows], note: "the scalar expressions return the result types of the E0F-5a table, as the rows show"}
+  E0F-6.1: {checks: [rows], note: "a division by zero outside derived metrics yields NULL whatever the engine does"}
+  E0F-7.1: {checks: [rows], note: "nullability derived from the catalog is carried through the expressions and their results"}
 model: e0-typing
 security_context: analyst.json
 query:

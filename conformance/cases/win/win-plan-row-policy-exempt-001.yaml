@@ -1,5 +1,8 @@
 id: win-plan-row-policy-exempt-001
 rules: [WIN-4.8, E4-6.3]
+asserts:
+  WIN-4.8: {checks: [sql, rows], note: "the input set holds only visible rows, as the rows show"}
+  E4-6.3: {checks: [sql, rows], note: "the exempt user is not filtered by that policy, as the rows show"}
 model: win-plan
 security_context: admin.json
 query:

@@ -1,5 +1,9 @@
 id: biz-3-4-repeated-tag-001
 rules: [BIZ-3.4, E0C-2.7, E0C-06]
+asserts:
+  BIZ-3.4: {checks: [error, location], note: "two translations members with the same tag are a repeated member, E0C-06 at /semantic_model/0/metrics/0/custom_extensions/0/data"}
+  E0C-2.7: {checks: [error], note: "a member name repeated inside data is E0C-06"}
+  E0C-06: {checks: [error, location], note: "E0C-06 is the first error, its condition: member name repeated inside data of an entry of ours"}
 model: biz-3-4-repeated-tag-001
 expect:
   outcome: load_error

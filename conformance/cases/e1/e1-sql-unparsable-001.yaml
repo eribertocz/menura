@@ -1,5 +1,7 @@
 id: e1-sql-unparsable-001
 rules: [E1-4.5]
+asserts:
+  E1-4.5: {checks: [error, location], note: "a SQL text that does not parse, or is deeper than the bound, is EQRY-05 at /sql"}
 model: slice
 security_context: auditor.json
 query:

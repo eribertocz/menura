@@ -1,5 +1,9 @@
 id: win-window-unreachable-001
 rules: [WIN-2.2, WIN-8, E0C-75]
+asserts:
+  WIN-2.2: {checks: [error], note: "the time_dimension must be a reachable date or timestamp field, else E0C-75"}
+  WIN-8: {checks: [error], note: "the WIN-8 table gives E0C-75 for this window condition"}
+  E0C-75: {checks: [error], note: "E0C-75 is the first error, its condition: time_dimension does not exist or is not reachable from each home dataset of the base (E0.e), or is not of kind date or timestamp (E0.f), as CTX-5.1.4 states"}
 model: win-window-unreachable
 expect:
   outcome: load_error

@@ -1,5 +1,7 @@
 id: sqj-5-6-wide-table-001
 rules: [SQJ-5.6]
+asserts:
+  SQJ-5.6: {checks: [sql, rows], note: "the LEFT JOINs following relationships forward give the same rows as the wide-table query"}
 model: sqj
 security_context: analyst.json
 query:

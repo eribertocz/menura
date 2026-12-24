@@ -1,5 +1,8 @@
 id: e0-references-malformed-delimited-name-002
 rules: [E0D-1.4, E0D-01]
+asserts:
+  E0D-1.4: {checks: [error], note: "a declared name read as a delimited or regular identifier is invalid or collides: E0D-01"}
+  E0D-01: {checks: [error], note: "E0D-01 is the first error, the code of the condition this case sets up"}
 model: e0-references-malformed-delimited-name-002
 expect:
   outcome: load_error

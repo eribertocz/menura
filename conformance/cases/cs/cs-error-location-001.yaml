@@ -1,5 +1,8 @@
 id: cs-error-location-001
 rules: [CS-2.9, E2-3.2]
+asserts:
+  CS-2.9: {checks: [error, location], note: "the location of the first error is compared: document and pointer exactly, here /query/dimensions/0"}
+  E2-3.2: {checks: [error, location], note: "a reference that resolves to nothing is E_NAME_NOT_FOUND at /query/dimensions/0"}
 model: slice
 security_context: auditor.json
 query:

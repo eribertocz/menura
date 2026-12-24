@@ -1,5 +1,10 @@
 id: e1-sql-literal-out-of-range-001
 rules: [E0F-3.1, E0F-03, E2-3.6, PLN-5]
+asserts:
+  E0F-3.1: {checks: [error, location], note: "a SQL-form literal out of the range of the common type is E0F-03 at /sql"}
+  E0F-03: {checks: [error, location], note: "E0F-03 is the first error, the code of the condition this case sets up"}
+  E2-3.6: {checks: [error, location], note: "the SQL-form condition's type error keeps its E0.f code E0F-03 at /sql"}
+  PLN-5: {checks: [error, location], note: "the compile error carries the diagnostic E0F-03 located at /sql"}
 model: e0-literal-range
 security_context: analyst.json
 query:

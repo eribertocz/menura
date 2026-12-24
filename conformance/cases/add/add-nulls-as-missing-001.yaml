@@ -1,5 +1,8 @@
 id: add-nulls-as-missing-001
 rules: [ADD-4.5, ADD-4.2]
+asserts:
+  ADD-4.5: {checks: [error], note: "NULL values follow the nulls option: as_missing, keep, zero, or a runtime failure"}
+  ADD-4.2: {checks: [error], note: "an entity counts as missing only where its population expects it in the period, as the result or runtime code shows"}
 model: next-semi-additive-rules
 security_context: analyst.json
 query:

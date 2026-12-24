@@ -1,5 +1,8 @@
 id: sid-6-1-4-partial-001
 rules: [SID-6.1.4, SID-1.2]
+asserts:
+  SID-6.1.4: {checks: [document], note: "a model with ids on some elements only reports nothing, as the document shows"}
+  SID-1.2: {checks: [document], note: "ids on some elements only are allowed, and the document carries them as declared"}
 model: sid-6-1-4-partial-001
 expect:
   outcome: integrity_checks

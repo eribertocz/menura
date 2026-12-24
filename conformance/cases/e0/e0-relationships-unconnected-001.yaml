@@ -1,5 +1,7 @@
 id: e0-relationships-unconnected-001
 rules: [E0E-5.1]
+asserts:
+  E0E-5.1: {checks: [rows], note: "datasets without relationships between them are allowed and the query over one of them runs"}
 model: e0-relationships
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: add-missing-error-visible-entity-001
 rules: [ADD-4.2, ADD-4.3, ADD-7]
+asserts:
+  ADD-4.2: {checks: [error], note: "an entity counts as missing only where its population expects it in the period, as the result or runtime code shows"}
+  ADD-4.3: {checks: [error], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
+  ADD-7: {checks: [error], note: "execution fails with the runtime code RADD-01 of the condition the policy forbids"}
 model: next-semi-additive-policy
 security_context: south.json
 query:

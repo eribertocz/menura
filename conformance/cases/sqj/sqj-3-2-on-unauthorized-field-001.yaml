@@ -1,5 +1,7 @@
 id: sqj-3-2-on-unauthorized-field-001
 rules: [SQJ-3.2]
+asserts:
+  SQJ-3.2: {checks: [error], note: "every FROM dataset and ON field must be authorized, so this one is E_NAME_NOT_FOUND"}
 model: sqj
 security_context: analyst.json
 query:

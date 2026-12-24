@@ -1,5 +1,9 @@
 id: win-window-semi-additive-001
 rules: [WIN-3.3, WIN-8, E0C-78]
+asserts:
+  WIN-3.3: {checks: [error], note: "a semi-additive base is E0C-78"}
+  WIN-8: {checks: [error], note: "the WIN-8 table gives E0C-78 for this window condition"}
+  E0C-78: {checks: [error], note: "E0C-78 is the first error, its condition: the base is semi-additive, or reads a semi-additive metric (WIN-3.3)"}
 model: win-window-semi-additive
 expect:
   outcome: load_error

@@ -1,5 +1,10 @@
 id: e0-classification-mixed-components-001
 rules: [E0G-3.1, E0G-4.1, E0G-01, W0G-01]
+asserts:
+  E0G-3.1: {checks: [error, warnings], note: "a metric with a non-recomposable component is not recomposable, so its declared restriction check gives E0G-01"}
+  E0G-4.1: {checks: [error, warnings], note: "a declaration that relaxes the deduced class is E0G-01, making the metric unusable (W0G-01)"}
+  E0G-01: {checks: [error], note: "E0G-01 is the first error, the code of the condition this case sets up"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-classification-mixed-components
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: e4-sql-plan-order-limit-001
 rules: [E4-9.1, E1-4.3]
+asserts:
+  E4-9.1: {checks: [sql_clickhouse, rows], note: "the Sort uses only the query's explicit order_by items, as the ordered rows show"}
+  E1-4.3: {checks: [rows], note: "result columns keep the SELECT order, as the rows header shows"}
 model: slice
 security_context: auditor.json
 oracle: "e4-sql-plan-order-limit-001.oracle.sql"

@@ -1,5 +1,8 @@
 id: oss-cardinality-one-to-one-001
 rules: [OSS-5.3, E3-3.1]
+asserts:
+  OSS-5.3: {checks: [sql, rows, warnings], note: "the relationship's cardinality sets the step direction, so the path runs as the SQL shows"}
+  E3-3.1: {checks: [sql, rows], note: "the one_to_one relationship is a valid step from from to to, so the query runs"}
 model: oss-cardinality
 security_context: analyst.json
 query:

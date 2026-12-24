@@ -1,5 +1,8 @@
 id: pln-unpruned-periods-001
 rules: [PLN-3.3, PLN-3.3a]
+asserts:
+  PLN-3.3: {checks: [cache_key, rows], note: "the cache key covers the versions of every period read, as PLN-3.3 lists them"}
+  PLN-3.3a: {checks: [cache_key, rows], note: "the date_range prunes no period, so the cache key covers every period of the relation"}
 model: e5-summary-tie
 security_context: analyst.json
 query:

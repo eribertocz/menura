@@ -1,5 +1,10 @@
 id: e5-summary-time-zone-001
 rules: [E5-4, SUM-3.7, CAT-7.2, CHK-5.3]
+asserts:
+  E5-4: {checks: [sql, rows, oracle], note: "the summary with another time zone is discarded, so the SQL reads another source"}
+  SUM-3.7: {checks: [sql, rows, oracle], note: "the summary must be fresh under CAT-7.2, time zone included, else it is not used"}
+  CAT-7.2: {checks: [sql, rows], note: "the summary validity conditions decide whether the summary is used, as the SQL shows, with the base rows"}
+  CHK-5.3: {checks: [sql, rows], note: "a summary built in another time zone is not used for this query, which reads the base relation"}
 model: e5-summary-time-zone
 security_context: analyst.json
 query:

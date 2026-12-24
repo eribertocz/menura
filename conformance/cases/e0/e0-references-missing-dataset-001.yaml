@@ -1,5 +1,9 @@
 id: e0-references-missing-dataset-001
-rules: [E0D-05, W0D-01, E2-4.8, E2-4.4]
+rules: [W0D-01, E2-4.8, E2-4.4]
+asserts:
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
+  E2-4.8: {checks: [error], note: "the authorized subgraph excludes what the user may not use, so the query fails with E_NAME_NOT_FOUND"}
+  E2-4.4: {checks: [error, location], note: "the unauthorized or nonexistent element is reported as E_NAME_NOT_FOUND at /query/nonportable_extensions/0/data/paths/0"}
 model: e0-references-missing
 security_context: analyst.json
 query:

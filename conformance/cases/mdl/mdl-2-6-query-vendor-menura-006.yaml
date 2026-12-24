@@ -1,5 +1,8 @@
 id: mdl-2-6-query-vendor-menura-006
 rules: [MDL-2.6, QRY-4]
+asserts:
+  MDL-2.6: {checks: [sql, rows], note: "the vendor token MENURA or the accepted COMMON form carries the extension, and the query compiles"}
+  QRY-4: {checks: [sql, rows], note: "the query extension entry under vendor MENURA with namespace and version is accepted"}
 model: mdl-2-6-vendor-menura
 security_context: analyst.json
 query:

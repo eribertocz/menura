@@ -1,5 +1,7 @@
 id: e3-dimension-only-filter-001
 rules: [E3-5.2]
+asserts:
+  E3-5.2: {checks: [rows], note: "the filter dataset is reachable from the anchor, so the dimension-only query runs filtered"}
 model: slice
 security_context: auditor.json
 query:

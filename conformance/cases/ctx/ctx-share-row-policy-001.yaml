@@ -1,5 +1,8 @@
 id: ctx-share-row-policy-001
 rules: [CTX-3.3, E4-8.2]
+asserts:
+  CTX-3.3: {checks: [rows], note: "share_of_total removes dimensions from the grouping only, keeping query filters and row policies"}
+  E4-8.2: {checks: [sql_clickhouse, rows], note: "the context query reads under the same row policies, as the rows show"}
 model: ctx-share
 security_context: analyst.json
 query:

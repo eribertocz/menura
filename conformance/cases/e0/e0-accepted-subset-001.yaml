@@ -1,5 +1,8 @@
 id: e0-accepted-subset-001
 rules: [E0F-2.2, E0F-9.3]
+asserts:
+  E0F-2.2: {checks: [rows], note: "the expression is inside the closed subset, at most 256 levels deep, and compiles"}
+  E0F-9.3: {checks: [rows], note: "literals are read with the lexical rules of E0F-9.3, as the rows show"}
 model: expressions
 security_context: analyst.json
 query:

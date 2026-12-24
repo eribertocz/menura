@@ -1,5 +1,9 @@
 id: e2-restricted-field-001
 rules: [E2-4.2, E2-4.4, PLN-5.2]
+asserts:
+  E2-4.2: {checks: [error, location], note: "a field the query names must be authorized by its field restrictions; this one fails with E_NAME_NOT_FOUND at /query/filter"}
+  E2-4.4: {checks: [error, location], note: "the unauthorized or nonexistent element is reported as E_NAME_NOT_FOUND at /query/filter"}
+  PLN-5.2: {checks: [error, location], note: "the unauthorized element is reported exactly as a nonexistent one: E_NAME_NOT_FOUND at /query/filter"}
 model: slice
 security_context: analyst-north.json
 query:

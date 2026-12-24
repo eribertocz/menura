@@ -1,5 +1,7 @@
 id: e2-sql-constant-dimension-001
 rules: [E2-3.3]
+asserts:
+  E2-3.3: {checks: [error, location], note: "a dimension must name a field and a metric a metric: E_METRIC_IN_DIMENSIONS at /sql"}
 model: slice
 security_context: auditor.json
 query:

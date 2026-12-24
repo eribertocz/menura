@@ -1,5 +1,12 @@
 id: win-plan-empty-window-001
 rules: [WIN-4.6, WIN-4.5, WIN-6.2, WIN-6.3, E4-8.7, E4-4.1]
+asserts:
+  WIN-4.6: {checks: [sql, rows], note: "an empty input set gives the components' empty-input values, as the rows show"}
+  WIN-4.5: {checks: [sql, rows], note: "the window metric's result rows are those of its base, as the rows show"}
+  WIN-6.2: {checks: [sql, rows], note: "the Window node repeats each row once per result period whose window contains it"}
+  WIN-6.3: {checks: [sql, rows], note: "the Window keys are the distinct non-NULL time keys of the result rows, before Sort and Limit"}
+  E4-8.7: {checks: [sql, rows], note: "the Lookup attaches the context query's components, each result row matching at most one row, empty-input values otherwise"}
+  E4-4.1: {checks: [sql, rows], note: "unmatched rows form a kept NULL group, as the rows show"}
 model: win-plan-calendar
 security_context: analyst.json
 query:

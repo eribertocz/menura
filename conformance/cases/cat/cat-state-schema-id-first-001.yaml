@@ -1,5 +1,7 @@
 id: cat-state-schema-id-first-001
 rules: [CAT-9.1]
+asserts:
+  CAT-9.1: {checks: [warnings], note: "schema_document_id is checked before the CAT-8 rules, so the warning is WCAT-04"}
 model: cat-state-schema-id-first-001
 security_context: analyst.json
 query:

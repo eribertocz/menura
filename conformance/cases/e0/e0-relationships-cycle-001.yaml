@@ -1,5 +1,9 @@
 id: e0-relationships-cycle-001
 rules: [E0E-2.3, E0E-2.4, E0E-3.5]
+asserts:
+  E0E-2.3: {checks: [rows], note: "paths traverse edges only from many to one, as the rows show"}
+  E0E-2.4: {checks: [rows], note: "paths never repeat a dataset, so the cycle gives finite paths and the query compiles"}
+  E0E-3.5: {checks: [rows], note: "cycles are allowed and the query compiles over finite paths"}
 model: e0-relationships
 security_context: analyst.json
 query:

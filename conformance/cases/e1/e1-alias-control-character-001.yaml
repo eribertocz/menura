@@ -1,5 +1,7 @@
 id: e1-alias-control-character-001
 rules: [E1-2.2]
+asserts:
+  E1-2.2: {checks: [error, location], note: "the error is located as E1-2.2 states: E_INVALID_QUERY at /query/metrics/0/alias"}
 model: slice
 security_context: auditor.json
 query:

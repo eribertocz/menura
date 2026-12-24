@@ -1,5 +1,9 @@
 id: win-plan-row-policy-001
 rules: [WIN-4.8, E4-6.8, E4-6.5]
+asserts:
+  WIN-4.8: {checks: [sql, rows], note: "the input set holds only visible rows, as the rows show"}
+  E4-6.8: {checks: [sql, rows], note: "the window modifier does not remove the row policy, as the rows show"}
+  E4-6.5: {checks: [sql, rows], note: "the window runs over the visible rows only, as the rows show"}
 model: win-plan
 security_context: analyst.json
 query:

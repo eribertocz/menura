@@ -1,5 +1,9 @@
 id: e2-restricted-join-key-granted-001
 rules: [E2-4.2, E2-4.8, SCY-3.1]
+asserts:
+  E2-4.2: {checks: [rows], note: "the context may see the join key fields, so the relationship is authorized and the query runs"}
+  E2-4.8: {checks: [rows], note: "the relationship's key fields are authorized, so it is in the authorized subgraph and the query runs"}
+  SCY-3.1: {checks: [sql_clickhouse, rows], note: "the user holds the field's role, so the relationship is authorized and the query runs"}
 model: e2-restricted-join-key
 security_context: manager.json
 query:

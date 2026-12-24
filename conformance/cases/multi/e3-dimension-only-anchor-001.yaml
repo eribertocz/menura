@@ -1,5 +1,9 @@
 id: e3-dimension-only-anchor-001
 rules: [E3-5.1, E3-5.3, E3-3.1a]
+asserts:
+  E3-5.1: {checks: [rows], note: "without metrics the rows come from the anchor dataset, as the rows show"}
+  E3-5.3: {checks: [rows], note: "the dimension-only query is one branch from the anchor, returning its distinct dimension values"}
+  E3-3.1a: {checks: [rows], note: "only dimension and filter datasets are needed, so the anchor is chosen among them and the rows follow"}
 model: e3-reachability
 security_context: analyst.json
 query:

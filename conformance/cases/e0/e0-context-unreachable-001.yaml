@@ -1,5 +1,9 @@
 id: e0-context-unreachable-001
 rules: [CTX-5, CTX-5.1.4, E0C-61]
+asserts:
+  CTX-5: {checks: [error], note: "the context declaration fails its validation with E0C-61"}
+  CTX-5.1.4: {checks: [error], note: "a time_dimension that is not a time field reachable from the base is E0C-61"}
+  E0C-61: {checks: [error], note: "E0C-61 is the first error, its condition: time_dimension is not a time field reachable from the base metric"}
 model: e0-context-unreachable-001
 expect:
   outcome: load_error

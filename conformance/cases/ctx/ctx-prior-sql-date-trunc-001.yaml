@@ -1,5 +1,9 @@
 id: ctx-prior-sql-date-trunc-001
 rules: [E4-8.6, E4-8.4, CTX-3a.2]
+asserts:
+  E4-8.6: {checks: [sql, rows], note: "DATE_TRUNC in the SQL form counts as the time key at that grain, as the SQL shows"}
+  E4-8.4: {checks: [sql, rows], note: "prior_period's context query shifts the date_range by the period, as the SQL shows"}
+  CTX-3a.2: {checks: [rows], note: "prior_period evaluates the base over each row's period shifted back by offset units of grain"}
 model: ctx-prior
 security_context: analyst.json
 query:

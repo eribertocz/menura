@@ -1,5 +1,10 @@
 id: win-plan-fan-out-001
 rules: [WIN-4.2, WIN-6.2, E4-4.0e, E4-4.0f]
+asserts:
+  WIN-4.2: {checks: [sql, rows], note: "the value at each period reads the source rows of the periods in its window, as the rows show"}
+  WIN-6.2: {checks: [sql, rows], note: "the Window node repeats each row once per result period whose window contains it"}
+  E4-4.0e: {checks: [sql, rows], note: "a branch with a join and a metric component deduplicates before aggregating, as the SQL shows"}
+  E4-4.0f: {checks: [sql, rows], note: "the identity is a row number synthesized over the home Scan, as the SQL shows"}
 model: win-plan
 security_context: admin.json
 query:

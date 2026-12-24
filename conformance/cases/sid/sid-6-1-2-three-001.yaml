@@ -1,5 +1,8 @@
 id: sid-6-1-2-three-001
 rules: [SID-6.1.2, E0C-80]
+asserts:
+  SID-6.1.2: {checks: [error, location], note: "ids are taken in document order, so the duplicate is reported at /semantic_model/0/datasets/1/fields/0/custom_extensions/0/data with E0C-80"}
+  E0C-80: {checks: [error, location], note: "E0C-80 is the first error, its condition: two elements declare ids that are equal after ASCII lower-case mapping (SID-2.4)"}
 model: sid-6-1-2-three-001
 expect:
   outcome: load_error

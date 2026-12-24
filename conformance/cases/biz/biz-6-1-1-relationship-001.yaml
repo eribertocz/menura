@@ -1,5 +1,8 @@
 id: biz-6-1-1-relationship-001
 rules: [BIZ-6.1.1, E0C-05]
+asserts:
+  BIZ-6.1.1: {checks: [error, location], note: "business is not allowed on a relationship, E0C-05 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-05: {checks: [error, location], note: "E0C-05 is the first error, its condition: extension key on the wrong object type"}
 model: biz-6-1-1-relationship-001
 expect:
   outcome: load_error

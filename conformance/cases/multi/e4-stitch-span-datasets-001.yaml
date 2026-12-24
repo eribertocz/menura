@@ -1,5 +1,8 @@
 id: e4-stitch-span-datasets-001
 rules: [E4-5.0c, E4-5.0b]
+asserts:
+  E4-5.0c: {checks: [rows, oracle], note: "metrics are computed from their components after stitching, as the rows show"}
+  E4-5.0b: {checks: [rows, oracle], note: "a branch without a row for a key gives its components their empty-input value, COUNT 0 and SUM NULL"}
 model: e4-stitch
 security_context: analyst.json
 oracle: "e4-stitch-span-datasets-001.oracle.sql"

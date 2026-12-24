@@ -1,5 +1,7 @@
 id: e6-parameter-filter-001
 rules: [E6-4.2]
+asserts:
+  E6-4.2: {checks: [sql_clickhouse, rows], note: "the filter's literal is a bound parameter, as the SQL shows"}
 model: slice
 security_context: auditor.json
 query:

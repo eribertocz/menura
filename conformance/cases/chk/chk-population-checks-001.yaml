@@ -1,5 +1,20 @@
 id: chk-population-checks-001
 rules: [CHK-2, CHK-2.4, CHK-2.5, CHK-2.6, CHK-3, CHK-4.2, CHK-6.3, CHK-6.4, CHK-6.5, CHK-7.1, CHK-7.3, POP-5, ADD-6, E0H-4.3]
+asserts:
+  CHK-2: {checks: [document], note: "the integrity-check document has every member of CHK-2 for each check: id, kind, target, sources, sql, parameters, columns and hash"}
+  CHK-2.4: {checks: [document], note: "each check's sources lists every relation its query reads, once, sorted by source"}
+  CHK-2.5: {checks: [document], note: "no check query has a LIMIT or any other bound on the rows it returns"}
+  CHK-2.6: {checks: [document], note: "result columns holding field values are named by the field's normalized name, followed by the added columns"}
+  CHK-3: {checks: [document], note: "each check's definition_hash is the hash of its kind, target and definition, or the summary definition hash"}
+  CHK-4.2: {checks: [document], note: "the check queries are generated in the duckdb dialect by the same generator as compiled plans"}
+  CHK-6.3: {checks: [document], note: "the validity population check unions invalid intervals and overlapping rows with their violation labels"}
+  CHK-6.4: {checks: [document], note: "the periodic population check returns entity and period pairs held by more than one row"}
+  CHK-6.5: {checks: [document], note: "the semi_additive check unions the ADD-6 conditions over rows with non-NULL over and entity"}
+  CHK-7.1: {checks: [document], note: "each parameter has a position, a logical_type and exactly one of value or binding"}
+  CHK-7.3: {checks: [document], note: "a query has a time_zone slot exactly when it computes a day or period from a timestamp with time zone"}
+  POP-5: {checks: [document], note: "the validity population yields its integrity checks: bounds ordered and no overlap per entity"}
+  ADD-6: {checks: [document], note: "the integrity-check document holds the checks of the semi-additive metric's time over"}
+  E0H-4.3: {checks: [document], note: "E0 records one check per usable relationship, population and semi-additive metric, as the document lists"}
 model: chk-populations
 expect:
   outcome: "integrity_checks"

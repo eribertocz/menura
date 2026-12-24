@@ -1,5 +1,9 @@
 id: e0-security-attribute-type-001
 rules: [SCY-2.2, SCY-5.1.2, E0C-03]
+asserts:
+  SCY-2.2: {checks: [error], note: "an attribute type outside the SCY-2.2 list is E0C-03"}
+  SCY-5.1.2: {checks: [error], note: "the security_context entry has the exact SCY-5.1.2 shape: E0C-03"}
+  E0C-03: {checks: [error], note: "E0C-03 is the first error, its condition: wrong value type of an extension key of ours"}
 model: e0-security-attribute-type-001
 expect:
   outcome: load_error

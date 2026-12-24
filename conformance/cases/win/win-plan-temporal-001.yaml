@@ -1,5 +1,9 @@
 id: win-plan-temporal-001
 rules: [WIN-4.7, VAL-2.8, VAL-2.11]
+asserts:
+  WIN-4.7: {checks: [sql, rows], note: "every non-time query dimension partitions the window, the NULL group included"}
+  VAL-2.8: {checks: [sql, rows], note: "a from row matches the version whose key equals and whose interval covers its from_time"}
+  VAL-2.11: {checks: [sql, rows], note: "the rows a window adds join with the time E4-7.6 gives them, as the rows show"}
 model: win-plan-temporal
 security_context: analyst.json
 query:

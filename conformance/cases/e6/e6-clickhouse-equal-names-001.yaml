@@ -1,5 +1,8 @@
 id: e6-clickhouse-equal-names-001
 rules: [E6-7.17, QRY-8.1]
+asserts:
+  E6-7.17: {checks: [clickhouse], note: "the clickhouse dialect declines two equal output names with E_UNSUPPORTED_QUERY"}
+  QRY-8.1: {checks: [sql, rows, clickhouse], note: "equal output names are allowed in the wide-table form on DuckDB, each keeping its name"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

@@ -1,5 +1,8 @@
 id: cat-schema-unsupported-version-001
 rules: [CAT-3.2, CAT-9]
+asserts:
+  CAT-3.2: {checks: [error], note: "a schema document whose contract_version is not supported is ECAT-02"}
+  CAT-9: {checks: [error], note: "a schema document error stops load with its code ECAT-02"}
 model: cat-schema-unsupported-version-001
 expect:
   outcome: load_error

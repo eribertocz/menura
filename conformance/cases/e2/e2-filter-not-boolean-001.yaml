@@ -1,5 +1,7 @@
 id: e2-filter-not-boolean-001
 rules: [E2-3.6]
+asserts:
+  E2-3.6: {checks: [error, location], note: "a filter whose type is not boolean is E0F-06 at /query/filter"}
 model: slice
 security_context: auditor.json
 query:

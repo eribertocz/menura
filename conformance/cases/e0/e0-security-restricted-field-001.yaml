@@ -1,5 +1,10 @@
 id: e0-security-restricted-field-001
 rules: [SCY-3.1, SCY-3.1a, SCY-5.1.4, SCY-5.1.8]
+asserts:
+  SCY-3.1: {checks: [sql_clickhouse, rows], note: "the field restricted to roles the user holds stays usable, as the rows show"}
+  SCY-3.1a: {checks: [sql_clickhouse, rows], note: "the restriction follows the source column, so the user holding the role sees both fields"}
+  SCY-5.1.4: {checks: [sql_clickhouse, rows], note: "the fields item names a field and roles with dataset access, so the model loads"}
+  SCY-5.1.8: {checks: [sql_clickhouse, rows], note: "the restriction is recorded per field, so the user with the role sees the field"}
 model: e0-security
 security_context: admin.json
 query:

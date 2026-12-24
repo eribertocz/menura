@@ -1,5 +1,9 @@
 id: e0-security-empty-roles-001
 rules: [SCY-5, SCY-5.1.3, E0C-42]
+asserts:
+  SCY-5: {checks: [error], note: "the security validation table gives E0C-42 for this condition"}
+  SCY-5.1.3: {checks: [error], note: "the access object follows SCY-5.1.3: E0C-42"}
+  E0C-42: {checks: [error], note: "E0C-42 is the first error, its condition: mode: roles with an empty or undeclared role list"}
 model: e0-security-empty-roles-001
 expect:
   outcome: load_error

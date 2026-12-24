@@ -1,5 +1,11 @@
 id: cat-state-other-schema-001
 rules: [CAT-2.2, CAT-6.1, CAT-9, CAT-9.1, ARC-5.2]
+asserts:
+  CAT-2.2: {checks: [warnings, rows], note: "a state whose schema_document_id differs from the schema in use is ignored with WCAT-04"}
+  CAT-6.1: {checks: [warnings, rows], note: "the state's schema_document_id token differs from the schema's by equality, so the state is ignored with WCAT-04"}
+  CAT-9: {checks: [warnings, rows], note: "a state whose schema_document_id does not match is ignored with WCAT-04"}
+  CAT-9.1: {checks: [warnings], note: "a structurally valid state is then checked for schema_document_id and gets WCAT-04"}
+  ARC-5.2: {checks: [warnings, rows], note: "an invalid state produces WCAT-04 and is ignored, and the query still compiles and runs"}
 model: cat-state-other-schema-001
 security_context: analyst.json
 query:

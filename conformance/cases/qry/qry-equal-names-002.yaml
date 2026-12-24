@@ -1,5 +1,7 @@
 id: qry-equal-names-002
 rules: [QRY-8.2]
+asserts:
+  QRY-8.2: {checks: [error, location], note: "an order_by output names an output by its E1-5.1 name, so one matching none is EQRY-10 at /query/nonportable_extensions/0/data/order_by/0"}
 model: qry-result-bindings
 security_context: analyst.json
 load_options: {ossie_format: development}

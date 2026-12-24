@@ -1,5 +1,7 @@
 id: e2-query-order-001
 rules: [E2-5.3]
+asserts:
+  E2-5.3: {checks: [error, location], note: "errors of one row are ordered by the query tree, so the first is E_NAME_NOT_FOUND at /query/metrics/0"}
 model: slice
 security_context: auditor.json
 query:

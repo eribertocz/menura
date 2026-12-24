@@ -1,5 +1,10 @@
 id: e0-metrics-development-unaggregated-reference-001
 rules: [OSS-5.1, E0G-1.4, E0G-2.1, W0G-01]
+asserts:
+  OSS-5.1: {checks: [outcome], note: "the development-line document is read against the development schema and reaches outcome error"}
+  E0G-1.4: {checks: [error, warnings], note: "in a dataset metric a reference outside every aggregate is still an error (W0G-01)"}
+  E0G-2.1: {checks: [error, warnings], note: "a field reference outside every aggregate makes the metric unusable (W0G-01) with E_UNAGGREGATED_FINER_GRAIN_REFERENCE"}
+  W0G-01: {checks: [warnings], note: "W0G-01 is among the warnings, the code of the condition this case sets up"}
 model: e0-metrics-development
 security_context: analyst.json
 query:

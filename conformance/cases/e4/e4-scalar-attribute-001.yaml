@@ -1,5 +1,9 @@
 id: e4-scalar-attribute-001
 rules: [E4-6.2, E6-4.2, E6-5.7]
+asserts:
+  E4-6.2: {checks: [sql_clickhouse, rows], note: "the row filter is G AND R, the role-scoped OR combined with the unscoped AND, as the rows show"}
+  E6-4.2: {checks: [sql_clickhouse, rows], note: "the attribute value is a bound parameter, as the SQL shows"}
+  E6-5.7: {checks: [sql_clickhouse, rows], note: "a security attribute parameter has the logical type of its declaration, as the SQL shows"}
 model: slice
 security_context: viewer.json
 query:

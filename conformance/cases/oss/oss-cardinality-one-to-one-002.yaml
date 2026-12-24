@@ -1,5 +1,9 @@
 id: oss-cardinality-one-to-one-002
 rules: [OSS-5.3, E3-3.1, QRY-4.3]
+asserts:
+  OSS-5.3: {checks: [sql, rows, warnings], note: "the relationship's cardinality sets the step direction, so the path runs as the SQL shows"}
+  E3-3.1: {checks: [sql, rows], note: "the paths entry chains valid steps, so the chosen path is used and the query runs"}
+  QRY-4.3: {checks: [rows], note: "the paths entry chains relationships from from to to, choosing the path used"}
 model: oss-cardinality
 security_context: analyst.json
 query:

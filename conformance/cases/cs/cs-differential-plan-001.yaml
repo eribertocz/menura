@@ -1,5 +1,9 @@
 id: cs-differential-plan-001
 rules: [CS-4.7, CS-4.8, CS-2.4]
+asserts:
+  CS-4.7: {checks: [rows, oracle], note: "the plan's rows are compared with those of an independent oracle, not only its SQL"}
+  CS-4.8: {checks: [oracle, rows], note: "the oracle names a reference SQL file run on the same fixture database without the compiler"}
+  CS-2.4: {checks: [rows, oracle], note: "the plan's rows and the oracle's rows are compared under the same comparison rules"}
 model: slice
 security_context: auditor.json
 oracle: "cs-differential-plan-001.oracle.sql"

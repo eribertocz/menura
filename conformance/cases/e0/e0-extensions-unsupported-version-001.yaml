@@ -1,5 +1,9 @@
 id: e0-extensions-unsupported-version-001
 rules: [E0C-2.1, E0C-01, MDL-2.2]
+asserts:
+  E0C-2.1: {checks: [error], note: "a data.version other than the integer 1 is E0C-01"}
+  E0C-01: {checks: [error], note: "E0C-01 is the first error, its condition: data.version missing, or not the integer 1"}
+  MDL-2.2: {checks: [error], note: "an unknown extension version is E0C-01"}
 model: e0-extensions-unsupported-version-001
 expect:
   outcome: load_error

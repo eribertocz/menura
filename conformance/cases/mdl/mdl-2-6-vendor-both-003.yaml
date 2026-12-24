@@ -1,5 +1,9 @@
 id: mdl-2-6-vendor-both-003
 rules: [MDL-2.6, MDL-2.1, E0C-04]
+asserts:
+  MDL-2.6: {checks: [error, location], note: "entries under both MENURA and COMMON are two menura entries: E0C-04 at /datasets/0/nonportable_extensions/1"}
+  MDL-2.1: {checks: [error, location], note: "a second menura entry on the object is E0C-04 at /datasets/0/nonportable_extensions/1"}
+  E0C-04: {checks: [error, location], note: "E0C-04 is the first error, its condition: more than one entry of ours on the same object"}
 model: mdl-2-6-vendor-both
 load_options: {ossie_format: development}
 expect:

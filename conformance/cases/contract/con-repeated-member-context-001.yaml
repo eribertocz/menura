@@ -1,5 +1,8 @@
 id: con-repeated-member-context-001
 rules: [CON-1, SEC-3.8]
+asserts:
+  CON-1: {checks: [error, location], note: "a document holding one member name twice is not valid JSON, rejected at the empty pointer as ESEC-01"}
+  SEC-3.8: {checks: [error, location], note: "the security context checks run in SEC-3.8 order, so the first failure is ESEC-01 at the document root"}
 model: slice
 security_context: repeated-roles.json
 query:

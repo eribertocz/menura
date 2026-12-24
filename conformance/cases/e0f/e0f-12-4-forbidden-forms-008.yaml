@@ -1,5 +1,9 @@
 id: e0f-12-4-forbidden-forms-008
 rules: [E0F-12.4, E0F-09, E2-3.6]
+asserts:
+  E0F-12.4: {checks: [error, location], note: "a pattern with a form E0F-12.4 forbids is E0F-09 at /query/filter"}
+  E0F-09: {checks: [error, location], note: "E0F-09 is the first error, the code of the condition this case sets up"}
+  E2-3.6: {checks: [error, location], note: "the filter's pattern error is reported with its E0.f code E0F-09 at /query/filter"}
 model: regexp-like
 security_context: analyst.json
 query:

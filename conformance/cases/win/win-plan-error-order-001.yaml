@@ -1,5 +1,9 @@
 id: win-plan-error-order-001
 rules: [E2-5.4, E4-04, E4-02]
+asserts:
+  E2-5.4: {checks: [error, location], note: "row 12c reports the first element needing a capability outside the slice: E4-02 at /query/metrics/1"}
+  E4-04: {checks: [error, location], note: "the window metric would raise E4-04, yet the context metric's E4-02 comes first in E2-5 order, at /query/metrics/1"}
+  E4-02: {checks: [error, location], note: "E4-02 is the first error, the code of the condition this case sets up"}
 model: win-plan
 security_context: admin.json
 query:

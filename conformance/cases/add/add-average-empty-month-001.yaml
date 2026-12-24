@@ -1,5 +1,11 @@
 id: add-average-empty-month-001
 rules: [E4-7.2, E4-7.6, E4-3.14, ADD-4.7, ADD-4.3]
+asserts:
+  E4-7.2: {checks: [sql_clickhouse, rows], note: "avg averages an entity's values over the periods where it has a value"}
+  E4-7.6: {checks: [sql_clickhouse, rows], note: "a row added for missing zero takes its entity from the population and NULL for other fields"}
+  E4-3.14: {checks: [sql_clickhouse, rows], note: "the Periods node yields one row per period of the date range, so an empty month is counted"}
+  ADD-4.7: {checks: [rows], note: "the rule across over is applied per result row, within the row's own period of over"}
+  ADD-4.3: {checks: [rows], note: "the missing-value policy of the metric (exclude, carry_forward, zero or error) decides each row's value or the runtime code"}
 model: next-semi-additive
 security_context: analyst.json
 query:

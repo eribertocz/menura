@@ -1,5 +1,11 @@
 id: e0-extensions-former-namespace-001
-rules: [CON-0.5, MDL-2.3, E0C-1, W0C-02]
+rules: [CON-0.5, MDL-2.3, E0C-1, W0C-02, CON-6.1]
+asserts:
+  CON-0.5: {checks: [warnings, rows], note: "a document under the former name semantic_compiler is read as menura with its deprecation warning"}
+  MDL-2.3: {checks: [warnings, rows], note: "the former namespace semantic_compiler is still accepted, with W0C-02"}
+  E0C-1: {checks: [warnings, rows], note: "an entry is ours when COMMON with a JSON object and the former namespace, read with W0C-02"}
+  W0C-02: {checks: [warnings], note: "W0C-02 is among the warnings, its condition: entry under the former namespace semantic_compiler; read as ours through major version 1 (CON-0.5)"}
+  CON-6.1: {checks: [warnings, rows], note: "the former namespace is still accepted by Menura 1.x, with its deprecation warning W0C-02"}
 model: e0-extensions-former-namespace-001
 security_context: analyst.json
 query:

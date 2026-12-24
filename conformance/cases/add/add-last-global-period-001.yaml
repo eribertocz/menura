@@ -1,5 +1,11 @@
 id: add-last-global-period-001
 rules: [ADD-4.1, ADD-4.2, ADD-4.10, E4-7.1, E4-3.13]
+asserts:
+  ADD-4.1: {checks: [rows], note: "the rows show the selection rule of the semi-additive metric: one common period for global_period, each entity's own row for per_entity"}
+  ADD-4.2: {checks: [rows], note: "an entity counts as missing only where its population expects it in the period, as the result or runtime code shows"}
+  ADD-4.10: {checks: [rows], note: "without over among the query dimensions, the whole queried range is one evaluation unit"}
+  E4-7.1: {checks: [sql_clickhouse, rows], note: "each component is evaluated per row, entity and snapshot period, aggregated per entity and then recomposed"}
+  E4-3.13: {checks: [sql_clickhouse, rows], note: "the Snapshot reduces the rows to one value per group and entity under the semi-additive rule"}
 model: next-semi-additive
 security_context: analyst.json
 query:

@@ -1,5 +1,8 @@
 id: e3-dimension-only-date-range-path-001
 rules: [E3-5.2, E3-3.1a]
+asserts:
+  E3-5.2: {checks: [error, location], note: "the filter dataset must be reachable from the anchor: E_UNSUPPORTED_FILTER_PATH at /query/nonportable_extensions/0/data/date_range"}
+  E3-3.1a: {checks: [error, location], note: "the filter and date_range datasets are needed datasets, checked for reachability: E_UNSUPPORTED_FILTER_PATH at /query/nonportable_extensions/0/data/date_range"}
 model: e3-reachability
 security_context: analyst.json
 query:

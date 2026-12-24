@@ -1,5 +1,8 @@
 id: e6-integer-division-001
 rules: [E6-4.6, E6-4.10]
+asserts:
+  E6-4.6: {checks: [sql_clickhouse, rows], note: "division is generated as CASE WHEN d = 0 THEN NULL ELSE n / d END, as the SQL shows"}
+  E6-4.10: {checks: [sql_clickhouse, rows], note: "the SQL does not depend on session settings, so the rows are the same with non-default settings"}
 model: slice
 security_context: auditor.json
 query:

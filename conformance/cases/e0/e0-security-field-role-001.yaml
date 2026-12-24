@@ -1,5 +1,9 @@
 id: e0-security-field-role-001
 rules: [SCY-3.1, SCY-5.1.4, E0C-49]
+asserts:
+  SCY-3.1: {checks: [error], note: "the fields restriction lists roles that must have dataset access, so this is E0C-49"}
+  SCY-5.1.4: {checks: [error], note: "each fields name is a field of the dataset and each role has dataset access, else E0C-49"}
+  E0C-49: {checks: [error], note: "E0C-49 is the first error, its condition: fields names a missing field, or a role without dataset access"}
 model: e0-security-field-role-001
 expect:
   outcome: load_error

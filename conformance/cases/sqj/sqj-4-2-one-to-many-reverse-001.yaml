@@ -1,5 +1,8 @@
 id: sqj-4-2-one-to-many-reverse-001
 rules: [SQJ-4.2, SQJ-7.3]
+asserts:
+  SQJ-4.2: {checks: [explanation, sql], note: "the ON key equality follows the relationship in reverse, recorded as SQJ-4.2"}
+  SQJ-7.3: {checks: [explanation, sql], note: "a join following a relationship in reverse never becomes inner, so no E5-3.3 is recorded"}
 model: oss-cardinality
 security_context: analyst.json
 query:

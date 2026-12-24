@@ -1,5 +1,9 @@
 id: sqj-2-1-full-join-001
 rules: [SQJ-2.1, SQJ-4.6, SQJ-5.5]
+asserts:
+  SQJ-2.1: {checks: [sql, rows], note: "the join kind is read as standard SQL, as the SQL and rows show"}
+  SQJ-4.6: {checks: [sql, rows], note: "the outer join pads instances with NULL rows, as the rows show"}
+  SQJ-5.5: {checks: [sql, rows], note: "a dimension from a padded instance is NULL in the padding rows and its NULL group is kept"}
 model: sqj
 security_context: analyst.json
 query:

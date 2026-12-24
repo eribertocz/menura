@@ -1,5 +1,10 @@
 id: pln-explanation-summary-001
-rules: [PLN-7.3, E5-2.2, E5-3.8]
+rules: [PLN-7.3, E5-2.2, E5-3.8, SUM-4.2]
+asserts:
+  PLN-7.3: {checks: [explanation], note: "only the PLN-7.3 decisions are recorded, in table order within a step: DEV-4, E5-3.5, E5-4"}
+  E5-2.2: {checks: [explanation, sql_clickhouse], note: "the applied and rejected rewrites are recorded in the explanation, while the SQL uses only E4-3 nodes"}
+  E5-3.8: {checks: [explanation], note: "every rewrite applied or rejected is recorded in the explanation, here DEV-4, E5-3.5, E5-4"}
+  SUM-4.2: {checks: [explanation], note: "the plan uses a summary, so its explanation carries the E5-4 entry that marks it as requiring the authorized executor"}
 model: e5-summary-selection
 security_context: analyst.json
 query:

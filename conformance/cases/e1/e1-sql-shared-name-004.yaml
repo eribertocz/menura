@@ -1,5 +1,7 @@
 id: e1-sql-shared-name-004
 rules: [E1-4.9]
+asserts:
+  E1-4.9: {checks: [error, location], note: "the name check needing the model runs in E2 and gives E_FIELD_IN_METRICS at /sql"}
 model: e1-sql-shared-names
 security_context: manager.json
 query:

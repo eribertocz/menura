@@ -1,5 +1,7 @@
 id: cs-cache-key-001
 rules: [CS-2.14]
+asserts:
+  CS-2.14: {checks: [cache_key], note: "the plan's cache_key.key is compared exactly with the expected 64 hex digits"}
 model: slice
 security_context: auditor.json
 query:

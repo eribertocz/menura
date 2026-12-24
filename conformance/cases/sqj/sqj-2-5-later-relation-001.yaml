@@ -1,5 +1,7 @@
 id: sqj-2-5-later-relation-001
 rules: [SQJ-2.5]
+asserts:
+  SQJ-2.5: {checks: [error], note: "the ON condition must be a boolean expression over the named and earlier relations: E_NAME_NOT_FOUND"}
 model: sqj
 security_context: analyst.json
 query:

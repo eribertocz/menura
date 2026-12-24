@@ -1,5 +1,17 @@
 id: ctx-share-remove-dimension-001
 rules: [E4-8.1, E4-8.2, E4-8.3, E4-8.7, E4-3.16, E4-4.2, CTX-3.3, CTX-3.5, CTX-3a.3, E6-4.12, E6-4.14]
+asserts:
+  E4-8.1: {checks: [sql, rows], note: "the context base metric's components join the query's branches and B is output only if selected"}
+  E4-8.2: {checks: [sql, rows], note: "the context query has the base metric only, without order_by, limit or rankings, as the SQL shows"}
+  E4-8.3: {checks: [sql, rows], note: "share_of_total's context query drops the removed dimensions and keeps filters and date_range"}
+  E4-8.7: {checks: [sql, rows], note: "the Lookup attaches the context query's components, each result row matching at most one row, empty-input values otherwise"}
+  E4-3.16: {checks: [sql, rows], note: "the Lookup attaches the context value's components to each result row, as the SQL shows"}
+  E4-4.2: {checks: [sql, rows], note: "the context query's branch is a simple plan, generated as one aggregate query, as the SQL shows"}
+  CTX-3.3: {checks: [rows], note: "share_of_total removes dimensions from the grouping only, keeping query filters and row policies"}
+  CTX-3.5: {checks: [rows], note: "each modified metric is evaluated in its own context query and attached to the rows by the query keys"}
+  CTX-3a.3: {checks: [rows], note: "share_of_total divides the base at the row's grain by the base with the remove dimensions taken out, as a float"}
+  E6-4.12: {checks: [sql, rows], note: "joined Scan columns are prefixed by a short deterministic name of their join instance, as the SQL shows"}
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
 model: ctx-share
 security_context: analyst.json
 query:

@@ -1,5 +1,12 @@
 id: pln-audit-not-admitted-001
 rules: [CS-2.13, VS-1e, PLN-6, PLN-6.3, PLN-6.4, PLN-6.6]
+asserts:
+  CS-2.13: {checks: [audit], note: "the case is compiled with audit true and its audit record, without producer, equals the golden file"}
+  VS-1e: {checks: [audit], note: "compile with audit true is in the slice and emits the audit record"}
+  PLN-6: {checks: [audit], note: "the audit record holds the inputs, subject, outcome and decisions of the compilation"}
+  PLN-6.3: {checks: [audit], note: "the input hashes are the model hash and the SHA-256 of each canonical input document"}
+  PLN-6.4: {checks: [audit], note: "with the context not admitted, subject and security_fingerprint are null and the outcome holds the error codes"}
+  PLN-6.6: {checks: [audit], note: "for the compile error, row_policies is empty and decisions holds the entries of the stages completed before it"}
 model: slice
 security_context: not-json.json
 query:

@@ -1,5 +1,8 @@
 id: e5-inner-join-001
 rules: [E5-3.3, E5-3.3a]
+asserts:
+  E5-3.3: {checks: [sql, rows], note: "the left join becomes inner with orphan_keys evidence and no NULL key, as the SQL shows"}
+  E5-3.3a: {checks: [sql, rows], note: "the left join becomes inner only when every inner-join condition holds, as the SQL shows"}
 model: e5-inner-joins
 security_context: analyst.json
 query:

@@ -1,5 +1,9 @@
 id: sid-6-1-1-policy-order-001
 rules: [SID-6.1.1, SCY-5.1.5, E0C-79]
+asserts:
+  SID-6.1.1: {checks: [error, location], note: "E0C-79 at /semantic_model/0/datasets/1/custom_extensions/0/data: an id that is not a string is E0C-03 and one not matching SID-2.2 is E0C-79"}
+  SCY-5.1.5: {checks: [error, location], note: "the policy id is checked as SCY-5.1.5 states: E0C-79 at /semantic_model/0/datasets/1/custom_extensions/0/data"}
+  E0C-79: {checks: [error, location], note: "E0C-79 is the first error, its condition: an id is a string that does not match SID-2.2"}
 model: sid-6-1-1-policy-order-001
 expect:
   outcome: load_error

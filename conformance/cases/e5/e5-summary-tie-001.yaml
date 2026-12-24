@@ -1,5 +1,7 @@
 id: e5-summary-tie-001
 rules: [E5-4]
+asserts:
+  E5-4: {checks: [sql, rows, oracle], note: "two summaries with the same estimate are ordered by normalized name, the first one used"}
 model: e5-summary-tie
 security_context: analyst.json
 query:

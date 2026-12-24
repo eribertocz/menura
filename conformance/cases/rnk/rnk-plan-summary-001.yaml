@@ -1,5 +1,10 @@
 id: rnk-plan-summary-001
-rules: [RNK-5.5, RNK-6.4, RNK-6.6, PLN-4.8, E5-3.1a]
+rules: [RNK-5.5, RNK-6.4, RNK-6.6, PLN-4.8]
+asserts:
+  RNK-5.5: {checks: [explanation, sql], note: "the ranking changes no branch, so the summary is used as without it, recorded as E5-3.5"}
+  RNK-6.4: {checks: [sql, rows], note: "no E5 rewrite removes or moves the Rank or its Filter, as the SQL shows"}
+  RNK-6.6: {checks: [lineage], note: "the rank column's lineage is the union of the lineage of the outputs it reads"}
+  PLN-4.8: {checks: [lineage], note: "the branches behind each column decide its inputs: every branch for a dimension, its own for a metric"}
 model: win-plan-summary
 security_context: analyst.json
 query:

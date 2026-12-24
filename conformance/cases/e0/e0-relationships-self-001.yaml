@@ -1,5 +1,8 @@
 id: e0-relationships-self-001
 rules: [E0E-3.5, W0E-03]
+asserts:
+  E0E-3.5: {checks: [rows, warnings], note: "a self-relationship is allowed, takes part in no path and produces W0E-03"}
+  W0E-03: {checks: [warnings], note: "W0E-03 is among the warnings, its condition: self-relationship; not used in paths"}
 model: e0-relationships
 security_context: analyst.json
 query:

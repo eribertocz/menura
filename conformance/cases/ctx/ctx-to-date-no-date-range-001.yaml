@@ -1,5 +1,9 @@
 id: ctx-to-date-no-date-range-001
 rules: [E4-8.5, CTX-3a.4, CTX-3a.1]
+asserts:
+  E4-8.5: {checks: [sql_clickhouse, rows], note: "without a date_range the to-date value accumulates from the start of each period, as the rows show"}
+  CTX-3a.4: {checks: [rows], note: "without a date_range the rows are the base's rows and each modified value is computed from all data"}
+  CTX-3a.1: {checks: [rows], note: "period_to_date sums the base from the start of the grain period to each row's period, the date range only selecting rows"}
 model: ctx-to-date
 security_context: analyst.json
 query:

@@ -1,5 +1,10 @@
 id: e0-substages-extension-rejected-001
 rules: [E0-3.3, E0C-02, W0D-01, STG-3.4]
+asserts:
+  E0-3.3: {checks: [error, warnings], note: "E0.c fails with E0C-02, yet the model's own elements are still checked in E0.d, reporting W0D-01"}
+  E0C-02: {checks: [error], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
+  W0D-01: {checks: [warnings], note: "W0D-01 is among the warnings, its condition: a missing reference; the element is unusable (E0-4.1)"}
+  STG-3.4: {checks: [error, warnings], note: "E0 reports every problem in one pass, so the independent substage's warning comes with the error"}
 model: e0-substages-extension-rejected
 expect:
   outcome: load_error

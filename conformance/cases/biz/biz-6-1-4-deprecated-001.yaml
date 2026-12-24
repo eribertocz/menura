@@ -1,5 +1,8 @@
 id: biz-6-1-4-deprecated-001
 rules: [BIZ-6.1.4, BIZ-1.1]
+asserts:
+  BIZ-6.1.4: {checks: [document], note: "a deprecated certification adds no warning and makes nothing unusable"}
+  BIZ-1.1: {checks: [document], note: "the business entries leave every integrity check unchanged"}
 model: sid-biz-full
 expect:
   outcome: integrity_checks

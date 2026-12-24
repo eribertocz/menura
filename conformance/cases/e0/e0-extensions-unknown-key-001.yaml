@@ -1,5 +1,10 @@
 id: e0-extensions-unknown-key-001
 rules: [E0C-2.4, E0C-02, E0-4.1, E0-4.2]
+asserts:
+  E0C-2.4: {checks: [error], note: "a key that the extension's schema does not define inside data is the error E0C-02"}
+  E0C-02: {checks: [error], note: "E0C-02 is the first error, its condition: unknown key in an extension of ours"}
+  E0-4.1: {checks: [error], note: "a problem of an extension of ours has disposition reject: the model does not load"}
+  E0-4.2: {checks: [error], note: "a problem with the compiler's own extension construct rejects the model"}
 model: e0-extensions-unknown-key-001
 expect:
   outcome: load_error

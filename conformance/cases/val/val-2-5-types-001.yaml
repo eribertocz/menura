@@ -1,5 +1,8 @@
 id: val-2-5-types-001
 rules: [VAL-2.5, E0C-70]
+asserts:
+  VAL-2.5: {checks: [error, location], note: "from_time, valid_from and valid_to of different kinds are E0C-70 at /semantic_model/0/relationships/0/custom_extensions/0/data"}
+  E0C-70: {checks: [error, location], note: "E0C-70 is the first error, its condition: from_time, valid_from and valid_to are not all date, or not all timestamp with the same with_time_zone"}
 model: val-2-5-types-001
 expect:
   outcome: load_error

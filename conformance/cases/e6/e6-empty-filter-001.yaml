@@ -1,5 +1,7 @@
 id: e6-empty-filter-001
 rules: [E6-4.4]
+asserts:
+  E6-4.4: {checks: [sql_clickhouse], note: "every plan node is a named common table expression in plan order, as the SQL shows"}
 model: e0-metrics-development
 security_context: analyst.json
 query:

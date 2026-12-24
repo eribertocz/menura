@@ -1,5 +1,7 @@
 id: e0-metric-call-002
 rules: [E0F-2.6]
+asserts:
+  E0F-2.6: {checks: [rows, warnings], note: "the elements outside the subset are unusable (W0F-01) while the query of the usable metric runs"}
 model: e0-metric-call
 security_context: analyst.json
 query:

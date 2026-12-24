@@ -1,5 +1,9 @@
 id: val-2-7-coverage-001
 rules: [VAL-2.7, VAL-2.10, VAL-1.2]
+asserts:
+  VAL-2.7: {checks: [sql, rows], note: "a row covers a value from its valid_from up to its end, open-ended rows included, as the rows show"}
+  VAL-2.10: {checks: [sql, rows], note: "rows outside every version's coverage match nothing, as the rows show"}
+  VAL-1.2: {checks: [sql, rows], note: "the row ending at open_end covers every later value, as the rows show"}
 model: val-temporal
 security_context: analyst.json
 query:

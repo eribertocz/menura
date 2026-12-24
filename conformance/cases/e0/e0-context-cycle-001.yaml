@@ -1,5 +1,10 @@
 id: e0-context-cycle-001
 rules: [CTX-5.1.5, DER-5.1.4, E0G-5.1, E0C-34]
+asserts:
+  CTX-5.1.5: {checks: [error], note: "a cycle through derived and context metrics is E0C-34"}
+  DER-5.1.4: {checks: [error], note: "a cycle in the metric graph is E0C-34"}
+  E0G-5.1: {checks: [error], note: "a cycle in the metric dependency graph is E0C-34"}
+  E0C-34: {checks: [error], note: "E0C-34 is the first error, its condition: dependency cycle; the message lists the full cycle (a → b → a)"}
 model: e0-context-cycle-001
 expect:
   outcome: load_error

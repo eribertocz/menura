@@ -1,5 +1,9 @@
 id: val-2-18-unauthorized-valid-from-001
 rules: [VAL-2.18, E2-4.2, E2-4.8]
+asserts:
+  VAL-2.18: {checks: [error], note: "with valid_from unauthorized the temporal relationship is excluded: E_NO_PATH"}
+  E2-4.2: {checks: [error], note: "a temporal relationship whose population valid_from is restricted is not authorized, so there is no path: E_NO_PATH"}
+  E2-4.8: {checks: [error], note: "the authorized subgraph excludes what the user may not use, so the query fails with E_NO_PATH"}
 model: val-temporal-restricted
 security_context: analyst.json
 query:

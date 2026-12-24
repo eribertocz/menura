@@ -1,5 +1,22 @@
 id: win-plan-trailing-month-001
 rules: [WIN-4.1, WIN-4.2, WIN-4.9, PLN-4.4, WIN-5.1, WIN-5.4, WIN-6.1, WIN-6.2, WIN-6.3, WIN-7.1, WIN-7.2, WIN-7.3, E4-8.7, E6-4.11, E6-4.12, E6-4.14]
+asserts:
+  WIN-4.1: {checks: [sql, rows], note: "the period index counts whole periods at the grain, ISO weeks from Monday, as the SQL shows"}
+  WIN-4.2: {checks: [sql, rows], note: "the value at each period reads the source rows of the periods in its window, as the rows show"}
+  WIN-4.9: {checks: [sql, lineage], note: "periods and grain are model constants and the window adds no query value"}
+  PLN-4.4: {checks: [lineage], note: "model_inputs lists every model element the column derives from, transitively"}
+  WIN-5.1: {checks: [sql, rows], note: "the time key is the query dimension of the time_dimension at its grain, DATE_TRUNC counting in SQL"}
+  WIN-5.4: {checks: [sql, rows], note: "the trailing window's query grain equals its grain, so it compiles"}
+  WIN-6.1: {checks: [sql, rows], note: "the window metric is planned as a window query attached by a Lookup, as the SQL shows"}
+  WIN-6.2: {checks: [sql, rows], note: "the Window node repeats each row once per result period whose window contains it"}
+  WIN-6.3: {checks: [sql, rows], note: "the Window keys are the distinct non-NULL time keys of the result rows, before Sort and Limit"}
+  WIN-7.1: {checks: [sql, rows], note: "the Window node's SQL shape is fixed by the golden file, with its inputs in operand order"}
+  WIN-7.2: {checks: [sql, rows], note: "the window is computed with SQL window functions only under the WIN-7.2 conditions, as the SQL shows"}
+  WIN-7.3: {checks: [sql, rows], note: "the period index uses no setting-dependent function, as the SQL shows"}
+  E4-8.7: {checks: [sql, rows], note: "the Lookup attaches the context query's components, each result row matching at most one row, empty-input values otherwise"}
+  E6-4.11: {checks: [sql], note: "literals appear only for closed-set or validated values such as grains, LIMIT and keep, as the SQL shows"}
+  E6-4.12: {checks: [sql, rows], note: "joined Scan columns are prefixed by a short deterministic name of their join instance, as the SQL shows"}
+  E6-4.14: {checks: [sql, rows], note: "the SQL shape of the internal nodes is fixed by the golden file, as the SQL shows"}
 model: win-plan
 security_context: admin.json
 query:
