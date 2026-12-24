@@ -351,6 +351,9 @@
   ],
   "metrics": [
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 64,
@@ -363,6 +366,9 @@
       "reference": "STORE_COUNT"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "ai_context": {
         "source": {
           "model_hash": "4054a252c70983d961fa4939ba68174e13c3b693b16c5ae96f304e514de6eda9",

@@ -344,6 +344,9 @@
   ],
   "metrics": [
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 64,
@@ -356,6 +359,9 @@
       "reference": "SALE_COUNT"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 64,
@@ -367,6 +373,9 @@
       "reference": "TEAM_PER_QUANTITY"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "kind": "decimal",
@@ -379,6 +388,9 @@
       "reference": "TOTAL_AMOUNT"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 128,
@@ -391,6 +403,9 @@
       "reference": "TOTAL_QUANTITY"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "kind": "decimal",
@@ -404,6 +419,9 @@
       "reference": "TOTAL_REFUND"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "kind": "decimal",

@@ -258,6 +258,9 @@
   ],
   "metrics": [
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "derived",
       "logical_type": {
         "bits": 64,
@@ -270,6 +273,9 @@
       "reference": "AVERAGE_BILL"
     },
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "context",
       "logical_type": {
         "bits": 64,
@@ -282,6 +288,9 @@
       "reference": "AVERAGE_BILL_TRAILING"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 128,
@@ -295,6 +304,9 @@
       "reference": "BILLED"
     },
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "derived",
       "logical_type": {
         "bits": 128,
@@ -308,6 +320,9 @@
       "reference": "BILLED_BEFORE_PERIOD"
     },
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "context",
       "logical_type": {
         "bits": 128,
@@ -321,6 +336,9 @@
       "reference": "BILLED_RUNNING"
     },
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "context",
       "logical_type": {
         "bits": 128,
@@ -334,6 +352,9 @@
       "reference": "BILLED_TRAILING"
     },
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "context",
       "logical_type": {
         "bits": 64,
@@ -347,6 +368,9 @@
       "reference": "BUYERS_TRAILING"
     },
     {
+      "additivity": {
+        "kind": "non_additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 64,
@@ -360,6 +384,9 @@
       "reference": "BUYER_COUNT"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "kind": "base",
       "logical_type": {
         "bits": 64,

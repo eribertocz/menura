@@ -326,6 +326,9 @@
   ],
   "metrics": [
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "business": {
         "unit": {
           "ucum": "{orders}"
@@ -345,6 +348,9 @@
       "reference": "ORDER_COUNT"
     },
     {
+      "additivity": {
+        "kind": "additive"
+      },
       "ai_context": {
         "source": {
           "model_hash": "12888d478b1f0f8cf32da39b18f5c485b71140cec690e85da9fd1620d5d7734e",
