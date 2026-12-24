@@ -63,6 +63,7 @@ jobs:
   # The Linux x86_64 wheel, which every other wheel waits for (CI-6.3). It runs when the `changes`
   # job fails, so a failed decision never skips a check.
   python-wheels-linux-x86_64:
+    # enforces: ARC-6.3
     name: python-wheels (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
@@ -122,6 +123,7 @@ jobs:
   # (CI-6.3). On a text-only pull request that job passes with its work skipped, so these run too
   # and report their own check names, with their work skipped (CI-6.2).
   python-wheels:
+    # enforces: ARC-6.3
     name: python-wheels (${{ matrix.platform }})
     # CI-6.3: on a text-only pull request every step skips its work, so the job takes a Linux
     # runner instead of a macOS or Windows one; the check name keeps the platform.

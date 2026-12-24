@@ -45,6 +45,57 @@ class ScopeTest(unittest.TestCase):
         self.assertFalse(check_scope.in_scope("AGENTS.md.bak", SCOPE))
 
 
+CONTRACT_PATHS = """\
+# <branch> <path>, owned by the maintainer (WF-6.3a)
+issue-9-member spec/contracts/schemas/plan.schema.json
+issue-9-member spec/contracts/examples/plan.json
+issue-8-other spec/contracts/schemas/query.schema.json
+"""
+
+
+class ContractPathsTest(unittest.TestCase):
+    """WF-6.3a."""
+
+    def test_wf_6_3a_reads_the_paths_listed_for_the_branch_only(self):
+        self.assertEqual(
+            check_scope.read_contract_paths(CONTRACT_PATHS, "issue-9-member"),
+            ["spec/contracts/schemas/plan.schema.json", "spec/contracts/examples/plan.json"],
+        )
+
+    def test_wf_6_3a_listed_path_is_allowed_on_its_issue_branch(self):
+        allowed = check_scope.read_contract_paths(CONTRACT_PATHS, "issue-9-member")
+        changed = ["spec/contracts/schemas/plan.schema.json", "spec/contracts/examples/plan.json", "crates/a.rs"]
+        self.assertEqual(check_scope.find_violations("issue-9-member", changed, SCOPE, allowed), [])
+
+    def test_wf_6_3a_unlisted_specification_path_is_refused(self):
+        allowed = check_scope.read_contract_paths(CONTRACT_PATHS, "issue-9-member")
+        violations = check_scope.find_violations(
+            "issue-9-member", ["spec/contracts/schemas/plan.schema.json", "spec/INDEX.md"], SCOPE, allowed
+        )
+        self.assertEqual(violations, ["spec/INDEX.md: inside the specification scope, not allowed on an issue- branch"])
+
+    def test_wf_6_3a_a_line_for_another_branch_is_ignored(self):
+        allowed = check_scope.read_contract_paths(CONTRACT_PATHS, "issue-9-member")
+        violations = check_scope.find_violations(
+            "issue-9-member", ["spec/contracts/schemas/query.schema.json"], SCOPE, allowed
+        )
+        self.assertEqual(len(violations), 1)
+
+    def test_wf_6_3a_a_path_outside_the_specification_scope_is_unaffected(self):
+        allowed = check_scope.read_contract_paths(CONTRACT_PATHS + "issue-9-member crates/b.rs\n", "issue-9-member")
+        self.assertEqual(check_scope.find_violations("issue-9-member", ["crates/b.rs", "scripts/x.py"], SCOPE, allowed), [])
+
+    def test_wf_6_3a_a_missing_file_allows_nothing(self):
+        self.assertEqual(check_scope.read_contract_paths("", "issue-9-member"), [])
+        self.assertEqual(
+            len(check_scope.find_violations("issue-9-member", ["spec/contracts/examples/plan.json"], SCOPE)), 1
+        )
+
+    def test_wf_6_3a_the_listed_paths_never_widen_a_spec_branch(self):
+        allowed = check_scope.read_contract_paths("spec/topic crates/a.rs\n", "spec/topic")
+        self.assertEqual(len(check_scope.find_violations("spec/topic", ["crates/a.rs"], SCOPE, allowed)), 1)
+
+
 class CoAuthorTest(unittest.TestCase):
     """WF-6.4."""
 

@@ -23,6 +23,21 @@ case, `-` and `.` written `_` (CS-2.6a): a Rust `fn` under `#[test]`, or a Pytho
 listed in `spec/coverage-exempt.txt` with a reason is covered (CS-2.6b); a listed ID that the index
 does not define, or a line without a reason, fails the check.
 
+Gate of the 1.8.0 coverage rules (CS-2.6h). Once `spec/review-only.txt` exists:
+
+- a process rule is covered only by a row of CI-1 or CI-2 whose `Enforces` column names it, when
+  every job of its check has the declaration line `# enforces: …` listing the same items, a range
+  counting each rule ID of it that `spec/INDEX.md` defines; or by a line of `spec/review-only.txt`,
+  `<rule ID> <checker> <reason>`, whose checker is `review-pr` (an item of the skill must name the
+  rule ID), `maintainer` or `specification-session` (CS-2.6c). A process rule listed in
+  `spec/coverage-exempt.txt` fails, and is not covered by that line;
+- each line of `spec/coverage-exempt.txt` is written `<rule ID> "<clause>" <reason>`, and fails when
+  the clause is not found, word for word, in the text of the rule in its file (CS-2.6f).
+
+Before the file exists, the rules above it apply unchanged, and the findings of CS-2.6c and CS-2.6f
+are reported, never failing. Both ways, the number of process rules covered by CI and by review,
+per checker, is reported.
+
 Usage: python3 scripts/ci/check_rule_coverage.py [repository-root]
 Requires PyYAML.
 """
@@ -31,6 +46,13 @@ import re
 import sys
 
 import yaml
+
+# `python3 -I` leaves the script's directory off the import path; the catalogue check, which reads
+# the rows of CI-1 and CI-2 and the declaration lines of the workflows, is its neighbor (CI-3.5: both
+# copies come from the same commit).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import check_catalogue  # noqa: E402
 
 # CS-2.6d: the label that opens each prefix list of spec/README.md Conventions, in the order a
 # rule is classified. The list is the parenthesis that follows its label.
@@ -49,6 +71,14 @@ NUMBERED_AREA_PREFIX = re.compile(r"[A-Z]+-\d+")
 AREA_PREFIX = re.compile(r"[A-Z]{2,}")
 LETTER_PREFIX = re.compile(r"[A-Z]")
 
+# CS-2.6h: the file whose existence binds CS-2.6c and CS-2.6f.
+GATE_FILE = pathlib.Path("spec") / "review-only.txt"
+REVIEW_CHECKERS = ("review-pr", "maintainer", "specification-session")
+REVIEW_SKILL_CHECKER = "review-pr"
+# CS-2.6f: `<rule ID> "<clause>" <reason>`.
+EXEMPTION_LINE = re.compile(r'^(\S+)\s+"([^"]+)"\s+(\S.*)$')
+INDEX_LINE = re.compile(r"^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|\s*(\d+)\s*\|\s*rule\s*\|\s*([^|\s]+)\s*\|\s*$")
+DECLARED_RANGE = re.compile(r"^([A-Z]{1,4})(\d+)([a-z]?)–(?:\1)?(\d+)([a-z]?)$")
 INDEX_RULE = re.compile(r"^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|[^|]*\|\s*rule\s*\|\s*([^|\s]+)\s*\|\s*$")
 INDEX_ROOT = "spec/"
 RULE_TOKEN = re.compile(
@@ -346,6 +376,195 @@ def blocking(findings, rules, scope):
     return [(kind, rule) for kind, rule in findings if rule in selected or kind == "unclassified"]
 
 
+def index_lines(index_text):
+    """The `(file, line number)` where `spec/INDEX.md` places each rule ID, its first entry."""
+    places = {}
+    for line in index_text.splitlines():
+        match = INDEX_LINE.match(line)
+        if match and match.group(3) not in places:
+            places[match.group(3)] = (INDEX_ROOT + match.group(1), int(match.group(2)))
+    return places
+
+
+def declared_rules(item, defined):
+    """The rule IDs a declared item counts (CS-2.6c): a range such as `R8–R14` counts each rule
+    ID of it that the index defines; any other item counts itself."""
+    match = DECLARED_RANGE.match(item)
+    return expand_range(*match.groups()) & defined if match else {item}
+
+
+def ci_covered(enforces, workflows, defined):
+    """The rule IDs covered by a CI check (CS-2.6c (a)): those of a row of CI-1 or CI-2 whose
+    check has at least one job, every job of it declaring exactly the row's items."""
+    pull_request_enforces, scheduled_enforces = enforces
+    jobs = {}
+    for workflow, job, _ in check_catalogue.expected_declarations(enforces, workflows):
+        key = (workflow.runs_on_pull_requests, job.check if workflow.runs_on_pull_requests else workflow.name)
+        jobs.setdefault(key, []).append(job)
+    rows = [((True, check), items) for check, items in pull_request_enforces.items()]
+    rows += [((False, name), items) for name, items in scheduled_enforces.items()]
+    covered = set()
+    for key, items in rows:
+        if jobs.get(key) and all(job.declaration == items for job in jobs[key]):
+            covered.update(rule for item in items for rule in declared_rules(item, defined))
+    return covered
+
+
+def review_entries(review_text):
+    """The lines of `spec/review-only.txt` as `(rule, checker, reason)`, in file order; `#` lines
+    and blanks are ignored, and a missing field is empty."""
+    entries = []
+    for line in review_text.splitlines():
+        fields = line.split(maxsplit=2)
+        if fields and not fields[0].startswith("#"):
+            fields += [""] * (3 - len(fields))
+            entries.append((fields[0], fields[1], fields[2].strip()))
+    return entries
+
+
+def review_problems(entries, rules, skill_citations):
+    """`(rule, problem)` of each line of `spec/review-only.txt` that names a rule the index does
+    not define, a checker that is not one of REVIEW_CHECKERS, no reason, or the checker
+    `review-pr` when no item of the skill names the rule ID (CS-2.6c)."""
+    defined = {rule for _, rule in rules}
+    problems = []
+    for rule, checker, reason in entries:
+        if rule not in defined:
+            problems.append((rule, "spec/INDEX.md does not define it"))
+        elif checker not in REVIEW_CHECKERS:
+            problems.append((rule, f"checker `{checker}` is none of {', '.join(REVIEW_CHECKERS)}"))
+        elif not reason:
+            problems.append((rule, "the line gives no reason"))
+        elif checker == REVIEW_SKILL_CHECKER and rule not in skill_citations:
+            problems.append((rule, "no item of the review-pr skill names it"))
+    return problems
+
+
+def review_covered(entries, problems):
+    """`(rule, checker)` of each line of `spec/review-only.txt` without a problem (CS-2.6c (b))."""
+    failing = {rule for rule, _ in problems}
+    return {(rule, checker) for rule, checker, _ in entries if rule not in failing}
+
+
+def exemption_problems(exempt_text, places, file_texts):
+    """`(rule, problem)` of each line of `spec/coverage-exempt.txt` not written `<rule ID>
+    "<clause>" <reason>`, or whose clause is not found word for word in the text of its rule
+    (CS-2.6f). A rule the index does not place is left to `invalid_exemptions`."""
+    problems = []
+    for line in exempt_text.splitlines():
+        fields = line.split(maxsplit=1)
+        if not fields or fields[0].startswith("#"):
+            continue
+        match = EXEMPTION_LINE.match(line.strip())
+        if not match:
+            problems.append((fields[0], 'the line is not written <rule ID> "<clause>" <reason>'))
+        elif match.group(1) in places and not clause_found(match.group(2), match.group(1), places, file_texts):
+            problems.append((match.group(1), f'the clause "{match.group(2)}" is not in the text of the rule'))
+    return problems
+
+
+def clause_found(clause, rule, places, file_texts):
+    """Whether `clause`, its spaces collapsed, is part of the text of `rule` in its file."""
+    file, number = places[rule]
+    return " ".join(clause.split()) in rule_text(file_texts(file), number)
+
+
+def rule_text(file_text, number):
+    """The text of the rule that starts on line `number` of a specification file: that line and
+    the indented lines that continue it, spaces collapsed."""
+    lines = file_text.splitlines()[number - 1:]
+    kept = lines[:1]
+    for line in lines[1:]:
+        if not line.strip() or not line[0].isspace():
+            break
+        kept.append(line)
+    return " ".join(" ".join(kept).split())
+
+
+def exempt_process_rules(exempt, classes):
+    """The process rules listed in `spec/coverage-exempt.txt`, which CS-2.6c forbids."""
+    return [rule for rule, _ in exempt if classify(rule, classes) == "process"]
+
+
+def review_counts(process_rules, ci, review):
+    """The number of process rules covered by CI, and by review per checker (CS-2.6c)."""
+    by_checker = {checker: len({rule for rule, name in review if name == checker} & process_rules)
+                  for checker in REVIEW_CHECKERS}
+    return len(ci & process_rules), by_checker
+
+
+def declared_coverage(root, rules, classes, exempt_text, review_text):
+    """The coverage of process rules under CS-2.6c and the problems of CS-2.6c and CS-2.6f.
+
+    Returns `(citations, exempt, problems, counts)`: the process citations of CI checks and of
+    review, the exemptions without the process rules they may not list, the `(code, rule,
+    problem)` findings, and the counts of `review_counts`.
+    """
+    defined = {rule for _, rule in rules}
+    specification = (root / check_catalogue.SPECIFICATION).read_text(encoding="utf-8")
+    workflows = check_catalogue.read_workflows(root / check_catalogue.WORKFLOWS)
+    ci = ci_covered(check_catalogue.catalogue_enforces(specification), workflows, defined)
+    skill = root / ".claude" / "skills" / "review-pr" / "SKILL.md"
+    skill_citations = cited_in_text(skill.read_text(encoding="utf-8")) if skill.is_file() else set()
+    entries = review_entries(review_text)
+    review_failures = review_problems(entries, rules, skill_citations)
+    review = review_covered(entries, review_failures)
+    problems = [("CS-2.6c", rule, problem) for rule, problem in review_failures]
+    exempt = exempt_rules(exempt_text)
+    forbidden = exempt_process_rules(exempt, classes)
+    problems += [("CS-2.6c", rule, "a process rule is listed in spec/coverage-exempt.txt") for rule in forbidden]
+    index_text = (root / "spec" / "INDEX.md").read_text(encoding="utf-8")
+    problems += [
+        ("CS-2.6f", rule, problem)
+        for rule, problem in exemption_problems(exempt_text, index_lines(index_text), file_reader(root))
+    ]
+    process_rules = {rule for rule in defined if classify(rule, classes) == "process"}
+    citations = ci | {rule for rule, _ in review}
+    kept = [(rule, reason) for rule, reason in exempt if rule not in forbidden]
+    return citations, kept, problems, review_counts(process_rules, ci, review)
+
+
+def file_reader(root):
+    """A reader of the UTF-8 text of repository files by path, each read once."""
+    texts = {}
+
+    def read(path):
+        if path not in texts:
+            texts[path] = (root / path).read_text(encoding="utf-8")
+        return texts[path]
+
+    return read
+
+
+def report_transition(findings, problems):
+    """Before the gate of CS-2.6h: prints the findings of CS-2.6c and CS-2.6f as reports that
+    never fail the check, then their number."""
+    prefix = f"report (CS-2.6h, until {GATE_FILE} exists)"
+    uncovered_process = [rule for kind, rule in findings if kind == "process"]
+    for rule in uncovered_process:
+        print(f"{prefix}: {rule}: process rule without a declared CI check or a line of {GATE_FILE} (CS-2.6c)")
+    for code, rule, problem in problems:
+        print(f"{prefix}: {rule}: {problem} ({code})")
+    print(
+        f"::notice title=rule-coverage::CS-2.6h: {len(uncovered_process)} process rules uncovered under "
+        f"CS-2.6c and {len(problems)} other findings of CS-2.6c and CS-2.6f reported, none failing "
+        f"until {GATE_FILE} exists"
+    )
+
+
+def report_problems(problems):
+    """From the gate of CS-2.6h: prints the findings of CS-2.6c and CS-2.6f, which fail."""
+    for code, rule, problem in problems:
+        print(f"::error title=rule-coverage::{code}: {rule}: {problem}")
+
+
+def report_counts(counts):
+    """Prints the number of process rules covered by CI, and by review per checker (CS-2.6c)."""
+    ci, by_checker = counts
+    review = ", ".join(f"{count} by {checker}" for checker, count in by_checker.items())
+    print(f"::notice title=rule-coverage::CS-2.6c: {ci} process rules covered by CI, {sum(by_checker.values())} by review ({review})")
+
+
 def read_texts(paths):
     """The UTF-8 text of each path, sorted by path."""
     return [path.read_text(encoding="utf-8") for path in sorted(paths)]
@@ -397,6 +616,24 @@ def test_citations(root):
     return cited_in_tests(names)
 
 
+def report_input_errors(scope, rules, exempt):
+    """Prints the scope entries the index does not resolve (CS-2.6) and the invalid exemptions
+    (CS-2.6b); returns whether there is any."""
+    unknown_files = unknown_scope_files(scope, rules)
+    for path in unknown_files:
+        print(f"::error title=rule-coverage::CS-2.6: scope entry `{path}` names no file of spec/INDEX.md")
+    unknown_rules = unknown_scope_rules(scope, rules)
+    for path, rule in unknown_rules:
+        print(
+            f"::error title=rule-coverage::CS-2.6: scope entry `{path}` lists `{rule}`, "
+            "which spec/INDEX.md does not define in that file"
+        )
+    exemptions = invalid_exemptions(exempt, rules)
+    for rule, problem in exemptions:
+        print(f"::error title=rule-coverage::CS-2.6b: exemption `{rule}`: {problem}")
+    return bool(unknown_files or unknown_rules or exemptions)
+
+
 def main():
     root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     rules = index_rules((root / "spec" / "INDEX.md").read_text(encoding="utf-8"))
@@ -407,23 +644,33 @@ def main():
         sys.exit(1)
     scope = scope_files((root / "spec" / "coverage-scope.txt").read_text(encoding="utf-8"))
     exempt_path = root / "spec" / "coverage-exempt.txt"
-    exempt = exempt_rules(exempt_path.read_text(encoding="utf-8")) if exempt_path.is_file() else []
+    exempt_text = exempt_path.read_text(encoding="utf-8") if exempt_path.is_file() else ""
+    exempt = exempt_rules(exempt_text)
+    gated = (root / GATE_FILE).is_file()
+    review_text = (root / GATE_FILE).read_text(encoding="utf-8") if gated else ""
     tests = test_citations(root)
-    findings = uncovered(rules, classes, *citations(root), tests, exempt)
+    case_citations, process_citations = citations(root)
+    try:
+        declared, declared_exempt, problems, counts = declared_coverage(root, rules, classes, exempt_text, review_text)
+    except (check_catalogue.CatalogueError, OSError) as error:
+        print(f"::{'error' if gated else 'notice'} title=rule-coverage::CS-2.6c: {error}")
+        if gated:
+            sys.exit(1)
+        declared, declared_exempt, problems, counts = set(), exempt, [], (0, dict.fromkeys(REVIEW_CHECKERS, 0))
+    declared_findings = uncovered(rules, classes, case_citations, declared, tests, declared_exempt)
+    if gated:
+        exempt = declared_exempt
+        findings = declared_findings
+    else:
+        findings = uncovered(rules, classes, case_citations, process_citations, tests, exempt)
     failing = blocking(findings, rules, scope)
     report(findings, set(failing))
-    unknown_files = unknown_scope_files(scope, rules)
-    for path in unknown_files:
-        print(f"::error title=rule-coverage::CS-2.6: scope entry `{path}` names no file of spec/INDEX.md")
-    unknown_rules = unknown_scope_rules(scope, rules)
-    for path, rule in unknown_rules:
-        print(
-            f"::error title=rule-coverage::CS-2.6: scope entry `{path}` lists `{rule}`, "
-            "which spec/INDEX.md does not define in that file"
-        )
-    problems = invalid_exemptions(exempt, rules)
-    for rule, problem in problems:
-        print(f"::error title=rule-coverage::CS-2.6b: exemption `{rule}`: {problem}")
+    if gated:
+        report_problems(problems)
+    else:
+        report_transition(declared_findings, problems)
+    report_counts(counts)
+    input_errors = report_input_errors(scope, rules, exempt)
     by_test, by_exemption = coverage_counts(rules, classes, tests, exempt)
     print(
         f"::notice title=rule-coverage::{by_test} rule IDs covered by tests (CS-2.6a), "
@@ -435,7 +682,8 @@ def main():
         f"{len(failing)} failing the check ({len(scope)} scope entries, "
         f"{len(scope_rules(scope, rules))} rule IDs)"
     )
-    sys.exit(1 if failing or unknown_files or unknown_rules or problems else 0)
+    gate_failures = problems if gated else []
+    sys.exit(1 if failing or input_errors or gate_failures else 0)
 
 
 if __name__ == "__main__":

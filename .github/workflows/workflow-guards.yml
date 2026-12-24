@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   scope:
+    # enforces: WF-6.3
     name: scope
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -60,6 +61,7 @@ jobs:
         run: python3 -I "$GUARD" "$BRANCH" "$BASE_SHA" "$HEAD_SHA"
 
   co-author:
+    # enforces: WF-6.4
     name: co-author
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -95,6 +97,7 @@ jobs:
         run: python3 -I "$GUARD" "$BASE_SHA" "$HEAD_SHA"
 
   issue-label:
+    # enforces: WF-6.5
     name: issue-label
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -127,6 +130,7 @@ jobs:
         run: python3 -I "$GUARD"
 
   language:
+    # enforces: WF-9.3
     name: language
     runs-on: ubuntu-latest
     timeout-minutes: 5
