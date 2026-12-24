@@ -3,6 +3,7 @@
 //! `Aggregate` that recomposes each component with its own function (E4-7.1). The metric's
 //! expression is evaluated last, over the recomposed components, like every metric (E4-5.0c).
 
+mod joined;
 mod recompose;
 mod rule;
 mod time;
@@ -23,7 +24,8 @@ use crate::query_filter::{RangeShift, query_predicate};
 use crate::rows::{BranchSource, RowsRequest, branch_rows};
 use crate::typing::typed_column;
 
-pub(crate) use rule::over_type;
+pub(crate) use joined::{JoinedSemiAdditive, joined_semi_additive_plan};
+pub(crate) use rule::{over_type, snapshot_fields};
 
 /// A semi-additive branch to plan, with its keys and components over its home `Scan`.
 pub(crate) struct SemiAdditiveBranch<'input> {

@@ -7,6 +7,7 @@ mod branch;
 mod conditions;
 mod rules;
 mod shared;
+mod special;
 mod summaries;
 
 use menura_model::explanation::ExplanationEntry;

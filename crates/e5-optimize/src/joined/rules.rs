@@ -131,6 +131,9 @@ impl<'input> Rewrites<'input> {
             }
             let aggregate = branch.plan(&self.shared.base);
             add_operation_reads(aggregate.operation(), &mut reads);
+            if let Some(special) = &branch.special {
+                special.add_reads(&mut reads);
+            }
             if let Some(deduplication) = &branch.deduplication {
                 for expression in &deduplication.group {
                     add_expression_reads(expression, &mut reads);
@@ -312,7 +315,7 @@ impl<'input> Rewrites<'input> {
             .branches
             .iter()
             .enumerate()
-            .filter(|(_, branch)| branch.deduplication.is_none())
+            .filter(|(_, branch)| branch.deduplication.is_none() && branch.special.is_none())
             .map(|(index, _)| index)
             .collect();
         let [first, rest @ ..] = merged.as_slice() else {
@@ -350,6 +353,9 @@ impl<'input> Rewrites<'input> {
             let Some(branch) = self.branches.get(index) else {
                 continue;
             };
+            if branch.special.is_some() {
+                continue;
+            }
             let (chosen, records) = select_summary(branch, &self.shared, self.context, &prefixes);
             for record in records {
                 self.record_summary(record);

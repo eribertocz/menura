@@ -46,6 +46,7 @@ struct SharedExpressions<'expressions> {
     keys: &'expressions [NamedExpression],
     computed: Option<&'expressions ComputedDimensions>,
     components: &'expressions [Vec<AggregateComponent>],
+    fields: &'expressions [NormalizedName],
     predicate: Option<&'expressions Expression>,
     conditions: &'expressions [Option<Expression>],
 }
@@ -73,6 +74,7 @@ impl SharedExpressions<'_> {
         for component in self.components.iter().flatten() {
             read_fields(&component_expression(component), &mut read);
         }
+        read.extend(self.fields.iter().cloned());
         if let Some(expression) = self.predicate {
             read_fields(expression, &mut read);
         }
@@ -84,11 +86,12 @@ impl SharedExpressions<'_> {
 }
 
 impl JoinedRows<'_> {
-    /// The shared rows, which read every column the keys, `components`, the `WHERE` filter,
-    /// the `ON` conditions and the row policies need.
+    /// The shared rows, which read every column the keys, `components`, the plan columns
+    /// `fields`, the `WHERE` filter, the `ON` conditions and the row policies need.
     pub(super) fn shared(
         &self,
         components: &[Vec<AggregateComponent>],
+        fields: &[NormalizedName],
     ) -> Result<SharedRows, PlanError> {
         let (keys, computed) = self.keys()?;
         let predicate = self.predicate()?;
@@ -105,6 +108,7 @@ impl JoinedRows<'_> {
             keys: &keys,
             computed: computed.as_ref(),
             components,
+            fields,
             predicate: predicate.as_ref().map(|(expression, _)| expression),
             conditions: &conditions,
         };

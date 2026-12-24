@@ -1,0 +1,20 @@
+id: sqj-3-6-semi-additive-join-001
+rules: [SQJ-3.6, SQJ-4.8, SQJ-5.8, SQJ-8.3]
+asserts:
+  SQJ-3.6: {checks: [outcome, rows], note: "last and first balances per account, joined left to the account on the one side, are admitted and equal the wide-table result"}
+  SQJ-4.8: {checks: [sql, rows], note: "the instance has its plain branch, then one branch per semi-additive metric by name, all over the same joined rows"}
+  SQJ-5.8: {checks: [sql, rows], note: "over and entity are read from the deduplicated rows of the measured instance and the periods with data are those after the joins"}
+  SQJ-8.3: {checks: [sql, sql_clickhouse, rows], note: "Snapshot, Population and Periods are generated over the joined rows on DuckDB and ClickHouse"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT a.region, AGG(b.total_balance) AS total, AGG(b.last_balance) AS last, AGG(b.first_balance) AS first FROM sqj_special.balances AS b LEFT JOIN sqj_special.accounts AS a ON b.account_id = a.account_id GROUP BY a.region ORDER BY a.region"
+expect:
+  outcome: "plan"
+  sql: "sqj-3-6-semi-additive-join-001.sql"
+  sql_clickhouse: "sqj-3-6-semi-additive-join-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-3-6-semi-additive-join-001.csv"

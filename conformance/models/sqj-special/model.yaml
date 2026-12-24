@@ -1,0 +1,174 @@
+version: "0.1.1"
+semantic_model:
+  - name: sqj_special
+    description: 'Semi-additive, context and window metrics in SQL-form queries with a join (SQJ-3.4, SQJ-3.6, SQJ-4.8, SQJ-5.8, SQJ-5.9): monthly balances of accounts with their holders, and orders with their lines and a calendar'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
+    datasets:
+      - name: balances
+        source: shop.balances
+        primary_key: [account_id, period]
+        fields:
+          - name: account_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: account_id}]}
+          - name: period
+            expression: {dialects: [{dialect: ANSI_SQL, expression: period}]}
+            dimension: {is_time: true}
+          - name: balance
+            expression: {dialects: [{dialect: ANSI_SQL, expression: balance}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: accounts
+        source: shop.accounts
+        primary_key: [account_id]
+        fields:
+          - name: account_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: account_id}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: region}]}
+          - name: branch
+            expression: {dialects: [{dialect: ANSI_SQL, expression: branch}]}
+          - name: opened
+            expression: {dialects: [{dialect: ANSI_SQL, expression: opened}]}
+            dimension: {is_time: true}
+          - name: closed
+            expression: {dialects: [{dialect: ANSI_SQL, expression: closed}]}
+            dimension: {is_time: true}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}, "populations": [{"name": "open_accounts", "mode": "validity", "entity": ["account_id"], "valid_from": "opened", "valid_to": "closed", "partial_period": "any_day"}]}'
+      - name: holders
+        source: shop.holders
+        primary_key: [account_id, holder]
+        fields:
+          - name: account_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: account_id}]}
+          - name: holder
+            expression: {dialects: [{dialect: ANSI_SQL, expression: holder}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: orders
+        source: shop.orders
+        primary_key: [order_id]
+        fields:
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
+          - name: account_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: account_id}]}
+          - name: order_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_date}]}
+            dimension: {is_time: true}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: lines
+        source: shop.lines
+        primary_key: [line_id]
+        fields:
+          - name: line_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: line_id}]}
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
+          - name: quantity
+            expression: {dialects: [{dialect: ANSI_SQL, expression: quantity}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: calendar
+        source: shop.calendar
+        primary_key: [day]
+        fields:
+          - name: day
+            expression: {dialects: [{dialect: ANSI_SQL, expression: day}]}
+            dimension: {is_time: true}
+          - name: holiday
+            expression: {dialects: [{dialect: ANSI_SQL, expression: holiday}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+    relationships:
+      - name: balances_accounts
+        from: balances
+        to: accounts
+        from_columns: [account_id]
+        to_columns: [account_id]
+      - name: holders_accounts
+        from: holders
+        to: accounts
+        from_columns: [account_id]
+        to_columns: [account_id]
+      - name: orders_accounts
+        from: orders
+        to: accounts
+        from_columns: [account_id]
+        to_columns: [account_id]
+      - name: orders_calendar
+        from: orders
+        to: calendar
+        from_columns: [order_date]
+        to_columns: [day]
+      - name: lines_orders
+        from: lines
+        to: orders
+        from_columns: [order_id]
+        to_columns: [order_id]
+    metrics:
+      - name: total_balance
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(balances.balance)'}]}
+      - name: last_balance
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(balances.balance)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "additivity": {"type": "semi_additive", "over": "balances.period", "entity": ["balances.account_id"], "aggregation": "last", "selection": "global_period", "snapshot_grain": "month", "population": "open_accounts", "missing": "exclude", "unexpected": "exclude", "nulls": "keep"}}'
+      - name: first_balance
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(balances.balance)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "additivity": {"type": "semi_additive", "over": "balances.period", "entity": ["balances.account_id"], "aggregation": "first", "selection": "per_entity", "snapshot_grain": "month", "population": "open_accounts", "missing": "exclude", "unexpected": "exclude", "nulls": "keep"}}'
+      - name: carried_balance
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(balances.balance)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "additivity": {"type": "semi_additive", "over": "balances.period", "entity": ["balances.account_id"], "aggregation": "last", "selection": "global_period", "snapshot_grain": "month", "population": "open_accounts", "missing": "carry_forward", "max_carry_forward": 2, "on_stale": "exclude", "unexpected": "exclude", "nulls": "keep"}}'
+      - name: branch_peak
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(balances.balance)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "additivity": {"type": "semi_additive", "over": "accounts.branch", "entity": ["balances.account_id"], "aggregation": "max", "nulls": "keep"}}'
+      - name: sales
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(orders.amount)'}]}
+      - name: sales_share_in_region
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "sales", "modifier": {"type": "share_of_total", "remove": ["accounts.branch"]}}}'
+      - name: sales_share_of_all
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "sales", "modifier": {"type": "share_of_total", "remove": "all"}}}'
+      - name: sales_prior_month
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "sales", "modifier": {"type": "prior_period", "time_dimension": "calendar.day", "grain": "month", "offset": 1}}}'
+      - name: sales_ytd
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "sales", "modifier": {"type": "period_to_date", "time_dimension": "orders.order_date", "grain": "year"}}}'
+      - name: sales_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "sales", "time_dimension": "orders.order_date", "type": "trailing", "periods": 2, "grain": "month"}}'
+      - name: sales_running
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(sales)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "sales", "time_dimension": "calendar.day", "type": "cumulative"}}'

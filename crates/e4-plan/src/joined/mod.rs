@@ -8,6 +8,7 @@ pub(crate) mod explanation;
 mod names;
 mod policies;
 mod rows;
+mod semi_additive;
 
 use menura_model::internal_model::Dataset;
 use menura_representations::bound_query::{BoundJoins, BoundQuery};
@@ -66,11 +67,19 @@ pub(crate) fn joined_rows(
         sources,
         filters: &filters,
     };
-    let shared = rows.shared(&components)?;
+    let snapshot_reads = semi_additive::snapshot_reads(branches, metrics, &columns, sources)?;
+    let shared = rows.shared(&components, &snapshot_reads)?;
     let mut plans = Vec::new();
     for (branch, components) in branches.as_slice().iter().zip(components) {
-        plans.push(branch_plan(branch, &shared, components, &columns, sources)?);
+        let inputs = BranchInputs {
+            branch,
+            shared: &shared,
+            components,
+            metrics,
+        };
+        plans.push(branch_plan(&inputs, &rows, sources)?);
     }
+    semi_additive::check_split_snapshots(query, joins, branches, metrics, sources)?;
     match plans.len() {
         0 => Err(slice::no_branch()),
         1 => plans.pop().ok_or_else(slice::no_branch),
@@ -78,26 +87,57 @@ pub(crate) fn joined_rows(
     }
 }
 
-/// The plan of `branch` over the `shared` rows, up to its `Aggregate`: for a measured instance,
-/// `Deduplicate` by the dimension keys and its identity, then the `Aggregate` of its
-/// `components`; for the key branch, the `Aggregate` of the keys alone (SQJ-5.1).
-fn branch_plan(
-    branch: &Branch,
-    shared: &SharedRows,
+/// One branch to plan over the shared rows.
+struct BranchInputs<'input> {
+    branch: &'input Branch,
+    shared: &'input SharedRows,
     components: Vec<AggregateComponent>,
-    columns: &RelationColumns,
+    metrics: &'input [PlannedMetric<'input>],
+}
+
+/// The plan of the branch of `inputs` over its shared rows, up to its `Aggregate`: for a
+/// measured instance, `Deduplicate` by the dimension keys and its identity, then the
+/// `Aggregate` of its components, or for a semi-additive branch the nodes of E4-7 (SQJ-5.8);
+/// for the key branch, the `Aggregate` of the keys alone (SQJ-5.1).
+fn branch_plan(
+    inputs: &BranchInputs<'_>,
+    rows: &JoinedRows<'_>,
     sources: &RowSources<'_>,
 ) -> Result<PlanNode, PlanError> {
+    let BranchInputs {
+        branch,
+        shared,
+        metrics,
+        ..
+    } = *inputs;
+    let components = inputs.components.clone();
     let home = slice::home_dataset(branch, sources.model)?;
     let origin = Origin::Model(home.location.clone());
     let keys: Vec<NamedExpression> = shared.keys.clone();
     match branch.kind {
         BranchKind::Relation { position } => {
-            let identity = columns
+            let identity = rows
+                .columns
                 .identity(position)
                 .ok_or_else(|| PlanError::invariant(InvariantViolation::UnknownDataset, &origin))?;
             let node = deduplicate(shared.node.clone(), &keys, identity.clone(), origin.clone());
-            aggregate(node, keys, components, &origin)
+            match semi_additive::semi_additive_of(branch, metrics) {
+                Some(metric) => semi_additive::plan(
+                    semi_additive::SemiAdditiveRows {
+                        input: node,
+                        position,
+                        home,
+                        keys: &keys,
+                        components: &components,
+                    },
+                    metric,
+                    rows.query,
+                    rows.joins,
+                    rows.columns,
+                    sources,
+                ),
+                None => aggregate(node, keys, components, &origin),
+            }
         }
         BranchKind::Keys => aggregate(shared.node.clone(), keys, Vec::new(), &origin),
         BranchKind::Plain | BranchKind::SemiAdditive { .. } => Err(PlanError::invariant(

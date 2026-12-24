@@ -8,6 +8,8 @@ use menura_representations::logical_plan::{
 use menura_representations::names::ColumnName;
 use menura_representations::origin::Origin;
 
+use super::special::{BranchInput, Special, branch_input};
+
 /// The `Deduplicate` of a branch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Deduplication {
@@ -36,6 +38,9 @@ pub(crate) struct Branch {
     /// Its own joined rows, read in place of the rows every branch shares, once it reads a
     /// summary in place of the `FROM` relation (SQJ-7.8).
     pub(super) rows: Option<PlanNode>,
+    /// The nodes above its joined rows that E5 keeps, for a semi-additive branch or a branch
+    /// with a `ToDate` or a `Window` (SQJ-7.10).
+    pub(super) special: Option<Special>,
 }
 
 impl Branch {
@@ -57,21 +62,11 @@ impl Branch {
             .cloned()
             .zip(component_columns.iter().cloned())
             .collect();
-        let (deduplication, shared) = match input.operation() {
-            Operation::Deduplicate {
-                input: rows,
-                group,
-                identity,
-            } => (
-                Some(Deduplication {
-                    group: group.clone(),
-                    identity: identity.clone(),
-                    origin: input.origin().clone(),
-                }),
-                (**rows).clone(),
-            ),
-            _ => (None, (**input).clone()),
-        };
+        let BranchInput {
+            deduplication,
+            shared,
+            special,
+        } = branch_input(node, input);
         Some(Self {
             keys: keys.clone(),
             key_columns,
@@ -82,6 +77,7 @@ impl Branch {
             relations: Vec::new(),
             folded: false,
             rows: None,
+            special,
         })
     }
 
@@ -98,6 +94,13 @@ impl Branch {
     /// `Aggregate`; over no row when it is folded (E5-3.6).
     pub(crate) fn plan(&self, shared: &PlanNode) -> PlanNode {
         let shared = self.rows.as_ref().unwrap_or(shared);
+        if let Some(special) = &self.special {
+            return if self.folded {
+                special.folded(shared)
+            } else {
+                special.plan(shared, self.deduplication.as_ref())
+            };
+        }
         let schema = shared.schema().clone();
         let input = if self.folded {
             PlanNode::new(
