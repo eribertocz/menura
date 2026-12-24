@@ -47,6 +47,7 @@ mod joins;
 mod layout;
 mod lookup;
 mod metrics;
+pub mod nested;
 mod nodes;
 mod output;
 mod plan_index;
