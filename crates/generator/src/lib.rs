@@ -122,10 +122,10 @@ pub struct QueryInputs<'input> {
 ///
 /// # Errors
 ///
-/// What [`Dialect::check_query`] reports before any SQL is written (`E6-01`, E6-7.1,
+/// What [`DialectChecks::check_query`] reports before any SQL is written (`E6-01`, E6-7.1,
 /// E6-7.12); otherwise a [`GenerateError::Invariant`] when the input breaks the contract of
 /// the stages before E6, such as a node outside the 0.3.0 slice (VS-1) or a `source` without a
-/// catalog relation; then what [`Dialect::check_result`] reports once the SQL is written
+/// catalog relation; then what [`DialectChecks::check_result`] reports once the SQL is written
 /// (`E_UNSUPPORTED_QUERY`, E6-7.17).
 pub fn generate_sql(
     dialect: &dyn Dialect,
