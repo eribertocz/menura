@@ -23,6 +23,7 @@ use crate::dialect_sql::{QuerySources, query_sql};
 use crate::explanation::assemble;
 use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
+use crate::nested::{compile_nested, is_nested};
 use crate::passed_document::PassedDocument;
 use crate::plan_document::{PlanOutputs, plan_document};
 use crate::planning::logical_plan;
@@ -283,6 +284,9 @@ fn compile_stages(
 ) -> Result<CompiledPlanDocument, Stop> {
     let text = utf8(query).ok_or_else(query_not_utf8)?;
     let parsed = parsed_query(text, binding, warnings)?;
+    if is_nested(&parsed.tree) {
+        return compile_nested(handle, &parsed.tree, context, options, warnings, trace);
+    }
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
     let planned = logical_plan(handle, &bound, context, trace)?;
