@@ -2,6 +2,7 @@
 //!
 //! Reading and validating a case file is done by [`crate::case_file`].
 
+use std::collections::BTreeMap;
 use std::fmt;
 
 use menura_contracts::Sha256Hash;
@@ -69,6 +70,9 @@ pub struct Case {
     pub id: CaseId,
     /// Every rule ID this case covers (CS-2.1: at least one).
     pub rules: Vec<RuleId>,
+    /// What the case asserts of each rule of `rules`, keyed by rule ID (CS-2.6e); `None` when the
+    /// case has no `asserts` member.
+    pub asserts: Option<BTreeMap<RuleId, Assertion>>,
     /// The folder under `conformance/models/` holding the model and its fixtures.
     pub model: String,
     /// The security context file under `models/<model>/contexts/`.
@@ -85,6 +89,81 @@ pub struct Case {
     pub oracle: Option<String>,
     /// The expected result.
     pub expect: Expectation,
+}
+
+/// What a case asserts of one rule (CS-2.6e): the members that hold the evidence, and one
+/// sentence stating what of the rule they show.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Assertion {
+    /// The members of the case that hold the evidence for the rule; never empty in a valid case.
+    pub checks: Vec<EvidenceMember>,
+    /// One English sentence of at most 200 characters stating what of the rule the members show.
+    pub note: String,
+}
+
+/// A member of a case that can hold the evidence for a rule (CS-2.6e): a member of `expect`, or
+/// `oracle`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceMember {
+    /// `expect.outcome`.
+    Outcome,
+    /// `expect.error`.
+    Error,
+    /// `expect.alternatives`.
+    Alternatives,
+    /// `expect.warnings`.
+    Warnings,
+    /// `expect.location`.
+    Location,
+    /// `expect.sql`.
+    Sql,
+    /// `expect.sql_clickhouse`.
+    SqlClickhouse,
+    /// `expect.clickhouse`.
+    Clickhouse,
+    /// `expect.rows`.
+    Rows,
+    /// `expect.lineage`.
+    Lineage,
+    /// `expect.data_versions`.
+    DataVersions,
+    /// `expect.explanation`.
+    Explanation,
+    /// `expect.audit`.
+    Audit,
+    /// `expect.cache_key`.
+    CacheKey,
+    /// `expect.document`.
+    Document,
+    /// The case's `oracle`.
+    Oracle,
+}
+
+impl EvidenceMember {
+    /// The member's name as a case writes it.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Outcome => "outcome",
+            Self::Error => "error",
+            Self::Alternatives => "alternatives",
+            Self::Warnings => "warnings",
+            Self::Location => "location",
+            Self::Sql => "sql",
+            Self::SqlClickhouse => "sql_clickhouse",
+            Self::Clickhouse => "clickhouse",
+            Self::Rows => "rows",
+            Self::Lineage => "lineage",
+            Self::DataVersions => "data_versions",
+            Self::Explanation => "explanation",
+            Self::Audit => "audit",
+            Self::CacheKey => "cache_key",
+            Self::Document => "document",
+            Self::Oracle => "oracle",
+        }
+    }
 }
 
 /// The load options a case sets (CS-2.7), as written: an omitted option is `None` and takes the
