@@ -402,6 +402,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.4 |
 | [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.5 |
 | [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.6 |
+| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.6a |
 | [contracts/catalog.md](contracts/catalog.md#L1) | 1 | section | Contract: catalog |
 | [contracts/catalog.md](contracts/catalog.md#L5) | 5 | section | CAT-1 Purpose |
 | [contracts/catalog.md](contracts/catalog.md#L10) | 10 | section | CAT-2 Two documents |
