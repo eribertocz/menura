@@ -94,7 +94,7 @@ pub(crate) fn parse(arguments: &[OsString]) -> Result<Command, UsageError> {
     let mut given = parse_flags(command, flags)?;
     let present: Vec<Argument> = given.keys().copied().collect();
     command.check_required(&present)?;
-    Ok(build(command, &mut given)?)
+    Ok(build(command.name(), &mut given)?)
 }
 
 /// The value of each flag of `flags`: each flag at most once, in any order, each followed by
@@ -138,18 +138,20 @@ fn required(given: &mut Given, argument: Argument) -> Result<PathBuf, menura_cor
         .ok_or_else(|| menura_core::UsageError::new(Some(argument), UsageReason::Missing))
 }
 
-/// The command `command` with the values of `given`.
-fn build(command: CommandName, given: &mut Given) -> Result<Command, menura_core::UsageError> {
-    Ok(match command {
-        CommandName::Validate => Command::Validate(model_files(given)?),
-        CommandName::Dependencies => Command::Dependencies(model_files(given)?),
-        CommandName::Compile => Command::Compile(compile_files(given)?),
-        CommandName::Explain => Command::Explain(compile_files(given)?),
-        CommandName::Describe => Command::Describe(DescribeFiles {
+/// The command whose neutral name is `name` (`CommandName::name`), with the values of `given`.
+/// A name this CLI has no command for is refused, so that a command added to `core` is never
+/// run as another one (CON-6.6a).
+fn build(name: &str, given: &mut Given) -> Result<Command, menura_core::UsageError> {
+    Ok(match name {
+        "validate" => Command::Validate(model_files(given)?),
+        "dependencies" => Command::Dependencies(model_files(given)?),
+        "compile" => Command::Compile(compile_files(given)?),
+        "explain" => Command::Explain(compile_files(given)?),
+        "describe" => Command::Describe(DescribeFiles {
             handle: handle_files(given)?,
             security_context: required(given, Argument::SecurityContext)?,
         }),
-        CommandName::IntegrityChecks => {
+        "integrity_checks" => {
             let dialect = match given.remove(&Argument::Dialect) {
                 Some(name) => parse_dialect(&name.to_string_lossy())?,
                 None => Dialect::Duckdb,
@@ -159,17 +161,23 @@ fn build(command: CommandName, given: &mut Given) -> Result<Command, menura_core
                 dialect,
             })
         }
-        CommandName::Migrate => Command::Migrate(MigrateFiles {
+        "migrate" => Command::Migrate(MigrateFiles {
             model: required(given, Argument::Model)?,
             load_options: path(given, Argument::LoadOptions),
         }),
-        CommandName::Diff | _ => Command::Diff(DiffFiles {
+        "diff" => Command::Diff(DiffFiles {
             old_model: required(given, Argument::OldModel)?,
             old_catalog_schema: required(given, Argument::OldCatalogSchema)?,
             new_model: required(given, Argument::NewModel)?,
             new_catalog_schema: required(given, Argument::NewCatalogSchema)?,
             load_options: path(given, Argument::LoadOptions),
         }),
+        _ => {
+            return Err(menura_core::UsageError::new(
+                None,
+                UsageReason::UnknownCommand(name.to_owned()),
+            ));
+        }
     })
 }
 
