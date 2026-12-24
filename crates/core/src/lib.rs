@@ -29,8 +29,9 @@
 //!   [`DiagnosticLocation`], [`FilterOperator`], [`FilterTerm`], [`InputDocument`], [`ChangeKind`],
 //!   [`ElementDependencies`], [`MetricDependencies`], [`ModelChange`],
 //!   [`ModelDependenciesDocument`], [`ModelDiffDocument`], [`AiContext`], [`AmbiguousPath`],
-//!   [`DescribedDataset`], [`DescribedField`], [`DescribedMetric`], [`IntegrityChecksDocument`],
-//!   [`MetricKind`], [`ModelDescriptionDocument`], [`MigrationChange`],
+//!   [`DescribedDataset`], [`DescribedField`], [`DescribedMetric`], [`DesiredDirection`],
+//!   [`IntegrityChecksDocument`], [`MetricAdditivity`], [`MetricKind`],
+//!   [`ModelDescriptionDocument`], [`MigrationChange`],
 //!   [`MigrationReportDocument`] and [`MigrationRule`].
 //! - Command-line usage: [`Argument`], [`CommandName`], [`UsageError`] and [`UsageReason`].
 //!
