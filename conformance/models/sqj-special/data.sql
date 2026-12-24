@@ -1,0 +1,13 @@
+CREATE SCHEMA shop;
+CREATE TABLE shop.balances (account_id INTEGER NOT NULL, period DATE NOT NULL, balance INTEGER NOT NULL);
+INSERT INTO shop.balances VALUES (1, DATE '2026-01-01', 100), (1, DATE '2026-02-01', 110), (1, DATE '2026-03-01', 120), (2, DATE '2026-01-01', 50), (2, DATE '2026-02-01', 60), (3, DATE '2026-01-01', 30), (3, DATE '2026-02-01', 40), (3, DATE '2026-03-01', 45);
+CREATE TABLE shop.accounts (account_id INTEGER NOT NULL, region VARCHAR NOT NULL, branch VARCHAR NOT NULL, opened DATE NOT NULL, closed DATE);
+INSERT INTO shop.accounts VALUES (1, 'NORTH', 'N1', DATE '2026-01-01', NULL), (2, 'NORTH', 'N2', DATE '2026-01-01', NULL), (3, 'SOUTH', 'S1', DATE '2026-01-01', NULL), (4, 'SOUTH', 'S1', DATE '2026-01-01', NULL);
+CREATE TABLE shop.holders (account_id INTEGER NOT NULL, holder VARCHAR NOT NULL);
+INSERT INTO shop.holders VALUES (1, 'ANA'), (1, 'BEN'), (2, 'CAL'), (3, 'DIA'), (3, 'EVA');
+CREATE TABLE shop.orders (order_id INTEGER NOT NULL, account_id INTEGER NOT NULL, order_date DATE NOT NULL, amount INTEGER NOT NULL);
+INSERT INTO shop.orders VALUES (1, 1, DATE '2025-12-15', 10), (2, 1, DATE '2026-01-10', 20), (3, 2, DATE '2026-01-20', 30), (4, 3, DATE '2026-02-05', 40), (5, 3, DATE '2026-03-01', 50), (6, 4, DATE '2026-03-15', 60);
+CREATE TABLE shop.lines (line_id INTEGER NOT NULL, order_id INTEGER NOT NULL, quantity INTEGER NOT NULL);
+INSERT INTO shop.lines VALUES (1, 1, 1), (2, 2, 1), (3, 2, 2), (4, 3, 1), (5, 4, 1), (6, 4, 2), (7, 4, 3), (8, 5, 1), (9, 6, 1);
+CREATE TABLE shop.calendar (day DATE NOT NULL, holiday BOOLEAN NOT NULL);
+INSERT INTO shop.calendar VALUES (DATE '2025-12-15', FALSE), (DATE '2026-01-10', FALSE), (DATE '2026-01-20', FALSE), (DATE '2026-02-05', FALSE), (DATE '2026-03-01', TRUE), (DATE '2026-03-15', FALSE), (DATE '2026-04-01', TRUE);

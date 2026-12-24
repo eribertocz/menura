@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use menura_model::expression::{Expression, Identifier, Reference};
-use menura_model::internal_model::InternalModel;
+use menura_model::internal_model::{DeclaredAdditivity, InternalModel, NormalizedName};
 use menura_representations::bound_query::{BoundJoins, BoundMetricKind, BoundQuery, MetricPath};
 use menura_representations::paths::{Branch, BranchKind, Branches, ComponentKey, JoinTree};
 
@@ -13,11 +13,13 @@ use crate::error::PathError;
 use crate::followed::followed_joins;
 use crate::violation::InvariantViolation;
 
-/// The branches of `query`, whose relations and joins are `joins` (SQJ-4.1 to SQJ-4.7): one
-/// branch per measured instance, in `FROM` order, holding the components of every metric read
-/// through it, then the key branch when the query has dimensions and every measured instance is
-/// paddable. Each join follows the relationships of SQJ-4.2. E3-3, E3-5 and E2-5 rows 13 to 17
-/// never apply (SQJ-4.1).
+/// The branches of `query`, whose relations and joins are `joins` (SQJ-4.1 to SQJ-4.8): for
+/// each measured instance, in `FROM` order, the branch of the components of every metric read
+/// through it that is not semi-additive, when there is one, then one branch per semi-additive
+/// metric read through it, by normalized name, each of kind [`BranchKind::Relation`] (E4 tells
+/// them apart by the metric of their components); then the key branch when the query has
+/// dimensions and every measured instance is paddable. Each join follows the relationships of
+/// SQJ-4.2. E3-3, E3-5 and E2-5 rows 13 to 17 never apply (SQJ-4.1).
 ///
 /// # Errors
 ///
@@ -31,7 +33,7 @@ pub(crate) fn joined_branches(
     let measured = measured_components(query, joins, model)?;
     let mut branches = Vec::new();
 
-    for (position, components) in &measured {
+    for ((position, _), components) in &measured {
         branches.push(Branch {
             home: relation_dataset(joins, *position)?,
             kind: BranchKind::Relation {
@@ -45,7 +47,7 @@ pub(crate) fn joined_branches(
     let has_dimensions = query.columns().dimensions().next().is_some();
     let all_paddable = measured
         .keys()
-        .all(|position| paddable.get(*position).copied().unwrap_or(false));
+        .all(|(position, _)| paddable.get(*position).copied().unwrap_or(false));
     if has_dimensions && all_paddable {
         branches.push(Branch {
             home: relation_dataset(joins, 0)?,
@@ -60,14 +62,20 @@ pub(crate) fn joined_branches(
     ))
 }
 
-/// The components of every metric of `query`, in [`ComponentKey`] order, by the position in
-/// `FROM` of the relation each is read through (SQJ-4.3).
+/// The branch of a component: the position in `FROM` of the relation it is read through, and
+/// the normalized name of its base metric when that metric is semi-additive, so that the plain
+/// branch of an instance comes before its semi-additive branches, ordered by name (SQJ-4.8).
+type BranchKey = (usize, Option<NormalizedName>);
+
+/// The components of every metric of `query`, in [`ComponentKey`] order, by their branch: the
+/// relation each is read through (SQJ-4.3) and, for a semi-additive base metric, that metric
+/// (SQJ-4.8).
 fn measured_components(
     query: &BoundQuery,
     joins: &BoundJoins,
     model: &InternalModel,
-) -> Result<BTreeMap<usize, Vec<ComponentKey>>, PathError> {
-    let mut measured: BTreeMap<usize, Vec<ComponentKey>> = BTreeMap::new();
+) -> Result<BTreeMap<BranchKey, Vec<ComponentKey>>, PathError> {
+    let mut measured: BTreeMap<BranchKey, Vec<ComponentKey>> = BTreeMap::new();
     for (position, metric) in query.columns().metrics().enumerate() {
         let failed = |failure| match failure {
             ExpansionFailure::UnknownMetric => InvariantViolation::UnclassifiedMetric {
@@ -88,20 +96,25 @@ fn measured_components(
         let components = joined_components(&formula, relations, model).map_err(failed)?;
         for (index, component) in components.iter().enumerate() {
             let relation = component.relation.unwrap_or_default();
-            measured.entry(relation).or_default().push(ComponentKey {
-                metric: position,
-                component: index,
-            });
+            let semi_additive = matches!(
+                component.metric.declared_additivity,
+                Some(DeclaredAdditivity::SemiAdditive(_))
+            )
+            .then(|| component.metric.name.clone());
+            measured
+                .entry((relation, semi_additive))
+                .or_default()
+                .push(ComponentKey {
+                    metric: position,
+                    component: index,
+                });
         }
     }
     Ok(measured)
 }
 
 /// The dataset of the relation at `position` of `FROM`.
-fn relation_dataset(
-    joins: &BoundJoins,
-    position: usize,
-) -> Result<menura_model::internal_model::NormalizedName, PathError> {
+fn relation_dataset(joins: &BoundJoins, position: usize) -> Result<NormalizedName, PathError> {
     joins
         .relations
         .get(position)

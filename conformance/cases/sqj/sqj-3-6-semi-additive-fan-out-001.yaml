@@ -1,0 +1,18 @@
+id: sqj-3-6-semi-additive-fan-out-001
+rules: [SQJ-3.6, SQJ-5.8]
+asserts:
+  SQJ-3.6: {checks: [outcome, rows], note: "balances joined toward the many side of their holders give each account's balance once per group, not once per holder"}
+  SQJ-5.8: {checks: [sql, sql_clickhouse, rows], note: "each source row of the measured instance reaches the Snapshot once per group after the Deduplicate of its instance"}
+model: sqj-special
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT a.region, AGG(b.last_balance) AS last, AGG(b.total_balance) AS total FROM sqj_special.balances AS b JOIN sqj_special.holders AS h ON h.account_id = b.account_id JOIN sqj_special.accounts AS a ON b.account_id = a.account_id GROUP BY a.region ORDER BY a.region"
+expect:
+  outcome: "plan"
+  sql: "sqj-3-6-semi-additive-fan-out-001.sql"
+  sql_clickhouse: "sqj-3-6-semi-additive-fan-out-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-3-6-semi-additive-fan-out-001.csv"

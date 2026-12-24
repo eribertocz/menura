@@ -14,7 +14,6 @@ use menura_representations::bound_query::BoundQuery;
 use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::paths::{Branch, Branches, QueryElement};
 
-use crate::PlanInputs;
 use crate::context::ContextQuery;
 use crate::error::PlanError;
 use crate::followed::{PolicyGraph, PolicyIndex};
@@ -23,6 +22,7 @@ use crate::metrics::planned_metrics;
 use crate::plan_index::PlanIndex;
 use crate::policy_visits::visit_order;
 use crate::query_policies::visit_roots;
+use crate::{ContextBranches, PlanInputs};
 
 /// The entries of E4 for `plan`, the plan [`crate::build_plan`] built from `branches` and
 /// `query` over `model`. The policies an entry names are those of the `RowPolicy` nodes of
@@ -60,7 +60,8 @@ pub fn explanation_with_contexts(
     index: &PlanIndex,
 ) -> Result<Vec<ExplanationEntry>, PlanError> {
     if let Some(joins) = inputs.query.joins() {
-        let mut entries = joined_explanation::entries(inputs.branches, joins);
+        let mut entries = joined_explanation::entries(inputs.branches, joins, inputs.contexts);
+        entries.extend(special_queries(inputs.contexts));
         let roots = joined_explanation::policy_roots(inputs.branches, joins, model)?;
         entries.extend(propagated_policies(roots, plan, model, index.policies()));
         return Ok(entries);
@@ -83,24 +84,25 @@ pub fn explanation_with_contexts(
     for branch in inputs.branches.as_slice().iter().chain(context_branches) {
         entries.extend(temporal_joins(branch, model));
     }
-    entries.extend(
-        inputs
-            .contexts
-            .iter()
-            .filter(|context| !context.context.is_window())
-            .map(|context| context_query(context.context)),
-    );
-    entries.extend(
-        inputs
-            .contexts
-            .iter()
-            .filter(|context| context.context.is_window())
-            .map(|context| window_query(context.context)),
-    );
+    entries.extend(special_queries(inputs.contexts));
     let metrics = planned_metrics(inputs.query, model)?;
     let roots = visit_roots(inputs.branches, &metrics, model)?;
     entries.extend(propagated_policies(roots, plan, model, index.policies()));
     Ok(entries)
+}
+
+/// The `E4-8.2` entry of each context query of `contexts`, then the `WIN-6.1` entry of each
+/// window query, each in the order of `contexts` (E4-8.8, WIN-6.5, SQJ-6.4).
+fn special_queries(contexts: &[ContextBranches<'_>]) -> Vec<ExplanationEntry> {
+    let context_queries = contexts
+        .iter()
+        .filter(|context| !context.context.is_window())
+        .map(|context| context_query(context.context));
+    let window_queries = contexts
+        .iter()
+        .filter(|context| context.context.is_window())
+        .map(|context| window_query(context.context));
+    context_queries.chain(window_queries).collect()
 }
 
 /// The `E4-8.2` entry of `context`, at the first context metric that needs it; its reason

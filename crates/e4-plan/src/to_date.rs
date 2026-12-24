@@ -114,7 +114,26 @@ impl ToDatePlan {
     ) -> Result<ToDateStep, InvariantViolation> {
         let element = QueryElement::Dimension(self.position);
         let dimension = layout.element_column(&element, &self.field)?;
-        let period = layout.synthesized(PERIOD);
+        self.step_over(dimension, layout.synthesized(PERIOD), keys)
+    }
+
+    /// The position of the time key among the query's dimensions (E4-8.6).
+    pub(crate) fn position(&self) -> usize {
+        self.position
+    }
+
+    /// The step of a branch whose keys are `keys`, its time value read from the column
+    /// `dimension` and its period t written to the column `period`.
+    ///
+    /// # Errors
+    ///
+    /// An internal error when `keys` has no time key.
+    pub(crate) fn step_over(
+        &self,
+        dimension: ColumnName,
+        period: ColumnName,
+        keys: &[NamedExpression],
+    ) -> Result<ToDateStep, InvariantViolation> {
         let mut keys = keys.to_vec();
         let key = keys
             .get_mut(self.position)
