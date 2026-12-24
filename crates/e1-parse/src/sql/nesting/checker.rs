@@ -62,7 +62,13 @@ impl<'text> Checker<'text> {
             exposed,
             nested,
         } = read;
-        let checked = self.checked_block(block, text, role)?;
+        let reads_nested = relations.iter().any(|relation| {
+            matches!(
+                relation,
+                Some(NestedRelation::Cte(_) | NestedRelation::Derived(_))
+            )
+        });
+        let checked = self.checked_block(block, text, role, reads_nested)?;
         let names: Vec<String> = exposed
             .iter()
             .map(|relation| relation_key(&relation.name))
@@ -100,13 +106,15 @@ impl<'text> Checker<'text> {
         Ok(self.assembled(checked, relations, subqueries))
     }
 
-    /// The second pass of the block of a query read as `role`, with the check of SQN-2.6 on the
-    /// correlations of a scalar subquery in a `SELECT` item or `HAVING` of an aggregated block.
+    /// The second pass of the block of a query read as `role`, whose `FROM` reads a CTE or a
+    /// derived table when `reads_nested`, with the check of SQN-2.6 on the correlations of a
+    /// scalar subquery in a `SELECT` item or `HAVING` of an aggregated block.
     fn checked_block(
         &self,
         block: ReadBlock,
         text: &QueryText,
         role: &Role<'_>,
+        reads_nested: bool,
     ) -> Result<CheckedBlock, Failure> {
         let outer = match role {
             Role::Scalar { outer, .. } => Some(outer.as_slice()),
@@ -115,6 +123,7 @@ impl<'text> Checker<'text> {
         let context = BlockContext {
             subqueries: self.qualifier,
             nested: !matches!(role, Role::Top),
+            reads_nested,
             outer,
         };
         let ReadBlock {

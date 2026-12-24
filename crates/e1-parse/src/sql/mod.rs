@@ -133,6 +133,8 @@ struct BlockContext<'context> {
     subqueries: &'context str,
     /// Whether the block is the block of a nested query (SQN-1.2).
     nested: bool,
+    /// Whether a relation of its `FROM` is a CTE or a derived table.
+    reads_nested: bool,
     /// For a scalar subquery: the exposed names of the containing block, after the upper-case
     /// mapping (SQN-2.6).
     outer: Option<&'context [String]>,
@@ -232,10 +234,14 @@ fn block_items(
         key,
         context,
     )?;
+    // A top-level query that reads model relations only is aggregated, as in E1-4, until
+    // queries without aggregation are specified (#1002); one that reads a nested query reaches
+    // E2, where a measure column in its result is `EQRY-16` (SQN-3.4).
+    let must_aggregate = aggregated || !(context.nested || context.reads_nested);
     nesting::check_aggregates(
         sql,
         &items,
-        aggregated,
+        must_aggregate,
         written.having.as_ref(),
         &written.order,
     )?;
