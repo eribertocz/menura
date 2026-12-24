@@ -1,0 +1,15 @@
+id: sqn-measure-009
+rules: [SQN-3.4]
+asserts:
+  SQN-3.4: {checks: [error], note: "a measure column of a pass-through CTE joined to a model relation cannot be carried: EQRY-16"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll FROM sqj.emp) SELECT d.dname, AGG(staff.payroll) AS payroll FROM staff JOIN sqj.dept AS d ON staff.deptno = d.deptno GROUP BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-16"

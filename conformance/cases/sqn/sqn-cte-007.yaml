@@ -1,0 +1,18 @@
+id: sqn-cte-007
+rules: [SQN-3.3]
+asserts:
+  SQN-3.3: {checks: [sql, rows], note: "the top-level WHERE, with NOT, IS NULL and a unary minus over columns of the substituted CTE, is applied to the rows of emp: the salesmen with a commission and a salary over 1000"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT job, comm, sal, sum_sal AS payroll FROM sqj.emp) SELECT job, AGG(payroll) AS payroll FROM staff WHERE NOT (comm IS NULL) AND -sal < -1000 GROUP BY job ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-cte-007.sql"
+  sql_clickhouse: "sqn-cte-007.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-cte-007.csv"

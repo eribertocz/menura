@@ -219,3 +219,14 @@ impl From<BindDiagnostic> for BindError {
         Self::Diagnostic(diagnostic)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::BindCode;
+
+    #[test]
+    fn sqn_3_4_the_codes_of_nested_queries_print_as_their_specification_codes() {
+        assert_eq!(BindCode::MeasureNotCarried.to_string(), "EQRY-16");
+        assert_eq!(BindCode::OutsideSubset.to_string(), "EQRY-05");
+    }
+}

@@ -159,3 +159,141 @@ fn single_input(
         _ => return Ok(None),
     }))
 }
+
+#[cfg(test)]
+mod tests {
+    use menura_contracts::types::common::LogicalType;
+    use menura_model::expression::{Expression, Literal};
+    use menura_model::internal_model::NormalizedName;
+    use menura_representations::logical_plan::{
+        JoinKind, LookupColumn, LookupKey, Operation, OutputSchema, PlanNode, SchemaColumn,
+        StitchColumn,
+    };
+    use menura_representations::names::{ColumnName, ColumnPrefix};
+    use menura_representations::origin::{Origin, QueryLocation};
+
+    use super::map_inputs;
+    use crate::error::PlanError;
+
+    fn node(operation: Operation) -> PlanNode {
+        PlanNode::new(
+            operation,
+            OutputSchema::new(vec![SchemaColumn {
+                name: ColumnName::new("region"),
+                logical_type: LogicalType::Text,
+                nullable: true,
+            }]),
+            Origin::Query(QueryLocation::new("/query", None)),
+        )
+    }
+
+    fn scan(dataset: &str) -> PlanNode {
+        node(Operation::Scan {
+            dataset: NormalizedName::new(dataset),
+            row_identity: None,
+        })
+    }
+
+    /// `plan` with every scan of `VIRTUAL` replaced by a scan of `SPLICED`.
+    fn renamed(plan: &PlanNode) -> Result<PlanNode, PlanError> {
+        match plan.operation() {
+            Operation::Scan { dataset, .. } if dataset.as_str() == "VIRTUAL" => Ok(scan("SPLICED")),
+            _ => map_inputs(plan, &mut renamed),
+        }
+    }
+
+    fn scanned(plan: &PlanNode, datasets: &mut Vec<String>) {
+        if let Operation::Scan { dataset, .. } = plan.operation() {
+            datasets.push(dataset.as_str().to_owned());
+        }
+        for input in plan.inputs() {
+            scanned(input, datasets);
+        }
+    }
+
+    #[test]
+    fn sqn_7_1_relationship_joins_stitches_and_lookups_are_entered() {
+        let join = node(Operation::Join {
+            left: Box::new(scan("VIRTUAL")),
+            right: Box::new(scan("DEPT")),
+            relationship: NormalizedName::new("EMP_DEPT"),
+            kind: JoinKind::Left,
+            on: Vec::new(),
+            temporal: None,
+            right_prefix: ColumnPrefix::new("EMP_DEPT."),
+        });
+        let stitch = node(Operation::Stitch {
+            branches: vec![join, scan("VIRTUAL")],
+            keys: vec![ColumnName::new("region")],
+            columns: vec![StitchColumn {
+                name: ColumnName::new("amount"),
+                branch: 0,
+                empty_value: None,
+            }],
+        });
+        let filter = node(Operation::Filter {
+            input: Box::new(scan("VIRTUAL")),
+            predicate: Expression::Literal(Literal::Boolean(true)),
+        });
+        let lookup = node(Operation::Lookup {
+            result: Box::new(stitch),
+            value: Box::new(filter),
+            mapping: vec![LookupKey::Equal {
+                result: ColumnName::new("region"),
+                value: ColumnName::new("region"),
+            }],
+            columns: vec![LookupColumn {
+                value: ColumnName::new("amount"),
+                name: ColumnName::new("context_1_component_1"),
+                empty_value: None,
+            }],
+        });
+
+        let mapped = renamed(&lookup).unwrap();
+
+        let mut datasets = Vec::new();
+        scanned(&mapped, &mut datasets);
+        assert_eq!(datasets, ["SPLICED", "DEPT", "SPLICED", "SPLICED"]);
+        assert_eq!(mapped.schema(), lookup.schema());
+    }
+
+    #[test]
+    fn sqn_7_1_every_single_input_node_of_a_block_is_entered() {
+        let deduplicate = node(Operation::Deduplicate {
+            input: Box::new(scan("VIRTUAL")),
+            group: Vec::new(),
+            identity: Vec::new(),
+        });
+        let aggregate = node(Operation::Aggregate {
+            input: Box::new(deduplicate),
+            keys: Vec::new(),
+            components: Vec::new(),
+        });
+        let project = node(Operation::Project {
+            input: Box::new(aggregate),
+            expressions: Vec::new(),
+        });
+        let rank = node(Operation::Rank {
+            input: Box::new(project),
+            rankings: Vec::new(),
+        });
+        let sort = node(Operation::Sort {
+            input: Box::new(rank),
+            items: Vec::new(),
+        });
+        let limit = node(Operation::Limit {
+            input: Box::new(sort),
+            rows: 5,
+        });
+
+        let mapped = renamed(&limit).unwrap();
+
+        let mut datasets = Vec::new();
+        scanned(&mapped, &mut datasets);
+        assert_eq!(datasets, ["SPLICED"]);
+        assert!(matches!(
+            mapped.operation(),
+            Operation::Limit { rows: 5, .. }
+        ));
+    }
+}

@@ -184,3 +184,111 @@ fn component_empty_value(node: &PlanNode, column: &ColumnName) -> Option<Literal
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use menura_contracts::types::common::LogicalType;
+    use menura_model::expression::{Expression, IntegerLiteral, Literal};
+    use menura_model::internal_model::NormalizedName;
+    use menura_representations::logical_plan::{
+        NamedExpression, Operation, OutputSchema, PlanNode, SchemaColumn, StitchColumn,
+    };
+    use menura_representations::names::ColumnName;
+    use menura_representations::origin::{Origin, QueryLocation};
+
+    use super::component_empty_value;
+
+    fn node(operation: Operation, column: &str) -> PlanNode {
+        PlanNode::new(
+            operation,
+            OutputSchema::new(vec![SchemaColumn {
+                name: ColumnName::new(column),
+                logical_type: LogicalType::Text,
+                nullable: true,
+            }]),
+            Origin::Query(QueryLocation::new("/query", None)),
+        )
+    }
+
+    fn zero() -> Literal {
+        Literal::Integer(IntegerLiteral::new("0").unwrap())
+    }
+
+    fn stitched() -> PlanNode {
+        let scan = node(
+            Operation::Scan {
+                dataset: NormalizedName::new("EMP"),
+                row_identity: None,
+            },
+            "value",
+        );
+        node(
+            Operation::Stitch {
+                branches: vec![scan],
+                keys: Vec::new(),
+                columns: vec![StitchColumn {
+                    name: ColumnName::new("value"),
+                    branch: 0,
+                    empty_value: Some(zero()),
+                }],
+            },
+            "value",
+        )
+    }
+
+    #[test]
+    fn e4_8_7_the_empty_value_of_a_stitched_component_is_read_through_sort_and_limit() {
+        let sort = node(
+            Operation::Sort {
+                input: Box::new(stitched()),
+                items: Vec::new(),
+            },
+            "value",
+        );
+        let limit = node(
+            Operation::Limit {
+                input: Box::new(sort),
+                rows: 1,
+            },
+            "value",
+        );
+        assert_eq!(
+            component_empty_value(&limit, &ColumnName::new("value")),
+            Some(zero())
+        );
+        assert_eq!(
+            component_empty_value(&limit, &ColumnName::new("other")),
+            None
+        );
+    }
+
+    #[test]
+    fn e4_8_7_a_computed_column_has_no_empty_value() {
+        let project = node(
+            Operation::Project {
+                input: Box::new(stitched()),
+                expressions: vec![NamedExpression {
+                    name: ColumnName::new("doubled"),
+                    expression: Expression::Literal(zero()),
+                    derived: None,
+                }],
+            },
+            "doubled",
+        );
+        assert_eq!(
+            component_empty_value(&project, &ColumnName::new("doubled")),
+            None
+        );
+        let scan = node(
+            Operation::Scan {
+                dataset: NormalizedName::new("EMP"),
+                row_identity: None,
+            },
+            "value",
+        );
+        assert_eq!(
+            component_empty_value(&scan, &ColumnName::new("value")),
+            None
+        );
+    }
+}

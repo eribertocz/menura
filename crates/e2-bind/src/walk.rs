@@ -176,3 +176,61 @@ fn aggregate_children_mut(call: &mut AggregateCall) -> Vec<&mut Expression> {
         } => vec![fraction.as_mut(), ordering.as_mut()],
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use menura_model::expression::Expression;
+
+    use super::{for_each_node_mut, for_each_reference_mut, nodes};
+
+    const TEXT: &str = "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY -sal) + COUNT(*) \
+         + EXTRACT(YEAR FROM hired) + CASE WHEN comm IS NULL THEN 1 END";
+
+    fn written() -> Expression {
+        menura_expressions::parse(TEXT).unwrap()
+    }
+
+    #[test]
+    fn sqn_3_3_the_mutable_walk_visits_the_nodes_in_written_order() {
+        let expression = written();
+        let expected: Vec<Expression> = nodes(&expression).into_iter().cloned().collect();
+        let mut visited = Vec::new();
+        let mut copy = written();
+        for_each_node_mut(&mut copy, &mut |node| {
+            visited.push(node.clone());
+            true
+        });
+        assert_eq!(visited, expected);
+        assert!(
+            visited
+                .iter()
+                .any(|node| matches!(node, Expression::Extract { .. }))
+        );
+        assert!(
+            visited
+                .iter()
+                .any(|node| matches!(node, Expression::Aggregate { .. }))
+        );
+    }
+
+    #[test]
+    fn sqn_3_3_the_mutable_walk_skips_the_subexpressions_it_is_told_to() {
+        let mut expression = written();
+        let mut visited = 0;
+        for_each_node_mut(&mut expression, &mut |_| {
+            visited += 1;
+            false
+        });
+        assert_eq!(visited, 1);
+    }
+
+    #[test]
+    fn sqn_3_3_every_reference_is_visited_in_written_order() {
+        let mut expression = written();
+        let mut names = Vec::new();
+        for_each_reference_mut(&mut expression, &mut |reference| {
+            names.push(reference.name.text().to_owned());
+        });
+        assert_eq!(names, ["sal", "hired", "comm"]);
+    }
+}
