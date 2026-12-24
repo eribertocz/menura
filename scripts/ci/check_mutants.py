@@ -15,6 +15,9 @@ mutation scope when its file is in the security scope (`security_scope.py`).
 
 A run whose baseline failed has no mutant results, and fails every mode.
 
+The functions that decide return their findings as data, a `Verdict`; only `main` writes them to
+standard output and writes the report.
+
 Usage:
   python3 scripts/ci/check_mutants.py diff <outcomes.json>
   python3 scripts/ci/check_mutants.py full <outcomes.json> <floors.json> <report.md> [<run-url>]
@@ -22,7 +25,9 @@ Usage:
 The current directory is the repository root.
 Exit status: 0 when the rule holds, 1 on a failure or an unreadable input.
 """
+import dataclasses
 import decimal
+import enum
 import json
 import pathlib
 import sys
@@ -40,6 +45,47 @@ UNVIABLE = "Unviable"
 BASELINE = "Baseline"
 SUCCESS = "Success"
 FULL = 1000
+
+
+class Level(enum.Enum):
+    """The level of a GitHub Actions annotation."""
+
+    ERROR = "error"
+    WARNING = "warning"
+
+
+@dataclasses.dataclass(frozen=True)
+class Annotation:
+    """A GitHub Actions annotation: shown on the run with its level and title."""
+
+    level: Level
+    title: str
+    message: str
+
+    def render(self):
+        """The workflow command line that shows the annotation."""
+        return f"::{self.level.value} title={self.title}::{self.message}"
+
+
+@dataclasses.dataclass(frozen=True)
+class Note:
+    """A plain line of the log."""
+
+    text: str
+
+    def render(self):
+        """The line as written."""
+        return self.text
+
+
+@dataclasses.dataclass(frozen=True)
+class Verdict:
+    """What a mode decided: its exit status, its findings in output order, and for a failing
+    `full` run the body of the CI-7.5 issue."""
+
+    status: int
+    findings: tuple
+    report: str | None = None
 
 
 class MutantsError(Exception):
@@ -130,28 +176,43 @@ def report(score, floor, missed_mutants, run_url):
 
 
 def run_diff(mutants, scope):
-    """The `diff` mode; returns the exit status."""
-    for description in missed(mutants, scope, in_scope=False):
-        print(f"::warning title=mutants::T15: missed outside the mutation scope: {description}")
-    failures = missed(mutants, scope, in_scope=True)
-    for description in failures:
-        print(f"::error title=mutants::T15: missed in the mutation scope: {description}")
-    if not failures:
-        print(f"{len(mutants)} mutants tested; none of the mutation scope was missed (T15).")
-    return 1 if failures else 0
+    """The `diff` mode: fails on a missed mutant in the mutation scope, warns on the others."""
+    warnings = tuple(
+        Annotation(Level.WARNING, "mutants", f"T15: missed outside the mutation scope: {description}")
+        for description in missed(mutants, scope, in_scope=False)
+    )
+    errors = tuple(
+        Annotation(Level.ERROR, "mutants", f"T15: missed in the mutation scope: {description}")
+        for description in missed(mutants, scope, in_scope=True)
+    )
+    if errors:
+        return Verdict(1, warnings + errors)
+    summary = Note(f"{len(mutants)} mutants tested; none of the mutation scope was missed (T15).")
+    return Verdict(0, (*warnings, summary))
 
 
-def run_full(mutants, scope, floors_text, report_path, run_url):
-    """The `full` mode; returns the exit status."""
+def run_full(mutants, scope, floors_text, run_url):
+    """The `full` mode: fails when the score is below the floor, with the report of CI-7.5."""
     score = score_tenths(mutants, scope)
     floor = read_floor(floors_text)
-    print(f"Mutation score of the mutation scope: {percent(score)} % (floor {percent(floor)} %).")
+    summary = Note(f"Mutation score of the mutation scope: {percent(score)} % (floor {percent(floor)} %).")
     if score >= floor:
-        return 0
+        return Verdict(0, (summary,))
+    failure = Annotation(
+        Level.ERROR, "mutants-full", f"T15: the score {percent(score)} % is below the floor {percent(floor)} %"
+    )
     body = report(score, floor, missed(mutants, scope, in_scope=True), run_url)
-    pathlib.Path(report_path).write_text(body, encoding="utf-8")
-    print(f"::error title=mutants-full::T15: the score {percent(score)} % is below the floor {percent(floor)} %")
-    return 1
+    return Verdict(1, (summary, failure), body)
+
+
+def emit(verdict, report_path=None):
+    """Writes the findings of `verdict` to standard output, and its report to `report_path`;
+    returns its exit status."""
+    if verdict.report is not None and report_path is not None:
+        pathlib.Path(report_path).write_text(verdict.report, encoding="utf-8")
+    for finding in verdict.findings:
+        print(finding.render())
+    return verdict.status
 
 
 def main(arguments):
@@ -163,19 +224,18 @@ def main(arguments):
         mutants = read_outcomes(pathlib.Path(arguments[1]).read_text(encoding="utf-8"))
         scope = frozenset(security_scope.security_scope(pathlib.Path(".")))
         if arguments[0] == "diff" and len(arguments) == 2:
-            return run_diff(mutants, scope)
+            return emit(run_diff(mutants, scope))
         if arguments[0] == "score" and len(arguments) == 2:
             print(percent(score_tenths(mutants, scope)))
             return 0
         if arguments[0] == "full" and len(arguments) in (4, 5):
             floors_text = pathlib.Path(arguments[2]).read_text(encoding="utf-8")
             run_url = arguments[4] if len(arguments) == 5 else None
-            return run_full(mutants, scope, floors_text, arguments[3], run_url)
+            return emit(run_full(mutants, scope, floors_text, run_url), arguments[3])
         print(__doc__, file=sys.stderr)
         return 1
     except (MutantsError, OSError) as error:
-        print(f"::error title=mutants::{error}")
-        return 1
+        return emit(Verdict(1, (Annotation(Level.ERROR, "mutants", str(error)),)))
 
 
 if __name__ == "__main__":
