@@ -1,0 +1,19 @@
+id: sqj-lateral-001
+rules: [SQJ-2.13, SQJ-10.1]
+asserts:
+  SQJ-2.13: {checks: [error], note: "LATERAL before a relation of the model stays EQRY-05"}
+  SQJ-10.1: {checks: [error], note: "the error case sqj-lateral-001 of SQJ-10.1"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN LATERAL sqj.dept AS d ON e.deptno = d.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"

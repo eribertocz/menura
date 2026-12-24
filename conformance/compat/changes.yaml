@@ -3,3 +3,5 @@
 - {case: e2-output-collision-001, release: 1.7.0, rule: E2-5.5}
 - {case: pln-audit-not-admitted-001, release: 1.7.0, rule: PLN-5.5}
 - {case: sec-not-json-001, release: 1.7.0, rule: PLN-5.5}
+- {case: e1-sql-join-001, release: 1.8.0, rule: SQJ-2.9}
+- {case: sqj-2-2-using-001, release: 1.8.0, rule: SQJ-2.9}

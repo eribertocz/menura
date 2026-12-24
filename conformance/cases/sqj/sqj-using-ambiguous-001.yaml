@@ -1,0 +1,19 @@
+id: sqj-using-ambiguous-001
+rules: [SQJ-2.9, SQJ-10.1]
+asserts:
+  SQJ-2.9: {checks: [error], note: "a USING name that two relations of the left input have as a field is EQRY-05"}
+  SQJ-10.1: {checks: [error], note: "the error case sqj-using-ambiguous-001 of SQJ-10.1"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno JOIN sqj.emp AS m USING (deptno)"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"

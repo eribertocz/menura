@@ -1,0 +1,44 @@
+[
+  {
+    "model_inputs": [
+      "field:DEPT.LOC",
+      "relationship:EMP_TO_DEPT"
+    ],
+    "output": "loc",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "loc",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  },
+  {
+    "model_inputs": [
+      "metric:EMP_COUNT",
+      "relationship:EMP_TO_DEPT"
+    ],
+    "output": "employees",
+    "physical_inputs": [
+      {
+        "column": "deptno",
+        "source": "hr.dept"
+      },
+      {
+        "column": "deptno",
+        "source": "hr.emp"
+      }
+    ],
+    "security_policies": [],
+    "summary": null
+  }
+]
