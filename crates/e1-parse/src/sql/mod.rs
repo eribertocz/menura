@@ -11,7 +11,11 @@
 mod clauses;
 mod expression;
 mod from;
+mod group_elements;
 mod grouping;
+mod grouping_calls;
+mod grouping_items;
+mod grouping_sets;
 mod items;
 mod lexer;
 mod numbers;
@@ -36,9 +40,12 @@ use crate::error::ParseError;
 use clauses::{Clause, ClauseKeyword, items, scan};
 use expression::{SqlExpression, comparison_key, parse_expression};
 use from::{WrittenFrom, WrittenJoin, from_clause};
-use grouping::{CheckedItem, GroupEntry, Grouping, check_grouping, grouping};
+use group_elements::{Grouping, grouping};
+use grouping::{CheckedGrouping, CheckedItem, check_grouping};
+use grouping_items::grouping_calls_of_items;
 use items::{SelectItem, comparison_name, item_kind, select_item};
 use lexer::{Token, tokenize};
+use menura_representations::grouping::GroupingSets;
 use ordering::{OrderEntry, limit, order_entry, order_item};
 use position::{Failure, location, outside_subset, unparsable};
 use qualified::check_qualified;
@@ -91,11 +98,12 @@ impl WrittenQuery {
                 .filter_map(|join| join.condition.as_mut()),
         );
         expressions.extend(self.filter.as_mut());
-        if let Grouping::Entries(entries) = &mut self.grouping {
-            expressions.extend(entries.iter_mut().filter_map(|entry| match entry {
-                GroupEntry::Expression(expression) => Some(expression),
-                GroupEntry::Position { .. } => None,
-            }));
+        if let Grouping::Elements(elements) = &mut self.grouping {
+            expressions.extend(
+                elements
+                    .iter_mut()
+                    .flat_map(|element| element.expressions_mut()),
+            );
         }
         expressions.extend(self.order.iter_mut().filter_map(OrderEntry::expression_mut));
         expressions
@@ -125,7 +133,8 @@ fn checked_tree(
         .filter
         .map(|filter| query_filter(sql, &filter, joined.is_some()))
         .transpose()?;
-    check_grouping(sql, &written.grouping, &items, &key)?;
+    let grouping = check_grouping(sql, &written.grouping, &items, &key)?;
+    let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
     let order = written
         .order
         .iter()
@@ -140,14 +149,29 @@ fn checked_tree(
         order,
         limit,
         joins,
+        grouping: grouping_sets(grouping, &items),
         ..QueryTreeParts::default()
     };
     Ok(QueryTree::in_select_order(
         written.from.relation,
-        tree::columns(sql, &items)?,
+        tree::columns(sql, &items, calls)?,
         time,
         parts,
     ))
+}
+
+/// The grouping sets of the query tree: those of `grouping` when `GROUP BY` has a grouping
+/// element (SQG-2) or an item is a grouping item (SQG-3.3); `None` otherwise, so that a query
+/// without either is compiled as E1-4 states (SQG-1).
+fn grouping_sets(grouping: CheckedGrouping, items: &[CheckedItem]) -> Option<GroupingSets> {
+    let has_items = items
+        .iter()
+        .any(|checked| checked.kind == items::ItemKind::Grouping);
+    if grouping.has_elements || has_items {
+        GroupingSets::new(grouping.sets)
+    } else {
+        None
+    }
 }
 
 /// The `SELECT` items in order (E1-4.11 step 2), then E1-4.6 (step 3); `joined` holds the
@@ -306,6 +330,9 @@ fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
     let condition = match &join.condition {
         Some(condition) => {
             let tree = condition.tree()?;
+            if !condition.grouping_calls.is_empty() {
+                return Err(outside_subset(sql, condition.start, "GROUPING (…) in ON"));
+            }
             let found = contents(tree);
             if found.metric_aggregate {
                 return Err(outside_subset(sql, condition.start, "AGG(…) in ON"));
@@ -350,6 +377,9 @@ fn literal_origins(
 /// function, `USER_ATTRIBUTE`, or in a query with a join an unqualified reference.
 fn query_filter(sql: &str, filter: &SqlExpression, joined: bool) -> Result<QueryFilter, Failure> {
     let tree = filter.tree()?;
+    if !filter.grouping_calls.is_empty() {
+        return Err(outside_subset(sql, filter.start, "GROUPING (…) in WHERE"));
+    }
     let found = contents(tree);
     if found.metric_aggregate {
         return Err(outside_subset(sql, filter.start, "AGG(…) in WHERE"));

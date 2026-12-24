@@ -46,6 +46,7 @@ fn query_metrics<'model>(model: &'model InternalModel, query: &BoundQuery) -> Ve
             BoundMetricKind::Inline(expression) => {
                 metrics.extend(inline_inputs(model, expression));
             }
+            BoundMetricKind::Grouping(_) => {}
         }
     }
     metrics

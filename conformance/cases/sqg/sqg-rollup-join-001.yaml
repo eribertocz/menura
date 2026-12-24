@@ -1,0 +1,20 @@
+id: sqg-rollup-join-001
+rules: [SQG-1.1, SQG-3.1, SQG-5.2]
+asserts:
+  SQG-1.1: {checks: [rows], note: "grouping elements apply to a SQL-form query with a join"}
+  SQG-3.1: {checks: [rows], note: "GROUPING (p.species) tells the species padded by the left join from the department subtotal"}
+  SQG-5.2: {checks: [sql], note: "the nodes that read the same rows are emitted once and read by each branch"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, p.species, GROUPING (p.species) AS g, AGG(e.emp_count) AS n, AGG(p.sum_age) AS age FROM sqj.emp AS e LEFT JOIN sqj.pet AS p ON p.empno = e.empno GROUP BY ROLLUP (e.deptno, p.species) ORDER BY e.deptno NULLS LAST, p.species NULLS LAST, g"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-rollup-join-001.sql"
+  sql_clickhouse: "sqg-rollup-join-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-rollup-join-001.csv"

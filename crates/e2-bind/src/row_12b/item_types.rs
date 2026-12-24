@@ -11,6 +11,7 @@ use menura_model::expression::Reference;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::{BoundDimension, BoundMetric, BoundMetricKind};
 use menura_representations::columns::{Columns, OutputColumn};
+use menura_representations::grouping::GroupingSet;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{QueryDimension, QueryMetric};
 
@@ -36,9 +37,16 @@ pub(crate) fn check_item_types(
         let OutputColumn::Metric(metric) = column else {
             continue;
         };
-        let BoundMetricKind::Inline(expression) = &metric.kind else {
-            continue;
+        let typed_expression = match &metric.kind {
+            BoundMetricKind::Inline(expression) => expression.clone(),
+            // Each `GROUPING (…)` term is of type `integer` (SQG-3.2): typed as the integer it
+            // holds in a row of the empty set.
+            BoundMetricKind::Grouping(item) => {
+                item.value(&GroupingSet::new(Vec::new(), String::new()))
+            }
+            BoundMetricKind::Reference(_) => continue,
         };
+        let expression = &typed_expression;
         if let Err(Stop::Problem {
             code,
             message,

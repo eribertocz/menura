@@ -156,6 +156,8 @@ fn metric_relations(
                     written_reference(reference).map(Expression::MetricAggregate)
                 }
                 QueryMetricKind::Inline(expression) => Some(expression.clone()),
+                // A grouping item reads no relation (SQG-6.3).
+                QueryMetricKind::Grouping(_) => return Ok(Vec::new()),
             }
             .ok_or_else(|| unbound(&metric.origin))?;
             let mut relations = Vec::new();

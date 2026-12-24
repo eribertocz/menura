@@ -17,6 +17,7 @@ pub use reference::{QueryReference, ReferencePart};
 use menura_contracts::types::common::ResultBinding;
 
 use crate::columns::{Columns, OutputColumn};
+use crate::grouping::GroupingSets;
 use crate::names::OutputName;
 use crate::time::QueryTime;
 
@@ -41,6 +42,9 @@ pub struct QueryTreeParts {
     /// SQL form: the joins of `FROM` after its first relation, in text order; empty for a
     /// query without a join (SQJ-2).
     pub joins: Vec<QueryJoin>,
+    /// SQL form: the grouping sets in their order, when `GROUP BY` has a grouping element of
+    /// SQG-2; `None` otherwise (E1-5 "Grouping sets").
+    pub grouping: Option<GroupingSets>,
 }
 
 /// A parsed query (E1-5): its output columns in output order, and its other elements.
@@ -196,6 +200,13 @@ impl QueryTree {
     #[must_use]
     pub fn limit(&self) -> Option<&QueryLimit> {
         self.parts.limit.as_ref()
+    }
+
+    /// SQL form: the grouping sets in their order, when `GROUP BY` has a grouping element of
+    /// SQG-2 (SQG-2.3); `None` otherwise.
+    #[must_use]
+    pub fn grouping(&self) -> Option<&GroupingSets> {
+        self.parts.grouping.as_ref()
     }
 
     /// The `rankings` entries, in the order written (RNK-2). Their rank outputs follow the

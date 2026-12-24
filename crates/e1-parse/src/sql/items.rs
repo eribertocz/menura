@@ -11,7 +11,8 @@ use super::lexer::Token;
 use super::position::{Failure, missing_alias, outside_subset, unparsable};
 use super::qualified::{ExposedNames, check_one_relation, check_qualified};
 use super::relation::identifier;
-use super::shape::contents;
+use super::shape::{contents, references};
+use menura_representations::grouping::GroupingItem;
 
 /// A `SELECT` item as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,12 +34,20 @@ pub(super) enum ItemKind {
     Metric(Reference),
     /// A scalar expression over `AGG(…)` terms: an inline metric.
     MetricExpression,
+    /// A scalar expression over `GROUPING (…)` terms and literals: a grouping item (SQG-3.2).
+    Grouping,
 }
 
 impl ItemKind {
     /// Whether the item is an aggregated one, a metric.
     pub(super) fn is_aggregated(&self) -> bool {
         matches!(self, Self::Metric(_) | Self::MetricExpression)
+    }
+
+    /// Whether the item is a non-aggregated one, which `GROUP BY` lists: a field or a scalar
+    /// expression over fields. A grouping item is neither (SQG-3.2).
+    pub(super) fn is_non_aggregated(&self) -> bool {
+        matches!(self, Self::Field(_) | Self::Scalar)
     }
 }
 
@@ -98,6 +107,9 @@ pub(super) fn item_kind(
     if let Some(construct) = found.unsupported {
         return Err(outside_subset(sql, expression.start, construct));
     }
+    if !expression.grouping_calls.is_empty() {
+        return grouping_item_kind(sql, item);
+    }
     if let Some(names) = joined {
         check_qualified(sql, expression, tree)?;
         if !found.metric_aggregate {
@@ -124,6 +136,36 @@ pub(super) fn item_kind(
         return Err(missing_alias(sql, expression.start, &expression.text));
     }
     Ok(kind)
+}
+
+/// The kind of `item`, which calls `GROUPING (…)`: a grouping item (SQG-3.2).
+///
+/// # Errors
+///
+/// `EQRY-05` when it also reads a field or an `AGG(…)` term (SQG-3.4, SQG-4.1), before E1-4.8;
+/// then `EQRY-13` without its alias.
+fn grouping_item_kind(sql: &str, item: &SelectItem) -> Result<ItemKind, Failure> {
+    let expression = &item.expression;
+    let tree = expression.tree()?;
+    let reads_input = contents(tree).metric_aggregate
+        || references(tree)
+            .into_iter()
+            .any(|reference| GroupingItem::placeholder_index(reference).is_none());
+    if reads_input {
+        return Err(outside_subset(
+            sql,
+            expression.start,
+            &format!(
+                "the SELECT item `{}`, which calls GROUPING (…) and also reads a field or an \
+                 AGG(…) term,",
+                expression.text
+            ),
+        ));
+    }
+    if item.alias.is_none() {
+        return Err(missing_alias(sql, expression.start, &expression.text));
+    }
+    Ok(ItemKind::Grouping)
 }
 
 /// The output name of an item: its alias as written, or else the name of its field reference

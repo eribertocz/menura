@@ -58,6 +58,7 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         | Operation::Population { .. }
         | Operation::Periods { .. }
         | Operation::Snapshot { .. }
+        | Operation::Concatenate { .. }
         | Operation::Limit { .. } => {}
     }
 }

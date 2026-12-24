@@ -1,0 +1,8 @@
+status,store_id,revenue
+CANCELLED,2,40
+CANCELLED,,40
+CLOSED,2,20
+CLOSED,,20
+OPEN,1,45
+OPEN,,45
+,,105

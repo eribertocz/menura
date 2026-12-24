@@ -32,6 +32,7 @@ pub(crate) fn check_joined_metrics(
                     _ => None,
                 })
                 .collect(),
+            BoundMetricKind::Grouping(_) => Vec::new(),
         };
         for path in terms {
             if let Some(found) = without_join_plan(model, &path, &mut Vec::new()) {

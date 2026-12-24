@@ -1,0 +1,18 @@
+id: sqg-too-many-sets-001
+rules: [SQG-2.4]
+asserts:
+  SQG-2.4: {checks: [error, location], note: "CUBE of seven keys has 128 grouping sets, more than 64: EQRY-05 at /sql"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.empno, e.ename, e.job, e.mgr, e.sal, e.comm, e.deptno, AGG(e.emp_count) AS n FROM sqj.emp AS e GROUP BY CUBE (e.empno, e.ename, e.job, e.mgr, e.sal, e.comm, e.deptno)"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"

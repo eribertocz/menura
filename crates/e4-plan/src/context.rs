@@ -71,6 +71,7 @@ impl ContextQuery {
             joins: None,
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
+            grouping: None,
         };
         self.query = BoundQuery::new(
             self.query.columns().clone(),

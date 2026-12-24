@@ -20,6 +20,7 @@ mod body;
 mod catalog_index;
 mod check;
 mod comparison_trace;
+mod concatenate;
 mod condition_join;
 mod coverage;
 mod day;

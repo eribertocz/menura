@@ -114,6 +114,7 @@ fn relation_dataset(
 pub(crate) fn metric_formula(kind: &BoundMetricKind) -> Option<Expression> {
     match kind {
         BoundMetricKind::Inline(formula) => Some(formula.clone()),
+        BoundMetricKind::Grouping(_) => None,
         BoundMetricKind::Reference(path) => {
             let (qualifier, metric) = match path {
                 MetricPath::SemanticModel(metric) => (None, metric),
