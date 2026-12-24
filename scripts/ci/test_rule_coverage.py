@@ -1,6 +1,8 @@
 """Unit tests of the rule coverage check. Run: python3 -m unittest discover -s scripts/ci -p 'test_rule_coverage.py'"""
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -280,6 +282,282 @@ class RuleCoverageTest(unittest.TestCase):
             check_rule_coverage.invalid_exemptions(exempt, rules),
             [("E3-9.9", "spec/INDEX.md does not define it"), ("T1", "the line gives no reason")],
         )
+
+
+SCRIPT = pathlib.Path(__file__).resolve().parent / "check_rule_coverage.py"
+
+# A repository of its own for the gate of CS-2.6h: T1 is declared by the job of its row, T2 is
+# named only by a step name and a comment, WF-1 only by the review-pr skill, E3-1 is exempt.
+FIXTURE_RULES = """\
+# A. Rules
+
+| T1 | The suite runs on every pull request. |
+| T2 | The report is printed. |
+| WF-1 | Branches are named by their kind. |
+- **E3-1** A definition of words,
+  with no observable behavior.
+"""
+FIXTURE_INDEX = """\
+| File | Line | Kind | Entry |
+|---|---|---|---|
+| [a.md](a.md#L3) | 3 | rule | T1 |
+| [a.md](a.md#L4) | 4 | rule | T2 |
+| [a.md](a.md#L5) | 5 | rule | WF-1 |
+| [a.md](a.md#L6) | 6 | rule | E3-1 |
+"""
+FIXTURE_CATALOGUE = """\
+# 9. Continuous integration
+
+## CI-1 On every pull request
+
+| Check name | Command or mechanism | Enforces | Blocks |
+|---|---|---|---|
+| `suite` | Runs the suite | T1 | Yes |
+
+## CI-2 Scheduled
+
+| Check name | Schedule | Action |
+|---|---|---|
+| `watch` | Daily | Opens an issue |
+"""
+FIXTURE_CI = """\
+name: ci
+on:
+  pull_request:
+jobs:
+  suite:
+    # enforces: T1
+    name: suite
+    runs-on: ubuntu-latest
+    steps:
+      # Prints the report of T2.
+      - name: Print the report (T2)
+        run: echo report
+"""
+FIXTURE_WATCH = """\
+name: watch
+on:
+  schedule:
+    - cron: "1 2 * * *"
+jobs:
+  watch:
+    # enforces:
+    name: watch
+    runs-on: ubuntu-latest
+"""
+FIXTURE_FILES = {
+    "spec/a.md": FIXTURE_RULES,
+    "spec/INDEX.md": FIXTURE_INDEX,
+    "spec/README.md": README,
+    "spec/coverage-scope.txt": "spec/a.md\n",
+    "spec/coverage-exempt.txt": 'E3-1 "A definition of words, with no observable behavior" a definition\n',
+    "spec/09-continuous-integration.md": FIXTURE_CATALOGUE,
+    ".github/workflows/ci.yml": FIXTURE_CI,
+    ".github/workflows/watch.yml": FIXTURE_WATCH,
+    ".claude/skills/review-pr/SKILL.md": "- Check that branches follow WF-1.\n",
+}
+REVIEW_ONLY = "WF-1 review-pr the name of a branch is read in review\nT2 maintainer only a person reads the report\n"
+
+
+def run_check(**changes):
+    """Exit status and output of the check on FIXTURE_FILES with `changes` (path with `/` written
+    `__`, `.` written `_dot_`; None removes the file)."""
+    files = dict(FIXTURE_FILES)
+    for key, text in changes.items():
+        files[key.replace("__", "/").replace("_dot_", ".")] = text
+    with tempfile.TemporaryDirectory() as directory:
+        root = pathlib.Path(directory)
+        for path, text in files.items():
+            if text is not None:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(text, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), str(root)], capture_output=True, text=True, check=False
+        )
+    return result.returncode, result.stdout
+
+
+def fixture_enforces():
+    """The `Enforces` items of the fixture catalogue."""
+    return check_rule_coverage.check_catalogue.catalogue_enforces(FIXTURE_CATALOGUE)
+
+
+def fixture_workflows(ci=FIXTURE_CI):
+    """The parsed fixture workflows."""
+    parse = check_rule_coverage.check_catalogue.parse_workflow
+    return [parse(ci, "ci.yml"), parse(FIXTURE_WATCH, "watch.yml")]
+
+
+class DeclaredCoverageTest(unittest.TestCase):
+    """CS-2.6c: process rules covered by a declared CI check or by spec/review-only.txt."""
+
+    def test_cs_2_6c_a_declared_job_covers_the_rules_of_its_row(self):
+        covered = check_rule_coverage.ci_covered(fixture_enforces(), fixture_workflows(), {"T1", "T2", "WF-1"})
+        self.assertEqual(covered, {"T1"})
+
+    def test_cs_2_6c_a_range_counts_each_rule_id_the_index_defines(self):
+        self.assertEqual(check_rule_coverage.declared_rules("R8–R14", {"R8", "R9", "R14", "R20"}), {"R8", "R9", "R14"})
+        self.assertEqual(check_rule_coverage.declared_rules("E6-5.4", set()), {"E6-5.4"})
+        enforces = ({"suite": ("T1–T3",)}, {})
+        ci = FIXTURE_CI.replace("# enforces: T1", "# enforces: T1–T3")
+        covered = check_rule_coverage.ci_covered(enforces, fixture_workflows(ci), {"T1", "T3"})
+        self.assertEqual(covered, {"T1", "T3"})
+
+    def test_cs_2_6c_a_job_whose_declaration_differs_or_is_missing_covers_nothing(self):
+        for ci in (FIXTURE_CI.replace("# enforces: T1", "# enforces: T1, T2"),
+                   FIXTURE_CI.replace("    # enforces: T1\n", "")):
+            with self.subTest(ci=ci):
+                self.assertEqual(check_rule_coverage.ci_covered(fixture_enforces(), fixture_workflows(ci), {"T1"}), set())
+
+    def test_cs_2_6c_a_row_without_a_job_covers_nothing(self):
+        enforces = ({"suite": ("T1",), "absent": ("T2",)}, {})
+        self.assertEqual(check_rule_coverage.ci_covered(enforces, fixture_workflows(), {"T1", "T2"}), {"T1"})
+
+    def test_cs_2_6c_reads_review_only_lines_with_their_checker_and_reason(self):
+        text = "# Review only.\n\nWF-1 review-pr read in review\nT2 maintainer\n"
+        self.assertEqual(
+            check_rule_coverage.review_entries(text),
+            [("WF-1", "review-pr", "read in review"), ("T2", "maintainer", "")],
+        )
+
+    def test_cs_2_6c_a_review_only_line_is_checked(self):
+        rules = [("spec/a.md", rule) for rule in ("T1", "T2", "WF-1", "WF-2")]
+        entries = [
+            ("WF-1", "review-pr", "read in review"),
+            ("WF-2", "review-pr", "read in review"),
+            ("T1", "reviewer", "a person"),
+            ("T2", "maintainer", ""),
+            ("WF-9", "maintainer", "a typo"),
+        ]
+        problems = check_rule_coverage.review_problems(entries, rules, {"WF-1"})
+        self.assertEqual(
+            problems,
+            [
+                ("WF-2", "no item of the review-pr skill names it"),
+                ("T1", "checker `reviewer` is none of review-pr, maintainer, specification-session"),
+                ("T2", "the line gives no reason"),
+                ("WF-9", "spec/INDEX.md does not define it"),
+            ],
+        )
+        self.assertEqual(check_rule_coverage.review_covered(entries, problems), {("WF-1", "review-pr")})
+
+    def test_cs_2_6c_counts_process_rules_by_ci_and_by_review_per_checker(self):
+        review = {("WF-1", "review-pr"), ("T2", "maintainer"), ("E3-1", "maintainer")}
+        self.assertEqual(
+            check_rule_coverage.review_counts({"T1", "T2", "WF-1"}, {"T1", "R8"}, review),
+            (1, {"review-pr": 1, "maintainer": 1, "specification-session": 0}),
+        )
+
+    def test_cs_2_6c_a_process_rule_may_not_be_exempt(self):
+        exempt = [("E3-1", "a definition"), ("T2", "read by a person")]
+        self.assertEqual(check_rule_coverage.exempt_process_rules(exempt, CLASSES), ["T2"])
+
+    def test_cs_2_6c_gated_declared_check_and_review_only_lines_cover_and_are_counted(self):
+        status, output = run_check(**{"spec__review-only_dot_txt": REVIEW_ONLY})
+        self.assertEqual(status, 0, output)
+        self.assertIn("CS-2.6c: 1 process rules covered by CI, 2 by review (1 by review-pr, 1 by maintainer, "
+                      "0 by specification-session)", output)
+
+    def test_cs_2_6c_gated_step_name_and_comment_cover_nothing(self):
+        status, output = run_check(**{"spec__review-only_dot_txt": "WF-1 review-pr read in review\n"})
+        self.assertEqual(status, 1)
+        self.assertIn("error: T2: process rule without a CI check or review item", output)
+
+    def test_cs_2_6c_gated_skill_alone_covers_nothing(self):
+        status, output = run_check(**{"spec__review-only_dot_txt": "T2 maintainer only a person reads it\n"})
+        self.assertEqual(status, 1)
+        self.assertIn("error: WF-1:", output)
+
+    def test_cs_2_6c_gated_review_pr_line_without_a_skill_item_fails(self):
+        status, output = run_check(
+            **{"spec__review-only_dot_txt": REVIEW_ONLY, ".claude__skills__review-pr__SKILL_dot_md": "- Nothing.\n"}
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("::error title=rule-coverage::CS-2.6c: WF-1: no item of the review-pr skill names it", output)
+
+    def test_cs_2_6c_gated_process_rule_in_the_exemptions_fails(self):
+        exempt = FIXTURE_FILES["spec/coverage-exempt.txt"] + 'T2 "The report is printed." read by a person\n'
+        status, output = run_check(**{"spec__review-only_dot_txt": REVIEW_ONLY, "spec__coverage-exempt_dot_txt": exempt})
+        self.assertEqual(status, 1)
+        self.assertIn("CS-2.6c: T2: a process rule is listed in spec/coverage-exempt.txt", output)
+
+
+class ExemptionClauseTest(unittest.TestCase):
+    """CS-2.6f: an exemption quotes the clause of its rule that has no observable behavior."""
+
+    PLACES = {"E3-1": ("spec/a.md", 6), "T2": ("spec/a.md", 4)}
+
+    def problems(self, text):
+        return check_rule_coverage.exemption_problems(text, self.PLACES, lambda path: FIXTURE_RULES)
+
+    def test_cs_2_6f_reads_the_text_of_a_rule_with_its_continuation_lines(self):
+        self.assertEqual(
+            check_rule_coverage.rule_text(FIXTURE_RULES, 6),
+            "- **E3-1** A definition of words, with no observable behavior.",
+        )
+        self.assertEqual(check_rule_coverage.rule_text(FIXTURE_RULES, 4), "| T2 | The report is printed. |")
+
+    def test_cs_2_6f_a_clause_found_word_for_word_passes(self):
+        self.assertEqual(self.problems('# Exempt.\n\nE3-1 "A definition of   words, with" a definition\n'), [])
+
+    def test_cs_2_6f_a_clause_not_found_word_for_word_fails(self):
+        self.assertEqual(
+            self.problems('E3-1 "a definition of words" a definition\n'),
+            [("E3-1", 'the clause "a definition of words" is not in the text of the rule')],
+        )
+
+    def test_cs_2_6f_a_line_without_a_quoted_clause_or_reason_fails(self):
+        self.assertEqual(
+            self.problems('E3-1 a definition\nT2 "The report"\n'),
+            [
+                ("E3-1", 'the line is not written <rule ID> "<clause>" <reason>'),
+                ("T2", 'the line is not written <rule ID> "<clause>" <reason>'),
+            ],
+        )
+
+    def test_cs_2_6f_gated_clause_not_found_fails(self):
+        exempt = 'E3-1 "no such words" a definition\n'
+        status, output = run_check(**{"spec__review-only_dot_txt": REVIEW_ONLY, "spec__coverage-exempt_dot_txt": exempt})
+        self.assertEqual(status, 1)
+        self.assertIn('::error title=rule-coverage::CS-2.6f: E3-1: the clause "no such words"', output)
+
+
+class GateTest(unittest.TestCase):
+    """CS-2.6h: the coverage rules of 1.8.0 bind once spec/review-only.txt exists."""
+
+    def test_cs_2_6h_without_the_file_the_earlier_rules_apply_and_findings_are_reported(self):
+        exempt = "E3-1 a definition\nT2 read by a person\n"
+        status, output = run_check(**{"spec__coverage-exempt_dot_txt": exempt})
+        self.assertEqual(status, 0, output)
+        prefix = "report (CS-2.6h, until spec/review-only.txt exists): "
+        self.assertIn(prefix + "WF-1: process rule without a declared CI check or a line of spec/review-only.txt (CS-2.6c)", output)
+        self.assertIn(prefix + "T2: a process rule is listed in spec/coverage-exempt.txt (CS-2.6c)", output)
+        self.assertIn(prefix + 'E3-1: the line is not written <rule ID> "<clause>" <reason> (CS-2.6f)', output)
+        self.assertIn("CS-2.6c: 1 process rules covered by CI, 0 by review", output)
+        self.assertNotIn("::error", output)
+
+    def test_cs_2_6h_the_same_findings_fail_once_the_file_exists(self):
+        exempt = "E3-1 a definition\nT2 read by a person\n"
+        status, output = run_check(**{"spec__coverage-exempt_dot_txt": exempt, "spec__review-only_dot_txt": "WF-1 maintainer x\n"})
+        self.assertEqual(status, 1)
+        self.assertIn("::error title=rule-coverage::CS-2.6c: T2: a process rule is listed", output)
+        self.assertIn("::error title=rule-coverage::CS-2.6f: E3-1:", output)
+        self.assertNotIn("report (CS-2.6h", output)
+
+    def test_cs_2_6h_without_the_file_an_earlier_finding_still_fails(self):
+        status, output = run_check(**{".github__workflows__ci_dot_yml": FIXTURE_CI.replace("(T2)", "").replace("of T2", "")})
+        self.assertEqual(status, 1)
+        self.assertIn("error: T2: process rule without a CI check or review item", output)
+
+    def test_cs_2_6h_the_check_reports_on_this_repository(self):
+        root = pathlib.Path(__file__).resolve().parent.parent.parent
+        result = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), str(root)], capture_output=True, text=True, check=False
+        )
+        print(result.stdout)
+        self.assertIn("title=rule-coverage::CS-2.6c:", result.stdout)
+        if not (root / check_rule_coverage.GATE_FILE).is_file():
+            self.assertIn("title=rule-coverage::CS-2.6h:", result.stdout)
 
 
 class RuleClassesTest(unittest.TestCase):
