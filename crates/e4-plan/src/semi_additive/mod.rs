@@ -93,19 +93,19 @@ pub(crate) fn semi_additive_plan(branch: &SemiAdditiveBranch<'_>) -> Result<Plan
         over,
     };
     let snapshot = snapshot(input, rule, &origin).map_err(fail)?;
-    recomposition(snapshot, branch, &origin)
+    recomposition(snapshot, &branch.keys, &branch.components, &origin)
 }
 
-/// The `Aggregate` over `snapshot` by the keys of `branch`, which recomposes each component
-/// across entities (E4-7.1, ADD-4.6).
+/// The `Aggregate` over `snapshot` by `keys`, which recomposes each of `components` across
+/// entities (E4-7.1, ADD-4.6).
 fn recomposition(
     snapshot: PlanNode,
-    branch: &SemiAdditiveBranch<'_>,
+    keys: &[NamedExpression],
+    components: &[AggregateComponent],
     origin: &Origin,
 ) -> Result<PlanNode, PlanError> {
     let fail = |violation| PlanError::invariant(violation, origin);
-    let keys = branch
-        .keys
+    let keys = keys
         .iter()
         .map(|key| {
             Ok(NamedExpression {
@@ -116,8 +116,7 @@ fn recomposition(
         })
         .collect::<Result<Vec<_>, InvariantViolation>>()
         .map_err(fail)?;
-    let components = branch
-        .components
+    let components = components
         .iter()
         .map(recompose::recomposed)
         .collect::<Result<Vec<_>, _>>()
