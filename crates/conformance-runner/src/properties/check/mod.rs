@@ -1,11 +1,13 @@
-//! The property checks of T6 and T7 over one input set, through the public functions of
-//! `core`, executing on `DuckDB` with the settings of CS-4.2.
+//! The property checks of T6 and T7 and the differential test of CS-4.7 over one input set,
+//! through the public functions of `core`, executing on `DuckDB` with the settings of CS-4.2.
 
 mod compilation;
+mod differential;
 mod policy_nodes;
 mod security;
 
-pub use compilation::{Compiled, compile_documents};
+pub use compilation::{Compiled, compile_documents, compile_documents_for};
+pub use differential::{ClickhouseTarget, DialectViolation, Differential, check_differential};
 pub use policy_nodes::check_policy_nodes;
 pub use security::check_security;
 

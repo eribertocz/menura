@@ -71,7 +71,7 @@ fn e4_3_7_stitch_key_missing_in_a_branch_is_an_error() {
         &["ORDER_COUNT"],
     );
     let error = generate(&plan, &query(&["REGION"], &TWO_METRICS)).expect_err("unknown key");
-    assert_eq!(error.violation, InvariantViolation::UnknownColumn);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownColumn));
 }
 
 #[test]
@@ -93,7 +93,7 @@ fn e4_3_7_stitch_column_of_no_branch_is_an_error() {
         ),
     )
     .expect_err("unknown column");
-    assert_eq!(error.violation, InvariantViolation::UnknownColumn);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownColumn));
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn e4_3_7_stitch_column_of_an_unknown_branch_is_an_error() {
         &["ORDER_COUNT"],
     );
     let error = generate(&plan, &query(&["REGION"], &TWO_METRICS)).expect_err("unknown branch");
-    assert_eq!(error.violation, InvariantViolation::UnknownBranch);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownBranch));
 }
 
 #[test]
@@ -126,5 +126,5 @@ fn e4_3_7_stitch_schema_out_of_column_order_is_an_error() {
         ),
     )
     .expect_err("schema out of order");
-    assert_eq!(error.violation, InvariantViolation::UnknownColumn);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownColumn));
 }

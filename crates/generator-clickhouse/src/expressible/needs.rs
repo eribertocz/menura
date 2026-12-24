@@ -4,7 +4,7 @@
 //! range of `Date32`.
 
 use menura_contracts::normalize_unquoted_identifier;
-use menura_contracts::types::catalog::{CatalogSchemaDocument, RelationSchema};
+use menura_contracts::types::catalog::{CatalogSchemaDocument, Column, RelationSchema};
 use menura_contracts::types::common::{LogicalType, TimestampPrecision};
 use menura_expressions::typing::{Aggregates, Outcome, Stop, Typed, TypingScope, type_expression};
 use menura_model::expression::{DateValue, Expression, Identifier, Literal, Reference};
@@ -12,9 +12,8 @@ use menura_model::internal_model::{
     Dataset, Field, InternalModel, Metric, NormalizedName, TypedValue, ValueType,
 };
 
-use super::walk::{call_operands, subexpressions};
-use crate::expression::catalog_column_named;
 use crate::types::is_inexpressible_value;
+use menura_generator::walk::{call_operands, subexpressions};
 
 /// How deep metrics may read other metrics before the search stops; E0 rejects cycles, so a
 /// real model never reaches it.
@@ -296,6 +295,19 @@ pub(super) fn identifier_name(identifier: &Identifier) -> NormalizedName {
     } else {
         NormalizedName::new(&normalize_unquoted_identifier(identifier.text()))
     }
+}
+
+/// The column of `relation` whose name, normalized as E0D-1.1, equals `name` normalized the
+/// same way (CAT-8.2 makes it unique).
+fn catalog_column_named<'relation>(
+    relation: &'relation RelationSchema,
+    name: &str,
+) -> Option<&'relation Column> {
+    let wanted = normalize_unquoted_identifier(name);
+    relation
+        .columns
+        .iter()
+        .find(|column| normalize_unquoted_identifier(&column.name) == wanted)
 }
 
 #[cfg(test)]

@@ -135,7 +135,7 @@ fn e6_5_6_physical_types_are_duckdb_names() {
 fn e6_5_6_unsupported_types_have_no_physical_name() {
     let plan = typed_columns(&[LogicalType::Unsupported]);
     let error = generate(&plan, &query(&["C0"], &[])).unwrap_err();
-    assert_eq!(error.violation, InvariantViolation::UnsupportedType);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnsupportedType));
 }
 
 #[test]
@@ -180,8 +180,8 @@ fn e6_5_7_a_missing_attribute_is_an_internal_error() {
         &security_with("{}"),
     );
     assert_eq!(
-        generated.unwrap_err().violation,
-        InvariantViolation::MissingAttribute
+        generated.unwrap_err().violation(),
+        Some(InvariantViolation::MissingAttribute)
     );
 }
 
@@ -291,7 +291,7 @@ fn e6_4_3_a_source_without_a_catalog_relation_is_an_internal_error() {
         &support::security(),
     )
     .unwrap_err();
-    assert_eq!(error.violation, InvariantViolation::UnknownRelation);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownRelation));
 }
 
 #[test]

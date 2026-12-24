@@ -2,12 +2,12 @@
 
 use menura_model::expression::{BinaryOperator, CaseBranch, CastTarget, Expression, UnaryOperator};
 
-use super::ExpressionWriter;
+use super::Writer;
 use super::arithmetic::infix;
 use super::conditionals::cast_to;
-use crate::error::GenerateError;
+use menura_generator::GenerateError;
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     pub(super) fn unary(
         &mut self,
         expression: &Expression,
@@ -77,7 +77,7 @@ impl ExpressionWriter<'_, '_> {
         Ok(guarded_division(
             &cast_to(&numerator, "DOUBLE"),
             &cast_to(&denominator, "DOUBLE"),
-            &self.zero_divisor.sql(),
+            &self.zero_divisor_sql(&format!("{denominator} = 0")),
         ))
     }
 

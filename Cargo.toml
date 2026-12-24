@@ -12,6 +12,7 @@ members = [
     "crates/e3-paths",
     "crates/e4-plan",
     "crates/e5-optimize",
+    "crates/generator",
     "crates/generator-duckdb",
     "crates/generator-clickhouse",
     "crates/core",
@@ -42,6 +43,7 @@ menura-e2-bind = { path = "crates/e2-bind" }
 menura-e3-paths = { path = "crates/e3-paths" }
 menura-e4-plan = { path = "crates/e4-plan" }
 menura-e5-optimize = { path = "crates/e5-optimize" }
+menura-generator = { path = "crates/generator" }
 menura-generator-duckdb = { path = "crates/generator-duckdb" }
 menura-generator-clickhouse = { path = "crates/generator-clickhouse" }
 menura-core = { path = "crates/core" }

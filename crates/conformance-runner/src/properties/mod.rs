@@ -1,6 +1,7 @@
 //! Property-based tests of the determinism and security principles (T4, T6 to T10): the
 //! generator of T9 and its documents, the reference evaluation of V(D) that T6 compares with,
-//! the property checks, and the failure corpus of T10.
+//! the property checks, and the failure corpus of T10; and the generated differential test of
+//! CS-4.7 with its oracle.
 //!
 //! [`input`], [`random`], [`generate`](mod@generate), [`render`](mod@render) and
 //! [`reference`](mod@reference) use no code of the compiler's crates (T6, T9): they depend on
@@ -9,6 +10,8 @@
 #[cfg(feature = "duckdb")]
 pub mod check;
 pub mod corpus;
+#[cfg(feature = "duckdb")]
+pub mod differential_run;
 pub mod generate;
 pub mod input;
 pub mod property;

@@ -1,6 +1,8 @@
 # Check `generated-inputs` of spec/09-continuous-integration.md CI-7.4: every day, every fuzz
 # target (T11) for its fixed number of runs with libFuzzer `-seed` the UTC date `YYYYMMDD`, then
-# T6, T7 and T8 on 4,096 input sets from the same seed (T9). It never blocks a pull request.
+# T6, T7, T8 and the generated differential test of spec/08-conformance-suite.md CS-4.7 (the rows
+# of both dialects against the oracle, on DuckDB and on the pinned ClickHouse server) on 4,096
+# input sets from the same seed (T9). It never blocks a pull request.
 #
 # A failure fails the run, which prints only the target or property, the seed, the commit, the
 # SHA-256 of the minimized input or the index of the input set, and the first error code or
@@ -45,6 +47,21 @@ jobs:
     # Five targets of about 10 minutes each (CI-7.4), the builds (about 10 minutes) and the
     # properties on 4,096 input sets (about 5 minutes), measured locally (#946).
     timeout-minutes: 120
+    services:
+      clickhouse:
+        # CS-4.7: the pinned long-term-support release of E6-7.10, as in the `clickhouse`
+        # conformance job of ci.yml, with a time zone other than UTC.
+        image: clickhouse/clickhouse-server:26.3.80.13@sha256:d7081fb8a7aac97313b678696f5b88eb3a7f598c7520297992ac2eced6726577
+        env:
+          TZ: America/La_Paz
+          CLICKHOUSE_SKIP_USER_SETUP: "1"
+        ports:
+          - 8123:8123
+        options: >-
+          --health-cmd "clickhouse client --query 'SELECT 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - name: Check out main
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -64,5 +81,7 @@ jobs:
         run: grep -qx "FUZZ_TOOLCHAIN = \"$FUZZ_TOOLCHAIN\"" scripts/ci/generated_inputs.py
       - name: Fetch the pinned DuckDB library and verify its SHA-256 before use (D.06)
         run: python3 -I scripts/ci/fetch_duckdb.py "$RUNNER_TEMP/duckdb"
-      - name: Fuzz every target, then T6, T7 and T8 on 4,096 input sets, seed the UTC date (CI-7.4)
+      - name: Fuzz every target, then T6, T7, T8 and CS-4.7 on 4,096 input sets, seed the UTC date (CI-7.4)
+        env:
+          CLICKHOUSE_URL: http://localhost:8123
         run: python3 -I scripts/ci/generated_inputs.py scheduled

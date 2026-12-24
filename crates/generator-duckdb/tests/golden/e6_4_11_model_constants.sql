@@ -1,0 +1,36 @@
+WITH
+  "menura_1_scan" AS (
+    SELECT
+      "Sales Region" AS "REGION"
+    FROM "main"."orders"
+  ),
+  "menura_2_project" AS (
+    SELECT
+      CAST(CAST('123456789012345678901234567890' AS DECIMAL(30,0)) AS DECIMAL(30,0)) AS "HUGE",
+      CAST(42 AS DECIMAL(2,0)) AS "SMALL",
+      CAST(CAST('12.50' AS DECIMAL(4,2)) AS DECIMAL(4,2)) AS "PRICE",
+      CAST(CAST('0.5' AS DECIMAL(1,1)) AS DECIMAL(2,1)) AS "HALF",
+      CAST(1.5e3 AS DOUBLE) AS "THOUSANDS",
+      CAST(DATE '2026-02-03' AS DATE) AS "A_DATE",
+      CAST(TIME '10:30:00' AS TIME) AS "A_TIME",
+      CAST(TIMESTAMP '2026-02-03 04:05:06' AS TIMESTAMP) AS "A_TIMESTAMP",
+      CAST(TRUE AS BOOLEAN) AS "YES",
+      CAST(FALSE AS BOOLEAN) AS "NO",
+      CAST(NULL AS VARCHAR) AS "NOTHING",
+      CAST('it''s' AS VARCHAR) AS "QUOTED"
+    FROM "menura_1_scan"
+  )
+SELECT
+  "HUGE",
+  "SMALL",
+  "PRICE",
+  "HALF",
+  "THOUSANDS",
+  "A_DATE",
+  "A_TIME",
+  "A_TIMESTAMP",
+  "YES",
+  "NO",
+  "NOTHING",
+  "QUOTED"
+FROM "menura_2_project"

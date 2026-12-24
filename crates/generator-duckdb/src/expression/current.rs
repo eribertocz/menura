@@ -5,18 +5,18 @@ use menura_contracts::types::common::{LogicalType, TimestampPrecision};
 use menura_model::expression::Expression;
 use serde_json::Value;
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
 use crate::instant::utc_text;
-use crate::parameters::SharedValue;
-use crate::values::date_text;
+use menura_generator::SharedValue;
+use menura_generator::date_text;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The reference date of the query in its time zone, one `date` parameter.
     pub(super) fn current_date(&mut self) -> Result<String, GenerateError> {
         let date = self
-            .environment
-            .time
+            .environment()
+            .time()
             .and_then(|time| time.reference_date)
             .ok_or_else(|| self.error(InvariantViolation::MissingReferenceTime))?;
         self.shared_parameter(
@@ -35,8 +35,8 @@ impl ExpressionWriter<'_, '_> {
     ) -> Result<String, GenerateError> {
         let missing = || self.error(InvariantViolation::MissingReferenceTime);
         let reference = self
-            .environment
-            .time
+            .environment()
+            .time()
             .and_then(|time| time.reference_time.as_ref())
             .ok_or_else(missing)?;
         let utc = utc_text(reference).ok_or_else(missing)?;

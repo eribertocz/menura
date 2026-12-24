@@ -5,10 +5,10 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{DateUnit, Expression, ExtractPart, ScalarFunction};
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The call of a date `function`, before the cast to its result type.
     pub(super) fn date_function(
         &mut self,

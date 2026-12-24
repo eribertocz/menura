@@ -62,6 +62,24 @@ class GeneratedInputsTest(unittest.TestCase):
             ["generated-inputs: T6 failed; seed 5; commit abc; seed 5, input set 17; first error: rows"],
         )
 
+    def test_cs_4_7_differential_findings_keep_only_input_set_and_code(self):
+        output = (
+            "CS-4.7 seed 5 input set 9 on ClickHouse: rows: the rows differ from the oracle's\n"
+            "CS-4.7: 4096 input sets of seed 5 on DuckDB and ClickHouse; 1 divergences\n"
+        )
+        self.assertEqual(
+            subject.differential_failures(output, 5, "abc"),
+            ["generated-inputs: CS-4.7 failed; seed 5; commit abc; input set 9 on ClickHouse; "
+             "first error: rows"],
+        )
+
+    def test_cs_4_7_the_differential_run_uses_clickhouse_only_when_a_server_is_named(self):
+        self.assertNotIn("--clickhouse", subject.differential_command(5, "4096", None))
+        self.assertEqual(
+            subject.differential_command(5, "4096", "http://localhost:8123")[-2:],
+            ["--clickhouse", "http://localhost:8123"],
+        )
+
     def test_ci_7_4_determinism_differences_name_the_input_sets(self):
         output = (
             "case generated seed 5 input set 3: `compile`: run 2 differs from run 1: line 4\n"

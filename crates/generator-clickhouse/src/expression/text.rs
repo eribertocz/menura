@@ -3,10 +3,10 @@
 
 use menura_model::expression::{Expression, LikeCase, ScalarFunction};
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The call of a text `function`, before the cast to its result type.
     pub(super) fn text_function(
         &mut self,

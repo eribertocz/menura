@@ -5,7 +5,6 @@ use menura_contracts::types::catalog::{
 };
 use menura_contracts::types::common::{IntegerBits, LogicalType, Token};
 
-use crate::catalog_index::CatalogView;
 use menura_contracts::{ContractKind, Sha256Hash};
 use menura_model::internal_model::{
     Descriptions, DivisionByZero, InternalModel, ModelParts, NormalizedName, RelationshipGraph,
@@ -17,8 +16,8 @@ use menura_representations::origin::{Origin, QueryLocation};
 use menura_representations::time::{QueryTime, TimeZoneName};
 use menura_security::admit_security_context;
 
-use super::{Columns, Environment, ExpressionWriter};
-use crate::parameters::Parameters;
+use crate::dialect::DuckDb;
+use menura_generator::{ExpressionInputs, write_expression};
 
 /// The input columns: `REVENUE` and `ORDERS`, 64-bit integers, and `UNITS`, a 128-bit integer.
 fn input_schema() -> OutputSchema {
@@ -87,26 +86,19 @@ fn written(
         reference_date: None,
         reference_time: None,
     };
-    let environment = Environment {
-        catalog: CatalogView::new(&catalog),
+    let schema = input_schema();
+    let inputs = ExpressionInputs {
+        catalog: &catalog,
         model: &model,
         security: Some(&security),
         time: Some(&time),
-    };
-    let schema = input_schema();
-    let mut parameters = Parameters::default();
-    let mut writer = ExpressionWriter::new(
-        &environment,
-        Columns::Input(&schema),
+        columns: &schema,
         origin,
-        &mut parameters,
-    );
-    if let Some((name, rule)) = metric {
-        writer = writer.in_derived_metric(name, rule);
-    }
+        derived_metric: metric,
+    };
     let expression = menura_expressions::parse(formula).expect("an expression");
-    let sql = writer.write(&expression).expect("SQL");
-    (sql, parameters.into_list().len())
+    let written = write_expression(&DuckDb, inputs, &expression).expect("SQL");
+    (written.sql, written.parameters.len())
 }
 
 fn from_model() -> Origin {

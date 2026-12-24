@@ -4,13 +4,14 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{BinaryOperator, Expression, Literal};
 
+use super::Writer;
 use super::operators::operator_sql;
-use super::{ExpressionWriter, Literals};
-use crate::error::GenerateError;
 use crate::ordering::{Comparison, compared};
 use crate::types::digits;
+use menura_generator::GenerateError;
+use menura_generator::Literals;
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// `l op r`, each side converted when it is a `date` parameter and the other a timestamp,
     /// floats and UUIDs compared as E6-7.14 states.
     pub(super) fn comparison(
@@ -37,7 +38,7 @@ impl ExpressionWriter<'_, '_> {
         other: Option<&LogicalType>,
     ) -> Result<String, GenerateError> {
         let text = self.operand(expression)?;
-        let date_parameter = match self.literals {
+        let date_parameter = match self.literals() {
             Literals::Bound => matches!(expression, Expression::Literal(Literal::Date(_))),
             Literals::QueryDates => is_date_bound(expression),
             Literals::Written => false,

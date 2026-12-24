@@ -4,7 +4,7 @@
 use menura_model::expression::{DateValue, TimeOfDay, TimestampValue};
 use menura_representations::time::ReferenceTime;
 
-use crate::values::timestamp_text;
+use menura_generator::timestamp_text;
 
 const MINUTES_PER_DAY: i64 = 24 * 60;
 

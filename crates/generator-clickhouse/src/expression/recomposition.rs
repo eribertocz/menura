@@ -6,10 +6,10 @@ use menura_model::expression::{AggregateCall, Expression, Identifier, Reference,
 use menura_representations::logical_plan::Recomposition;
 use menura_representations::names::ColumnName;
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The SQL of `call`, over a summary measure, recomposed as `recomposition`: `SUM` and
     /// `MIN` or `MAX` as written, `COUNT` as `COALESCE(SUM(c), 0)`, and `AVG` as the exact
     /// recomposed sum divided by the recomposed count, in 64-bit floats (E0F-5), NULL when the

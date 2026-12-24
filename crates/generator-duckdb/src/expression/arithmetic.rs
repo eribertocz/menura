@@ -3,12 +3,12 @@
 use menura_contracts::types::common::{IntegerBits, LogicalType};
 use menura_model::expression::{BinaryOperator, Expression};
 
-use super::ExpressionWriter;
+use super::Writer;
 use super::conditionals::cast_to;
 use super::operators::operator_sql;
-use crate::error::GenerateError;
+use menura_generator::GenerateError;
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// `l op r`; when E0F-5a makes the result a 128-bit integer, both operands are cast to
     /// `HUGEINT` first, so `DuckDB` computes it without overflowing a narrower type.
     pub(super) fn arithmetic(

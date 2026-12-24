@@ -27,15 +27,17 @@ LAYERS = [
     ["representations"],
     ["security"],
     ["e0-load", "e1-parse", "e2-bind", "e3-paths", "e4-plan", "e5-optimize"],
+    ["generator"],
     ["generator-duckdb", "generator-clickhouse"],
     ["core"],
     ["cli", "python", "mcp"],
 ]
 
 WRAPPERS = ["cli", "python", "mcp"]
-# S7: the generators are stage E6, so they consume the optimized plan and never depend on another stage.
+# S7: the generators are stage E6, so they consume the optimized plan and never depend on another stage:
+# the dialect-neutral core `generator` and the dialects built on it.
 STAGES = ["e0-load", "e1-parse", "e2-bind", "e3-paths", "e4-plan", "e5-optimize"]
-GENERATORS = ["generator-duckdb", "generator-clickhouse"]
+GENERATORS = ["generator", "generator-duckdb", "generator-clickhouse"]
 # ARC-5.3, R4: each tool and the only workspace crates it may depend on.
 TOOLS = {"conformance-runner": ["contracts", "core"], "benchmarks": ["core"]}
 WRAPPER_DEPENDENCY = "core"

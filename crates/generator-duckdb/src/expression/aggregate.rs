@@ -5,11 +5,11 @@ use menura_model::expression::{
     SortDirection,
 };
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
 use crate::values::literal_sql;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The SQL of `call` with its optional `FILTER (WHERE …)`.
     pub(crate) fn aggregate(
         &mut self,

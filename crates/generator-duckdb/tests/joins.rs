@@ -95,7 +95,7 @@ fn e6_4_14_deduplicate_without_identity_is_an_error() {
     let plan = deduplicate(scan("ORDERS", &["REGION"]), &["REGION"], &[]);
     let error = generate(&plan, &query(&["REGION"], &[])).expect_err("no identity");
     assert_eq!(
-        error.violation,
-        menura_generator_duckdb::InvariantViolation::EmptyIdentity
+        error.violation(),
+        Some(menura_generator_duckdb::InvariantViolation::EmptyIdentity)
     );
 }

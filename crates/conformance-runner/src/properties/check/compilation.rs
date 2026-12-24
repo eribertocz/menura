@@ -1,8 +1,8 @@
 //! Loading and compiling the documents of an input set through `core`.
 
 use menura_core::{
-    CompileErrorDocument, CompileOptions, CompileResult, CompiledPlanDocument, LoadOptions,
-    compile, load,
+    CompileErrorDocument, CompileOptions, CompileResult, CompiledPlanDocument, Dialect,
+    LoadOptions, compile, load,
 };
 
 use crate::properties::render::Documents;
@@ -25,6 +25,12 @@ pub enum Compiled {
 /// compiles their query for their security context with the default compile options.
 #[must_use]
 pub fn compile_documents(documents: &Documents) -> Compiled {
+    compile_documents_for(documents, Dialect::Duckdb)
+}
+
+/// As [`compile_documents`], for `dialect`.
+#[must_use]
+pub fn compile_documents_for(documents: &Documents, dialect: Dialect) -> Compiled {
     let handle = match load(
         documents.model.as_bytes(),
         documents.catalog_schema.as_bytes(),
@@ -34,11 +40,15 @@ pub fn compile_documents(documents: &Documents) -> Compiled {
         Ok(handle) => handle,
         Err(error) => return first_error(&error),
     };
+    let options = CompileOptions {
+        dialect,
+        ..CompileOptions::default()
+    };
     let compilation = compile(
         &handle,
         documents.query.as_bytes(),
         documents.security_context.as_bytes(),
-        &CompileOptions::default(),
+        &options,
     );
     match compilation.result {
         CompileResult::Plan(plan) => Compiled::Plan(plan),

@@ -1,12 +1,17 @@
 //! The SQL of a plan in the target dialect (E6-3.1, E6-7): the one place of `core` that
-//! chooses the generator, `generator-duckdb` or `generator-clickhouse`, for a dialect.
+//! chooses the dialect of the generator, `generator-duckdb` or `generator-clickhouse`, and
+//! calls the generator through the dialect interface (E6-1).
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_contracts::types::common::{Dialect, Parameter};
 use menura_contracts::types::compiled_plan::ResultColumn;
 use menura_contracts::types::descriptions::CheckParameter;
-use menura_generator_clickhouse as clickhouse;
-use menura_generator_duckdb as duckdb;
+use menura_generator::{
+    CheckInputs, GenerateError, QueryInputs, generate_check_sql, generate_periodic_check_sql,
+    generate_snapshot_check_sql, generate_temporal_orphans_check_sql, generate_validity_check_sql,
+};
+use menura_generator_clickhouse::ClickHouse;
+use menura_generator_duckdb::DuckDb;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::catalog_index::CatalogIndex;
@@ -87,12 +92,21 @@ pub(crate) enum CheckShape<'plan> {
     TemporalOrphans(TemporalOrphansCheck<'plan>),
 }
 
+/// The generator of `dialect`: its implementation of the dialect interface (E6-1).
+fn generator(dialect: Dialect) -> &'static dyn menura_generator::Dialect {
+    match dialect {
+        Dialect::Duckdb => &DuckDb,
+        Dialect::Clickhouse => &ClickHouse,
+    }
+}
+
 /// The SQL of `plan`, the optimized plan of `query`, in `dialect`, for the user of `security`.
 ///
 /// # Errors
 ///
-/// `E6-01` when the `clickhouse` dialect cannot express a value of the plan (E6-7.12); an
-/// [`InternalError`] of stage `E6` for any other error of the generator.
+/// `E6-01` or `E_UNSUPPORTED_QUERY` when the dialect cannot express the query (E6-7.1,
+/// E6-7.12, E6-7.17); an [`InternalError`] of stage `E6` for any other error of the
+/// generator.
 pub(crate) fn query_sql(
     dialect: Dialect,
     plan: &PlanNode,
@@ -100,66 +114,30 @@ pub(crate) fn query_sql(
     query: &BoundQuery,
     security: &AdmittedSecurityContext,
 ) -> Result<QuerySql, Stop> {
-    let QuerySources {
-        catalog,
-        catalog_index,
-        model,
-    } = sources;
-    match dialect {
-        Dialect::Duckdb => {
-            duckdb::generate_sql(plan, catalog, catalog_index, model, query, security)
-                .map(|generated| QuerySql {
-                    sql: generated.sql,
-                    parameters: generated.parameters,
-                    result_schema: generated.result_schema,
-                    filter_bindings: generated
-                        .filter_bindings
-                        .into_iter()
-                        .map(from_duckdb)
-                        .collect(),
-                })
-                .map_err(|error| internal(&error).into())
-        }
-        Dialect::Clickhouse => {
-            clickhouse::generate_sql(plan, catalog, catalog_index, model, query, security)
-                .map(|generated| QuerySql {
-                    sql: generated.sql,
-                    parameters: generated.parameters,
-                    result_schema: generated.result_schema,
-                    filter_bindings: generated
-                        .filter_bindings
-                        .into_iter()
-                        .map(from_clickhouse)
-                        .collect(),
-                })
-                .map_err(|error| clickhouse_stop(&error))
-        }
-    }
+    let generator = generator(dialect);
+    let inputs = QueryInputs {
+        catalog: sources.catalog,
+        catalog_index: sources.catalog_index,
+        model: sources.model,
+        query,
+        security,
+    };
+    menura_generator::generate_sql(generator, plan, inputs)
+        .map(|generated| QuerySql {
+            sql: generated.sql,
+            parameters: generated.parameters,
+            result_schema: generated.result_schema,
+            filter_bindings: generated
+                .filter_bindings
+                .into_iter()
+                .map(filter_bindings)
+                .collect(),
+        })
+        .map_err(|error| stop(generator, &error))
 }
 
-/// What `DuckDB` recorded for one query-filter predicate (PLN-9.3).
-fn from_duckdb(recorded: duckdb::FilterBindings) -> FilterBindings {
-    FilterBindings {
-        origin: recorded.origin,
-        comparisons: recorded
-            .comparisons
-            .into_iter()
-            .map(|comparison| ComparisonBindings {
-                sides: comparison
-                    .sides
-                    .into_iter()
-                    .map(|side| SideBindings {
-                        positions: side.positions,
-                        inlined: side.inlined,
-                    })
-                    .collect(),
-            })
-            .collect(),
-    }
-}
-
-/// What `ClickHouse` recorded for one query-filter predicate (PLN-9.3).
-fn from_clickhouse(recorded: clickhouse::FilterBindings) -> FilterBindings {
+/// What the generator recorded for one query-filter predicate (PLN-9.3).
+fn filter_bindings(recorded: menura_generator::FilterBindings) -> FilterBindings {
     FilterBindings {
         origin: recorded.origin,
         comparisons: recorded
@@ -189,72 +167,35 @@ pub(crate) fn check_sql(
     shape: &CheckShape<'_>,
     sources: Sources<'_>,
 ) -> Result<CheckSql, Stop> {
-    match dialect {
-        Dialect::Duckdb => duckdb_check_sql(shape, sources)
-            .map(|generated| CheckSql {
-                sql: generated.sql,
-                parameters: generated.parameters,
-            })
-            .map_err(|error| internal(&error).into()),
-        Dialect::Clickhouse => clickhouse_check_sql(shape, sources)
-            .map(|generated| CheckSql {
-                sql: generated.sql,
-                parameters: generated.parameters,
-            })
-            .map_err(|error| clickhouse_stop(&error)),
-    }
-}
-
-fn duckdb_check_sql(
-    shape: &CheckShape<'_>,
-    sources: Sources<'_>,
-) -> Result<duckdb::GeneratedCheckSql, duckdb::GenerateError> {
-    let inputs = duckdb::CheckInputs {
+    let generator = generator(dialect);
+    let inputs = CheckInputs {
         catalog: sources.catalog,
         model: sources.model,
     };
-    match shape {
-        CheckShape::Plan(plan) => duckdb::generate_check_sql(plan, sources.catalog, sources.model),
-        CheckShape::Validity(check) => duckdb::generate_validity_check_sql(check, inputs),
-        CheckShape::Periodic(check) => duckdb::generate_periodic_check_sql(check, inputs),
-        CheckShape::Snapshot(check) => duckdb::generate_snapshot_check_sql(check, inputs),
-        CheckShape::TemporalOrphans(check) => {
-            duckdb::generate_temporal_orphans_check_sql(check, inputs)
-        }
-    }
-}
-
-fn clickhouse_check_sql(
-    shape: &CheckShape<'_>,
-    sources: Sources<'_>,
-) -> Result<clickhouse::GeneratedCheckSql, clickhouse::GenerateError> {
-    let inputs = clickhouse::CheckInputs {
-        catalog: sources.catalog,
-        model: sources.model,
-    };
-    match shape {
+    let generated = match shape {
         CheckShape::Plan(plan) => {
-            clickhouse::generate_check_sql(plan, sources.catalog, sources.model)
+            generate_check_sql(generator, plan, sources.catalog, sources.model)
         }
-        CheckShape::Validity(check) => clickhouse::generate_validity_check_sql(check, inputs),
-        CheckShape::Periodic(check) => clickhouse::generate_periodic_check_sql(check, inputs),
-        CheckShape::Snapshot(check) => clickhouse::generate_snapshot_check_sql(check, inputs),
+        CheckShape::Validity(check) => generate_validity_check_sql(generator, check, inputs),
+        CheckShape::Periodic(check) => generate_periodic_check_sql(generator, check, inputs),
+        CheckShape::Snapshot(check) => generate_snapshot_check_sql(generator, check, inputs),
         CheckShape::TemporalOrphans(check) => {
-            clickhouse::generate_temporal_orphans_check_sql(check, inputs)
+            generate_temporal_orphans_check_sql(generator, check, inputs)
         }
-    }
+    };
+    generated
+        .map(|generated| CheckSql {
+            sql: generated.sql,
+            parameters: generated.parameters,
+        })
+        .map_err(|error| stop(generator, &error))
 }
 
-/// The stop of a `clickhouse` generator error: `E6-01` as its diagnostic (E6-7.12), any other
-/// error as a defect of E6.
-fn clickhouse_stop(error: &clickhouse::GenerateError) -> Stop {
-    match error.to_diagnostic() {
+/// The stop of a generator error: its diagnostic when the dialect reports it (`E6-01`,
+/// `E_UNSUPPORTED_QUERY`), any other error as a defect of E6 (PLN-5.1a).
+fn stop(generator: &dyn menura_generator::Dialect, error: &GenerateError) -> Stop {
+    match error.to_diagnostic(generator) {
         Some(diagnostic) => diagnostic.into(),
-        None => internal(error).into(),
+        None => InternalError::new("E6", format!("{error:?}")).into(),
     }
-}
-
-/// A generator error as a defect of E6 (PLN-5.1a).
-fn internal(error: &impl std::fmt::Debug) -> InternalError {
-    InternalError::new("E6", format!("{error:?}"))
 }

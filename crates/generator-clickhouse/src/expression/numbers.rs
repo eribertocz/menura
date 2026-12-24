@@ -4,9 +4,9 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, ScalarFunction};
 
-use super::ExpressionWriter;
+use super::Writer;
 use super::functions::call_of;
-use crate::error::{GenerateError, InvariantViolation};
+use menura_generator::{GenerateError, InvariantViolation};
 
 /// The digits of a 128-bit integer: rounding or truncating to `10^39` or more gives 0.
 const HUGE_INTEGER_DIGITS: u32 = 38;
@@ -20,7 +20,7 @@ enum Rounding {
     Truncate,
 }
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The call of a numeric `function`, before the cast to its result type `result`.
     pub(super) fn number_function(
         &mut self,
@@ -84,7 +84,7 @@ impl ExpressionWriter<'_, '_> {
         } else {
             format!("{dividend_text} % {divisor_text}")
         };
-        let zero = self.zero_divisor.sql(&format!("{divisor_text} = 0"));
+        let zero = self.zero_divisor_sql(&format!("{divisor_text} = 0"));
         Ok(format!(
             "CASE WHEN {divisor_text} = 0 THEN {zero} ELSE {remainder} END"
         ))
