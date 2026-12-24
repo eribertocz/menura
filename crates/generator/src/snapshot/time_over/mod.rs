@@ -39,7 +39,7 @@ impl<'input> StepWriter<'input> {
         time: &'input TimeSnapshot,
     ) -> Result<SelectBody, GenerateError> {
         let written = self.write(input)?;
-        let (expected, periods) = self.write_population(&time.expected)?;
+        let (expected, periods) = self.expected_population(&time.expected)?;
         let extra = match &time.missing {
             SnapshotMissing::CarryForward { carried, .. } => Some(self.write(carried)?.name),
             SnapshotMissing::Zero { added } => Some(self.write(added)?.name),

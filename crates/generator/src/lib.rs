@@ -39,6 +39,7 @@ mod output;
 mod parameters;
 mod period_range;
 mod periods;
+mod plan_walk;
 mod population;
 mod rank;
 mod relation_join;

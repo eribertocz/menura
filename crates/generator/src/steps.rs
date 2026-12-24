@@ -43,6 +43,10 @@ pub(crate) struct StepWriter<'input> {
     pub(crate) emitted: BTreeMap<usize, WrittenNode>,
     /// The columns each step carries (E6-4.14); every column when it is empty.
     pub(crate) carried: CarriedColumns,
+    /// The step names of the population a time snapshot expects and of its periods, written
+    /// by the walk at its place (E6-4.12) and taken by the snapshot's step, by the identity of
+    /// the population.
+    pub(crate) expected_populations: BTreeMap<usize, (String, String)>,
 }
 
 /// A step: its body, the `ORDER BY` its rows keep, and its kind.
@@ -59,6 +63,7 @@ impl<'input> StepWriter<'input> {
             written: Vec::new(),
             emitted: BTreeMap::new(),
             carried: CarriedColumns::default(),
+            expected_populations: BTreeMap::new(),
         }
     }
 
@@ -75,24 +80,9 @@ impl<'input> StepWriter<'input> {
         self.environment.dialect
     }
 
-    /// Writes the steps of `node`'s inputs, then the step of `node`; a node already written is
-    /// not written again (E6-4.12).
-    pub(crate) fn write(&mut self, node: &'input PlanNode) -> Result<WrittenNode, GenerateError> {
-        let identity = std::ptr::from_ref(node).addr();
-        if let Some(written) = self.emitted.get(&identity) {
-            return Ok(written.clone());
-        }
-        let (body, ordering, kind) = self.step(node)?;
-        let name = self.push_step(kind, body);
-        let written = WrittenNode { name, ordering };
-        self.written.push((node, written.clone()));
-        self.emitted.insert(identity, written.clone());
-        Ok(written)
-    }
-
     /// The step of `node`, after the steps of its inputs: its body, the `ORDER BY` its rows
     /// keep, and its kind.
-    fn step(&mut self, node: &'input PlanNode) -> Result<Step, GenerateError> {
+    pub(crate) fn step(&mut self, node: &'input PlanNode) -> Result<Step, GenerateError> {
         let step = match node.operation() {
             Operation::Filter { input, predicate } => {
                 (self.filter(node, input, predicate)?, None, "filter")

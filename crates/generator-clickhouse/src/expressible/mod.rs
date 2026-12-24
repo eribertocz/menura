@@ -300,17 +300,20 @@ fn dataset_needs(needs: &Needs<'_>, dataset: &Dataset, node: &PlanNode) -> bool 
 }
 
 /// The nodes of `plan` in depth-first post-order, inputs in operand order, a node read twice
-/// at its first reader only, as its steps are emitted (E6-4.12).
+/// at its first reader only, as its steps are emitted (E6-4.12). The walk is iterative, with
+/// an explicit stack, so that a deep plan cannot exhaust the thread stack.
 fn post_order<'plan>(
     plan: &'plan PlanNode,
     visited: &mut VisitedNodes,
     nodes: &mut Vec<&'plan PlanNode>,
 ) {
-    if !visited.first_visit(plan) {
-        return;
+    let mut pending = vec![(plan, false)];
+    while let Some((node, inputs_visited)) = pending.pop() {
+        if inputs_visited {
+            nodes.push(node);
+        } else if visited.first_visit(node) {
+            pending.push((node, true));
+            pending.extend(node.inputs().into_iter().rev().map(|input| (input, false)));
+        }
     }
-    for input in plan.inputs() {
-        post_order(input, visited, nodes);
-    }
-    nodes.push(plan);
 }

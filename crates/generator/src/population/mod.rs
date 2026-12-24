@@ -40,6 +40,19 @@ impl<'input> StepWriter<'input> {
         self.population_and_periods(node).map(|(body, _)| body)
     }
 
+    /// The step name of `node`, the population a time snapshot expects, and the step name of
+    /// its periods: those the walk wrote for it (E6-4.12), else new ones.
+    pub(crate) fn expected_population(
+        &mut self,
+        node: &'input PlanNode,
+    ) -> Result<(String, String), GenerateError> {
+        let identity = std::ptr::from_ref(node).addr();
+        match self.expected_populations.remove(&identity) {
+            Some(written) => Ok(written),
+            None => self.write_population(node),
+        }
+    }
+
     /// Writes the steps of `node`, a `Population`, and returns its step name and the step name
     /// of its periods, which a `Snapshot` that reads it needs (E4-7.7).
     pub(crate) fn write_population(
