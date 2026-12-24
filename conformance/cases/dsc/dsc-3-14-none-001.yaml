@@ -1,0 +1,10 @@
+id: dsc-3-14-none-001
+rules: [DSC-3.14]
+asserts:
+  DSC-3.14: { checks: [document], note: "customer_count, which declares no desired_direction, is listed without the member, which is never deduced" }
+model: dsc-additivity
+security_context: admin.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-14-none-001.describe.json

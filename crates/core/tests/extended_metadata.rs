@@ -7,7 +7,10 @@
 
 mod support;
 
-use menura_core::{CompiledPlanDocument, Handle, LoadOptions, OssieFormat, load};
+use menura_core::{
+    CompiledPlanDocument, DescribeResult, DesiredDirection, Handle, LoadOptions,
+    ModelDescriptionDocument, OssieFormat, describe, load,
+};
 use support::{analyst, compile_default, plan, query};
 
 const MODEL: &str = include_str!("../../../conformance/models/oss-cardinality/model.yaml");
@@ -75,6 +78,36 @@ fn oss_5_4_display_name_and_extended_metadata_change_no_plan() {
         "the metadata adds no warning"
     );
     assert_eq!(visits_by_region(&with), visits_by_region(&without));
+}
+
+/// The description of `handle` for the analyst.
+fn description(handle: &Handle) -> ModelDescriptionDocument {
+    match describe(handle, analyst().as_bytes()) {
+        DescribeResult::Description(description) => *description,
+        DescribeResult::Error(error) => panic!("the context should be admitted: {error:?}"),
+    }
+}
+
+#[test]
+fn dsc_3_14_describe_lists_the_declared_desired_direction_and_keeps_the_model_hash() {
+    let with = description(&loaded(&with_metadata()));
+    let without = description(&loaded(MODEL));
+    let direction = |description: &ModelDescriptionDocument| {
+        description
+            .metrics
+            .iter()
+            .find(|metric| metric.reference == "VISITS.VISIT_COUNT")
+            .map(|metric| metric.desired_direction)
+    };
+    assert_eq!(
+        direction(&with),
+        Some(Some(DesiredDirection::HigherIsBetter))
+    );
+    assert_eq!(direction(&without), Some(None), "it is never deduced");
+    assert_eq!(
+        with.model_hash, without.model_hash,
+        "no hash covers it (OSS-5.4)"
+    );
 }
 
 #[test]

@@ -1,0 +1,11 @@
+id: dsc-3-13-unauthorized-metric-001
+rules: [DSC-3.13, DSC-3.1]
+asserts:
+  DSC-3.13: { checks: [document], note: "total_margin, which the analyst may not use, is absent together with its additivity while every listed metric has one" }
+  DSC-3.1: { checks: [document], note: "the metric total_margin and the field ORDERS.MARGIN, restricted to admin, are absent from the analyst's description" }
+model: dsc-additivity
+security_context: analyst.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-13-unauthorized-metric-001.describe.json

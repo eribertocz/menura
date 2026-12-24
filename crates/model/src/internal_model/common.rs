@@ -2,6 +2,7 @@
 //! descriptions, types and codes.
 
 use menura_contracts::types::common::LogicalType;
+use menura_contracts::types::descriptions::DesiredDirection;
 
 use crate::json::JsonForm;
 
@@ -63,6 +64,10 @@ pub struct Descriptions {
     /// The `business` object of the element's extension, kept as its JSON value with every
     /// string as declared (BIZ-3.6); `None` when it declares none.
     pub business: Option<JsonForm>,
+    /// The Apache Ossie `extended_metadata.desired_direction` of a metric, as declared
+    /// (OSS-5.4); `None` when it declares none, and for every other element. Only `describe`
+    /// reads it (DSC-3.14): it changes no plan, SQL or hash, the model hash included.
+    pub desired_direction: Option<DesiredDirection>,
 }
 
 /// The result type of an expression: a logical type of the catalog schema, or the type of the

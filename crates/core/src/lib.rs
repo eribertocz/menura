@@ -101,8 +101,8 @@ pub use menura_contracts::types::dependencies::{
     ModelDiffDocument,
 };
 pub use menura_contracts::types::descriptions::{
-    AiContext, AmbiguousPath, DescribedDataset, DescribedField, DescribedMetric,
-    IntegrityChecksDocument, MetricKind, ModelDescriptionDocument,
+    AiContext, AmbiguousPath, DescribedDataset, DescribedField, DescribedMetric, DesiredDirection,
+    IntegrityChecksDocument, MetricAdditivity, MetricKind, ModelDescriptionDocument,
 };
 pub use menura_contracts::types::migration_report::{
     MigrationChange, MigrationReportDocument, MigrationRule,

@@ -1,6 +1,7 @@
 //! Names, source locations and descriptions of the elements, read from the data tree
 //! (E0H-1.5, E0H-2 "Descriptions").
 
+use menura_contracts::types::descriptions::DesiredDirection;
 use menura_model::internal_model::{Descriptions, NormalizedName, SourceLocation};
 use menura_model::json::JsonForm;
 
@@ -54,7 +55,20 @@ pub(super) fn descriptions(document: &Node, pointer: &JsonPointer) -> Descriptio
         description: text(member(node, "description")).map(str::to_owned),
         label: text(member(node, "label")).map(str::to_owned),
         ai_context: member(node, "ai_context").map(json_form),
+        desired_direction: desired_direction(node),
         ..Descriptions::default()
+    }
+}
+
+/// The `extended_metadata.desired_direction` of `node`, as written (OSS-5.4). The schema
+/// admits it only on a metric and only with one of its three values (OSS-5.1).
+fn desired_direction(node: &Node) -> Option<DesiredDirection> {
+    let metadata = member(node, "extended_metadata")?;
+    match text(member(metadata, "desired_direction"))? {
+        "higher_is_better" => Some(DesiredDirection::HigherIsBetter),
+        "lower_is_better" => Some(DesiredDirection::LowerIsBetter),
+        "neutral" => Some(DesiredDirection::Neutral),
+        _ => None,
     }
 }
 

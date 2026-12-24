@@ -975,6 +975,144 @@
           }
         }
       ]
+    },
+    {
+      "name": "semi-additive metric with its over field (DSC-3.13)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "semi_additive",
+            "over": "INVOICES.INVOICE_DATE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "semi-additive metric whose over field is not authorized (DSC-3.13)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "semi_additive"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no additivity or desired direction in version 1.5.0",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/contract_version",
+          "value": "1.5.0"
+        },
+        {
+          "op": "remove",
+          "path": "/metrics/1/additivity"
+        },
+        {
+          "op": "remove",
+          "path": "/metrics/1/desired_direction"
+        }
+      ]
+    },
+    {
+      "name": "lower and neutral desired directions (DSC-3.14)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/0/desired_direction",
+          "value": "lower_is_better"
+        },
+        {
+          "op": "replace",
+          "path": "/metrics/1/desired_direction",
+          "value": "neutral"
+        }
+      ]
+    },
+    {
+      "name": "over on an additive metric (DSC-3.13)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
+      "patch": [
+        {
+          "op": "add",
+          "path": "/metrics/1/additivity/over",
+          "value": "INVOICES.INVOICE_DATE"
+        }
+      ]
+    },
+    {
+      "name": "unknown additivity kind (DSC-3.13)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity/kind",
+          "value": "semi"
+        }
+      ]
+    },
+    {
+      "name": "additivity without kind (DSC-3.13)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/metrics/1/additivity/kind"
+        }
+      ]
+    },
+    {
+      "name": "empty over (DSC-3.13)",
+      "valid": false,
+      "keywords": [
+        "$ref",
+        "oneOf"
+      ],
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/additivity",
+          "value": {
+            "kind": "semi_additive",
+            "over": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown desired direction (DSC-3.14)",
+      "valid": false,
+      "keywords": [
+        "enum"
+      ],
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/metrics/1/desired_direction",
+          "value": "up"
+        }
+      ]
     }
   ]
 }

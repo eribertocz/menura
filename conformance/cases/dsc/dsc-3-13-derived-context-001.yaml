@@ -1,0 +1,10 @@
+id: dsc-3-13-derived-context-001
+rules: [DSC-3.13]
+asserts:
+  DSC-3.13: { checks: [document], note: "the derived metric amount_per_customer and the context metric amount_share are listed with additivity {kind: non_additive}" }
+model: dsc-additivity
+security_context: admin.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-13-derived-context-001.describe.json

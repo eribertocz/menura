@@ -1,6 +1,7 @@
 //! The public function `describe` (architecture section 3.5): what one user may ask of one
 //! model (DSC-1).
 
+mod additivity;
 mod ai_context;
 mod capabilities;
 mod datasets;

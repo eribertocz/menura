@@ -1,0 +1,10 @@
+id: dsc-3-13-semi-additive-restricted-over-001
+rules: [DSC-3.13]
+asserts:
+  DSC-3.13: { checks: [document], note: "for a context that may not see BALANCES.SNAPSHOT_DAY, the balance total_balance over it is absent with its additivity, so no over names that field" }
+model: dsc-additivity
+security_context: analyst.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-13-semi-additive-restricted-over-001.describe.json

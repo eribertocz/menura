@@ -1,0 +1,10 @@
+id: dsc-3-13-non-additive-declared-001
+rules: [DSC-3.13]
+asserts:
+  DSC-3.13: { checks: [document], note: "the SUM metric total_refund, which declares type non_additive, is listed with additivity {kind: non_additive}" }
+model: dsc-additivity
+security_context: admin.json
+load_options: {ossie_format: development}
+expect:
+  outcome: describe
+  document: dsc-3-13-non-additive-declared-001.describe.json

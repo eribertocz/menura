@@ -240,6 +240,14 @@ pub struct DescribedMetric {
     pub logical_type: LogicalType,
     /// Kind.
     pub kind: MetricKind,
+    /// The additivity the compiler applies to it (DSC-3.13); absent before contract version
+    /// 1.6.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub additivity: Option<MetricAdditivity>,
+    /// The Apache Ossie `extended_metadata.desired_direction` its model metric declares, as
+    /// declared (DSC-3.14); absent when it declares none and before contract version 1.6.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub desired_direction: Option<DesiredDirection>,
     /// Datasets reachable from it (E3-3.4).
     pub reachable_datasets: Vec<String>,
     /// Apache Ossie `ai_context` (DSC-3.6).
@@ -257,6 +265,36 @@ pub struct DescribedMetric {
     /// before contract version 1.4.0 (DSC-3.11).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub business: Option<Business>,
+}
+
+/// Over which fields a described metric may be re-aggregated (DSC-3.13).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum MetricAdditivity {
+    /// A `base` metric that adds across every field.
+    Additive,
+    /// A `base` metric that declares `type: semi_additive` (ADD-3.2).
+    SemiAdditive {
+        /// The field reference of `datasets` across which it does not add; absent when the
+        /// security context may not see that field (E2-4.2).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        over: Option<String>,
+    },
+    /// Always computed from base rows: a non-additive `base` metric, and every `derived` and
+    /// `context` metric.
+    NonAdditive,
+}
+
+/// The Apache Ossie `extended_metadata.desired_direction` of a metric (OSS-5.4, DSC-3.14).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DesiredDirection {
+    /// A higher value is better.
+    HigherIsBetter,
+    /// A lower value is better.
+    LowerIsBetter,
+    /// Neither direction is better.
+    Neutral,
 }
 
 /// The business metadata of a described field or metric (BIZ-2, BIZ-4.1): every member as
