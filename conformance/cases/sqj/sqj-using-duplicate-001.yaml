@@ -1,0 +1,19 @@
+id: sqj-using-duplicate-001
+rules: [SQJ-2.9, SQJ-10.1]
+asserts:
+  SQJ-2.9: {checks: [error], note: "a name written twice in a USING list, compared after the upper-case mapping, is EQRY-05"}
+  SQJ-10.1: {checks: [error], note: "the error case sqj-using-duplicate-001 of SQJ-10.1"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d USING (deptno, DEPTNO)"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"

@@ -1,0 +1,19 @@
+id: sqj-natural-001
+rules: [SQJ-2.12, SQJ-10.1]
+asserts:
+  SQJ-2.12: {checks: [error], note: "NATURAL with a relation of the model stays EQRY-05"}
+  SQJ-10.1: {checks: [error], note: "the error case sqj-natural-001 of SQJ-10.1"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e NATURAL JOIN sqj.dept AS d"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"

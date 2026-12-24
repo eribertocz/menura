@@ -9,7 +9,7 @@ use menura_model::expression::{Expression, Identifier, Reference};
 use menura_model::internal_model::NormalizedName;
 
 use crate::origin::QueryLocation;
-use crate::query_tree::{RelationJoinKind, paddable};
+use crate::query_tree::{JoinSides, RelationJoinKind, join_order, paddable_relations};
 
 /// One relation of `FROM`, bound (SQJ-3.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,15 +24,18 @@ pub struct BoundRelation {
     pub origin: QueryLocation,
 }
 
-/// One join of `FROM`, bound: it names the relation after the relations before it.
+/// One join of `FROM`, bound: it combines its left input with its right input (SQJ-2.14).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BoundJoin {
     /// Its kind (SQJ-5.3).
     pub kind: RelationJoinKind,
-    /// Its `ON` condition in relation form; `None` for `CROSS JOIN`.
+    /// Its `ON` condition in relation form, the one SQJ-2.9 gives a `USING` join included;
+    /// `None` for a cross join.
     pub condition: Option<Expression>,
-    /// Where its relation is written.
+    /// Where the first relation of its right input is written.
     pub origin: QueryLocation,
+    /// Its left and right inputs (SQJ-2.14).
+    pub sides: JoinSides,
 }
 
 /// A dimension of a query with a join: the relation it reads and its expression in relation
@@ -51,7 +54,8 @@ pub struct JoinedDimension {
 pub struct BoundJoins {
     /// The relations of `FROM`, in text order: at least two.
     pub relations: Vec<BoundRelation>,
-    /// The joins, in text order: the join at index i names the relation at index i + 1.
+    /// The joins, in the text order of the relations they name: the right input of the join at
+    /// index i starts with the relation at index i + 1 (SQJ-2.14).
     pub joins: Vec<BoundJoin>,
     /// The dimensions, in output order.
     pub dimensions: Vec<JoinedDimension>,
@@ -71,11 +75,31 @@ impl BoundJoins {
             .position(|relation| relation.name.as_str() == name)
     }
 
-    /// Whether the relation at each position of `FROM` is paddable (SQJ-4.6).
+    /// Whether the relation at each position of `FROM` is paddable (SQJ-4.6, SQJ-4.9).
     #[must_use]
     pub fn paddable(&self) -> Vec<bool> {
-        let kinds: Vec<RelationJoinKind> = self.joins.iter().map(|join| join.kind).collect();
-        paddable(&kinds)
+        let joins: Vec<(RelationJoinKind, &JoinSides)> = self
+            .joins
+            .iter()
+            .map(|join| (join.kind, &join.sides))
+            .collect();
+        paddable_relations(self.relations.len(), &joins)
+    }
+
+    /// The indexes of the joins in join order (SQJ-2.14).
+    #[must_use]
+    pub fn order(&self) -> Vec<usize> {
+        let sides: Vec<JoinSides> = self.joins.iter().map(|join| join.sides.clone()).collect();
+        join_order(&sides)
+    }
+
+    /// Whether `FROM` has a comma or a parenthesized join whose right input has more than one
+    /// relation, the queries for which SQJ-7.11 restricts E5.
+    #[must_use]
+    pub fn is_tree(&self) -> bool {
+        self.joins
+            .iter()
+            .any(|join| join.sides.comma || !join.sides.has_one_right_relation())
     }
 
     /// The positions of the measured instances (SQJ-4.3), in `FROM` order, each once.

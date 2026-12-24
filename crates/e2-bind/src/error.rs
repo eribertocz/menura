@@ -68,6 +68,9 @@ pub enum BindCode {
     /// `EQRY-15`: in a query with a join, `AGG(…)` of a semi-additive metric that SQJ-3.6 does
     /// not admit, or of a metric that reads one (SQJ-3.4).
     JoinedMetricWithoutPlan,
+    /// `EQRY-05`: a `USING` name that two relations of one input of its join have as a field
+    /// (row 3, SQJ-2.9, SQJ-2.15).
+    AmbiguousUsingName,
 }
 
 impl BindCode {
@@ -102,6 +105,7 @@ impl BindCode {
             Self::LimitWithoutTotalOrder => "EQRY-04",
             Self::InvalidRankReference => "EQRY-14",
             Self::JoinedMetricWithoutPlan => "EQRY-15",
+            Self::AmbiguousUsingName => "EQRY-05",
         }
     }
 }

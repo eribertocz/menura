@@ -87,6 +87,18 @@ mod tests {
                         fixed_in: \"0.7.0\"\n";
 
     #[test]
+    fn sqj_10_2_join_without_measures_cases_of_natural_between_derived_tables_stay_listed() {
+        let text = include_str!("../../../../conformance/ossie/expected-failures.yaml");
+        let failures = parse_expected_failures(text).unwrap();
+        for case in [
+            "query/join_without_measures#5",
+            "query/join_without_measures#6",
+        ] {
+            assert!(failures.contains_key(case), "{case} is not listed");
+        }
+    }
+
+    #[test]
     fn oss_2_4_reads_the_reason_and_the_version_of_each_entry() {
         let failures = parse_expected_failures(LIST).unwrap();
         let entry = &failures["wide_table/a01_shared_dimension"];

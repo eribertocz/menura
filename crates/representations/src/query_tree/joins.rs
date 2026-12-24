@@ -3,6 +3,7 @@
 use menura_model::expression::Expression;
 
 use super::elements::QueryRelation;
+use super::join_tree::{JoinSides, QueryUsing};
 use crate::origin::QueryLocation;
 
 /// The kind of a join of the SQL form (SQJ-2.1, SQJ-5.3).
@@ -62,15 +63,21 @@ pub struct QueryJoinCondition {
     pub literal_origins: Vec<QueryLocation>,
 }
 
-/// One join of the `FROM` clause, after the first relation (SQJ-2).
+/// One join of the `FROM` clause (SQJ-2). The joins of a query are listed in the text order of
+/// the relations they name: the join at index i is the one whose right input starts with the
+/// relation at position i + 1 (SQJ-2.14).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QueryJoin {
-    /// Its kind.
+    /// Its kind; `Cross` for the cross join of a comma (SQJ-2.10).
     pub kind: RelationJoinKind,
-    /// The relation it names.
+    /// The first relation of its right input.
     pub relation: QueryRelation,
-    /// Its `ON` condition; `None` for `CROSS JOIN`.
+    /// Its `ON` condition; `None` for a cross join and a `USING` join.
     pub condition: Option<QueryJoinCondition>,
+    /// Its `USING` list; `None` unless the join has one (SQJ-2.9).
+    pub using: Option<QueryUsing>,
+    /// Its left and right inputs (SQJ-2.14).
+    pub sides: JoinSides,
 }
 
 /// Whether the relation at each position of a `FROM` clause whose joins have `kinds`, in text

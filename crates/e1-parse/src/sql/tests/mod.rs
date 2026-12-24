@@ -2,6 +2,7 @@
 
 mod check_order;
 mod grouping;
+mod join_trees;
 mod joins;
 mod subset;
 

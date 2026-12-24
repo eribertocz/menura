@@ -126,6 +126,14 @@ impl Resolver<'_> {
         })
     }
 
+    /// Whether `member` names a field of `relation` that the user may read (E2-4.2); an
+    /// unauthorized field is answered as an unknown one (E2-4.4).
+    pub(crate) fn has_field(&mut self, relation: &RelationScope, member: &NormalizedName) -> bool {
+        self.relation_field(relation, member)
+            .and_then(|found| self.authorized(found))
+            .is_some()
+    }
+
     /// The field or metric a reference of a column names in `scope`, at `position`.
     pub(crate) fn scoped_reference(
         &mut self,

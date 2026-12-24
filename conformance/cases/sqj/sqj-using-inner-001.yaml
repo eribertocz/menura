@@ -1,0 +1,20 @@
+id: sqj-using-inner-001
+rules: [SQJ-2.9, SQJ-8.4, SQJ-10.1]
+asserts:
+  SQJ-2.9: {checks: [rows], note: "JOIN USING (deptno) gives the same rows as its ON form e.deptno = d.deptno"}
+  SQJ-8.4: {checks: [sql, sql_clickhouse], note: "the USING join is generated from its ON condition, never as USING, on DuckDB and ClickHouse"}
+  SQJ-10.1: {checks: [sql, sql_clickhouse, rows], note: "the case sqj-using-inner-001 of SQJ-10.1, executed on both engines"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d USING (deptno) GROUP BY d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqj-using-inner-001.sql"
+  sql_clickhouse: "sqj-using-inner-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqj-using-inner-001.csv"
