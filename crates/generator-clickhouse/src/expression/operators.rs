@@ -7,7 +7,7 @@ use super::Writer;
 use super::arithmetic::infix;
 use super::functions::call_of;
 use crate::null_safe::not_distinct_by;
-use crate::ordering::{Comparison, compared};
+use crate::ordering::{Comparison, compared, comparison_side};
 use menura_generator::GenerateError;
 
 impl Writer<'_, '_, '_> {
@@ -101,12 +101,11 @@ impl Writer<'_, '_, '_> {
         right: &Expression,
         negated: bool,
     ) -> Result<String, GenerateError> {
-        let comparison = Comparison::of(
-            self.known_type(left).as_ref(),
-            self.known_type(right).as_ref(),
-        );
-        let left = self.operand(left)?;
-        let right = self.operand(right)?;
+        let left_type = self.known_type(left);
+        let right_type = self.known_type(right);
+        let comparison = Comparison::of(left_type.as_ref(), right_type.as_ref());
+        let left = comparison_side(comparison, self.operand(left)?, left_type.as_ref());
+        let right = comparison_side(comparison, self.operand(right)?, right_type.as_ref());
         let same = not_distinct_by(&compared(comparison, &left, "=", &right), &left, &right);
         if negated {
             Ok(same)

@@ -6,7 +6,7 @@ use menura_model::expression::{BinaryOperator, Expression, Literal};
 
 use super::Writer;
 use super::operators::operator_sql;
-use crate::ordering::{Comparison, compared};
+use crate::ordering::{Comparison, compared, comparison_side};
 use crate::types::digits;
 use menura_generator::GenerateError;
 use menura_generator::Literals;
@@ -25,6 +25,8 @@ impl Writer<'_, '_, '_> {
         let left = self.comparand(left, right_type.as_ref())?;
         let right = self.comparand(right, left_type.as_ref())?;
         let comparison = Comparison::of(left_type.as_ref(), right_type.as_ref());
+        let left = comparison_side(comparison, left, left_type.as_ref());
+        let right = comparison_side(comparison, right, right_type.as_ref());
         Ok(compared(comparison, &left, operator_sql(operator), &right))
     }
 

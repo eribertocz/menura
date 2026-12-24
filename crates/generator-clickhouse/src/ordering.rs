@@ -31,6 +31,25 @@ impl Comparison {
     }
 }
 
+/// `operand`, of `logical_type`, as a side of a comparison compared as `comparison` says: a side
+/// that is not a float, in a comparison with a float, as a `Float64`, as `DuckDB` compares a
+/// decimal or an integer with a float, since `ClickHouse`'s `isNaN` reads numbers of float
+/// types only and it compares no `Decimal` with a float.
+pub(crate) fn comparison_side(
+    comparison: Comparison,
+    operand: String,
+    logical_type: Option<&LogicalType>,
+) -> String {
+    match (comparison, logical_type) {
+        (Comparison::Float, Some(logical_type))
+            if !matches!(logical_type, LogicalType::Float { .. }) =>
+        {
+            format!("toFloat64({operand})")
+        }
+        _ => operand,
+    }
+}
+
 /// `left <operator> right`, compared as `comparison` says. A float compares as the pair
 /// `(isNaN(x), x without NaN)`, which orders NaN last and makes two NaN equal; the pairs are
 /// compared only when neither side is NULL, so a NULL still gives NULL.
@@ -118,7 +137,9 @@ fn float_key(value: &str) -> String {
 mod tests {
     use menura_contracts::types::common::{FloatBits, LogicalType};
 
-    use super::{Comparison, compared, partition_terms, sort_terms, window_sort_terms};
+    use super::{
+        Comparison, compared, comparison_side, partition_terms, sort_terms, window_sort_terms,
+    };
 
     #[test]
     fn e6_7_14_nan_equals_nan_and_sorts_last() {
@@ -176,6 +197,27 @@ mod tests {
         assert_eq!(
             sort_terms("\"a\"", &LogicalType::Uuid, "DESC", "NULLS LAST"),
             "toString(\"a\") DESC NULLS LAST"
+        );
+    }
+
+    #[test]
+    fn e6_7_14_a_decimal_compared_with_a_float_is_read_as_a_float() {
+        let float = LogicalType::Float {
+            bits: FloatBits::SixtyFour,
+        };
+        let decimal = LogicalType::Decimal {
+            precision: 7,
+            scale: 2,
+        };
+        let comparison = Comparison::of(Some(&decimal), Some(&float));
+        let left = comparison_side(comparison, "\"a\"".to_owned(), Some(&decimal));
+        let right = comparison_side(comparison, "\"b\"".to_owned(), Some(&float));
+        assert_eq!(left, "toFloat64(\"a\")");
+        assert_eq!(right, "\"b\"");
+        let plain = Comparison::of(Some(&decimal), Some(&decimal));
+        assert_eq!(
+            comparison_side(plain, "\"a\"".to_owned(), Some(&decimal)),
+            "\"a\""
         );
     }
 }

@@ -139,7 +139,7 @@ WITH
       "DEPTNO",
       "menura.row_identity"
     FROM "menura_20_join"
-    WHERE CASE WHEN "SAL" IS NULL OR "$1.MENURA_SUBQUERY_VALUE" IS NULL THEN NULL ELSE (isNaN("SAL"), if(isNaN("SAL"), 0, "SAL")) > (isNaN("$1.MENURA_SUBQUERY_VALUE"), if(isNaN("$1.MENURA_SUBQUERY_VALUE"), 0, "$1.MENURA_SUBQUERY_VALUE")) END
+    WHERE CASE WHEN toFloat64("SAL") IS NULL OR "$1.MENURA_SUBQUERY_VALUE" IS NULL THEN NULL ELSE (isNaN(toFloat64("SAL")), if(isNaN(toFloat64("SAL")), 0, toFloat64("SAL"))) > (isNaN("$1.MENURA_SUBQUERY_VALUE"), if(isNaN("$1.MENURA_SUBQUERY_VALUE"), 0, "$1.MENURA_SUBQUERY_VALUE")) END
   ),
   "menura_22_deduplicate" AS (
     SELECT
