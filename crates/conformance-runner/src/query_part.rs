@@ -358,14 +358,11 @@ mod tests {
     /// A compile error with the code `E_NOT_YET_SUPPORTED`, built directly: no compilation of
     /// 1.0.0 returns it (VS-3).
     fn not_yet_supported() -> CompileErrorDocument {
+        let message = "this query needs a capability outside the slice";
         CompileErrorDocument::from(CompileErrorMembers {
             contract: CompileErrorContract::CompileError,
             contract_version: ContractVersion::parse("1.1.0").unwrap(),
-            errors: vec![Diagnostic::new(
-                "E_NOT_YET_SUPPORTED",
-                "this query needs a capability outside the slice",
-                None,
-            )],
+            errors: vec![Diagnostic::new("E_NOT_YET_SUPPORTED", message, None)],
             warnings: Vec::new(),
         })
     }

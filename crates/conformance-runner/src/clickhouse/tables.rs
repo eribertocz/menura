@@ -247,7 +247,6 @@ fn scalar_type(logical_type: &LogicalType) -> Option<String> {
         | LogicalType::Time
         | LogicalType::Interval
         | LogicalType::List { .. }
-        | LogicalType::Unsupported
         | _ => return None,
     })
 }
