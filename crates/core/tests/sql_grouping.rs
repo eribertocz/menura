@@ -68,7 +68,7 @@ fn sqg_6_1_a_key_absent_from_a_set_is_nullable() {
 }
 
 #[test]
-fn sqg_6_1_a_lone_grouping_term_is_an_integer_never_null() {
+fn sqg_6_1_a_grouping_item_is_a_metric_and_a_lone_term_is_an_integer_never_null() {
     let plan = plan(
         "SELECT e.deptno, GROUPING (e.deptno) AS g, \
          CASE WHEN GROUPING (e.deptno) = 1 THEN NULL ELSE 'one' END AS level, \
@@ -85,6 +85,13 @@ fn sqg_6_1_a_lone_grouping_term_is_an_integer_never_null() {
         ]
     );
     let grouping = &plan.result_schema[1];
+    for column in &plan.result_schema[1..] {
+        assert_eq!(serde_json::to_value(column.role).unwrap(), "metric");
+    }
+    assert_eq!(
+        serde_json::to_value(plan.result_schema[0].role).unwrap(),
+        "dimension"
+    );
     assert_eq!(
         serde_json::to_value(&grouping.logical_type).unwrap()["kind"],
         "integer"
