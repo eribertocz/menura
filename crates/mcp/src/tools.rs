@@ -59,6 +59,7 @@ pub(crate) fn tool_description(command: CommandName) -> &'static str {
         CommandName::Diff => {
             "Loads two models with the same load options, old first, and returns the diff of their dependencies, or the compile error."
         }
+        _ => "",
     }
 }
 
@@ -72,12 +73,12 @@ pub(crate) fn member_description(argument: Argument) -> &'static str {
         Argument::SecurityContext => "The security context document (JSON) as text.",
         Argument::LoadOptions => "The load options; an omitted option takes its default.",
         Argument::CompileOptions => "The compile options; an omitted option takes its default.",
-        Argument::AuditRecord => "",
         Argument::Dialect => "The dialect, `clickhouse` or `duckdb` (the default).",
         Argument::OldModel => "The old model document as text.",
         Argument::OldCatalogSchema => "The catalog schema of the old model as text.",
         Argument::NewModel => "The new model document as text.",
         Argument::NewCatalogSchema => "The catalog schema of the new model as text.",
+        Argument::AuditRecord | _ => "",
     }
 }
 

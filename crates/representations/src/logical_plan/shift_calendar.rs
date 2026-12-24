@@ -16,6 +16,7 @@ pub(super) fn start_of(date: DateValue, grain: Grain) -> Option<DateValue> {
         Grain::Month => DateValue::new(year, month, 1),
         Grain::Quarter => DateValue::new(year, (month - 1) / 3 * 3 + 1, 1),
         Grain::Year => DateValue::new(year, 1, 1),
+        _ => None,
     }
 }
 
@@ -27,6 +28,7 @@ pub(super) fn start_of_next(start: DateValue, grain: Grain) -> Option<DateValue>
         Grain::Month => add_months(start, 1),
         Grain::Quarter => add_months(start, 3),
         Grain::Year => add_months(start, 12),
+        _ => None,
     }
 }
 
@@ -50,6 +52,7 @@ fn back(date: DateValue, grain: Grain, offset: i64) -> Option<DateValue> {
         Grain::Month => add_months(date, -offset),
         Grain::Quarter => add_months(date, offset.checked_mul(-3)?),
         Grain::Year => add_months(date, offset.checked_mul(-12)?),
+        _ => None,
     }
 }
 

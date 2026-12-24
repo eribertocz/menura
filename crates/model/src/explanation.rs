@@ -105,12 +105,9 @@ impl ExplanationEntry {
     /// ```
     #[must_use]
     pub fn to_decision(&self) -> Decision {
-        Decision {
-            code: Some(self.code.to_owned()),
-            step: self.step,
-            subject: Some(self.subject.to_string()),
-            decision: self.decision.clone(),
-            reason: self.reason.clone(),
-        }
+        let mut decision = Decision::new(self.step, self.decision.clone(), self.reason.clone());
+        decision.code = Some(self.code.to_owned());
+        decision.subject = Some(self.subject.to_string());
+        decision
     }
 }

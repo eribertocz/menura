@@ -26,6 +26,7 @@ pub(crate) fn check_describe(
     let produced = match describe(handle, security_context) {
         DescribeResult::Description(document) => JsonValue::of(&document),
         DescribeResult::Error(error) => JsonValue::of(&error),
+        _ => Err("a describe result this runner does not know".to_owned()),
     };
     let mismatch = match produced {
         Ok(produced) => golden_mismatch(case_folder, file_name, &produced),

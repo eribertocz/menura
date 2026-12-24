@@ -36,7 +36,9 @@ impl DialectCalendar for DuckDb {
             Grain::Week => format!("(({later} - {earlier}) // 7)"),
             Grain::Month => months(later, earlier, "month", 12),
             Grain::Quarter => months(later, earlier, "quarter", 4),
-            Grain::Year => format!("(date_part('year', {later}) - date_part('year', {earlier}))"),
+            Grain::Year | _ => {
+                format!("(date_part('year', {later}) - date_part('year', {earlier}))")
+            }
         }
     }
 
@@ -187,7 +189,7 @@ pub(crate) fn grain_interval(grain: Grain) -> &'static str {
         Grain::Week => "INTERVAL 7 DAY",
         Grain::Month => "INTERVAL 1 MONTH",
         Grain::Quarter => "INTERVAL 3 MONTH",
-        Grain::Year => "INTERVAL 1 YEAR",
+        Grain::Year | _ => "INTERVAL 1 YEAR",
     }
 }
 
@@ -198,6 +200,6 @@ pub(crate) fn grain_name(grain: Grain) -> &'static str {
         Grain::Week => "week",
         Grain::Month => "month",
         Grain::Quarter => "quarter",
-        Grain::Year => "year",
+        Grain::Year | _ => "year",
     }
 }

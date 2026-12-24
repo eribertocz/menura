@@ -9,11 +9,9 @@ use crate::case::Case;
 /// default.
 pub(crate) fn case_request(case: &Case) -> CompileRequest {
     let given = case.compile_options.as_ref();
-    let options = CompileOptions {
-        audit: case.expect.audit.is_some(),
-        actor: given.and_then(|options| options.actor.clone()),
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.audit = case.expect.audit.is_some();
+    options.actor = given.and_then(|options| options.actor.clone());
     let binding = given
         .and_then(|options| options.result_binding)
         .unwrap_or_default();
@@ -22,10 +20,8 @@ pub(crate) fn case_request(case: &Case) -> CompileRequest {
 
 /// The request `explain` runs with: that of `compile`, with `audit: true` (CS-2.16).
 pub(crate) fn explain_case_request(compile: &CompileRequest) -> CompileRequest {
-    let options = CompileOptions {
-        audit: true,
-        ..compile.options.clone()
-    };
+    let mut options = compile.options.clone();
+    options.audit = true;
     CompileRequest::new(options, compile.result_binding)
 }
 

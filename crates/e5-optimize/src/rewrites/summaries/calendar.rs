@@ -16,7 +16,7 @@ pub(super) fn derives(grain: Grain, unit: DateUnit) -> bool {
         Grain::Week => unit == DateUnit::Week,
         Grain::Month => matches!(unit, DateUnit::Month | DateUnit::Quarter | DateUnit::Year),
         Grain::Quarter => matches!(unit, DateUnit::Quarter | DateUnit::Year),
-        Grain::Year => unit == DateUnit::Year,
+        Grain::Year | _ => unit == DateUnit::Year,
     }
 }
 
@@ -33,7 +33,7 @@ fn starts_period(date: DateValue, grain: Grain) -> bool {
         Grain::Week => weekday(date) == 0,
         Grain::Month => date.day() == 1,
         Grain::Quarter => date.day() == 1 && date.month() % 3 == 1,
-        Grain::Year => date.day() == 1 && date.month() == 1,
+        Grain::Year | _ => date.day() == 1 && date.month() == 1,
     }
 }
 
@@ -44,7 +44,7 @@ fn ends_period(date: DateValue, grain: Grain) -> bool {
         Grain::Week => weekday(date) == 6,
         Grain::Month => last_of_month,
         Grain::Quarter => last_of_month && date.month().is_multiple_of(3),
-        Grain::Year => last_of_month && date.month() == 12,
+        Grain::Year | _ => last_of_month && date.month() == 12,
     }
 }
 

@@ -35,7 +35,7 @@ fn unit_index(date: DateValue, unit: Grain) -> i64 {
         Grain::Week => (day_number(date) - 4).div_euclid(7),
         Grain::Month => months,
         Grain::Quarter => months.div_euclid(3),
-        Grain::Year => i64::from(date.year()),
+        Grain::Year | _ => i64::from(date.year()),
     }
 }
 
@@ -46,7 +46,7 @@ fn unit_start(index: i64, unit: Grain) -> Option<i64> {
         Grain::Week => index.checked_mul(7)?.checked_add(4),
         Grain::Month => month_start(index),
         Grain::Quarter => month_start(index.checked_mul(3)?),
-        Grain::Year => month_start(index.checked_mul(12)?),
+        Grain::Year | _ => month_start(index.checked_mul(12)?),
     }
 }
 

@@ -51,7 +51,7 @@ fn compare_query(case: &Case, handle: &Handle, inputs: &QueryInputs<'_>) -> Case
     let compile_query = || compile_request(handle, &query, inputs.security_context, &request);
     let explain_with = explain_case_request(&request);
     let explain_query = || explain_request(handle, &query, inputs.security_context, &explain_with);
-    let Compilation { result, audit } = compile_query();
+    let Compilation { result, audit, .. } = compile_query();
     if let Some(reason) = missing_warnings(&case.expect.warnings, warnings_of(&result), Part::Query)
     {
         return CaseStatus::Failed(reason);
@@ -79,6 +79,7 @@ fn compare_query(case: &Case, handle: &Handle, inputs: &QueryInputs<'_>) -> Case
             || compile_query().result,
             explain_query,
         ),
+        _ => CaseStatus::Failed("a compile result this runner does not know".to_owned()),
     }
 }
 
@@ -206,6 +207,7 @@ fn warnings_of(result: &CompileResult) -> std::slice::Iter<'_, Diagnostic> {
     match result {
         CompileResult::Plan(plan) => plan.warnings.iter(),
         CompileResult::Error(error) => error.warnings.iter(),
+        _ => [].iter(),
     }
 }
 
@@ -359,12 +361,11 @@ mod tests {
         CompileErrorDocument::from(CompileErrorMembers {
             contract: CompileErrorContract::CompileError,
             contract_version: ContractVersion::parse("1.1.0").unwrap(),
-            errors: vec![Diagnostic {
-                code: "E_NOT_YET_SUPPORTED".to_owned(),
-                message: "this query needs a capability outside the slice".to_owned(),
-                location: None,
-                alternatives: None,
-            }],
+            errors: vec![Diagnostic::new(
+                "E_NOT_YET_SUPPORTED",
+                "this query needs a capability outside the slice",
+                None,
+            )],
             warnings: Vec::new(),
         })
     }

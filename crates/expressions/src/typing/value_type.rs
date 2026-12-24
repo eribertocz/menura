@@ -159,6 +159,6 @@ pub fn describe(value_type: &ExpressionType) -> String {
         LogicalType::Binary => "binary".to_owned(),
         LogicalType::Uuid => "uuid".to_owned(),
         LogicalType::List { .. } => "list".to_owned(),
-        LogicalType::Unsupported => "unsupported".to_owned(),
+        LogicalType::Unsupported | _ => "unsupported".to_owned(),
     }
 }

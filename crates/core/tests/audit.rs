@@ -13,11 +13,10 @@ use support::{
 
 /// The options of an audited compilation, with `actor` when given.
 fn audited(actor: Option<&str>) -> CompileOptions {
-    CompileOptions {
-        audit: true,
-        actor: actor.map(str::to_owned),
-        ..CompileOptions::default()
-    }
+    let mut options = CompileOptions::default();
+    options.audit = true;
+    options.actor = actor.map(str::to_owned);
+    options
 }
 
 /// Compiles `query` for `context` over `handle` with `options`.
@@ -125,6 +124,7 @@ fn pln_6_2_the_outcome_of_a_plan_is_its_plan_hash() {
     match &record.outcome {
         Outcome::Plan(outcome) => assert_eq!(outcome.plan_hash, plan.cache_key.plan_hash),
         Outcome::Error(outcome) => panic!("expected a plan hash, got {outcome:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 
@@ -187,10 +187,8 @@ fn pln_6_7_the_options_and_contract_versions_are_recorded() {
 
 #[test]
 fn pln_6_7_model_name_is_recorded_only_when_it_was_passed() {
-    let options = LoadOptions {
-        model_name: Some("shop".to_owned()),
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.model_name = Some("shop".to_owned());
     let handle = handle_with(MODEL, CATALOG_SCHEMA, None, &options);
     let compilation = run(&handle, &amount_by_region(), &analyst(), &audited(None));
     assert_eq!(
@@ -233,6 +231,7 @@ fn pln_6_4_a_context_not_admitted_has_no_subject_and_no_fingerprint() {
     match &record.outcome {
         Outcome::Error(outcome) => assert_eq!(outcome.error_codes, ["ESEC-01"]),
         Outcome::Plan(outcome) => panic!("expected error codes, got {outcome:?}"),
+        _ => panic!("unexpected variant"),
     }
     assert!(!record.contract_versions.contains_key("security_context"));
 }
@@ -255,6 +254,7 @@ fn pln_6_5_a_denied_object_is_recorded_before_the_error() {
     match &record.outcome {
         Outcome::Error(outcome) => assert_eq!(outcome.error_codes, ["E_NAME_NOT_FOUND"]),
         Outcome::Plan(outcome) => panic!("expected error codes, got {outcome:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 

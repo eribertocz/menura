@@ -127,8 +127,8 @@ pub fn run(target: Target, data: &[u8]) -> Result<(), Failure> {
                 return Ok(());
             };
             match describe(handle, parts[2]) {
-                DescribeResult::Description(_) => Ok(()),
                 DescribeResult::Error(error) => check("describe", &error),
+                DescribeResult::Description(_) | _ => Ok(()),
             }
         }
         Target::QueryJson | Target::QuerySql => {
@@ -141,6 +141,7 @@ pub fn run(target: Target, data: &[u8]) -> Result<(), Failure> {
                     diagnostics("compile", handle.warnings().chain(plan_warnings(&plan)))
                 }
                 CompileResult::Error(error) => check("compile", &error),
+                _ => Ok(()),
             }
         }
     }
@@ -197,16 +198,8 @@ mod tests {
 
     #[test]
     fn t12_an_internal_code_fails_and_any_other_passes() {
-        let internal = Diagnostic {
-            code: INTERNAL.to_owned(),
-            message: String::new(),
-            location: None,
-            alternatives: None,
-        };
-        let other = Diagnostic {
-            code: "E0A-01".to_owned(),
-            ..internal.clone()
-        };
+        let internal = Diagnostic::new(INTERNAL, "", None);
+        let other = Diagnostic::new("E0A-01", "", None);
         assert_eq!(
             diagnostics("load", [&other, &internal].into_iter()),
             Err(Failure { function: "load" })

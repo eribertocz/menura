@@ -187,7 +187,7 @@ fn derives_from(coarse: Grain, fine: Grain) -> bool {
         Grain::Week => coarse == Grain::Week,
         Grain::Month => matches!(coarse, Grain::Month | Grain::Quarter | Grain::Year),
         Grain::Quarter => matches!(coarse, Grain::Quarter | Grain::Year),
-        Grain::Year => coarse == Grain::Year,
+        Grain::Year | _ => coarse == Grain::Year,
     }
 }
 
@@ -209,7 +209,7 @@ fn aggregate_build<'a>(
         .find(|relation| relation.source == source)
         .and_then(|relation| match &relation.data {
             RelationData::AggregateBuild(build) => Some(build),
-            RelationData::Version(_) | RelationData::Partitions(_) => None,
+            RelationData::Version(_) | RelationData::Partitions(_) | _ => None,
         })
 }
 

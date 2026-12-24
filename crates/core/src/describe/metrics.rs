@@ -43,17 +43,20 @@ fn described_metric(
         .as_ref()
         .map(|classification| classification.home_datasets.as_slice())
         .unwrap_or_default();
-    Ok(DescribedMetric {
-        reference: listed.reference.clone(),
-        label: metric.descriptions.label.clone(),
-        description: metric.descriptions.description.clone(),
-        logical_type: listed.logical_type.clone(),
-        kind: kind(metric),
-        reachable_datasets: graph.reached_by_all(homes),
-        ai_context: ai_context(&metric.descriptions, &metric.location, model_hash),
-        id: id(&metric.descriptions),
-        business: business(&metric.descriptions)?,
-    })
+    let mut described = DescribedMetric::new(
+        listed.reference.clone(),
+        listed.logical_type.clone(),
+        kind(metric),
+        graph.reached_by_all(homes),
+    );
+    described.label.clone_from(&metric.descriptions.label);
+    described
+        .description
+        .clone_from(&metric.descriptions.description);
+    described.ai_context = ai_context(&metric.descriptions, &metric.location, model_hash);
+    described.id = id(&metric.descriptions);
+    described.business = business(&metric.descriptions)?;
+    Ok(described)
 }
 
 /// `derived` for a metric of the derived-metric extension, `context` for one of the context or

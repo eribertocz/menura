@@ -90,6 +90,7 @@ fn explanation(handle: &Handle, query: &str, context: &str) -> Vec<Decision> {
     {
         CompileResult::Plan(plan) => plan.explanation,
         CompileResult::Error(error) => panic!("the query does not compile: {error:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 
@@ -133,10 +134,8 @@ fn pln_7_3_the_load_option_is_always_recorded() {
 
 #[test]
 fn pln_7_3_the_load_option_records_its_value() {
-    let options = LoadOptions {
-        grant_authenticated_to_all: true,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.grant_authenticated_to_all = true;
     let handle = handle_with(MODEL, CATALOG_SCHEMA, None, &options);
     let entries = plan(compile_default(&handle, &amount_by_region(), &analyst())).explanation;
     assert_eq!(

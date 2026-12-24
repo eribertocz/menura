@@ -58,10 +58,8 @@ fn pln_8_1_the_cache_key_is_computed_from_the_real_plan() {
 #[test]
 fn pln_8_1_explain_keeps_the_compile_options_written_to_the_plan() {
     let handle = handle();
-    let options = CompileOptions {
-        max_rows: std::num::NonZeroU64::new(10),
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.max_rows = std::num::NonZeroU64::new(10);
     let compiled = compile(
         &handle,
         amount_by_region().as_bytes(),
@@ -93,11 +91,9 @@ fn pln_8_2_a_security_context_error_is_identical() {
 #[test]
 fn pln_8_3_explain_ignores_the_audit_option() {
     let handle = handle();
-    let audited = CompileOptions {
-        audit: true,
-        actor: Some("agent:report".to_owned()),
-        ..CompileOptions::default()
-    };
+    let mut audited = CompileOptions::default();
+    audited.audit = true;
+    audited.actor = Some("agent:report".to_owned());
     let with_audit = plan(explain_with(
         &handle,
         &amount_by_region(),

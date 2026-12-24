@@ -170,6 +170,12 @@ fn build(command: CommandName, given: &mut Given) -> Result<Command, menura_core
             new_catalog_schema: required(given, Argument::NewCatalogSchema)?,
             load_options: path(given, Argument::LoadOptions),
         }),
+        _ => {
+            return Err(menura_core::UsageError::new(
+                None,
+                UsageReason::UnknownCommand(command.name().to_owned()),
+            ));
+        }
     })
 }
 

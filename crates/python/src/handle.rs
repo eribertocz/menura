@@ -106,6 +106,9 @@ impl PythonHandle {
                 CallResult::of(description_json(&document), false)
             }
             DescribeResult::Error(error) => CallResult::error(&error),
+            _ => Err(PyRuntimeError::new_err(
+                "`core` returned a describe result this package does not know",
+            )),
         }
     }
 
@@ -149,5 +152,8 @@ fn compiled(result: CompileResult) -> PyResult<CallResult> {
     match result {
         CompileResult::Plan(plan) => CallResult::of(plan_json(&plan), false),
         CompileResult::Error(error) => CallResult::error(&error),
+        _ => Err(PyRuntimeError::new_err(
+            "`core` returned a compile result this package does not know",
+        )),
     }
 }

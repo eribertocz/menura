@@ -223,14 +223,13 @@ mod tests {
     use crate::csv_rows::parse_csv;
 
     fn column(name: &str, logical_type: LogicalType) -> ResultColumn {
-        ResultColumn {
-            name: name.to_owned(),
-            role: ColumnRole::Dimension,
+        ResultColumn::new(
+            name,
+            ColumnRole::Dimension,
             logical_type,
-            physical_type: String::new(),
-            nullable: true,
-            expression: None,
-        }
+            String::new(),
+            true,
+        )
     }
 
     fn schema() -> Vec<ResultColumn> {

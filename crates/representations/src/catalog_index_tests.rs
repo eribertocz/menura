@@ -10,19 +10,11 @@ use menura_contracts::types::common::{LogicalType, Token};
 use crate::catalog_index::CatalogIndex;
 
 fn column(name: &str, physical_type: &str) -> Column {
-    Column {
-        name: name.to_owned(),
-        logical_type: LogicalType::Text,
-        physical_type: physical_type.to_owned(),
-        nullable: true,
-    }
+    Column::new(name, LogicalType::Text, physical_type, true)
 }
 
 fn relation(source: &str, columns: Vec<Column>) -> RelationSchema {
-    RelationSchema {
-        source: source.to_owned(),
-        columns,
-    }
+    RelationSchema::new(source, columns)
 }
 
 /// `shop.orders` twice (the first one with `Order_Id` twice in two spellings), then
@@ -30,19 +22,9 @@ fn relation(source: &str, columns: Vec<Column>) -> RelationSchema {
 fn catalog() -> CatalogSchemaDocument {
     CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
-        contract_version: ContractVersion {
-            major: 1,
-            minor: 1,
-            patch: 0,
-        },
-        document_id: Token {
-            origin: "warehouse:shop".to_owned(),
-            snapshot: "schema-1".to_owned(),
-        },
-        engine: Engine {
-            name: "duckdb".to_owned(),
-            version: "2.0.0".to_owned(),
-        },
+        contract_version: ContractVersion::new(1, 1, 0),
+        document_id: Token::new("warehouse:shop", "schema-1"),
+        engine: Engine::new("duckdb", "2.0.0"),
         relations: vec![
             relation(
                 "shop.orders",

@@ -37,13 +37,7 @@ fn without_and_with_access(access: Option<&str>) -> String {
 }
 
 fn options(grant_authenticated_to_all: bool) -> LoadOptions {
-    LoadOptions {
-        grant_authenticated_to_all,
-        ossie_format: OssieFormat::Release,
-        namespace: "menura".to_owned(),
-        model_name: None,
-        data_source: None,
-    }
+    LoadOptions::new(grant_authenticated_to_all, OssieFormat::Release, "menura")
 }
 
 /// The codes and pointers of the load warnings of `model` over `catalog`.

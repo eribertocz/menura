@@ -226,33 +226,29 @@ pub(super) fn model() -> InternalModel {
 pub(super) fn schema() -> CatalogSchemaDocument {
     let relations = [ORDERS, MONTHLY, "CUSTOMERS"]
         .into_iter()
-        .map(|name| RelationSchema {
-            source: format!("shop.{}", name.to_lowercase()),
-            columns: fields_of(name)
-                .into_iter()
-                .filter_map(|(_, expression, logical_type)| match expression {
-                    Expression::Reference(reference) => Some(Column {
-                        name: reference.name.text().to_owned(),
-                        logical_type,
-                        physical_type: "unused".to_owned(),
-                        nullable: true,
-                    }),
-                    _ => None,
-                })
-                .collect(),
+        .map(|name| {
+            RelationSchema::new(
+                format!("shop.{}", name.to_lowercase()),
+                fields_of(name)
+                    .into_iter()
+                    .filter_map(|(_, expression, logical_type)| match expression {
+                        Expression::Reference(reference) => Some(Column::new(
+                            reference.name.text().to_owned(),
+                            logical_type,
+                            "unused",
+                            true,
+                        )),
+                        _ => None,
+                    })
+                    .collect(),
+            )
         })
         .collect();
     CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
-        document_id: Token {
-            origin: "tests".to_owned(),
-            snapshot: "1".to_owned(),
-        },
-        engine: Engine {
-            name: "duckdb".to_owned(),
-            version: "1.2.0".to_owned(),
-        },
+        document_id: Token::new("tests", "1"),
+        engine: Engine::new("duckdb", "1.2.0"),
         relations,
     })
 }

@@ -65,21 +65,18 @@ impl AdmittedSecurityContext {
     pub fn former_name_warning(&self) -> Option<Diagnostic> {
         self.former_name.then(|| {
             let kind = ContractKind::SecurityContext;
-            Diagnostic {
-                code: "WQRY-01".to_owned(),
-                message: format!(
+            Diagnostic::new(
+                "WQRY-01",
+                format!(
                     "`{}` is the former contract name; it is read as `{kind}` until 1.0.0, so \
                      write `{kind}` instead",
                     kind.former_contract_name()
                 ),
-                location: Some(DiagnosticLocation {
-                    document: InputDocument::SecurityContext,
-                    pointer: "/contract".to_owned(),
-                    line: None,
-                    column: None,
-                }),
-                alternatives: None,
-            }
+                Some(DiagnosticLocation::new(
+                    InputDocument::SecurityContext,
+                    "/contract",
+                )),
+            )
         })
     }
 }

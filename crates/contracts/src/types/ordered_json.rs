@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 /// # Ok::<(), serde_json::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum OrderedJson {
     /// `null`.
     Null,
@@ -43,6 +44,7 @@ pub enum OrderedJson {
 /// An integer of any size, kept as its canonical decimal digits: an optional `-`, then digits
 /// without leading zeros; zero is `0`, never negative.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct JsonInteger(String);
 
 impl JsonInteger {
@@ -81,6 +83,7 @@ impl From<i128> for JsonInteger {
 
 /// A JSON object whose members keep their order.
 #[derive(Debug, Clone, Default, PartialEq)]
+#[non_exhaustive]
 pub struct OrderedObject {
     members: Vec<(String, OrderedJson)>,
 }

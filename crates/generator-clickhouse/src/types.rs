@@ -8,7 +8,7 @@ use menura_contracts::types::common::{FloatBits, IntegerBits, LogicalType, Times
 pub(crate) fn physical_type(logical_type: &LogicalType) -> Option<String> {
     let name = match logical_type {
         LogicalType::Boolean => "Bool",
-        LogicalType::Integer { bits, signed } => integer_name(*bits, *signed),
+        LogicalType::Integer { bits, signed } => integer_name(*bits, *signed)?,
         LogicalType::Decimal { precision, scale } => {
             return Some(format!("Decimal({precision}, {scale})"));
         }
@@ -34,7 +34,8 @@ pub(crate) fn physical_type(logical_type: &LogicalType) -> Option<String> {
             with_time_zone: false,
             ..
         }
-        | LogicalType::Unsupported => return None,
+        | LogicalType::Unsupported
+        | _ => return None,
     };
     Some(name.to_owned())
 }
@@ -98,12 +99,12 @@ pub(crate) fn digits(precision: TimestampPrecision) -> u8 {
         TimestampPrecision::S => 0,
         TimestampPrecision::Ms => 3,
         TimestampPrecision::Us => 6,
-        TimestampPrecision::Ns => 9,
+        TimestampPrecision::Ns | _ => 9,
     }
 }
 
-fn integer_name(bits: IntegerBits, signed: bool) -> &'static str {
-    match (bits, signed) {
+fn integer_name(bits: IntegerBits, signed: bool) -> Option<&'static str> {
+    Some(match (bits, signed) {
         (IntegerBits::Eight, true) => "Int8",
         (IntegerBits::Sixteen, true) => "Int16",
         (IntegerBits::ThirtyTwo, true) => "Int32",
@@ -114,7 +115,8 @@ fn integer_name(bits: IntegerBits, signed: bool) -> &'static str {
         (IntegerBits::ThirtyTwo, false) => "UInt32",
         (IntegerBits::SixtyFour, false) => "UInt64",
         (IntegerBits::OneHundredTwentyEight, false) => "UInt128",
-    }
+        _ => return None,
+    })
 }
 
 #[cfg(test)]

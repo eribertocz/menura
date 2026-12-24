@@ -13,6 +13,7 @@ pub use members::{CompileErrorMembers, CompiledPlanMembers};
 
 /// The `contract` value of a compiled plan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum CompiledPlanContract {
     /// `menura.compiled_plan`: an executable plan.
     #[serde(rename = "menura.compiled_plan")]
@@ -71,6 +72,7 @@ pub struct CompiledPlanDocument {
 /// Role of an output column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ColumnRole {
     /// A grouping column.
     Dimension,
@@ -83,6 +85,7 @@ pub enum ColumnRole {
 /// One output column.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct ResultColumn {
     /// Output name.
     pub name: String,
@@ -103,6 +106,7 @@ pub struct ResultColumn {
 /// The cache key and its parts (PLN-3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CacheKey {
     /// Hash of `{plan_hash, security_fingerprint, data_versions}`.
     pub key: Sha256Hash,
@@ -117,6 +121,7 @@ pub struct CacheKey {
 /// The version of one period read (`*` for a relation that is not partitioned).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct DataVersion {
     /// Relation.
     pub source: String,
@@ -129,6 +134,7 @@ pub struct DataVersion {
 /// Suggested execution limits.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Limits {
     /// Suggested timeout in milliseconds.
     pub timeout_ms: u64,
@@ -139,6 +145,7 @@ pub struct Limits {
 /// Lineage of one output column (PLN-4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Lineage {
     /// Output column.
     pub output: String,
@@ -155,6 +162,7 @@ pub struct Lineage {
 /// One comparison of the query's filters against values (PLN-9).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct FilterTerm {
     /// The fields the side that is not the value side reads, written
     /// `field:<dataset>.<field>` (PLN-9.2).
@@ -169,6 +177,7 @@ pub struct FilterTerm {
 
 /// The operator of a filter term (PLN-9.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum FilterOperator {
     /// `=`.
     #[serde(rename = "=")]
@@ -217,6 +226,7 @@ pub enum FilterOperator {
 /// One catalog column read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct PhysicalInput {
     /// Relation.
     pub source: String,
@@ -226,6 +236,7 @@ pub struct PhysicalInput {
 
 /// The `contract` value of a compile error.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum CompileErrorContract {
     /// `menura.compile_error`: at least one error.
     #[serde(rename = "menura.compile_error")]
@@ -266,6 +277,7 @@ pub struct CompileErrorDocument {
 /// checked by the schema and then derived again.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(into = "DiagnosticMembers", from = "DiagnosticMembers")]
+#[non_exhaustive]
 pub struct Diagnostic {
     /// Specification code.
     pub code: String,
@@ -327,11 +339,13 @@ impl From<DiagnosticMembers> for Diagnostic {
 /// `dataset:` followed by the name, at most five.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
+#[non_exhaustive]
 pub struct Alternatives(pub Vec<String>);
 
 /// An input document of `load` or `compile`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum InputDocument {
     /// The Apache Ossie model.
     Model,
@@ -348,6 +362,7 @@ pub enum InputDocument {
 /// The location of a diagnostic.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct DiagnosticLocation {
     /// Input document.
     pub document: InputDocument,

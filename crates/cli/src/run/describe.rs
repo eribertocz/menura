@@ -22,6 +22,9 @@ pub(super) fn run_describe(files: &DescribeFiles) -> Result<ExitCode, UsageError
             write_document(description_json(&document), ExitCode::SUCCESS)
         }
         DescribeResult::Error(error) => write_error(&error),
+        _ => Err(UsageError(
+            "`core` returned a describe result this command does not know".to_owned(),
+        )),
     }
 }
 

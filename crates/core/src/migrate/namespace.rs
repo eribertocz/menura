@@ -47,12 +47,12 @@ pub(super) fn rewrite_former_namespace(
         }
         _ => None,
     }?;
-    let change = MigrationChange {
-        pointer: rewritten.pointer,
-        rule: MigrationRule::FormerNamespace,
-        from: FORMER_NAMESPACE.to_owned(),
-        to: namespace.to_owned(),
-    };
+    let change = MigrationChange::new(
+        rewritten.pointer,
+        MigrationRule::FormerNamespace,
+        FORMER_NAMESPACE,
+        namespace,
+    );
     Some((rewritten.position, change))
 }
 

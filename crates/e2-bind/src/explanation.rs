@@ -79,7 +79,7 @@ fn unit_name(unit: Grain, count: u64) -> &'static str {
         Grain::Week => ("week", "weeks"),
         Grain::Month => ("month", "months"),
         Grain::Quarter => ("quarter", "quarters"),
-        Grain::Year => ("year", "years"),
+        Grain::Year | _ => ("year", "years"),
     };
     if count == 1 { one } else { many }
 }

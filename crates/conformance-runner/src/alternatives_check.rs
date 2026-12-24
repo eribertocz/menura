@@ -35,16 +35,13 @@ mod tests {
     use super::*;
 
     fn diagnostic(alternatives: Option<&[&str]>) -> Diagnostic {
-        Diagnostic {
-            code: "E_NAME_NOT_FOUND".to_owned(),
-            message: "m".to_owned(),
-            location: None,
-            alternatives: alternatives.map(|names| {
-                Box::new(Alternatives(
-                    names.iter().map(|name| (*name).to_owned()).collect(),
-                ))
-            }),
-        }
+        let mut diagnostic = Diagnostic::new("E_NAME_NOT_FOUND", "m", None);
+        diagnostic.alternatives = alternatives.map(|names| {
+            Box::new(Alternatives::new(
+                names.iter().map(|name| (*name).to_owned()).collect(),
+            ))
+        });
+        diagnostic
     }
 
     fn expected(names: &[&str]) -> Vec<String> {

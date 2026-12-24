@@ -43,10 +43,9 @@ fn analyst() -> String {
 }
 
 fn audited() -> CompileOptions {
-    CompileOptions {
-        audit: true,
-        ..CompileOptions::default()
-    }
+    let mut options = CompileOptions::default();
+    options.audit = true;
+    options
 }
 
 /// The compilation of the wide-table query `text` on `handle`, with its audit record.
@@ -113,6 +112,7 @@ fn sid_4_3_no_id_appears_in_any_output() {
         texts.push(match &compilation.result {
             CompileResult::Plan(plan) => serde_json::to_string(plan),
             CompileResult::Error(error) => serde_json::to_string(error),
+            _ => panic!("unexpected variant"),
         });
         texts.push(serde_json::to_string(&compilation.audit));
     }

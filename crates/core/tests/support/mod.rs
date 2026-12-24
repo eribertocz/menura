@@ -85,6 +85,7 @@ pub(crate) fn plan(result: CompileResult) -> CompiledPlanDocument {
     match result {
         CompileResult::Plan(plan) => *plan,
         other @ CompileResult::Error(_) => panic!("expected a compiled plan, got {other:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 
@@ -93,6 +94,7 @@ pub(crate) fn error(result: CompileResult) -> CompileErrorDocument {
     match result {
         CompileResult::Error(error) => error,
         other @ CompileResult::Plan(_) => panic!("expected a compile error, got {other:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 

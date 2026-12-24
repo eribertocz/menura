@@ -146,17 +146,18 @@ pub(super) fn metrics(resolver: &Resolver<'_>) -> Vec<MetricDependencies> {
             let inputs = metric_inputs(resolver, &name);
             let itself = ModelInput::Metric(name);
             let common = entry(&itself, hash, &metric.query_errors, &inputs);
-            Some(MetricDependencies {
-                object: common.object,
-                kind: kind(metric),
-                definition_hash: common.definition_hash,
-                id: metric.descriptions.id.clone(),
-                usable: common.usable,
-                query_error_code: common.query_error_code,
-                model_inputs: common.model_inputs,
-                physical_inputs: common.physical_inputs,
-                security_policies: common.security_policies,
-            })
+            let mut dependencies = MetricDependencies::new(
+                common.object,
+                kind(metric),
+                common.definition_hash,
+                common.usable,
+                common.model_inputs,
+                common.physical_inputs,
+                common.security_policies,
+            );
+            dependencies.id.clone_from(&metric.descriptions.id);
+            dependencies.query_error_code = common.query_error_code;
+            Some(dependencies)
         })
         .collect()
 }
@@ -177,17 +178,16 @@ pub(super) fn policies(resolver: &Resolver<'_>) -> Vec<ElementDependencies> {
             if let Some(condition) = &policy.condition {
                 inputs.absorb(&resolver.row_fields(&dataset.name, condition));
             }
-            let entry = ElementDependencies {
-                object: format!("policy:{}", name.written()),
-                definition_hash: policy_hash(policy),
-                id: policy.id.clone(),
-                usable: dataset.query_errors.is_empty(),
-                query_error_code: query_error_code(&dataset.query_errors),
-                model_inputs: inputs.model.iter().map(ModelInput::written).collect(),
-                physical_inputs: inputs.written_physical_inputs(),
-                security_policies: Vec::new(),
-                sources: None,
-            };
+            let mut entry = ElementDependencies::new(
+                format!("policy:{}", name.written()),
+                policy_hash(policy),
+                dataset.query_errors.is_empty(),
+                inputs.model.iter().map(ModelInput::written).collect(),
+                inputs.written_physical_inputs(),
+                Vec::new(),
+            );
+            entry.id.clone_from(&policy.id);
+            entry.query_error_code = query_error_code(&dataset.query_errors);
             entries.push((name, entry));
         }
     }
@@ -203,15 +203,14 @@ fn entry(
     query_errors: &[DiagnosticCode],
     inputs: &Inputs,
 ) -> ElementDependencies {
-    ElementDependencies {
-        object: itself.written(),
+    let mut entry = ElementDependencies::new(
+        itself.written(),
         definition_hash,
-        id: None,
-        usable: query_errors.is_empty(),
-        query_error_code: query_error_code(query_errors),
-        model_inputs: inputs.written_model_inputs(itself),
-        physical_inputs: inputs.written_physical_inputs(),
-        security_policies: inputs.written_policies(),
-        sources: None,
-    }
+        query_errors.is_empty(),
+        inputs.written_model_inputs(itself),
+        inputs.written_physical_inputs(),
+        inputs.written_policies(),
+    );
+    entry.query_error_code = query_error_code(query_errors);
+    entry
 }

@@ -45,16 +45,8 @@ fn timestamp(precision: TimestampPrecision, with_time_zone: bool) -> LogicalType
 #[test]
 fn exe_2_1_the_parameter_at_position_n_is_bound_to_dollar_n() {
     let parameters = [
-        Parameter {
-            position: 2,
-            logical_type: LogicalType::Text,
-            value: json!("b"),
-        },
-        Parameter {
-            position: 1,
-            logical_type: LogicalType::Text,
-            value: json!("a"),
-        },
+        Parameter::new(2, LogicalType::Text, json!("b")),
+        Parameter::new(1, LogicalType::Text, json!("a")),
     ];
     let values = parameter_values(&parameters).unwrap();
     let fixture = ModelFixture {

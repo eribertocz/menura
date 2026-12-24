@@ -48,6 +48,12 @@ pub fn expected_result(call: &WrapperCall) -> Result<Expected, ParityError> {
                 reason: error.to_string(),
             });
         }
+        Err(Refusal::Unknown(what)) => {
+            return Err(ParityError::Output {
+                case: call.case.clone(),
+                reason: format!("`core` returned {what} this runner does not know"),
+            });
+        }
     };
     Ok(Expected::Output(computed))
 }
@@ -56,6 +62,8 @@ pub fn expected_result(call: &WrapperCall) -> Result<Expected, ParityError> {
 enum Refusal {
     Usage(UsageError),
     Output(OutputError),
+    /// A command or result added to `core` after this runner, named for the message.
+    Unknown(&'static str),
 }
 
 impl From<UsageError> for Refusal {
@@ -102,10 +110,12 @@ fn compute(call: &WrapperCall) -> Result<ExpectedOutput, Refusal> {
             match describe(&handle, document(Argument::SecurityContext)) {
                 DescribeResult::Description(found) => Ok(output(description_json(&found)?, false)),
                 DescribeResult::Error(error) => error_output(&error),
+                _ => Err(Refusal::Unknown("a describe result")),
             }
         }
         CommandName::Compile | CommandName::Explain => compile_output(call, &options),
         CommandName::Diff => diff_output(call, &options),
+        _ => Err(Refusal::Unknown("a command")),
     }
 }
 
@@ -207,6 +217,7 @@ fn result_output(result: CompileResult) -> Result<ExpectedOutput, Refusal> {
     match result {
         CompileResult::Plan(plan) => Ok(output(plan_json(&plan)?, false)),
         CompileResult::Error(error) => error_output(&error),
+        _ => Err(Refusal::Unknown("a compile result")),
     }
 }
 

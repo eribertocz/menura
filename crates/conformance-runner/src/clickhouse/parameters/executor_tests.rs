@@ -10,11 +10,7 @@ use super::parameter_texts;
 
 /// The text bound to `p1` for the CON-4 value `value` of `logical_type`.
 fn text(logical_type: LogicalType, value: Json) -> Result<String, String> {
-    let parameters = [Parameter {
-        position: 1,
-        logical_type,
-        value,
-    }];
+    let parameters = [Parameter::new(1, logical_type, value)];
     parameter_texts(&parameters).map(|mut texts| texts.remove(0).1)
 }
 
@@ -33,10 +29,12 @@ fn timestamp(with_time_zone: bool) -> LogicalType {
 fn exe_2_1_the_parameter_at_position_n_is_bound_to_pn() {
     let parameters: Vec<Parameter> = (1..=3)
         .rev()
-        .map(|position| Parameter {
-            position,
-            logical_type: integer(IntegerBits::ThirtyTwo, true),
-            value: json!(position * 10),
+        .map(|position| {
+            Parameter::new(
+                position,
+                integer(IntegerBits::ThirtyTwo, true),
+                json!(position * 10),
+            )
         })
         .collect();
     let texts = parameter_texts(&parameters).unwrap();

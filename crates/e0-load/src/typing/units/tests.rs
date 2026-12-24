@@ -29,13 +29,7 @@ const DEVELOPMENT: &str =
 const REGION_DATA: &str = "/semantic_model/0/datasets/1/fields/2/custom_extensions/0/data";
 
 fn options(ossie_format: OssieFormat) -> LoadOptions {
-    LoadOptions {
-        grant_authenticated_to_all: false,
-        ossie_format,
-        namespace: "menura".to_owned(),
-        model_name: None,
-        data_source: None,
-    }
+    LoadOptions::new(false, ossie_format, "menura")
 }
 
 fn load(model: &str) -> Result<LoadedModel, LoadRejection> {

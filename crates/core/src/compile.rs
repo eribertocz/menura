@@ -31,6 +31,7 @@ use crate::stop::{Stop, bind_stop, context_not_utf8, query_not_utf8};
 
 /// What `compile` returns: a compiled plan or a compile error (PLN-1, PLN-5).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum CompileResult {
     /// The compiled plan (PLN-1).
     Plan(Box<CompiledPlanDocument>),
@@ -41,6 +42,7 @@ pub enum CompileResult {
 /// What one call of `compile` returns: the compiled plan or the compile error, and, with
 /// `audit: true`, the audit record of the same compilation (architecture section 3.5, VS-1e).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Compilation {
     /// The compiled plan or the compile error; the same with `audit: true` as with
     /// `audit: false` (VS-1e).
@@ -116,7 +118,8 @@ pub(crate) struct Trace {
 ///     "time_zone": "UTC", "query": {"dimensions": ["orders.region"]}}"#;
 /// let context = br#"{"contract": "menura.security_context", "contract_version": "1.1.0",
 ///     "subject": "user-1", "roles": ["admin"], "attributes": {}}"#;
-/// let options = CompileOptions { audit: true, ..CompileOptions::default() };
+/// let mut options = CompileOptions::default();
+/// options.audit = true;
 /// let compilation = compile(&handle, query, context, &options);
 /// let CompileResult::Plan(plan) = compilation.result else {
 ///     panic!("the query compiles");

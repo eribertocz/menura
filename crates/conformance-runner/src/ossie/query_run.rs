@@ -72,6 +72,7 @@ pub(crate) fn query_mismatch(
         (ExpectedResult::Json(expected), CompileResult::Plan(plan)) => {
             plan_json_mismatch(&plan, expected, connection)
         }
+        _ => Some("the compile result is one this runner does not know".to_owned()),
     }
 }
 
@@ -144,13 +145,12 @@ fn engine_version(connection: &Connection) -> Result<String, duckdb::Error> {
 
 /// The load options of CS-4.4 as the `load` call reads them.
 fn core_load_options(options: &audit_record::LoadOptions) -> LoadOptions {
-    LoadOptions {
-        model_name: options.model_name.clone(),
-        ossie_format: options.ossie_format,
-        grant_authenticated_to_all: options.grant_authenticated_to_all,
-        namespace: options.namespace.clone(),
-        data_source: None,
-    }
+    let mut core_options = LoadOptions::default();
+    core_options.model_name.clone_from(&options.model_name);
+    core_options.ossie_format = options.ossie_format;
+    core_options.grant_authenticated_to_all = options.grant_authenticated_to_all;
+    core_options.namespace.clone_from(&options.namespace);
+    core_options
 }
 
 #[cfg(test)]
@@ -160,12 +160,7 @@ mod tests {
     use super::*;
 
     fn diagnostic(code: &str) -> Diagnostic {
-        Diagnostic {
-            code: code.to_owned(),
-            message: "m".to_owned(),
-            location: None,
-            alternatives: None,
-        }
+        Diagnostic::new(code, "m", None)
     }
 
     #[test]

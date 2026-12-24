@@ -13,10 +13,9 @@ const SCHEMA: &str =
 const OBJECT_SOURCE: &str = "source: {kind: table, identifier: [main, orders]}";
 
 fn development() -> LoadOptions {
-    LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    }
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
+    options
 }
 
 /// The definition hash and the `sources` of the dataset `orders` of `model`.

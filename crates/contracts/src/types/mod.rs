@@ -8,6 +8,7 @@ pub mod capabilities;
 pub mod catalog;
 pub mod common;
 pub mod compiled_plan;
+mod constructors;
 pub mod dependencies;
 pub mod descriptions;
 pub mod migration_report;

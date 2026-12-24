@@ -42,10 +42,8 @@ fn handle_of((model, catalog_schema): (&str, &str), state: Option<&str>) -> Hand
 }
 
 fn compile_audited(handle: &Handle, query: &str, context: &str) -> menura_core::Compilation {
-    let options = CompileOptions {
-        audit: true,
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.audit = true;
     compile(handle, query.as_bytes(), context.as_bytes(), &options)
 }
 
@@ -138,6 +136,7 @@ fn assert_plan(handle: &Handle, query: &str, context: &str) {
     match compile_audited(handle, query, context).result {
         CompileResult::Plan(_) => {}
         CompileResult::Error(error) => panic!("{:?}", error.errors),
+        _ => panic!("unexpected variant"),
     }
 }
 

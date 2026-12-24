@@ -73,5 +73,8 @@ fn write_result(result: CompileResult) -> Result<ExitCode, UsageError> {
     match result {
         CompileResult::Plan(plan) => write_document(plan_json(&plan), ExitCode::SUCCESS),
         CompileResult::Error(error) => write_error(&error),
+        _ => Err(UsageError(
+            "`core` returned a compile result this command does not know".to_owned(),
+        )),
     }
 }

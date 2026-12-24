@@ -35,6 +35,7 @@ fn description(handle: &Handle, context: &str) -> ModelDescriptionDocument {
     match describe(handle, context.as_bytes()) {
         DescribeResult::Description(document) => *document,
         DescribeResult::Error(error) => panic!("expected a description, got {error:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 
@@ -136,10 +137,8 @@ fn dsc_3_1_a_metric_of_several_home_datasets_is_exposed_on_none_under_propagatio
 
 #[test]
 fn dsc_3_1_dataset_metrics_are_exposed_on_their_dataset_in_the_order_of_metrics() {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let handle = handle(DEVELOPMENT_MODEL, DEVELOPMENT_CATALOG, &options);
     let document = description(&handle, DEVELOPMENT_ANALYST);
     let listed = metric_references(&document);

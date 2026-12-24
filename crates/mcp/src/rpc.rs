@@ -91,6 +91,11 @@ fn call_tool(id: &Value, params: Option<&Value>) -> Value {
             error_response(id, INVALID_PARAMS, &usage_message(&error))
         }
         Err(CallFailure::Output(error)) => error_response(id, INTERNAL_ERROR, &error.to_string()),
+        Err(CallFailure::Unknown(what)) => error_response(
+            id,
+            INTERNAL_ERROR,
+            &format!("`core` returned {what} this server does not know"),
+        ),
     }
 }
 

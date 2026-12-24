@@ -273,6 +273,6 @@ fn grain_name(grain: Grain) -> &'static str {
         Grain::Week => "week",
         Grain::Month => "month",
         Grain::Quarter => "quarter",
-        Grain::Year => "year",
+        Grain::Year | _ => "year",
     }
 }

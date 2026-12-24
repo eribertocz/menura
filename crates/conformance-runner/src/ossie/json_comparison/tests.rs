@@ -8,14 +8,9 @@ use serde_json::json;
 use super::*;
 
 fn column(name: &str, expression: Option<&str>, logical_type: LogicalType) -> ResultColumn {
-    ResultColumn {
-        name: name.to_owned(),
-        role: ColumnRole::Metric,
-        logical_type,
-        physical_type: String::new(),
-        nullable: true,
-        expression: expression.map(str::to_owned),
-    }
+    let mut column = ResultColumn::new(name, ColumnRole::Metric, logical_type, "", true);
+    column.expression = expression.map(str::to_owned);
+    column
 }
 
 fn schema() -> Vec<ResultColumn> {

@@ -106,13 +106,7 @@ fn graph(graph: &RelationshipGraph) -> Json {
 }
 
 fn options(format: OssieFormat) -> LoadOptions {
-    LoadOptions {
-        grant_authenticated_to_all: false,
-        ossie_format: format,
-        namespace: "menura".to_owned(),
-        model_name: None,
-        data_source: None,
-    }
+    LoadOptions::new(false, format, "menura")
 }
 
 /// Asserts that the streaming hash of `model` against `catalog` is the hash of its tree, in

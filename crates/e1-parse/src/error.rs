@@ -105,17 +105,16 @@ impl ParseError {
         let (line, column) = self
             .line_column
             .map_or((None, None), |(line, column)| (Some(line), Some(column)));
-        Diagnostic {
-            code: self.code.as_str().to_owned(),
-            message: self.message.clone(),
-            location: Some(DiagnosticLocation {
-                document: InputDocument::Query,
-                pointer: self.pointer.clone(),
+        Diagnostic::new(
+            self.code.as_str().to_owned(),
+            self.message.clone(),
+            Some(DiagnosticLocation::with_position(
+                InputDocument::Query,
+                self.pointer.clone(),
                 line,
                 column,
-            }),
-            alternatives: None,
-        }
+            )),
+        )
     }
 }
 
@@ -199,17 +198,14 @@ impl ParseWarning {
     /// The diagnostic of the compiled plan's `warnings` (PLN-1), located in the query.
     #[must_use]
     pub fn diagnostic(&self) -> Diagnostic {
-        Diagnostic {
-            code: self.code().to_owned(),
-            message: self.message.clone(),
-            location: Some(DiagnosticLocation {
-                document: InputDocument::Query,
-                pointer: self.pointer.clone(),
-                line: None,
-                column: None,
-            }),
-            alternatives: None,
-        }
+        Diagnostic::new(
+            self.code().to_owned(),
+            self.message.clone(),
+            Some(DiagnosticLocation::new(
+                InputDocument::Query,
+                self.pointer.clone(),
+            )),
+        )
     }
 }
 
