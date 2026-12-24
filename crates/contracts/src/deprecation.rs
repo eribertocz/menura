@@ -89,6 +89,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn con_6_1_every_form_deprecated_in_menura_1_is_removed_in_2_0_0() {
+        for code in DEPRECATION_CODES {
+            let removal = removal_of(code).map(String::from);
+            assert_eq!(removal.as_deref(), Some("2.0.0"), "{code}");
+        }
+        assert_eq!(REMOVAL_IN_MENURA_2.major(), 2);
+    }
+
+    #[test]
     fn con_6_2_only_the_deprecation_warnings_have_a_removal() {
         for code in ["WCAT-05", "W0C-02", "WQRY-01"] {
             assert_eq!(removal_of(code), Some(REMOVAL_IN_MENURA_2), "{code}");

@@ -117,6 +117,21 @@ mod tests {
         runtime_code(engine, text).map(|code| code.as_str().to_owned())
     }
 
+    #[cfg(feature = "duckdb")]
+    #[test]
+    fn exe_5_2_duckdb_reports_the_raised_message_after_invalid_input_error() {
+        let connection = duckdb::Connection::open_in_memory().unwrap();
+        let raised = "RDER-01: division by zero in metric margin";
+        let error = connection
+            .query_row("SELECT error(?)", [raised], |row| row.get::<_, i64>(0))
+            .unwrap_err();
+        assert_eq!(error.to_string(), format!("Invalid Input Error: {raised}"));
+        assert_eq!(
+            code(Engine::Duckdb, &error.to_string()),
+            Some("RDER-01".to_owned())
+        );
+    }
+
     #[test]
     fn exe_5_3_maps_a_duckdb_error_message_by_its_prefix() {
         assert_eq!(

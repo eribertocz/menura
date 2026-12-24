@@ -263,6 +263,26 @@ mod tests {
     }
 
     #[test]
+    fn oss_2_5_a_case_in_the_expected_failure_list_is_never_reported_as_passed() {
+        let outcomes = || {
+            [
+                CaseOutcome::Matched,
+                mismatch(),
+                CaseOutcome::Unreadable("no".to_owned()),
+                CaseOutcome::NoModel("no".to_owned()),
+            ]
+        };
+        for suite in Suite::ALL {
+            for outcome in outcomes() {
+                assert_ne!(
+                    case_status(suite, outcome, Some(&entry())),
+                    CaseStatus::Passed
+                );
+            }
+        }
+    }
+
+    #[test]
     fn cs_4_6_a_case_that_matches_and_is_not_listed_passes() {
         for suite in Suite::ALL {
             assert_eq!(
