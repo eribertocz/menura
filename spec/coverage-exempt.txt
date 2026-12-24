@@ -74,6 +74,7 @@ WF-11.3 specification-session obligation: the version hand-over is checked by th
 WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
 DEV-11 removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
+WF-6.3a deferred to 1.8.0 (#997): specified before its implementation; this exemption is removed when its cases land
 CON-6.1 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 CON-6.5 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 E4-3.18 deferred to 1.8.0 (#994): specified before its implementation; this exemption is removed when its cases land

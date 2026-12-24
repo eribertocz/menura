@@ -16,14 +16,14 @@ handle (R12), property tests, fuzzing, coverage and mutation floors. Verify that
 
 ## Next version: 1.8.0, specified, implementation not authorized yet
 
-The maintainer authorizes 1.8.0 implementation sessions explicitly; none has started. Dates
-are set when it opens (7.2a rule 2); the roadmap row says 2027-03-31 as an upper bound.
-Issues, in order: #992 (join metrics), #994 and #995 (SQL-form grouping sets, join forms),
-#1001 then #1002 (nested queries, SQN), #1023 (wide-table `grouping_sets`), #1018 (describe
-`additivity` and `desired_direction`), #810, #812, #997, #998, #1014. Before launching #1018 or
-#1023, decide how their contract schema, example and corpus land: the Rust types reject unknown
-fields, so they must merge with the implementation, yet `spec/` is outside an `issue-` branch's
-scope (WF-6.3).
+The maintainer authorizes 1.8.0 implementation sessions explicitly; none has started. It
+opens on that authorization; its target date is the fifth day after (7.2a rule 2), and the
+roadmap row says 2027-03-31 as an upper bound. Issues, in order: #997 first (it carries the
+WF-6.3a scope allowance), then #992, #994, #995, #1001 then #1002, #1014, #810, #812, #998,
+and #1018 and #1023 last. Before the #1018 and #1023 sessions start, the maintainer lists their
+schema, example and corpus paths in `.github/contract-paths.txt` (WF-6.3a). #1001 moves the two
+Apache Ossie cases of the 1.8.0 row to `fixed_in: "1.9.0"`; #995 removes the entries of the two
+parenthesized-join cases it makes pass (OSS-2.4a).
 
 ## Neighbors, read on 2026-12-24
 
@@ -58,7 +58,7 @@ macOS may be pending at merge, never at the tag; merge and tag links always with
 
 ## Pending decisions
 
-Contract files of #1018 and #1023; where #802 goes; authorization of 1.8.0 implementation.
+Where #802 goes; authorization of 1.8.0 implementation; whether 1.9.0 specifies the two moved Apache Ossie cases.
 
 ## To verify
 
