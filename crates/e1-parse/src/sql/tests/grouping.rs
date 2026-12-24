@@ -213,3 +213,45 @@ fn sqg_4_1_grouping_items_are_checked_after_group_by() {
     );
     assert!(message.contains("other"), "{message}");
 }
+
+#[test]
+fn sqg_2_2_a_parenthesized_key_is_the_set_of_that_key() {
+    let tree = tree(
+        "SELECT region, channel, AGG(m) AS m FROM slice.sales GROUP BY (region), ROLLUP (channel)",
+    );
+    assert_eq!(sets(&tree), vec![vec![0, 1], vec![0]]);
+}
+
+#[test]
+fn sqg_2_5_malformed_and_nested_sets_are_eqry_05() {
+    for group_by in [
+        "GROUPING SETS ()",
+        "GROUPING SETS ((region, ROLLUP (channel)))",
+        "ROLLUP (region, (channel, region))",
+        "ROLLUP (region, )",
+    ] {
+        assert_eqry_05(&format!(
+            "SELECT region, channel, AGG(m) AS m FROM slice.sales GROUP BY {group_by}"
+        ));
+    }
+}
+
+#[test]
+fn sqg_2_1_keys_of_every_element_are_read_in_a_query_with_a_join() {
+    let tree = tree(
+        "SELECT s.region, s.channel, AGG(s.m) AS m FROM slice.sales AS s \
+         JOIN slice.stores AS t ON s.store = t.store \
+         GROUP BY ROLLUP (s.region), CUBE (s.channel), GROUPING SETS ((s.region), ())",
+    );
+    assert_eq!(sets(&tree).len(), 8);
+}
+
+#[test]
+fn sqg_3_1_grouping_is_a_call_only_before_an_opening_parenthesis() {
+    let tree =
+        tree("SELECT s.grouping, grouping, AGG(s.m) AS m FROM slice.sales AS s GROUP BY 1, 2");
+    assert!(tree.grouping().is_none());
+    assert_eqry_05(
+        "SELECT region, GROUPING (region AS g, AGG(m) AS m FROM slice.sales GROUP BY region",
+    );
+}
