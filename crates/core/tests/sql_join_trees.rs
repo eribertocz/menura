@@ -18,10 +18,8 @@ const PARENTHESIZED: &str = "SELECT d.dname, AGG(d.dept_count) AS departments, \
 
 /// The result of compiling `sql` with `dialect`, or why the model or the query cannot be read.
 fn compiled(sql: &str, dialect: Dialect) -> Result<CompileResult, String> {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let handle =
         load(MODEL, CATALOG_SCHEMA, None, &options).map_err(|error| format!("{error:?}"))?;
     let query = serde_json::json!({
@@ -31,10 +29,8 @@ fn compiled(sql: &str, dialect: Dialect) -> Result<CompileResult, String> {
         "sql": sql,
     });
     let query = serde_json::to_vec(&query).map_err(|error| error.to_string())?;
-    let options = CompileOptions {
-        dialect,
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.dialect = dialect;
     Ok(compile(&handle, &query, ANALYST, &options).result)
 }
 
@@ -43,6 +39,7 @@ fn explanation(sql: &str) -> Result<Vec<Decision>, String> {
     match compiled(sql, Dialect::Duckdb)? {
         CompileResult::Plan(plan) => Ok(plan.explanation),
         CompileResult::Error(error) => Err(format!("`{sql}` does not compile: {error:?}")),
+        other => Err(format!("`{sql}` gives an unknown result: {other:?}")),
     }
 }
 
