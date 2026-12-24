@@ -4,7 +4,7 @@
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::origin::Origin;
 
-use crate::error::GenerateError;
+use menura_generator::GenerateError;
 
 /// Checks that no two outputs of `query` share a name, compared as E2-5.5 states.
 ///

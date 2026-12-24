@@ -4,11 +4,11 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, ScalarFunction};
 
-use super::ExpressionWriter;
+use super::Writer;
 use super::functions::call_of;
-use crate::error::{GenerateError, InvariantViolation};
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The call of a conditional `function`, before the cast to its result type `result`.
     pub(super) fn conditional_function(
         &mut self,

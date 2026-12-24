@@ -5,11 +5,20 @@ from its seeds alone, with libFuzzer `-seed=<seed>`: it reproduces any run of th
 workflow, and `just fuzz <target> <seed>` calls it. Its output is shown as libFuzzer writes it.
 
 `scheduled [<seed>]` is the `generated-inputs` workflow: every fuzz target for its fixed number of
-runs with the seed `YYYYMMDD` of the UTC date (or the seed given), then T6 and T7 (`properties`)
-and T8 (`determinism`) on 4,096 input sets from the same seed (T9). The output of every tool is
-written to a file and never printed, because a finding can be a vulnerability reported only
-privately (THR-5.3): each failure prints only the target or property, the seed, the commit, the
-SHA-256 of the minimized input or the index of the input set, and the first error code or `abort`.
+runs with the seed `YYYYMMDD` of the UTC date (or the seed given), then T6 and T7 (`properties`),
+T8 (`determinism`) and the generated differential test of CS-4.7 (`properties --differential`, on
+DuckDB and, when `CLICKHOUSE_URL` names a server, on ClickHouse) on 4,096 input sets from the same
+seed (T9). The output of every tool is written to a file and never printed, because a finding can
+be a vulnerability reported only privately (THR-5.3): each failure prints only the target or
+property, the seed, the commit, the SHA-256 of the minimized input or the index of the input set
+(and, for CS-4.7, the dialect), and the first error code or `abort`.
+
+The differential run compares the rows of each dialect's plan with those of an oracle, the
+reference evaluation of the query over the generated rows; it counts the queries the oracle
+declines and reports them in its summary, and fails on any divergence. A divergence is reproduced
+with `properties conformance --write <seed> <index> <directory>`, turned into a differential case
+with an `oracle` file by an implementation session or the maintainer, and that case is classified
+in `conformance/differential/divergences.yaml` as CS-4.8 says.
 
 Every target runs with the limits of T12: 2,048 MiB of memory and 10 s per input.
 
@@ -50,6 +59,9 @@ ARTIFACT_PREFIXES = ("crash-", "timeout-", "oom-", "leak-", "slow-unit-")
 INTERNAL_MARK = "E_INTERNAL from `"
 GENERATED_CASE = re.compile(r"case generated seed (\d+) input set (\d+):")
 PROPERTY_FINDING = re.compile(r"^(T\d+) fails on (.*): (\S+): ")
+DIFFERENTIAL_FINDING = re.compile(r"^CS-4\.7 seed \d+ (input set \d+ on \w+): (\S+): ")
+# CS-4.7: the ClickHouse server of the differential run, when the workflow provides one.
+CLICKHOUSE_URL_VARIABLE = "CLICKHOUSE_URL"
 
 
 def date_seed(today=None):
@@ -101,6 +113,25 @@ def property_failures(output, seed, commit):
         if match:
             lines.append(failure_line(match.group(1), seed, commit, match.group(2), match.group(3)))
     return lines
+
+
+def differential_failures(output, seed, commit):
+    """The failure lines of the `properties --differential` output: input set, dialect and code."""
+    lines = []
+    for line in output.splitlines():
+        match = DIFFERENTIAL_FINDING.match(line)
+        if match:
+            lines.append(failure_line("CS-4.7", seed, commit, match.group(1), match.group(2)))
+    return lines
+
+
+def differential_command(seed, count, clickhouse_url):
+    """The `properties --differential` run of the scheduled workflow."""
+    command = ["target/release/properties", "conformance", "--differential",
+               "--seed", str(seed), "--count", count]
+    if clickhouse_url:
+        command += ["--clickhouse", clickhouse_url]
+    return command
 
 
 def determinism_failures(output, seed, commit):
@@ -191,6 +222,13 @@ def scheduled(seed, commit):
         found = determinism_failures(output, seed, commit) if status != 0 else []
         if status != 0 and not found:
             found = [failure_line("T8", seed, commit, "the determinism run", "abort")]
+        failures.extend(found)
+        status, output = run_tool(
+            differential_command(seed, count, os.environ.get(CLICKHOUSE_URL_VARIABLE)),
+            scratch, "differential")
+        found = differential_failures(output, seed, commit)
+        if status != 0 and not found:
+            found = [failure_line("CS-4.7", seed, commit, "the differential run", "abort")]
         failures.extend(found)
     return failures
 

@@ -202,5 +202,8 @@ fn e6_4_15_a_count_recomposition_reads_a_sum_of_counts() {
     );
     let error = generate_summary(&plan, &query(&["REGION"], &["QUANTITY_COUNT"]))
         .expect_err("a malformed recomposition");
-    assert_eq!(error.violation, InvariantViolation::MalformedRecomposition);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::MalformedRecomposition)
+    );
 }

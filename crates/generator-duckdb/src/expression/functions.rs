@@ -4,12 +4,12 @@
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{Expression, Literal, ScalarFunction, UnaryOperator};
 
-use super::ExpressionWriter;
+use super::Writer;
 use super::conditionals::cast_to;
-use crate::error::{GenerateError, InvariantViolation};
 use crate::types::physical_type;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// `CAST(<call> AS <result type>)` for the call `expression` of `function`.
     pub(super) fn function(
         &mut self,
@@ -71,7 +71,7 @@ impl ExpressionWriter<'_, '_> {
     /// `ROUND(x, n)` (E6-4.11), noted as a literal in the comparison trace.
     pub(super) fn inline_integer(&mut self, expression: &Expression) -> Result<i64, GenerateError> {
         let value = self.literal_integer(expression)?;
-        self.parameters.note_inlined();
+        self.note_inlined();
         Ok(value)
     }
 

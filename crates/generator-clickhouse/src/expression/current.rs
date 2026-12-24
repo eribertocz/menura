@@ -4,17 +4,17 @@
 use menura_contracts::types::common::LogicalType;
 use serde_json::Value;
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
-use crate::parameters::SharedValue;
-use crate::values::date_text;
+use super::Writer;
+use menura_generator::SharedValue;
+use menura_generator::date_text;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The reference date of the query in its time zone, one `date` parameter.
     pub(super) fn current_date(&mut self) -> Result<String, GenerateError> {
         let date = self
-            .environment
-            .time
+            .environment()
+            .time()
             .and_then(|time| time.reference_date)
             .ok_or_else(|| self.error(InvariantViolation::MissingReferenceTime))?;
         self.shared_parameter(

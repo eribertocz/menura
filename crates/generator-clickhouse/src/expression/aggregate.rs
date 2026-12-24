@@ -14,10 +14,10 @@ use menura_model::expression::{
     SortDirection,
 };
 
-use super::ExpressionWriter;
-use crate::error::{GenerateError, InvariantViolation};
+use super::Writer;
+use menura_generator::{GenerateError, InvariantViolation};
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// The SQL of `call` restricted to the rows where `filter` holds.
     pub(crate) fn aggregate(
         &mut self,

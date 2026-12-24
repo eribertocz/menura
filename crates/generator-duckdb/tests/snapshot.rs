@@ -95,7 +95,10 @@ fn e4_7_1_first_or_last_across_a_field_is_an_invariant_violation() {
     ));
     let error = generate_billing(&plan, &query(&["CATEGORY", "PRODUCT_ID"], &["QUANTITY"]))
         .expect_err("no time order");
-    assert_eq!(error.violation, InvariantViolation::SnapshotOutsideRule);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::SnapshotOutsideRule)
+    );
 }
 
 #[test]
@@ -106,5 +109,8 @@ fn e4_7_1_null_as_missing_across_a_field_is_an_invariant_violation() {
     ));
     let error = generate_billing(&plan, &query(&["CATEGORY", "PRODUCT_ID"], &["QUANTITY"]))
         .expect_err("no missing without time");
-    assert_eq!(error.violation, InvariantViolation::SnapshotOutsideRule);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::SnapshotOutsideRule)
+    );
 }

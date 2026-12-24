@@ -858,6 +858,7 @@ dependencies = [
  "menura-e3-paths",
  "menura-e4-plan",
  "menura-e5-optimize",
+ "menura-generator",
  "menura-generator-clickhouse",
  "menura-generator-duckdb",
  "menura-model",
@@ -943,11 +944,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "menura-generator"
+version = "1.7.0"
+dependencies = [
+ "menura-contracts",
+ "menura-expressions",
+ "menura-model",
+ "menura-representations",
+ "menura-security",
+ "serde_json",
+]
+
+[[package]]
 name = "menura-generator-clickhouse"
 version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
+ "menura-generator",
  "menura-model",
  "menura-representations",
  "menura-security",
@@ -960,6 +974,7 @@ version = "1.7.0"
 dependencies = [
  "menura-contracts",
  "menura-expressions",
+ "menura-generator",
  "menura-model",
  "menura-representations",
  "menura-security",

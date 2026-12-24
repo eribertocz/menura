@@ -1,7 +1,6 @@
-//! `ClickHouse` type names (E6-7.2) and the logical types of attribute parameters (E6-5.7).
+//! `ClickHouse` type names (E6-7.2).
 
 use menura_contracts::types::common::{FloatBits, IntegerBits, LogicalType, TimestampPrecision};
-use menura_model::internal_model::{AttributeType, ScalarType};
 
 /// The `ClickHouse` name of `logical_type` (E6-7.2), or `None` for a type the dialect cannot
 /// express (`time`, `interval`, `timestamp` without time zone, E6-7.12), `unsupported`, and a
@@ -115,30 +114,6 @@ fn integer_name(bits: IntegerBits, signed: bool) -> &'static str {
         (IntegerBits::ThirtyTwo, false) => "UInt32",
         (IntegerBits::SixtyFour, false) => "UInt64",
         (IntegerBits::OneHundredTwentyEight, false) => "UInt128",
-    }
-}
-
-/// The logical type of a parameter bound from an attribute declared as `attribute_type`
-/// (E6-5.7).
-pub(crate) fn attribute_logical_type(attribute_type: AttributeType) -> LogicalType {
-    match attribute_type {
-        AttributeType::Scalar(scalar) => scalar_logical_type(scalar),
-        AttributeType::List(scalar) => LogicalType::List {
-            element: Box::new(scalar_logical_type(scalar)),
-        },
-    }
-}
-
-fn scalar_logical_type(scalar: ScalarType) -> LogicalType {
-    match scalar {
-        ScalarType::Text => LogicalType::Text,
-        ScalarType::Integer => LogicalType::Integer {
-            bits: IntegerBits::SixtyFour,
-            signed: true,
-        },
-        ScalarType::Decimal { precision, scale } => LogicalType::Decimal { precision, scale },
-        ScalarType::Date => LogicalType::Date,
-        ScalarType::Boolean => LogicalType::Boolean,
     }
 }
 

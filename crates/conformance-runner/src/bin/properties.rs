@@ -8,6 +8,12 @@
 //! `properties <conformance-directory> --write <seed> <index> <directory>` writes the documents
 //! of one generated input set and its `input.json` to `directory`, to reproduce a failure
 //! locally or to add it to the corpus.
+//!
+//! `properties <conformance-directory> --differential [--seed <seed>] [--count <count>]
+//! [--clickhouse <url>]` runs the generated differential test (CS-4.7) on the `count` input sets
+//! of `seed`: the rows of each dialect's plan are compared with the oracle's, on `DuckDB` and,
+//! with `--clickhouse`, on that server. Every divergence is printed with its seed and input-set
+//! index only (THR-5.3); any divergence exits `1`.
 
 #![forbid(unsafe_code)]
 #![allow(
@@ -20,13 +26,17 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use menura_conformance_runner::clickhouse::ClickhouseServer;
 use menura_conformance_runner::properties::check::Property;
 use menura_conformance_runner::properties::corpus::{INPUT_FILE, entries};
+use menura_conformance_runner::properties::differential_run::run_differential;
 use menura_conformance_runner::properties::run::{Origin, Summary, check_input_set, run_generated};
 use menura_conformance_runner::properties::{generate, render};
 
 const USAGE: &str = "usage: properties <conformance-directory> [--seed <seed>] [--count <count>]\n       \
-                     properties <conformance-directory> --write <seed> <index> <directory>";
+                     properties <conformance-directory> --write <seed> <index> <directory>\n       \
+                     properties <conformance-directory> --differential [--seed <seed>] \
+                     [--count <count>] [--clickhouse <url>]";
 
 /// The properties this binary checks; T8 is checked by `determinism`.
 const CHECKED: [Property; 2] = [Property::Security, Property::PolicyNodes];
@@ -40,6 +50,11 @@ enum Mode {
         seed: u64,
         index: u64,
         directory: PathBuf,
+    },
+    Differential {
+        seed: u64,
+        count: u64,
+        clickhouse: Option<String>,
     },
 }
 
@@ -56,6 +71,11 @@ fn main() -> ExitCode {
             index,
             directory,
         } => write(seed, index, &directory).map(|()| true),
+        Mode::Differential {
+            seed,
+            count,
+            clickhouse,
+        } => differential(seed, count, clickhouse.as_deref()),
     };
     match result {
         Ok(true) => ExitCode::SUCCESS,
@@ -79,6 +99,7 @@ fn parse(arguments: &[OsString]) -> Option<(PathBuf, Mode)> {
             index: index.parse().ok()?,
             directory: PathBuf::from(directory),
         },
+        ["--differential", rest @ ..] => differential_mode(rest)?,
         rest => {
             let (mut seed, mut count) = (1, 256);
             for pair in rest.chunks(2) {
@@ -127,6 +148,49 @@ fn check(conformance: &Path, seed: u64, count: u64) -> Result<bool, String> {
         summary.findings.len()
     );
     Ok(summary.findings.is_empty())
+}
+
+/// The differential mode of the flags after `--differential`.
+fn differential_mode(flags: &[&str]) -> Option<Mode> {
+    let (mut seed, mut count, mut clickhouse) = (1, 256, None);
+    for pair in flags.chunks(2) {
+        match pair {
+            ["--seed", value] => seed = value.parse().ok()?,
+            ["--count", value] => count = value.parse().ok()?,
+            ["--clickhouse", url] => clickhouse = Some((*url).to_owned()),
+            _ => return None,
+        }
+    }
+    Some(Mode::Differential {
+        seed,
+        count,
+        clickhouse,
+    })
+}
+
+/// Runs the generated differential test; prints every divergence and a summary, and tells
+/// whether there is none.
+fn differential(seed: u64, count: u64, clickhouse: Option<&str>) -> Result<bool, String> {
+    let server = clickhouse.map(ClickhouseServer::new).transpose()?;
+    let summary = run_differential(seed, count, server.as_ref());
+    for divergence in &summary.divergences {
+        println!("{divergence}");
+    }
+    let dialects = if server.is_some() {
+        "DuckDB and ClickHouse"
+    } else {
+        "DuckDB"
+    };
+    println!(
+        "CS-4.7: {count} input sets of seed {seed} on {dialects}; {} agreed, {} declined by the \
+         oracle, {} not compiled, {} declined by ClickHouse; {} divergences",
+        summary.agreed,
+        summary.declined,
+        summary.not_compiled,
+        summary.clickhouse_declined,
+        summary.divergences.len()
+    );
+    Ok(summary.divergences.is_empty())
 }
 
 /// Writes the documents and the `input.json` of input set `index` of `seed` to `directory`.

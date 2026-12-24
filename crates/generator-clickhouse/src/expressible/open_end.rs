@@ -13,7 +13,7 @@ use menura_representations::names::ColumnName;
 use menura_representations::origin::Origin;
 
 use super::needs::{after_nanosecond_range, is_nanosecond_timestamp, outside_date32};
-use crate::error::GenerateError;
+use menura_generator::GenerateError;
 
 /// `E6-01` at `dataset` when `open_end`, a value of `valid_to`, of `logical_type`, lies outside
 /// the range of its `ClickHouse` type.
@@ -130,6 +130,8 @@ fn column_type<'schema>(
 #[cfg(test)]
 mod tests {
     use menura_contracts::Sha256Hash;
+
+    use crate::dialect::ClickHouse;
     use menura_contracts::types::common::LogicalType;
     use menura_model::expression::DateValue;
     use menura_model::internal_model::{
@@ -208,7 +210,7 @@ mod tests {
         let dataset = &model.parts().datasets[0].name;
         assert!(check_rule_open_end(&rule(2099), &rows(), dataset, &model).is_ok());
         let error = check_rule_open_end(&rule(9999), &rows(), dataset, &model).unwrap_err();
-        let diagnostic = error.to_diagnostic().expect("E6-01");
+        let diagnostic = error.to_diagnostic(&ClickHouse).expect("E6-01");
         assert_eq!(diagnostic.code, "E6-01");
         assert!(
             diagnostic.message.contains("`dataset:MEMBERS`"),

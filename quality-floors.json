@@ -40,6 +40,10 @@
       "line": 97.6,
       "branch": 94.3
     },
+    "menura-generator": {
+      "line": 95.8,
+      "branch": 82.5
+    },
     "menura-generator-clickhouse": {
       "line": 64.6,
       "branch": 46.8

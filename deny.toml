@@ -62,6 +62,7 @@ allow = [
     "menura-e3-paths",
     "menura-e4-plan",
     "menura-e5-optimize",
+    "menura-generator",
     "menura-generator-duckdb",
     "menura-generator-clickhouse",
     "menura-core",

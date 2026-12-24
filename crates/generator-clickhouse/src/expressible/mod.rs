@@ -10,7 +10,6 @@
 mod needs;
 mod open_end;
 mod sources;
-pub(crate) mod walk;
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::{Dataset, InternalModel, TypedValue, ValueType};
@@ -21,9 +20,8 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::{Operation, PlanNode, VisitedNodes};
 use menura_representations::origin::{Origin, QueryLocation};
 
-use crate::error::GenerateError;
-use crate::relation_join::is_join_condition;
 use crate::types::is_inexpressible_value;
+use menura_generator::{GenerateError, is_join_condition};
 use menura_representations::query_tree::RelationJoinKind;
 use needs::{Needs, Scope, after_nanosecond_range, is_nanosecond_timestamp, outside_date32};
 use open_end::check_node_open_end;
@@ -302,17 +300,20 @@ fn dataset_needs(needs: &Needs<'_>, dataset: &Dataset, node: &PlanNode) -> bool 
 }
 
 /// The nodes of `plan` in depth-first post-order, inputs in operand order, a node read twice
-/// at its first reader only, as its steps are emitted (E6-4.12).
+/// at its first reader only, as its steps are emitted (E6-4.12). The walk is iterative, with
+/// an explicit stack, so that a deep plan cannot exhaust the thread stack.
 fn post_order<'plan>(
     plan: &'plan PlanNode,
     visited: &mut VisitedNodes,
     nodes: &mut Vec<&'plan PlanNode>,
 ) {
-    if !visited.first_visit(plan) {
-        return;
+    let mut pending = vec![(plan, false)];
+    while let Some((node, inputs_visited)) = pending.pop() {
+        if inputs_visited {
+            nodes.push(node);
+        } else if visited.first_visit(node) {
+            pending.push((node, true));
+            pending.extend(node.inputs().into_iter().rev().map(|input| (input, false)));
+        }
     }
-    for input in plan.inputs() {
-        post_order(input, visited, nodes);
-    }
-    nodes.push(plan);
 }

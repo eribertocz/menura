@@ -8,7 +8,7 @@ mod support;
 
 use menura_contracts::types::common::LogicalType;
 use menura_contracts::types::compiled_plan::InputDocument;
-use menura_generator_clickhouse::{GenerateError, GeneratedSql, generate_check_sql};
+use menura_generator_clickhouse::{ClickHouse, GenerateError, GeneratedSql, generate_check_sql};
 use menura_model::internal_model::InternalModel;
 use menura_representations::logical_plan::PlanNode;
 use support::{
@@ -51,7 +51,7 @@ fn e6_7_1_a_source_of_three_parts_is_e6_01_at_its_dataset() {
     let error = generate_over(&region_plan("ORDERS"), &model, &["REGION"]).expect_err("E6-01");
     assert_eq!(error, source_error("ORDERS"));
     assert!(error.violation().is_none());
-    let diagnostic = error.to_diagnostic().expect("a diagnostic");
+    let diagnostic = error.to_diagnostic(&ClickHouse).expect("a diagnostic");
     assert_eq!(diagnostic.code, "E6-01");
     assert!(diagnostic.message.starts_with("`dataset:ORDERS` "));
     let location = diagnostic.location.expect("a location");
@@ -162,7 +162,7 @@ fn e6_7_17_equal_output_names_are_e_unsupported_query_at_the_later_output() {
     };
     assert_eq!(error.violation(), None);
     assert_eq!(error.origin(), &origin);
-    let diagnostic = error.to_diagnostic().unwrap();
+    let diagnostic = error.to_diagnostic(&ClickHouse).unwrap();
     assert_eq!(diagnostic.code, "E_UNSUPPORTED_QUERY");
     assert!(diagnostic.message.contains("`Total`"));
     let location = diagnostic.location.unwrap();
@@ -191,7 +191,7 @@ fn e6_7_17_generate_sql_declines_two_outputs_of_the_same_name() {
         "{error:?}"
     );
     assert_eq!(
-        error.to_diagnostic().expect("a diagnostic").code,
+        error.to_diagnostic(&ClickHouse).expect("a diagnostic").code,
         "E_UNSUPPORTED_QUERY"
     );
     let distinct = generate_over(&region_plan("ORDERS"), &model, &["REGION"]);

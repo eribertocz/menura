@@ -3,12 +3,12 @@
 use menura_contracts::types::common::{IntegerBits, LogicalType};
 use menura_model::expression::{BinaryOperator, Expression};
 
-use super::ExpressionWriter;
+use super::Writer;
 use super::functions::call_of;
 use super::operators::operator_sql;
-use crate::error::GenerateError;
+use menura_generator::GenerateError;
 
-impl ExpressionWriter<'_, '_> {
+impl Writer<'_, '_, '_> {
     /// `l op r`. When E0F-5a makes the result an integer, the operation is computed in
     /// `Int256`, which holds every result of two 128-bit operands, and the result is checked
     /// into its type, so that a value that does not fit raises an error instead of wrapping

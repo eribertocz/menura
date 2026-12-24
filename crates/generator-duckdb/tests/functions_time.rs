@@ -207,5 +207,8 @@ fn e0f_2_3_current_date_without_reference_time_is_an_invariant_violation() {
         &query_without_reference_time(),
     )
     .expect_err("no reference time");
-    assert_eq!(error.violation, InvariantViolation::MissingReferenceTime);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::MissingReferenceTime)
+    );
 }

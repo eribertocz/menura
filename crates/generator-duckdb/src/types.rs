@@ -1,7 +1,6 @@
-//! `DuckDB` type names (E6-5.6) and the logical types of attribute parameters (E6-5.7).
+//! `DuckDB` type names (E6-5.6).
 
 use menura_contracts::types::common::{FloatBits, IntegerBits, LogicalType, TimestampPrecision};
-use menura_model::internal_model::{AttributeType, ScalarType};
 
 /// The `DuckDB` name of `logical_type` in the CAT-4.4 table (E6-5.6), or `None` for
 /// `unsupported` and a list of it.
@@ -59,29 +58,5 @@ fn timestamp_name(precision: TimestampPrecision, with_time_zone: bool) -> &'stat
         TimestampPrecision::Ms => "TIMESTAMP_MS",
         TimestampPrecision::Us => "TIMESTAMP",
         TimestampPrecision::Ns => "TIMESTAMP_NS",
-    }
-}
-
-/// The logical type of a parameter bound from an attribute declared as `attribute_type`
-/// (E6-5.7).
-pub(crate) fn attribute_logical_type(attribute_type: AttributeType) -> LogicalType {
-    match attribute_type {
-        AttributeType::Scalar(scalar) => scalar_logical_type(scalar),
-        AttributeType::List(scalar) => LogicalType::List {
-            element: Box::new(scalar_logical_type(scalar)),
-        },
-    }
-}
-
-fn scalar_logical_type(scalar: ScalarType) -> LogicalType {
-    match scalar {
-        ScalarType::Text => LogicalType::Text,
-        ScalarType::Integer => LogicalType::Integer {
-            bits: IntegerBits::SixtyFour,
-            signed: true,
-        },
-        ScalarType::Decimal { precision, scale } => LogicalType::Decimal { precision, scale },
-        ScalarType::Date => LogicalType::Date,
-        ScalarType::Boolean => LogicalType::Boolean,
     }
 }

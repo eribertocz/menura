@@ -161,7 +161,10 @@ fn pln_1_a_non_nullable_right_column_of_a_left_join_is_an_error() {
     );
     let error = generate(&plan, &query(&["QUANTITY", "ORDERS_STAGED.QUANTITY"], &[]))
         .expect_err("a non-nullable right column");
-    assert_eq!(error.violation, InvariantViolation::NonNullableJoinedColumn);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::NonNullableJoinedColumn)
+    );
 }
 
 #[test]
@@ -174,7 +177,10 @@ fn e6_4_13_keys_without_a_common_type_are_an_error() {
     );
     let names = ["QUANTITY", "ORDERS_STAGED.REGION"];
     let error = generate(&plan, &query(&names, &[])).expect_err("incompatible keys");
-    assert_eq!(error.violation, InvariantViolation::IncompatibleJoinKeys);
+    assert_eq!(
+        error.violation(),
+        Some(InvariantViolation::IncompatibleJoinKeys)
+    );
 }
 
 #[test]
@@ -187,7 +193,7 @@ fn e6_4_12_a_join_without_keys_is_an_error() {
     );
     let names = ["QUANTITY", "ORDERS_STAGED.REGION"];
     let error = generate(&plan, &query(&names, &[])).expect_err("no keys");
-    assert_eq!(error.violation, InvariantViolation::JoinWithoutKeys);
+    assert_eq!(error.violation(), Some(InvariantViolation::JoinWithoutKeys));
 }
 
 #[test]
@@ -200,7 +206,7 @@ fn e6_4_12_a_joined_scan_column_outside_its_instance_is_an_error() {
     );
     let names = ["QUANTITY", "ORDERS_STAGED.QUANTITY", "REGION"];
     let error = generate(&plan, &query(&names, &[])).expect_err("a bare column");
-    assert_eq!(error.violation, InvariantViolation::UnknownField);
+    assert_eq!(error.violation(), Some(InvariantViolation::UnknownField));
 }
 
 /// The `STAGED` instance `orders_staged` with a column `REGION` that lacks its prefix.
