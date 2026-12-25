@@ -36,6 +36,7 @@ use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
+use menura_representations::grouping::GroupingSets;
 use menura_representations::query_tree::{
     Correlation, JoinSides, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit, QueryMetric,
     QueryTree, QueryTreeParts, join_order,
@@ -122,11 +123,7 @@ fn checked_tree(
         Some(filter) => nesting::where_filter(sql, filter, joined.is_some(), &own, context)?,
         None => (None, Vec::new()),
     };
-    let grouping = if aggregated {
-        check_grouping(sql, &written.grouping, &items, &key)?.into_tree_sets(&items)
-    } else {
-        None
-    };
+    let grouping = block_grouping(sql, &written.grouping, &items, &key, aggregated)?;
     let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
     let grouped = nesting::GroupedKeys::of(&items, qualifiers.clone());
     let having = written
@@ -162,6 +159,21 @@ fn checked_tree(
         aggregated,
         grouped,
     })
+}
+
+/// The grouping sets of the tree of an aggregated block, `GROUP BY` checked against `items`
+/// (E1-4.11 step 5, SQG-4.1); none for an unaggregated block, which has no `GROUP BY` (SQN-1.3).
+fn block_grouping(
+    sql: &str,
+    grouping: &Grouping,
+    items: &[CheckedItem],
+    key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
+    aggregated: bool,
+) -> Result<Option<GroupingSets>, Failure> {
+    if !aggregated {
+        return Ok(None);
+    }
+    Ok(check_grouping(sql, grouping, items, key)?.into_tree_sets(items))
 }
 
 /// The checked `SELECT` items of `written`, taken from it, and whether the block is aggregated
