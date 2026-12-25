@@ -1,5 +1,7 @@
 //! The result of reference resolution, as data types only.
 
+use std::fmt;
+
 use super::diagnostic::{ReferenceCode, ReferenceDiagnostic};
 use crate::pointer::JsonPointer;
 
@@ -25,6 +27,18 @@ pub(crate) struct ReferenceRejection {
     /// The other diagnostics, as in [`References::warnings`].
     pub warnings: Vec<ReferenceDiagnostic>,
 }
+
+impl fmt::Display for ReferenceRejection {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("the references of the model do not resolve")?;
+        for error in &self.errors {
+            write!(formatter, "; {error}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for ReferenceRejection {}
 
 /// What kind of element a missing reference makes unusable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -2,6 +2,8 @@
 //! the model, the query or the security context breaks the contract of the stage that built
 //! it. One error type for every dialect (S4).
 
+use std::fmt;
+
 use menura_representations::origin::Origin;
 
 /// How the input of E6 breaks the contract of the stages before it. Each one is a defect of
@@ -150,5 +152,141 @@ impl GenerateError {
             | Self::EqualOutputNames { origin, .. }
             | Self::Invariant { origin, .. } => origin,
         }
+    }
+}
+
+impl InvariantViolation {
+    /// What the input breaks, in English.
+    fn description(self) -> &'static str {
+        match self {
+            Self::NodeOutsideSlice => "a node the generator does not generate",
+            Self::ExpressionOutsideSlice => {
+                "an expression construct the generator does not translate"
+            }
+            Self::UnknownDataset => "a scan of a dataset the model does not have",
+            Self::UnknownRelation => {
+                "a dataset source that names no relation of the catalog schema"
+            }
+            Self::MalformedSource => {
+                "a dataset source that is neither a query nor a qualified name"
+            }
+            Self::UnknownField => "a scan column that names no field of its dataset",
+            Self::FieldWithoutExpression => "a field without an expression tree",
+            Self::QualifiedReference => "a qualified reference in a plan expression",
+            Self::UnknownColumn => "a reference to a column the input node does not produce",
+            Self::UntypedOperand => "an operand without a type",
+            Self::UnsupportedType => "a type without a name in the dialect",
+            Self::UndeclaredAttribute => "a user attribute the model does not declare",
+            Self::MissingAttribute => "a user attribute the security context does not provide",
+            Self::MisplacedListAttribute => "a list attribute outside an IN list",
+            Self::MalformedFunctionCall => {
+                "a function call whose arguments do not match its function"
+            }
+            Self::MissingReferenceTime => {
+                "a current date or time in a query without a reference time"
+            }
+            Self::NonFiniteFloat => "a float literal without a finite value",
+            Self::JoinWithoutKeys => "a join without key pairs",
+            Self::IncompatibleJoinKeys => "a join key pair without a common type",
+            Self::NonNullableJoinedColumn => {
+                "a column of the right side of a left join marked as not nullable"
+            }
+            Self::AmbiguousColumn => "a join column that both inputs produce",
+            Self::EmptyIdentity => "a deduplication without identity columns",
+            Self::EmptyJoinCondition => "a semi-join without key equalities",
+            Self::UnknownRelationship => "a semi-join along a relationship the model does not have",
+            Self::UnknownBranch => "a stitch column that names no branch of the node",
+            Self::SnapshotOutsideRule => "a snapshot rule its over does not allow",
+            Self::ResultColumnMismatch => {
+                "a final node whose columns do not match the output columns of the query"
+            }
+            Self::MalformedRecomposition => {
+                "a recomposed component that does not match its recomposition"
+            }
+        }
+    }
+}
+
+impl fmt::Display for InvariantViolation {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.description())
+    }
+}
+
+impl std::error::Error for InvariantViolation {}
+
+/// The JSON Pointer of `origin`, in the query or in the model.
+fn pointer(origin: &Origin) -> &str {
+    match origin {
+        Origin::Query(location) => location.pointer(),
+        Origin::Model(location) => &location.pointer,
+    }
+}
+
+impl fmt::Display for GenerateError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let at = pointer(self.origin());
+        match self {
+            Self::InexpressibleType { subject, .. } => match subject {
+                Some(subject) => write!(
+                    formatter,
+                    "E6-01 at {at}: {subject} needs a type the dialect cannot express"
+                ),
+                None => write!(
+                    formatter,
+                    "E6-01 at {at}: a value of a type the dialect cannot express"
+                ),
+            },
+            Self::InexpressibleJoin { relation, .. } => write!(
+                formatter,
+                "E6-01 at {at}: the dialect cannot join {relation} on its condition"
+            ),
+            Self::InexpressibleSource { dataset, .. } => write!(
+                formatter,
+                "E6-01 at {at}: the dialect cannot name the source of dataset {dataset}"
+            ),
+            Self::EqualOutputNames { name, .. } => write!(
+                formatter,
+                "E_UNSUPPORTED_QUERY at {at}: two output columns are named {name}"
+            ),
+            Self::Invariant { violation, .. } => {
+                write!(formatter, "internal error at {at}: {violation}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for GenerateError {}
+
+#[cfg(test)]
+mod tests {
+    use menura_representations::origin::{Origin, QueryLocation};
+
+    use super::{GenerateError, InvariantViolation};
+
+    fn origin() -> Origin {
+        Origin::Query(QueryLocation::new("/query/select/0", None))
+    }
+
+    #[test]
+    fn an_e6_01_error_displays_its_code_and_location() {
+        let error = GenerateError::InexpressibleSource {
+            origin: origin(),
+            dataset: "orders".to_owned(),
+        };
+        assert_eq!(
+            error.to_string(),
+            "E6-01 at /query/select/0: the dialect cannot name the source of dataset orders"
+        );
+    }
+
+    #[test]
+    fn an_invariant_error_displays_its_violation_as_a_std_error() {
+        let error = GenerateError::new(InvariantViolation::JoinWithoutKeys, &origin());
+        let error: &dyn std::error::Error = &error;
+        assert_eq!(
+            error.to_string(),
+            "internal error at /query/select/0: a join without key pairs"
+        );
     }
 }

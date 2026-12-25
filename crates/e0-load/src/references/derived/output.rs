@@ -1,5 +1,7 @@
 //! The derived metrics of a model and their inputs, as E0.d resolves them, as data types only.
 
+use std::fmt;
+
 use menura_model::expression::Reference;
 
 use crate::extensions::ExtensionDiagnostic;
@@ -51,6 +53,18 @@ pub(crate) struct DerivedRejection {
     /// The `E0C-37` diagnostics found with them, as in [`DerivedMetrics::warnings`].
     pub warnings: Vec<ExtensionDiagnostic>,
 }
+
+impl fmt::Display for DerivedRejection {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("the inputs of a derived metric do not resolve")?;
+        for error in &self.errors {
+            write!(formatter, "; {error}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for DerivedRejection {}
 
 /// One derived metric (DER-2).
 #[derive(Debug, Clone, PartialEq, Eq)]

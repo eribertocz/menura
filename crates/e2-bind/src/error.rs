@@ -216,6 +216,51 @@ pub enum InvariantViolation {
     UnboundElement,
 }
 
+impl fmt::Display for BindDiagnostic {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{} at {}: {}",
+            self.code,
+            self.location.pointer(),
+            self.message
+        )
+    }
+}
+
+impl std::error::Error for BindDiagnostic {}
+
+impl fmt::Display for BindError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Diagnostic(diagnostic) => diagnostic.fmt(formatter),
+            Self::Invariant {
+                violation,
+                location,
+            } => write!(
+                formatter,
+                "internal error at {}: {violation}",
+                location.pointer()
+            ),
+        }
+    }
+}
+
+impl std::error::Error for BindError {}
+
+impl fmt::Display for InvariantViolation {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::SqlFormElement => "an element of the SQL form in a tree of the wide-table form",
+            Self::PathWithoutRelationship => "a path without relationships",
+            Self::UnresolvableDateRange => "a date range whose bounds cannot be resolved to dates",
+            Self::UnboundElement => "an element left without the model elements it needs",
+        })
+    }
+}
+
+impl std::error::Error for InvariantViolation {}
+
 impl BindError {
     /// The invariant error `violation` at `location`.
     pub(crate) fn invariant(violation: InvariantViolation, location: &QueryLocation) -> Self {
@@ -234,7 +279,34 @@ impl From<BindDiagnostic> for BindError {
 
 #[cfg(test)]
 mod tests {
-    use super::BindCode;
+    use menura_representations::origin::QueryLocation;
+
+    use super::{BindCode, BindDiagnostic, BindError, InvariantViolation};
+
+    #[test]
+    fn a_bind_error_displays_its_code_location_and_message() {
+        let location = QueryLocation::new("/query/dimensions/0", None);
+        let error = BindError::from(BindDiagnostic::new(
+            BindCode::OutsideSubset,
+            "the dimension is outside the subset".to_owned(),
+            &location,
+        ));
+        assert_eq!(
+            error.to_string(),
+            "EQRY-05 at /query/dimensions/0: the dimension is outside the subset"
+        );
+    }
+
+    #[test]
+    fn an_invariant_bind_error_is_a_std_error() {
+        let location = QueryLocation::new("/query/path/0", None);
+        let error = BindError::invariant(InvariantViolation::PathWithoutRelationship, &location);
+        let error: &dyn std::error::Error = &error;
+        assert_eq!(
+            error.to_string(),
+            "internal error at /query/path/0: a path without relationships"
+        );
+    }
 
     #[test]
     fn sqn_3_4_the_codes_of_nested_queries_print_as_their_specification_codes() {
