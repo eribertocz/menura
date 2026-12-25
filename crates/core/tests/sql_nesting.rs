@@ -178,3 +178,25 @@ fn sqn_3_4_a_measure_column_in_the_top_level_result_is_eqry_16() {
     .unwrap_err();
     assert_eq!(error, "EQRY-16");
 }
+
+#[test]
+fn sqn_5_2_a_number_and_a_text_column_have_no_common_type() {
+    let error =
+        sqj("SELECT deptno FROM sqj.emp UNION ALL SELECT dname FROM sqj.dept").unwrap_err();
+    assert_eq!(error, "EQRY-17");
+}
+
+#[test]
+fn sqn_6_2_a_window_function_inside_an_expression_reads_the_fields_of_its_block() {
+    let plan = sqj(
+        "SELECT \"e\".ename, 2 * (\"e\".sal - MIN(\"e\".sal) OVER (PARTITION BY \"e\".deptno)) \
+         AS above_lowest FROM sqj.emp AS \"e\"",
+    )
+    .unwrap();
+    let names: Vec<&str> = plan
+        .result_schema
+        .iter()
+        .map(|column| column.name.as_str())
+        .collect();
+    assert_eq!(names, ["ename", "above_lowest"]);
+}
