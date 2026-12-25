@@ -39,9 +39,9 @@ use crate::record::RewriteRecord;
 /// Applies the rewrite to `plan`: each branch reads the summary E5-4 selects for it, if any.
 /// Adds a record of every summary considered for a branch to `records`.
 pub(super) fn rewrite(
-    plan: PlanNode,
+    plan: &PlanNode,
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    walk::select_in_branches(&plan, context, records).unwrap_or(plan)
+) -> Option<PlanNode> {
+    walk::select_in_branches(plan, context, records)
 }

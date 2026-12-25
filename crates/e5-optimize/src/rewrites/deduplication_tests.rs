@@ -266,7 +266,7 @@ fn run(
         evidence: Evidence::new(model, state),
     };
     let mut records = Vec::new();
-    let plan = rewrite(plan, &context, &mut records);
+    let plan = rewrite(&plan, &context, &mut records).unwrap_or(plan);
     (plan, records)
 }
 

@@ -22,14 +22,14 @@ use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, Rewrit
 /// Applies the rewrite to `plan` and adds a record of every `left` join it considered to
 /// `records`, in path order.
 pub(super) fn rewrite(
-    plan: PlanNode,
+    plan: &PlanNode,
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    if !has_join(&plan) {
-        return plan;
+) -> Option<PlanNode> {
+    if !has_join(plan) {
+        return None;
     }
-    rewrite_node(&plan, PlanPath::default(), context, records)
+    Some(rewrite_node(plan, PlanPath::default(), context, records))
 }
 
 /// Whether the plan rooted at `node` has a `Join` node.

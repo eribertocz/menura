@@ -19,11 +19,11 @@ use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, Rewrit
 
 /// Applies the rewrite to `plan` and adds a record of every branch it folded to `records`.
 pub(super) fn rewrite(
-    plan: PlanNode,
+    plan: &PlanNode,
     _context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    fold_branches(&plan, &mut Vec::new(), records).unwrap_or(plan)
+) -> Option<PlanNode> {
+    fold_branches(plan, &mut Vec::new(), records)
 }
 
 /// `node` with every branch `Aggregate` below its `Limit`, `Sort`, `Filter`, `Rank`, `Project`

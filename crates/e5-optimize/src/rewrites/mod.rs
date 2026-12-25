@@ -17,8 +17,10 @@ use menura_representations::logical_plan::PlanNode;
 use crate::context::RewriteContext;
 use crate::record::{RewriteRecord, RewriteRule};
 
-/// A rewrite: takes the plan, returns the rewritten plan and records what it considered.
-pub(crate) type Rewrite = fn(PlanNode, &RewriteContext<'_>, &mut Vec<RewriteRecord>) -> PlanNode;
+/// A rewrite: borrows the plan, records what it considered, and returns the rewritten plan, or
+/// `None` when it changes nothing, so that the caller keeps the plan it lent without a copy.
+pub(crate) type Rewrite =
+    fn(&PlanNode, &RewriteContext<'_>, &mut Vec<RewriteRecord>) -> Option<PlanNode>;
 
 /// The rewrites in the order of E5-3; each runs on the output of the previous one. Summary
 /// selection (E5-4) runs inside `summaries`, after E5-3.1 to E5-3.4 and before E5-3.6.
