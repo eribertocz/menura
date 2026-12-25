@@ -6,7 +6,6 @@ use menura_e2_bind::{NestedBlock, SUBQUERY_VALUE, VirtualKind, VirtualRelation, 
 use menura_e4_plan::nested::{
     NestedRead, nested_limit, splice, unaggregated, with_distinct, with_having, without_hidden,
 };
-use menura_e5_optimize::{optimize, optimize_without_summaries};
 use menura_model::explanation::{ExplanationEntry, Subject};
 use menura_model::internal_model::NormalizedName;
 use menura_representations::bound_query::{
@@ -21,8 +20,7 @@ use super::set_operations::compile_relation;
 use super::virtual_datasets::virtual_dataset;
 use crate::compile::Trace;
 use crate::handle::Handle;
-use crate::planning::logical_plan;
-use crate::policy_check::checked_generation;
+use crate::planned_query::planned_query;
 use crate::stop::{Stop, bind_stop, plan_stop};
 
 /// A block compiled: its plan before and after E5, with the plans of its nested queries
@@ -137,30 +135,16 @@ fn planned_block(
     (context, summaries): (&AdmittedSecurityContext, bool),
     entries: &mut Vec<ExplanationEntry>,
 ) -> Result<(PlanNode, PlanNode), Stop> {
-    let model = local.model();
     let mut block_trace = Trace {
         authorization: Vec::new(),
         entries: Vec::new(),
         rankings: Vec::new(),
         row_policies: Vec::new(),
     };
-    let planned = logical_plan(local, bound, context, &mut block_trace)?;
+    let planned = planned_query(local, bound, (context, summaries), &mut block_trace)?;
+    planned.checked(local.model(), || Ok(()))?;
     entries.append(&mut block_trace.entries);
-    let optimize = if summaries {
-        optimize
-    } else {
-        optimize_without_summaries
-    };
-    let optimized = optimize(
-        &planned,
-        bound,
-        model,
-        local.catalog_schema(),
-        local.catalog_state(),
-    );
-    checked_generation(&planned, &optimized, model, || Ok(()))?;
-    entries.extend_from_slice(optimized.explanation());
-    Ok((planned, optimized.into_plan()))
+    Ok((planned.planned().clone(), planned.optimized().clone()))
 }
 
 /// `plan` with `inner`, the plan of the nested query of `relation`, in place of the `Scan` of

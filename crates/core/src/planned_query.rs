@@ -2,7 +2,7 @@
 //! without grouping sets, once per grouping set for a query with them (SQG-4.2, SQG-5).
 
 use menura_e4_plan::{PlannedSet, grouping_set_query, grouping_sets_plan};
-use menura_e5_optimize::{OptimizedPlan, optimize};
+use menura_e5_optimize::{OptimizedPlan, optimize, optimize_without_summaries};
 use menura_model::explanation::ExplanationEntry;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundQuery;
@@ -71,7 +71,8 @@ impl PlannedQuery {
     }
 }
 
-/// E3, E4 and E5 of `bound` (E4-2, E5-2), adding their explanation entries to `trace`.
+/// E3, E4 and E5 of `bound` (E4-2, E5-2), adding their explanation entries to `trace`; E5
+/// gives its branches a summary only when `summaries` holds (SQN-7.1).
 ///
 /// # Errors
 ///
@@ -81,18 +82,18 @@ impl PlannedQuery {
 pub(crate) fn planned_query(
     handle: &Handle,
     bound: &BoundQuery,
-    context: &AdmittedSecurityContext,
+    (context, summaries): (&AdmittedSecurityContext, bool),
     trace: &mut Trace,
 ) -> Result<PlannedQuery, Stop> {
     let Some(grouping) = bound.grouping() else {
         let planned = logical_plan(handle, bound, context, trace)?;
-        let optimized = optimized(handle, &planned, bound);
+        let optimized = optimized(handle, &planned, (bound, summaries));
         trace.entries.extend_from_slice(optimized.explanation());
         return Ok(PlannedQuery::Single { planned, optimized });
     };
     let mut plans = Vec::with_capacity(grouping.sets().len());
     for (index, set) in grouping.sets().iter().enumerate() {
-        match set_plans(handle, bound, set, context) {
+        match set_plans(handle, bound, set, (context, summaries)) {
             Ok((planned, optimized, entries)) => {
                 for entry in entries {
                     if !trace.entries.contains(&entry) {
@@ -101,7 +102,14 @@ pub(crate) fn planned_query(
                 }
                 plans.push((planned, optimized));
             }
-            Err(stop) => return Err(set_error(handle, bound, grouping, index, context, stop)),
+            Err(stop) => {
+                return Err(set_error(
+                    handle,
+                    (bound, grouping, index),
+                    (context, summaries),
+                    stop,
+                ));
+            }
         }
     }
     let combine = |pick: fn(&(PlanNode, PlanNode)) -> &PlanNode| {
@@ -122,8 +130,18 @@ pub(crate) fn planned_query(
     })
 }
 
-/// The output of E5 for `planned`, the plan E4 built for `bound`.
-fn optimized(handle: &Handle, planned: &PlanNode, bound: &BoundQuery) -> OptimizedPlan {
+/// The output of E5 for `planned`, the plan E4 built for `bound`, with summaries when
+/// `summaries` holds.
+fn optimized(
+    handle: &Handle,
+    planned: &PlanNode,
+    (bound, summaries): (&BoundQuery, bool),
+) -> OptimizedPlan {
+    let optimize = if summaries {
+        optimize
+    } else {
+        optimize_without_summaries
+    };
     optimize(
         planned,
         bound,
@@ -139,7 +157,7 @@ fn set_plans(
     handle: &Handle,
     bound: &BoundQuery,
     set: &GroupingSet,
-    context: &AdmittedSecurityContext,
+    (context, summaries): (&AdmittedSecurityContext, bool),
 ) -> Result<(PlanNode, PlanNode, Vec<ExplanationEntry>), Stop> {
     let query = grouping_set_query(bound, set);
     let mut trace = Trace {
@@ -149,7 +167,7 @@ fn set_plans(
         row_policies: Vec::new(),
     };
     let planned = logical_plan(handle, &query, context, &mut trace)?;
-    let optimized = optimized(handle, &planned, &query);
+    let optimized = optimized(handle, &planned, (&query, summaries));
     trace.entries.extend_from_slice(optimized.explanation());
     checked_generation(&planned, &optimized, handle.model(), || Ok(()))?;
     Ok((planned, optimized.plan().clone(), trace.entries))
@@ -161,10 +179,8 @@ fn set_plans(
 /// it is for the first set.
 fn set_error(
     handle: &Handle,
-    bound: &BoundQuery,
-    grouping: &GroupingSets,
-    index: usize,
-    context: &AdmittedSecurityContext,
+    (bound, grouping, index): (&BoundQuery, &GroupingSets, usize),
+    planning: (&AdmittedSecurityContext, bool),
     stop: Stop,
 ) -> Stop {
     let Stop::Error(mut diagnostic) = stop else {
@@ -173,7 +189,7 @@ fn set_error(
     let sets = grouping.sets();
     let same_for_every_set = index == 0
         && sets.iter().skip(1).all(|set| {
-            matches!(set_plans(handle, bound, set, context),
+            matches!(set_plans(handle, bound, set, planning),
                 Err(Stop::Error(other)) if other == diagnostic)
         });
     if !same_for_every_set && let Some(set) = sets.get(index) {

@@ -1,0 +1,19 @@
+id: sqn-having-rollup-001
+rules: [SQN-4.3, SQG-1.2]
+asserts:
+  SQN-4.3: {checks: [rows], note: "HAVING on AGG(sum_sal) under ROLLUP keeps departments 20 and 30"}
+  SQG-1.2: {checks: [rows], note: "the total row, 29025, passes the filter and is kept"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY ROLLUP (deptno) HAVING AGG(sum_sal) > 9000 ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-having-rollup-001.sql"
+  sql_clickhouse: "sqn-having-rollup-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-having-rollup-001.csv"

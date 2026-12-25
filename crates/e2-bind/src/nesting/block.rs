@@ -3,6 +3,7 @@
 
 use menura_model::expression::{Expression, Identifier, Reference};
 use menura_representations::columns::OutputColumn;
+use menura_representations::grouping::GroupingSets;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
     NestedRelation, QueryDimension, QueryDimensionKind, QueryFilter, QueryJoin, QueryLimit,
@@ -56,6 +57,8 @@ pub(super) struct Block {
     pub(super) unaggregated: bool,
     /// Whether the block is `SELECT DISTINCT` (SQN-5.4).
     pub(super) distinct: bool,
+    /// Its grouping sets (SQG-2), over the output positions of its columns.
+    pub(super) grouping: Option<GroupingSets>,
 }
 
 impl Block {
@@ -83,6 +86,7 @@ impl Block {
             slots: nesting.map_or_else(Vec::new, |nesting| nesting.relations.clone()),
             unaggregated: nesting.is_some_and(|nesting| nesting.unaggregated),
             distinct: nesting.is_some_and(|nesting| nesting.distinct),
+            grouping: tree.grouping().cloned(),
         })
     }
 
@@ -109,6 +113,7 @@ impl Block {
             limit: self.limit,
             joins: self.joins,
             nesting,
+            grouping: self.grouping,
             ..QueryTreeParts::default()
         };
         QueryTree::in_select_order(self.relation, self.columns, self.time, parts)

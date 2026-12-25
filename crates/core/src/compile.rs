@@ -290,7 +290,7 @@ fn compile_stages(
     }
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
-    let planned = planned_query(handle, &bound, context, trace)?;
+    let planned = planned_query(handle, &bound, (context, true), trace)?;
     let applicable = ApplicableSets::of(planned.planned());
     let plan = planned.optimized();
     let sources = QuerySources::of(handle);
