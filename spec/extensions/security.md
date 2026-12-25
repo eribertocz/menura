@@ -56,6 +56,7 @@ lacks a written policy. Security has two levels, and both always apply:
 - **SCY-4.1** A list attribute is used only as the single item of an `IN` / `NOT IN` list, as in `region IN (USER_ATTRIBUTE('regions'))`, and the test holds for any of its values. The parentheses are required by the grammar (E0F-9.1).
 - **SCY-4.2** No aggregates, subqueries or other datasets in a condition.
 - **SCY-4.3** Semantics (combination, exemption, propagation, no grant) are in E4-6. Propagation along a temporal relationship is in VAL-2.17.
+- **SCY-4.4** From Menura 1.9.0, the members of this extension may instead come from a permissions document joined at load ([permissions.md](../contracts/permissions.md)). The model then holds none of them (PRM-3.3), and a user in several roles sees the union of what each role sees (PRM-5) in place of the combination of E4-6.2 to E4-6.6. Security written in the model is unchanged.
 
 ## SCY-4a Confidentiality of the compiled plan
 

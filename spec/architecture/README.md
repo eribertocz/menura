@@ -63,8 +63,8 @@ All functions are pure. Inputs and outputs are the contract documents of `spec/c
 
 | Function | Inputs | Output |
 |---|---|---|
-| `validate` | model, catalog schema, load options | Validation report: the same document as a compile error, with `errors` possibly empty (`menura.validation_report`) |
-| `load` | model, catalog schema, optional catalog state, load options | Handle, with warnings; or compile error |
+| `validate` | model, catalog schema, load options, optional permissions document (PRM-3.1) | Validation report: the same document as a compile error, with `errors` possibly empty (`menura.validation_report`) |
+| `load` | model, catalog schema, optional catalog state, load options, optional permissions document (PRM-3.1) | Handle, with warnings; or compile error |
 | `with_state` | handle, catalog state | New handle with the new state; the model is not reloaded |
 | `integrity_checks` | handle, dialect | Integrity-check document ([contract](../contracts/integrity-checks.md)) |
 | `compile` | handle, query, security context, compile options | Compiled plan, or compile error; with `audit: true`, also an audit record in both cases |
@@ -73,6 +73,7 @@ All functions are pure. Inputs and outputs are the contract documents of `spec/c
 | `describe` | handle, security context | Model description |
 | `dependencies` | handle | Model-dependency document ([contract](../contracts/model-dependencies.md)); for modelers and governance tools, never end users (DEP-3.1) |
 | `diff` | two model-dependency documents | Model diff (DEP-4) |
+| `split_permissions` | model document, load options | Split report: the model without permissions, the equivalent permissions document, and what changes (PRM-6, from 1.9.0) |
 
 | Load option | Meaning | Default |
 |---|---|---|
@@ -103,6 +104,7 @@ All functions are pure. Inputs and outputs are the contract documents of `spec/c
 - **ARC-5.9** `menura migrate --model <path> [--load-options <path>]` writes the migration report (exit `0`) or the compile error (exit `1`). It reads no catalog file (MIG-1).
 - **ARC-5.10** Every command follows ARC-5.4 and the flag rules of ARC-5.5. A document file named by a flag is read as bytes and passed unchanged; its content problems are diagnostics, never usage errors. The load-options and compile-options files are the exception: the CLI parses them, and their problems are usage errors (ARC-5.5, ARC-5.7).
 - **ARC-5.11** **Version.** From 1.6.0, `menura --version` writes the line `menura <version>` to standard output, where `<version>` is the workspace version (`Cargo.toml`, `[workspace.package]`), and exits `0` without reading any file or standard input. `--version` with any other argument is a usage error (exit `2`). `menura-mcp --version` does the same with `menura-mcp <version>` (C6 DLV-7.7).
+- **ARC-5.12** **Permissions.** From 1.9.0, every command that loads a model (`validate`, `compile`, `explain`, `describe`, `integrity-checks`, `dependencies`, and `diff` for each side as `--old-permissions` and `--new-permissions`) takes the optional flag `--permissions <path>`, a file read as bytes and passed unchanged as the permissions document (PRM-3.1). `menura split-permissions --model <path> [--load-options <path>]` writes the split report (exit `0`) or the compile error (exit `1`), and reads no catalog file (PRM-6.1). Flags follow ARC-5.5 and ARC-5.10; the MCP tools take the same documents (ARC-6.7).
 
 ## 3.6 Delivery forms
 
@@ -112,7 +114,7 @@ One core, written in Rust (reference implementation). Every other form is a thin
 |---|---|
 | Rust crate | Native embedding |
 | Python package | Embedding in Python hosts |
-| CLI | `validate`, `compile`, `explain`, `describe`, `integrity-checks`, `dependencies`, `migrate`, `diff` |
+| CLI | `validate`, `compile`, `explain`, `describe`, `integrity-checks`, `dependencies`, `migrate`, `diff`, and from 1.9.0 `split-permissions` |
 | MCP server (`menura-mcp`, from 0.9.0) | One MCP tool per CLI command, for modelers and developers (ARC-6.1, ARC-6.7); `load`, `with_state` and the `diff` of two dependency documents have none |
 | HTTP service (optional, after the MVP) | Same JSON contracts, for remote hosts. A Rust wrapper built on `axum` |
 
@@ -131,7 +133,7 @@ The public functions are those of section 3.5.
 ### 3.6.2 MCP server
 
 - **ARC-6.6** **Transport and session.** `menura-mcp` is a binary that speaks MCP over standard input and output (ARC-6.1), revision `2025-06-18`, pinned per release. It writes nothing but protocol messages to standard output and opens no file or network connection: every document arrives as an argument. `initialize` answers with `protocolVersion` `2025-06-18` whatever the client asks for, `serverInfo` `{name: "menura-mcp", version: <Menura version>}` and `capabilities` `{tools: {listChanged: false}}`. Calls are answered independently, and a result never depends on the order of calls; a cancelled call may still be answered. A malformed input line never ends the session: a line that is not valid UTF-8 or not a JSON-RPC message is answered with the JSON-RPC error `-32700` and `id` `null`, and a line longer than 64 MiB gets the same answer, its bytes discarded up to the next line feed without being held in memory; the server then reads the next line.
-- **ARC-6.7** **Tools.** One tool per CLI command, with the command's name (`-` written `_`): `validate`, `compile`, `explain`, `describe`, `integrity_checks`, `dependencies`, `diff` and `migrate`. `load`, `with_state` and the `core` function `diff` over two dependency documents have no tool: every tool loads its models, as the CLI does. Each tool's input schema is an object with `additionalProperties: false` whose members are the command's flags without `--`, `-` written `_` (`model`, `catalog_schema`, `catalog_state`, `query`, `security_context`, `load_options`, `compile_options`, `dialect`, `old_model`, …): documents of type `string` holding the file's text, options of type `object`. `compile` with `audit: true` needs no `audit_record` member. An unknown tool, a missing or unknown member, a member of the wrong type, a `null` value, or any argument the CLI would refuse with a usage error is a JSON-RPC error `-32602` whose message is the CLI's usage reason with MCP member names (`model` for `--model`), without the CLI's usage text; an unknown tool's message is ``unknown tool `<name>` ``. Both wrappers render the same typed usage error of `core`.
+- **ARC-6.7** **Tools.** One tool per CLI command, with the command's name (`-` written `_`): `validate`, `compile`, `explain`, `describe`, `integrity_checks`, `dependencies`, `diff` and `migrate`, and from 1.9.0 `split_permissions`. `load`, `with_state` and the `core` function `diff` over two dependency documents have no tool: every tool loads its models, as the CLI does. Each tool's input schema is an object with `additionalProperties: false` whose members are the command's flags without `--`, `-` written `_` (`model`, `catalog_schema`, `catalog_state`, `query`, `security_context`, `load_options`, `compile_options`, `dialect`, `old_model`, …): documents of type `string` holding the file's text, options of type `object`. `compile` with `audit: true` needs no `audit_record` member. An unknown tool, a missing or unknown member, a member of the wrong type, a `null` value, or any argument the CLI would refuse with a usage error is a JSON-RPC error `-32602` whose message is the CLI's usage reason with MCP member names (`model` for `--model`), without the CLI's usage text; an unknown tool's message is ``unknown tool `<name>` ``. Both wrappers render the same typed usage error of `core`.
 - **ARC-6.8** **Results.** A tool returns one text content item, the exact text the CLI writes to standard output without its final line feed, and `isError: true` exactly when the CLI would exit `1`. When `audit` is true and `compile` ran, the audit record follows as a second text content item, with the plan or the compile error; a model that does not load gives no record (ARC-5.7). No `structuredContent` or `outputSchema` is used.
 - **ARC-6.9** **Parity.** For every conformance case whose inputs are valid UTF-8, the documents of the MCP tools and of the Python package equal those of the CLI and of `core`, byte for byte (`conformance-wrappers`, CI-1); a case with input that is not UTF-8 cannot be passed as MCP text and is run through the other forms only. Tool names, input schemas and descriptions are listed in the crate's documentation; changing one follows section 3.3.
 
