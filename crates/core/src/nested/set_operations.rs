@@ -27,13 +27,14 @@ pub(super) fn compile_relation(
     context: &AdmittedSecurityContext,
     trace: &mut Trace,
 ) -> Result<CompiledBlock, Stop> {
-    let left = compile_block(handle, &relation.block, path, context, trace)?;
+    let summaries = relation.kind != VirtualKind::RawRows;
+    let left = compile_block(handle, &relation.block, (path, summaries), context, trace)?;
     let operation = match &relation.kind {
         VirtualKind::SetOperation(operation) => operation,
         VirtualKind::Windows(windows) => return windowed(relation, windows, left),
         _ => return Ok(left),
     };
-    let right = compile_block(handle, &operation.right, path, context, trace)?;
+    let right = compile_block(handle, &operation.right, (path, true), context, trace)?;
     let types = set_operation_types(
         operation.operator,
         operation.all,

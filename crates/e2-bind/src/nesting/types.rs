@@ -121,6 +121,10 @@ pub enum VirtualKind {
     /// A query the compiler adds to plan the ordinary aggregates of a block (SQN-4.5): its
     /// subjects are those of the block.
     Values,
+    /// The rows the ordinary aggregates of a block read, which the compiler adds to plan them
+    /// (SQN-4.5): its subjects are those of the block, and it never reads a summary, because a
+    /// summary row stands for several base rows (SQN-7.1).
+    RawRows,
     /// The block without its window functions, which the compiler adds to compute them
     /// (SQN-6.6): its subjects are those of the block, and its dataset has a field for each
     /// window function, after the columns of its query.
@@ -177,7 +181,9 @@ impl VirtualKind {
             Self::Cte(name) => format!("cte:{name}/"),
             Self::Derived(alias) => format!("derived:{alias}/"),
             Self::Subquery { number, .. } => format!("subquery:{number}/"),
-            Self::SetOperation(_) | Self::Values | Self::Windows(_) => String::new(),
+            Self::SetOperation(_) | Self::Values | Self::RawRows | Self::Windows(_) => {
+                String::new()
+            }
         }
     }
 }

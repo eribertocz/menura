@@ -6,7 +6,7 @@ use menura_e2_bind::{NestedBlock, SUBQUERY_VALUE, VirtualKind, VirtualRelation, 
 use menura_e4_plan::nested::{
     NestedRead, nested_limit, splice, unaggregated, with_distinct, with_having, without_hidden,
 };
-use menura_e5_optimize::optimize;
+use menura_e5_optimize::{optimize, optimize_without_summaries};
 use menura_model::explanation::{ExplanationEntry, Subject};
 use menura_model::internal_model::NormalizedName;
 use menura_representations::bound_query::{
@@ -56,8 +56,9 @@ pub(super) struct BlockRead {
     pub(super) block: CompiledBlock,
 }
 
-/// Compiles `block`, whose subjects have the prefix `path` (SQN-7.4), recording its
-/// authorization decisions and explanation entries in `trace`.
+/// Compiles `block`, whose subjects have the prefix `path` (SQN-7.4) and whose branches may
+/// read a summary when `summaries` holds (SQN-7.1), recording its authorization decisions and
+/// explanation entries in `trace`.
 ///
 /// # Errors
 ///
@@ -65,7 +66,7 @@ pub(super) struct BlockRead {
 pub(super) fn compile_block(
     handle: &Handle,
     block: &NestedBlock,
-    path: &str,
+    (path, summaries): (&str, bool),
     context: &AdmittedSecurityContext,
     trace: &mut Trace,
 ) -> Result<CompiledBlock, Stop> {
@@ -82,7 +83,7 @@ pub(super) fn compile_block(
     }
     let local = local_handle(handle, &block.relations, &reads);
     let (bound, mut entries) = bound_block(&local, block, context, trace)?;
-    let (planned, optimized) = planned_block(&local, &bound, context, &mut entries)?;
+    let (planned, optimized) = planned_block(&local, &bound, (context, summaries), &mut entries)?;
     let mut planned = shaped(&planned, block)?;
     let mut optimized = shaped(&optimized, block)?;
     for (relation, read) in block.relations.iter().zip(&reads) {
@@ -128,11 +129,12 @@ fn bound_block(
 }
 
 /// The plan of `bound` before and after E5, checked as E5-8 checks a query's, adding the
-/// explanation entries of E3 to E5 to `entries`.
+/// explanation entries of E3 to E5 to `entries`; E5 gives its branches a summary only when
+/// `summaries` holds (SQN-7.1).
 fn planned_block(
     local: &Handle,
     bound: &BoundQuery,
-    context: &AdmittedSecurityContext,
+    (context, summaries): (&AdmittedSecurityContext, bool),
     entries: &mut Vec<ExplanationEntry>,
 ) -> Result<(PlanNode, PlanNode), Stop> {
     let model = local.model();
@@ -144,6 +146,11 @@ fn planned_block(
     };
     let planned = logical_plan(local, bound, context, &mut block_trace)?;
     entries.append(&mut block_trace.entries);
+    let optimize = if summaries {
+        optimize
+    } else {
+        optimize_without_summaries
+    };
     let optimized = optimize(
         &planned,
         bound,

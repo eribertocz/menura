@@ -111,8 +111,33 @@ pub fn optimize(
         schema,
         evidence: Evidence::new(model, state),
     };
-    if let Some(joins) = query.joins() {
-        let optimized = joined::optimize_joined(plan, &context, joins);
+    optimized(plan, &context, true)
+}
+
+/// [`optimize`] without E5-3.5: no branch of `plan` is given a summary. Used for the rows an
+/// ordinary aggregate reads, the raw branch of a block, because a summary row stands for
+/// several base rows that an ordinary aggregate counts one by one (SQN-7.1).
+#[must_use]
+pub fn optimize_without_summaries(
+    plan: &PlanNode,
+    query: &BoundQuery,
+    model: &InternalModel,
+    schema: &CatalogSchemaDocument,
+    state: Option<&CatalogStateDocument>,
+) -> OptimizedPlan {
+    let context = RewriteContext {
+        query,
+        model,
+        schema,
+        evidence: Evidence::new(model, state),
+    };
+    optimized(plan, &context, false)
+}
+
+/// The rewrites of E5-3 applied to `plan` in `context`, E5-3.5 only when `summaries` holds.
+fn optimized(plan: &PlanNode, context: &RewriteContext<'_>, summaries: bool) -> OptimizedPlan {
+    if let Some(joins) = context.query.joins() {
+        let optimized = joined::optimize_joined(plan, context, joins, summaries);
         return OptimizedPlan {
             plan: optimized.plan,
             records: optimized.records,
@@ -121,12 +146,15 @@ pub fn optimize(
     }
     let mut records = Vec::new();
     let mut explanation = Vec::new();
-    let plan = PIPELINE.iter().fold(plan.clone(), |plan, (_, rewrite)| {
-        let first = records.len();
-        let rewritten = rewrite(plan.clone(), &context, &mut records);
-        explanation.extend(explanation::rewrite_entries(&records[first..], &plan));
-        rewritten
-    });
+    let plan = PIPELINE
+        .iter()
+        .filter(|(rule, _)| summaries || *rule != RewriteRule::UseSummary)
+        .fold(plan.clone(), |plan, (_, rewrite)| {
+            let first = records.len();
+            let rewritten = rewrite(plan.clone(), context, &mut records);
+            explanation.extend(explanation::rewrite_entries(&records[first..], &plan));
+            rewritten
+        });
     explanation.extend(explanation::authorized_executor_entries(&records));
     OptimizedPlan {
         plan,

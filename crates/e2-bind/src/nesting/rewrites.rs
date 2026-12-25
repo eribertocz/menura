@@ -16,7 +16,7 @@ impl Preparer<'_> {
         let values = prepared
             .relations
             .iter_mut()
-            .find(|relation| relation.kind == VirtualKind::Values);
+            .find(|relation| relation.kind == VirtualKind::RawRows);
         if let Some(values) = values
             && !rewrite.metrics.is_empty()
         {

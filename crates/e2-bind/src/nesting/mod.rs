@@ -144,7 +144,7 @@ impl Preparer<'_> {
                 continue;
             };
             let (inner, kind) = self.nested_relation(&block, position, nested)?;
-            if kind == VirtualKind::Values {
+            if matches!(kind, VirtualKind::Values | VirtualKind::RawRows) {
                 rewrites::check_aggregated_values(&inner)?;
             }
             if inner.is_pass_through() {
@@ -207,6 +207,7 @@ impl Preparer<'_> {
                     .and_then(|alias| raw::added_role(alias, &block.qualifier));
                 let kind = match role {
                     Some(raw::WINDOWS) => VirtualKind::Windows(Vec::new()),
+                    Some(raw::VALUES) => VirtualKind::RawRows,
                     Some(_) => VirtualKind::Values,
                     None => VirtualKind::Derived(exposed),
                 };

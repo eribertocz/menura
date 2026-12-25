@@ -82,7 +82,10 @@ pub(super) fn added_role<'alias>(
 }
 
 /// The roles of the relations the compiler adds.
-const ROLES: [&str; 3] = ["values", "aggregates", "raw"];
+const ROLES: [&str; 3] = [VALUES, "aggregates", "raw"];
+
+/// The role of the relation of the rows the ordinary aggregates of a block read.
+pub(super) const VALUES: &str = "values";
 
 /// The role of the relation the compiler adds to compute the window functions of a block.
 pub(super) const WINDOWS: &str = "windows";
@@ -94,7 +97,7 @@ fn key_name(number: usize) -> String {
 
 /// The rewrite of `tree`, whose aggregated terms `terms` are all ordinary aggregates.
 fn raw_only(tree: &QueryTree, relation: &QueryRelation, terms: &Terms) -> Option<RawRewrite> {
-    let alias = added_alias(tree, "values")?;
+    let alias = added_alias(tree, VALUES)?;
     let keys = keys(tree);
     let mut values: Vec<QueryDimension> = keys
         .iter()

@@ -55,9 +55,9 @@ pub(crate) fn compile_nested(
     let query =
         prepare_nested(tree, model, handle.authorization_index(), context).map_err(bind_stop)?;
     for cte in &query.ctes {
-        compile_block(handle, cte, "", context, trace)?;
+        compile_block(handle, cte, ("", true), context, trace)?;
     }
-    let top = compile_block(handle, &query.top, "", context, trace)?;
+    let top = compile_block(handle, &query.top, ("", true), context, trace)?;
     let applicable = ApplicableSets::of(&top.planned);
     let sources = QuerySources::of(handle);
     let generated = query_sql(
