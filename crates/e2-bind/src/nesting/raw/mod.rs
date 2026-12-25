@@ -20,6 +20,8 @@ mod join;
 mod subqueries;
 pub(super) mod terms;
 
+pub use terms::reads_constant_columns;
+
 use menura_model::expression::{AggregateCall, Expression, Identifier, Literal};
 use menura_representations::columns::OutputColumn;
 use menura_representations::names::OutputName;
@@ -42,10 +44,12 @@ pub(super) struct RawRewrite {
     pub(super) metrics: Vec<VirtualMetric>,
 }
 
-/// The rewrite of `tree` when it is an aggregated block with ordinary aggregates, or with
-/// grouping sets and a scalar subquery evaluated per group; `None` otherwise. Such a subquery
-/// reads the keys of each grouping set, NULL in the rows of the sets without them, so it is
-/// joined to the rows of the grouping sets (SQG-1.2, SQN-2.6).
+/// The rewrite of `tree` when it is an aggregated block with ordinary aggregates, with a
+/// constant column, or with grouping sets and a scalar subquery evaluated per group; `None`
+/// otherwise. Such a subquery reads the keys of each grouping set, NULL in the rows of the sets
+/// without them, so it is joined to the rows of the grouping sets (SQG-1.2, SQN-2.6). A
+/// constant column, a literal item that `GROUP BY` does not list (SQN-4.2), is evaluated by the
+/// unaggregated block that reads the aggregated terms.
 pub(super) fn rewritten(tree: &QueryTree) -> Option<RawRewrite> {
     let aggregated = tree.nesting().is_none_or(|nesting| !nesting.unaggregated);
     let relation = tree.relation()?;
@@ -55,7 +59,8 @@ pub(super) fn rewritten(tree: &QueryTree) -> Option<RawRewrite> {
     let mut terms = Terms::of(tree);
     let placed = subqueries::placed(tree)?;
     let grouped_subqueries = tree.grouping().is_some() && !placed.outer.is_empty();
-    if terms.raw.is_empty() && !grouped_subqueries {
+    let constant = reads_constant_columns(tree);
+    if terms.raw.is_empty() && !grouped_subqueries && !constant {
         return None;
     }
     if terms.raw.is_empty() && terms.measured.is_empty() {
@@ -66,7 +71,7 @@ pub(super) fn rewritten(tree: &QueryTree) -> Option<RawRewrite> {
             filter: None,
         });
     }
-    if terms.measured.is_empty() && placed.outer.is_empty() {
+    if terms.measured.is_empty() && placed.outer.is_empty() && !constant {
         raw_only(tree, relation, &terms, &placed)
     } else {
         join::joined(tree, relation, &terms, &placed)
@@ -135,7 +140,8 @@ fn raw_only(
     let mut metrics = Vec::new();
     for (index, aggregate) in terms.raw.iter().enumerate() {
         let name = format!("menura.raw_{}", index + 1);
-        let expression = valued(aggregate, &mut values, index + 1, &relation.origin);
+        let origin = terms.raw_origins.get(index).unwrap_or(&relation.origin);
+        let expression = valued(aggregate, &mut values, index + 1, origin);
         metrics.push(VirtualMetric {
             name: menura_contracts::normalize_unquoted_identifier(&name),
             expression,
@@ -241,7 +247,7 @@ fn valued(
     aggregate: &Expression,
     values: &mut Vec<QueryDimension>,
     number: usize,
-    origin: &menura_representations::origin::QueryLocation,
+    origin: &QueryLocation,
 ) -> Expression {
     let mut expression = aggregate.clone();
     let mut part = 0;

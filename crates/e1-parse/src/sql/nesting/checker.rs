@@ -115,8 +115,12 @@ impl<'text> Checker<'text> {
         (left, right): (ReadQuery<'text>, ReadQuery<'text>),
         role: &Role<'_>,
     ) -> Result<(QueryTree, Vec<Correlation>), Failure> {
-        let (left, _) = self.query(left, &Role::Nested)?;
-        let (right, _) = self.query(right, &Role::Nested)?;
+        let left_role = match role {
+            Role::Operand => Role::Operand,
+            _ => Role::Nested,
+        };
+        let (left, _) = self.query(left, &left_role)?;
+        let (right, _) = self.query(right, &Role::Operand)?;
         if let Some(entry) = block
             .written
             .order
@@ -164,6 +168,7 @@ impl<'text> Checker<'text> {
             subqueries: self.qualifier,
             nested: !matches!(role, Role::Top),
             outer,
+            named: !matches!(role, Role::Operand),
         };
         let ReadBlock {
             sql,

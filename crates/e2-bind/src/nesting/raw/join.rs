@@ -7,6 +7,7 @@
 use menura_model::expression::{BinaryOperator, Expression, Identifier};
 use menura_representations::columns::OutputColumn;
 use menura_representations::names::OutputName;
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
     JoinSides, NestedRelation, QueryDimension, QueryFilter, QueryJoin, QueryJoinCondition,
     QueryMetric, QueryMetricKind, QueryRelation, QueryTree, QueryTreeParts, RelationJoinKind,
@@ -88,20 +89,20 @@ impl Layout<'_> {
         match (terms.measured.is_empty(), terms.raw.is_empty()) {
             (true, false) => (
                 raw_alias,
-                vec![self.part("raw", &terms.raw, true)],
+                vec![self.part("raw", (&terms.raw, &terms.raw_origins), true)],
                 Vec::new(),
             ),
             (_, true) => (
                 measured_alias,
-                vec![self.part("measure", &terms.measured, true)],
+                vec![self.part("measure", (&terms.measured, &[]), true)],
                 Vec::new(),
             ),
             (false, false) => {
                 let count = self.keys.len() * if self.grouping.is_some() { 2 } else { 1 };
                 let join = raw_join(count, measured_alias, raw_alias, self.relation);
                 let parts = vec![
-                    self.part("measure", &terms.measured, true),
-                    self.part("raw", &terms.raw, false),
+                    self.part("measure", (&terms.measured, &[]), true),
+                    self.part("raw", (&terms.raw, &terms.raw_origins), false),
                 ];
                 (measured_alias, parts, vec![join])
             }
@@ -111,7 +112,12 @@ impl Layout<'_> {
     /// The part of the terms `list`, named `menura.<prefix>_<number>`: its `GROUP BY` entries,
     /// then, with grouping sets, the `GROUPING (…)` of each, then the terms, then, when
     /// `with_items`, the grouping items of the block.
-    fn part(&self, prefix: &str, list: &[Expression], with_items: bool) -> QueryTree {
+    fn part(
+        &self,
+        prefix: &str,
+        list: (&[Expression], &[QueryLocation]),
+        with_items: bool,
+    ) -> QueryTree {
         let mut columns: Vec<_> = self
             .keys
             .iter()
@@ -156,17 +162,18 @@ fn raw_join(
     }
 }
 
-/// A metric column for each term of `list`, named `menura.<prefix>_<number>`.
+/// A metric column for each term of `list`, named `menura.<prefix>_<number>`, written where
+/// its origin in `origins` is, or at `relation` without one.
 fn term_columns<'list>(
     prefix: &'list str,
-    list: &'list [Expression],
+    (list, origins): (&'list [Expression], &'list [QueryLocation]),
     relation: &'list QueryRelation,
 ) -> impl Iterator<Item = OutputColumn<QueryDimension, QueryMetric>> + 'list {
     list.iter().enumerate().map(move |(index, term)| {
         OutputColumn::Metric(QueryMetric {
             kind: QueryMetricKind::Inline(term.clone()),
             output_name: OutputName::new(&format!("menura.{prefix}_{}", index + 1)),
-            origin: relation.origin.clone(),
+            origin: origins.get(index).unwrap_or(&relation.origin).clone(),
             literal_origins: Vec::new(),
         })
     })

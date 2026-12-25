@@ -41,7 +41,7 @@ pub use explanation::explanation;
 pub use nesting::{
     HavingFilter, NestedBlock, NestedQuery, SUBQUERY_VALUE, SetOperationRelation, VirtualKind,
     VirtualMetric, VirtualRelation, VirtualWindow, VirtualWindowArgument, prepare_nested,
-    reads_ordinary_aggregates, set_operation_types, virtual_metric,
+    reads_constant_columns, reads_ordinary_aggregates, set_operation_types, virtual_metric,
 };
 
 use menura_model::internal_model::{InternalModel, NormalizedName};

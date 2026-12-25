@@ -66,6 +66,11 @@ pub(super) enum ItemKind {
     Subquery,
     /// A scalar expression over `GROUPING (…)` terms and literals: a grouping item (SQG-3.2).
     Grouping,
+    /// A scalar expression over literals alone, without field references, `AGG(…)` terms or
+    /// scalar subqueries, until `GROUP BY` is checked (SQN-4.2): then a `GROUP BY` key, of
+    /// kind [`ItemKind::Scalar`], when `GROUP BY` lists it or the block is unaggregated, and a
+    /// constant column, of kind [`ItemKind::MetricExpression`], otherwise.
+    Constant,
 }
 
 impl ItemKind {
@@ -79,6 +84,12 @@ impl ItemKind {
     /// (SQG-3.2) are neither.
     pub(super) fn is_grouped(&self) -> bool {
         matches!(self, Self::Field(_) | Self::Scalar)
+    }
+
+    /// Whether `GROUP BY` may list the item: an item `GROUP BY` must list, or a constant one
+    /// (SQN-4.2), which `GROUP BY ALL`, a position or an equal expression make a key.
+    pub(super) fn is_key_candidate(&self) -> bool {
+        self.is_grouped() || matches!(self, Self::Constant)
     }
 }
 
@@ -189,6 +200,7 @@ pub(super) fn item_kind(
         (_, true) => ItemKind::MetricExpression,
         _ if found.subquery && !found.field_reference => ItemKind::Subquery,
         (Expression::Reference(reference), false) => ItemKind::Field(reference.clone()),
+        (_, false) if !found.field_reference => ItemKind::Constant,
         (_, false) => ItemKind::Scalar,
     };
     if item.alias.is_none() && !matches!(kind, ItemKind::Field(_)) {

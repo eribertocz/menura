@@ -381,12 +381,13 @@ fn placeholder_tree() -> QueryTree {
     )
 }
 
-/// How a block is read: the top-level query, a CTE body or derived table, or a scalar subquery
-/// with the exposed names of its containing block and, in a `SELECT` item or `HAVING` of an
-/// aggregated block, that block's `GROUP BY` entries.
+/// How a block is read: the top-level query; a CTE body, derived table or first operand; a later
+/// operand, whose output names are unused (SQN-5.2); or a scalar subquery, with the exposed names
+/// of the block that contains it and, when that block is aggregated, its `GROUP BY` entries.
 enum Role<'grouped> {
     Top,
     Nested,
+    Operand,
     Scalar {
         outer: Vec<String>,
         grouped: Option<&'grouped GroupedKeys>,

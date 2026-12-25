@@ -5,6 +5,7 @@ use menura_representations::logical_plan::SetOperator;
 use menura_representations::query_tree::{NestedRelation, QueryTree, SetOperationQuery};
 
 use super::{assert_eqry_05, error, output_names, tree};
+use crate::error::ParseErrorCode;
 
 /// The set operation that the block `tree` returns.
 fn operation(tree: &QueryTree) -> &SetOperationQuery {
@@ -89,5 +90,24 @@ fn sqn_5_1_an_operand_with_limit_outside_parentheses_or_a_missing_operand_is_eqr
         let error = error(sql);
         assert!(error.message.contains("does not parse"), "{error}");
         assert_eqry_05(sql);
+    }
+}
+
+#[test]
+fn sqn_5_2_only_the_items_of_the_first_operand_need_an_alias() {
+    let parsed = tree(
+        "SELECT 'a' AS label, AGG(m) AS m FROM slice.sales UNION ALL \
+         SELECT 'b', AGG(m) FROM slice.sales UNION ALL (SELECT 'c', AGG(m) FROM slice.sales \
+         UNION ALL SELECT 'd', AGG(m) FROM slice.sales)",
+    );
+    assert_eq!(output_names(&parsed), ["label", "m"]);
+    for sql in [
+        "SELECT 'a', AGG(m) AS m FROM slice.sales UNION ALL SELECT 'b' AS label, AGG(m) AS m \
+         FROM slice.sales",
+        "(SELECT 'a', AGG(m) AS m FROM slice.sales UNION ALL SELECT 'b' AS label, AGG(m) AS m \
+         FROM slice.sales) UNION ALL SELECT 'c' AS label, AGG(m) AS m FROM slice.sales",
+    ] {
+        let error = error(sql);
+        assert_eq!(error.code, ParseErrorCode::Eqry13, "`{sql}`: {error}");
     }
 }

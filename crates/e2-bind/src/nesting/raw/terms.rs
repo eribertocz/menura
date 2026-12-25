@@ -5,6 +5,7 @@
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::{Expression, Identifier, Reference};
 use menura_representations::columns::OutputColumn;
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
     QueryDimension, QueryDimensionKind, QueryMetric, QueryMetricKind, QueryTree,
 };
@@ -17,6 +18,8 @@ use crate::walk::{for_each_node_mut, for_each_reference_mut, nodes};
 pub(super) struct Terms {
     /// Its ordinary aggregates.
     pub(super) raw: Vec<Expression>,
+    /// Where the item, `HAVING` or `ORDER BY` term that holds each of `raw` first is written.
+    pub(super) raw_origins: Vec<QueryLocation>,
     /// Its `AGG(…)` terms.
     pub(super) measured: Vec<Expression>,
 }
@@ -25,7 +28,7 @@ impl Terms {
     /// The terms of the metric items, `HAVING` and hidden `ORDER BY` terms of `tree`.
     pub(super) fn of(tree: &QueryTree) -> Self {
         let mut terms = Self::default();
-        for expression in aggregated_expressions(tree) {
+        for (expression, origin) in aggregated_expressions(tree) {
             for node in nodes(&expression) {
                 let list = match node {
                     Expression::Aggregate { .. } => &mut terms.raw,
@@ -34,6 +37,9 @@ impl Terms {
                 };
                 if !list.iter().any(|known| same(known, node)) {
                     list.push(node.clone());
+                    if matches!(node, Expression::Aggregate { .. }) {
+                        terms.raw_origins.push(origin.clone());
+                    }
                 }
             }
         }
@@ -41,21 +47,21 @@ impl Terms {
     }
 }
 
-/// The expressions of `tree` that may hold aggregated terms: its metric items, its `HAVING`
-/// and its hidden `ORDER BY` terms, in that order.
-fn aggregated_expressions(tree: &QueryTree) -> Vec<Expression> {
+/// The expressions of `tree` that may hold aggregated terms, each with where it is written:
+/// its metric items, its `HAVING` and its hidden `ORDER BY` terms, in that order.
+fn aggregated_expressions(tree: &QueryTree) -> Vec<(Expression, &QueryLocation)> {
     let nesting = tree.nesting();
     let metrics = tree.columns().iter().filter_map(|column| match column {
-        OutputColumn::Metric(metric) => metric_expression(metric),
+        OutputColumn::Metric(metric) => located(metric),
         OutputColumn::Dimension(_) => None,
     });
     let having = nesting
         .and_then(|nesting| nesting.having.as_ref())
-        .map(|having| having.expression.clone());
+        .map(|having| (having.expression.clone(), &having.origin));
     let hidden = nesting
         .into_iter()
         .flat_map(|nesting| &nesting.hidden_metrics)
-        .filter_map(metric_expression);
+        .filter_map(located);
     metrics.chain(having).chain(hidden).collect()
 }
 
@@ -104,6 +110,11 @@ fn normalized(expression: &Expression) -> Expression {
     expression
 }
 
+/// The expression of `metric` with where it is written.
+fn located(metric: &QueryMetric) -> Option<(Expression, &QueryLocation)> {
+    Some((metric_expression(metric)?, &metric.origin))
+}
+
 /// `expression` with each subexpression that is one of the `terms` replaced by its
 /// replacement, outermost first.
 pub(in crate::nesting) fn replaced(
@@ -149,4 +160,22 @@ pub(in crate::nesting) fn reads_input(expression: &Expression) -> bool {
     nodes(expression)
         .iter()
         .any(|node| matches!(node, Expression::Reference(_)))
+}
+
+/// Whether a metric item of `tree` is a constant column: an expression over no aggregated
+/// term, as E1 reads a literal item that `GROUP BY` does not list (SQN-4.2).
+#[must_use]
+pub fn reads_constant_columns(tree: &QueryTree) -> bool {
+    tree.columns().iter().any(|column| match column {
+        OutputColumn::Metric(QueryMetric {
+            kind: QueryMetricKind::Inline(expression),
+            ..
+        }) => !nodes(expression).iter().any(|node| {
+            matches!(
+                node,
+                Expression::Aggregate { .. } | Expression::MetricAggregate(_)
+            )
+        }),
+        _ => false,
+    })
 }

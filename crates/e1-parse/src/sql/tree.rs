@@ -45,11 +45,13 @@ pub(super) fn columns(
                     output_name,
                     origin,
                 }),
-                ItemKind::Scalar | ItemKind::Subquery => OutputColumn::Dimension(QueryDimension {
-                    kind: QueryDimensionKind::Expression(tree),
-                    output_name,
-                    origin,
-                }),
+                ItemKind::Scalar | ItemKind::Subquery | ItemKind::Constant => {
+                    OutputColumn::Dimension(QueryDimension {
+                        kind: QueryDimensionKind::Expression(tree),
+                        output_name,
+                        origin,
+                    })
+                }
                 ItemKind::Metric(reference) => metric(
                     QueryMetricKind::Reference(to_query_reference(reference)?),
                     output_name,
@@ -64,15 +66,19 @@ pub(super) fn columns(
                     kind: QueryMetricKind::Inline(tree),
                     output_name,
                     origin,
-                    literal_origins: item
-                        .expression
-                        .literal_offsets
-                        .iter()
-                        .map(|offset| location(sql, *offset))
-                        .collect(),
+                    literal_origins: literal_origins(sql, item),
                 }),
             })
         })
+        .collect()
+}
+
+/// Where each located literal of `item` is written, in written order.
+fn literal_origins(sql: &str, item: &super::items::SelectItem) -> Vec<QueryLocation> {
+    item.expression
+        .literal_offsets
+        .iter()
+        .map(|offset| location(sql, *offset))
         .collect()
 }
 

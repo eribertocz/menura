@@ -101,3 +101,38 @@ fn sqn_5_4_an_order_by_item_that_select_distinct_does_not_return_is_eqry_05() {
         "{sql}"
     );
 }
+
+#[test]
+fn sqn_4_2_a_literal_item_that_group_by_does_not_list_is_a_constant_column() {
+    for sql in [
+        "SELECT 'all' AS label, AGG(m) AS m FROM slice.sales",
+        "SELECT 'all' AS label, region, AGG(m) AS m FROM slice.sales GROUP BY region",
+        "SELECT 1 + 2 AS three, SUM(amount) AS s FROM slice.sales",
+    ] {
+        let parsed = tree(sql);
+        let first = parsed.columns().iter().next();
+        assert!(
+            matches!(first, Some(OutputColumn::Metric(metric))
+                if matches!(metric.kind, QueryMetricKind::Inline(_))),
+            "`{sql}` reads {first:?}"
+        );
+    }
+}
+
+#[test]
+fn sqn_4_2_a_literal_item_that_group_by_lists_or_of_an_unaggregated_block_is_a_dimension() {
+    for sql in [
+        "SELECT 'all' AS label, AGG(m) AS m FROM slice.sales GROUP BY ALL",
+        "SELECT 'all' AS label, AGG(m) AS m FROM slice.sales GROUP BY 1",
+        "SELECT 'all' AS label, AGG(m) AS m FROM slice.sales GROUP BY 'all'",
+        "SELECT 'all' AS label, region FROM slice.sales",
+    ] {
+        let parsed = tree(sql);
+        let first = parsed.columns().iter().next();
+        assert!(
+            matches!(first, Some(OutputColumn::Dimension(dimension))
+                if matches!(dimension.kind, QueryDimensionKind::Expression(_))),
+            "`{sql}` reads {first:?}"
+        );
+    }
+}

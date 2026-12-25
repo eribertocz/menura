@@ -49,7 +49,7 @@ use first_pass::WrittenQuery;
 use first_pass::{ReadBlock, read_block};
 use from::{WrittenFrom, WrittenJoin};
 use group_elements::Grouping;
-use grouping::{CheckedItem, check_grouping};
+use grouping::{CheckedItem, check_grouping, resolve_constants};
 use grouping_items::grouping_calls_of_items;
 use items::{SelectItem, comparison_name, item_kind};
 use lexer::Token;
@@ -83,6 +83,9 @@ struct BlockContext<'context> {
     /// For a scalar subquery: the exposed names of the containing block, after the upper-case
     /// mapping (SQN-2.6).
     outer: Option<&'context [String]>,
+    /// Whether the output names of the block are used: not for an operand of a set operation
+    /// after the first, whose items need no alias (SQN-5.2).
+    named: bool,
 }
 
 /// A block after the second pass.
@@ -120,14 +123,14 @@ fn checked_tree(
     let joined = names.as_deref();
     let qualifiers = removed_qualifiers(&written.from);
     let key = |expression: &SqlExpression| comparison_key(sql, tokens, expression, &qualifiers);
-    let (items, aggregated) = block_items(sql, &mut written, joined, &key, context)?;
+    let (mut items, aggregated) = block_items(sql, &mut written, joined, &key, context)?;
     let joins = query_joins(sql, &written.from.joins)?;
     let own = names.clone().unwrap_or_else(|| qualifiers.clone());
     let (filters, correlations) = match &written.filter {
         Some(filter) => nesting::where_filter(sql, filter, joined.is_some(), &own, context)?,
         None => (None, Vec::new()),
     };
-    let grouping = block_grouping(sql, &written.grouping, &items, &key, aggregated)?;
+    let grouping = block_grouping(sql, &written.grouping, &mut items, &key, aggregated)?;
     let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
     let grouped = nesting::GroupedKeys::of(&items, qualifiers.clone());
     let shape = (aggregated, joined.is_some());
@@ -195,14 +198,22 @@ fn having_and_windows(
 fn block_grouping(
     sql: &str,
     grouping: &Grouping,
-    items: &[CheckedItem],
+    items: &mut [CheckedItem],
     key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
     aggregated: bool,
 ) -> Result<Option<GroupingSets>, Failure> {
     if !aggregated {
+        resolve_constants(items, |_| true);
         return Ok(None);
     }
-    Ok(check_grouping(sql, grouping, items, key)?.into_tree_sets(items))
+    let checked = check_grouping(sql, grouping, items, key)?;
+    resolve_constants(items, |position| {
+        checked
+            .sets
+            .iter()
+            .any(|set| set.keys().contains(&position))
+    });
+    Ok(checked.into_tree_sets(items))
 }
 
 /// The checked `SELECT` items of `written`, taken from it, and whether the block is aggregated
@@ -250,7 +261,9 @@ fn checked_limit(
 
 /// The `SELECT` items in order (E1-4.11 step 2); `joined` holds the exposed names of a query
 /// with a join. The one item of a scalar subquery needs no alias (SQN-2.5): its value has no
-/// output name, so it gets the internal name `SCALAR_SUBQUERY_VALUE`.
+/// output name, so it gets the internal name `SCALAR_SUBQUERY_VALUE`. Nor does an item of an
+/// operand of a set operation after the first (SQN-5.2), whose output names are never used: an
+/// item that is not a field reference gets the internal name `menura.column_<position>`.
 fn checked_items(
     sql: &str,
     items: Vec<SelectItem>,
@@ -260,9 +273,19 @@ fn checked_items(
 ) -> Result<Vec<CheckedItem>, Failure> {
     items
         .into_iter()
-        .map(|mut item| {
+        .enumerate()
+        .map(|(position, mut item)| {
             if context.outer.is_some() && item.alias.is_none() {
                 item.alias = Identifier::delimited(SCALAR_SUBQUERY_VALUE);
+            }
+            if !context.named
+                && item.alias.is_none()
+                && !matches!(
+                    item.expression.tree(),
+                    Ok(menura_model::expression::Expression::Reference(_))
+                )
+            {
+                item.alias = Identifier::delimited(&format!("menura.column_{}", position + 1));
             }
             let kind = item_kind(sql, &item, joined, Some(context.subqueries))?;
             let key = key(&item.expression);

@@ -55,7 +55,7 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
 /// that pass on any rejection (CS-4.4, "Errors"), and the `MIN` and `MAX` cases that arrived at
 /// 5847888, which must pass (CS-4.6), and the cases of queries without `AGG(…)`, ordinary
 /// aggregates, set operators, `DISTINCT` and window functions of 1.8.0 (SQN, issue #1002).
-const PASSING_QUERY_CASES: [&str; 76] = [
+const PASSING_QUERY_CASES: [&str; 77] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -66,6 +66,7 @@ const PASSING_QUERY_CASES: [&str; 76] = [
     "query/a09_rollup_not_average_of_averages",
     "query/a10_cte_passes_measures_through",
     "query/a11_agg_in_where_subquery",
+    "query/a12_aggregate_over_agg_values",
     "query/a13_nested_ctes_pass_measures_through",
     "query/a14_agg_in_correlated_subquery",
     "query/a15_null_measure_propagates",

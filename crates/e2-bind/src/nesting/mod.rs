@@ -23,7 +23,7 @@ mod types;
 mod virtual_metrics;
 mod windows;
 
-pub use raw::reads_ordinary_aggregates;
+pub use raw::{reads_constant_columns, reads_ordinary_aggregates};
 pub use set_operands::set_operation_types;
 pub use types::{
     HavingFilter, NestedBlock, NestedQuery, SetOperationRelation, VirtualKind, VirtualMetric,
