@@ -665,9 +665,9 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/permissions.md](contracts/permissions.md#L62) | 62 | rule | PRM-6.1 |
 | [contracts/permissions.md](contracts/permissions.md#L63) | 63 | rule | PRM-6.1a |
 | [contracts/permissions.md](contracts/permissions.md#L64) | 64 | rule | PRM-6.2 |
-| [contracts/permissions.md](contracts/permissions.md#L71) | 71 | section | PRM-7 Error codes |
-| [contracts/permissions.md](contracts/permissions.md#L87) | 87 | rule | PRM-7.1 |
-| [contracts/permissions.md](contracts/permissions.md#L89) | 89 | section | PRM-8 Cases |
+| [contracts/permissions.md](contracts/permissions.md#L73) | 73 | section | PRM-7 Error codes |
+| [contracts/permissions.md](contracts/permissions.md#L89) | 89 | rule | PRM-7.1 |
+| [contracts/permissions.md](contracts/permissions.md#L91) | 91 | section | PRM-8 Cases |
 | [contracts/query.md](contracts/query.md#L1) | 1 | section | Contract: query |
 | [contracts/query.md](contracts/query.md#L5) | 5 | section | QRY-1 Purpose and Apache Ossie status |
 | [contracts/query.md](contracts/query.md#L14) | 14 | rule | QRY-1.1 |
