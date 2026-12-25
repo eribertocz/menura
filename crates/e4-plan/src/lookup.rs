@@ -64,7 +64,7 @@ pub(crate) fn lookup(
             empty_value: empty,
         });
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Lookup {
             result: Box::new(result),
             value: Box::new(value),
@@ -73,7 +73,8 @@ pub(crate) fn lookup(
         },
         OutputSchema::new(schema),
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The keys of the mapping: each dimension the context query keeps matched with the query
@@ -197,14 +198,15 @@ fn extended<const N: usize>(
             derived: None,
         });
     }
-    Some(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(input),
             expressions,
         },
         OutputSchema::new(schema),
         origin.clone(),
-    ))
+    )
+    .ok()
 }
 
 /// The position of each component of the base that `value` computes, with its empty-input

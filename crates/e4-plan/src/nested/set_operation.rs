@@ -68,7 +68,7 @@ pub fn set_operation(
             right: Box::new(right),
         }
     };
-    Ok(PlanNode::new(node, OutputSchema::new(columns), origin))
+    PlanNode::new(node, OutputSchema::new(columns), origin).map_err(PlanError::from)
 }
 
 /// `plan` followed by a `Project` of each of its columns under the name `names` gives it, with
@@ -102,12 +102,13 @@ fn cast(
             nullable: column.nullable,
         });
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(plan.clone()),
             expressions,
         },
         OutputSchema::new(schema),
         origin.clone(),
-    ))
+    )
+    .map_err(PlanError::from)
 }

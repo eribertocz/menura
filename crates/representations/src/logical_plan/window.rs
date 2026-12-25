@@ -54,6 +54,7 @@ mod tests {
             OutputSchema::new(vec![date_column(column, true)]),
             in_model("/semantic_model/0/datasets/0"),
         )
+        .expect("a valid plan node")
     }
 
     #[test]
@@ -77,7 +78,8 @@ mod tests {
                 date_column("menura.period", false),
             ]),
             in_model("/semantic_model/0/metrics/0"),
-        );
+        )
+        .expect("a valid plan node");
         let inputs: Vec<&PlanNode> = window.inputs();
         assert_eq!(inputs.len(), 2);
         assert!(matches!(

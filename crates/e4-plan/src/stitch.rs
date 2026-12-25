@@ -57,7 +57,7 @@ pub(crate) fn stitch(branches: Vec<PlanNode>, origin: Origin) -> Result<PlanNode
     let keys = keys.ok_or_else(fail)?;
     let key_names = keys.iter().map(|key| key.name.clone()).collect();
     let schema = OutputSchema::new(keys.into_iter().chain(columns).collect());
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Stitch {
             branches,
             keys: key_names,
@@ -65,7 +65,8 @@ pub(crate) fn stitch(branches: Vec<PlanNode>, origin: Origin) -> Result<PlanNode
         },
         schema,
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The key column names and the components of the `Aggregate` that `branch` ends with.
@@ -166,6 +167,7 @@ mod tests {
             OutputSchema::new(vec![column("REGION", key_type.clone())]),
             origin(),
         )
+        .expect("a valid plan node")
     }
 
     /// The `Aggregate` keyed by `dimension_1` of type `key_type`, with one `COUNT(*)` named
@@ -196,6 +198,7 @@ mod tests {
             ]),
             origin(),
         )
+        .expect("a valid plan node")
     }
 
     fn violation(result: Result<PlanNode, PlanError>) -> InvariantViolation {

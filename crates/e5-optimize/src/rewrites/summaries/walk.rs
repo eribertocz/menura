@@ -4,6 +4,7 @@
 use menura_representations::logical_plan::{Operation, PlanNode};
 
 use super::selection::select;
+use crate::checked::rebuilt_node;
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
 use crate::record::RewriteRecord;
@@ -53,11 +54,7 @@ pub(super) fn select_in_branches(
         Operation::Lookup { .. } => return selected_lookup(node, context, records),
         _ => return None,
     };
-    Some(PlanNode::new(
-        operation,
-        node.schema().clone(),
-        node.origin().clone(),
-    ))
+    Some(rebuilt_node(node, operation))
 }
 
 /// The `Lookup` `node` with the branches of its result rows and of its context query rewritten

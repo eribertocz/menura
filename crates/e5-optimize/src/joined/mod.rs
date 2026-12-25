@@ -14,6 +14,7 @@ use menura_model::explanation::ExplanationEntry;
 use menura_representations::bound_query::BoundJoins;
 use menura_representations::logical_plan::{Operation, PlanNode, StitchColumn};
 
+use crate::checked::node;
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
 use crate::record::RewriteRecord;
@@ -141,12 +142,15 @@ fn optimized_rows(
     let mut rewrites = Rewrites::new(context, joins, shared, branches, summaries);
     rewrites.run();
     let (shared, branches, records, explanation) = rewrites.finish();
-    let Some(shared_plan) = shared.plan() else {
+    let Some(rebuilt) = shared
+        .plan()
+        .and_then(|shared_plan| rebuild_rows(rows, &branches, &shared_plan, stitch.as_ref()))
+    else {
         return rows.clone();
     };
     optimization.records.extend(records);
     optimization.explanation.extend(explanation);
-    rebuild_rows(rows, &branches, &shared_plan, stitch.as_ref())
+    rebuilt
 }
 
 /// The branches of `rows`, in branch order, with the stitch columns when there are several.
@@ -183,16 +187,20 @@ struct StitchShape {
 }
 
 /// The rows node of the rewritten plan: each branch over `shared`, stitched when several
-/// remain; one remaining branch takes the place of the `Stitch` (E5-3.4a).
+/// remain; one remaining branch takes the place of the `Stitch` (E5-3.4a). `None` when a
+/// node's schema breaks its operation's (E4-3).
 fn rebuild_rows(
     rows: &PlanNode,
     branches: &[Branch],
     shared: &PlanNode,
     stitch: Option<&StitchShape>,
-) -> PlanNode {
-    let plans: Vec<PlanNode> = branches.iter().map(|branch| branch.plan(shared)).collect();
+) -> Option<PlanNode> {
+    let plans: Vec<PlanNode> = branches
+        .iter()
+        .map(|branch| branch.plan(shared))
+        .collect::<Option<_>>()?;
     match (stitch, plans.as_slice()) {
-        (_, [only]) => only.clone(),
+        (_, [only]) => Some(only.clone()),
         (Some(stitch), _) => {
             let columns = branches
                 .iter()
@@ -213,7 +221,7 @@ fn rebuild_rows(
                         })
                 })
                 .collect();
-            PlanNode::new(
+            node(
                 Operation::Stitch {
                     branches: plans,
                     keys: stitch.keys.clone(),
@@ -223,6 +231,6 @@ fn rebuild_rows(
                 stitch.node.origin().clone(),
             )
         }
-        (None, _) => rows.clone(),
+        (None, _) => Some(rows.clone()),
     }
 }

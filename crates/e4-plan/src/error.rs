@@ -4,6 +4,7 @@
 use std::fmt;
 
 use menura_contracts::types::compiled_plan::{Diagnostic, DiagnosticLocation, InputDocument};
+use menura_representations::logical_plan::{MalformedNode, PlanShapeError};
 use menura_representations::origin::{Origin, QueryLocation};
 use menura_security::RowFilterError;
 
@@ -105,6 +106,23 @@ impl PlanError {
     }
 }
 
+impl From<MalformedNode> for PlanError {
+    /// The internal error of a plan node E4 built with a schema its operation does not define
+    /// (E4-3), at the node's origin.
+    fn from(malformed: MalformedNode) -> Self {
+        Self::Invariant {
+            violation: InvariantViolation::MalformedNode(malformed.error),
+            origin: malformed.origin,
+        }
+    }
+}
+
+/// The violation of a plan node built with a schema its operation does not define (E4-3), for a
+/// caller that locates it.
+pub(crate) fn malformed(MalformedNode { error, .. }: MalformedNode) -> InvariantViolation {
+    InvariantViolation::MalformedNode(error)
+}
+
 /// The message of `E_NAME_COLLISION` for the result name `name` (QRY-8.4).
 fn name_collision_message(name: &str) -> String {
     format!(
@@ -131,6 +149,8 @@ fn query_diagnostic(code: &str, message: &str, location: &QueryLocation) -> Diag
 /// An input that the stages before E4 never produce, or that needs a later part of E4.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum InvariantViolation {
+    /// A plan node whose schema is not the schema its operation defines (E4-3).
+    MalformedNode(PlanShapeError),
     /// The query has no branch.
     NoBranch,
     /// Two branches whose `Aggregate` keys differ, or a branch that does not end with its
@@ -191,6 +211,8 @@ pub enum InvariantViolation {
     /// A window function that reads a column its input does not have, or whose type is not
     /// known, which E2 and the typing of its block rule out (SQN-6.5).
     UntypedWindowFunction,
+    /// A relationship without a key pair, which E0 rules out (E0D-3.1).
+    KeylessRelationship,
 }
 
 impl fmt::Display for PlanError {
@@ -254,5 +276,20 @@ mod tests {
         let text = error.to_string();
         assert!(text.starts_with("E_NAME_COLLISION: "), "{text}");
         assert!(text.ends_with(" at /query/metrics/1"), "{text}");
+    }
+
+    #[test]
+    fn e4_3_a_malformed_node_is_an_internal_error_at_its_origin() {
+        let origin = Origin::Query(QueryLocation::new("/query", None));
+        let node = || MalformedNode {
+            error: PlanShapeError::TooFewInputs,
+            origin: origin.clone(),
+        };
+        let violation = InvariantViolation::MalformedNode(PlanShapeError::TooFewInputs);
+        assert_eq!(malformed(node()), violation);
+        assert_eq!(
+            PlanError::from(node()),
+            PlanError::invariant(violation, &origin)
+        );
     }
 }

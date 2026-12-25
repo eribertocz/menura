@@ -49,7 +49,7 @@ pub(super) fn virtual_dataset(relation: &VirtualRelation, plan: &PlanNode) -> Da
             mode: AccessMode::Authenticated,
             fields: Vec::new(),
         }),
-        row_policies: Vec::new(),
+        row_policies: menura_model::internal_model::RowPolicies::default(),
         populations: Vec::new(),
         summary: false,
         descriptions: Descriptions::default(),

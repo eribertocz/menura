@@ -21,6 +21,7 @@ use menura_representations::logical_plan::{
     SchemaColumn, SemiJoinOperation,
 };
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 
 use super::{big_integer, from_model, location, parse, security};
 
@@ -89,7 +90,7 @@ fn dataset(shape: &DatasetShape) -> Dataset {
         primary_key: Vec::new(),
         unique_keys: Vec::new(),
         access: None,
-        row_policies: Vec::new(),
+        row_policies: menura_model::internal_model::RowPolicies::default(),
         populations: Vec::new(),
         summary: false,
         descriptions: Descriptions::default(),
@@ -202,6 +203,7 @@ pub(crate) fn scan_typed(dataset: &str, columns: &[(&str, LogicalType)]) -> Plan
         OutputSchema::new(columns),
         from_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Scan` of `ORDERS` that projects `ORDER_ID` and `CUSTOMER_ID`.
@@ -226,6 +228,7 @@ pub(crate) fn policy(input: PlanNode, predicate: &str) -> PlanNode {
         schema,
         from_model("/semantic_model/0/datasets/0/row_policies/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `SemiJoin` of `input` along `relationship`, whose key is `key` on both sides, against
@@ -237,10 +240,10 @@ pub(crate) fn semi_join(
     related_all: PlanNode,
     related_visible: PlanNode,
 ) -> PlanNode {
-    let on = vec![JoinCondition {
+    let on = NonEmpty::one(JoinCondition {
         left: ColumnName::new(key),
         right: ColumnName::new(key),
-    }];
+    });
     semi_join_on(input, relationship, on, related_all, related_visible)
 }
 
@@ -249,7 +252,7 @@ pub(crate) fn semi_join(
 pub(crate) fn semi_join_on(
     input: PlanNode,
     relationship: &str,
-    on: Vec<JoinCondition>,
+    on: NonEmpty<JoinCondition>,
     related_all: PlanNode,
     related_visible: PlanNode,
 ) -> PlanNode {
@@ -266,6 +269,7 @@ pub(crate) fn semi_join_on(
         schema,
         from_model("/semantic_model/0/relationships/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The SQL of `plan` over the propagation model, for `query`.

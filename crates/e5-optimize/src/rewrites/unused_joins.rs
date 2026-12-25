@@ -4,6 +4,7 @@ mod replace_input;
 
 use menura_representations::logical_plan::{LookupKey, Operation, OutputSchema, PlanNode};
 
+use crate::checked::{node_or, rebuilt_node};
 use crate::column_reads::{ColumnNames, add_operation_reads};
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
@@ -228,7 +229,7 @@ fn with_branches(node: &PlanNode, branches: Vec<PlanNode>) -> PlanNode {
         keys: keys.clone(),
         columns: columns.clone(),
     };
-    PlanNode::new(operation, node.schema().clone(), node.origin().clone())
+    rebuilt_node(node, operation)
 }
 
 /// `reads` with the columns of the context query that the `Lookup` `node` reads: its value
@@ -310,7 +311,7 @@ fn without_columns(node: &PlanNode, removed: &ColumnNames) -> PlanNode {
         },
         _ => node.operation().clone(),
     };
-    PlanNode::new(operation, schema, node.origin().clone())
+    node_or(node, operation, schema, node.origin().clone())
 }
 
 /// `node` with its first input replaced by `input`. A node whose output holds the columns of
@@ -329,7 +330,7 @@ fn rebuild(node: &PlanNode, input: PlanNode) -> PlanNode {
         .is_some_and(|before| before.schema().is_shared_with(input.schema()));
     if keeps_input_columns && input_unchanged {
         let operation = replace_input(node.operation(), input);
-        return PlanNode::new(operation, node.schema().clone(), node.origin().clone());
+        return rebuilt_node(node, operation);
     }
     let operation = replace_input(node.operation(), input);
     let available: Option<ColumnNames> = match &operation {
@@ -357,7 +358,7 @@ fn rebuild(node: &PlanNode, input: PlanNode) -> PlanNode {
         ),
         None => node.schema().clone(),
     };
-    PlanNode::new(operation, schema, node.origin().clone())
+    node_or(node, operation, schema, node.origin().clone())
 }
 
 /// The names of the columns of `nodes`.

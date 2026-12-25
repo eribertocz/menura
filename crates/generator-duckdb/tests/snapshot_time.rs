@@ -133,14 +133,12 @@ fn sql_of(rule: Rule) -> String {
     columns.push(column("CUSTOMER_ID", big_integer(), true));
     columns.push(column("BALANCE", decimal(38, 2), true));
     dimensions.push("CUSTOMER_ID");
-    let plan = PlanNode::new(
-        Operation::Snapshot {
-            input: Box::new(population_scan("BALANCES", &balance_fields(rule))),
-            rule: snapshot_rule(rule),
-        },
-        OutputSchema::new(columns),
-        from_model("/semantic_model/0/metrics/0"),
-    );
+    let schema = OutputSchema::new(columns);
+    let origin = from_model("/semantic_model/0/metrics/0");
+    let input = Box::new(population_scan("BALANCES", &balance_fields(rule)));
+    let rule = snapshot_rule(rule);
+    let plan = PlanNode::new(Operation::Snapshot { input, rule }, schema, origin)
+        .expect("a valid plan node");
     generate_billing(&plan, &query(&dimensions, &["BALANCE"]))
         .expect("SQL")
         .sql

@@ -84,14 +84,15 @@ fn renamed(scan: &PlanNode, read: NestedRead<'_>) -> Result<PlanNode, PlanError>
             ..source.clone()
         });
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(read.plan.clone()),
             expressions,
         },
         OutputSchema::new(columns),
         scan.origin().clone(),
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The position among `fields` of the field a `Scan` column named `column` reads: the column
@@ -142,14 +143,15 @@ fn with_empty_value(
         });
     }
     let origin = join.origin().clone();
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(join),
             expressions,
         },
         OutputSchema::new(columns),
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The empty-input value of the value of the scalar subquery of `read`: that of the
@@ -212,6 +214,7 @@ mod tests {
             }]),
             Origin::Query(QueryLocation::new("/query", None)),
         )
+        .expect("a valid plan node")
     }
 
     fn zero() -> Literal {

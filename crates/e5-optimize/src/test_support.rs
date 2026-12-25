@@ -48,7 +48,7 @@ pub(crate) fn dataset(name: &str, source: &str) -> Dataset {
         primary_key: Vec::new(),
         unique_keys: Vec::new(),
         access: None,
-        row_policies: Vec::new(),
+        row_policies: menura_model::internal_model::RowPolicies::default(),
         populations: Vec::new(),
         summary: false,
         descriptions: Descriptions::default(),
@@ -151,7 +151,8 @@ pub(crate) fn filtered_scan() -> PlanNode {
         },
         schema.clone(),
         origin.clone(),
-    );
+    )
+    .expect("a valid plan node");
     PlanNode::new(
         Operation::Filter {
             input: Box::new(scan),
@@ -160,4 +161,5 @@ pub(crate) fn filtered_scan() -> PlanNode {
         schema,
         origin,
     )
+    .expect("a valid plan node")
 }

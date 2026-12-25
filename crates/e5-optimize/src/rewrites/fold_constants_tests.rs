@@ -5,10 +5,11 @@ use menura_model::expression::{
 };
 use menura_model::internal_model::{NormalizedName, SourceLocation};
 use menura_representations::logical_plan::{
-    AggregateComponent, JoinCondition, JoinKind, NamedExpression, Operation, PlanNode, PolicyNames,
-    RowPolicyOperation, SemiJoinOperation, StitchColumn,
+    AggregateComponent, JoinCondition, JoinKind, NamedExpression, Operation, OutputSchema,
+    PlanNode, PolicyNames, RowPolicyOperation, SchemaColumn, SemiJoinOperation, StitchColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::{Origin, QueryLocation};
 
 use super::rewrite;
@@ -28,6 +29,23 @@ fn model_origin() -> Origin {
 /// `node` with the schema of `filtered_scan` and model origin.
 fn node(operation: Operation) -> PlanNode {
     PlanNode::new(operation, filtered_scan().schema().clone(), model_origin())
+        .expect("a valid plan node")
+}
+
+/// `node` with columns `names`, each of the type of the column of `filtered_scan`, and model
+/// origin.
+fn named(operation: Operation, names: &[&str]) -> PlanNode {
+    let column = filtered_scan().schema().columns().to_vec();
+    let columns = names
+        .iter()
+        .flat_map(|name| {
+            column.iter().map(|column| SchemaColumn {
+                name: ColumnName::new(name),
+                ..column.clone()
+            })
+        })
+        .collect();
+    PlanNode::new(operation, OutputSchema::new(columns), model_origin()).expect("a valid plan node")
 }
 
 fn boolean(value: bool) -> Expression {
@@ -57,11 +75,11 @@ fn policy(dataset: &str, granted: bool) -> PlanNode {
     )))
 }
 
-fn key_condition() -> Vec<JoinCondition> {
-    vec![JoinCondition {
+fn key_condition() -> NonEmpty<JoinCondition> {
+    NonEmpty::one(JoinCondition {
         left: ColumnName::new("CUSTOMER_ID"),
         right: ColumnName::new("CUSTOMER_ID"),
-    }]
+    })
 }
 
 /// The propagation `SemiJoin` of `input` towards `CUSTOMERS`.
@@ -92,7 +110,7 @@ fn deduplicate(input: PlanNode) -> PlanNode {
     node(Operation::Deduplicate {
         input: Box::new(input),
         group: Vec::new(),
-        identity: vec![ColumnName::new("menura.row")],
+        identity: NonEmpty::one(ColumnName::new("menura.row")),
     })
 }
 
@@ -106,16 +124,24 @@ fn aggregate(input: PlanNode, keyed: bool) -> PlanNode {
         }),
         derived: None,
     };
-    node(Operation::Aggregate {
-        input: Box::new(input),
-        keys: if keyed { vec![key] } else { Vec::new() },
-        components: vec![AggregateComponent {
-            name: ColumnName::new("ROWS"),
-            call: AggregateCall::CountRows,
-            filter: None,
-            recomposition: None,
-        }],
-    })
+    let names: &[&str] = if keyed {
+        &["CUSTOMER_ID", "ROWS"]
+    } else {
+        &["ROWS"]
+    };
+    named(
+        Operation::Aggregate {
+            input: Box::new(input),
+            keys: if keyed { vec![key] } else { Vec::new() },
+            components: vec![AggregateComponent {
+                name: ColumnName::new("ROWS"),
+                call: AggregateCall::CountRows,
+                filter: None,
+                recomposition: None,
+            }],
+        },
+        names,
+    )
 }
 
 /// A branch over `ORDERS` joined to `CUSTOMERS`, with the home grant `home` and the joined
@@ -138,22 +164,28 @@ fn folded_branch(keyed: bool) -> PlanNode {
 }
 
 fn project(input: PlanNode) -> PlanNode {
-    node(Operation::Project {
-        input: Box::new(input),
-        expressions: Vec::new(),
-    })
+    named(
+        Operation::Project {
+            input: Box::new(input),
+            expressions: Vec::new(),
+        },
+        &[],
+    )
 }
 
 fn stitch(branches: Vec<PlanNode>) -> PlanNode {
-    node(Operation::Stitch {
-        branches,
-        keys: Vec::new(),
-        columns: vec![StitchColumn {
-            name: ColumnName::new("ROWS"),
-            branch: 0,
-            empty_value: None,
-        }],
-    })
+    named(
+        Operation::Stitch {
+            branches,
+            keys: Vec::new(),
+            columns: vec![StitchColumn {
+                name: ColumnName::new("ROWS"),
+                branch: 0,
+                empty_value: None,
+            }],
+        },
+        &["ROWS"],
+    )
 }
 
 fn applied(steps: Vec<usize>) -> RewriteRecord {
@@ -227,7 +259,8 @@ fn e5_3_6_a_false_query_filter_is_not_a_row_policy() {
         },
         filtered_scan().schema().clone(),
         Origin::Query(QueryLocation::new("/query/filters/0", None)),
-    );
+    )
+    .expect("a valid plan node");
     let plan = aggregate(query_filter, true);
 
     let (rewritten, records) = run(&plan);

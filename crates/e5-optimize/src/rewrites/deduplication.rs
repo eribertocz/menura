@@ -5,6 +5,8 @@ use menura_model::internal_model::{CheckKind, InternalModel, NormalizedName};
 use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode};
 use menura_representations::names::ColumnName;
 
+use crate::checked::node_or;
+use crate::checked::rebuilt_node;
 use crate::context::RewriteContext;
 use crate::plan_inputs::{input_mut, rewritable_inputs};
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
@@ -56,11 +58,7 @@ fn rewrite_node(
             *slot = rewritten;
         }
     }
-    Some(PlanNode::new(
-        operation,
-        node.schema().clone(),
-        node.origin().clone(),
-    ))
+    Some(rebuilt_node(node, operation))
 }
 
 /// Records whether the `Deduplicate` at `path`, over `input` with the row identity columns
@@ -219,5 +217,10 @@ fn without_identity(node: &PlanNode, identity: &[ColumnName]) -> PlanNode {
         }
         other => other.clone(),
     };
-    PlanNode::new(operation, OutputSchema::new(columns), node.origin().clone())
+    node_or(
+        node,
+        operation,
+        OutputSchema::new(columns),
+        node.origin().clone(),
+    )
 }

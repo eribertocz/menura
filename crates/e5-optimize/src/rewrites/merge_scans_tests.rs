@@ -11,6 +11,7 @@ use menura_representations::logical_plan::{
     WindowPeriods,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use super::rewrite;
@@ -45,7 +46,7 @@ fn schema(names: &[&str]) -> OutputSchema {
 }
 
 fn node(operation: Operation, names: &[&str]) -> PlanNode {
-    PlanNode::new(operation, schema(names), origin())
+    PlanNode::new(operation, schema(names), origin()).expect("a valid plan node")
 }
 
 fn reference(name: &str) -> Expression {
@@ -56,35 +57,42 @@ fn reference(name: &str) -> Expression {
 }
 
 fn scan(dataset: &str) -> PlanNode {
+    scan_of(dataset, &["CUSTOMER_ID", "REGION"])
+}
+
+/// The `Scan` of `dataset` with the columns `names`.
+fn scan_of(dataset: &str, names: &[&str]) -> PlanNode {
     let operation = Operation::Scan {
         dataset: NormalizedName::new(dataset),
         row_identity: None,
     };
-    node(operation, &["CUSTOMER_ID", "REGION"])
+    node(operation, names)
 }
 
 fn filter(input: PlanNode, value: bool) -> PlanNode {
-    let operation = Operation::Filter {
-        input: Box::new(input),
-        predicate: Expression::Literal(Literal::Boolean(value)),
-    };
-    node(operation, &["CUSTOMER_ID", "REGION"])
+    let predicate = Expression::Literal(Literal::Boolean(value));
+    PlanNode::filter(input, predicate, origin())
 }
 
 fn join(left: PlanNode) -> PlanNode {
+    left_join(left, scan("CUSTOMERS"), &["CUSTOMER_ID", "REGION"])
+}
+
+/// The `left` `Join` of `left` and `right` on `CUSTOMER_ID`, with the columns `names`.
+fn left_join(left: PlanNode, right: PlanNode, names: &[&str]) -> PlanNode {
     let operation = Operation::Join {
         left: Box::new(left),
-        right: Box::new(scan("CUSTOMERS")),
+        right: Box::new(right),
         relationship: NormalizedName::new(RELATIONSHIP),
         kind: JoinKind::Left,
-        on: vec![JoinCondition {
+        on: NonEmpty::one(JoinCondition {
             left: ColumnName::new("CUSTOMER_ID"),
             right: ColumnName::new("C.CUSTOMER_ID"),
-        }],
+        }),
         temporal: None,
         right_prefix: ColumnPrefix::new("C."),
     };
-    node(operation, &["CUSTOMER_ID", "REGION"])
+    node(operation, names)
 }
 
 fn population() -> PlanNode {
@@ -438,22 +446,12 @@ fn e5_3_4_a_plan_without_stitch_is_unchanged_and_records_nothing() {
 /// The home `Scan` of `ORDERS` that projects `columns`, under a row-policy `Filter` and a
 /// `Join` whose right columns follow.
 fn projecting(columns: &[&str]) -> PlanNode {
-    let operation = Operation::Scan {
-        dataset: NormalizedName::new("ORDERS"),
-        row_identity: None,
-    };
-    let scan = node(operation, columns);
-    let filter = node(
-        Operation::Filter {
-            input: Box::new(scan),
-            predicate: Expression::Literal(Literal::Boolean(true)),
-        },
-        columns,
-    );
-    let joined = join(filter);
+    let scan = scan_of("ORDERS", columns);
+    let filter = PlanNode::filter(scan, Expression::Literal(Literal::Boolean(true)), origin());
+    let right = scan_of("CUSTOMERS", &["C.CUSTOMER_ID", "C.REGION"]);
     let mut names = columns.to_vec();
     names.extend(["C.CUSTOMER_ID", "C.REGION"]);
-    PlanNode::new(joined.operation().clone(), schema(&names), origin())
+    left_join(filter, right, &names)
 }
 
 #[test]

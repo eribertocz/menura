@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+mod checked;
 mod column_reads;
 mod context;
 mod evidence;

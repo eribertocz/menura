@@ -53,7 +53,7 @@ pub(super) fn temporal_orphans_sql(
     };
     let mut version_columns = to_keys.clone();
     version_columns.extend(bounds.iter().cloned());
-    let versions = scan(&parts.to.name, &version_columns, &origin);
+    let versions = scan(&parts.to.name, &version_columns, &origin)?;
     let check = TemporalOrphansCheck {
         rows: &rows,
         versions: &versions,
@@ -99,7 +99,7 @@ fn from_rows(
     let mut read = from_keys.clone();
     read.push(time.clone());
     let rows = filter(
-        scan(&parts.from.name, &read, origin),
+        scan(&parts.from.name, &read, origin)?,
         all_not_null(&read)?,
         origin,
     );

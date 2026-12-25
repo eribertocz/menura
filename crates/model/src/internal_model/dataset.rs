@@ -4,7 +4,7 @@ use menura_contracts::types::common::Grain;
 
 use super::common::{Descriptions, DiagnosticCode, NormalizedName, SourceLocation, TypedValue};
 use super::metric::Metric;
-use super::security::{DatasetAccess, RowPolicy};
+use super::security::{DatasetAccess, RowPolicies};
 use super::validity::{OpenEnd, ValidToBound};
 use crate::expression::Expression;
 
@@ -26,7 +26,7 @@ pub struct Dataset {
     /// Its access, with its field access (SCY-3); `None` when it is inaccessible (SCY-3.0).
     pub access: Option<DatasetAccess>,
     /// Its row policies (SCY-4), ordered by name.
-    pub row_policies: Vec<RowPolicy>,
+    pub row_policies: RowPolicies,
     /// Its populations (POP-2), ordered by name.
     pub populations: Vec<Population>,
     /// Whether it is a summary (extension summaries).

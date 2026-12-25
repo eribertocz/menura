@@ -3,6 +3,7 @@
 
 mod coverage;
 mod items;
+mod keeping_nodes;
 mod lookup;
 mod operation;
 mod policy_nodes;
@@ -15,6 +16,9 @@ mod pruning_tests;
 mod rank;
 mod schema;
 mod set_operation;
+mod shape;
+#[cfg(test)]
+mod shape_tests;
 mod shared_steps;
 mod shift;
 mod snapshot;
@@ -42,6 +46,7 @@ pub use pruning::CarriedColumns;
 pub use rank::RankColumn;
 pub use schema::{OutputSchema, SchemaColumn};
 pub use set_operation::SetOperator;
+pub use shape::{MalformedNode, PlanShapeError};
 pub use shift::{PeriodShift, ShiftedRange};
 pub use snapshot::{SnapshotMissing, SnapshotOver, SnapshotRule, TimeSnapshot, UnitKey};
 pub use to_date::{ToDateGrains, ToDateRange};
@@ -60,14 +65,41 @@ pub struct PlanNode {
 }
 
 impl PlanNode {
-    /// The node that performs `operation`, produces `schema` and comes from `origin`.
-    #[must_use]
-    pub fn new(operation: Operation, schema: OutputSchema, origin: Origin) -> Self {
-        Self {
+    /// The node that performs `operation`, produces `schema` and comes from `origin`, once
+    /// `schema` is checked against the schema `operation` defines (E4-3): the columns of its
+    /// input for a node that keeps them, columns of its inputs in order for a join, and the
+    /// names its items give for the others.
+    ///
+    /// # Errors
+    ///
+    /// [`MalformedNode`], with the [`PlanShapeError`] `schema` breaks and `origin`.
+    pub fn new(
+        operation: Operation,
+        schema: OutputSchema,
+        origin: Origin,
+    ) -> Result<Self, MalformedNode> {
+        if let Err(error) = shape::check(&operation, &schema) {
+            return Err(MalformedNode { error, origin });
+        }
+        Ok(Self {
             operation,
             schema,
             origin,
-        }
+        })
+    }
+
+    /// This node over the inputs of `operation`, an operation of the same kind with new inputs,
+    /// as a rewrite builds it: its schema derived again from them where the operation defines
+    /// it from its inputs (the input's schema for a node that keeps it; the input's columns,
+    /// then this node's own added columns, for `ToDate`, `Window`, `Rank`, `WindowFunctions`
+    /// and `Lookup`), this node's schema otherwise, and its origin.
+    ///
+    /// # Errors
+    ///
+    /// [`MalformedNode`] when the schema breaks the operation's over the new inputs.
+    pub fn with_operation(&self, operation: Operation) -> Result<Self, MalformedNode> {
+        let schema = shape::rederived(self, &operation);
+        Self::new(operation, schema, self.origin.clone())
     }
 
     /// What the node does, with its inputs.

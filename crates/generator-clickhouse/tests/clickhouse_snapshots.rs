@@ -92,7 +92,8 @@ fn sql_with(
             column("BALANCE", decimal(38, 2), true),
         ]),
         from_model("/semantic_model/0/metrics/0"),
-    );
+    )
+    .expect("a valid plan node");
     generate_billing(&plan, &query(&["BRANCH", "CUSTOMER_ID"], &["BALANCE"]))
         .expect("SQL")
         .sql

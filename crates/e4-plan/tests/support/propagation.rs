@@ -101,7 +101,7 @@ pub(crate) fn warehouses() -> Dataset {
 
 /// `dataset` with `policies`.
 pub(crate) fn with_policies(mut dataset: Dataset, policies: Vec<RowPolicy>) -> Dataset {
-    dataset.row_policies = policies;
+    dataset.row_policies = menura_model::internal_model::RowPolicies::new(policies);
     dataset
 }
 

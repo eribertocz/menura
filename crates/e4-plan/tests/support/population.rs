@@ -106,6 +106,7 @@ pub(crate) fn periods() -> PlanNode {
         OutputSchema::new(vec![column("PERIOD_START", LogicalType::Date, false)]),
         Origin::Model(located("/semantic_model/0/datasets/0")),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Population` node of `population_name` for a query on `ORDERS`, without

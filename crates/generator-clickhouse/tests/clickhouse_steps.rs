@@ -41,6 +41,7 @@ fn ranked_query() -> BoundQuery {
 }
 
 /// `Rank` of `input` by `ORDER_COUNT`, descending, with `method`, adding `ORDER_RANK`.
+#[cfg(test)]
 fn ranked(input: PlanNode, method: RankMethod) -> PlanNode {
     let mut columns = input.schema().columns().to_vec();
     columns.push(column(
@@ -68,6 +69,7 @@ fn ranked(input: PlanNode, method: RankMethod) -> PlanNode {
         OutputSchema::new(columns),
         from_query("/query/rankings/0"),
     )
+    .expect("a valid plan node")
 }
 
 #[test]

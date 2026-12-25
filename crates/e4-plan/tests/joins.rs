@@ -247,7 +247,12 @@ fn e4_3_1_e4_4_0a_the_plan_scans_the_home_dataset_first() {
 #[test]
 fn e4_4_0b_the_home_row_policy_filters_the_home_scan_before_the_joins() {
     let mut home = sales_orders();
-    home.row_policies = vec![policy("open_orders", "orders.status = 'open'", None, None)];
+    home.row_policies = menura_model::internal_model::RowPolicies::new(vec![policy(
+        "open_orders",
+        "orders.status = 'open'",
+        None,
+        None,
+    )]);
     let plan = build_plan(
         &joined_branches(
             1,

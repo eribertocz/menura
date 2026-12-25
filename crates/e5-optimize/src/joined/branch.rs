@@ -6,15 +6,17 @@ use menura_representations::logical_plan::{
     AggregateComponent, NamedExpression, Operation, OutputSchema, PlanNode, SchemaColumn,
 };
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use super::special::{BranchInput, Special, branch_input};
+use crate::checked::node;
 
 /// The `Deduplicate` of a branch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Deduplication {
     pub(super) group: Vec<Expression>,
-    pub(super) identity: Vec<ColumnName>,
+    pub(super) identity: NonEmpty<ColumnName>,
     pub(super) origin: Origin,
 }
 
@@ -91,34 +93,28 @@ impl Branch {
 
     /// The plan of the branch over `shared`, the rewritten joined rows, or over its own rows
     /// when it reads a summary (SQJ-7.8): its `Deduplicate` when it keeps one, then its
-    /// `Aggregate`; over no row when it is folded (E5-3.6).
-    pub(crate) fn plan(&self, shared: &PlanNode) -> PlanNode {
+    /// `Aggregate`; over no row when it is folded (E5-3.6). `None` when a node's schema breaks
+    /// its operation's (E4-3), so that the rewrite is not applied.
+    pub(crate) fn plan(&self, shared: &PlanNode) -> Option<PlanNode> {
         let shared = self.rows.as_ref().unwrap_or(shared);
         if let Some(special) = &self.special {
-            return if self.folded {
+            return Some(if self.folded {
                 special.folded(shared)
             } else {
                 special.plan(shared, self.deduplication.as_ref())
-            };
+            });
         }
-        let schema = shared.schema().clone();
         let input = if self.folded {
-            PlanNode::new(
-                Operation::Filter {
-                    input: Box::new(shared.clone()),
-                    predicate: Expression::Literal(Literal::Boolean(false)),
-                },
-                schema,
+            PlanNode::filter(
+                shared.clone(),
+                Expression::Literal(Literal::Boolean(false)),
                 self.origin.clone(),
             )
         } else if let Some(deduplication) = &self.deduplication {
-            PlanNode::new(
-                Operation::Deduplicate {
-                    input: Box::new(shared.clone()),
-                    group: deduplication.group.clone(),
-                    identity: deduplication.identity.clone(),
-                },
-                schema,
+            PlanNode::deduplicate(
+                shared.clone(),
+                deduplication.group.clone(),
+                deduplication.identity.clone(),
                 deduplication.origin.clone(),
             )
         } else {
@@ -126,7 +122,7 @@ impl Branch {
         };
         let mut columns = self.key_columns.clone();
         columns.extend(self.components.iter().map(|(_, column)| column.clone()));
-        PlanNode::new(
+        node(
             Operation::Aggregate {
                 input: Box::new(input),
                 keys: self.keys.clone(),

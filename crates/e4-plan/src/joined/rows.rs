@@ -258,7 +258,7 @@ impl JoinedRows<'_> {
             Some(prefix) => {
                 let scanned = instance_scan(dataset, prefix, &reads, catalog)?;
                 match identity {
-                    Some(identity) => with_identity(scanned, identity),
+                    Some(identity) => with_identity(scanned, identity)?,
                     None => scanned,
                 }
             }
@@ -305,7 +305,7 @@ impl JoinedRows<'_> {
             .get(index)
             .map(|followed| followed.relationships.clone())
             .unwrap_or_default();
-        Ok(PlanNode::new(
+        PlanNode::new(
             Operation::RelationJoin {
                 left: Box::new(left),
                 right: Box::new(right),
@@ -317,6 +317,7 @@ impl JoinedRows<'_> {
             },
             OutputSchema::new(columns),
             Origin::Query(join.origin.clone()),
-        ))
+        )
+        .map_err(PlanError::from)
     }
 }

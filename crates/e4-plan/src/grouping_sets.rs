@@ -123,7 +123,7 @@ pub fn grouping_sets_plan(
     let node = if projects.len() == 1 {
         projects.pop().ok_or_else(|| invariant(&origin))?
     } else {
-        concatenate(projects, origin)
+        concatenate(projects, origin)?
     };
     order_and_limit(query, node)
 }
@@ -142,7 +142,11 @@ fn query_origin(query: &BoundQuery) -> QueryLocation {
 
 /// The `Concatenate` of `projects`, whose columns have the same names and types: each column
 /// nullable when it is nullable in one input (SQG-6.1).
-fn concatenate(projects: Vec<PlanNode>, origin: Origin) -> PlanNode {
+///
+/// # Errors
+///
+/// An internal error when there are fewer than two `projects`, or their columns differ (E4-3).
+fn concatenate(projects: Vec<PlanNode>, origin: Origin) -> Result<PlanNode, PlanError> {
     let mut columns: Vec<SchemaColumn> = projects
         .first()
         .map(|first| first.schema().columns().to_vec())
@@ -157,6 +161,7 @@ fn concatenate(projects: Vec<PlanNode>, origin: Origin) -> PlanNode {
         OutputSchema::new(columns),
         origin,
     )
+    .map_err(PlanError::from)
 }
 
 /// The column of each output of `query` in the plan of a set it is a key of, for each
@@ -213,14 +218,15 @@ fn set_project(
         });
         columns.push(schema_column);
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(input.clone()),
             expressions,
         },
         OutputSchema::new(columns),
         origin.clone(),
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The column `name` that reads the output at `index` of `input`, with its type.

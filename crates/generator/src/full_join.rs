@@ -21,9 +21,6 @@ impl<'input> StepWriter<'input> {
         on: &'input [JoinCondition],
         right_prefix: &'input ColumnPrefix,
     ) -> Result<SelectBody, GenerateError> {
-        if on.is_empty() {
-            return Err(error(InvariantViolation::JoinWithoutKeys, node));
-        }
         let left_step = self.write(left)?;
         let right_step = self.write(right)?;
         self.parameters.start_node(node.origin());

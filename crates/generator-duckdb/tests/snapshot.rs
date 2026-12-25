@@ -34,6 +34,7 @@ fn stock_rule(aggregation: SnapshotAggregation, nulls: NullHandling) -> Snapshot
     }
 }
 
+#[cfg(test)]
 fn stock_snapshot(rule: SnapshotRule) -> PlanNode {
     PlanNode::new(
         Operation::Snapshot {
@@ -47,6 +48,7 @@ fn stock_snapshot(rule: SnapshotRule) -> PlanNode {
         ]),
         from_model("/semantic_model/0/metrics/0"),
     )
+    .expect("a valid plan node")
 }
 
 #[cfg(test)]

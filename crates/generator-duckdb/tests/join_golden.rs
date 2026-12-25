@@ -8,7 +8,8 @@ mod support;
 
 use menura_contracts::types::common::LogicalType;
 use menura_generator_duckdb::InvariantViolation;
-use menura_representations::logical_plan::PlanNode;
+use menura_representations::logical_plan::{JoinCondition, PlanNode};
+use menura_representations::non_empty::NonEmpty;
 use support::{
     ROW_IDENTITY, aggregate, assert_golden, big_integer, column, component, decimal, deduplicate,
     generate, generate_all, home_scan, home_scan_with_identity, join_of, joined_scan, left_join,
@@ -184,16 +185,8 @@ fn e6_4_13_keys_without_a_common_type_are_an_error() {
 }
 
 #[test]
-fn e6_4_12_a_join_without_keys_is_an_error() {
-    let plan = left_join(
-        home_scan("ORDERS", &["QUANTITY"]),
-        joined_scan("STAGED", STAGED, &["REGION"]),
-        "ORDERS_STAGED",
-        &[],
-    );
-    let names = ["QUANTITY", "ORDERS_STAGED.REGION"];
-    let error = generate(&plan, &query(&names, &[])).expect_err("no keys");
-    assert_eq!(error.violation(), Some(InvariantViolation::JoinWithoutKeys));
+fn e6_4_12_a_join_without_keys_cannot_be_built() {
+    assert_eq!(NonEmpty::<JoinCondition>::new(Vec::new()), None);
 }
 
 #[test]
@@ -210,6 +203,8 @@ fn e6_4_12_a_joined_scan_column_outside_its_instance_is_an_error() {
 }
 
 /// The `STAGED` instance `orders_staged` with a column `REGION` that lacks its prefix.
+/// `cfg(test)` marks it as test code, where `expect` is allowed (clippy.toml).
+#[cfg(test)]
 fn joined_with_bare_column() -> PlanNode {
     let scan = joined_scan("STAGED", STAGED, &["QUANTITY"]);
     let mut columns = scan.schema().columns().to_vec();
@@ -219,4 +214,5 @@ fn joined_with_bare_column() -> PlanNode {
         menura_representations::logical_plan::OutputSchema::new(columns),
         scan.origin().clone(),
     )
+    .expect("a valid plan node")
 }

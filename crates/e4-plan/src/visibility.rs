@@ -15,7 +15,7 @@ use menura_contracts::types::catalog::CatalogSchemaDocument;
 use menura_model::internal_model::{
     Dataset, GraphEdge, InternalModel, NormalizedName, Relationship,
 };
-use menura_representations::logical_plan::{Operation, PlanNode, RowPolicyOperation};
+use menura_representations::logical_plan::{PlanNode, RowPolicyOperation};
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
@@ -194,15 +194,8 @@ impl<'plan> Visibility<'plan> {
             let predicate = over_scan(&own.filter, None)
                 .and_then(|predicate| prefixed(&predicate, prefix))
                 .map_err(|violation| PlanError::invariant(violation, &origin))?;
-            let schema = node.schema().clone();
-            node = PlanNode::new(
-                Operation::RowPolicy(RowPolicyOperation::new(
-                    node,
-                    dataset.name.clone(),
-                    own.names.clone(),
-                    predicate,
-                )),
-                schema,
+            node = PlanNode::row_policy(
+                RowPolicyOperation::new(node, dataset.name.clone(), own.names.clone(), predicate),
                 origin,
             );
         }
@@ -327,7 +320,8 @@ impl<'plan> Visibility<'plan> {
             .leaving(&edge.from);
         let origin = Origin::Model(relationship.location.clone());
         let related = self.related_dataset(edge, &origin)?;
-        let on = key_pairs(&relationship, dataset, related, building.prefix);
+        let on = key_pairs(&relationship, dataset, related, building.prefix)
+            .map_err(|violation| PlanError::invariant(violation, &origin))?;
         let placed = self.placed(&relationship, building.prefix, &origin)?;
         let related_chain = self
             .graph

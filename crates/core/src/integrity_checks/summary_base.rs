@@ -19,7 +19,7 @@ use menura_representations::origin::Origin;
 
 use super::field_references::over_columns;
 use super::key_columns::STAGE;
-use super::plan_nodes::{project, reference};
+use super::plan_nodes::{malformed, project, reference};
 use super::typed_columns::typed_column;
 use crate::compile::InternalError;
 
@@ -148,7 +148,8 @@ pub(super) fn base_aggregate(parts: &SummaryParts<'_>) -> Result<PlanNode, Inter
         },
         scan.schema().clone(),
         origin.clone(),
-    );
+    )
+    .map_err(malformed)?;
     aggregate(in_range, &keys, &components, &origin)
 }
 
@@ -208,7 +209,7 @@ fn aggregate(
             recomposition: None,
         });
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Aggregate {
             input: Box::new(input),
             keys: named_keys,
@@ -216,7 +217,8 @@ fn aggregate(
         },
         OutputSchema::new(schema),
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }
 
 /// The key of `dimension`: its `base` field, truncated to its `grain` when it has one (E6-5.2).
@@ -267,14 +269,15 @@ fn base_scan(
             field_column(parts.summary, field)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Scan {
             dataset: parts.base.name.clone(),
             row_identity: None,
         },
         OutputSchema::new(schema),
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }
 
 /// The `Scan` column of `field`: its normalized name, type and nullability (E0H-2.2).

@@ -48,14 +48,13 @@ impl<'model> RowAccess<'model> {
 /// The row access of `dataset` for the user of `context` (E4-6.13), or `None` when the dataset
 /// has no policy.
 ///
-/// The policies are read in CON-5 order of their names (E4-6.9), the order E0.h stores
-/// `dataset.row_policies` in (E0H-1.4). The policies the user is exempt from are dropped
-/// (E4-6.3); `R` is the AND of the remaining policies without `roles`, TRUE if none; `G` is
-/// the OR of the remaining policies that grant one of the user's roles, TRUE when the dataset
-/// has no role-scoped policy or the user is exempt from all of them, and the constant FALSE
-/// when none grants (E4-6.4). Conditions keep `USER_ATTRIBUTE('name')`: values reach SQL only
-/// as bound parameters (SEC-3.5), so an empty list stays `x IN (USER_ATTRIBUTE('a'))`
-/// (E4-6.9a).
+/// The policies are read in CON-5 order of their names (E4-6.9), the order the row policies of
+/// every dataset are held in, since they are sorted when built (E0H-1.4). The policies the user is
+/// exempt from are dropped (E4-6.3); `R` is the AND of the remaining policies without `roles`, TRUE
+/// if none; `G` is the OR of the remaining policies that grant one of the user's roles, TRUE when
+/// the dataset has no role-scoped policy or the user is exempt from all of them, and the constant
+/// FALSE when none grants (E4-6.4). Conditions keep `USER_ATTRIBUTE('name')`: values reach SQL only
+/// as bound parameters (SEC-3.5), so an empty list stays `x IN (USER_ATTRIBUTE('a'))` (E4-6.9a).
 ///
 /// # Errors
 ///
@@ -71,10 +70,9 @@ pub fn row_access<'model>(
         return Ok(None);
     }
     let user_roles = context.roles();
-    let mut by_name: Vec<&RowPolicy> = dataset.row_policies.iter().collect();
-    by_name.sort_by(|left, right| left.name.cmp(&right.name));
-    let remaining: Vec<&RowPolicy> = by_name
-        .into_iter()
+    let remaining: Vec<&RowPolicy> = dataset
+        .row_policies
+        .iter()
         .filter(|policy| !holds_any(user_roles, policy.exempt_roles.as_deref()))
         .collect();
     let applicable: Vec<&RowPolicy> = remaining

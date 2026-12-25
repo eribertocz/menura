@@ -9,10 +9,13 @@
 mod support;
 
 use menura_contracts::types::common::Grain;
+use menura_contracts::types::common::LogicalType;
 use menura_e4_plan::explanation;
 use menura_model::explanation::ExplanationEntry;
 use menura_representations::bound_query::BoundQueryParts;
-use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode};
+use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode, SchemaColumn};
+use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 use menura_representations::paths::{
     Branch, BranchKind, Branches, ComponentKey, ElementPath, JoinStep, JoinTree, QueryElement,
@@ -40,20 +43,33 @@ fn node(operation: Operation) -> PlanNode {
         OutputSchema::new(Vec::new()),
         Origin::Model(located("/semantic_model/0/datasets/0")),
     )
+    .expect("a valid plan node")
 }
 
-/// A `Deduplicate` over `input`, with no group and no identity.
+/// A node of `operation` with one date column, `PERIOD`, located at the first dataset.
+fn period_node(operation: Operation) -> PlanNode {
+    PlanNode::new(
+        operation,
+        OutputSchema::new(vec![SchemaColumn {
+            name: ColumnName::new("PERIOD"),
+            logical_type: LogicalType::Date,
+            nullable: false,
+        }]),
+        Origin::Model(located("/semantic_model/0/datasets/0")),
+    )
+    .expect("a valid plan node")
+}
+
+/// A `Deduplicate` over `input`, with no group and the identity `PERIOD`.
 fn deduplicate(input: PlanNode) -> PlanNode {
-    node(Operation::Deduplicate {
-        input: Box::new(input),
-        group: Vec::new(),
-        identity: Vec::new(),
-    })
+    let origin = input.origin().clone();
+    let identity = NonEmpty::one(ColumnName::new("PERIOD"));
+    PlanNode::deduplicate(input, Vec::new(), identity, origin)
 }
 
 #[test]
 fn e4_6_13_a_deduplicate_without_a_home_scan_has_no_deduplication_entry() {
-    let periods = node(Operation::Periods {
+    let periods = period_node(Operation::Periods {
         from: date(2026, 1, 1),
         to: date(2026, 1, 31),
         grain: Grain::Month,

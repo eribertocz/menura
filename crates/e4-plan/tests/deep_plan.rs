@@ -76,7 +76,7 @@ fn deep_chain_model() -> InternalModel {
     let mut datasets = vec![home_orders()];
     datasets.extend((1..=CHAIN_DATASETS).map(link));
     if let Some(last) = datasets.last_mut() {
-        last.row_policies = vec![region_policy()];
+        last.row_policies = menura_model::internal_model::RowPolicies::new(vec![region_policy()]);
     }
     // The model looks datasets up by name in order.
     datasets.sort_by(|left, right| left.name.cmp(&right.name));

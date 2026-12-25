@@ -13,11 +13,14 @@ use menura_generator_duckdb::{GenerateError, GeneratedSql, InvariantViolation};
 use std::sync::Arc;
 
 use menura_model::internal_model::NormalizedName;
-use menura_representations::logical_plan::{JoinCondition, Operation, PlanNode, SemiJoinOperation};
+use menura_representations::logical_plan::{
+    JoinCondition, Operation, PlanNode, PlanShapeError, SemiJoinOperation,
+};
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use support::{
     assert_golden, big_integer, from_model, generate_propagation, orders_scan, policy, query,
-    scan_fields, scan_typed, semi_join, semi_join_on,
+    scan_fields, scan_typed, semi_join,
 };
 
 /// The visible customers: those in the north.
@@ -123,19 +126,8 @@ fn e6_4_12_semi_join_steps_follow_input_then_related_all_then_related_visible() 
 }
 
 #[test]
-fn e4_3_4_semi_join_without_key_is_an_error() {
-    let plan = semi_join_on(
-        orders_scan(),
-        "ORDERS_CUSTOMER",
-        Vec::new(),
-        scan_fields("CUSTOMERS", &["CUSTOMER_ID"]),
-        north_customers(&["CUSTOMER_ID", "REGION"]),
-    );
-    let error = generate(&plan).expect_err("no key");
-    assert_eq!(
-        error.violation(),
-        Some(InvariantViolation::EmptyJoinCondition)
-    );
+fn e4_3_4_semi_join_without_key_cannot_be_built() {
+    assert_eq!(NonEmpty::<JoinCondition>::new(Vec::new()), None);
 }
 
 #[test]
@@ -206,21 +198,20 @@ fn e6_4_13_semi_join_keys_without_a_common_type_are_an_error() {
 }
 
 /// The `SemiJoin` of `input` along `ORDERS_CUSTOMER` by `CUSTOMER_ID`, against the visible rows
-/// `visible`, shared, with the schema of `schema_of`.
-fn shared_semi_join(input: PlanNode, visible: &Arc<PlanNode>, schema_of: &PlanNode) -> PlanNode {
-    PlanNode::new(
-        Operation::SemiJoin(SemiJoinOperation::new(
+/// `visible`, shared.
+fn shared_semi_join(input: PlanNode, visible: &Arc<PlanNode>) -> PlanNode {
+    PlanNode::semi_join(
+        SemiJoinOperation::new(
             input,
             NormalizedName::new("ORDERS_CUSTOMER"),
-            vec![JoinCondition {
+            NonEmpty::one(JoinCondition {
                 left: ColumnName::new("CUSTOMER_ID"),
                 right: ColumnName::new("CUSTOMER_ID"),
-            }],
+            }),
             None,
             scan_fields("CUSTOMERS", &["CUSTOMER_ID"]),
             Arc::clone(visible),
-        )),
-        schema_of.schema().clone(),
+        ),
         from_model("/semantic_model/0/relationships/0"),
     )
 }
@@ -228,22 +219,31 @@ fn shared_semi_join(input: PlanNode, visible: &Arc<PlanNode>, schema_of: &PlanNo
 #[test]
 fn e4_6_5c_the_steps_of_shared_visible_rows_are_written_once() {
     let visible = Arc::new(north_customers(&["CUSTOMER_ID", "REGION"]));
-    let inner = shared_semi_join(orders_scan(), &visible, &orders_scan());
-    let outer = shared_semi_join(inner, &visible, &orders_scan());
+    let inner = shared_semi_join(orders_scan(), &visible);
+    let outer = shared_semi_join(inner, &visible);
 
     let sql = sql_of(&outer);
     assert_eq!(sql.matches("'north'").count(), 1, "{sql}");
 }
 
 #[test]
-fn e6_4_14_a_semi_join_whose_columns_are_not_those_of_its_input_is_an_error() {
+fn e6_4_14_a_semi_join_whose_columns_are_not_those_of_its_input_cannot_be_built() {
     let visible = Arc::new(north_customers(&["CUSTOMER_ID", "REGION"]));
-    let plan = shared_semi_join(
-        orders_scan(),
-        &visible,
-        &scan_fields("ORDERS", &["CUSTOMER_ID"]),
-    );
-
-    let error = generate(&plan).expect_err("other columns");
-    assert_eq!(error.violation(), Some(InvariantViolation::UnknownColumn));
+    let refused = PlanNode::new(
+        Operation::SemiJoin(SemiJoinOperation::new(
+            orders_scan(),
+            NormalizedName::new("ORDERS_CUSTOMER"),
+            NonEmpty::one(JoinCondition {
+                left: ColumnName::new("CUSTOMER_ID"),
+                right: ColumnName::new("CUSTOMER_ID"),
+            }),
+            None,
+            scan_fields("CUSTOMERS", &["CUSTOMER_ID"]),
+            visible,
+        )),
+        scan_fields("ORDERS", &["CUSTOMER_ID"]).schema().clone(),
+        from_model("/semantic_model/0/relationships/0"),
+    )
+    .expect_err("other columns");
+    assert_eq!(refused.error, PlanShapeError::InputColumnsChanged);
 }

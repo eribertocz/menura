@@ -56,6 +56,7 @@ mod fixture {
             ]),
             Origin::Query(location()),
         )
+        .expect("a valid plan node")
     }
 
     pub(super) fn request(

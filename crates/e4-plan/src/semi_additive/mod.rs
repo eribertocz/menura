@@ -18,7 +18,7 @@ use menura_representations::origin::Origin;
 
 use crate::columns::column_reference;
 use crate::dimensions::ComputedDimensions;
-use crate::error::{InvariantViolation, PlanError};
+use crate::error::{InvariantViolation, PlanError, malformed};
 use crate::nodes::{aggregate, component_expression};
 use crate::query_filter::{RangeShift, query_predicate};
 use crate::rows::{BranchSource, RowsRequest, branch_rows};
@@ -142,12 +142,13 @@ fn snapshot(
         let expression = component_expression(component);
         columns.push(typed_column(component.name.clone(), &expression, schema)?);
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Snapshot {
             input: Box::new(input),
             rule,
         },
         OutputSchema::new(columns),
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }

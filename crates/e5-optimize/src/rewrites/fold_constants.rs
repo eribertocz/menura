@@ -13,6 +13,7 @@
 use menura_model::expression::{BinaryOperator, Expression, Literal};
 use menura_representations::logical_plan::{Operation, PlanNode};
 
+use crate::checked::rebuilt_node;
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
@@ -113,11 +114,7 @@ fn fold_stitch(
         keys: keys.clone(),
         columns: columns.clone(),
     };
-    Some(PlanNode::new(
-        operation,
-        node.schema().clone(),
-        node.origin().clone(),
-    ))
+    Some(rebuilt_node(node, operation))
 }
 
 /// The folded rows of a branch, whose plan below its `Aggregate` is `node`, when its home
@@ -220,7 +217,7 @@ fn with_input(node: &PlanNode, input: PlanNode) -> PlanNode {
         },
         _ => return node.clone(),
     };
-    PlanNode::new(operation, node.schema().clone(), node.origin().clone())
+    rebuilt_node(node, operation)
 }
 
 /// The record of a branch folded at the home `RowPolicy` at `steps`.

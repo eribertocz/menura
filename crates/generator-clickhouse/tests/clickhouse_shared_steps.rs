@@ -71,6 +71,7 @@ fn e6_4_12_equal_nodes_outside_a_sql_form_join_are_each_written() {
 }
 
 /// An inner `RelationJoin` of `ORDERS` with itself on `QUANTITY`, the right side under `J1.`.
+#[cfg(test)]
 fn self_join() -> PlanNode {
     let left = scan("ORDERS", &["QUANTITY", "REGION"]);
     let right = joined_scan("ORDERS", "J1.", &["QUANTITY", "REGION"]);
@@ -94,6 +95,7 @@ fn self_join() -> PlanNode {
         OutputSchema::new(columns),
         from_query("/query/from/1"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Aggregate` by `REGION` of `input` with the one component `name`, `call`.

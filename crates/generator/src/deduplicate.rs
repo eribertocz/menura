@@ -28,9 +28,6 @@ impl<'input> StepWriter<'input> {
         group: &[Expression],
         identity: &[ColumnName],
     ) -> Result<SelectBody, GenerateError> {
-        if identity.is_empty() {
-            return Err(error(InvariantViolation::EmptyIdentity, node));
-        }
         let written = self.write_shared(input)?;
         self.parameters.start_node(node.origin());
         let mut partition = Vec::new();

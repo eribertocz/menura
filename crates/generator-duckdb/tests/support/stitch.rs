@@ -84,6 +84,7 @@ pub(crate) fn stitch(
         OutputSchema::new(schema),
         from_model("/semantic_model/0/metrics/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The columns of the stitch of `region_count` and `region_amount`.

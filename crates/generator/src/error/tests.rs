@@ -67,7 +67,7 @@ fn every_generate_error_displays_its_code_location_and_subject() {
 }
 
 /// Every violation and its message.
-const VIOLATION_MESSAGES: [(InvariantViolation, &str); 28] = [
+const VIOLATION_MESSAGES: [(InvariantViolation, &str); 26] = [
     (
         InvariantViolation::NodeOutsideSlice,
         "a node the generator does not generate",
@@ -151,14 +151,6 @@ const VIOLATION_MESSAGES: [(InvariantViolation, &str); 28] = [
     (
         InvariantViolation::AmbiguousColumn,
         "a join column that both inputs produce",
-    ),
-    (
-        InvariantViolation::EmptyIdentity,
-        "a deduplication without identity columns",
-    ),
-    (
-        InvariantViolation::EmptyJoinCondition,
-        "a semi-join without key equalities",
     ),
     (
         InvariantViolation::UnknownRelationship,

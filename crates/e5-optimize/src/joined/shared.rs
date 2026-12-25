@@ -14,6 +14,8 @@ use menura_representations::origin::Origin;
 use menura_representations::paths::FollowedRelationship;
 use menura_representations::query_tree::{JoinSides, RelationJoinKind, join_order};
 
+use crate::checked::{self, node};
+
 /// One join of the joined rows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct JoinPart {
@@ -82,7 +84,8 @@ impl SharedRows {
 
     /// The plan of the joined rows: one `RelationJoin` per join in join order, each over the
     /// rows of its two inputs, every schema following its inputs, a column of a side a join
-    /// pads being nullable (SQJ-4.6); `None` when an input of a join is missing.
+    /// pads being nullable (SQJ-4.6); `None` when an input of a join is missing, or when a node's
+    /// schema breaks its operation's (E4-3).
     pub(super) fn plan(&self) -> Option<PlanNode> {
         let mut inputs: BTreeMap<usize, PlanNode> = BTreeMap::new();
         inputs.insert(0, self.base.clone());
@@ -94,26 +97,18 @@ impl SharedRows {
             let join = self.joins.get(index)?;
             let left = inputs.remove(&join.sides.left.start)?;
             let right = inputs.remove(&join.sides.right.start)?;
-            inputs.insert(join.sides.left.start, join.node(left, right));
+            inputs.insert(join.sides.left.start, join.node(left, right)?);
         }
         let mut node = inputs.remove(&0)?;
         if let Some((predicate, origin)) = &self.filter {
-            let schema = node.schema().clone();
-            node = PlanNode::new(
-                Operation::Filter {
-                    input: Box::new(node),
-                    predicate: predicate.clone(),
-                },
-                schema,
-                origin.clone(),
-            );
+            node = PlanNode::filter(node, predicate.clone(), origin.clone());
         }
-        Some(match &self.computed {
+        match &self.computed {
             Some((computed, computed_columns, origin)) => {
                 computed_node(node, computed, computed_columns, origin)
             }
-            None => node,
-        })
+            None => Some(node),
+        }
     }
 }
 
@@ -192,8 +187,8 @@ fn joins_under(node: &PlanNode) -> usize {
 
 impl JoinPart {
     /// The `RelationJoin` of this join of `left`, the rows of its left input, with `right`,
-    /// those of its right input.
-    fn node(&self, left: PlanNode, right: PlanNode) -> PlanNode {
+    /// those of its right input; `None` when its schema breaks its operation's (E4-3).
+    fn node(&self, left: PlanNode, right: PlanNode) -> Option<PlanNode> {
         let mut columns = Vec::new();
         for column in left.schema().columns() {
             let mut column = column.clone();
@@ -205,7 +200,7 @@ impl JoinPart {
             column.nullable |= self.written_kind.pads_joined();
             columns.push(column);
         }
-        PlanNode::new(
+        node(
             Operation::RelationJoin {
                 left: Box::new(left),
                 right: Box::new(right),
@@ -222,13 +217,14 @@ impl JoinPart {
 }
 
 /// The `Project` over `node` that passes its columns through and computes the expression
-/// dimensions `computed`, whose columns are `computed_columns`.
+/// dimensions `computed`, whose columns are `computed_columns`; `None` when
+/// its schema breaks its operation's (E4-3).
 pub(super) fn computed_node(
     node: PlanNode,
     computed: &[NamedExpression],
     computed_columns: &[SchemaColumn],
     origin: &Origin,
-) -> PlanNode {
+) -> Option<PlanNode> {
     let mut expressions: Vec<NamedExpression> = node
         .schema()
         .columns()
@@ -247,7 +243,7 @@ pub(super) fn computed_node(
     expressions.extend(computed.iter().cloned());
     let mut columns = node.schema().columns().to_vec();
     columns.extend(computed_columns.iter().cloned());
-    PlanNode::new(
+    checked::node(
         Operation::Project {
             input: Box::new(node),
             expressions,

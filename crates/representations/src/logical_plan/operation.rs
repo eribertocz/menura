@@ -20,6 +20,7 @@ use super::to_date::{ToDateGrains, ToDateRange};
 use super::window::WindowPeriods;
 use super::window_functions::WindowFunctionColumn;
 use crate::names::{ColumnName, ColumnPrefix};
+use crate::non_empty::NonEmpty;
 use crate::paths::FollowedRelationship;
 use crate::query_tree::RelationJoinKind;
 
@@ -46,8 +47,9 @@ pub enum Operation {
         relationship: NormalizedName,
         /// `left`, unless evidence allows `inner` (set only in E5).
         kind: JoinKind,
-        /// The equalities of the relationship's column pairs, in the order written.
-        on: Vec<JoinCondition>,
+        /// The equalities of the relationship's column pairs, in the order written: at least
+        /// one (E4-3.2).
+        on: NonEmpty<JoinCondition>,
         /// Along a temporal relationship, the coverage a matched version must also meet:
         /// `from_time` over `left`, the range over `right` (VAL-2.8); `None` for a plain one.
         temporal: Option<TemporalCoverage>,
@@ -108,8 +110,9 @@ pub enum Operation {
         /// The `Aggregate` key expressions, after time-grain truncation, over the columns of
         /// `input` (E4-4.0f).
         group: Vec<Expression>,
-        /// The columns that identify a home row: the synthesized row identity (E4-4.0f).
-        identity: Vec<ColumnName>,
+        /// The columns that identify a home row: the synthesized row identity (E4-4.0f), at
+        /// least one.
+        identity: NonEmpty<ColumnName>,
     },
     /// `ToDate(input, dimension, grain, range)`: repeat each row of `input` once for each
     /// query-grain period t, from the period p of its time value onwards, that lies in the same
@@ -262,8 +265,8 @@ pub enum Operation {
         /// The right input.
         right: Box<PlanNode>,
         /// The equalities, in order: `left` names a column of `left`, `right` a column of the
-        /// output that holds a column of `right`, under `right_prefix`.
-        on: Vec<JoinCondition>,
+        /// output that holds a column of `right`, under `right_prefix`; at least one.
+        on: NonEmpty<JoinCondition>,
         /// The prefix of every column of `right` (E6-4.12).
         right_prefix: ColumnPrefix,
     },

@@ -8,7 +8,7 @@ use menura_representations::logical_plan::{
 use menura_representations::origin::Origin;
 
 use crate::columns::column_reference;
-use crate::error::{InvariantViolation, PlanError};
+use crate::error::{InvariantViolation, PlanError, malformed};
 use crate::expansion::InputColumn;
 
 /// `input` under one `Project` per level of `inputs`, from level 0 up: each passes every
@@ -67,12 +67,13 @@ fn level_project(
             nullable: column.nullable,
         });
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(input),
             expressions,
         },
         OutputSchema::new(schema),
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }

@@ -140,11 +140,11 @@ fn rows_reading(
     catalog: &CatalogSchemaDocument,
 ) -> Result<PlanNode, InternalError> {
     let keys = key_columns(dataset, read, catalog)?;
-    Ok(scan(
+    scan(
         &dataset.name,
         &keys,
         &Origin::Model(population.location.clone()),
-    ))
+    )
 }
 
 /// The rule of `population` over the columns of its `Scan`, which names each field after its

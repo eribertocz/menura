@@ -87,13 +87,10 @@ impl<'input> StepWriter<'input> {
             left,
             right,
             kind,
-            on: keys,
+            on: _,
             right_prefix,
             temporal,
         } = *join;
-        if keys.is_empty() {
-            return Err(error(InvariantViolation::JoinWithoutKeys, node));
-        }
         let (left_step, right_step) = self.join_sides(left, right, right_prefix)?;
         self.parameters.start_node(node.origin());
         let dialect = self.dialect();

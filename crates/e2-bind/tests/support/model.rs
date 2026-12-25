@@ -96,7 +96,7 @@ fn dataset(dataset_name: &str, access: DatasetAccess, fields: &[&str]) -> Datase
         primary_key: Vec::new(),
         unique_keys: Vec::new(),
         access: Some(access),
-        row_policies: Vec::new(),
+        row_policies: menura_model::internal_model::RowPolicies::default(),
         populations: Vec::new(),
         summary: false,
         descriptions: Descriptions::default(),
@@ -244,7 +244,12 @@ pub(crate) fn model() -> InternalModel {
 }
 
 /// Marks the field `dataset.field` of `parts` unusable with `codes`.
-pub(crate) fn mark_field(parts: &mut ModelParts, dataset: &str, field: &str, codes: &[&str]) {
+pub(crate) fn mark_field(
+    parts: &mut ModelParts,
+    dataset: &str,
+    field: &str,
+    codes: &[&'static str],
+) {
     let found = parts
         .datasets
         .iter_mut()
@@ -272,7 +277,7 @@ pub(crate) fn semantic_metric<'parts>(
 }
 
 /// Marks the metric `metric` of the semantic model unusable with `codes`.
-pub(crate) fn mark_metric(parts: &mut ModelParts, metric: &str, codes: &[&str]) {
+pub(crate) fn mark_metric(parts: &mut ModelParts, metric: &str, codes: &[&'static str]) {
     semantic_metric(parts, metric).query_errors =
         codes.iter().map(|code| DiagnosticCode::new(code)).collect();
 }
@@ -303,18 +308,20 @@ pub(crate) fn add_row_policy(parts: &mut ModelParts, dataset: &str) {
         .iter_mut()
         .find(|candidate| candidate.name == name(dataset))
         .expect("a dataset of the model");
-    found.row_policies = vec![menura_model::internal_model::RowPolicy {
-        name: "admins_only".to_owned(),
-        condition: None,
-        roles: Some(vec![RoleName::new("admin")]),
-        exempt_roles: None,
-        id: None,
-        location: SourceLocation {
-            pointer: String::new(),
-            line: 1,
-            column: 1,
+    found.row_policies = menura_model::internal_model::RowPolicies::new(vec![
+        menura_model::internal_model::RowPolicy {
+            name: "admins_only".to_owned(),
+            condition: None,
+            roles: Some(vec![RoleName::new("admin")]),
+            exempt_roles: None,
+            id: None,
+            location: SourceLocation {
+                pointer: String::new(),
+                line: 1,
+                column: 1,
+            },
         },
-    }];
+    ]);
 }
 
 /// Adds to `parts` the metric `metric` of the semantic model, `SUM(dataset.field)`, whose

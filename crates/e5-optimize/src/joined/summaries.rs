@@ -33,7 +33,9 @@ pub(super) fn select_summary(
     if !is_considered(branch, shared, context, prefixes) {
         return (None, records);
     }
-    let wide = branch.plan(&wide_rows(shared));
+    let Some(wide) = wide_rows(shared).and_then(|rows| branch.plan(&rows)) else {
+        return (None, records);
+    };
     let chosen = select_with(&wide, context, &mut records, |summary_use| {
         summary_branch(branch, shared, summary_use)
     });
@@ -89,8 +91,9 @@ fn is_considered(
 /// visible rows of the `FROM` relation, a `Filter` of the `WHERE` predicate and of every `ON`
 /// condition, so that a field of the `FROM` relation they read is a field of the branch, and
 /// the `Project` of the expression dimensions. A field of another relation is no column of
-/// the home `Scan`, so it is no condition on the summary.
-fn wide_rows(shared: &SharedRows) -> PlanNode {
+/// the home `Scan`, so it is no condition on the summary. `None` when a node's schema breaks
+/// its operation's (E4-3).
+fn wide_rows(shared: &SharedRows) -> Option<PlanNode> {
     let mut predicates: Vec<Expression> = Vec::new();
     let mut origin = None;
     if let Some((predicate, filter_origin)) = &shared.filter {
@@ -113,19 +116,11 @@ fn wide_rows(shared: &SharedRows) -> PlanNode {
             right: Box::new(right),
         });
     if let (Some(predicate), Some(origin)) = (conjunction, origin) {
-        let schema = node.schema().clone();
-        node = PlanNode::new(
-            Operation::Filter {
-                input: Box::new(node),
-                predicate,
-            },
-            schema,
-            origin,
-        );
+        node = PlanNode::filter(node, predicate, origin);
     }
     match &shared.computed {
         Some((computed, columns, origin)) => computed_node(node, computed, columns, origin),
-        None => node,
+        None => Some(node),
     }
 }
 

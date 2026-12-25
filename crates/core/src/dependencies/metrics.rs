@@ -217,11 +217,11 @@ pub(super) fn upstream_codes(
         .iter()
         .chain(&population)
         .filter_map(|path| model.dataset(&path.dataset)?.field(&path.field))
-        .flat_map(|field| field.query_errors.iter().cloned());
+        .flat_map(|field| field.query_errors.iter().copied());
     let metric_codes = read
         .metrics
         .iter()
         .filter_map(|input| find(resolver, input))
-        .flat_map(|input| input.query_errors.iter().cloned());
+        .flat_map(|input| input.query_errors.iter().copied());
     field_codes.chain(metric_codes).collect()
 }

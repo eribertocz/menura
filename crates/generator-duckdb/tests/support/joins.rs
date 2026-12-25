@@ -7,6 +7,7 @@ use menura_representations::logical_plan::{
     JoinCondition, JoinKind, Operation, OutputSchema, PlanNode, SchemaColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 
 use super::plan::{column, field_type};
 use super::{from_model, parse};
@@ -35,6 +36,7 @@ pub(crate) fn home_scan_with_identity(dataset: &str, fields: &[&str]) -> PlanNod
         OutputSchema::new(columns),
         from_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Scan` of `dataset` for the join instance whose columns take `prefix`, projecting
@@ -52,6 +54,7 @@ pub(crate) fn joined_scan(dataset: &str, prefix: &str, fields: &[&str]) -> PlanN
         OutputSchema::new(columns),
         from_model("/semantic_model/0/datasets/1"),
     )
+    .expect("a valid plan node")
 }
 
 /// The left `Join` of `left` and `right` along `relationship` on the pairs `keys`, the
@@ -96,6 +99,7 @@ pub(crate) fn join_of(
             right: ColumnName::new(right),
         })
         .collect();
+    let on = NonEmpty::new(on).expect("a join with key pairs");
     PlanNode::new(
         Operation::Join {
             left: Box::new(left),
@@ -109,6 +113,7 @@ pub(crate) fn join_of(
         OutputSchema::new(columns),
         from_model("/semantic_model/0/relationships/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Deduplicate` of `input` by the expressions `group` and the columns `identity`, with
@@ -119,9 +124,11 @@ pub(crate) fn deduplicate(input: PlanNode, group: &[&str], identity: &[&str]) ->
         Operation::Deduplicate {
             input: Box::new(input),
             group: group.iter().map(|text| parse(text)).collect(),
-            identity: identity.iter().map(|name| ColumnName::new(name)).collect(),
+            identity: NonEmpty::new(identity.iter().map(|name| ColumnName::new(name)).collect())
+                .expect("a deduplication with identity columns"),
         },
         schema,
         from_model("/semantic_model/0/relationships/0"),
     )
+    .expect("a valid plan node")
 }

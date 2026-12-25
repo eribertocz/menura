@@ -11,6 +11,7 @@ use menura_representations::logical_plan::{
     SortItem,
 };
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 
 use crate::explanation::rewrite_entries;
 use plans::{
@@ -159,7 +160,8 @@ fn e5_3_1a_a_join_read_by_an_order_by_column_is_kept() {
         },
         schema(&columns),
         origin(),
-    );
+    )
+    .expect("a valid plan node");
 
     assert_kept(&plan, &[0, 0, 0]);
 }
@@ -193,15 +195,16 @@ fn e5_3_7_the_semi_joins_and_filters_of_row_policies_are_kept() {
             )),
             schema(&columns),
             origin(),
-        );
+        )
+        .expect("a valid plan node");
         PlanNode::new(
             Operation::SemiJoin(SemiJoinOperation::new(
                 policy,
                 NormalizedName::new("ORDERS_TO_CUSTOMERS"),
-                vec![JoinCondition {
+                NonEmpty::one(JoinCondition {
                     left: ColumnName::new("CUSTOMER_ID"),
                     right: ColumnName::new("CUSTOMER_ID"),
-                }],
+                }),
                 None,
                 related.clone(),
                 std::sync::Arc::new(related.clone()),
@@ -209,6 +212,7 @@ fn e5_3_7_the_semi_joins_and_filters_of_row_policies_are_kept() {
             schema(&columns),
             origin(),
         )
+        .expect("a valid plan node")
     };
     let plan = metric_branch(join_customers(home(true)), &["AMOUNT"]);
 

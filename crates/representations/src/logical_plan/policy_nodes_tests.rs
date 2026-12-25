@@ -8,6 +8,7 @@ use super::{
     SemiJoinOperation,
 };
 use crate::names::{ColumnName, ColumnPrefix};
+use crate::non_empty::NonEmpty;
 use crate::test_support::{in_model, name, true_literal};
 
 #[test]
@@ -18,31 +19,33 @@ fn e4_3_2_e4_3_4_join_and_semi_join_keep_their_relationships() {
             right: Box::new(scan("CUSTOMERS")),
             relationship: name("ORDERS_TO_CUSTOMERS"),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new("customer_id"),
                 right: ColumnName::new("ORDERS_TO_CUSTOMERS.customer_id"),
-            }],
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new("ORDERS_TO_CUSTOMERS."),
         },
         region_schema(),
         query_origin(),
-    );
+    )
+    .expect("a valid plan node");
     let semi_join = PlanNode::new(
         Operation::SemiJoin(SemiJoinOperation::new(
             join,
             name("CUSTOMERS_TO_REGIONS"),
-            vec![JoinCondition {
+            NonEmpty::one(JoinCondition {
                 left: ColumnName::new("ORDERS_TO_CUSTOMERS.region_id"),
                 right: ColumnName::new("region_id"),
-            }],
+            }),
             None,
             scan("REGIONS"),
             std::sync::Arc::new(scan("REGIONS")),
         )),
         region_schema(),
         in_model("/semantic_model/0/datasets/1/custom_extensions/0"),
-    );
+    )
+    .expect("a valid plan node");
 
     assert_eq!(semi_join.inputs().len(), 3);
     let join = semi_join.inputs().first().copied().expect("one input");
@@ -70,7 +73,8 @@ fn e4_3_17_row_policy_keeps_its_dataset_applicable_set_and_predicate() {
         )),
         region_schema(),
         in_model("/semantic_model/0/datasets/0/custom_extensions/0"),
-    );
+    )
+    .expect("a valid plan node");
     let Operation::RowPolicy(operation) = row_policy.operation() else {
         panic!("a RowPolicy");
     };
@@ -93,7 +97,8 @@ fn e4_6_11_row_policy_nodes_are_recognized_by_kind_never_by_origin() {
         )),
         region_schema(),
         origin.clone(),
-    );
+    )
+    .expect("a valid plan node");
     let filter = PlanNode::new(
         Operation::Filter {
             input: Box::new(scan("ORDERS")),
@@ -101,7 +106,8 @@ fn e4_6_11_row_policy_nodes_are_recognized_by_kind_never_by_origin() {
         },
         region_schema(),
         origin,
-    );
+    )
+    .expect("a valid plan node");
     assert!(policy.is_row_policy_node());
     assert!(!filter.is_row_policy_node());
 }

@@ -84,20 +84,32 @@ pub struct TypedValue {
     pub nullable: bool,
 }
 
-/// A diagnostic code as the specification writes it, such as `E0D-03` or `W0F-01`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct DiagnosticCode(String);
+/// A diagnostic code of the specification, such as `E0D-03`, `W0F-01` or `E_NAME_NOT_FOUND`.
+///
+/// A code is always one of the compiler's own code tables, never text read from a document:
+/// it holds a `&'static str`, so no code can be built at run time from input. Its order and
+/// equality are those of its text.
+///
+/// ```
+/// use menura_model::internal_model::DiagnosticCode;
+///
+/// const CODE: DiagnosticCode = DiagnosticCode::new("W0F-01");
+/// assert_eq!(CODE.as_str(), "W0F-01");
+/// assert!(DiagnosticCode::new("E0D-03") < CODE);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct DiagnosticCode(&'static str);
 
 impl DiagnosticCode {
-    /// The code `code`.
+    /// The code `code`, one of the compiler's code tables.
     #[must_use]
-    pub fn new(code: &str) -> Self {
-        Self(code.to_owned())
+    pub const fn new(code: &'static str) -> Self {
+        Self(code)
     }
 
-    /// The code as written.
+    /// The code as the specification writes it.
     #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
+    pub fn as_str(&self) -> &'static str {
+        self.0
     }
 }

@@ -16,7 +16,7 @@ use super::SemiAdditiveBranch;
 use super::rule::{over_type, snapshot_fields, unit_key};
 use crate::columns::column_reference;
 use crate::dimensions::grain_unit;
-use crate::error::{InvariantViolation, PlanError};
+use crate::error::{InvariantViolation, PlanError, malformed};
 use crate::nodes::aggregate;
 use crate::population::{PopulationRequest, plan_population_shared};
 use crate::query_filter::{query_predicate, query_predicate_outside_range};
@@ -96,7 +96,7 @@ fn unit_of_periods(
                 .range_shift
                 .filter(|range_shift| range_shift.field == &range.field)
                 .map(|range_shift| range_shift.shift);
-            Ok(periods_of_range(range, grain, over_type, shift))
+            periods_of_range(range, grain, over_type, shift)
         }
         _ => periods_with_data(input.clone(), period.clone(), &branch.origin()),
     }
@@ -106,12 +106,16 @@ fn unit_of_periods(
 /// data or not (ADD-4.7, E4-3.14), each the start of its period, typed as `over`. In a
 /// `prior_period` context query whose `time_dimension` is `over`, the range is shifted
 /// (E4-8.4).
+///
+/// # Errors
+///
+/// An internal error when the `Periods` node is not well formed (E4-3).
 fn periods_of_range(
     range: &BoundDateRange,
     grain: Grain,
     over_type: &LogicalType,
     shift: Option<PeriodShift>,
-) -> PlanNode {
+) -> Result<PlanNode, PlanError> {
     PlanNode::new(
         Operation::Periods {
             from: range.from,
@@ -126,6 +130,7 @@ fn periods_of_range(
         }]),
         Origin::Query(range.origin.clone()),
     )
+    .map_err(PlanError::from)
 }
 
 /// Without a `date_range` on `over`, the periods with data (E4-7.3): the distinct `period` of the rows of the branch, which
@@ -275,12 +280,13 @@ fn expected_as_home_rows(
             ..column.clone()
         })
         .collect();
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(expected.clone()),
             expressions,
         },
         OutputSchema::new(columns),
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }

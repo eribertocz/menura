@@ -10,6 +10,7 @@ use menura_representations::logical_plan::{
     JoinCondition, JoinKind, Operation, OutputSchema, PlanNode, SchemaColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 use serde_json::{Value, json};
 
@@ -174,17 +175,14 @@ fn scan(dataset: &str, columns: &[&str], prefix: Option<&str>) -> PlanNode {
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// `input` under a row-policy `Filter` whose predicate is `FALSE`.
 fn filtered(input: PlanNode) -> PlanNode {
-    let schema = input.schema().clone();
-    PlanNode::new(
-        Operation::Filter {
-            input: Box::new(input),
-            predicate: Expression::Literal(Literal::Boolean(false)),
-        },
-        schema,
+    PlanNode::filter(
+        input,
+        Expression::Literal(Literal::Boolean(false)),
         origin(),
     )
 }
@@ -211,16 +209,17 @@ fn join(
             right: Box::new(right),
             relationship: NormalizedName::new(relationship),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new(left_column),
                 right: ColumnName::new(&format!("{prefix}{right_column}")),
-            }],
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new(prefix),
         },
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 const CUSTOMERS_PREFIX: &str = "ORDERS_TO_CUSTOMERS.";

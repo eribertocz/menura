@@ -104,9 +104,6 @@ impl Handle {
         let model = &self.loaded.model;
         let mut parts = model.parts().clone();
         parts.datasets.extend(datasets);
-        parts
-            .datasets
-            .sort_by(|left, right| left.name.cmp(&right.name));
         let model = InternalModel::new(parts, model.hash().clone())
             .with_declared_names(model.declared_names().clone());
         let handle = Self::new(LoadedParts {

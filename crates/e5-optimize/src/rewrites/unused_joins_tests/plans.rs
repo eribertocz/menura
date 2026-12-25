@@ -9,6 +9,7 @@ use menura_representations::logical_plan::{
     PlanNode, SchemaColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use crate::context::RewriteContext;
@@ -81,6 +82,7 @@ pub(super) fn home_scan(with_identity: bool) -> PlanNode {
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// The joined `Scan` of `dataset`, whose columns are `fields` under `prefix`.
@@ -97,6 +99,7 @@ pub(super) fn joined_scan(dataset: &str, prefix: &str, fields: &[&str]) -> PlanN
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// `Join(left, right)` along `relationship`, on `left_column = right_column`.
@@ -116,16 +119,17 @@ pub(super) fn join(
             right: Box::new(right),
             relationship: NormalizedName::new(relationship),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new(left_column),
                 right: ColumnName::new(right_column),
-            }],
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new(prefix),
         },
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// `home` joined to `CUSTOMERS`.
@@ -167,6 +171,7 @@ pub(super) fn filter(input: PlanNode, predicate: Expression) -> PlanNode {
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// `Deduplicate(input, group, identity)` with the row identity.
@@ -176,11 +181,12 @@ pub(super) fn deduplicate(input: PlanNode, group: Vec<Expression>) -> PlanNode {
         Operation::Deduplicate {
             input: Box::new(input),
             group,
-            identity: vec![ColumnName::new(ROW_IDENTITY)],
+            identity: NonEmpty::one(ColumnName::new(ROW_IDENTITY)),
         },
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// `Aggregate(input, keys, components)`: the keys are the `key` columns, named `KEY_n`.
@@ -216,6 +222,7 @@ pub(super) fn aggregate(
         schema(&columns),
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// `SUM(argument)` named `TOTAL`.

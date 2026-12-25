@@ -93,13 +93,10 @@ impl Special {
             None => shared.clone(),
         };
         let reader = match deduplication {
-            Some(deduplication) => PlanNode::new(
-                Operation::Deduplicate {
-                    input: Box::new(rows.clone()),
-                    group: deduplication.group.clone(),
-                    identity: deduplication.identity.clone(),
-                },
-                rows.schema().clone(),
+            Some(deduplication) => PlanNode::deduplicate(
+                rows,
+                deduplication.group.clone(),
+                deduplication.identity.clone(),
                 deduplication.origin.clone(),
             ),
             None => rows,
@@ -110,12 +107,9 @@ impl Special {
     /// The branch over `shared` reading no row (E5-3.6): its `Deduplicate` replaced by a
     /// `Filter` that keeps none.
     pub(super) fn folded(&self, shared: &PlanNode) -> PlanNode {
-        let reader = PlanNode::new(
-            Operation::Filter {
-                input: Box::new(shared.clone()),
-                predicate: Expression::Literal(Literal::Boolean(false)),
-            },
-            shared.schema().clone(),
+        let reader = PlanNode::filter(
+            shared.clone(),
+            Expression::Literal(Literal::Boolean(false)),
             self.reader.origin().clone(),
         );
         replaced(&self.node, &self.reader, &reader)

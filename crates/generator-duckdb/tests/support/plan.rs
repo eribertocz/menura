@@ -50,6 +50,7 @@ pub(crate) fn scan_of(dataset: &str, columns: Vec<SchemaColumn>) -> PlanNode {
         OutputSchema::new(columns),
         from_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Filter` of `input` by `predicate`, from `origin`.
@@ -63,6 +64,7 @@ pub(crate) fn filter(input: PlanNode, predicate: &str, origin: Origin) -> PlanNo
         schema,
         origin,
     )
+    .expect("a valid plan node")
 }
 
 /// The named expression `name` = `expression`.
@@ -112,6 +114,7 @@ pub(crate) fn aggregate(
         OutputSchema::new(schema),
         from_query("/query"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Project` of `input` that computes `expressions`, producing `schema`, from `origin`.
@@ -129,6 +132,7 @@ pub(crate) fn project(
         OutputSchema::new(schema),
         origin,
     )
+    .expect("a valid plan node")
 }
 
 /// The `Sort` of `input` by `items`: column, descending, NULLs first.
@@ -158,6 +162,7 @@ pub(crate) fn sort(input: PlanNode, items: &[(&str, bool, bool)]) -> PlanNode {
         schema,
         from_query("/query/order"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Limit` of `input` to `rows`.
@@ -171,6 +176,7 @@ pub(crate) fn limit(input: PlanNode, rows: u64) -> PlanNode {
         schema,
         from_query("/query/limit"),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Aggregate` of `ORDERS` that counts orders and sums quantities per region.

@@ -4,17 +4,19 @@
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{Operation, PlanNode, SnapshotMissing, SnapshotOver};
 
+use crate::checked::rebuilt_node;
 use crate::rebuilt::rebuilt;
 
 /// `node` with each of its inputs replaced by `map(index, input)`, where `index` is the
-/// position of the input in `PlanNode::inputs`, in that order. The operation, schema and
-/// origin of `node` are kept; its old inputs are not copied.
+/// position of the input in `PlanNode::inputs`, in that order. The operation and origin of
+/// `node` are kept, and its schema derived again from the new inputs where its operation
+/// defines it from them (E4-3); its old inputs are not copied.
 pub(crate) fn map_inputs(
     node: &PlanNode,
     map: impl FnMut(usize, &PlanNode) -> PlanNode,
 ) -> PlanNode {
     let operation = rebuilt(node.operation(), map);
-    PlanNode::new(operation, node.schema().clone(), node.origin().clone())
+    rebuilt_node(node, operation)
 }
 
 /// The inputs of `node` that a rewrite may replace, with their index in `PlanNode::inputs`:

@@ -50,7 +50,7 @@ pub enum InvariantViolation {
     MissingReferenceTime,
     /// A float literal without a finite value.
     NonFiniteFloat,
-    /// A `Join` without key pairs (E4-3.2).
+    /// A `RelationJoin` without key pairs (E4-3.2).
     JoinWithoutKeys,
     /// A `Join` key pair whose two types have no common type (E0F-3.1, E6-4.13).
     IncompatibleJoinKeys,
@@ -59,10 +59,6 @@ pub enum InvariantViolation {
     NonNullableJoinedColumn,
     /// A `Join` column that both inputs produce.
     AmbiguousColumn,
-    /// A `Deduplicate` without identity columns (E4-4.0f).
-    EmptyIdentity,
-    /// A `SemiJoin` without key equalities (E4-3.4).
-    EmptyJoinCondition,
     /// A `SemiJoin` along a relationship the model does not have.
     UnknownRelationship,
     /// A `Stitch` column whose branch index names no branch of the node (E4-3.7).
@@ -195,8 +191,6 @@ impl InvariantViolation {
                 "a column of the right side of a left join marked as not nullable"
             }
             Self::AmbiguousColumn => "a join column that both inputs produce",
-            Self::EmptyIdentity => "a deduplication without identity columns",
-            Self::EmptyJoinCondition => "a semi-join without key equalities",
             Self::UnknownRelationship => "a semi-join along a relationship the model does not have",
             Self::UnknownBranch => "a stitch column that names no branch of the node",
             Self::SnapshotOutsideRule => "a snapshot rule its over does not allow",

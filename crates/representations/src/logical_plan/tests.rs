@@ -1,5 +1,6 @@
 //! Unit tests of the logical plan (E4-3).
 
+use crate::non_empty::NonEmpty;
 use menura_contracts::types::common::{Grain, IntegerBits, LogicalType};
 use menura_contracts::types::query::{Direction, NullsOrder};
 use menura_model::expression::{AggregateCall, Expression, Identifier, Reference, SimpleAggregate};
@@ -54,6 +55,7 @@ pub(super) fn scan(dataset: &str) -> PlanNode {
         region_schema(),
         in_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 fn field(dataset: &str, field: &str) -> Expression {
@@ -75,7 +77,8 @@ fn filtered_count() -> PlanNode {
         },
         region_schema(),
         Origin::Query(at("/query/filter")),
-    );
+    )
+    .expect("a valid plan node");
     PlanNode::new(
         Operation::Aggregate {
             input: Box::new(filter),
@@ -94,24 +97,33 @@ fn filtered_count() -> PlanNode {
         aggregate_schema(),
         query_origin(),
     )
+    .expect("a valid plan node")
 }
 
 fn version_0_3_0_chain() -> PlanNode {
     let project = PlanNode::new(
         Operation::Project {
             input: Box::new(filtered_count()),
-            expressions: vec![NamedExpression {
-                name: ColumnName::new("order_count"),
-                expression: Expression::Reference(Reference {
-                    qualifier: None,
-                    name: Identifier::regular("order_count").expect("a regular identifier"),
-                }),
-                derived: None,
-            }],
+            expressions: vec![
+                NamedExpression {
+                    name: ColumnName::new("region"),
+                    expression: column_reference("region"),
+                    derived: None,
+                },
+                NamedExpression {
+                    name: ColumnName::new("order_count"),
+                    expression: Expression::Reference(Reference {
+                        qualifier: None,
+                        name: Identifier::regular("order_count").expect("a regular identifier"),
+                    }),
+                    derived: None,
+                },
+            ],
         },
         aggregate_schema(),
         query_origin(),
-    );
+    )
+    .expect("a valid plan node");
     let sort = PlanNode::new(
         Operation::Sort {
             input: Box::new(project),
@@ -123,7 +135,8 @@ fn version_0_3_0_chain() -> PlanNode {
         },
         aggregate_schema(),
         Origin::Query(at("/query/nonportable_extensions/0/data/order_by")),
-    );
+    )
+    .expect("a valid plan node");
     PlanNode::new(
         Operation::Limit {
             input: Box::new(sort),
@@ -132,6 +145,7 @@ fn version_0_3_0_chain() -> PlanNode {
         aggregate_schema(),
         Origin::Query(at("/query/nonportable_extensions/0/data/limit")),
     )
+    .expect("a valid plan node")
 }
 
 #[test]
@@ -159,12 +173,16 @@ fn e4_3_every_node_carries_its_output_schema_and_origin() {
     );
 }
 
-/// The `Aggregate` of `input` that sums `orders.amount` with a filter.
+/// The `Aggregate` of `input` by `region` that sums `orders.amount` with a filter.
 fn filtered_total(input: PlanNode) -> PlanNode {
     PlanNode::new(
         Operation::Aggregate {
             input: Box::new(input),
-            keys: Vec::new(),
+            keys: vec![NamedExpression {
+                name: ColumnName::new("region"),
+                expression: column_reference("region"),
+                derived: None,
+            }],
             components: vec![AggregateComponent {
                 name: ColumnName::new("total"),
                 call: AggregateCall::Simple {
@@ -175,9 +193,13 @@ fn filtered_total(input: PlanNode) -> PlanNode {
                 recomposition: None,
             }],
         },
-        region_schema(),
+        OutputSchema::new(vec![
+            column("region", LogicalType::Text, true),
+            column("total", LogicalType::Text, true),
+        ]),
         query_origin(),
     )
+    .expect("a valid plan node")
 }
 
 #[test]
@@ -186,11 +208,12 @@ fn e4_3_5_e4_3_7_deduplicate_and_stitch_keep_their_keys() {
         Operation::Deduplicate {
             input: Box::new(scan("ORDERS")),
             group: vec![column_reference("region")],
-            identity: vec![ColumnName::new("order_id")],
+            identity: NonEmpty::one(ColumnName::new("order_id")),
         },
         region_schema(),
         query_origin(),
-    );
+    )
+    .expect("a valid plan node");
     let stitch = PlanNode::new(
         Operation::Stitch {
             branches: vec![filtered_total(deduplicate), filtered_total(scan("RETURNS"))],
@@ -201,9 +224,13 @@ fn e4_3_5_e4_3_7_deduplicate_and_stitch_keep_their_keys() {
                 empty_value: None,
             }],
         },
-        region_schema(),
+        OutputSchema::new(vec![
+            column("region", LogicalType::Text, true),
+            column("amount", LogicalType::Text, true),
+        ]),
         query_origin(),
-    );
+    )
+    .expect("a valid plan node");
 
     assert_eq!(stitch.inputs().len(), 2);
     assert!(matches!(
@@ -233,9 +260,14 @@ fn e4_3_16_e4_4_2_a_lookup_reads_its_result_then_its_value_and_is_not_simple() {
                 empty_value: None,
             }],
         },
-        region_schema(),
+        OutputSchema::new(vec![
+            column("region", LogicalType::Text, true),
+            column("total", LogicalType::Text, true),
+            column("context_1_component_1", LogicalType::Text, true),
+        ]),
         query_origin(),
-    );
+    )
+    .expect("a valid plan node");
 
     let inputs: Vec<&str> = lookup
         .inputs()
@@ -255,25 +287,26 @@ fn e4_4_2_a_plan_without_stitch_and_deduplicate_is_simple() {
             right: Box::new(scan("CUSTOMERS")),
             relationship: name("ORDERS_TO_CUSTOMERS"),
             kind: JoinKind::Left,
-            on: Vec::new(),
+            on: NonEmpty::one(JoinCondition {
+                left: ColumnName::new("region"),
+                right: ColumnName::new("ORDERS_TO_CUSTOMERS.region"),
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new("ORDERS_TO_CUSTOMERS."),
         },
         region_schema(),
         query_origin(),
-    );
+    )
+    .expect("a valid plan node");
 
     assert!(join.is_simple_plan());
 }
 
 #[test]
 fn e4_3_12_population_reads_visible_rows_then_periods() {
-    let visible = PlanNode::new(
-        Operation::Filter {
-            input: Box::new(scan("CUSTOMERS")),
-            predicate: true_literal(),
-        },
-        region_schema(),
+    let visible = PlanNode::filter(
+        scan("CUSTOMERS"),
+        true_literal(),
         in_model("/semantic_model/0/datasets/1"),
     );
     let periods = PlanNode::new(
@@ -283,7 +316,8 @@ fn e4_3_12_population_reads_visible_rows_then_periods() {
         },
         OutputSchema::new(vec![column("period", LogicalType::Date, false)]),
         in_model("/semantic_model/0/datasets/0"),
-    );
+    )
+    .expect("a valid plan node");
     let population = PlanNode::new(
         Operation::Population {
             input: Box::new(visible),
@@ -309,7 +343,8 @@ fn e4_3_12_population_reads_visible_rows_then_periods() {
             column("period", LogicalType::Date, false),
         ]),
         in_model("/semantic_model/0/datasets/1/custom_extensions/0"),
-    );
+    )
+    .expect("a valid plan node");
 
     let kinds: Vec<&str> = population
         .inputs()
@@ -330,20 +365,22 @@ fn chk_6_6_a_full_join_reads_its_left_then_its_right_input() {
         },
         region_schema(),
         in_model("/semantic_model/0/datasets/0"),
-    );
+    )
+    .expect("a valid plan node");
     let compared = PlanNode::new(
         Operation::FullJoin {
             left: Box::new(in_range),
             right: Box::new(scan("ORDERS_BY_REGION")),
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new("region"),
                 right: ColumnName::new("summary.region"),
-            }],
+            }),
             right_prefix: ColumnPrefix::new("summary."),
         },
         region_schema(),
         in_model("/semantic_model/0/datasets/1"),
-    );
+    )
+    .expect("a valid plan node");
 
     let kinds: Vec<&str> = compared
         .inputs()

@@ -6,6 +6,7 @@ use menura_representations::logical_plan::{
 };
 use menura_representations::names::ColumnName;
 
+use crate::checked::{node, node_or};
 use crate::context::RewriteContext;
 use crate::plan_inputs::{home_dataset, map_inputs};
 use crate::record::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
@@ -124,7 +125,7 @@ fn merge_stitch(
             ..column.clone()
         })
         .collect();
-    Some(PlanNode::new(
+    node(
         Operation::Stitch {
             branches: merged,
             keys: keys.to_vec(),
@@ -132,7 +133,7 @@ fn merge_stitch(
         },
         stitch.schema().clone(),
         stitch.origin().clone(),
-    ))
+    )
 }
 
 /// For each branch, the position in the merged `Stitch` of the branch it ends up in, and a
@@ -250,7 +251,8 @@ fn with_components_of(first: &PlanNode, other: &PlanNode, model: &InternalModel)
             .filter(|column| added.iter().any(|component| component.name == column.name))
             .cloned(),
     );
-    PlanNode::new(
+    node_or(
+        first,
         Operation::Aggregate {
             input: Box::new(rows::with_columns_of(input, other_input, model)),
             keys: keys.clone(),

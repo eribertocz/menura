@@ -207,6 +207,7 @@ mod tests {
         TemporalCoverage,
     };
     use menura_representations::names::{ColumnName, ColumnPrefix};
+    use menura_representations::non_empty::NonEmpty;
     use menura_representations::origin::Origin;
 
     use super::joins_temporally;
@@ -221,6 +222,7 @@ mod tests {
                 column: 1,
             }),
         )
+        .expect("a valid plan node")
     }
 
     fn scan(dataset: &str) -> PlanNode {
@@ -246,10 +248,10 @@ mod tests {
     /// A `Join` of `SALES` with the visible rows of `CUSTOMERS`, which propagate a policy
     /// along `REGIONS`, temporal when `temporal` is set.
     fn branch(temporal: bool) -> PlanNode {
-        let keys = vec![JoinCondition {
+        let keys = NonEmpty::one(JoinCondition {
             left: ColumnName::new("REGION_ID"),
             right: ColumnName::new("REGION_ID"),
-        }];
+        });
         let visible = node(Operation::SemiJoin(SemiJoinOperation::new(
             scan("CUSTOMERS"),
             NormalizedName::new("CUSTOMER_REGION"),
