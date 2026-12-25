@@ -1,0 +1,18 @@
+id: sqn-plain-001
+rules: [SQN-4.4]
+asserts:
+  SQN-4.4: {checks: [sql, rows], note: "a block without aggregation over a join returns one row per joined row, RESEARCH twice, with no Aggregate in the plan"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, e.ename, e.sal FROM sqj.dept AS d JOIN sqj.emp AS e ON d.deptno = e.deptno WHERE e.job = 'CLERK' ORDER BY d.dname, e.ename"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-plain-001.sql"
+  sql_clickhouse: "sqn-plain-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-plain-001.csv"

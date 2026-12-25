@@ -1,0 +1,15 @@
+id: sqn-window-005
+rules: [SQN-6.1]
+asserts:
+  SQN-6.1: {checks: [error], note: "a window function in HAVING, not in a SELECT item, is EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, AGG(sum_sal) AS total FROM sqj.emp GROUP BY deptno HAVING RANK() OVER (ORDER BY AGG(sum_sal)) > 1"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

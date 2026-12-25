@@ -8,3 +8,6 @@
 - {case: e1-sql-join-001, release: 1.8.0, rule: SQJ-2.9}
 - {case: sqj-2-2-using-001, release: 1.8.0, rule: SQJ-2.9}
 - {case: sqj-3-4-context-metric-001, release: 1.8.0, rule: SQJ-3.4}
+- {case: e1-sql-no-agg-001, release: 1.8.0, rule: SQN-2.8}
+- {case: sqj-1-1-no-agg-001, release: 1.8.0, rule: SQN-2.8}
+- {case: rnk-error-sql-rank-001, release: 1.8.0, rule: SQN-6.1}

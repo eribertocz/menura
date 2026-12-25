@@ -1,0 +1,20 @@
+id: sqn-window-003
+rules: [SQN-6.1, SQN-6.5, SQN-7.3]
+asserts:
+  SQN-6.1: {checks: [rows], note: "LAG with offset 2 and default -1.00 gives the default only before the partition start, never for a NULL value; LEAD defaults to NULL"}
+  SQN-6.5: {checks: [sql, sql_clickhouse], note: "LAG and LEAD return the nullable type of their value, the default cast to it"}
+  SQN-7.3: {checks: [sql_clickhouse, rows], note: "the offset functions give the same rows on ClickHouse, including the default"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT empno, comm, LAG(comm, 2, -1.00) OVER (ORDER BY empno) AS lag_comm, LEAD(comm) OVER (ORDER BY empno) AS lead_comm, LAG(sal) OVER (PARTITION BY deptno ORDER BY empno) AS previous_sal FROM sqj.emp WHERE deptno IN (10, 30) ORDER BY empno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-window-003.sql"
+  sql_clickhouse: "sqn-window-003.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-window-003.csv"

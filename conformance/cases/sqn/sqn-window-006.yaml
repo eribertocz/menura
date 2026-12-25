@@ -1,0 +1,15 @@
+id: sqn-window-006
+rules: [SQN-6.3]
+asserts:
+  SQN-6.3: {checks: [error], note: "ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING is a frame SQN-6.3 does not list: EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT ename, SUM(sal) OVER (ORDER BY sal, empno ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING) AS ahead FROM sqj.emp"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

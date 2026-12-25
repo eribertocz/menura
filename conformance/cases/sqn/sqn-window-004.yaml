@@ -1,0 +1,19 @@
+id: sqn-window-004
+rules: [SQN-6.3, SQN-7.3]
+asserts:
+  SQN-6.3: {checks: [sql, rows], note: "each frame SQN-6.3 lists and the default frame with ORDER BY, which counts the two employees tied at 1250 as peers"}
+  SQN-7.3: {checks: [sql_clickhouse, rows], note: "every frame gives the same rows on ClickHouse"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT ename, sal, SUM(sal) OVER (ORDER BY sal, empno ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running, SUM(sal) OVER (ORDER BY sal, empno ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS pair, SUM(sal) OVER (ORDER BY sal, empno ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS moving, COUNT(*) OVER (ORDER BY sal RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS peers, MAX(sal) OVER (ORDER BY sal) AS default_frame FROM sqj.emp WHERE deptno = 30 ORDER BY sal, empno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-window-004.sql"
+  sql_clickhouse: "sqn-window-004.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-window-004.csv"

@@ -1,17 +1,17 @@
 id: e1-sql-no-agg-001
 rules: [E1-4.6]
 asserts:
-  E1-4.6: {checks: [error, location], note: "a SQL query with no AGG item is EQRY-05 at /sql until 1.8.0"}
+  E1-4.6: {checks: [rows], note: "from 1.8.0 a SQL query with no AGG item compiles: GROUP BY region without an aggregate returns each region once"}
 model: slice
 security_context: auditor.json
 query:
   contract: "menura.query"
   contract_version: "1.1.0"
   time_zone: "UTC"
-  sql: "SELECT region FROM slice.sales GROUP BY region"
+  sql: "SELECT region FROM slice.sales GROUP BY region ORDER BY region"
 expect:
-  outcome: "error"
-  error: "EQRY-05"
-  location:
-    document: "query"
-    pointer: "/sql"
+  outcome: "plan"
+  sql: "e1-sql-no-agg-001.sql"
+  sql_clickhouse: "e1-sql-no-agg-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "e1-sql-no-agg-001.csv"

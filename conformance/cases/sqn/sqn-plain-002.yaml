@@ -1,0 +1,18 @@
+id: sqn-plain-002
+rules: [SQN-4.5]
+asserts:
+  SQN-4.5: {checks: [sql, rows], note: "GROUP BY without an aggregate is one key branch, an Aggregate with no component, returning each distinct key once"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, job FROM sqj.emp WHERE deptno IN (10, 20) GROUP BY deptno, job ORDER BY deptno, job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-plain-002.sql"
+  sql_clickhouse: "sqn-plain-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-plain-002.csv"
