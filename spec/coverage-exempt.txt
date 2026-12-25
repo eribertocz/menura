@@ -77,7 +77,6 @@ DEV-11 removed deviation (1.7.0, #920), kept so that earlier references resolve;
 WF-6.3a deferred to 1.8.0 (#997): specified before its implementation; this exemption is removed when its cases land
 CON-6.1 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 CON-6.5 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
-CON-6.6a deferred to 1.8.0 (#1058): its Python tests of rust_surface.py land with #1058; this exemption is removed when #1058 adds them
 E4-3.18 deferred to 1.8.0 (#994): specified before its implementation; this exemption is removed when its cases land
 SQJ-2.9 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
 SQJ-2.10 deferred to 1.8.0 (#995): specified before its implementation; this exemption is removed when its cases land
