@@ -52,6 +52,7 @@ fn violations(
                 time_zone.to_owned()
             }
             CheckParameter::Fixed(fixed) => panic!("unexpected fixed parameter {fixed:?}"),
+            _ => panic!("unexpected variant"),
         })
         .collect();
     let text = format!(

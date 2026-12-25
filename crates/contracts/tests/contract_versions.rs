@@ -111,16 +111,9 @@ fn con_3_earlier_minor_versions_stay_accepted_and_later_ones_are_not() {
         let latest = kind.latest_version();
         assert!(kind.accepts_version(version("1.0.0")), "{kind}");
         assert!(kind.accepts_version(latest), "{kind}");
-        let next_minor = ContractVersion {
-            minor: latest.minor + 1,
-            ..latest
-        };
+        let next_minor = ContractVersion::new(latest.major, latest.minor + 1, latest.patch);
         assert!(!kind.accepts_version(next_minor), "{kind}");
-        let next_major = ContractVersion {
-            major: latest.major + 1,
-            minor: 0,
-            patch: 0,
-        };
+        let next_major = ContractVersion::new(latest.major + 1, 0, 0);
         assert!(!kind.accepts_version(next_major), "{kind}");
     }
 }

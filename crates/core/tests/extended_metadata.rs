@@ -36,10 +36,8 @@ fn with_metadata() -> String {
 }
 
 fn loaded(model: &str) -> Handle {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     match load(model.as_bytes(), CATALOG.as_bytes(), None, &options) {
         Ok(handle) => handle,
         Err(error) => panic!("the model should load: {error:?}"),
@@ -81,10 +79,8 @@ fn oss_5_4_display_name_and_extended_metadata_change_no_plan() {
 fn oss_5_4_an_unknown_extended_metadata_value_rejects_the_model() {
     // OSS-5.4: the schema checks their form (OSS-5.1), so an unknown enumeration value, or a
     // member a metric's `extended_metadata` does not have, rejects the model with its E0B code.
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let unknown_value = with_metadata().replacen("count_distinct", "mode", 1);
     let metric_member = with_metadata().replacen(
         "desired_direction: higher_is_better",

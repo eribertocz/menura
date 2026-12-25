@@ -251,12 +251,7 @@ fn term(
     value: Option<&SideBindings>,
 ) -> FilterTerm {
     let value = value.cloned().unwrap_or_default();
-    FilterTerm {
-        objects,
-        operator,
-        parameters: value.positions,
-        inlined: value.inlined,
-    }
+    FilterTerm::new(objects, operator, value.positions, value.inlined)
 }
 
 /// The operators of the `date_range` predicate of QRY-4.2 on `range`'s field: `>=` and `<=`

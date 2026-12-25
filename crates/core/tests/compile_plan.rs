@@ -69,10 +69,8 @@ fn pln_1_data_source_defaults_to_the_catalog_schema_origin() {
 
 #[test]
 fn pln_1_data_source_comes_from_the_load_option() {
-    let options = LoadOptions {
-        data_source: Some("warehouse:gold".to_owned()),
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.data_source = Some("warehouse:gold".to_owned());
     let handle = handle_with(MODEL, CATALOG_SCHEMA, None, &options);
     let compiled = plan(compile_default(&handle, &amount_by_region(), &analyst()));
     assert_eq!(compiled.data_source, "warehouse:gold");
@@ -104,11 +102,9 @@ fn pln_1_limits_default_to_30000_ms_and_no_row_limit() {
 
 #[test]
 fn pln_1_limits_come_from_the_compile_options() {
-    let options = CompileOptions {
-        timeout_ms: NonZeroU64::new(5000).unwrap(),
-        max_rows: NonZeroU64::new(100),
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.timeout_ms = NonZeroU64::new(5000).unwrap();
+    options.max_rows = NonZeroU64::new(100);
     let result = compile(
         &handle(),
         amount_by_region().as_bytes(),

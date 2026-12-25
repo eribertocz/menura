@@ -152,6 +152,6 @@ fn verifies_current_versions(
                         .is_some_and(|version| *version == &entry.version)
                 })
         }
-        RelationData::AggregateBuild(_) => false,
+        RelationData::AggregateBuild(_) | _ => false,
     }
 }

@@ -13,6 +13,7 @@ use crate::canonical::canonical_json;
 /// It deserializes only from a string of that form, so an invalid hash is unrepresentable.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
+#[non_exhaustive]
 pub struct Sha256Hash(String);
 
 /// The text is not 64 lowercase hexadecimal digits.

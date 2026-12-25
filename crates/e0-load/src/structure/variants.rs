@@ -29,7 +29,7 @@ pub(crate) struct Variants<'document> {
 fn dialects_key(format: OssieFormat) -> &'static str {
     match format {
         OssieFormat::Release => "dialects",
-        OssieFormat::Development => "nonportable_dialects",
+        OssieFormat::Development | _ => "nonportable_dialects",
     }
 }
 

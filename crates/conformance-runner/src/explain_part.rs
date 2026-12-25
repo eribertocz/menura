@@ -19,18 +19,10 @@ use crate::plan_outputs::explain_mismatch;
 const BUILD_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The version from which every `outcome: plan` case also runs `explain` (CS-2.16).
-const EXPLAIN_FROM: ContractVersion = ContractVersion {
-    major: 0,
-    minor: 7,
-    patch: 0,
-};
+const EXPLAIN_FROM: ContractVersion = ContractVersion::new(0, 7, 0);
 
 /// The version from which every `outcome: error` case also runs `explain` (CS-2.16).
-const EXPLAIN_ERRORS_FROM: ContractVersion = ContractVersion {
-    major: 0,
-    minor: 8,
-    patch: 0,
-};
+const EXPLAIN_ERRORS_FROM: ContractVersion = ContractVersion::new(0, 8, 0);
 
 /// Whether `case` also runs `explain` in this build: an `outcome: plan` case from 0.7.0, an
 /// `outcome: error` case from 0.8.0 (CS-2.16).
@@ -63,6 +55,7 @@ pub(crate) fn explained_error_mismatch(
         CompileResult::Plan(_) => {
             Some("`explain` returns a plan where the query does not compile".to_owned())
         }
+        _ => Some("`explain` returns a result this runner does not know".to_owned()),
     }
 }
 
@@ -80,6 +73,7 @@ pub(crate) fn explained_mismatch(
                 describe(error.errors.first())
             ));
         }
+        _ => return Some("`explain` returns a result this runner does not know".to_owned()),
     };
     match JsonValue::of(document) {
         Ok(document) => explain_mismatch(plan, &document),
@@ -123,12 +117,7 @@ mod tests {
         CompileErrorDocument::from(CompileErrorMembers {
             contract: CompileErrorContract::CompileError,
             contract_version: plan().contract_version,
-            errors: vec![Diagnostic {
-                code: code.to_owned(),
-                message: "m".to_owned(),
-                location: None,
-                alternatives: None,
-            }],
+            errors: vec![Diagnostic::new(code, "m", None)],
             warnings: Vec::new(),
         })
     }

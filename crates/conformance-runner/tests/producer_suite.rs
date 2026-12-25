@@ -227,6 +227,7 @@ fn cs_5_2_accepted_cases_cover_each_relation_kind() {
             RelationData::Version(_) => "non-partitioned relation",
             RelationData::Partitions(_) => "partitioned relation",
             RelationData::AggregateBuild(_) => "summary build",
+            _ => panic!("unexpected variant"),
         });
     }
     let expected = BTreeSet::from([

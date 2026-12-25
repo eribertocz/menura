@@ -204,14 +204,8 @@ fn cat_6_1_tokens_that_look_numeric_are_compared_as_text() {
     let error =
         admit_catalog_state(&state.to_string(), &schema).expect_err("the tokens are different");
     assert_eq!(error.code, AdmissionCode::Wcat04);
-    let eight = Token {
-        origin: "warehouse".to_owned(),
-        snapshot: "8".to_owned(),
-    };
-    let zero_eight = Token {
-        snapshot: "08".to_owned(),
-        ..eight.clone()
-    };
+    let eight = Token::new("warehouse", "8");
+    let zero_eight = Token::new("warehouse", "08");
     assert_ne!(eight, zero_eight);
 }
 

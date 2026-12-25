@@ -183,7 +183,7 @@ fn period_start(grain: Grain, date: &str) -> String {
         Grain::Week => format!("toDate32(toMonday({date}))"),
         Grain::Month => format!("toDate32(toStartOfMonth({date}))"),
         Grain::Quarter => format!("toDate32(toStartOfQuarter({date}))"),
-        Grain::Year => format!("toDate32(toStartOfYear({date}))"),
+        Grain::Year | _ => format!("toDate32(toStartOfYear({date}))"),
     }
 }
 
@@ -194,7 +194,7 @@ fn periods_after(grain: Grain, date: &str, count: &str) -> String {
         Grain::Week => "addWeeks",
         Grain::Month => "addMonths",
         Grain::Quarter => "addQuarters",
-        Grain::Year => "addYears",
+        Grain::Year | _ => "addYears",
     };
     format!("{function}({date}, {count})")
 }
@@ -209,7 +209,7 @@ fn period_series(grain: Grain, first: &str, last: &str) -> String {
         Grain::Week => ("day", 7),
         Grain::Month => ("month", 1),
         Grain::Quarter => ("month", 3),
-        Grain::Year => ("month", 12),
+        Grain::Year | _ => ("month", 12),
     };
     let first = format!("assumeNotNull({first})");
     let difference = format!("dateDiff('{unit}', {first}, {last})");
@@ -229,6 +229,6 @@ fn periods_between(grain: Grain, start: &str, end: &str) -> String {
         Grain::Day => format!("dateDiff('day', {start}, {end})"),
         Grain::Month => format!("dateDiff('month', {start}, {end})"),
         Grain::Quarter => format!("dateDiff('quarter', {start}, {end})"),
-        Grain::Year => format!("dateDiff('year', {start}, {end})"),
+        Grain::Year | _ => format!("dateDiff('year', {start}, {end})"),
     }
 }

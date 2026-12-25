@@ -23,7 +23,7 @@ pub(super) fn extension_entries(
                 }
             }
         }
-        OssieFormat::Development => model_entries(tree, &root, format, &mut entries),
+        OssieFormat::Development | _ => model_entries(tree, &root, format, &mut entries),
     }
     entries
 }
@@ -89,7 +89,7 @@ fn object_list_entries<'tree>(
 fn list_name(format: OssieFormat) -> &'static str {
     match format {
         OssieFormat::Release => "custom_extensions",
-        OssieFormat::Development => "nonportable_extensions",
+        OssieFormat::Development | _ => "nonportable_extensions",
     }
 }
 

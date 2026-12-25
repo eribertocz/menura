@@ -17,10 +17,8 @@ const TO_DATE_ANALYST: &[u8] =
     include_bytes!("../../../conformance/models/ctx-to-date/contexts/analyst.json");
 
 fn sqj() -> Result<Handle, String> {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     load(SQJ_MODEL, SQJ_CATALOG_SCHEMA, None, &options).map_err(|error| format!("{error:?}"))
 }
 
@@ -39,6 +37,7 @@ fn plan(sql: &str) -> Result<Box<CompiledPlanDocument>, String> {
     match compile_sql(&sqj()?, SQJ_ANALYST, sql)? {
         CompileResult::Plan(plan) => Ok(plan),
         CompileResult::Error(error) => Err(format!("`{sql}` does not compile: {error:?}")),
+        other => Err(format!("`{sql}` gives an unknown result: {other:?}")),
     }
 }
 

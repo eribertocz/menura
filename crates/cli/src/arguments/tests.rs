@@ -224,3 +224,24 @@ fn arc_5_5_a_command_line_outside_the_syntax_is_a_usage_error() {
         assert!(parse(&arguments(line)).is_err(), "{line:?}");
     }
 }
+
+#[test]
+fn con_6_6a_every_command_of_core_has_a_command_line() {
+    for command in CommandName::ALL {
+        let refused = build(command.name(), &mut Given::new()).unwrap_err();
+        assert_ne!(
+            refused.reason,
+            UsageReason::UnknownCommand(command.name().to_owned()),
+            "{command:?}"
+        );
+    }
+}
+
+#[test]
+fn con_6_6a_a_command_this_cli_does_not_know_is_refused() {
+    let refused = build("run", &mut Given::new()).unwrap_err();
+    assert_eq!(
+        refused.reason,
+        UsageReason::UnknownCommand("run".to_owned())
+    );
+}

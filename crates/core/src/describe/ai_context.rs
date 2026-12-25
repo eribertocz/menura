@@ -16,14 +16,14 @@ pub(super) fn ai_context(
     model_hash: &Sha256Hash,
 ) -> Option<AiContext> {
     let declared = descriptions.ai_context.as_ref()?;
-    Some(AiContext::Attributed(AttributedAiContext {
-        value: json_value(declared),
-        source: AiContextSource {
-            pointer: format!("{}/ai_context", location.pointer),
-            model_hash: model_hash.clone(),
-        },
-        trust: AiContextTrust::UntrustedModelContent,
-    }))
+    Some(AiContext::Attributed(AttributedAiContext::new(
+        json_value(declared),
+        AiContextSource::new(
+            format!("{}/ai_context", location.pointer),
+            model_hash.clone(),
+        ),
+        AiContextTrust::UntrustedModelContent,
+    )))
 }
 
 #[cfg(test)]

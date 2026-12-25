@@ -46,12 +46,7 @@ pub(crate) fn cache_key(
         "security_fingerprint": security_fingerprint,
         "data_versions": data_versions,
     }));
-    CacheKey {
-        key,
-        plan_hash,
-        security_fingerprint,
-        data_versions,
-    }
+    CacheKey::new(key, plan_hash, security_fingerprint, data_versions)
 }
 
 /// The versions `state` gives for the relations `sources`, sorted by source then period; `None`
@@ -66,17 +61,18 @@ fn data_versions(state: &CatalogStateDocument, sources: &[&str]) -> Option<Vec<D
             .iter()
             .find(|relation| relation.source == *source)?;
         match &relation.data {
-            RelationData::Version(version) => versions.push(DataVersion {
-                source: relation.source.clone(),
-                period: WHOLE_RELATION.to_owned(),
-                version: version.clone(),
-            }),
+            RelationData::Version(version) => versions.push(DataVersion::new(
+                relation.source.clone(),
+                WHOLE_RELATION,
+                version.clone(),
+            )),
             RelationData::Partitions(partitions) => {
                 versions.extend(period_versions(source, &partitions.versions));
             }
             RelationData::AggregateBuild(build) => {
                 versions.extend(period_versions(source, &build.built_from));
             }
+            _ => {}
         }
     }
     versions.sort_by(|left, right| {
@@ -91,9 +87,7 @@ fn period_versions<'state>(
     source: &'state str,
     periods: &'state [menura_contracts::types::catalog::PeriodVersion],
 ) -> impl Iterator<Item = DataVersion> + 'state {
-    periods.iter().map(move |period| DataVersion {
-        source: source.to_owned(),
-        period: period.period.clone(),
-        version: period.version.clone(),
-    })
+    periods
+        .iter()
+        .map(move |period| DataVersion::new(source, period.period.clone(), period.version.clone()))
 }

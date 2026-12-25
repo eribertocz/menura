@@ -40,10 +40,8 @@ pub fn compile_documents_for(documents: &Documents, dialect: Dialect) -> Compile
         Ok(handle) => handle,
         Err(error) => return first_error(&error),
     };
-    let options = CompileOptions {
-        dialect,
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.dialect = dialect;
     let compilation = compile(
         &handle,
         documents.query.as_bytes(),
@@ -53,6 +51,10 @@ pub fn compile_documents_for(documents: &Documents, dialect: Dialect) -> Compile
     match compilation.result {
         CompileResult::Plan(plan) => Compiled::Plan(plan),
         CompileResult::Error(error) => first_error(&error),
+        _ => Compiled::Error {
+            code: "E_INTERNAL".to_owned(),
+            message: "a compile result this runner does not know".to_owned(),
+        },
     }
 }
 

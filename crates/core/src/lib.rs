@@ -12,7 +12,11 @@
 //! The supported Rust surface of Menura is the set of items this crate exports at its root
 //! (CON-6.6), and nothing else: every other public item of any crate is internal and may change
 //! in any release. No item of the surface exposes the internal model. A change that breaks an
-//! item of the surface is made only in a Menura major version. The items are:
+//! item of the surface is made only in a Menura major version. Every struct and enum of the
+//! surface, and every one its fields, variants and signatures name, is `#[non_exhaustive]`, so
+//! that a minor version can add a member (CON-6.6a): code outside Menura builds the options from
+//! their `Default` and sets their fields, builds the parts of a contract document with their
+//! `new` constructors, and matches an enum with a wildcard arm. The items are:
 //!
 //! - Functions: [`validate`], [`load`], [`with_state`], [`compile`], [`compile_request`],
 //!   [`explain`], [`explain_request`], [`describe`], [`integrity_checks`], [`dependencies`],
@@ -74,6 +78,7 @@ mod policy_check;
 mod producer;
 mod request;
 mod request_calls;
+mod result_json;
 mod stop;
 mod usage;
 

@@ -16,12 +16,15 @@ pub fn ranking_explanation(query: &BoundQuery) -> Vec<Decision> {
     query
         .rankings()
         .iter()
-        .map(|ranking| Decision {
-            code: Some("RNK-6.5".to_owned()),
-            step: Step::E4,
-            subject: Some(format!("output:{}", ranking.output_name.as_str())),
-            decision: decision(ranking),
-            reason: reason(ranking, query.columns()),
+        .map(|ranking| {
+            let mut entry = Decision::new(
+                Step::E4,
+                decision(ranking),
+                reason(ranking, query.columns()),
+            );
+            entry.code = Some("RNK-6.5".to_owned());
+            entry.subject = Some(format!("output:{}", ranking.output_name.as_str()));
+            entry
         })
         .collect()
 }

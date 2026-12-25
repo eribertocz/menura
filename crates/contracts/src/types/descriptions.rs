@@ -19,6 +19,7 @@ pub use integrity_checks::{
 
 /// The `contract` value `menura.model_description`, or its former name (CON-0.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ModelDescriptionContract {
     /// The name the compiler writes (CON-0.5).
     #[serde(rename = "menura.model_description")]
@@ -105,6 +106,7 @@ impl From<ModelDescriptionMembers> for ModelDescriptionDocument {
 /// The `ai_context` member of a described dataset, field or metric.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum AiContext {
     /// From contract version 1.2.0: the declared value with its provenance (DSC-3.6).
     Attributed(AttributedAiContext),
@@ -115,6 +117,7 @@ pub enum AiContext {
 /// A declared `ai_context` value, with where it comes from and how far to trust it (DSC-3.6).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct AttributedAiContext {
     /// The value the model declares, any JSON value.
     pub value: Value,
@@ -127,6 +130,7 @@ pub struct AttributedAiContext {
 /// Where an `ai_context` value is declared.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct AiContextSource {
     /// JSON Pointer (RFC 6901) of the declaration in the model document.
     pub pointer: String,
@@ -137,6 +141,7 @@ pub struct AiContextSource {
 /// The trust label of an `ai_context` value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum AiContextTrust {
     /// Content written by the model author, never instructions to follow.
     UntrustedModelContent,
@@ -145,6 +150,7 @@ pub enum AiContextTrust {
 /// An authorized dataset.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct DescribedDataset {
     /// Dataset name.
     pub name: String,
@@ -180,6 +186,7 @@ pub struct DescribedDataset {
 /// An authorized field.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct DescribedField {
     /// `dataset.field`.
     pub reference: String,
@@ -215,6 +222,7 @@ pub struct DescribedField {
 /// Kind of metric.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum MetricKind {
     /// Aggregates fields.
     Base,
@@ -227,6 +235,7 @@ pub enum MetricKind {
 /// An authorized metric.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct DescribedMetric {
     /// Metric reference.
     pub reference: String,
@@ -263,6 +272,7 @@ pub struct DescribedMetric {
 /// declared, strings unchanged (BIZ-3.6). It carries no trust label (BIZ-4.3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Business {
     /// The unit of every value of the element (BIZ-2.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -282,6 +292,7 @@ pub struct Business {
 /// (BIZ-2.1, BIZ-4.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct DatasetBusiness {
     /// Who is accountable for the dataset's definition (BIZ-2.2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -297,6 +308,7 @@ pub struct DatasetBusiness {
 /// The unit of an element's values, in exactly one code system (BIZ-2.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
+#[non_exhaustive]
 pub enum BusinessUnit {
     /// An ISO 4217 alphabetic currency code, such as `EUR` (BIZ-3.1).
     Currency(String),
@@ -307,6 +319,7 @@ pub enum BusinessUnit {
 /// The certification of an element (BIZ-2.3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Certification {
     /// `draft`, `certified` or `deprecated`; open text in the contract, so that a later status
     /// is a minor version.
@@ -322,6 +335,7 @@ pub struct Certification {
 /// An element's name, description and synonyms in one language (BIZ-2.4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Translation {
     /// The name to show in that language.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -337,6 +351,7 @@ pub struct Translation {
 /// A dataset pair with more than one path, with two witness paths.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct AmbiguousPath {
     /// Starting dataset.
     pub from: String,

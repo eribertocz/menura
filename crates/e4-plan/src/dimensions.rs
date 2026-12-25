@@ -143,7 +143,7 @@ pub(crate) fn grain_unit(grain: Grain) -> DateUnit {
         Grain::Week => DateUnit::Week,
         Grain::Month => DateUnit::Month,
         Grain::Quarter => DateUnit::Quarter,
-        Grain::Year => DateUnit::Year,
+        Grain::Year | _ => DateUnit::Year,
     }
 }
 

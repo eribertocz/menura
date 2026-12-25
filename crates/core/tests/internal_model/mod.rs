@@ -23,13 +23,13 @@ pub(crate) fn internal_model(
     catalog_schema: impl AsRef<[u8]>,
 ) -> InternalModel {
     let options = LoadOptions::default();
-    let stage_options = audit_record::LoadOptions {
-        grant_authenticated_to_all: options.grant_authenticated_to_all,
-        ossie_format: options.ossie_format,
-        namespace: options.namespace,
-        model_name: options.model_name,
-        data_source: options.data_source,
-    };
+    let mut stage_options = audit_record::LoadOptions::new(
+        options.grant_authenticated_to_all,
+        options.ossie_format,
+        options.namespace,
+    );
+    stage_options.model_name = options.model_name;
+    stage_options.data_source = options.data_source;
     load_model(model.as_ref(), catalog_schema.as_ref(), &stage_options)
         .unwrap()
         .model

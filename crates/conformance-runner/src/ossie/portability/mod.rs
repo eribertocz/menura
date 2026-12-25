@@ -174,11 +174,10 @@ fn status(
 /// The load options of OSS-2.7: the development line, and every dataset granted to the
 /// authenticated user, because the fixtures declare no access (DEV-4).
 fn load_options() -> LoadOptions {
-    LoadOptions {
-        ossie_format: OssieFormat::Development,
-        grant_authenticated_to_all: true,
-        ..LoadOptions::default()
-    }
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
+    options.grant_authenticated_to_all = true;
+    options
 }
 
 /// What `migrate` returns for `model`.
@@ -221,7 +220,7 @@ fn described(
                     )
                     .collect(),
             ),
-            DescribeResult::Error(_) => None,
+            _ => None,
         }
     });
     Described {

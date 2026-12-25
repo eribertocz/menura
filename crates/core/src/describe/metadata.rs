@@ -57,7 +57,7 @@ fn shape_error(error: &serde_json::Error) -> InternalError {
 
 #[cfg(test)]
 mod tests {
-    use menura_contracts::types::descriptions::{BusinessUnit, Translation};
+    use menura_contracts::types::descriptions::BusinessUnit;
     use menura_model::internal_model::Descriptions;
     use menura_model::json::JsonForm;
 
@@ -102,13 +102,12 @@ mod tests {
         assert_eq!(found.unit, Some(BusinessUnit::Ucum("{orders}".to_owned())));
         assert_eq!(found.owner, None);
         let translations = found.translations.unwrap();
+        let translation = &translations["zh-Hant-TW"];
+        assert_eq!(translation.display_name, None);
+        assert_eq!(translation.description, None);
         assert_eq!(
-            translations["zh-Hant-TW"],
-            Translation {
-                display_name: None,
-                description: None,
-                synonyms: Some(vec![" 訂單 ".to_owned(), "Å".to_owned()]),
-            }
+            translation.synonyms,
+            Some(vec![" 訂單 ".to_owned(), "Å".to_owned()])
         );
     }
 

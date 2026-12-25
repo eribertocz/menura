@@ -24,13 +24,11 @@ pub(crate) fn with_result_binding(
     model: &InternalModel,
     query: BoundQuery,
 ) -> Result<BoundQuery, BindError> {
-    match tree.result_binding() {
-        ResultBinding::Sql => Ok(query),
-        ResultBinding::Json => {
-            let names = json_names(tree, model, query.columns())?;
-            Ok(query.with_json_names(names))
-        }
+    if tree.result_binding() != ResultBinding::Json {
+        return Ok(query);
     }
+    let names = json_names(tree, model, query.columns())?;
+    Ok(query.with_json_names(names))
 }
 
 /// The name of each column of `columns`, in output order: its alias as written, when `tree`

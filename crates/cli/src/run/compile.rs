@@ -9,7 +9,7 @@ use crate::arguments::UsageError;
 use crate::files::CompileFiles;
 use menura_core::{
     AuditRecordDocument, CompileRequest, CompileResult, audit_record_json, check_audit_record,
-    compile_request, explain_request, parse_compile_request, plan_json,
+    compile_request, explain_request, parse_compile_request,
 };
 
 /// Runs `compile`: writes the audit record to `--audit-record` with `audit: true`, then the
@@ -28,7 +28,7 @@ pub(super) fn run_compile(files: &CompileFiles) -> Result<ExitCode, UsageError> 
     if let (Some(path), Some(record)) = (&files.audit_record, &compilation.audit) {
         write_record(path, record)?;
     }
-    write_result(compilation.result)
+    write_result(&compilation.result)
 }
 
 /// Runs `explain`: writes the explanation (exit `0`) or the compile error (exit `1`); `audit`
@@ -40,7 +40,7 @@ pub(super) fn run_explain(files: &CompileFiles) -> Result<ExitCode, UsageError> 
         Loaded::Handle(handle) => handle,
         Loaded::Error(error) => return write_error(&error),
     };
-    write_result(explain_request(
+    write_result(&explain_request(
         &handle,
         &query,
         &security_context,
@@ -69,9 +69,11 @@ fn write_record(path: &Path, record: &AuditRecordDocument) -> Result<(), UsageEr
 }
 
 /// Writes the plan or explanation (exit `0`) or the compile error (exit `1`).
-fn write_result(result: CompileResult) -> Result<ExitCode, UsageError> {
-    match result {
-        CompileResult::Plan(plan) => write_document(plan_json(&plan), ExitCode::SUCCESS),
-        CompileResult::Error(error) => write_error(&error),
-    }
+fn write_result(result: &CompileResult) -> Result<ExitCode, UsageError> {
+    let status = if result.is_error() {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    };
+    write_document(result.json(), status)
 }

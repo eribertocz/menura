@@ -149,7 +149,7 @@ fn derives_from(coarse: Grain, fine: Grain) -> bool {
         Grain::Week => coarse == Grain::Week,
         Grain::Month => matches!(coarse, Grain::Month | Grain::Quarter | Grain::Year),
         Grain::Quarter => matches!(coarse, Grain::Quarter | Grain::Year),
-        Grain::Year => coarse == Grain::Year,
+        Grain::Year | _ => coarse == Grain::Year,
     }
 }
 
@@ -231,20 +231,17 @@ fn grain_name(grain: Option<Grain>) -> &'static str {
         Some(Grain::Month) => "month",
         Some(Grain::Quarter) => "quarter",
         Some(Grain::Year) => "year",
-        None => "no grain",
+        Some(_) | None => "no grain",
     }
 }
 
 fn warning(code: &str, pointer: &str, message: String) -> Diagnostic {
-    Diagnostic {
-        code: code.to_owned(),
+    Diagnostic::new(
+        code,
         message,
-        location: Some(DiagnosticLocation {
-            document: InputDocument::CatalogState,
-            pointer: pointer.to_owned(),
-            line: None,
-            column: None,
-        }),
-        alternatives: None,
-    }
+        Some(DiagnosticLocation::new(
+            InputDocument::CatalogState,
+            pointer,
+        )),
+    )
 }

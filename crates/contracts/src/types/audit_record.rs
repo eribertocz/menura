@@ -10,6 +10,7 @@ use crate::hash::Sha256Hash;
 
 /// The `contract` value `menura.audit_record`, or its former name (CON-0.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum AuditRecordContract {
     /// The name the compiler writes (CON-0.5).
     #[serde(rename = "menura.audit_record")]
@@ -126,6 +127,7 @@ impl From<AuditRecordMembers> for AuditRecordDocument {
 /// Hashes of the inputs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct AuditInputs {
     /// Model hash.
     pub model: Sha256Hash,
@@ -142,6 +144,7 @@ pub struct AuditInputs {
 /// The outcome of the compilation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum Outcome {
     /// A plan was produced.
     Plan(PlanOutcome),
@@ -152,6 +155,7 @@ pub enum Outcome {
 /// A plan was produced.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct PlanOutcome {
     /// Plan hash (PLN-3.1).
     pub plan_hash: Sha256Hash,
@@ -160,6 +164,7 @@ pub struct PlanOutcome {
 /// Compilation failed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct ErrorOutcome {
     /// Error codes, at least one.
     pub error_codes: Vec<String>,
@@ -168,6 +173,7 @@ pub struct ErrorOutcome {
 /// Whether access was granted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Access {
     /// Granted.
     Granted,
@@ -178,6 +184,7 @@ pub enum Access {
 /// One authorization decision.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct AuthorizationDecision {
     /// Object decided on.
     pub object: String,
@@ -190,6 +197,7 @@ pub struct AuthorizationDecision {
 /// Format of the Apache Ossie model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum OssieFormat {
     /// The normative release.
     Release,
@@ -200,6 +208,7 @@ pub enum OssieFormat {
 /// The load options of the model handle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct LoadOptions {
     /// DEV-4.
     pub grant_authenticated_to_all: bool,
@@ -219,6 +228,7 @@ pub struct LoadOptions {
 /// The compile options that shape the plan (PLN-6.7).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CompileOptions {
     /// Target dialect.
     pub dialect: Dialect,

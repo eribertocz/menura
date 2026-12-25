@@ -32,6 +32,7 @@ fn description(context: &str) -> ModelDescriptionDocument {
     match describe(&handle(), context.as_bytes()) {
         DescribeResult::Description(document) => *document,
         DescribeResult::Error(error) => panic!("expected a description, got {error:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 

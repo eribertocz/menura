@@ -5,9 +5,7 @@ use std::process::ExitCode;
 use super::{Loaded, load_handle, load_model, load_options, read, write_document, write_error};
 use crate::arguments::UsageError;
 use crate::files::{DescribeFiles, IntegrityChecksFiles};
-use menura_core::{
-    DescribeResult, describe, description_json, integrity_checks, integrity_checks_json,
-};
+use menura_core::{describe, integrity_checks, integrity_checks_json};
 
 /// Runs `describe`: writes the model description and returns `0`, or the compile error and
 /// returns `1` (ARC-5.8).
@@ -17,12 +15,13 @@ pub(super) fn run_describe(files: &DescribeFiles) -> Result<ExitCode, UsageError
         Loaded::Handle(handle) => handle,
         Loaded::Error(error) => return write_error(&error),
     };
-    match describe(&handle, &security_context) {
-        DescribeResult::Description(document) => {
-            write_document(description_json(&document), ExitCode::SUCCESS)
-        }
-        DescribeResult::Error(error) => write_error(&error),
-    }
+    let result = describe(&handle, &security_context);
+    let status = if result.is_error() {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    };
+    write_document(result.json(), status)
 }
 
 /// Runs `integrity-checks`: writes the integrity-check document of the dialect and returns

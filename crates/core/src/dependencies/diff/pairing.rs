@@ -127,11 +127,7 @@ fn pair_changes(old: &Entry<'_>, new: &Entry<'_>) -> Vec<ModelChange> {
 }
 
 fn plain_change(entry: &Entry<'_>, change: ChangeKind) -> ModelChange {
-    ModelChange {
-        object: entry.object.to_owned(),
-        change,
-        rename: None,
-    }
+    ModelChange::new(entry.object, change)
 }
 
 fn renamed(
@@ -140,12 +136,7 @@ fn renamed(
     counterpart: &str,
     definition_changed: bool,
 ) -> ModelChange {
-    ModelChange {
-        object: object.to_owned(),
-        change,
-        rename: Some(Rename {
-            counterpart: counterpart.to_owned(),
-            definition_changed,
-        }),
-    }
+    let mut model_change = ModelChange::new(object, change);
+    model_change.rename = Some(Rename::new(counterpart, definition_changed));
+    model_change
 }

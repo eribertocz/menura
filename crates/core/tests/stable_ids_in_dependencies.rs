@@ -122,10 +122,8 @@ fn sid_6_1_3_summaries_and_unusable_elements_keep_their_ids() {
 
 #[test]
 fn sid_6_1_3_a_dataset_metric_keeps_its_id() {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let handle = handle_with(DEVELOPMENT, DEVELOPMENT_CATALOG, None, &options);
     let document = dependency_document(&handle);
     assert_eq!(

@@ -116,12 +116,7 @@ mod tests {
 
     #[test]
     fn cs_2_8_each_expected_warning_needs_its_own_warning() {
-        let warning = |code: &str| Diagnostic {
-            code: code.to_owned(),
-            message: String::new(),
-            location: None,
-            alternatives: None,
-        };
+        let warning = |code: &str| Diagnostic::new(code, String::new(), None);
         let reported = [warning("W0F-01")];
         let expected = ["W0F-01".to_owned(), "W0F-01".to_owned()];
         assert!(missing_warnings(&expected, reported.iter(), Part::Load).is_some());
@@ -138,12 +133,7 @@ mod tests {
     }
 
     fn diagnostic_location(line: Option<u64>, column: Option<u64>) -> DiagnosticLocation {
-        DiagnosticLocation {
-            document: InputDocument::Model,
-            pointer: "/a".to_owned(),
-            line,
-            column,
-        }
+        DiagnosticLocation::with_position(InputDocument::Model, "/a", line, column)
     }
 
     #[test]

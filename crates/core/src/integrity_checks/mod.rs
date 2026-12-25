@@ -166,18 +166,15 @@ fn row_check(
     generated: CheckSql,
     read: &[&NormalizedName],
 ) -> Result<IntegrityCheck, Stop> {
-    Ok(IntegrityCheck {
-        check_id: recorded.check_id.clone(),
+    Ok(IntegrityCheck::new(
+        recorded.check_id.clone(),
         kind,
-        target: recorded.target.clone(),
-        definition_hash: recorded.definition_hash.clone(),
-        sql: generated.sql,
-        parameters: generated.parameters,
-        sources: sources(handle, &recorded.check_id, read)?,
-        build: None,
-        coverage_grain: None,
-        base: None,
-    })
+        recorded.target.clone(),
+        recorded.definition_hash.clone(),
+        generated.sql,
+        generated.parameters,
+        sources(handle, &recorded.check_id, read)?,
+    ))
 }
 
 /// The `summary` check `recorded` with its query and its build query in `dialect` (CHK-6.6,
@@ -209,22 +206,19 @@ fn summary_check(
     let mut sources = vec![base.clone(), parts.dataset.source.clone()];
     sources.sort();
     sources.dedup();
-    Ok(IntegrityCheck {
-        check_id: recorded.check_id.clone(),
-        kind: ContractCheckKind::Summary,
-        target: recorded.target.clone(),
-        definition_hash: recorded.definition_hash.clone(),
+    let mut check = IntegrityCheck::new(
+        recorded.check_id.clone(),
+        ContractCheckKind::Summary,
+        recorded.target.clone(),
+        recorded.definition_hash.clone(),
         sql,
         parameters,
         sources,
-        build: Some(BuildQuery {
-            sql: build_sql,
-            parameters: build_parameters,
-            columns,
-        }),
-        coverage_grain: Some(coverage_grain),
-        base: Some(base),
-    })
+    );
+    check.build = Some(BuildQuery::new(build_sql, build_parameters, columns));
+    check.coverage_grain = Some(coverage_grain);
+    check.base = Some(base);
+    Ok(check)
 }
 
 /// The coverage grain G of the summary of `parts`: the `grain` of the dimension its
@@ -270,18 +264,15 @@ fn relationship_check(
         }
     };
     let (sql, parameters) = generated_sql(handle, dialect, &plan)?;
-    Ok(IntegrityCheck {
-        check_id: recorded.check_id.clone(),
+    Ok(IntegrityCheck::new(
+        recorded.check_id.clone(),
         kind,
-        target: recorded.target.clone(),
-        definition_hash: recorded.definition_hash.clone(),
+        recorded.target.clone(),
+        recorded.definition_hash.clone(),
         sql,
         parameters,
-        sources: sources(handle, &recorded.check_id, &read)?,
-        build: None,
-        coverage_grain: None,
-        base: None,
-    })
+        sources(handle, &recorded.check_id, &read)?,
+    ))
 }
 
 /// The relationship the relationship check `recorded` targets.

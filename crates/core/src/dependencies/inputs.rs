@@ -48,10 +48,7 @@ impl Inputs {
     pub(super) fn written_physical_inputs(&self) -> Vec<PhysicalInput> {
         self.physical
             .iter()
-            .map(|column| PhysicalInput {
-                source: column.source.clone(),
-                column: column.column.clone(),
-            })
+            .map(|column| PhysicalInput::new(column.source.clone(), column.column.clone()))
             .collect()
     }
 

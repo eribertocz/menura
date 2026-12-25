@@ -9,6 +9,7 @@ use crate::contract::ContractVersion;
 /// model and of the security context (DSC-4.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Capabilities {
     /// Compiler version.
     pub compiler_version: ContractVersion,
@@ -30,9 +31,61 @@ pub struct Capabilities {
     pub limits: CapabilityLimits,
 }
 
+/// The members of [`Capabilities`], to build one outside this crate. The profile is
+/// `#[non_exhaustive]` so that a minor version can add a member (CON-6.6a).
+#[derive(Debug, Clone)]
+pub struct CapabilitiesMembers {
+    /// Compiler version.
+    pub compiler_version: ContractVersion,
+    /// The roadmap slice the release implements.
+    pub slice_version: ContractVersion,
+    /// The Apache Ossie releases and formats it reads.
+    pub ossie: OssieSupport,
+    /// Every contract it reads or writes, with its latest version, sorted by `contract`.
+    pub contracts: Vec<SupportedContract>,
+    /// SQL dialects it generates.
+    pub dialects: Vec<String>,
+    /// Query forms it compiles.
+    pub query_forms: Vec<QueryFormName>,
+    /// Extensions it reads, sorted by `key`.
+    pub extensions: Vec<SupportedExtension>,
+    /// Public functions it provides.
+    pub functions: Vec<CompilerFunction>,
+    /// Limits of the release.
+    pub limits: CapabilityLimits,
+}
+
+impl From<CapabilitiesMembers> for Capabilities {
+    fn from(members: CapabilitiesMembers) -> Self {
+        let CapabilitiesMembers {
+            compiler_version,
+            slice_version,
+            ossie,
+            contracts,
+            dialects,
+            query_forms,
+            extensions,
+            functions,
+            limits,
+        } = members;
+        Self {
+            compiler_version,
+            slice_version,
+            ossie,
+            contracts,
+            dialects,
+            query_forms,
+            extensions,
+            functions,
+            limits,
+        }
+    }
+}
+
 /// The Apache Ossie support of the release.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct OssieSupport {
     /// Normative Apache Ossie release.
     pub normative: String,
@@ -45,6 +98,7 @@ pub struct OssieSupport {
 /// One supported contract.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct SupportedContract {
     /// Contract name, `menura.<name>`.
     pub contract: String,
@@ -55,6 +109,7 @@ pub struct SupportedContract {
 /// A query form the release compiles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum QueryFormName {
     /// The SQL form.
     Sql,
@@ -65,6 +120,7 @@ pub enum QueryFormName {
 /// One supported extension.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct SupportedExtension {
     /// Extension key.
     pub key: String,
@@ -75,6 +131,7 @@ pub struct SupportedExtension {
 /// A public function of the compiler (architecture section 3.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum CompilerFunction {
     /// `compile`.
     Compile,
@@ -101,6 +158,7 @@ pub enum CompilerFunction {
 /// Limits of the release.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CapabilityLimits {
     /// Longest identifier accepted.
     pub max_identifier_length: u64,

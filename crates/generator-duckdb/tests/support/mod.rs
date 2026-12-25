@@ -322,12 +322,7 @@ fn catalog_columns() -> Vec<Column> {
         ("status", LogicalType::Text),
     ]
     .into_iter()
-    .map(|(name, logical_type)| Column {
-        name: name.to_owned(),
-        logical_type,
-        physical_type: "unused".to_owned(),
-        nullable: true,
-    })
+    .map(|(name, logical_type)| Column::new(name, logical_type, "unused", true))
     .collect()
 }
 
@@ -337,22 +332,13 @@ pub(crate) fn catalog_for(model: &InternalModel) -> CatalogSchemaDocument {
         .parts()
         .datasets
         .iter()
-        .map(|dataset| RelationSchema {
-            source: dataset.source.clone(),
-            columns: catalog_columns(),
-        })
+        .map(|dataset| RelationSchema::new(dataset.source.clone(), catalog_columns()))
         .collect();
     CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
-        document_id: Token {
-            origin: "tests".to_owned(),
-            snapshot: "1".to_owned(),
-        },
-        engine: Engine {
-            name: "duckdb".to_owned(),
-            version: "1.2.0".to_owned(),
-        },
+        document_id: Token::new("tests", "1"),
+        engine: Engine::new("duckdb", "1.2.0"),
         relations,
     })
 }

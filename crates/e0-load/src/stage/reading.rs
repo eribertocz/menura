@@ -60,16 +60,15 @@ pub fn read_model_tree(model: &[u8], format: OssieFormat) -> Result<OrderedObjec
     let mut without_form = Vec::new();
     let tree = ordered_json(&document, &JsonPointer::root(), &mut without_form);
     for (pointer, location) in &without_form {
-        report.add_error(Diagnostic {
-            code: NO_JSON_FORM.to_owned(),
-            message: "a number of the model has no JSON form".to_owned(),
-            location: Some(model_location(
+        report.add_error(Diagnostic::new(
+            NO_JSON_FORM,
+            "a number of the model has no JSON form",
+            Some(model_location(
                 &pointer.to_string(),
                 location.line,
                 location.column,
             )),
-            alternatives: None,
-        });
+        ));
     }
     match tree {
         OrderedJson::Object(object) if without_form.is_empty() => Ok(object),

@@ -52,7 +52,7 @@ pub(crate) fn validate_structure<'document>(
     let mut errors = schema_diagnostics(document, format);
     let selected = match format {
         OssieFormat::Release => select_model(document, model_name),
-        OssieFormat::Development => check_root_model(document, model_name).map(|()| Some(0)),
+        OssieFormat::Development | _ => check_root_model(document, model_name).map(|()| Some(0)),
     };
     let selected = match selected {
         Ok(selected) => selected,
