@@ -1,0 +1,16 @@
+id: sqn-cte-004
+rules: [SQN-2.1, SQN-3.7]
+asserts:
+  SQN-2.1: {checks: [error], note: "a CTE no query references is still checked"}
+  SQN-3.7: {checks: [error], note: "the dataset vault of an unreferenced CTE is used, and analyst may not read it: E_NAME_NOT_FOUND"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH unused AS (SELECT deptno, AGG(vault_count) AS vaults FROM sqj.vault GROUP BY deptno) SELECT job, AGG(sum_sal) AS sum_sal FROM sqj.emp GROUP BY job ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

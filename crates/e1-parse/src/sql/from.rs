@@ -31,6 +31,9 @@ pub(super) struct WrittenFrom {
     /// The joins, in the text order of the relations they name: the right input of the join at
     /// index i starts with the relation at position i + 1 (SQJ-2.14).
     pub(super) joins: Vec<WrittenJoin>,
+    /// For each relation, in text order, the offset of its first byte when its name has one
+    /// part (SQN-2.2); `None` for a model relation.
+    pub(super) one_part: Vec<Option<usize>>,
 }
 
 /// One join as written.
@@ -70,6 +73,8 @@ struct FromReader<'text> {
     joins: Vec<Option<WrittenJoin>>,
     /// The offset of the first parenthesis that opens a `from_item`.
     parenthesis: Option<usize>,
+    /// For each relation read so far, the offset of a name of one part.
+    one_part: Vec<Option<usize>>,
 }
 
 /// Reads the `FROM` clause `clause` of `tokens`; the text is read up to byte `end`.
@@ -94,6 +99,7 @@ pub(super) fn from_clause(
         after: next_offset(tokens, clause.tokens.end, end),
         end,
         names: Vec::new(),
+        one_part: Vec::new(),
         relations: Vec::new(),
         joins: Vec::new(),
         parenthesis: None,
@@ -175,6 +181,7 @@ impl FromReader<'_> {
         Ok(WrittenFrom {
             relation: first,
             joins,
+            one_part: std::mem::take(&mut self.one_part),
         })
     }
 
@@ -273,6 +280,8 @@ impl FromReader<'_> {
             ));
         }
         self.names.push(name);
+        self.one_part
+            .push(written.one_part.then(|| self.offset(index)));
         let position = self.relations.len();
         self.relations.push(written.relation);
         self.joins.push(None);

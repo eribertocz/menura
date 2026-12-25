@@ -5,6 +5,8 @@ mod compilation;
 mod differential;
 mod policy_nodes;
 mod security;
+#[cfg(test)]
+mod substitution;
 
 pub use compilation::{Compiled, compile_documents, compile_documents_for};
 pub use differential::{ClickhouseTarget, DialectViolation, Differential, check_differential};

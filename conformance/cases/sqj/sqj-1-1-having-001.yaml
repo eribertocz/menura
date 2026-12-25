@@ -1,14 +1,14 @@
 id: sqj-1-1-having-001
 rules: [SQJ-1.1]
 asserts:
-  SQJ-1.1: {checks: [error], note: "a construct outside the SQL subset and its join extension stays EQRY-05"}
+  SQJ-1.1: {checks: [error], note: "a construct outside the SQL subset and its join extension stays EQRY-05: OFFSET (HAVING is accepted since 1.8.0, SQN-4.3)"}
 model: sqj
 security_context: analyst.json
 query:
   contract: "menura.query"
   contract_version: "1.1.0"
   time_zone: "UTC"
-  sql: "SELECT d.dname, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname HAVING AGG(e.sum_sal) > 1000"
+  sql: "SELECT d.dname, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname LIMIT 2 OFFSET 1"
 load_options: {ossie_format: development}
 expect:
   outcome: "error"

@@ -1,0 +1,15 @@
+id: sqn-name-001
+rules: [SQN-2.2]
+asserts:
+  SQN-2.2: {checks: [error], note: "a one-part relation that names no CTE in scope is E_NAME_NOT_FOUND"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll FROM sqj.emp) SELECT deptno, AGG(payroll) AS payroll FROM payroll_cte GROUP BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

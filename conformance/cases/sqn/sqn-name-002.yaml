@@ -1,0 +1,15 @@
+id: sqn-name-002
+rules: [SQN-2.2]
+asserts:
+  SQN-2.2: {checks: [error], note: "a two-part relation in a CTE body that names no dataset of the model is E_NAME_NOT_FOUND, as in a top-level query"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT job, sum_sal AS payroll FROM other.emp) SELECT job, AGG(payroll) AS payroll FROM staff GROUP BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

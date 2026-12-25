@@ -1,0 +1,20 @@
+id: sqn-scalar-001
+rules: [SQN-2.5, SQN-4.8]
+asserts:
+  SQN-2.5: {checks: [rows], note: "a scalar subquery is an operand of a comparison in WHERE"}
+  SQN-4.8: {checks: [sql, explanation, rows], note: "the uncorrelated subquery is planned with no keys and its one row is looked up for every row (A11)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, AGG(emp_count) AS emp_count FROM sqj.emp WHERE sal > (SELECT AGG(average_sal) FROM sqj.emp) GROUP BY deptno ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-scalar-001.sql"
+  sql_clickhouse: "sqn-scalar-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-scalar-001.csv"
+  explanation: [DEV-4, SQN-4.8]

@@ -12,45 +12,17 @@
 # ossie-update skill changes this file (CS-3.2).
 
 query/a04_having_on_unselected_measure:
-  reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/a10_cte_passes_measures_through:
-  reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/a11_agg_in_where_subquery:
-  reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
+  reason: "EQRY-04: LIMIT ordered by a metric alone; QRY-4.6 requires every dimension output (SQN-4.9)"
+  fixed_in: "1.9.0"
+  issue: "#1001"
 query/a12_aggregate_over_agg_values:
   reason: a derived table is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/a13_nested_ctes_pass_measures_through:
-  reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/a14_agg_in_correlated_subquery:
-  reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#691"
 query/a16_filtered_window_total:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#888"
-query/b03_top_n_join_as_filter:
-  reason: a parenthesized join is outside the SQL subset until 1.8.0 (EQRY-05, SQJ-2.2, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/b19_nonunique_filter_no_fan_out:
-  reason: a parenthesized join is outside the SQL subset until 1.8.0 (EQRY-05, SQJ-2.2, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/b20_having_on_one_side_measure:
-  reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
 query/commission_percentiles:
   reason: an ordered-set aggregate (WITHIN GROUP) is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
@@ -141,11 +113,11 @@ query/join_without_measures#5:
   issue: "#691"
 query/join_without_measures#6:
   reason: WITH and NATURAL JOIN are outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
+  fixed_in: "1.9.0"
   issue: "#691"
 query/join_without_measures#7:
   reason: the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
-  fixed_in: "1.8.0"
+  fixed_in: "1.9.0"
   issue: "#691"
 query/lag_lead:
   reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)

@@ -1,0 +1,15 @@
+id: sqn-name-003
+rules: [SQN-2.2]
+asserts:
+  SQN-2.2: {checks: [error], note: "a two-part relation of the model in a derived table that names none of its datasets is E_NAME_NOT_FOUND, with the message of an unknown dataset"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT t.job, AGG(t.payroll) AS payroll FROM (SELECT job, sum_sal AS payroll FROM sqj.nothere) AS t GROUP BY t.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

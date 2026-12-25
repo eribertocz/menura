@@ -9,7 +9,7 @@ use menura_contracts::types::compiled_plan::{
     CompileErrorContract, CompileErrorDocument, CompileErrorMembers, CompiledPlanDocument,
     Diagnostic,
 };
-use menura_e1_parse::{ParseWarning, parse_query_with_binding};
+use menura_e1_parse::{ParseWarning, ParsedQuery, parse_query_with_binding};
 use menura_e2_bind::{authorization_decisions, bind};
 use menura_model::explanation::ExplanationEntry;
 use menura_representations::bound_query::{AuthorizationDecision, BoundQuery};
@@ -22,6 +22,7 @@ use crate::dialect_sql::{QuerySources, query_sql};
 use crate::explanation::assemble;
 use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
+use crate::nested::{compile_nested, is_nested};
 use crate::passed_document::PassedDocument;
 use crate::plan_document::{PlanOutputs, plan_document};
 use crate::planned_query::planned_query;
@@ -250,6 +251,28 @@ fn error_document(stop: Stop, warnings: Vec<Diagnostic>) -> CompileErrorDocument
     })
 }
 
+/// The query document `text` parsed under `binding` (E1), its warnings added to `warnings`.
+///
+/// # Errors
+///
+/// The first error of E1.
+fn parsed_query(
+    text: &str,
+    binding: ResultBinding,
+    warnings: &mut Vec<Diagnostic>,
+) -> Result<ParsedQuery, Stop> {
+    match parse_query_with_binding(text, binding) {
+        Ok(parsed) => {
+            warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
+            Ok(parsed)
+        }
+        Err(error) => {
+            warnings.extend(error.warnings.iter().map(ParseWarning::diagnostic));
+            Err(error.diagnostic().into())
+        }
+    }
+}
+
 /// Runs the stages after the security context is admitted, adding the warnings of each to
 /// `warnings` and what the audit record needs to `trace`, and builds the plan.
 fn compile_stages(
@@ -261,14 +284,10 @@ fn compile_stages(
     trace: &mut Trace,
 ) -> Result<CompiledPlanDocument, Stop> {
     let text = utf8(query).ok_or_else(query_not_utf8)?;
-    let parsed = match parse_query_with_binding(text, binding) {
-        Ok(parsed) => parsed,
-        Err(error) => {
-            warnings.extend(error.warnings.iter().map(ParseWarning::diagnostic));
-            return Err(error.diagnostic().into());
-        }
-    };
-    warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
+    let parsed = parsed_query(text, binding, warnings)?;
+    if is_nested(&parsed.tree) {
+        return compile_nested(handle, &parsed.tree, context, options, warnings, trace);
+    }
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
     let planned = planned_query(handle, &bound, context, trace)?;

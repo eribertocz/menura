@@ -36,6 +36,8 @@ pub(super) enum ClauseKeyword {
     Where,
     /// `GROUP BY`.
     GroupBy,
+    /// `HAVING` (SQN-4.3).
+    Having,
     /// `ORDER BY`.
     OrderBy,
     /// `LIMIT`.
@@ -50,6 +52,7 @@ impl ClauseKeyword {
             Self::From => "FROM",
             Self::Where => "WHERE",
             Self::GroupBy => "GROUP BY",
+            Self::Having => "HAVING",
             Self::OrderBy => "ORDER BY",
             Self::Limit => "LIMIT",
         }
@@ -57,12 +60,11 @@ impl ClauseKeyword {
 }
 
 /// Keywords at depth 0 that start a construct outside the subset, and how it is named.
-const UNSUPPORTED_KEYWORDS: [(&str, &str); 9] = [
+const UNSUPPORTED_KEYWORDS: [(&str, &str); 8] = [
     ("WITH", "WITH"),
     ("UNION", "the set operator UNION"),
     ("INTERSECT", "the set operator INTERSECT"),
     ("EXCEPT", "the set operator EXCEPT"),
-    ("HAVING", "HAVING"),
     ("QUALIFY", "QUALIFY"),
     ("WINDOW", "WINDOW"),
     ("OFFSET", "OFFSET"),
@@ -258,6 +260,7 @@ fn clause_keyword(
         ("SELECT", ClauseKeyword::Select),
         ("FROM", ClauseKeyword::From),
         ("WHERE", ClauseKeyword::Where),
+        ("HAVING", ClauseKeyword::Having),
         ("LIMIT", ClauseKeyword::Limit),
     ];
     if let Some(&(_, keyword)) = simple.iter().find(|(word, _)| token.is_keyword(sql, word)) {

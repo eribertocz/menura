@@ -1,0 +1,16 @@
+id: sqn-measure-001
+rules: [SQN-1.4, SQN-3.4]
+asserts:
+  SQN-1.4: {checks: [error], note: "payroll is a measure column: a bare reference to a metric, renamed with AS"}
+  SQN-3.4: {checks: [error], note: "a measure column in the result of the top-level query cannot be carried: EQRY-16"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll FROM sqj.emp) SELECT deptno, payroll FROM staff"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-16"

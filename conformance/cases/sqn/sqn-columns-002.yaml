@@ -1,0 +1,18 @@
+id: sqn-columns-002
+rules: [SQN-2.4]
+asserts:
+  SQN-2.4: {checks: [rows], note: "the delimited references \"JOB\" and staff.\"PAYROLL\" name the columns job and payroll of the CTE, output names being compared as E2-5.5 compares them"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT job, sum_sal AS payroll FROM sqj.emp) SELECT \"JOB\", AGG(staff.\"PAYROLL\") AS payroll FROM staff GROUP BY \"JOB\" ORDER BY \"JOB\""
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-columns-002.sql"
+  sql_clickhouse: "sqn-columns-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-columns-002.csv"

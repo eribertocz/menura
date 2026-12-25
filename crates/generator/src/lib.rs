@@ -88,15 +88,34 @@ pub use values::{
 };
 
 use menura_contracts::types::catalog::CatalogSchemaDocument;
+use menura_model::expression::Expression;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundQuery;
 use menura_representations::catalog_index::CatalogIndex;
-use menura_representations::logical_plan::PlanNode;
+use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_security::AdmittedSecurityContext;
 
 use crate::body::{SelectBody, statement, text_items};
 use crate::catalog_index::CatalogView;
 use crate::steps::StepWriter;
+
+/// The node the final `SELECT` reads: the input of a root `Project` that keeps some columns of
+/// ordered rows under their names, the hidden columns of a block (SQN-4.2), so that the
+/// final `SELECT` restates the order of those rows; `plan` itself otherwise.
+fn last_step(plan: &PlanNode) -> &PlanNode {
+    let Operation::Project { input, expressions } = plan.operation() else {
+        return plan;
+    };
+    let ordered = matches!(
+        input.operation(),
+        Operation::Sort { .. } | Operation::Limit { .. }
+    );
+    let kept = expressions.iter().all(|named| {
+        matches!(&named.expression, Expression::Reference(reference)
+            if reference.qualifier.is_none() && reference.name.text() == named.name.as_str())
+    });
+    if ordered && kept { input } else { plan }
+}
 
 /// What the SQL of a query plan reads besides the plan: the admitted catalog schema, its index
 /// ([`CatalogIndex::new`] of the schema, built once per loaded model), the model, the bound
@@ -149,7 +168,7 @@ pub fn generate_sql(
         time: Some(query.time()),
     };
     let mut writer = StepWriter::pruning(&environment, plan);
-    let written = writer.write(plan)?;
+    let written = writer.write(last_step(plan))?;
     let result_schema = result_schema::result_schema(dialect, plan, query)?;
     let last = SelectBody {
         items: text_items(result_schema::output_items(plan, query)),

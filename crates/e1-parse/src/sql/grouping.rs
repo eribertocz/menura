@@ -94,7 +94,7 @@ pub(super) fn check_grouping(
     let ungrouped = items
         .iter()
         .zip(&grouped)
-        .find(|(checked, grouped)| checked.kind.is_non_aggregated() && !**grouped);
+        .find(|(checked, grouped)| checked.kind.is_grouped() && !**grouped);
     if let Some((CheckedItem { item, .. }, _)) = ungrouped {
         return Err(outside_subset(
             sql,
@@ -122,7 +122,7 @@ fn all_keys(items: &Items) -> Vec<KeyedEntry> {
     items
         .iter()
         .enumerate()
-        .filter(|(_, checked)| checked.kind.is_non_aggregated())
+        .filter(|(_, checked)| checked.kind.is_grouped())
         .map(|(position, checked)| KeyedEntry {
             position,
             written: checked.item.expression.text.clone(),
@@ -223,7 +223,7 @@ fn grouped_item(
             };
             if items
                 .get(index)
-                .is_some_and(|checked| !checked.kind.is_non_aggregated())
+                .is_some_and(|checked| !checked.kind.is_grouped())
             {
                 return Err(outside_subset(
                     sql,
@@ -262,7 +262,7 @@ pub(super) fn non_aggregated_match(key: Option<&Expression>, items: &Items) -> O
     let key = key?;
     items
         .iter()
-        .position(|checked| checked.kind.is_non_aggregated() && checked.key.as_ref() == Some(key))
+        .position(|checked| checked.kind.is_grouped() && checked.key.as_ref() == Some(key))
 }
 
 /// The name of an expression that is one unqualified identifier, as E0D-1.1 compares it.

@@ -6,7 +6,7 @@ use menura_contracts::types::catalog::{CatalogSchemaDocument, CatalogStateDocume
 use menura_contracts::types::compiled_plan::Diagnostic;
 use menura_e4_plan::PlanIndex;
 use menura_model::explanation::ExplanationEntry;
-use menura_model::internal_model::InternalModel;
+use menura_model::internal_model::{Dataset, InternalModel};
 use menura_security::AuthorizationIndex;
 
 use crate::catalog_state::StateAdmission;
@@ -97,6 +97,32 @@ impl Handle {
 
     /// The internal model (E0H). Crate-private: no item of the supported surface exposes the
     /// internal model (CON-6.6).
+    /// The same handle over a copy of its model with `datasets` added, for one block of a
+    /// query that reads nested queries as virtual datasets (SQN-4.6). Its indexes are built
+    /// again from the copy; its catalog schema and state are the same.
+    pub(crate) fn with_datasets(&self, datasets: Vec<Dataset>) -> Self {
+        let model = &self.loaded.model;
+        let mut parts = model.parts().clone();
+        parts.datasets.extend(datasets);
+        parts
+            .datasets
+            .sort_by(|left, right| left.name.cmp(&right.name));
+        let model = InternalModel::new(parts, model.hash().clone())
+            .with_declared_names(model.declared_names().clone());
+        let handle = Self::new(LoadedParts {
+            model,
+            catalog_schema: self.loaded.catalog_schema.clone(),
+            passed_schema: self.loaded.passed_schema.clone(),
+            options: self.loaded.options.clone(),
+            warnings: self.loaded.warnings.clone(),
+            explanation: Vec::new(),
+        });
+        Self {
+            catalog_state: self.catalog_state.clone(),
+            ..handle
+        }
+    }
+
     #[must_use]
     pub(crate) fn model(&self) -> &InternalModel {
         &self.loaded.model

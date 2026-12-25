@@ -1,0 +1,19 @@
+id: sqn-cte-002
+rules: [SQN-1.2, SQN-3.3]
+asserts:
+  SQN-1.2: {checks: [rows], note: "each CTE body is a block of its own, and the top-level query reads the last of three chained blocks"}
+  SQN-3.3: {checks: [sql, rows], note: "three chained pass-through CTEs, the last SELECT *, substitute to the one block of sqn-cte-001, with its rows"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll, emp_count AS headcount FROM sqj.emp WHERE job IN ('CLERK', 'SALESMAN')), staff2 AS (SELECT deptno, payroll, headcount FROM staff), staff3 AS (SELECT * FROM staff2) SELECT deptno, AGG(payroll) AS payroll, AGG(headcount) AS headcount FROM staff3 GROUP BY deptno ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-cte-002.sql"
+  sql_clickhouse: "sqn-cte-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-cte-002.csv"

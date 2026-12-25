@@ -1,0 +1,15 @@
+id: sqn-columns-001
+rules: [SQN-2.4]
+asserts:
+  SQN-2.4: {checks: [error], note: "a reference to a CTE that matches none of its output names is E_NAME_NOT_FOUND"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT job, sum_sal AS payroll FROM sqj.emp) SELECT job, AGG(salary) AS salary FROM staff GROUP BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

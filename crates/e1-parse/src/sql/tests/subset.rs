@@ -66,8 +66,6 @@ fn e1_4_rejects_constructs_outside_the_subset() {
         "SELECT AGG(m) AS m FROM slice.sales JOIN slice.targets ON TRUE",
         "SELECT AGG(m) AS m FROM slice.sales, slice.targets",
         "SELECT AGG(m) AS m FROM (SELECT 1) AS t",
-        "SELECT AGG(m) AS m FROM sales",
-        "SELECT AGG(m) AS m FROM slice.sales HAVING AGG(m) > 1",
         "SELECT AGG(m) AS m FROM slice.sales WHERE region IN (SELECT region FROM slice.targets)",
         "SELECT SUM(amount) AS m FROM slice.sales",
         "SELECT AGG(m) AS m FROM slice.sales WHERE AGG(m) > 1",
@@ -196,7 +194,9 @@ fn e1_4_order_by_an_expression_sorts_by_its_output() {
 fn e1_4_order_by_an_unknown_item_is_rejected() {
     assert_eqry_05("SELECT region, AGG(m) AS m FROM slice.sales GROUP BY 1 ORDER BY channel");
     assert_eqry_05("SELECT region, AGG(m) AS m FROM slice.sales GROUP BY 1 ORDER BY 3");
-    assert_eqry_05("SELECT region, AGG(m) AS m FROM slice.sales GROUP BY 1 ORDER BY AGG(m)");
+    assert_eqry_05(
+        "SELECT region, AGG(m) AS m FROM slice.sales GROUP BY 1 ORDER BY AGG(m) + region",
+    );
 }
 
 #[test]

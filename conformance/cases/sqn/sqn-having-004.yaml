@@ -1,0 +1,16 @@
+id: sqn-having-004
+rules: [SQN-3.2, SQN-4.3]
+asserts:
+  SQN-3.2: {checks: [error], note: "the bare metric sum_sal, which HAVING may read only as a GROUP BY entry, is not a value: E_METRIC_IN_DIMENSIONS"}
+  SQN-4.3: {checks: [error], note: "a HAVING reference outside AGG passes E1 only as a GROUP BY entry, then binds like one"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT job, sum_sal, AGG(emp_count) AS employees FROM sqj.emp GROUP BY job, sum_sal HAVING sum_sal > 1000"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_METRIC_IN_DIMENSIONS"

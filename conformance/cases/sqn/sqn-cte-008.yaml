@@ -1,0 +1,15 @@
+id: sqn-cte-008
+rules: [SQN-3.7]
+asserts:
+  SQN-3.7: {checks: [error], note: "an unreferenced pass-through CTE that joins the unauthorized vault is still checked: E_NAME_NOT_FOUND, as for an unknown dataset"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH unused AS (SELECT e.deptno, e.sum_sal AS payroll FROM sqj.emp AS e JOIN sqj.vault AS v ON e.deptno = v.deptno) SELECT job, AGG(sum_sal) AS sum_sal FROM sqj.emp GROUP BY job ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_NAME_NOT_FOUND"

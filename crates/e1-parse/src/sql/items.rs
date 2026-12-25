@@ -7,11 +7,12 @@ use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::{Expression, Identifier, Reference};
 
 use super::expression::{SqlExpression, parse_expression};
+use super::grouping_calls::GroupingCalls;
 use super::lexer::Token;
 use super::position::{Failure, missing_alias, outside_subset, unparsable};
 use super::qualified::{ExposedNames, check_one_relation, check_qualified};
 use super::relation::identifier;
-use super::shape::{contents, references};
+use super::shape::{contents, contents_reading, references};
 use menura_representations::grouping::GroupingItem;
 
 /// A `SELECT` item as written.
@@ -21,6 +22,32 @@ pub(super) struct SelectItem {
     pub(super) expression: SqlExpression,
     /// Its alias, when written with `AS`.
     pub(super) alias: Option<Identifier>,
+    /// For `*` or `<name>.*`, the name that qualifies it, if any (SQN-2.4). Its expression is
+    /// then the `EQRY-05` of `*` over a model relation, until the item is expanded.
+    pub(super) star: Option<Star>,
+}
+
+/// The relations a `*` item reads (SQN-2.4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Star {
+    /// `*`: every relation of `FROM`.
+    All,
+    /// `<name>.*`: the relation with that exposed name.
+    Of(Identifier),
+}
+
+impl Star {
+    /// Whether the item reads the relation with the exposed name `name`, as `same` compares names.
+    pub(super) fn reads(
+        &self,
+        name: &Identifier,
+        same: impl Fn(&Identifier, &Identifier) -> bool,
+    ) -> bool {
+        match self {
+            Self::All => true,
+            Self::Of(qualifier) => same(qualifier, name),
+        }
+    }
 }
 
 /// What a `SELECT` item is.
@@ -34,6 +61,9 @@ pub(super) enum ItemKind {
     Metric(Reference),
     /// A scalar expression over `AGG(…)` terms: an inline metric.
     MetricExpression,
+    /// A scalar expression over scalar subqueries and literals, without field references or
+    /// `AGG(…)` terms (SQN-4.2): `GROUP BY` does not list it.
+    Subquery,
     /// A scalar expression over `GROUPING (…)` terms and literals: a grouping item (SQG-3.2).
     Grouping,
 }
@@ -44,9 +74,10 @@ impl ItemKind {
         matches!(self, Self::Metric(_) | Self::MetricExpression)
     }
 
-    /// Whether the item is a non-aggregated one, which `GROUP BY` lists: a field or a scalar
-    /// expression over fields. A grouping item is neither (SQG-3.2).
-    pub(super) fn is_non_aggregated(&self) -> bool {
+    /// Whether `GROUP BY` must list the item in an aggregated block: a field reference or a
+    /// scalar expression over fields (E1-4.7). A subquery item (SQN-4.2) and a grouping item
+    /// (SQG-3.2) are neither.
+    pub(super) fn is_grouped(&self) -> bool {
         matches!(self, Self::Field(_) | Self::Scalar)
     }
 }
@@ -55,8 +86,8 @@ impl ItemKind {
 ///
 /// # Errors
 ///
-/// `EQRY-05` for `*`, a malformed alias, or an expression that does not parse or is outside
-/// the subset.
+/// `EQRY-05` for a malformed alias, or an expression that does not parse or is outside the
+/// subset. `*` and `<name>.*` are read as items to expand (SQN-2.4).
 pub(super) fn select_item(
     sql: &str,
     tokens: &[Token],
@@ -64,10 +95,8 @@ pub(super) fn select_item(
     end: usize,
 ) -> Result<SelectItem, Failure> {
     let slice = tokens.get(range.clone()).unwrap_or_default();
-    if let [only] = slice
-        && only.is_symbol('*')
-    {
-        return Err(outside_subset(sql, only.start, "SELECT *"));
+    if let Some(item) = star_item(sql, slice, range.clone()) {
+        return Ok(item);
     }
     let (expression_range, alias_token) = match slice {
         [.., keyword, name] if slice.len() >= 3 && keyword.is_keyword(sql, "AS") => {
@@ -79,6 +108,34 @@ pub(super) fn select_item(
     Ok(SelectItem {
         expression,
         alias: alias_token.map(|token| alias(sql, token)).transpose()?,
+        star: None,
+    })
+}
+
+/// The item `*` or `<name>.*` that `slice`, the tokens `range`, writes, if it writes one: its
+/// expression is the `EQRY-05` of `*` over a model relation (SQN-2.4).
+fn star_item(sql: &str, slice: &[Token], range: Range<usize>) -> Option<SelectItem> {
+    let (qualifier, star) = match slice {
+        [star] if star.is_symbol('*') => (Star::All, star),
+        [name, dot, star] if dot.is_symbol('.') && star.is_symbol('*') => {
+            (Star::Of(identifier(sql, name)?), star)
+        }
+        _ => return None,
+    };
+    let start = slice.first().map_or(star.start, |first| first.start);
+    let failure = outside_subset(sql, start, "SELECT * over a model relation");
+    Some(SelectItem {
+        expression: SqlExpression {
+            parsed: Err(failure),
+            tokens: range,
+            start,
+            text: sql.get(start..star.end).unwrap_or_default().to_owned(),
+            literal_offsets: Vec::new(),
+            long_reference: None,
+            grouping_calls: GroupingCalls::default(),
+        },
+        alias: None,
+        star: Some(qualifier),
     })
 }
 
@@ -100,10 +157,11 @@ pub(super) fn item_kind(
     sql: &str,
     item: &SelectItem,
     joined: Option<&ExposedNames>,
+    subqueries: Option<&str>,
 ) -> Result<ItemKind, Failure> {
     let expression = &item.expression;
     let tree = expression.tree()?;
-    let found = contents(tree);
+    let found = contents_reading(tree, subqueries);
     if let Some(construct) = found.unsupported {
         return Err(outside_subset(sql, expression.start, construct));
     }
@@ -129,6 +187,7 @@ pub(super) fn item_kind(
     let kind = match (tree, found.metric_aggregate) {
         (Expression::MetricAggregate(reference), _) => ItemKind::Metric(reference.clone()),
         (_, true) => ItemKind::MetricExpression,
+        _ if found.subquery && !found.field_reference => ItemKind::Subquery,
         (Expression::Reference(reference), false) => ItemKind::Field(reference.clone()),
         (_, false) => ItemKind::Scalar,
     };

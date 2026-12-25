@@ -1,0 +1,15 @@
+id: sqn-scalar-006
+rules: [SQN-2.6]
+asserts:
+  SQN-2.6: {checks: [error], note: "in a SELECT item of an aggregated block, the outer field d.deptno is not a GROUP BY entry: EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, (SELECT AGG(e.emp_count) FROM sqj.emp AS e WHERE e.deptno = d.deptno) AS employees, AGG(d.dept_count) AS departments FROM sqj.dept AS d GROUP BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

@@ -1,0 +1,19 @@
+id: sqn-having-001
+rules: [SQN-4.3, SQN-4.9]
+asserts:
+  SQN-4.3: {checks: [sql, rows], note: "HAVING on the unselected AGG(emp_count) keeps three jobs, ordered by AGG(sum_sal), which is not returned either"}
+  SQN-4.9: {checks: [rows], note: "the top-level LIMIT is ordered by every dimension, as QRY-4.6 requires, after an AGG item"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT job, AGG(sum_sal) AS sum_sal FROM sqj.emp GROUP BY job HAVING AGG(emp_count) > 2 ORDER BY AGG(sum_sal) DESC, job LIMIT 3"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-having-001.sql"
+  sql_clickhouse: "sqn-having-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-having-001.csv"

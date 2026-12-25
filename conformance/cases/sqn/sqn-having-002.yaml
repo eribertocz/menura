@@ -1,0 +1,19 @@
+id: sqn-having-002
+rules: [SQN-4.2, SQN-4.3]
+asserts:
+  SQN-4.2: {checks: [rows], note: "HAVING combines an AGG term and a literal in an aggregated block with a join"}
+  SQN-4.3: {checks: [sql, rows], note: "the one-side measure in HAVING counts each department once, keeping CLERK and MANAGER only (B20)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(d.dept_count) AS dept_count FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY e.job HAVING AGG(d.dept_count) > 1 ORDER BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-having-002.sql"
+  sql_clickhouse: "sqn-having-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-having-002.csv"

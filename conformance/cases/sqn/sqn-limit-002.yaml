@@ -1,0 +1,15 @@
+id: sqn-limit-002
+rules: [SQN-2.7]
+asserts:
+  SQN-2.7: {checks: [error], note: "a nested LIMIT without ORDER BY is EQRY-04"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(e.sum_sal) AS sum_sal FROM sqj.emp AS e JOIN (SELECT deptno, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY deptno LIMIT 2) AS t ON e.deptno = t.deptno GROUP BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-04"
