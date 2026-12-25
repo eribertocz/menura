@@ -46,6 +46,9 @@ pub(super) struct BlockRead {
     pub(super) fields: Vec<NormalizedName>,
     /// Whether it is a scalar subquery.
     pub(super) scalar: bool,
+    /// Each metric of the virtual dataset, an ordinary aggregate of the reading block, with
+    /// the positions of the fields it reads (SQN-4.1, SQN-7.5).
+    pub(super) metric_fields: Vec<(NormalizedName, Vec<usize>)>,
     /// The nested query, compiled.
     pub(super) block: CompiledBlock,
 }
@@ -176,7 +179,30 @@ fn block_reads(relations: &[VirtualRelation], reads: Vec<CompiledBlock>) -> Vec<
             dataset: relation.dataset.clone(),
             fields: relation.field_names(),
             scalar: matches!(relation.kind, VirtualKind::Subquery { .. }),
+            metric_fields: metric_fields(relation),
             block,
+        })
+        .collect()
+}
+
+/// Each metric of the virtual dataset of `relation` with the positions of the fields it reads.
+fn metric_fields(relation: &VirtualRelation) -> Vec<(NormalizedName, Vec<usize>)> {
+    let fields = relation.field_names();
+    relation
+        .metrics
+        .iter()
+        .map(|metric| {
+            let mut positions: Vec<usize> =
+                crate::lineage::references::plain_references(&metric.expression)
+                    .into_iter()
+                    .filter_map(|reference| {
+                        let name = NormalizedName::new(reference.name.text());
+                        fields.iter().position(|field| *field == name)
+                    })
+                    .collect();
+            positions.sort_unstable();
+            positions.dedup();
+            (NormalizedName::new(&metric.name), positions)
         })
         .collect()
 }

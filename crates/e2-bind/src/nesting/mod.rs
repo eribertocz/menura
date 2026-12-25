@@ -14,15 +14,20 @@
 mod block;
 mod hidden;
 mod measures;
+mod raw;
 mod scalar;
 mod set_operands;
 mod substitution;
 mod types;
+mod virtual_metrics;
 
+pub use raw::reads_ordinary_aggregates;
 pub use set_operands::set_operation_types;
 pub use types::{
-    HavingFilter, NestedBlock, NestedQuery, SetOperationRelation, VirtualKind, VirtualRelation,
+    HavingFilter, NestedBlock, NestedQuery, SetOperationRelation, VirtualKind, VirtualMetric,
+    VirtualRelation,
 };
+pub use virtual_metrics::virtual_metric;
 
 use menura_contracts::types::common::Step;
 use menura_model::explanation::{ExplanationEntry, Subject};
@@ -32,7 +37,7 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::logical_plan::SetOperator;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
-    NestedRelation, QueryRelation, QueryTree, SetOperationQuery,
+    NestedRelation, QueryDimensionKind, QueryRelation, QueryTree, SetOperationQuery,
 };
 use menura_security::{AdmittedSecurityContext, AuthorizationIndex};
 
@@ -122,6 +127,9 @@ impl Preparer<'_> {
     /// each value query made a virtual relation, then each scalar subquery read through its
     /// virtual relation.
     fn prepared(&mut self, tree: &QueryTree) -> Result<Prepared, BindError> {
+        if let Some(rewrite) = raw::rewritten(tree) {
+            return self.rewritten(rewrite);
+        }
         let mut block = Block::of(tree)?;
         let mut relations = Vec::new();
         let mut entries = Vec::new();
@@ -131,6 +139,9 @@ impl Preparer<'_> {
                 continue;
             };
             let (inner, kind) = self.nested_relation(&block, position, nested)?;
+            if kind == VirtualKind::Values {
+                check_aggregated_values(&inner)?;
+            }
             if inner.is_pass_through() {
                 let exposed = substitution::check_carried(&block, position, &inner)?;
                 entries.push(substituted_entry(&exposed));
@@ -147,6 +158,7 @@ impl Preparer<'_> {
                     dataset,
                     kind,
                     block: virtual_block,
+                    metrics: Vec::new(),
                 });
             }
         }
@@ -158,6 +170,22 @@ impl Preparer<'_> {
             entries,
             measures,
         })
+    }
+
+    /// The prepared block that `rewrite` gives a block with ordinary aggregates, with the
+    /// metrics of its value block (SQN-4.5).
+    fn rewritten(&mut self, rewrite: raw::RawRewrite) -> Result<Prepared, BindError> {
+        let mut prepared = self.prepared(&rewrite.tree)?;
+        let values = prepared
+            .relations
+            .iter_mut()
+            .find(|relation| relation.kind == VirtualKind::Values);
+        if let Some(values) = values
+            && !rewrite.metrics.is_empty()
+        {
+            values.metrics = rewrite.metrics;
+        }
+        Ok(prepared)
     }
 
     /// The prepared query of the nested relation at `position` of `block`, and its kind.
@@ -184,7 +212,11 @@ impl Preparer<'_> {
                 Ok((prepared, VirtualKind::Cte(name)))
             }
             NestedRelation::Derived(tree) => {
-                Ok((self.prepared(&tree)?, VirtualKind::Derived(exposed)))
+                let kind = match &relation.alias {
+                    Some(alias) if raw::is_added(alias, &block.qualifier) => VirtualKind::Values,
+                    _ => VirtualKind::Derived(exposed),
+                };
+                Ok((self.prepared(&tree)?, kind))
             }
             NestedRelation::SetOperation(operation) => self.set_operation(&operation),
             NestedRelation::Unknown(name) => Err(not_found(
@@ -295,6 +327,29 @@ fn check_top_level(top: &Prepared) -> Result<(), BindError> {
         )),
         None => Ok(()),
     }
+}
+
+/// `E_METRIC_IN_DIMENSIONS` for a metric or measure column that an ordinary aggregate reads:
+/// the first measure column of `values`, the block of its arguments (SQN-4.1, E2-5 row 4).
+fn check_aggregated_values(values: &Prepared) -> Result<(), BindError> {
+    let position = values.measures.iter().position(|measure| *measure);
+    let column = position.and_then(|position| values.block.columns.get(position));
+    let Some(OutputColumn::Dimension(dimension)) = column else {
+        return Ok(());
+    };
+    let written = match &dimension.kind {
+        QueryDimensionKind::Field { reference } => crate::names::written_reference(reference),
+        QueryDimensionKind::Expression(_) => String::new(),
+    };
+    Err(BindDiagnostic::new(
+        BindCode::MetricInDimensions,
+        format!(
+            "`{written}` is a metric or a measure column inside an ordinary aggregate; \
+             aggregate it with AGG(…)"
+        ),
+        &dimension.origin,
+    )
+    .into())
 }
 
 /// `EQRY-16` for a measure column of `operand`, an operand of `operator` (SQN-3.4, SQN-5.3).

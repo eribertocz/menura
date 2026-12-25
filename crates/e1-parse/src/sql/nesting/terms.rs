@@ -66,7 +66,7 @@ fn ungrouped_reference<'tree>(
         return None;
     }
     match tree {
-        Expression::MetricAggregate(_) => None,
+        Expression::MetricAggregate(_) | Expression::Aggregate { .. } => None,
         Expression::Reference(reference) if is_subquery(reference, Some(subqueries)) => None,
         Expression::Reference(reference) => Some(reference),
         other => children(other)
@@ -138,7 +138,7 @@ pub(in crate::sql) fn ordering(
         let expression = entry.expression();
         let reads_metrics = expression
             .and_then(|expression| expression.tree().ok())
-            .is_some_and(|tree| contents_reading(tree, None).metric_aggregate);
+            .is_some_and(|tree| contents_reading(tree, None).aggregates());
         let count = ordering.hidden.len() + ordering.hidden_dimensions.len();
         match (written, expression) {
             (Ok(term), _) => ordering.terms.push(term),

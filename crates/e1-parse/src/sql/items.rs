@@ -170,11 +170,11 @@ pub(super) fn item_kind(
     }
     if let Some(names) = joined {
         check_qualified(sql, expression, tree)?;
-        if !found.metric_aggregate {
+        if !found.aggregates() {
             check_one_relation(sql, expression, tree, names)?;
         }
     }
-    if found.metric_aggregate && found.field_reference {
+    if found.aggregates() && found.field_reference {
         return Err(outside_subset(
             sql,
             expression.start,
@@ -184,7 +184,7 @@ pub(super) fn item_kind(
             ),
         ));
     }
-    let kind = match (tree, found.metric_aggregate) {
+    let kind = match (tree, found.aggregates()) {
         (Expression::MetricAggregate(reference), _) => ItemKind::Metric(reference.clone()),
         (_, true) => ItemKind::MetricExpression,
         _ if found.subquery && !found.field_reference => ItemKind::Subquery,
@@ -206,7 +206,7 @@ pub(super) fn item_kind(
 fn grouping_item_kind(sql: &str, item: &SelectItem) -> Result<ItemKind, Failure> {
     let expression = &item.expression;
     let tree = expression.tree()?;
-    let reads_input = contents(tree).metric_aggregate
+    let reads_input = contents(tree).aggregated.metric
         || references(tree)
             .into_iter()
             .any(|reference| GroupingItem::placeholder_index(reference).is_none());

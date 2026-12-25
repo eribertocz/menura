@@ -306,8 +306,15 @@ fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
                 return Err(outside_subset(sql, condition.start, "GROUPING (…) in ON"));
             }
             let found = contents(tree);
-            if found.metric_aggregate {
+            if found.aggregated.metric {
                 return Err(outside_subset(sql, condition.start, "AGG(…) in ON"));
+            }
+            if found.aggregated.raw {
+                return Err(outside_subset(
+                    sql,
+                    condition.start,
+                    "an aggregate function in ON",
+                ));
             }
             if let Some(construct) = found.unsupported {
                 return Err(outside_subset(sql, condition.start, construct));

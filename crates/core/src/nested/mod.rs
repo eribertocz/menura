@@ -10,7 +10,7 @@ mod set_operations;
 mod virtual_datasets;
 
 use menura_contracts::types::compiled_plan::{CompiledPlanDocument, Diagnostic};
-use menura_e2_bind::prepare_nested;
+use menura_e2_bind::{prepare_nested, reads_ordinary_aggregates};
 use menura_representations::query_tree::QueryTree;
 use menura_security::AdmittedSecurityContext;
 
@@ -26,10 +26,12 @@ use blocks::compile_block;
 use lineage::with_nested_inputs;
 
 /// Whether `tree` is compiled by this module: a SQL-form query with nested queries, `HAVING`
-/// or hidden `ORDER BY` terms, or without aggregation (SQN-1.3).
+/// or hidden `ORDER BY` terms, ordinary aggregates (SQN-4.1), or without aggregation
+/// (SQN-1.3).
 pub(crate) fn is_nested(tree: &QueryTree) -> bool {
     tree.nesting().is_some()
-        || (tree.relation().is_some() && tree.columns().metrics().next().is_none())
+        || (tree.relation().is_some()
+            && (tree.columns().metrics().next().is_none() || reads_ordinary_aggregates(tree)))
 }
 
 /// Compiles `tree`, a query [`is_nested`] accepts, for the user of `context` over the model of

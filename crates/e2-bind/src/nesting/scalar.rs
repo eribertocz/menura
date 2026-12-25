@@ -66,6 +66,7 @@ pub(super) fn attach_subqueries(
                     .collect(),
             },
             block: nested_block(inner, true),
+            metrics: Vec::new(),
         });
         aliases.push(alias);
     }

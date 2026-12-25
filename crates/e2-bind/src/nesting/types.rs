@@ -51,6 +51,18 @@ pub struct VirtualRelation {
     pub kind: VirtualKind,
     /// Its block.
     pub block: NestedBlock,
+    /// The metrics of the virtual dataset, which the block that reads it evaluates with
+    /// `AGG(…)`: the ordinary aggregates of that block (SQN-4.1); empty otherwise.
+    pub metrics: Vec<VirtualMetric>,
+}
+
+/// A metric of a virtual dataset: one ordinary aggregate over its fields (SQN-4.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VirtualMetric {
+    /// Its name, as a model normalizes it (E0D-1.1).
+    pub name: String,
+    /// Its expression: one aggregate call whose references name fields of the dataset.
+    pub expression: Expression,
 }
 
 impl VirtualRelation {
@@ -92,6 +104,9 @@ pub enum VirtualKind {
     /// A set operation (SQN-5): the block of the relation is its left operand, whose output
     /// names it has (SQN-5.2).
     SetOperation(Box<SetOperationRelation>),
+    /// A query the compiler adds to plan the ordinary aggregates of a block (SQN-4.5): its
+    /// subjects are those of the block.
+    Values,
 }
 
 /// The operator and the right operand of a set operation read as a virtual relation.
@@ -115,7 +130,7 @@ impl VirtualKind {
             Self::Cte(name) => format!("cte:{name}/"),
             Self::Derived(alias) => format!("derived:{alias}/"),
             Self::Subquery { number, .. } => format!("subquery:{number}/"),
-            Self::SetOperation(_) => String::new(),
+            Self::SetOperation(_) | Self::Values => String::new(),
         }
     }
 }

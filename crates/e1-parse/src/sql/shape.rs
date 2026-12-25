@@ -8,13 +8,31 @@ use menura_model::expression::{AggregateCall, Expression, Reference};
 pub(super) struct Contents {
     /// A field reference outside every `AGG(…)` term.
     pub(super) field_reference: bool,
-    /// An `AGG(…)` or `MEASURE(…)` term.
-    pub(super) metric_aggregate: bool,
+    /// The aggregated terms.
+    pub(super) aggregated: AggregatedTerms,
     /// A reference that stands for a scalar subquery (SQN-2.5).
     pub(super) subquery: bool,
-    /// The first construct the SQL form does not accept: an aggregate function such as `SUM`,
-    /// or `USER_ATTRIBUTE`.
+    /// The first construct the SQL form does not accept: `USER_ATTRIBUTE`, or `AGG(…)`, an
+    /// aggregate or a scalar subquery inside an ordinary aggregate (SQN-4.1).
     pub(super) unsupported: Option<&'static str>,
+}
+
+/// The aggregated terms an expression contains.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct AggregatedTerms {
+    /// An `AGG(…)` or `MEASURE(…)` term.
+    pub(super) metric: bool,
+    /// An ordinary aggregate function such as `SUM` (SQN-4.1); the field references of its
+    /// arguments are not field references outside an aggregate.
+    pub(super) raw: bool,
+}
+
+impl Contents {
+    /// Whether the expression has an aggregated term: `AGG(…)`, `MEASURE(…)` or an ordinary
+    /// aggregate (SQN-1.3).
+    pub(super) fn aggregates(&self) -> bool {
+        self.aggregated.metric || self.aggregated.raw
+    }
 }
 
 /// The contents of `expression`.
@@ -33,11 +51,25 @@ pub(super) fn contents_reading(expression: &Expression, subqueries: Option<&str>
                 found.subquery = true;
             }
             Expression::Reference(_) => found.field_reference = true,
-            Expression::MetricAggregate(_) => found.metric_aggregate = true,
+            Expression::MetricAggregate(_) => found.aggregated.metric = true,
             Expression::Aggregate { .. } => {
-                found
-                    .unsupported
-                    .get_or_insert("an aggregate function; use AGG(metric)");
+                found.aggregated.raw = true;
+                for part in children(expression) {
+                    let inner = contents_reading(part, subqueries);
+                    let construct = if inner.aggregated.metric {
+                        Some("AGG(…) inside an ordinary aggregate")
+                    } else if inner.aggregated.raw {
+                        Some("an aggregate function inside an ordinary aggregate")
+                    } else if inner.subquery {
+                        Some("a scalar subquery inside an ordinary aggregate")
+                    } else {
+                        inner.unsupported
+                    };
+                    if let Some(construct) = construct {
+                        found.unsupported.get_or_insert(construct);
+                    }
+                }
+                continue;
             }
             Expression::UserAttribute(_) => {
                 found.unsupported.get_or_insert("USER_ATTRIBUTE");

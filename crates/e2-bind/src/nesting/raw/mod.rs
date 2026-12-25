@@ -1,0 +1,316 @@
+//! The ordinary aggregates of a block (SQN-4.1, SQN-4.5): their *raw branch* counts the rows
+//! of the block after its joins and `WHERE` one by one, without deduplication and without
+//! summary (SQN-7.1).
+//!
+//! A block whose aggregated terms are all ordinary aggregates reads a *value block*: the
+//! unaggregated block of its `FROM`, joins and `WHERE`, whose columns are its `GROUP BY`
+//! entries and the arguments of its aggregates. Each aggregate becomes `AGG(…)` of a metric
+//! of the virtual dataset of the value block, one relation without row identity, so nothing
+//! deduplicates its rows. A block that also has `AGG(…)` terms becomes the unaggregated join
+//! of two blocks over its `FROM`: one with its `AGG(…)` terms and one with its ordinary
+//! aggregates, each grouped by its `GROUP BY` entries, matched on them with `IS NOT DISTINCT
+//! FROM`, or crossed without `GROUP BY` (SQN-4.5 step 1).
+
+mod join;
+mod terms;
+
+use menura_model::expression::{Expression, Identifier};
+use menura_representations::columns::OutputColumn;
+use menura_representations::names::OutputName;
+use menura_representations::query_tree::{
+    NestedRelation, QueryDimension, QueryMetric, QueryMetricKind, QueryNesting, QueryRelation,
+    QueryTree, QueryTreeParts,
+};
+
+use super::types::VirtualMetric;
+use terms::{Terms, column, key_expression, reads_input, replaced, value_kind};
+
+/// A block with ordinary aggregates, rewritten.
+pub(super) struct RawRewrite {
+    /// The block that replaces it.
+    pub(super) tree: QueryTree,
+    /// The metrics of the virtual dataset of its value block; empty when the block is the
+    /// join of its two parts, whose raw part has its own.
+    pub(super) metrics: Vec<VirtualMetric>,
+}
+
+/// The rewrite of `tree` when it is an aggregated block with ordinary aggregates, without
+/// scalar subquery or grouping sets; `None` otherwise.
+pub(super) fn rewritten(tree: &QueryTree) -> Option<RawRewrite> {
+    let nesting = tree.nesting();
+    let plain =
+        nesting.is_none_or(|nesting| !nesting.unaggregated && nesting.subqueries.is_empty());
+    let relation = tree.relation()?;
+    if !plain || tree.grouping().is_some() {
+        return None;
+    }
+    let terms = Terms::of(tree);
+    if terms.raw.is_empty() {
+        return None;
+    }
+    if terms.measured.is_empty() {
+        raw_only(tree, relation, &terms)
+    } else {
+        join::joined(tree, relation, &terms)
+    }
+}
+
+/// Whether a `SELECT` item, the `HAVING` or a hidden `ORDER BY` term of `tree` has an ordinary
+/// aggregate (SQN-4.1).
+#[must_use]
+pub fn reads_ordinary_aggregates(tree: &QueryTree) -> bool {
+    !Terms::of(tree).raw.is_empty()
+}
+
+/// The alias of a relation that the compiler adds to the block of `tree`: the qualifier of
+/// its scalar subqueries, which no relation of the statement writes, followed by `role`.
+fn added_alias(tree: &QueryTree, role: &str) -> Option<Identifier> {
+    let qualifier = tree
+        .nesting()
+        .map_or("$", |nesting| nesting.subquery_qualifier.as_str());
+    Identifier::delimited(&format!("{qualifier}{role}"))
+}
+
+/// Whether `alias` is the exposed name of a relation the compiler added to a block of
+/// ordinary aggregates.
+pub(super) fn is_added(alias: &Identifier, qualifier: &str) -> bool {
+    alias.is_delimited()
+        && alias
+            .text()
+            .strip_prefix(qualifier)
+            .is_some_and(|role| ROLES.contains(&role))
+}
+
+/// The roles of the relations the compiler adds.
+const ROLES: [&str; 3] = ["values", "aggregates", "raw"];
+
+/// The output name of the `GROUP BY` entry `number`, from 1, in an added relation.
+fn key_name(number: usize) -> String {
+    format!("menura.key_{number}")
+}
+
+/// The rewrite of `tree`, whose aggregated terms `terms` are all ordinary aggregates.
+fn raw_only(tree: &QueryTree, relation: &QueryRelation, terms: &Terms) -> Option<RawRewrite> {
+    let alias = added_alias(tree, "values")?;
+    let keys = keys(tree);
+    let mut values: Vec<QueryDimension> = keys
+        .iter()
+        .enumerate()
+        .map(|(index, (dimension, _))| QueryDimension {
+            output_name: OutputName::new(&key_name(index + 1)),
+            ..dimension.clone()
+        })
+        .collect();
+    let mut replacements = key_replacements(&keys, &alias)?;
+    let mut metrics = Vec::new();
+    for (index, aggregate) in terms.raw.iter().enumerate() {
+        let name = format!("menura.raw_{}", index + 1);
+        let expression = valued(aggregate, &mut values, index + 1, &relation.origin);
+        metrics.push(VirtualMetric {
+            name: menura_contracts::normalize_unquoted_identifier(&name),
+            expression,
+        });
+        let reference = column(&alias, &name)?;
+        replacements.push((aggregate.clone(), Expression::MetricAggregate(reference)));
+    }
+    let value_block = value_tree(tree, relation.clone(), values);
+    let columns = tree
+        .columns()
+        .iter()
+        .map(|column| match column {
+            OutputColumn::Dimension(dimension) => {
+                let position = keys.iter().position(|(key, _)| key == dimension);
+                Some(OutputColumn::Dimension(QueryDimension {
+                    kind: value_kind(&Expression::Reference(column_at(&alias, position)?)),
+                    ..dimension.clone()
+                }))
+            }
+            OutputColumn::Metric(metric) => Some(OutputColumn::Metric(rewritten_metric(
+                metric,
+                &replacements,
+            ))),
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let reader = reader_tree(tree, relation, &alias, value_block, columns, &replacements);
+    Some(RawRewrite {
+        tree: reader,
+        metrics,
+    })
+}
+
+/// The reference to the `GROUP BY` entry at `position` of the relation exposed as `alias`.
+fn column_at(
+    alias: &Identifier,
+    position: Option<usize>,
+) -> Option<menura_model::expression::Reference> {
+    column(alias, &key_name(position? + 1))
+}
+
+/// The `GROUP BY` entries of `tree`, its dimension items, each with its expression.
+fn keys(tree: &QueryTree) -> Vec<(QueryDimension, Expression)> {
+    tree.columns()
+        .iter()
+        .filter_map(|column| match column {
+            OutputColumn::Dimension(dimension) => {
+                Some((dimension.clone(), key_expression(dimension)?))
+            }
+            OutputColumn::Metric(_) => None,
+        })
+        .collect()
+}
+
+/// Each `GROUP BY` entry of `keys` with the column of the relation `alias` that holds it.
+fn key_replacements(
+    keys: &[(QueryDimension, Expression)],
+    alias: &Identifier,
+) -> Option<Vec<(Expression, Expression)>> {
+    keys.iter()
+        .enumerate()
+        .map(|(index, (_, expression))| {
+            Some((
+                expression.clone(),
+                Expression::Reference(column(alias, &key_name(index + 1))?),
+            ))
+        })
+        .collect()
+}
+
+/// `aggregate`, the `number`-th ordinary aggregate, as the expression of a metric of the
+/// value block: each argument that reads a field becomes a value column added to `values`,
+/// read by its field name.
+fn valued(
+    aggregate: &Expression,
+    values: &mut Vec<QueryDimension>,
+    number: usize,
+    origin: &menura_representations::origin::QueryLocation,
+) -> Expression {
+    let mut expression = aggregate.clone();
+    let mut part = 0;
+    crate::walk::for_each_node_mut(&mut expression, &mut |node| {
+        if matches!(node, Expression::Aggregate { .. }) || !reads_input(node) {
+            return true;
+        }
+        part += 1;
+        let name = format!("menura.value_{number}_{part}");
+        values.push(QueryDimension {
+            kind: value_kind(node),
+            output_name: OutputName::new(&name),
+            origin: origin.clone(),
+        });
+        if let Some(identifier) =
+            Identifier::delimited(&menura_contracts::normalize_unquoted_identifier(&name))
+        {
+            *node = Expression::Reference(menura_model::expression::Reference {
+                qualifier: None,
+                name: identifier,
+            });
+        }
+        false
+    });
+    expression
+}
+
+/// `metric` with its aggregated terms and `GROUP BY` entries replaced by `replacements`.
+fn rewritten_metric(
+    metric: &QueryMetric,
+    replacements: &[(Expression, Expression)],
+) -> QueryMetric {
+    match terms::metric_expression(metric) {
+        Some(expression) => QueryMetric {
+            kind: QueryMetricKind::Inline(replaced(&expression, replacements)),
+            ..metric.clone()
+        },
+        None => metric.clone(),
+    }
+}
+
+/// The value block of `tree`: its `FROM`, joins and `WHERE`, unaggregated, with the columns
+/// `values`.
+fn value_tree(tree: &QueryTree, relation: QueryRelation, values: Vec<QueryDimension>) -> QueryTree {
+    let mut nesting = empty_nesting(tree);
+    nesting.relations = tree
+        .nesting()
+        .map_or_else(Vec::new, |written| written.relations.clone());
+    nesting.unaggregated = true;
+    let parts = QueryTreeParts {
+        filters: tree.filters().to_vec(),
+        joins: tree.joins().to_vec(),
+        nesting: Some(Box::new(nesting)),
+        ..QueryTreeParts::default()
+    };
+    QueryTree::in_select_order(
+        relation,
+        values.into_iter().map(OutputColumn::Dimension).collect(),
+        tree.time().clone(),
+        parts,
+    )
+}
+
+/// A nesting of the block of `tree` with nothing in it but its qualifier.
+fn empty_nesting(tree: &QueryTree) -> QueryNesting {
+    QueryNesting {
+        ctes: Vec::new(),
+        relations: Vec::new(),
+        subqueries: Vec::new(),
+        subquery_qualifier: tree.nesting().map_or_else(
+            || "$".to_owned(),
+            |nesting| nesting.subquery_qualifier.clone(),
+        ),
+        having: None,
+        hidden_metrics: Vec::new(),
+        hidden_dimensions: Vec::new(),
+        unaggregated: false,
+        distinct: false,
+    }
+}
+
+/// The relation, exposed as `alias`, that stands for a query the compiler adds in place of
+/// `relation`, the first relation of the block.
+fn added_relation(relation: &QueryRelation, alias: &Identifier) -> QueryRelation {
+    QueryRelation {
+        model: relation.model.clone(),
+        dataset: alias.clone(),
+        alias: Some(alias.clone()),
+        origin: relation.origin.clone(),
+    }
+}
+
+/// The block that replaces `tree`: `columns` over the query `inner`, exposed as `alias`, with
+/// the `HAVING`, hidden `ORDER BY` terms, `DISTINCT`, order and limit of `tree`, their terms
+/// replaced by `replacements`.
+fn reader_tree(
+    tree: &QueryTree,
+    relation: &QueryRelation,
+    alias: &Identifier,
+    inner: QueryTree,
+    columns: Vec<OutputColumn<QueryDimension, QueryMetric>>,
+    replacements: &[(Expression, Expression)],
+) -> QueryTree {
+    let written = tree.nesting();
+    let mut nesting = empty_nesting(tree);
+    nesting.relations = vec![Some(NestedRelation::Derived(Box::new(inner)))];
+    nesting.having = written
+        .and_then(|written| written.having.clone())
+        .map(|mut having| {
+            having.expression = replaced(&having.expression, replacements);
+            having
+        });
+    nesting.hidden_metrics = written
+        .into_iter()
+        .flat_map(|written| &written.hidden_metrics)
+        .map(|metric| rewritten_metric(metric, replacements))
+        .collect();
+    nesting.distinct = written.is_some_and(|written| written.distinct);
+    let parts = QueryTreeParts {
+        order: tree.order().to_vec(),
+        limit: tree.limit().cloned(),
+        nesting: Some(Box::new(nesting)),
+        ..QueryTreeParts::default()
+    };
+    QueryTree::in_select_order(
+        added_relation(relation, alias),
+        columns,
+        tree.time().clone(),
+        parts,
+    )
+}

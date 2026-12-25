@@ -58,7 +58,7 @@ fn add_metric(
     model: &InternalModel,
     visited: &mut BTreeSet<MetricPath>,
 ) -> Result<(), InternalError> {
-    if !visited.insert(path.clone()) {
+    if is_virtual(path) || !visited.insert(path.clone()) {
         return Ok(());
     }
     let metric = find(path, model).ok_or_else(|| unknown(name(path)))?;
@@ -129,6 +129,14 @@ fn find<'model>(path: &MetricPath, model: &'model InternalModel) -> Option<&'mod
             .iter()
             .find(|found| &found.name == metric),
     }
+}
+
+/// Whether `path` names a metric of a virtual dataset, an ordinary aggregate of a block
+/// (SQN-4.1): no model element, so no `model_inputs` entry; the inputs it reads are those of
+/// the nested query of the dataset (SQN-7.5). `$` never starts a dataset name of a model
+/// (E0D-1.1).
+fn is_virtual(path: &MetricPath) -> bool {
+    matches!(path, MetricPath::Dataset { dataset, .. } if dataset.as_str().starts_with('$'))
 }
 
 /// The name of the metric at `path`.

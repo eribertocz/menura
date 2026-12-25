@@ -40,7 +40,8 @@ pub use error::{BindCode, BindDiagnostic, BindError, InvariantViolation};
 pub use explanation::explanation;
 pub use nesting::{
     HavingFilter, NestedBlock, NestedQuery, SUBQUERY_VALUE, SetOperationRelation, VirtualKind,
-    VirtualRelation, prepare_nested, set_operation_types,
+    VirtualMetric, VirtualRelation, prepare_nested, reads_ordinary_aggregates, set_operation_types,
+    virtual_metric,
 };
 
 use menura_model::internal_model::{InternalModel, NormalizedName};

@@ -274,6 +274,14 @@ fn clause_keyword(
     else {
         return Ok(None);
     };
+    let after_within = index
+        .checked_sub(1)
+        .and_then(|before| tokens.get(before))
+        .is_some_and(|before| before.is_keyword(sql, "WITHIN"));
+    if after_within {
+        // `WITHIN GROUP (ORDER BY …)` of an ordered-set aggregate (E0F-9.4, SQN-4.1).
+        return Ok(None);
+    }
     match tokens.get(index + 1) {
         Some(next) if next.is_keyword(sql, "BY") => Ok(Some(keyword)),
         next => Err(unparsable(

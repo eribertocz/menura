@@ -14,12 +14,15 @@ use std::collections::BTreeSet;
 
 use menura_contracts::types::compiled_plan::{Lineage, PhysicalInput};
 use menura_model::internal_model::{InternalModel, NormalizedName};
-use menura_representations::bound_query::{BoundDimensionKind, BoundQuery};
+use menura_representations::bound_query::{
+    BoundDimensionKind, BoundMetric, BoundMetricKind, BoundQuery, MetricPath,
+};
 use menura_representations::columns::OutputColumn;
 
 use super::blocks::{BlockRead, CompiledBlock};
 use crate::compile::InternalError;
 use crate::handle::Handle;
+use crate::lineage::references::{aggregated_references, normalized_name};
 use crate::lineage::{ApplicableSets, LineageInputs, lineage};
 
 /// `entries`, the lineage of the final plan of `block`, with the inputs of the nested queries
@@ -106,8 +109,10 @@ fn read_entries<'inner>(
     if filtered.contains(&read.dataset) {
         return inner.iter().collect();
     }
-    let Some(OutputColumn::Dimension(dimension)) = bound.columns().iter().nth(position) else {
-        return Vec::new();
+    let dimension = match bound.columns().iter().nth(position) {
+        Some(OutputColumn::Dimension(dimension)) => dimension,
+        Some(OutputColumn::Metric(metric)) => return metric_entries(metric, read, inner),
+        None => return Vec::new(),
     };
     match &dimension.kind {
         BoundDimensionKind::Field { field, .. } if field.dataset == read.dataset => {
@@ -126,6 +131,39 @@ fn read_entries<'inner>(
         }
         _ => Vec::new(),
     }
+}
+
+/// The entries of `inner` that `metric` reads through the metrics of the virtual dataset of
+/// `read`: the columns each ordinary aggregate it evaluates reads (SQN-4.1, SQN-7.5).
+fn metric_entries<'inner>(
+    metric: &BoundMetric,
+    read: &BlockRead,
+    inner: &'inner [Lineage],
+) -> Vec<&'inner Lineage> {
+    let names: Vec<NormalizedName> = match &metric.kind {
+        BoundMetricKind::Reference(MetricPath::Dataset { dataset, metric })
+            if *dataset == read.dataset =>
+        {
+            vec![metric.clone()]
+        }
+        BoundMetricKind::Inline(expression) => aggregated_references(expression)
+            .into_iter()
+            .map(|reference| normalized_name(&reference.name))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let mut positions: Vec<usize> = read
+        .metric_fields
+        .iter()
+        .filter(|(name, _)| names.contains(name))
+        .flat_map(|(_, positions)| positions.iter().copied())
+        .collect();
+    positions.sort_unstable();
+    positions.dedup();
+    positions
+        .into_iter()
+        .filter_map(|position| inner.get(position))
+        .collect()
 }
 
 /// Adds the inputs of `added` to `entry`, each once, in the order of PLN-4.4 and PLN-4.5.
