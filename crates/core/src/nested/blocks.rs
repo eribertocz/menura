@@ -4,7 +4,7 @@
 use menura_contracts::types::common::Step;
 use menura_e2_bind::{NestedBlock, SUBQUERY_VALUE, VirtualKind, VirtualRelation, bind};
 use menura_e4_plan::nested::{
-    NestedRead, nested_limit, splice, unaggregated, with_having, without_hidden,
+    NestedRead, nested_limit, splice, unaggregated, with_distinct, with_having, without_hidden,
 };
 use menura_e5_optimize::optimize;
 use menura_model::explanation::{ExplanationEntry, Subject};
@@ -210,6 +210,9 @@ fn shaped(plan: &PlanNode, block: &NestedBlock) -> Result<PlanNode, Stop> {
             })
             .collect();
         plan = with_having(&plan, &having.predicate, &outputs, &having.origin).map_err(stop)?;
+    }
+    if block.distinct {
+        plan = with_distinct(&plan, block.visible).map_err(stop)?;
     }
     if let Some(limit) = &block.nested_limit {
         plan = nested_limit(&plan, block.visible, limit.rows, &limit.origin);

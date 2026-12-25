@@ -87,6 +87,52 @@ pub fn with_having(
     }
 }
 
+/// `plan` with a `Distinct` over its first `visible` columns before its `Sort` and `Limit`
+/// (SQN-4.5 step 3, SQN-5.4): its hidden columns are dropped first, since `DISTINCT` compares
+/// the returned columns only, and an order item of a block with `DISTINCT` reads returned
+/// columns only (SQN-4.9).
+///
+/// # Errors
+///
+/// What dropping the hidden columns reports.
+pub fn with_distinct(plan: &PlanNode, visible: usize) -> Result<PlanNode, PlanError> {
+    let (input, rebuild): (&PlanNode, fn(Box<PlanNode>, &Operation) -> Operation) =
+        match plan.operation() {
+            Operation::Sort { input, .. } | Operation::Limit { input, .. } => (input, reattached),
+            _ => {
+                let kept = without_hidden(plan.clone(), visible)?;
+                let schema = kept.schema().clone();
+                let origin = kept.origin().clone();
+                return Ok(PlanNode::new(
+                    Operation::Distinct {
+                        input: Box::new(kept),
+                    },
+                    schema,
+                    origin,
+                ));
+            }
+        };
+    let input = with_distinct(input, visible)?;
+    let schema = input.schema().clone();
+    Ok(PlanNode::new(
+        rebuild(Box::new(input), plan.operation()),
+        schema,
+        plan.origin().clone(),
+    ))
+}
+
+/// `operation`, a `Sort` or a `Limit`, over `input`; any other operation unchanged.
+fn reattached(input: Box<PlanNode>, operation: &Operation) -> Operation {
+    match operation {
+        Operation::Sort { items, .. } => Operation::Sort {
+            input,
+            items: items.clone(),
+        },
+        Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
+        other => other.clone(),
+    }
+}
+
 /// `plan` followed by a `Project` of its first `visible` columns, when it has more: its hidden
 /// columns are not returned (SQN-4.2, SQN-4.3).
 ///

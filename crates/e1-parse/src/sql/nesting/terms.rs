@@ -88,7 +88,8 @@ pub(in crate::sql) struct Ordering {
 /// The ordering terms of `order` and the hidden columns they read: an `AGG(…)` expression of an
 /// aggregated block that no item returns is a metric named by its term (SQN-4.2); an expression
 /// of an unaggregated block that no item returns is a value column named by its term (SQN-4.9).
-/// In a block with a join (`joined`), every reference is qualified (SQJ-2.4).
+/// In a block with a join (`joined`), every reference is qualified (SQJ-2.4). A block with
+/// `SELECT DISTINCT` (`distinct`) orders only by what it returns, as in standard SQL (SQN-5.4).
 ///
 /// # Errors
 ///
@@ -101,6 +102,7 @@ pub(in crate::sql) fn ordering(
     key: &dyn Fn(&SqlExpression) -> Option<Expression>,
     aggregated: bool,
     joined: bool,
+    distinct: bool,
 ) -> Result<Ordering, Failure> {
     let mut ordering = Ordering {
         terms: Vec::new(),
@@ -116,6 +118,13 @@ pub(in crate::sql) fn ordering(
         let count = ordering.hidden.len() + ordering.hidden_dimensions.len();
         match (written, expression) {
             (Ok(term), _) => ordering.terms.push(term),
+            (Err(_), Some(_)) if distinct => {
+                return Err(outside_subset(
+                    sql,
+                    entry.offset(),
+                    "an ORDER BY item that SELECT DISTINCT does not return",
+                ));
+            }
             (Err(_), Some(expression)) if aggregated && reads_metrics => {
                 let (term, metric) = hidden_term(sql, entry, expression, items, key, count)?;
                 ordering.terms.push(term);

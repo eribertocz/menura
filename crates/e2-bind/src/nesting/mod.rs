@@ -54,6 +54,9 @@ pub struct NestedBlock {
     pub nested_limit: Option<QueryLimit>,
     /// Whether the block is unaggregated: one row per row of its `FROM` (SQN-4.4).
     pub unaggregated: bool,
+    /// Whether the block is `SELECT DISTINCT`: E4 keeps one row of each set of equal rows of
+    /// its visible columns, before its order and limit (SQN-5.4).
+    pub distinct: bool,
     /// The virtual relations it reads, in query order.
     pub relations: Vec<VirtualRelation>,
     /// Its `SQN-3.3` explanation entries, in query order.

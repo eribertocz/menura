@@ -6,7 +6,7 @@ mod row_nodes;
 use menura_model::expression::Expression;
 use menura_representations::logical_plan::{
     AggregateComponent, LookupColumn, NamedExpression, Operation, PlanNode, RankColumn,
-    StitchColumn,
+    StitchColumn, WindowFunctionColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
 
@@ -45,6 +45,7 @@ impl Sources<'_> {
                 self.repeated_to_date(node, prefix)
             }
             Operation::Deduplicate { input, .. }
+            | Operation::Distinct { input }
             | Operation::Sort { input, .. }
             | Operation::Limit { input, .. } => self.node(input, None),
             Operation::Aggregate {
@@ -61,6 +62,13 @@ impl Sources<'_> {
                 columns,
             } => Ok(stitch(self.branches(branches)?, keys, columns)),
             Operation::Concatenate { inputs } => Ok(concatenate(node, self.branches(inputs)?)),
+            Operation::SetOperation { left, right, .. } => Ok(concatenate(
+                node,
+                vec![self.node(left, None)?, self.node(right, None)?],
+            )),
+            Operation::WindowFunctions { input, functions } => {
+                Ok(windowed(self.node(input, None)?, functions))
+            }
             Operation::Lookup { .. } => self.lookup(node),
             Operation::Population { .. } | Operation::Snapshot { .. } => self.semi_additive(node),
             Operation::Periods { .. } => Ok(reads_nothing(node)),
@@ -236,6 +244,21 @@ fn ranked(mut input: NodeLineage, rankings: &[RankColumn]) -> NodeLineage {
         input
             .columns
             .insert(ranking.name.as_str().to_owned(), Provenance::default());
+    }
+    input
+}
+
+/// `WindowFunctions`: each window column derives from the columns its arguments, partition
+/// and order read (SQN-6.6).
+fn windowed(mut input: NodeLineage, functions: &[WindowFunctionColumn]) -> NodeLineage {
+    for function in functions {
+        let mut read: Vec<&str> = function.arguments.iter().flat_map(columns_read).collect();
+        read.extend(function.partition.iter().map(ColumnName::as_str));
+        read.extend(function.order.iter().map(|item| item.column.as_str()));
+        let provenance = input.provenance_of(read);
+        input
+            .columns
+            .insert(function.name.as_str().to_owned(), provenance);
     }
     input
 }

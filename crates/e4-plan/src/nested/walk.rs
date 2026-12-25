@@ -6,7 +6,8 @@ use crate::error::PlanError;
 
 /// `node` with each input replaced by what `map` returns for it. Only the nodes of a block
 /// that can read a nested query are entered: joins, filters, deduplication, aggregation,
-/// projection, stitching, lookups, ranking, sorting and limiting. Any other node, such as a
+/// projection, stitching, lookups, ranking, window functions, `DISTINCT`, sorting and
+/// limiting. Any other node, such as a
 /// row-policy node, which reads a dataset of the model only (E4-6.11), is returned unchanged.
 ///
 /// # Errors
@@ -155,6 +156,13 @@ fn single_input(
         Operation::Limit { input, rows } => Operation::Limit {
             input: mapped(&input)?,
             rows,
+        },
+        Operation::Distinct { input } => Operation::Distinct {
+            input: mapped(&input)?,
+        },
+        Operation::WindowFunctions { input, functions } => Operation::WindowFunctions {
+            input: mapped(&input)?,
+            functions,
         },
         _ => return Ok(None),
     }))

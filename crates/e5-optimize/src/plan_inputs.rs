@@ -48,6 +48,7 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         },
         Operation::Stitch { branches, .. } => branches.get_mut(index),
         Operation::Concatenate { inputs } => inputs.get_mut(index),
+        Operation::SetOperation { left, right, .. } => pair(left, right, index),
         Operation::Lookup { result, value, .. } => pair(result, value, index),
         Operation::Window { input, keys, .. } => pair(input, keys, index),
         Operation::Filter { input, .. }
@@ -58,6 +59,8 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         | Operation::Project { input, .. }
         | Operation::PeriodRange { input, .. }
         | Operation::Rank { input, .. }
+        | Operation::Distinct { input }
+        | Operation::WindowFunctions { input, .. }
         | Operation::Sort { input, .. }
         | Operation::Limit { input, .. } => (index == 0).then_some(input.as_mut()),
     }

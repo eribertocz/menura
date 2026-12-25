@@ -172,6 +172,7 @@ impl<'input> StepWriter<'input> {
             Operation::Concatenate { inputs } => {
                 Ok((self.concatenate(node, inputs)?, "concatenate"))
             }
+            Operation::Distinct { input } => Ok((self.distinct(node, input)?, "distinct")),
             Operation::Lookup { .. } => Ok((self.lookup_node(node)?, "lookup")),
             Operation::ToDate { .. } => Ok((self.repeat_to_date(node)?, "todate")),
             Operation::Window { .. } => Ok((self.repeat_window(node)?, "window")),

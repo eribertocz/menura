@@ -99,6 +99,8 @@ struct CheckedBlock {
     correlations: Vec<Correlation>,
     /// Whether it is aggregated (SQN-1.3).
     aggregated: bool,
+    /// Whether it is `SELECT DISTINCT` (SQN-5.4).
+    distinct: bool,
     /// The comparison keys of the items `GROUP BY` lists, and the qualifiers keys remove.
     grouped: nesting::GroupedKeys,
 }
@@ -137,6 +139,7 @@ fn checked_tree(
         &key,
         aggregated,
         joined.is_some(),
+        written.distinct,
     )?;
     let limit = checked_limit(
         sql,
@@ -165,6 +168,7 @@ fn checked_tree(
         hidden_dimensions: ordering.hidden_dimensions,
         correlations,
         aggregated,
+        distinct: written.distinct,
         grouped,
     })
 }

@@ -27,6 +27,7 @@ mod day;
 mod deduplicate;
 mod diagnostic;
 pub mod dialect;
+mod distinct;
 mod error;
 mod expression;
 mod filter;

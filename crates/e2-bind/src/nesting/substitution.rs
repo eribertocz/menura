@@ -16,7 +16,7 @@ use crate::walk::for_each_node_mut;
 
 /// The exposed name, as written, of the pass-through relation `inner` at `position` of
 /// `block`, once `EQRY-16` is ruled out: the relation must be the only relation of `FROM`, and
-/// its block must have no `ORDER BY` and no `LIMIT` (SQN-3.4).
+/// its block must have no `DISTINCT`, no `ORDER BY` and no `LIMIT` (SQN-3.4, SQN-5.4).
 pub(super) fn check_carried(
     block: &Block,
     position: usize,
@@ -33,6 +33,12 @@ pub(super) fn check_carried(
     if block.relation_count() > 1 {
         return Err(measure_not_carried(
             &format!("the pass-through relation `{exposed}`, joined to another relation,"),
+            &relation.origin,
+        ));
+    }
+    if inner.block.distinct {
+        return Err(measure_not_carried(
+            &format!("the pass-through relation `{exposed}`, whose block has SELECT DISTINCT,"),
             &relation.origin,
         ));
     }

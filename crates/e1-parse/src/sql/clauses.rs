@@ -285,19 +285,12 @@ fn clause_keyword(
 }
 
 /// The number of tokens to step over at the `DISTINCT` of `tokens[index]`, at depth 0: two
-/// in `IS [NOT] DISTINCT FROM`, whose `FROM` starts no clause, and one elsewhere.
-///
-/// # Errors
-///
-/// `EQRY-05` for `SELECT DISTINCT`.
+/// in `IS [NOT] DISTINCT FROM`, whose `FROM` starts no clause, and one elsewhere, `SELECT
+/// DISTINCT` included (SQN-5.4).
 fn distinct_length(sql: &str, tokens: &[Token], index: usize) -> Result<usize, Failure> {
     let before = |distance: usize| index.checked_sub(distance).and_then(|at| tokens.get(at));
     let is_word =
         |token: Option<&Token>, word: &str| token.is_some_and(|token| token.is_keyword(sql, word));
-    if is_word(before(1), "SELECT") {
-        let offset = tokens.get(index).map_or(sql.len(), |token| token.start);
-        return Err(outside_subset(sql, offset, "SELECT DISTINCT"));
-    }
     let in_comparison =
         is_word(before(1), "IS") || (is_word(before(1), "NOT") && is_word(before(2), "IS"));
     let followed_by_from = is_word(tokens.get(index + 1), "FROM");

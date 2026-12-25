@@ -54,6 +54,8 @@ pub(super) struct Block {
     pub(super) slots: Vec<Option<NestedRelation>>,
     /// Whether the block is unaggregated (SQN-1.3).
     pub(super) unaggregated: bool,
+    /// Whether the block is `SELECT DISTINCT` (SQN-5.4).
+    pub(super) distinct: bool,
 }
 
 impl Block {
@@ -80,6 +82,7 @@ impl Block {
                 .map_or_else(String::new, |nesting| nesting.subquery_qualifier.clone()),
             slots: nesting.map_or_else(Vec::new, |nesting| nesting.relations.clone()),
             unaggregated: nesting.is_some_and(|nesting| nesting.unaggregated),
+            distinct: nesting.is_some_and(|nesting| nesting.distinct),
         })
     }
 
@@ -96,6 +99,7 @@ impl Block {
                 hidden_metrics: Vec::new(),
                 hidden_dimensions: Vec::new(),
                 unaggregated: true,
+                distinct: false,
             })
         });
         let parts = QueryTreeParts {

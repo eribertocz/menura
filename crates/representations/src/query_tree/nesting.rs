@@ -37,6 +37,8 @@ pub struct QueryNesting {
     /// outside a window function or a scalar subquery (SQN-1.3); such a block returns one row
     /// for each row of its `FROM` (SQN-4.4).
     pub unaggregated: bool,
+    /// Whether the block is `SELECT DISTINCT` (SQN-5.4).
+    pub distinct: bool,
 }
 
 /// One common table expression (SQN-2.1).

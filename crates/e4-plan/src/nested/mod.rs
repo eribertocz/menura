@@ -6,5 +6,5 @@ mod shape;
 mod splice;
 mod walk;
 
-pub use shape::{nested_limit, unaggregated, with_having, without_hidden};
+pub use shape::{nested_limit, unaggregated, with_distinct, with_having, without_hidden};
 pub use splice::{NestedRead, splice};

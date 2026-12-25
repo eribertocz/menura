@@ -60,7 +60,6 @@ fn e1_4_an_expression_over_agg_terms_is_an_inline_metric() {
 fn e1_4_rejects_constructs_outside_the_subset() {
     for sql in [
         "WITH t AS (SELECT 1) SELECT AGG(m) AS m FROM slice.sales",
-        "SELECT DISTINCT region, AGG(m) AS m FROM slice.sales GROUP BY region",
         "SELECT * FROM slice.sales",
         "SELECT AGG(m) AS m FROM slice.sales UNION SELECT AGG(m) AS m FROM slice.sales",
         "SELECT AGG(m) AS m FROM slice.sales JOIN slice.targets ON TRUE",

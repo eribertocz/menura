@@ -172,6 +172,7 @@ impl<'text> Checker<'text> {
             hidden_dimensions,
             correlations,
             aggregated,
+            distinct,
             ..
         } = checked;
         let mut nesting = self.empty();
@@ -181,11 +182,13 @@ impl<'text> Checker<'text> {
         nesting.hidden_metrics = hidden;
         nesting.hidden_dimensions = hidden_dimensions;
         nesting.unaggregated = !aggregated;
+        nesting.distinct = distinct;
         let has_nesting = nesting.relations.iter().any(Option::is_some)
             || !nesting.subqueries.is_empty()
             || nesting.having.is_some()
             || !nesting.hidden_metrics.is_empty()
-            || nesting.unaggregated;
+            || nesting.unaggregated
+            || nesting.distinct;
         (
             tree.with_nesting(has_nesting.then_some(nesting)),
             correlations,
@@ -232,6 +235,7 @@ impl<'text> Checker<'text> {
             hidden_metrics: Vec::new(),
             hidden_dimensions: Vec::new(),
             unaggregated: false,
+            distinct: false,
         }
     }
 }

@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use menura_model::expression::{AggregateCall, Expression};
 use menura_representations::logical_plan::{
     AggregateComponent, JoinCondition, LookupKey, NamedExpression, Operation, RankColumn,
-    TemporalCoverage,
+    TemporalCoverage, WindowFunctionColumn,
 };
 use menura_representations::names::ColumnName;
 
@@ -54,11 +54,22 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
             columns.extend(items.iter().map(|item| item.column.as_str().to_owned()));
         }
         Operation::Rank { rankings, .. } => add_rank_reads(rankings, columns),
+        Operation::WindowFunctions { functions, .. } => {
+            add_window_function_reads(functions, columns);
+        }
+        Operation::Distinct { input } => columns.extend(
+            input
+                .schema()
+                .columns()
+                .iter()
+                .map(|column| column.name.as_str().to_owned()),
+        ),
         Operation::Scan { .. }
         | Operation::Population { .. }
         | Operation::Periods { .. }
         | Operation::Snapshot { .. }
         | Operation::Concatenate { .. }
+        | Operation::SetOperation { .. }
         | Operation::Limit { .. } => {}
     }
 }
@@ -104,6 +115,28 @@ fn add_rank_reads(rankings: &[RankColumn], columns: &mut ColumnNames) {
         columns.extend(
             ranking
                 .order_by
+                .iter()
+                .map(|item| item.column.as_str().to_owned()),
+        );
+    }
+}
+
+/// Adds the columns the window functions `functions` read, their arguments, partition and order
+/// columns, to `columns` (SQN-6.6).
+fn add_window_function_reads(functions: &[WindowFunctionColumn], columns: &mut ColumnNames) {
+    for function in functions {
+        for argument in &function.arguments {
+            add_expression_reads(argument, columns);
+        }
+        columns.extend(
+            function
+                .partition
+                .iter()
+                .map(|name| name.as_str().to_owned()),
+        );
+        columns.extend(
+            function
+                .order
                 .iter()
                 .map(|item| item.column.as_str().to_owned()),
         );

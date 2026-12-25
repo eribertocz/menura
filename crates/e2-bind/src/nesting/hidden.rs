@@ -30,6 +30,7 @@ pub(super) fn finished(
     nested: bool,
 ) -> NestedBlock {
     let unaggregated = is_unaggregated(&block);
+    let distinct = block.distinct;
     let nested_limit = if nested { block.limit.take() } else { None };
     if nested && nested_limit.is_none() {
         block.order.clear();
@@ -59,6 +60,7 @@ pub(super) fn finished(
         having,
         nested_limit,
         unaggregated,
+        distinct,
         relations,
         entries,
     }
