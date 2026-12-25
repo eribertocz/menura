@@ -18,6 +18,7 @@ pub(super) fn kind_of(operation: &Operation) -> &'static str {
         Operation::Periods { .. } => "Periods",
         Operation::Snapshot { .. } => "Snapshot",
         Operation::Stitch { .. } => "Stitch",
+        Operation::Concatenate { .. } => "Concatenate",
         Operation::Lookup { .. } => "Lookup",
         Operation::ToDate { .. } => "ToDate",
         Operation::Window { .. } => "Window",

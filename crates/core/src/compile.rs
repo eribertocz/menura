@@ -11,7 +11,6 @@ use menura_contracts::types::compiled_plan::{
 };
 use menura_e1_parse::{ParseWarning, parse_query_with_binding};
 use menura_e2_bind::{authorization_decisions, bind};
-use menura_e5_optimize::optimize;
 use menura_model::explanation::ExplanationEntry;
 use menura_representations::bound_query::{AuthorizationDecision, BoundQuery};
 use menura_representations::query_tree::QueryTree;
@@ -25,8 +24,7 @@ use crate::handle::Handle;
 use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
 use crate::passed_document::PassedDocument;
 use crate::plan_document::{PlanOutputs, plan_document};
-use crate::planning::logical_plan;
-use crate::policy_check::checked_generation;
+use crate::planned_query::planned_query;
 use crate::stop::{Stop, bind_stop, context_not_utf8, query_not_utf8};
 
 /// What `compile` returns: a compiled plan or a compile error (PLN-1, PLN-5).
@@ -273,19 +271,11 @@ fn compile_stages(
     warnings.extend(parsed.warnings.iter().map(ParseWarning::diagnostic));
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
-    let planned = logical_plan(handle, &bound, context, trace)?;
-    let applicable = ApplicableSets::of(&planned);
-    let optimized = optimize(
-        &planned,
-        &bound,
-        model,
-        handle.catalog_schema(),
-        handle.catalog_state(),
-    );
-    trace.entries.extend_from_slice(optimized.explanation());
-    let plan = optimized.plan();
+    let planned = planned_query(handle, &bound, context, trace)?;
+    let applicable = ApplicableSets::of(planned.planned());
+    let plan = planned.optimized();
     let sources = QuerySources::of(handle);
-    let generated = checked_generation(&planned, &optimized, model, || {
+    let generated = planned.checked(model, || {
         query_sql(options.dialect, plan, sources, &bound, context)
     })?;
     let lineage_inputs = LineageInputs {

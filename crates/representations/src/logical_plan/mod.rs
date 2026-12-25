@@ -122,7 +122,7 @@ impl PlanNode {
     /// `RelationJoin` and `FullJoin`, `input`,
     /// `related_all` then `related_visible` for `SemiJoin`, `input` then `periods` for
     /// `Population`, `input` then the plans of its rule for `Snapshot` (`SnapshotRule::inputs`),
-    /// the branches for `Stitch`, `result` then `value` for `Lookup`, `input` then `keys` for
+    /// the branches for `Stitch`, the inputs for `Concatenate`, `result` then `value` for `Lookup`, `input` then `keys` for
     /// `Window`, and the one input
     /// otherwise.
     #[must_use]
@@ -145,6 +145,7 @@ impl PlanNode {
                 inputs
             }
             Operation::Stitch { branches, .. } => branches.iter().collect(),
+            Operation::Concatenate { inputs } => inputs.iter().collect(),
             Operation::Lookup { result, value, .. } => vec![result, value],
             Operation::Window { input, keys, .. } => vec![input, keys],
             Operation::Filter { input, .. }

@@ -15,10 +15,6 @@ query/a04_having_on_unselected_measure:
   reason: HAVING is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
   issue: "#691"
-query/a09_rollup_not_average_of_averages:
-  reason: subtotals are not supported in 1.0.0 (spec/07-roadmap.md 7.1b)
-  fixed_in: "1.8.0"
-  issue: "#691"
 query/a10_cte_passes_measures_through:
   reason: WITH is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"

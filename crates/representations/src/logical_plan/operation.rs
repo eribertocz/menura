@@ -274,6 +274,13 @@ pub enum Operation {
         /// The rank columns, in the order of the `rankings` entries.
         rankings: Vec<RankColumn>,
     },
+    /// `Concatenate(inputs)`: the rows of every input, inputs in order (E4-3.18). Every input
+    /// has the same columns, by name and type; its output is those columns, each nullable when
+    /// it is nullable in one input (SQG-5.1, SQG-6.1).
+    Concatenate {
+        /// The inputs, in order: at least two.
+        inputs: Vec<PlanNode>,
+    },
     /// `Sort(input, items)`: order the rows.
     Sort {
         /// The input.

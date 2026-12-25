@@ -1,0 +1,18 @@
+id: sqg-group-by-all-001
+rules: [SQG-2.6]
+asserts:
+  SQG-2.6: {checks: [sql, rows], note: "GROUP BY ALL is one grouping set of every non-aggregated item, with no Concatenate"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, AGG(e.emp_count) AS n FROM sqj.emp AS e GROUP BY ALL ORDER BY e.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-group-by-all-001.sql"
+  sql_clickhouse: "sqg-group-by-all-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-group-by-all-001.csv"

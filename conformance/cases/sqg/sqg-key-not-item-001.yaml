@@ -1,0 +1,18 @@
+id: sqg-key-not-item-001
+rules: [SQG-2.1]
+asserts:
+  SQG-2.1: {checks: [error, location], note: "a key that names no SELECT item is EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, AGG(e.emp_count) AS n FROM sqj.emp AS e GROUP BY ROLLUP (e.deptno, e.job)"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/sql"

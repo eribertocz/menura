@@ -81,6 +81,7 @@ fn metric_kind_reads_now(
         BoundMetricKind::Inline(expression) => {
             expression_reads_now(model, expression, None, visited)
         }
+        BoundMetricKind::Grouping(_) => false,
     }
 }
 

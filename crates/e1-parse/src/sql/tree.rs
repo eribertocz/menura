@@ -2,7 +2,9 @@
 
 use menura_model::expression::{Identifier, Reference};
 use menura_representations::columns::OutputColumn;
+use menura_representations::grouping::GroupingItem;
 use menura_representations::names::OutputName;
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
     QueryDimension, QueryDimensionKind, QueryMetric, QueryMetricKind, QueryReference, ReferencePart,
 };
@@ -11,7 +13,8 @@ use super::grouping::Items;
 use super::items::{ItemKind, output_identifier};
 use super::position::{Failure, location, unparsable};
 
-/// The output columns of `items`, in `SELECT` order.
+/// The output columns of `items`, in `SELECT` order; `calls` holds, for each item, the
+/// arguments of each of its `GROUPING (…)` calls as item positions.
 ///
 /// # Errors
 ///
@@ -19,10 +22,12 @@ use super::position::{Failure, location, unparsable};
 pub(super) fn columns(
     sql: &str,
     items: &Items,
+    calls: Vec<Vec<Vec<usize>>>,
 ) -> Result<Vec<OutputColumn<QueryDimension, QueryMetric>>, Failure> {
     items
         .iter()
-        .map(|checked| {
+        .zip(calls)
+        .map(|(checked, calls)| {
             let (item, kind) = (&checked.item, &checked.kind);
             let output_name =
                 OutputName::new(output_identifier(item, kind).map_or("", Identifier::text));
@@ -45,12 +50,16 @@ pub(super) fn columns(
                     output_name,
                     origin,
                 }),
-                ItemKind::Metric(reference) => OutputColumn::Metric(QueryMetric {
-                    kind: QueryMetricKind::Reference(to_query_reference(reference)?),
+                ItemKind::Metric(reference) => metric(
+                    QueryMetricKind::Reference(to_query_reference(reference)?),
                     output_name,
                     origin,
-                    literal_origins: Vec::new(),
-                }),
+                ),
+                ItemKind::Grouping => metric(
+                    QueryMetricKind::Grouping(GroupingItem::new(tree, calls)),
+                    output_name,
+                    origin,
+                ),
                 ItemKind::MetricExpression => OutputColumn::Metric(QueryMetric {
                     kind: QueryMetricKind::Inline(tree),
                     output_name,
@@ -65,6 +74,20 @@ pub(super) fn columns(
             })
         })
         .collect()
+}
+
+/// The metric output of kind `kind`, without located literals.
+fn metric(
+    kind: QueryMetricKind,
+    output_name: OutputName,
+    origin: QueryLocation,
+) -> OutputColumn<QueryDimension, QueryMetric> {
+    OutputColumn::Metric(QueryMetric {
+        kind,
+        output_name,
+        origin,
+        literal_origins: Vec::new(),
+    })
 }
 
 /// The reference `reference` as the parts of a query reference: its qualifier when written,

@@ -69,6 +69,7 @@ fn assemble(
         joins: query.joins.map(|joins| joins.bound),
         authorization: query.authorization,
         subgraph: query.subgraph,
+        grouping: tree.grouping().cloned(),
     };
     Ok(BoundQuery::new(columns, tree.time().clone(), parts))
 }

@@ -1,0 +1,20 @@
+id: sqg-limit-without-grouping-001
+rules: [SQG-3.5]
+asserts:
+  SQG-3.5: {checks: [error, location], note: "LIMIT with an ORDER BY without GROUPING (e.deptno), a key absent from a set, is EQRY-04"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, AGG(e.emp_count) AS n FROM sqj.emp AS e GROUP BY ROLLUP (e.deptno) ORDER BY e.deptno LIMIT 2"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-04"
+  location:
+    document: "query"
+    pointer: "/sql"
+    line: 1
+    column: 109
