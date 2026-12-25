@@ -23,7 +23,7 @@ combination of E4-6.2.
 | `security_context` | Yes | As in SCY-2 and SCY-5.1.2 |
 | `datasets` | Yes (may be empty) | One entry per dataset, ordered as the author wishes: `name` (required, a dataset of the model, compared under E0D-1.3), `access` (required, as in SCY-3) and `row_access` (optional, as in SCY-4) |
 
-Schema and example: `schemas/permissions.schema.json` and `examples/permissions.example.json`, which land with the implementation (WF-6.3a). The schema is closed (CON-1); `access` and `row_access` entries have the shape SCY-5.1.3 and SCY-5.1.5 give them.
+Schema and example: `schemas/permissions.schema.json` and `examples/permissions.example.json`, which land with the implementation (WF-6.3a), together with the rows of `menura.permissions` (In) and `menura.split_report` (Out) in the contract table of the contracts README, which CI reads. The schema is closed (CON-1); `access` and `row_access` entries have the shape SCY-5.1.3 and SCY-5.1.5 give them.
 
 ## PRM-3 Loading
 

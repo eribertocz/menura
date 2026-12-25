@@ -384,26 +384,26 @@ Find a rule ID or a section here, then open only that file at that line.
 | [audits/2026-12-14.md](audits/2026-12-14.md#L576) | 576 | section | 9. Dropped after self-attack |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L588) | 588 | section | 10. Could not measure |
 | [contracts/README.md](contracts/README.md#L1) | 1 | section | Contracts |
-| [contracts/README.md](contracts/README.md#L26) | 26 | section | Public contracts |
-| [contracts/README.md](contracts/README.md#L28) | 28 | rule | CON-0.1 |
-| [contracts/README.md](contracts/README.md#L29) | 29 | rule | CON-0.2 |
-| [contracts/README.md](contracts/README.md#L30) | 30 | rule | CON-0.3 |
-| [contracts/README.md](contracts/README.md#L31) | 31 | rule | CON-0.4 |
-| [contracts/README.md](contracts/README.md#L32) | 32 | rule | CON-0.5 |
-| [contracts/README.md](contracts/README.md#L37) | 37 | section | Shared rules |
-| [contracts/README.md](contracts/README.md#L39) | 39 | rule | CON-1 |
-| [contracts/README.md](contracts/README.md#L40) | 40 | rule | CON-2 |
-| [contracts/README.md](contracts/README.md#L41) | 41 | rule | CON-3 |
-| [contracts/README.md](contracts/README.md#L42) | 42 | rule | CON-4 |
-| [contracts/README.md](contracts/README.md#L43) | 43 | rule | CON-5 |
-| [contracts/README.md](contracts/README.md#L45) | 45 | section | Evolution |
-| [contracts/README.md](contracts/README.md#L50) | 50 | rule | CON-6.1 |
-| [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.2 |
-| [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.3 |
-| [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.4 |
-| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.5 |
-| [contracts/README.md](contracts/README.md#L55) | 55 | rule | CON-6.6 |
-| [contracts/README.md](contracts/README.md#L56) | 56 | rule | CON-6.6a |
+| [contracts/README.md](contracts/README.md#L24) | 24 | section | Public contracts |
+| [contracts/README.md](contracts/README.md#L26) | 26 | rule | CON-0.1 |
+| [contracts/README.md](contracts/README.md#L27) | 27 | rule | CON-0.2 |
+| [contracts/README.md](contracts/README.md#L28) | 28 | rule | CON-0.3 |
+| [contracts/README.md](contracts/README.md#L29) | 29 | rule | CON-0.4 |
+| [contracts/README.md](contracts/README.md#L30) | 30 | rule | CON-0.5 |
+| [contracts/README.md](contracts/README.md#L35) | 35 | section | Shared rules |
+| [contracts/README.md](contracts/README.md#L37) | 37 | rule | CON-1 |
+| [contracts/README.md](contracts/README.md#L38) | 38 | rule | CON-2 |
+| [contracts/README.md](contracts/README.md#L39) | 39 | rule | CON-3 |
+| [contracts/README.md](contracts/README.md#L40) | 40 | rule | CON-4 |
+| [contracts/README.md](contracts/README.md#L41) | 41 | rule | CON-5 |
+| [contracts/README.md](contracts/README.md#L43) | 43 | section | Evolution |
+| [contracts/README.md](contracts/README.md#L48) | 48 | rule | CON-6.1 |
+| [contracts/README.md](contracts/README.md#L49) | 49 | rule | CON-6.2 |
+| [contracts/README.md](contracts/README.md#L50) | 50 | rule | CON-6.3 |
+| [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.4 |
+| [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.5 |
+| [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.6 |
+| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.6a |
 | [contracts/catalog.md](contracts/catalog.md#L1) | 1 | section | Contract: catalog |
 | [contracts/catalog.md](contracts/catalog.md#L5) | 5 | section | CAT-1 Purpose |
 | [contracts/catalog.md](contracts/catalog.md#L10) | 10 | section | CAT-2 Two documents |
