@@ -219,9 +219,11 @@ fn cross_dataset_filter(filters: &[ResolvedFilter<'_>]) -> Result<(), BindDiagno
 
 /// Row 9: in the SQL form, output names are distinct after the upper-case mapping (E2-5.5);
 /// in either form, a rank output, which follows the columns, has the name of no other output
-/// (RNK-3.4). In the wide-table form two columns may have equal names (QRY-8.1). The first
-/// output whose name equals the name of an earlier output it may not share is reported, a rank
-/// output at its entry's `output` (RNK-8.1.1).
+/// (RNK-3.4). In the wide-table form two columns may have equal names (QRY-8.1), but the
+/// grouping output of `grouping_sets`, which follows the metrics, has the name of no other
+/// output (SQG-9.3). The first output whose name equals the name of an earlier output it may
+/// not share is reported, a rank output at its entry's `output` (RNK-8.1.1) and the grouping
+/// output at the extension's `output`.
 fn name_collision(
     columns: &[ResolvedColumn<'_>],
     rankings: &[QueryRanking],
@@ -229,7 +231,8 @@ fn name_collision(
 ) -> Result<(), BindDiagnostic> {
     let mut seen = BTreeSet::new();
     for column in columns {
-        if !seen.insert(output_key(column.output_name)) && sql_form {
+        let distinct = sql_form || column.grouping.is_some();
+        if !seen.insert(output_key(column.output_name)) && distinct {
             return Err(collision(column.output_name, column.origin));
         }
     }

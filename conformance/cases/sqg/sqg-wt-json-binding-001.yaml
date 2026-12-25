@@ -1,0 +1,20 @@
+id: sqg-wt-json-binding-001
+rules: [SQG-9.3]
+asserts:
+  SQG-9.3: {checks: [rows], note: "under the JSON result binding the grouping output keeps its name level, after the metric named by its expression"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: ["sales"]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region"], []], "output": "level"}, "order_by": [{"output": "level", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}]}}]
+compile_options: {result_binding: json}
+expect:
+  outcome: "plan"
+  sql_clickhouse: "sqg-wt-json-binding-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-json-binding-001.csv"

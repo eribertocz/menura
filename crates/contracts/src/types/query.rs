@@ -166,6 +166,20 @@ pub struct CompilerExtension {
     /// The `rankings` entries (RNK-2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rankings: Option<Vec<RankingEntry>>,
+    /// QRY-4.7: subtotals of several levels, from contract version 1.5.0 (SQG-9.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grouping_sets: Option<GroupingSetsExtension>,
+}
+
+/// The extension `grouping_sets` (QRY-4.7, SQG-9.1).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GroupingSetsExtension {
+    /// The sets, at least one, each a list of dimension output names; an empty set is the
+    /// grand total.
+    pub sets: Vec<Vec<String>>,
+    /// The name of the grouping output (SQG-9.3).
+    pub output: String,
 }
 
 /// How a `rankings` entry numbers its rows (RNK-2.4).

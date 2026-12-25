@@ -1,6 +1,7 @@
 //! The query tree: the output of E1 (E1-5), with every element as written and its origin.
 
 mod elements;
+mod grouping_extension;
 mod join_tree;
 #[cfg(test)]
 mod join_tree_tests;
@@ -15,6 +16,7 @@ pub use elements::{
     QueryMetricKind, QueryOrderItem, QueryPartitionItem, QueryPath, QueryRanking, QueryRelation,
     QueryWindowedCall, TimeGrainChoice,
 };
+pub use grouping_extension::{QueryGroupingSets, QuerySetName};
 pub use join_tree::{JoinSides, QueryUsing, QueryUsingName, join_order, paddable_relations};
 pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
 pub use nesting::{
@@ -57,6 +59,9 @@ pub struct QueryTreeParts {
     /// SQL form: the grouping sets in their order, when `GROUP BY` has a grouping element of
     /// SQG-2; `None` otherwise (E1-5 "Grouping sets").
     pub grouping: Option<GroupingSets>,
+    /// Wide-table form: the extension `grouping_sets` as written (SQG-9.1); `None` otherwise.
+    /// E1 adds its grouping output as the last metric column (SQG-9.3).
+    pub grouping_extension: Option<QueryGroupingSets>,
 }
 
 /// A parsed query (E1-5): its output columns in output order, and its other elements.
@@ -233,6 +238,12 @@ impl QueryTree {
     #[must_use]
     pub fn grouping(&self) -> Option<&GroupingSets> {
         self.parts.grouping.as_ref()
+    }
+
+    /// Wide-table form: the extension `grouping_sets` as written (SQG-9.1); `None` otherwise.
+    #[must_use]
+    pub fn grouping_extension(&self) -> Option<&QueryGroupingSets> {
+        self.parts.grouping_extension.as_ref()
     }
 
     /// The `rankings` entries, in the order written (RNK-2). Their rank outputs follow the

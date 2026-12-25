@@ -1,0 +1,20 @@
+id: sqg-wt-with-rankings-001
+rules: [SQG-9.4]
+asserts:
+  SQG-9.4: {checks: [error, location], note: "rankings together with grouping_sets is EQRY-05, located at grouping_sets"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region"], []], "output": "g"}, "rankings": [{"output": "position", "order_by": [{"output": "sales", "direction": "desc", "nulls": "last"}], "method": "rank"}]}}]
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/query/nonportable_extensions/0/data/grouping_sets"

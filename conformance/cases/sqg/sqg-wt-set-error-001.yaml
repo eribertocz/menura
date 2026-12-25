@@ -1,0 +1,20 @@
+id: sqg-wt-set-error-001
+rules: [SQG-9.7]
+asserts:
+  SQG-9.7: {checks: [error, location], note: "the year-to-date metric fails only for the empty set, which has no time dimension: E4-02 located at grouping_sets"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["orders.order_date"]
+    metrics: [{"metric": "sales_ytd", "alias": "sales_ytd"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["order_date"], []], "output": "g"}}}]
+expect:
+  outcome: "error"
+  error: "E4-02"
+  location:
+    document: "query"
+    pointer: "/query/nonportable_extensions/0/data/grouping_sets"

@@ -1,6 +1,6 @@
 {
   "contract": "menura.query",
-  "contract_version": "1.4.0",
+  "contract_version": "1.5.0",
   "reference_time": "2026-11-15T12:00:00-04:00",
   "time_zone": "America/La_Paz",
   "query": {
@@ -50,9 +50,26 @@
               "output": "invoice_date",
               "direction": "asc",
               "nulls": "last"
+            },
+            {
+              "output": "level",
+              "direction": "asc",
+              "nulls": "last"
             }
           ],
-          "limit": 100
+          "limit": 100,
+          "grouping_sets": {
+            "sets": [
+              [
+                "region",
+                "invoice_date"
+              ],
+              [
+                "region"
+              ]
+            ],
+            "output": "level"
+          }
         }
       }
     ]

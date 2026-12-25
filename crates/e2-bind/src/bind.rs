@@ -31,8 +31,8 @@ use crate::unusable::check_rows_10_to_12a;
 /// [`resolve_and_authorize`], `E_NAME_COLLISION` for a rank output included (RNK-3.4); then
 /// the query error code of a named element marked unusable in E0 (rows 10 to 12a); then the
 /// E0.f code of a filter that does not type or is not boolean (`E0F-03` to `E0F-09`), `E2-01`,
-/// `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, `E_INVALID_QUERY`, `EQRY-04` and
-/// `EQRY-14` (row 12b). [`BindError::Invariant`] when the tree breaks the contract of E1.
+/// `EQRY-09`, `EQRY-10`, `EQRY-11`, `EQRY-12`, `EQRY-03`, the checks of `grouping_sets`
+/// (`EQRY-10`, `EQRY-05`, SQG-9.4), `E_INVALID_QUERY`, `EQRY-04` and `EQRY-14` (row 12b). [`BindError::Invariant`] when the tree breaks the contract of E1.
 pub fn bind(
     tree: &QueryTree,
     model: &InternalModel,
@@ -69,7 +69,7 @@ fn assemble(
         joins: query.joins.map(|joins| joins.bound),
         authorization: query.authorization,
         subgraph: query.subgraph,
-        grouping: tree.grouping().cloned(),
+        grouping: tree.grouping().cloned().or(bindings.grouping),
     };
     Ok(BoundQuery::new(columns, tree.time().clone(), parts))
 }
