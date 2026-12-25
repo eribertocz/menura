@@ -77,7 +77,7 @@ fn valid_fraction(digits: &str, precision: TimestampPrecision) -> bool {
         TimestampPrecision::S => 0,
         TimestampPrecision::Ms => 3,
         TimestampPrecision::Us => 6,
-        TimestampPrecision::Ns => 9,
+        TimestampPrecision::Ns | _ => 9,
     };
     !digits.is_empty()
         && digits.len() <= stored

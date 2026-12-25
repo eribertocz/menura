@@ -58,11 +58,8 @@ impl Parameters {
     /// Binds a new parameter and returns its position.
     fn bind_new(&mut self, logical_type: LogicalType, value: Value) -> u64 {
         let position = self.next_position();
-        self.bound.push(Parameter {
-            position,
-            logical_type,
-            value,
-        });
+        self.bound
+            .push(Parameter::new(position, logical_type, value));
         self.used(position)
     }
 
@@ -87,18 +84,18 @@ impl Parameters {
         let shared = match binding {
             Binding::TimeZone => SharedValue::TimeZone,
             Binding::PeriodFrom => SharedValue::PeriodFrom,
-            Binding::PeriodTo => SharedValue::PeriodTo,
+            Binding::PeriodTo | _ => SharedValue::PeriodTo,
         };
         if let Some(position) = self.shared.get(&shared).copied() {
             return self.used(position);
         }
         let position = self.next_position();
         self.shared.insert(shared, position);
-        self.slots.push(BoundParameter {
+        self.slots.push(BoundParameter::new(
             position,
-            logical_type: TextLogicalType,
+            TextLogicalType::new(),
             binding,
-        });
+        ));
         self.used(position)
     }
 
@@ -193,6 +190,7 @@ impl Parameters {
         parameters.sort_by_key(|parameter| match parameter {
             CheckParameter::Fixed(fixed) => fixed.position,
             CheckParameter::Bound(slot) => slot.position,
+            _ => u64::MAX,
         });
         parameters
     }

@@ -29,6 +29,7 @@ const DEFAULT_TIMEOUT_MS: NonZeroU64 = match NonZeroU64::new(30_000) {
 /// assert_eq!(options.actor, None);
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct CompileOptions {
     /// The target dialect, `clickhouse` or `duckdb`; `duckdb` by default.
     pub dialect: Dialect,
@@ -58,6 +59,7 @@ impl Default for CompileOptions {
 
 /// A compile-options document that is not a JSON object of compile options (ARC-5.7).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct CompileOptionsError {
     message: String,
 }

@@ -10,10 +10,8 @@ const ANALYST: &[u8] = include_bytes!("../../../conformance/models/sqj/contexts/
 /// The nullability of each result column of the query `sql`, by output name, or why it does
 /// not compile.
 fn nullable(sql: &str) -> Result<Vec<(String, bool)>, String> {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let handle =
         load(MODEL, CATALOG_SCHEMA, None, &options).map_err(|error| format!("{error:?}"))?;
     let query = serde_json::json!({
@@ -31,6 +29,7 @@ fn nullable(sql: &str) -> Result<Vec<(String, bool)>, String> {
             .map(|column| (column.name.clone(), column.nullable))
             .collect()),
         CompileResult::Error(error) => Err(format!("`{sql}` does not compile: {error:?}")),
+        _ => Err(format!("`{sql}` gives an unexpected result")),
     }
 }
 

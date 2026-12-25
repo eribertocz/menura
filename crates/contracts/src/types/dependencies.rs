@@ -10,6 +10,7 @@ use crate::hash::Sha256Hash;
 
 /// The `contract` value `menura.model_dependencies`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ModelDependenciesContract {
     /// The name the compiler writes.
     #[serde(rename = "menura.model_dependencies")]
@@ -95,6 +96,7 @@ impl From<ModelDependenciesMembers> for ModelDependenciesDocument {
 /// The dependencies of a dataset, relationship, field or row policy (DEP-2).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct ElementDependencies {
     /// `<kind>:<name>`, with normalized names.
     pub object: String,
@@ -125,6 +127,7 @@ pub struct ElementDependencies {
 /// The dependencies of a metric: those of every element, with its kind (DEP-2).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct MetricDependencies {
     /// `metric:<name>` or `metric:<dataset>.<metric>`, with normalized names.
     pub object: String,
@@ -151,6 +154,7 @@ pub struct MetricDependencies {
 
 /// The `contract` value `menura.model_diff`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ModelDiffContract {
     /// The name the compiler writes.
     #[serde(rename = "menura.model_diff")]
@@ -223,6 +227,7 @@ impl From<ModelDiffMembers> for ModelDiffDocument {
 /// document this type reads or writes is in a shape the schema forbids.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "ModelChangeMembers")]
+#[non_exhaustive]
 pub struct ModelChange {
     /// The element, as `object` names it in the dependency documents.
     pub object: String,
@@ -235,6 +240,7 @@ pub struct ModelChange {
 
 /// The link between the two entries of a rename (SID-5.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Rename {
     /// The `object` of the other entry: the new object on the `removed` entry (`renamed_to`),
     /// the old object on the `added` entry (`renamed_from`).
@@ -327,6 +333,7 @@ const RENAME_SHAPE: &str = "SID-5.3: `renamed_to` belongs to a removed entry and
 /// What happened to an element between two models (DEP-4.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ChangeKind {
     /// Only in the new model.
     Added,

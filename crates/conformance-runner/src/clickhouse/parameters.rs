@@ -85,7 +85,7 @@ fn float_text(number: f64, bits: FloatBits) -> String {
             reason = "a 32-bit float parameter holds a value of 32-bit precision"
         )]
         FloatBits::ThirtyTwo => (number as f32).to_string(),
-        FloatBits::SixtyFour => number.to_string(),
+        FloatBits::SixtyFour | _ => number.to_string(),
     }
 }
 
@@ -149,11 +149,7 @@ mod tests {
     use super::*;
 
     fn parameter(position: u64, logical_type: LogicalType, value: Json) -> Parameter {
-        Parameter {
-            position,
-            logical_type,
-            value,
-        }
+        Parameter::new(position, logical_type, value)
     }
 
     fn integer() -> LogicalType {

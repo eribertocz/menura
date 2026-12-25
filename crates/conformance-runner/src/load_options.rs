@@ -27,15 +27,14 @@ pub fn resolve_load_options(case_options: Option<&CaseLoadOptions>) -> LoadOptio
     let Some(case_options) = case_options else {
         return defaults;
     };
-    LoadOptions {
-        grant_authenticated_to_all: case_options
-            .grant_authenticated_to_all
-            .unwrap_or(defaults.grant_authenticated_to_all),
-        ossie_format: case_options.ossie_format.unwrap_or(defaults.ossie_format),
-        namespace: case_options.namespace.clone().unwrap_or(defaults.namespace),
-        model_name: case_options.model_name.clone(),
-        data_source: None,
-    }
+    let mut options = LoadOptions::default();
+    options.grant_authenticated_to_all = case_options
+        .grant_authenticated_to_all
+        .unwrap_or(defaults.grant_authenticated_to_all);
+    options.ossie_format = case_options.ossie_format.unwrap_or(defaults.ossie_format);
+    options.namespace = case_options.namespace.clone().unwrap_or(defaults.namespace);
+    options.model_name.clone_from(&case_options.model_name);
+    options
 }
 
 #[cfg(test)]
@@ -47,16 +46,12 @@ mod tests {
     #[test]
     fn cs_2_7_an_omitted_load_options_member_gives_every_default() {
         let options = resolve_load_options(None);
-        assert_eq!(
-            options,
-            LoadOptions {
-                grant_authenticated_to_all: false,
-                ossie_format: OssieFormat::Release,
-                namespace: "menura".to_owned(),
-                model_name: None,
-                data_source: None,
-            }
-        );
+        assert_eq!(options, LoadOptions::default());
+        assert!(!options.grant_authenticated_to_all);
+        assert_eq!(options.ossie_format, OssieFormat::Release);
+        assert_eq!(options.namespace, "menura");
+        assert_eq!(options.model_name, None);
+        assert_eq!(options.data_source, None);
     }
 
     #[test]
@@ -81,15 +76,11 @@ mod tests {
             grant_authenticated_to_all: Some(true),
         };
         let options = resolve_load_options(Some(&case_options));
-        assert_eq!(
-            options,
-            LoadOptions {
-                grant_authenticated_to_all: true,
-                ossie_format: OssieFormat::Development,
-                namespace: "acme".to_owned(),
-                model_name: Some("shop".to_owned()),
-                data_source: None,
-            }
-        );
+        let mut expected = LoadOptions::default();
+        expected.grant_authenticated_to_all = true;
+        expected.ossie_format = OssieFormat::Development;
+        expected.namespace = "acme".to_owned();
+        expected.model_name = Some("shop".to_owned());
+        assert_eq!(options, expected);
     }
 }

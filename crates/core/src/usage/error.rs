@@ -9,6 +9,7 @@ use crate::dialect_name::quoted_dialect_names;
 /// (ARC-5.5, ARC-5.7, ARC-5.8). The CLI exits `2` with its message; the MCP server answers
 /// `-32602` (ARC-6.7).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct UsageError {
     /// The argument the error is about, when there is one.
     pub argument: Option<Argument>,
@@ -18,6 +19,7 @@ pub struct UsageError {
 
 /// Why a call cannot run.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum UsageReason {
     /// No command has this name.
     UnknownCommand(String),

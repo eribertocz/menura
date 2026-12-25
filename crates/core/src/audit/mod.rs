@@ -55,22 +55,20 @@ pub(crate) fn audit_record(
         contract: AuditRecordContract::AuditRecord,
         contract_version: ContractKind::AuditRecord.latest_version(),
         subject: facts.context.map(|context| context.subject().to_owned()),
-        inputs: AuditInputs {
-            model: handle.model().hash().clone(),
-            catalog_schema: handle.passed_schema().hash.clone(),
-            catalog_state: handle.passed_state().map(|state| state.hash.clone()),
-            query: facts.query.hash.clone(),
-            security_fingerprint: facts.context.map(AdmittedSecurityContext::fingerprint),
-        },
+        inputs: AuditInputs::new(
+            handle.model().hash().clone(),
+            handle.passed_schema().hash.clone(),
+            handle.passed_state().map(|state| state.hash.clone()),
+            facts.query.hash.clone(),
+            facts.context.map(AdmittedSecurityContext::fingerprint),
+        ),
         producer: producer()?,
         outcome: facts.outcome,
         authorization: authorization_entries(facts.authorization),
         row_policies: facts.row_policies,
         decisions: facts.decisions,
         load_options: load_options(handle),
-        compile_options: Some(AuditCompileOptions {
-            dialect: options.dialect,
-        }),
+        compile_options: Some(AuditCompileOptions::new(options.dialect)),
         contract_versions,
         actor: options.actor.clone(),
     }))
@@ -78,21 +76,20 @@ pub(crate) fn audit_record(
 
 /// The outcome of a compiled plan whose `plan_hash` is `plan_hash`.
 pub(crate) fn plan_outcome(plan_hash: menura_contracts::Sha256Hash) -> Outcome {
-    Outcome::Plan(PlanOutcome { plan_hash })
+    Outcome::Plan(PlanOutcome::new(plan_hash))
 }
 
 /// The outcome of a compile error whose errors have the codes `codes`.
 pub(crate) fn error_outcome(codes: Vec<String>) -> Outcome {
-    Outcome::Error(ErrorOutcome { error_codes: codes })
+    Outcome::Error(ErrorOutcome::new(codes))
 }
 
 /// Every load option the handle uses, defaults included; `model_name` only when it was
 /// passed, and `data_source` as every plan writes it (PLN-6.7).
 fn load_options(handle: &Handle) -> LoadOptions {
-    LoadOptions {
-        data_source: Some(data_source(handle)),
-        ..handle.load_options().stage_options()
-    }
+    let mut options = handle.load_options().stage_options();
+    options.data_source = Some(data_source(handle));
+    options
 }
 
 /// The version of every input contract, by input name: the model's Apache Ossie `version`,

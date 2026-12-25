@@ -446,9 +446,6 @@ fn sid_5_3_a_changed_entry_with_a_rename_is_not_encoded() {
     let mut document: ModelDiffDocument =
         serde_json::from_value(example("model-diff.example.json")).unwrap();
     document.changes[0].change = ChangeKind::Changed;
-    document.changes[0].rename = Some(Rename {
-        counterpart: "metric:B".to_owned(),
-        definition_changed: true,
-    });
+    document.changes[0].rename = Some(Rename::new("metric:B", true));
     assert!(serde_json::to_value(&document).is_err());
 }

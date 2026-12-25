@@ -29,20 +29,17 @@ impl RowFilterError {
     #[must_use]
     pub fn to_diagnostic(&self) -> Option<Diagnostic> {
         match self {
-            Self::MissingAttribute { attribute } => Some(Diagnostic {
-                code: "ESEC-02".to_owned(),
-                message: format!(
+            Self::MissingAttribute { attribute } => Some(Diagnostic::new(
+                "ESEC-02",
+                format!(
                     "the security context does not provide the attribute `{attribute}`; add it \
                      to `attributes`"
                 ),
-                location: Some(DiagnosticLocation {
-                    document: InputDocument::SecurityContext,
-                    pointer: "/attributes".to_owned(),
-                    line: None,
-                    column: None,
-                }),
-                alternatives: None,
-            }),
+                Some(DiagnosticLocation::new(
+                    InputDocument::SecurityContext,
+                    "/attributes",
+                )),
+            )),
             Self::UnparsedCondition { .. } => None,
         }
     }

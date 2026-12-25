@@ -5,6 +5,7 @@ use super::error::{UsageError, UsageReason};
 
 /// One command of the CLI, and its MCP tool (ARC-6.7).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum CommandName {
     /// `validate` (ARC-5.5).
     Validate,

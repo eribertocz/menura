@@ -88,5 +88,9 @@ pub fn compile_query(
             query: query.name.clone(),
             codes: codes(&error),
         }),
+        _ => Err(BenchmarkError::QueryRejected {
+            query: query.name.clone(),
+            codes: Vec::new(),
+        }),
     }
 }

@@ -118,31 +118,24 @@ pub(super) fn summary_model() -> InternalModel {
 fn summary_catalog() -> CatalogSchemaDocument {
     let relations = shapes()
         .into_iter()
-        .map(|shape| RelationSchema {
-            source: shape.source.to_owned(),
-            columns: shape
-                .fields
-                .into_iter()
-                .map(|(_, column, logical_type)| Column {
-                    name: column.to_owned(),
-                    logical_type,
-                    physical_type: "unused".to_owned(),
-                    nullable: true,
-                })
-                .collect(),
+        .map(|shape| {
+            RelationSchema::new(
+                shape.source,
+                shape
+                    .fields
+                    .into_iter()
+                    .map(|(_, column, logical_type)| {
+                        Column::new(column, logical_type, "unused", true)
+                    })
+                    .collect(),
+            )
         })
         .collect();
     CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
-        document_id: Token {
-            origin: "tests".to_owned(),
-            snapshot: "1".to_owned(),
-        },
-        engine: Engine {
-            name: "duckdb".to_owned(),
-            version: "1.2.0".to_owned(),
-        },
+        document_id: Token::new("tests", "1"),
+        engine: Engine::new("duckdb", "1.2.0"),
         relations,
     })
 }

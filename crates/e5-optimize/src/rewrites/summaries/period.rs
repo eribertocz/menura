@@ -108,7 +108,7 @@ impl Period {
             Grain::Week => day.monday(),
             Grain::Month => Day::from_civil(year, month, 1),
             Grain::Quarter => Day::from_civil(year, (month - 1) / 3 * 3 + 1, 1),
-            Grain::Year => Day::from_civil(year, 1, 1),
+            Grain::Year | _ => Day::from_civil(year, 1, 1),
         };
         Self { grain, first }
     }
@@ -131,7 +131,7 @@ impl Period {
             Grain::Week => self.first.plus(7),
             Grain::Month => first_of_month_after(year, month, 1),
             Grain::Quarter => first_of_month_after(year, month, 3),
-            Grain::Year => Day::from_civil(year + 1, 1, 1),
+            Grain::Year | _ => Day::from_civil(year + 1, 1, 1),
         };
         next.plus(-1)
     }

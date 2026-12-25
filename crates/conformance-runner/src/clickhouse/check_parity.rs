@@ -121,14 +121,13 @@ fn schema_of(rows: &[Vec<Value>]) -> Vec<ResultColumn> {
                 .filter_map(|row| row.get(index))
                 .find_map(value_type)
                 .unwrap_or(LogicalType::Text);
-            ResultColumn {
-                name: format!("column_{index}"),
-                role: ColumnRole::Dimension,
+            ResultColumn::new(
+                format!("column_{index}"),
+                ColumnRole::Dimension,
                 logical_type,
-                physical_type: String::new(),
-                expression: None,
-                nullable: true,
-            }
+                String::new(),
+                true,
+            )
         })
         .collect()
 }

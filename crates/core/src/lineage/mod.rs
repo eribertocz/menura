@@ -154,10 +154,7 @@ fn physical_inputs(provenance: &Provenance, shared: &Reads) -> Vec<PhysicalInput
         .chain(&shared.catalog_columns)
         .collect::<BTreeSet<_>>()
         .into_iter()
-        .map(|read| PhysicalInput {
-            source: read.source.clone(),
-            column: read.column.clone(),
-        })
+        .map(|read| PhysicalInput::new(read.source.clone(), read.column.clone()))
         .collect()
 }
 
@@ -195,14 +192,14 @@ fn entry(
     fields.extend(window_time_dimensions(&metrics, inputs.model));
     let mut relationships = provenance.relationships.names();
     relationships.extend(shared.relationships.iter().cloned());
-    Ok(Lineage {
-        output: name.to_owned(),
-        model_inputs: model_inputs(&fields, &metrics, &relationships),
-        physical_inputs: physical_inputs(&provenance, &shared),
-        summary: shared
+    Ok(Lineage::new(
+        name,
+        model_inputs(&fields, &metrics, &relationships),
+        physical_inputs(&provenance, &shared),
+        shared
             .summary
             .as_ref()
             .map(|summary| written_name(summary).to_owned()),
-        security_policies: applied_policies(&shared.datasets, inputs.applicable),
-    })
+        applied_policies(&shared.datasets, inputs.applicable),
+    ))
 }

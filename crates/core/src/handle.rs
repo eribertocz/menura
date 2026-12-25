@@ -17,6 +17,7 @@ use menura_representations::catalog_index::CatalogIndex;
 /// A loaded model: immutable (ARC-5.1). A new model means `load`; a new catalog state means
 /// `with_state`, which shares the loaded model instead of reloading it.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Handle {
     loaded: Arc<Loaded>,
     catalog_state: Option<CatalogStateDocument>,

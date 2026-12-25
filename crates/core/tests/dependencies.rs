@@ -171,10 +171,8 @@ fn dep_3_2_lists_are_ordered_and_the_output_is_deterministic() {
 
 #[test]
 fn dep_3_2_a_model_metric_comes_before_the_dataset_metrics_of_the_same_first_part() {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let handle = handle_with(DEVELOPMENT_MODEL, DEVELOPMENT_SCHEMA, None, &options);
     let document = dependencies(&handle).unwrap();
     let names: Vec<&str> = document
@@ -367,10 +365,8 @@ fn dep_3_7_a_semi_additive_metric_depends_on_its_keys_and_population() {
 
 #[test]
 fn dep_3_7_a_dataset_metric_depends_on_its_dataset_and_its_source_columns() {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let handle = handle_with(DEVELOPMENT_MODEL, DEVELOPMENT_SCHEMA, None, &options);
     let document = dependencies(&handle).unwrap();
     let source = metric(&document, "metric:ORDERS.SOURCE_TOTAL_AMOUNT");

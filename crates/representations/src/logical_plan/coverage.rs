@@ -50,6 +50,6 @@ fn fraction_digits(precision: TimestampPrecision) -> u8 {
         TimestampPrecision::S => 0,
         TimestampPrecision::Ms => 3,
         TimestampPrecision::Us => 6,
-        TimestampPrecision::Ns => 9,
+        TimestampPrecision::Ns | _ => 9,
     }
 }

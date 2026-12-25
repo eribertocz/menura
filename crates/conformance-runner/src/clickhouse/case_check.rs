@@ -61,6 +61,7 @@ pub(crate) fn check_on_clickhouse(
             describe(error.errors.first())
         )),
         (None, CompileResult::Plan(plan)) => check_plan(case, &plan, inputs),
+        _ => CaseStatus::Failed("a compile result this runner does not know".to_owned()),
     }
 }
 

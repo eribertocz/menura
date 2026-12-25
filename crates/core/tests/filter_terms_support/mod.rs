@@ -70,10 +70,8 @@ pub(crate) fn filtered(filter: &str) -> String {
 }
 
 pub(crate) fn compiled_with(query: &str, context: &str, dialect: Dialect) -> CompiledPlanDocument {
-    let options = CompileOptions {
-        dialect,
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.dialect = dialect;
     plan(compile(&handle(), query.as_bytes(), context.as_bytes(), &options).result)
 }
 

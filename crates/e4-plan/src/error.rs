@@ -78,17 +78,11 @@ impl PlanError {
                 location,
             )),
             Self::MissingAttribute(error) => error.to_diagnostic(),
-            Self::MissingReferenceTime => Some(Diagnostic {
-                code: "EQRY-03".to_owned(),
-                message: MISSING_REFERENCE_TIME.to_owned(),
-                location: Some(DiagnosticLocation {
-                    document: InputDocument::Query,
-                    pointer: "/query".to_owned(),
-                    line: None,
-                    column: None,
-                }),
-                alternatives: None,
-            }),
+            Self::MissingReferenceTime => Some(Diagnostic::new(
+                "EQRY-03",
+                MISSING_REFERENCE_TIME,
+                Some(DiagnosticLocation::new(InputDocument::Query, "/query")),
+            )),
             Self::MissingTimeKey(location) => {
                 Some(query_diagnostic("E4-02", MISSING_TIME_KEY, location))
             }
@@ -122,17 +116,16 @@ fn name_collision_message(name: &str) -> String {
 /// The diagnostic `code` with `message`, located at the query element `location`.
 fn query_diagnostic(code: &str, message: &str, location: &QueryLocation) -> Diagnostic {
     let position = location.position();
-    Diagnostic {
-        code: code.to_owned(),
-        message: message.to_owned(),
-        location: Some(DiagnosticLocation {
-            document: InputDocument::Query,
-            pointer: location.pointer().to_owned(),
-            line: position.and_then(|position| u64::try_from(position.line()).ok()),
-            column: position.and_then(|position| u64::try_from(position.column()).ok()),
-        }),
-        alternatives: None,
-    }
+    Diagnostic::new(
+        code,
+        message,
+        Some(DiagnosticLocation::with_position(
+            InputDocument::Query,
+            location.pointer().to_owned(),
+            position.and_then(|position| u64::try_from(position.line()).ok()),
+            position.and_then(|position| u64::try_from(position.column()).ok()),
+        )),
+    )
 }
 
 /// An input that the stages before E4 never produce, or that needs a later part of E4.

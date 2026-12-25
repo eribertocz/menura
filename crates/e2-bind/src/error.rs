@@ -155,18 +155,19 @@ impl BindDiagnostic {
     #[must_use]
     pub fn to_diagnostic(&self) -> Diagnostic {
         let position = self.location.position();
-        Diagnostic {
-            code: self.code.as_str().to_owned(),
-            message: self.message.clone(),
-            location: Some(DiagnosticLocation {
-                document: InputDocument::Query,
-                pointer: self.location.pointer().to_owned(),
-                line: position.and_then(|position| u64::try_from(position.line()).ok()),
-                column: position.and_then(|position| u64::try_from(position.column()).ok()),
-            }),
-            alternatives: (!self.alternatives.is_empty())
-                .then(|| Box::new(Alternatives(self.alternatives.clone()))),
-        }
+        let mut diagnostic = Diagnostic::new(
+            self.code.as_str(),
+            self.message.clone(),
+            Some(DiagnosticLocation::with_position(
+                InputDocument::Query,
+                self.location.pointer(),
+                position.and_then(|position| u64::try_from(position.line()).ok()),
+                position.and_then(|position| u64::try_from(position.column()).ok()),
+            )),
+        );
+        diagnostic.alternatives = (!self.alternatives.is_empty())
+            .then(|| Box::new(Alternatives::new(self.alternatives.clone())));
+        diagnostic
     }
 }
 

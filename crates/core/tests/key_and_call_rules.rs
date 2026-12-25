@@ -29,10 +29,9 @@ macro_rules! conformance_model {
 }
 
 fn development() -> LoadOptions {
-    LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    }
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
+    options
 }
 
 fn loaded((model, catalog): (&str, &str), options: &LoadOptions) -> Handle {

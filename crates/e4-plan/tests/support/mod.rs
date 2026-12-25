@@ -407,28 +407,16 @@ pub(crate) fn decimal_amount() -> LogicalType {
 pub(crate) fn catalog() -> CatalogSchemaDocument {
     let columns = source_columns()
         .into_iter()
-        .map(|(column_name, logical_type, nullable)| Column {
-            name: column_name.to_owned(),
-            logical_type,
-            physical_type: "unused".to_owned(),
-            nullable,
+        .map(|(column_name, logical_type, nullable)| {
+            Column::new(column_name, logical_type, "unused", nullable)
         })
         .collect();
     CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
-        document_id: Token {
-            origin: "tests".to_owned(),
-            snapshot: "1".to_owned(),
-        },
-        engine: Engine {
-            name: "duckdb".to_owned(),
-            version: "1.2.0".to_owned(),
-        },
-        relations: vec![RelationSchema {
-            source: "main.orders".to_owned(),
-            columns,
-        }],
+        document_id: Token::new("tests", "1"),
+        engine: Engine::new("duckdb", "1.2.0"),
+        relations: vec![RelationSchema::new("main.orders", columns)],
     })
 }
 

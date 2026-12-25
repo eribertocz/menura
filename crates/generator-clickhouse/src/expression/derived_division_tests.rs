@@ -53,14 +53,8 @@ fn empty_catalog() -> CatalogSchemaDocument {
     CatalogSchemaDocument::from(CatalogSchemaMembers {
         contract: CatalogSchemaContract::CatalogSchema,
         contract_version: ContractKind::CatalogSchema.latest_version(),
-        document_id: Token {
-            origin: "tests".to_owned(),
-            snapshot: "1".to_owned(),
-        },
-        engine: Engine {
-            name: "clickhouse".to_owned(),
-            version: "24.8.0".to_owned(),
-        },
+        document_id: Token::new("tests", "1"),
+        engine: Engine::new("clickhouse", "24.8.0"),
         relations: Vec::new(),
     })
 }

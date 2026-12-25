@@ -22,12 +22,11 @@ impl GenerateError {
             Self::Invariant { .. } => return None,
         };
         let message = dialect.error_message(self)?;
-        Some(Diagnostic {
-            code: code.to_owned(),
+        Some(Diagnostic::new(
+            code,
             message,
-            location: Some(diagnostic_location(self.origin())),
-            alternatives: None,
-        })
+            Some(diagnostic_location(self.origin())),
+        ))
     }
 }
 
@@ -36,18 +35,18 @@ fn diagnostic_location(origin: &Origin) -> DiagnosticLocation {
     match origin {
         Origin::Query(location) => {
             let position = location.position();
-            DiagnosticLocation {
-                document: InputDocument::Query,
-                pointer: location.pointer().to_owned(),
-                line: position.and_then(|position| u64::try_from(position.line()).ok()),
-                column: position.and_then(|position| u64::try_from(position.column()).ok()),
-            }
+            DiagnosticLocation::with_position(
+                InputDocument::Query,
+                location.pointer().to_owned(),
+                position.and_then(|position| u64::try_from(position.line()).ok()),
+                position.and_then(|position| u64::try_from(position.column()).ok()),
+            )
         }
-        Origin::Model(location) => DiagnosticLocation {
-            document: InputDocument::Model,
-            pointer: location.pointer.clone(),
-            line: u64::try_from(location.line).ok(),
-            column: u64::try_from(location.column).ok(),
-        },
+        Origin::Model(location) => DiagnosticLocation::with_position(
+            InputDocument::Model,
+            location.pointer.clone(),
+            u64::try_from(location.line).ok(),
+            u64::try_from(location.column).ok(),
+        ),
     }
 }

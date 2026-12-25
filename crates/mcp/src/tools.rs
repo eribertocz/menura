@@ -32,34 +32,34 @@ pub(crate) fn has_member(command: CommandName, argument: Argument) -> bool {
             || command.optional_arguments().contains(&argument))
 }
 
-/// The description of the tool of `command`, as the crate documentation lists it.
-pub(crate) fn tool_description(command: CommandName) -> &'static str {
-    match command {
-        CommandName::Validate => {
+/// The description of the tool whose name is `name` (`CommandName::name`), as the crate
+/// documentation lists it; `None` for a name this server has no tool for (CON-6.6a).
+pub(crate) fn tool_description(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "validate" => {
             "Validates an Apache Ossie model against a catalog schema and returns the validation report."
         }
-        CommandName::Compile => {
+        "compile" => {
             "Compiles a query and returns the compiled plan, or the compile error; with the compile option `audit: true`, the audit record follows."
         }
-        CommandName::Explain => {
+        "explain" => {
             "Returns the explanation of a query: the compiled plan without SQL or parameters, or the compile error."
         }
-        CommandName::Describe => {
+        "describe" => {
             "Returns the model description a security context sees, or the compile error."
         }
-        CommandName::IntegrityChecks => {
+        "integrity_checks" => {
             "Returns the integrity-check document of a dialect (`clickhouse` or `duckdb`, the default), or the compile error."
         }
-        CommandName::Dependencies => {
-            "Returns the model-dependency document of a model, or the compile error."
-        }
-        CommandName::Migrate => {
+        "dependencies" => "Returns the model-dependency document of a model, or the compile error.",
+        "migrate" => {
             "Rewrites the deprecated forms of a model and returns the migration report, or the compile error; it takes no catalog."
         }
-        CommandName::Diff => {
+        "diff" => {
             "Loads two models with the same load options, old first, and returns the diff of their dependencies, or the compile error."
         }
-    }
+        _ => return None,
+    })
 }
 
 /// The description of the member of `argument`.
@@ -72,12 +72,12 @@ pub(crate) fn member_description(argument: Argument) -> &'static str {
         Argument::SecurityContext => "The security context document (JSON) as text.",
         Argument::LoadOptions => "The load options; an omitted option takes its default.",
         Argument::CompileOptions => "The compile options; an omitted option takes its default.",
-        Argument::AuditRecord => "",
         Argument::Dialect => "The dialect, `clickhouse` or `duckdb` (the default).",
         Argument::OldModel => "The old model document as text.",
         Argument::OldCatalogSchema => "The catalog schema of the old model as text.",
         Argument::NewModel => "The new model document as text.",
         Argument::NewCatalogSchema => "The catalog schema of the new model as text.",
+        Argument::AuditRecord | _ => "",
     }
 }
 
@@ -120,10 +120,27 @@ pub(crate) fn tool_list() -> Value {
         .map(|command| {
             json!({
                 "name": command.name(),
-                "description": tool_description(command),
+                "description": tool_description(command.name()).unwrap_or_default(),
                 "inputSchema": input_schema(command),
             })
         })
         .collect();
     json!({ "tools": tools })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn con_6_6a_every_command_of_core_has_a_tool_description() {
+        for command in CommandName::ALL {
+            assert!(tool_description(command.name()).is_some(), "{command:?}");
+        }
+    }
+
+    #[test]
+    fn con_6_6a_a_tool_this_server_does_not_know_has_no_description() {
+        assert_eq!(tool_description("run"), None);
+    }
 }

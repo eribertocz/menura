@@ -9,6 +9,7 @@ use crate::contract::ContractVersion;
 /// never ordered or parsed.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Token {
     /// Identifies the source.
     pub origin: String,
@@ -19,6 +20,7 @@ pub struct Token {
 /// A neutral logical type (CAT-4.1).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[non_exhaustive]
 pub enum LogicalType {
     /// `BOOLEAN`.
     Boolean,
@@ -72,6 +74,7 @@ pub enum LogicalType {
 /// Width of an integer type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "u16", into = "u16")]
+#[non_exhaustive]
 pub enum IntegerBits {
     /// 8 bits.
     Eight,
@@ -115,6 +118,7 @@ impl From<IntegerBits> for u16 {
 /// Width of a float type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "u16", into = "u16")]
+#[non_exhaustive]
 pub enum FloatBits {
     /// 32 bits.
     ThirtyTwo,
@@ -146,6 +150,7 @@ impl From<FloatBits> for u16 {
 /// Fractional-second precision of a timestamp.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum TimestampPrecision {
     /// Seconds.
     S,
@@ -160,6 +165,7 @@ pub enum TimestampPrecision {
 /// A time grain (CAT-5.1, QRY-4.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Grain {
     /// Day.
     Day,
@@ -176,6 +182,7 @@ pub enum Grain {
 /// Target SQL dialect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Dialect {
     /// `DuckDB`.
     Duckdb,
@@ -187,6 +194,7 @@ pub enum Dialect {
 /// compile option `result_binding` (architecture section 3.5).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ResultBinding {
     /// The SQL result binding, the default (QRY-8.1).
     #[default]
@@ -197,6 +205,7 @@ pub enum ResultBinding {
 
 /// A compiler stage that takes a decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum Step {
     /// Load.
     E0,
@@ -217,6 +226,7 @@ pub enum Step {
 /// One decision of the explanation (P7).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Decision {
     /// The rule ID that decides it (PLN-7), stable across releases; absent before contract
     /// version 1.2.0.
@@ -237,6 +247,7 @@ pub struct Decision {
 /// Versions of the compiler and of the specifications it implements.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Producer {
     /// Compiler version.
     pub compiler_version: ContractVersion,
@@ -251,6 +262,7 @@ pub struct Producer {
 /// A bound parameter (PLN-1), with its value encoded as CON-4 requires.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Parameter {
     /// Position, from 1 (`$1`).
     pub position: u64,
@@ -263,6 +275,7 @@ pub struct Parameter {
 /// Result of a check run by a pipeline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum CheckStatus {
     /// The check query returned zero rows.
     Passed,

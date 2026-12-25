@@ -82,10 +82,10 @@ pub(crate) fn plan_document(
         parameters: generated.parameters,
         result_schema: generated.result_schema,
         cache_key,
-        limits: Limits {
-            timeout_ms: options.timeout_ms.get(),
-            max_rows: options.max_rows.map(std::num::NonZeroU64::get),
-        },
+        limits: Limits::new(
+            options.timeout_ms.get(),
+            options.max_rows.map(std::num::NonZeroU64::get),
+        ),
         lineage,
         filter_terms: Some(filter_terms),
         explanation: outputs.explanation,

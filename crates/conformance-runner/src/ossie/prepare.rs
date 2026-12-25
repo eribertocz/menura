@@ -122,13 +122,7 @@ fn data_script(fixture: Option<&str>, suite_directory: &Path) -> Result<String, 
 
 /// The load options of CS-4.4.
 fn load_options() -> LoadOptions {
-    LoadOptions {
-        grant_authenticated_to_all: true,
-        ossie_format: OssieFormat::Development,
-        namespace: DEFAULT_NAMESPACE.to_owned(),
-        model_name: None,
-        data_source: None,
-    }
+    LoadOptions::new(true, OssieFormat::Development, DEFAULT_NAMESPACE)
 }
 
 /// A query envelope with `time_zone: UTC` around the question, under `form` (`query` for the

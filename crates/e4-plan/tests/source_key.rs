@@ -23,20 +23,14 @@ use support::{anyone, catalog, metric_reference, query};
 /// The catalog of [`catalog`], with the relation `main.customers` and its column
 /// `customer_id`, and `customer_id` added to `main.orders`.
 fn catalog_with_keys() -> CatalogSchemaDocument {
-    let key = || Column {
-        name: "customer_id".to_owned(),
-        logical_type: big_integer(),
-        physical_type: "unused".to_owned(),
-        nullable: false,
-    };
+    let key = || Column::new("customer_id", big_integer(), "unused", false);
     let mut catalog = catalog();
     for relation in &mut catalog.relations {
         relation.columns.push(key());
     }
-    catalog.relations.push(RelationSchema {
-        source: "main.customers".to_owned(),
-        columns: vec![key()],
-    });
+    catalog
+        .relations
+        .push(RelationSchema::new("main.customers", vec![key()]));
     catalog
 }
 

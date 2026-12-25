@@ -158,11 +158,11 @@ fn chk_7_3_a_timestamp_with_time_zone_population_has_one_time_zone_slot() {
     let check = check("population:STAMPED_MEMBERS");
     assert_eq!(
         check.parameters,
-        [CheckParameter::Bound(BoundParameter {
-            position: 1,
-            logical_type: TextLogicalType,
-            binding: Binding::TimeZone,
-        })]
+        [CheckParameter::Bound(BoundParameter::new(
+            1,
+            TextLogicalType::new(),
+            Binding::TimeZone
+        ))]
     );
     assert!(
         check.sql.contains("AT TIME ZONE CAST($1 AS VARCHAR)"),

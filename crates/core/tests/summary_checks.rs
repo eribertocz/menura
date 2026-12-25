@@ -44,6 +44,7 @@ fn bindings(parameters: &[CheckParameter]) -> Vec<(u64, Binding)> {
         .map(|parameter| match parameter {
             CheckParameter::Bound(slot) => (slot.position, slot.binding),
             CheckParameter::Fixed(fixed) => panic!("a fixed parameter at {}", fixed.position),
+            _ => panic!("unexpected variant"),
         })
         .collect()
 }
