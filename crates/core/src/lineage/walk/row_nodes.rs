@@ -6,8 +6,8 @@ use menura_representations::names::ColumnPrefix;
 
 use super::joins::semi_join;
 use crate::compile::InternalError;
-use crate::lineage::references::columns_read;
 use crate::lineage::provenance::NodeLineage;
+use crate::lineage::references::columns_read;
 use crate::lineage::scan::Sources;
 
 impl Sources<'_> {
