@@ -41,35 +41,9 @@ pub use value_type::{
     ExpressionType, Typed, big_integer, decimal, describe, double, huge_integer, integer, timestamp,
 };
 
-use menura_contracts::types::common::LogicalType;
 use menura_model::expression::Expression;
 
 use crate::written_order::located_literals;
-
-/// The type that the `CASE` rule (E0F-5a) gives to values of the types `types`: the first of
-/// them to which every other converts implicitly (E0F-3); `None` when there is none.
-///
-/// ```
-/// use menura_contracts::types::common::LogicalType;
-/// use menura_expressions::typing::{case_type, decimal, integer};
-/// assert_eq!(
-///     case_type(&[&integer(), &decimal(12, 2)]),
-///     Some(decimal(12, 2))
-/// );
-/// assert_eq!(case_type(&[&LogicalType::Text, &LogicalType::Date]), None);
-/// ```
-#[must_use]
-pub fn case_type(types: &[&LogicalType]) -> Option<LogicalType> {
-    let values: Vec<ExpressionType> = types
-        .iter()
-        .map(|logical| ExpressionType::Value((*logical).clone()))
-        .collect();
-    let references: Vec<&ExpressionType> = values.iter().collect();
-    match conversion::common_type(&references)? {
-        ExpressionType::Value(logical) => Some(logical),
-        ExpressionType::Null => None,
-    }
-}
 
 /// The type and nullability of `expression` in `scope`, or why it has none: the first typing
 /// problem in written order, with its code (E0F-8), or [`Stop::ReportedElsewhere`] when it
