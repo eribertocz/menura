@@ -19,10 +19,10 @@ query/a12_aggregate_over_agg_values:
   reason: "a literal SELECT item of an aggregated block is EQRY-05 (E1-4.7): SQN-4.2 admits it, but E2-3.3 makes a constant item E_METRIC_IN_DIMENSIONS (case e2-sql-constant-dimension-001)"
   fixed_in: "1.9.0"
 query/commission_percentiles:
-  reason: "NULLIF(comm, 0) of a decimal(7,2) and an integer literal has no CASE type (E0F-5a, E0F-03), and the untyped value expression stops E4 (E_INTERNAL)"
+  reason: "E0F-03 (E0F-3, E0F-5a): the arguments of NULLIF(comm, 0), a decimal(7,2) and an integer literal, have no common type without CAST (case e0f-nullif-decimal-integer-001)"
   fixed_in: "1.9.0"
 query/greatest_least_null#2:
-  reason: "GREATEST(sal, comm, 1000) of decimal(7,2) and an integer literal has no CASE type (E0F-5a, E0F-03), and the untyped value expression stops E4 (E_INTERNAL)"
+  reason: "E0F-03 (E0F-3, E0F-5a): the arguments of GREATEST(sal, comm, 1000), two decimal(7,2) and an integer literal, have no common type without CAST (case e0f-greatest-decimal-integer-001)"
   fixed_in: "1.9.0"
 query/join_without_measures#3:
   reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)

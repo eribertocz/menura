@@ -1,0 +1,20 @@
+id: e0f-greatest-decimal-integer-001
+rules: [E0F-03, SQN-3.6, PLN-5.1a]
+asserts:
+  E0F-03: {checks: [error, location], note: "GREATEST of two decimal(7,2) fields and the integer literal 1000: no implicit conversion either way (E0F-3), so the arguments have no CASE type (E0F-5a)"}
+  SQN-3.6: {checks: [error, location], note: "an item of an unaggregated block is a value column typed at row 12b with its E0F code at /sql"}
+  PLN-5.1a: {checks: [error, location], note: "the condition has a specification code, so it is reported as E0F-03, never as E_INTERNAL"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT ename, GREATEST(sal, comm, 1000) AS highest FROM sqj.emp"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E0F-03"
+  location:
+    document: "query"
+    pointer: "/sql"
