@@ -202,10 +202,8 @@ fn name_set(diagnostic: &mut Diagnostic, grouping: &GroupingSets, set: &Grouping
         diagnostic.message,
         set.written()
     );
-    diagnostic.location = Some(DiagnosticLocation {
-        document: InputDocument::Query,
-        pointer: origin.pointer().to_owned(),
-        line: None,
-        column: None,
-    });
+    diagnostic.location = Some(DiagnosticLocation::new(
+        InputDocument::Query,
+        origin.pointer(),
+    ));
 }
