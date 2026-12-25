@@ -78,23 +78,5 @@ WF-6.3a deferred to 1.8.0 (#997): specified before its implementation; this exem
 CON-6.1 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 CON-6.5 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
 E4-3.18 deferred to 1.8.0 (#994): specified before its implementation; this exemption is removed when its cases land
-SQN-4.1 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-4.4 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-4.5 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-5.1 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-5.2 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-5.3 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-5.4 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-5.5 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-6.1 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-6.2 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-6.3 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-6.4 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-6.5 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-6.6 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-SQN-7.3 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-E4-3.19 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-E4-3.20 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
-E4-3.21 deferred to 1.8.0 (#1002): specified before its implementation; this exemption is removed when its cases land
 DSC-3.13 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
 DSC-3.14 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
