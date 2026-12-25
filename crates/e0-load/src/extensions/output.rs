@@ -1,5 +1,7 @@
 //! The result of the common extension rules, as data types only.
 
+use std::fmt;
+
 use serde_json::{Map, Value as Json};
 
 use super::additivity::AdditivityDeclaration;
@@ -170,6 +172,18 @@ pub(crate) struct ExtensionsFailure {
     pub warnings: Vec<ExtensionDiagnostic>,
 }
 
+impl fmt::Display for ExtensionsFailure {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("the common extension rules do not hold")?;
+        for error in &self.errors {
+            write!(formatter, "; {error}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for ExtensionsFailure {}
+
 /// The entry of ours of one object, ready for the validation of each extension (E0C-2.5).
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct OwnEntry {
@@ -186,4 +200,30 @@ pub(crate) struct OwnEntry {
     pub extensions: Map<String, Json>,
     /// The text order of the member names of every object inside `data` (E0-4.3).
     pub key_order: KeyOrder,
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::ExtensionsFailure;
+    use crate::extensions::{ExtensionCode, ExtensionDiagnostic};
+    use crate::pointer::JsonPointer;
+    use crate::read::Location;
+
+    #[test]
+    fn an_extensions_failure_displays_each_error_as_a_std_error() {
+        let failure = ExtensionsFailure {
+            errors: vec![ExtensionDiagnostic {
+                code: ExtensionCode::Version,
+                pointer: JsonPointer::root(),
+                location: Location { line: 2, column: 3 },
+                message: "the version is missing".to_owned(),
+            }],
+            warnings: Vec::new(),
+        };
+        let failure: &dyn std::error::Error = &failure;
+        assert_eq!(
+            failure.to_string(),
+            "the common extension rules do not hold; E0C-01 at `` (line 2, column 3): the version is missing"
+        );
+    }
 }

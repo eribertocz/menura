@@ -1,5 +1,7 @@
 //! The derived metrics of a model and their inputs, as E0.d resolves them, as data types only.
 
+use std::fmt;
+
 use menura_model::expression::Reference;
 
 use crate::extensions::ExtensionDiagnostic;
@@ -52,6 +54,18 @@ pub(crate) struct DerivedRejection {
     pub warnings: Vec<ExtensionDiagnostic>,
 }
 
+impl fmt::Display for DerivedRejection {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("the inputs of a derived metric do not resolve")?;
+        for error in &self.errors {
+            write!(formatter, "; {error}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for DerivedRejection {}
+
 /// One derived metric (DER-2).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct DerivedMetric {
@@ -89,4 +103,30 @@ pub(crate) struct DerivedInput {
     /// The JSON Pointer of the metric it names: a model metric, or a dataset metric for
     /// `AGG(dataset.metric)`.
     pub metric: JsonPointer,
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::DerivedRejection;
+    use crate::extensions::{ExtensionCode, ExtensionDiagnostic};
+    use crate::pointer::JsonPointer;
+    use crate::read::Location;
+
+    #[test]
+    fn a_derived_rejection_displays_each_error_as_a_std_error() {
+        let rejection = DerivedRejection {
+            errors: vec![ExtensionDiagnostic {
+                code: ExtensionCode::UnknownInput,
+                pointer: JsonPointer::root(),
+                location: Location { line: 6, column: 9 },
+                message: "AGG(margin) names no metric".to_owned(),
+            }],
+            warnings: Vec::new(),
+        };
+        let rejection: &dyn std::error::Error = &rejection;
+        assert_eq!(
+            rejection.to_string(),
+            "the inputs of a derived metric do not resolve; E0C-32 at `` (line 6, column 9): AGG(margin) names no metric"
+        );
+    }
 }
