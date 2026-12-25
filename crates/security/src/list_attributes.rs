@@ -2,8 +2,6 @@
 
 use menura_model::expression::Expression;
 
-use crate::walk::children;
-
 /// The names of the list attributes that `condition` uses anywhere but as the single item of
 /// an `IN` or `NOT IN` list, in written order, each once (SCY-4.1, `E0C-48`).
 ///
@@ -56,7 +54,7 @@ fn visit<'condition>(
             }
         }
         _ => {
-            for child in children(expression) {
+            for child in expression.children() {
                 visit(child, false, is_list, misplaced);
             }
         }

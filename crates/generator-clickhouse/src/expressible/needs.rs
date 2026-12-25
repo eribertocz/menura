@@ -13,7 +13,7 @@ use menura_model::internal_model::{
 };
 
 use crate::types::is_inexpressible_value;
-use menura_generator::walk::{call_operands, subexpressions};
+use menura_generator::walk::subexpressions;
 
 /// How deep metrics may read other metrics before the search stops; E0 rejects cycles, so a
 /// real model never reaches it.
@@ -113,7 +113,9 @@ impl<'input> Needs<'input> {
                     .into_iter()
                     .collect(),
             );
-            call_operands(&component.call)
+            component
+                .call
+                .arguments()
                 .into_iter()
                 .chain(component.filter.as_ref())
                 .any(|operand| self.expression(operand, &scope, false, depth))

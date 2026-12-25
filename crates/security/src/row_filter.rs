@@ -11,7 +11,6 @@ use menura_model::internal_model::{Dataset, RoleName, RowPolicy};
 
 use crate::context::AdmittedSecurityContext;
 use crate::role::Role;
-use crate::walk::children;
 
 /// The row access of one dataset for one user, computed once per compilation (E4-6.13): the
 /// row filter `G AND R` and the applicable set, together.
@@ -160,7 +159,7 @@ fn attributes(expression: &Expression) -> Vec<&str> {
     if let Expression::UserAttribute(name) = expression {
         found.push(name.as_str());
     }
-    for child in children(expression) {
+    for child in expression.children() {
         found.extend(attributes(child));
     }
     found

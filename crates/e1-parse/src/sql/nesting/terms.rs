@@ -13,7 +13,7 @@ use crate::sql::grouping::Items;
 use crate::sql::ordering::{OrderEntry, order_item};
 use crate::sql::position::{Failure, location, outside_subset};
 use crate::sql::qualified::check_qualified;
-use crate::sql::shape::{children, contents_reading, is_subquery};
+use crate::sql::shape::{contents_reading, is_subquery};
 
 /// The `HAVING` condition (SQN-4.3, SQN-4.2).
 ///
@@ -69,7 +69,8 @@ pub(super) fn ungrouped_reference<'tree>(
         Expression::MetricAggregate(_) | Expression::Aggregate { .. } => None,
         Expression::Reference(reference) if is_subquery(reference, Some(subqueries)) => None,
         Expression::Reference(reference) => Some(reference),
-        other => children(other)
+        other => other
+            .children()
             .into_iter()
             .find_map(|child| ungrouped_reference(child, grouped, subqueries)),
     }

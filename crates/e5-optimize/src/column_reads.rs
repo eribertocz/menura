@@ -212,24 +212,15 @@ fn add_component_reads(component: &AggregateComponent, columns: &mut ColumnNames
 
 /// Adds the columns `call` reads to `columns`.
 fn add_call_reads(call: &AggregateCall, columns: &mut ColumnNames) {
-    match call {
-        AggregateCall::CountRows => {}
-        AggregateCall::Simple { argument, .. } | AggregateCall::Distinct { argument, .. } => {
-            add_expression_reads(argument, columns);
-        }
-        AggregateCall::Percentile {
-            fraction, ordering, ..
-        } => {
-            add_expression_reads(fraction, columns);
-            add_expression_reads(ordering, columns);
-        }
+    for argument in call.arguments() {
+        add_expression_reads(argument, columns);
     }
 }
 
 /// Adds the name of every column `expression` references to `columns`. Plan expressions
 /// reference columns by unqualified name (E4-3.11); a qualified reference adds its name too.
 pub(crate) fn add_expression_reads(expression: &Expression, columns: &mut ColumnNames) {
-    for operand in operands(expression) {
+    for operand in expression.children_outside_aggregates() {
         add_expression_reads(operand, columns);
     }
     match expression {
@@ -238,57 +229,5 @@ pub(crate) fn add_expression_reads(expression: &Expression, columns: &mut Column
         }
         Expression::Aggregate { call, .. } => add_call_reads(call, columns),
         _ => {}
-    }
-}
-
-/// The direct sub-expressions of `expression`, in written order, except the arguments of an
-/// aggregate call.
-fn operands(expression: &Expression) -> Vec<&Expression> {
-    match expression {
-        Expression::Literal(_)
-        | Expression::Reference(_)
-        | Expression::MetricAggregate(_)
-        | Expression::UserAttribute(_)
-        | Expression::CurrentDate
-        | Expression::CurrentTime
-        | Expression::CurrentTimestamp => Vec::new(),
-        Expression::Unary { operand, .. }
-        | Expression::IsNull { operand, .. }
-        | Expression::Cast { operand, .. }
-        | Expression::Extract { operand, .. }
-        | Expression::DateTrunc { operand, .. } => vec![operand],
-        Expression::Binary { left, right, .. } | Expression::IsDistinctFrom { left, right, .. } => {
-            vec![left, right]
-        }
-        Expression::InList { operand, list, .. } => {
-            let mut operands = vec![operand.as_ref()];
-            operands.extend(list);
-            operands
-        }
-        Expression::Between {
-            operand, low, high, ..
-        } => vec![operand, low, high],
-        Expression::Like {
-            operand, pattern, ..
-        } => vec![operand, pattern],
-        Expression::Case {
-            operand,
-            branches,
-            otherwise,
-        } => {
-            let mut operands: Vec<&Expression> = operand.iter().map(AsRef::as_ref).collect();
-            for branch in branches {
-                operands.push(&branch.condition);
-                operands.push(&branch.result);
-            }
-            operands.extend(otherwise.iter().map(AsRef::as_ref));
-            operands
-        }
-        Expression::DateAdd {
-            amount, operand, ..
-        } => vec![amount, operand],
-        Expression::DateDiff { start, end, .. } => vec![start, end],
-        Expression::Function { arguments, .. } => arguments.iter().collect(),
-        Expression::Aggregate { filter, .. } => filter.iter().map(AsRef::as_ref).collect(),
     }
 }

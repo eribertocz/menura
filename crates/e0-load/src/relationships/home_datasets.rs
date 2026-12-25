@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use menura_model::expression::{Expression, Reference};
 
-use crate::expression_tree::{aggregate_arguments, children, nodes};
+use crate::expression_tree::nodes;
 use crate::names::Name;
 
 /// The datasets that the arguments of the aggregates of `expression` read, through their
@@ -21,12 +21,12 @@ pub(super) fn home_datasets(expression: &Expression) -> BTreeSet<Name> {
 
 fn collect(expression: &Expression, found: &mut BTreeSet<Name>) {
     if let Expression::Aggregate { call, .. } = expression {
-        for argument in aggregate_arguments(call) {
+        for argument in call.arguments() {
             qualifiers(argument, found);
         }
         return;
     }
-    for child in children(expression) {
+    for child in expression.children() {
         collect(child, found);
     }
 }

@@ -91,7 +91,10 @@ impl ComparisonTrace {
                     sides: vec![SideBindings::default(); sides.len()],
                 });
             }
-            pending.extend(operands(expression).into_iter().rev());
+            // A comparison inside an aggregate is not traced.
+            if !matches!(expression, Expression::Aggregate { .. }) {
+                pending.extend(expression.children().into_iter().rev());
+            }
         }
         self.open = Some(open);
     }
@@ -207,55 +210,5 @@ fn comparison_sides(expression: &Expression) -> Option<Vec<Vec<&Expression>>> {
         } => Some(vec![vec![operand.as_ref()], vec![pattern.as_ref()]]),
         Expression::IsNull { operand, .. } => Some(vec![vec![operand.as_ref()]]),
         _ => None,
-    }
-}
-
-/// The direct operands of `expression`, in written order.
-fn operands(expression: &Expression) -> Vec<&Expression> {
-    match expression {
-        Expression::Literal(_)
-        | Expression::Reference(_)
-        | Expression::MetricAggregate(_)
-        | Expression::UserAttribute(_)
-        | Expression::CurrentDate
-        | Expression::CurrentTime
-        | Expression::CurrentTimestamp
-        | Expression::Aggregate { .. } => Vec::new(),
-        Expression::Unary { operand, .. }
-        | Expression::IsNull { operand, .. }
-        | Expression::Cast { operand, .. }
-        | Expression::Extract { operand, .. }
-        | Expression::DateTrunc { operand, .. } => vec![operand],
-        Expression::Binary { left, right, .. } | Expression::IsDistinctFrom { left, right, .. } => {
-            vec![left, right]
-        }
-        Expression::InList { operand, list, .. } => {
-            std::iter::once(operand.as_ref()).chain(list).collect()
-        }
-        Expression::Between {
-            operand, low, high, ..
-        } => vec![operand, low, high],
-        Expression::Like {
-            operand, pattern, ..
-        } => vec![operand, pattern],
-        Expression::Case {
-            operand,
-            branches,
-            otherwise,
-        } => operand
-            .as_deref()
-            .into_iter()
-            .chain(
-                branches
-                    .iter()
-                    .flat_map(|branch| [&branch.condition, &branch.result]),
-            )
-            .chain(otherwise.as_deref())
-            .collect(),
-        Expression::DateAdd {
-            amount, operand, ..
-        } => vec![amount, operand],
-        Expression::DateDiff { start, end, .. } => vec![start, end],
-        Expression::Function { arguments, .. } => arguments.iter().collect(),
     }
 }
