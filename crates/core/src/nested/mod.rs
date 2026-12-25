@@ -6,6 +6,7 @@
 mod blocks;
 mod lineage;
 mod lookup_entries;
+mod set_operations;
 mod virtual_datasets;
 
 use menura_contracts::types::compiled_plan::{CompiledPlanDocument, Diagnostic};

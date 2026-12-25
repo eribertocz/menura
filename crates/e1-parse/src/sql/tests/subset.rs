@@ -61,7 +61,6 @@ fn e1_4_rejects_constructs_outside_the_subset() {
     for sql in [
         "WITH t AS (SELECT 1) SELECT AGG(m) AS m FROM slice.sales",
         "SELECT * FROM slice.sales",
-        "SELECT AGG(m) AS m FROM slice.sales UNION SELECT AGG(m) AS m FROM slice.sales",
         "SELECT AGG(m) AS m FROM slice.sales JOIN slice.targets ON TRUE",
         "SELECT AGG(m) AS m FROM slice.sales, slice.targets",
         "SELECT AGG(m) AS m FROM (SELECT 1) AS t",

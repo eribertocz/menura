@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use menura_model::expression::{AggregateCall, Expression};
 use menura_representations::logical_plan::{
-    AggregateComponent, JoinCondition, LookupKey, NamedExpression, Operation, RankColumn,
+    AggregateComponent, JoinCondition, LookupKey, NamedExpression, Operation, PlanNode, RankColumn,
     TemporalCoverage, WindowFunctionColumn,
 };
 use menura_representations::names::ColumnName;
@@ -57,13 +57,7 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         Operation::WindowFunctions { functions, .. } => {
             add_window_function_reads(functions, columns);
         }
-        Operation::Distinct { input } => columns.extend(
-            input
-                .schema()
-                .columns()
-                .iter()
-                .map(|column| column.name.as_str().to_owned()),
-        ),
+        Operation::Distinct { input } => add_every_column(input, columns),
         Operation::Scan { .. }
         | Operation::Population { .. }
         | Operation::Periods { .. }
@@ -72,6 +66,17 @@ pub(crate) fn add_operation_reads(operation: &Operation, columns: &mut ColumnNam
         | Operation::SetOperation { .. }
         | Operation::Limit { .. } => {}
     }
+}
+
+/// Adds every column of `input`, which a `Distinct` over it compares (SQN-5.4).
+fn add_every_column(input: &PlanNode, columns: &mut ColumnNames) {
+    columns.extend(
+        input
+            .schema()
+            .columns()
+            .iter()
+            .map(|column| column.name.as_str().to_owned()),
+    );
 }
 
 /// Adds the columns an `Aggregate` reads: those of its keys and of its components.

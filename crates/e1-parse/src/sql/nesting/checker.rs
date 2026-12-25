@@ -3,7 +3,8 @@
 
 use menura_model::expression::Expression;
 use menura_representations::query_tree::{
-    Correlation, NestedRelation, QueryCte, QueryNesting, QueryTree, ScalarSubquery, SubqueryClause,
+    Correlation, NestedRelation, QueryCte, QueryNesting, QueryTree, ScalarSubquery,
+    SetOperationQuery, SubqueryClause,
 };
 use menura_representations::time::QueryTime;
 
@@ -61,7 +62,11 @@ impl<'text> Checker<'text> {
             mut relations,
             exposed,
             nested,
+            operands,
         } = read;
+        if let Some(operands) = operands {
+            return self.set_operation(text, block, *operands, role);
+        }
         let checked = self.checked_block(block, text, role)?;
         let names: Vec<String> = exposed
             .iter()
@@ -98,6 +103,49 @@ impl<'text> Checker<'text> {
         }
         drop(derived);
         Ok(self.assembled(checked, relations, subqueries))
+    }
+
+    /// The tree of the block `block` that returns the result of the set operation of `text`,
+    /// read as `role`: its operands first, in text order, then its `ORDER BY` and `LIMIT`,
+    /// which name only output names and positions (SQN-2.8, SQN-4.9).
+    fn set_operation(
+        &mut self,
+        text: &QueryText,
+        block: ReadBlock,
+        (left, right): (ReadQuery<'text>, ReadQuery<'text>),
+        role: &Role<'_>,
+    ) -> Result<(QueryTree, Vec<Correlation>), Failure> {
+        let (left, _) = self.query(left, &Role::Nested)?;
+        let (right, _) = self.query(right, &Role::Nested)?;
+        if let Some(entry) = block
+            .written
+            .order
+            .iter()
+            .find(|entry| !entry.names_an_output())
+        {
+            return Err(outside_subset(
+                self.sql,
+                entry.offset(),
+                "an ORDER BY item of a set operation that is no output name or position",
+            ));
+        }
+        let checked = self.checked_block(block, text, role)?;
+        let Some(operation) = &text.operation else {
+            return Err(unparsable(self.sql, 0, "expected a set operation"));
+        };
+        let operator = self
+            .tokens
+            .get(operation.operator_token)
+            .map_or(0, |token| token.start);
+        let query = SetOperationQuery {
+            operator: operation.operator,
+            all: operation.all,
+            left: Box::new(left),
+            right: Box::new(right),
+            origin: location(self.sql, operator),
+        };
+        let relations = vec![Some(NestedRelation::SetOperation(Box::new(query)))];
+        Ok(self.assembled(checked, relations, Vec::new()))
     }
 
     /// The second pass of the block of a query read as `role`, with the check of SQN-2.6 on the correlations of a

@@ -17,21 +17,21 @@ mod terms;
 mod walk;
 
 pub(super) use block::{GroupedKeys, check_scalar_items, has_metric_aggregate, where_filter};
-pub(super) use terms::{having_filter, ordering};
+pub(super) use terms::{OrderedBlock, having_filter, ordering};
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
-use menura_representations::query_tree::{NestedRelation, QueryTree};
+use menura_representations::query_tree::{NestedRelation, QueryTree, SetOperationQuery};
 use menura_representations::time::QueryTime;
 
 use super::lexer::{Token, tokenize};
-use super::position::{Failure, outside_subset, unparsable};
+use super::position::{Failure, location, outside_subset, unparsable};
 use super::{ReadBlock, read_block};
 use bounds::check_bounds;
 use checker::Checker;
-use mask::{masked, placeholder_qualifier};
+use mask::{masked, placeholder_qualifier, set_operation_shell};
 use star::{StarRelation, expanded, output_names};
-use structure::{NestedKind, QueryText, StatementText, name_key_of};
+use structure::{NestedKind, QueryText, SetOperationText, StatementText, name_key_of};
 
 /// Parses the SQL text `sql` of a query whose time is `time` into the query tree of its
 /// top-level block, with its nested queries.
@@ -85,6 +85,8 @@ struct ReadQuery<'text> {
     relations: Vec<Option<NestedRelation>>,
     exposed: Vec<StarRelation>,
     nested: Vec<ReadQuery<'text>>,
+    /// The operands of a set operation, whose block returns its result (SQN-5).
+    operands: Option<Box<(ReadQuery<'text>, ReadQuery<'text>)>>,
 }
 
 /// The first passes of the blocks of a statement.
@@ -128,20 +130,15 @@ impl<'text> Reader<'text> {
         query: &'text QueryText,
         scope: &Scope<'_, 'text>,
     ) -> Option<ReadQuery<'text>> {
+        if let Some(operation) = &query.operation {
+            return self.set_operation(query, operation, scope);
+        }
         let nested: Vec<Option<ReadQuery<'text>>> = query
             .nested
             .iter()
             .map(|nested| self.query(&nested.query, scope))
             .collect();
-        let query_end = self
-            .tokens
-            .get(query.tokens.end)
-            .map_or(self.end, |token| token.start)
-            .min(self.end);
-        let start = self
-            .tokens
-            .get(query.tokens.start)
-            .map_or(self.end, |token| token.start);
+        let (start, query_end) = self.bounds(query);
         let Some(text) = masked(self.sql, self.tokens, query, self.qualifier, query_end) else {
             self.failures
                 .push(outside_subset(self.sql, start, "a nested query this short"));
@@ -164,7 +161,90 @@ impl<'text> Reader<'text> {
             relations,
             exposed,
             nested,
+            operands: None,
         })
+    }
+
+    /// The first passes of the operands of `operation`, the set operation of `query`, then of
+    /// the block that returns its result: `SELECT *` over the operation, named by the
+    /// qualifier, with its `ORDER BY` and `LIMIT` (SQN-5).
+    fn set_operation(
+        &mut self,
+        query: &'text QueryText,
+        operation: &'text SetOperationText,
+        scope: &Scope<'_, 'text>,
+    ) -> Option<ReadQuery<'text>> {
+        let left = self.query(&operation.left, scope);
+        let right = self.query(&operation.right, scope);
+        let mut block = self.shell(query, operation)?;
+        let (left, right) = (left?, right?);
+        let relation = &block.written.from.relation;
+        let exposed = vec![StarRelation {
+            name: relation
+                .alias
+                .clone()
+                .unwrap_or_else(|| relation.dataset.clone()),
+            columns: Some(output_names(&left.block.written.items)),
+        }];
+        block.written.items = expanded(std::mem::take(&mut block.written.items), &exposed);
+        let names = output_names(&block.written.items);
+        for (item, name) in block.written.items.iter_mut().zip(names) {
+            item.alias = Some(name);
+        }
+        let placeholder = SetOperationQuery {
+            operator: operation.operator,
+            all: operation.all,
+            left: Box::new(placeholder_tree()),
+            right: Box::new(placeholder_tree()),
+            origin: location(self.sql, 0),
+        };
+        Some(ReadQuery {
+            text: query,
+            block,
+            relations: vec![Some(NestedRelation::SetOperation(Box::new(placeholder)))],
+            exposed,
+            nested: Vec::new(),
+            operands: Some(Box::new((left, right))),
+        })
+    }
+
+    /// The first pass of the block that returns the result of `operation`, the set operation
+    /// of `query`.
+    fn shell(&mut self, query: &QueryText, operation: &SetOperationText) -> Option<ReadBlock> {
+        let (start, query_end) = self.bounds(query);
+        let shell = set_operation_shell(
+            self.sql,
+            self.tokens,
+            query,
+            operation.tail.clone(),
+            self.qualifier,
+            query_end,
+        );
+        let Some(text) = shell else {
+            self.failures.push(outside_subset(
+                self.sql,
+                start,
+                "a set operation this short",
+            ));
+            return None;
+        };
+        read_block(text, query_end)
+            .map_err(|failure| self.failures.push(failure))
+            .ok()
+    }
+
+    /// The offset of the first byte of `query` and the offset where its text ends.
+    fn bounds(&self, query: &QueryText) -> (usize, usize) {
+        let query_end = self
+            .tokens
+            .get(query.tokens.end)
+            .map_or(self.end, |token| token.start)
+            .min(self.end);
+        let start = self
+            .tokens
+            .get(query.tokens.start)
+            .map_or(self.end, |token| token.start);
+        (start, query_end)
     }
 
     /// The relations of `block`, whose nested queries are `nested`, resolved in `scope`: each

@@ -17,6 +17,7 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use super::lookup_entries::without_lookup_joins;
+use super::set_operations::compile_relation;
 use super::virtual_datasets::virtual_dataset;
 use crate::compile::Trace;
 use crate::handle::Handle;
@@ -32,6 +33,9 @@ pub(super) struct CompiledBlock {
     pub(super) bound: BoundQuery,
     /// The nested queries the block reads, for its lineage (SQN-7.5).
     pub(super) reads: Vec<BlockRead>,
+    /// For a set operation, its operands, whose columns at each position its column reads
+    /// (SQN-7.5); empty for a block.
+    pub(super) operands: Vec<CompiledBlock>,
 }
 
 /// A nested query a block reads through a virtual dataset.
@@ -62,9 +66,9 @@ pub(super) fn compile_block(
     let mut reads = Vec::new();
     for relation in &block.relations {
         let inner_path = format!("{path}{}", relation.kind.path());
-        reads.push(compile_block(
+        reads.push(compile_relation(
             handle,
-            &relation.block,
+            relation,
             &inner_path,
             context,
             trace,
@@ -89,6 +93,7 @@ pub(super) fn compile_block(
         optimized,
         bound: visible_bound(&bound, block.visible),
         reads: block_reads(&block.relations, reads),
+        operands: Vec::new(),
     })
 }
 

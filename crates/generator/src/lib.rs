@@ -48,6 +48,7 @@ mod relation_join;
 mod result_schema;
 mod scan;
 mod semi_join;
+mod set_operation;
 mod shifted_filter;
 mod single_expression;
 mod snapshot;

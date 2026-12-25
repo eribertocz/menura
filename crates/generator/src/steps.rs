@@ -1,6 +1,7 @@
 //! One common table expression per plan node, in plan order (E6-4.4).
 
-use menura_model::expression::Expression;
+use menura_contracts::types::common::LogicalType;
+use menura_model::expression::{Expression, Reference};
 use std::collections::BTreeMap;
 
 use menura_representations::logical_plan::{
@@ -173,6 +174,15 @@ impl<'input> StepWriter<'input> {
                 Ok((self.concatenate(node, inputs)?, "concatenate"))
             }
             Operation::Distinct { input } => Ok((self.distinct(node, input)?, "distinct")),
+            Operation::SetOperation {
+                kind,
+                all,
+                left,
+                right,
+            } => Ok((
+                self.set_operation(node, *kind, *all, left, right)?,
+                "setoperation",
+            )),
             Operation::Lookup { .. } => Ok((self.lookup_node(node)?, "lookup")),
             Operation::ToDate { .. } => Ok((self.repeat_to_date(node)?, "todate")),
             Operation::Window { .. } => Ok((self.repeat_window(node)?, "window")),
@@ -239,7 +249,12 @@ impl<'input> StepWriter<'input> {
         let written = self.write(input)?;
         self.parameters.start_node(node.origin());
         let mut items = Vec::new();
-        for named in expressions {
+        for (index, named) in expressions.iter().enumerate() {
+            let logical_type = node
+                .schema()
+                .columns()
+                .get(index)
+                .map(|column| &column.logical_type);
             let writer = self.writer(node, Columns::Input(input.schema()));
             let mut writer = match &named.derived {
                 Some(formula) => {
@@ -248,8 +263,10 @@ impl<'input> StepWriter<'input> {
                 None => writer,
             };
             let value = writer.write(&named.expression)?;
-            let value = match named.expression {
-                Expression::Reference(_) => value,
+            let value = match &named.expression {
+                Expression::Reference(reference) if !retyped(input, reference, logical_type) => {
+                    value
+                }
                 _ => cast_column(self.dialect(), node, named.name.as_str(), &value)?,
             };
             items.push(format!("{value} AS {}", quote(named.name.as_str())));
@@ -288,6 +305,19 @@ impl<'input> StepWriter<'input> {
 /// `Scan` with no columns: a constant, so that the step is valid SQL and the later nodes still
 /// count its rows (E6-4.4). Its name is never read.
 pub(crate) const EMPTY_STEP_ITEM: &str = "TRUE AS \"menura.row\"";
+
+/// Whether the column of `input` that `reference` names has a logical type other than
+/// `logical_type`, the type of the column of a `Project` that reads it: a `Project` that casts
+/// the columns of a set operation operand (SQN-5.5).
+fn retyped(input: &PlanNode, reference: &Reference, logical_type: Option<&LogicalType>) -> bool {
+    input
+        .schema()
+        .columns()
+        .iter()
+        .find(|column| column.name.as_str() == reference.name.text())
+        .zip(logical_type)
+        .is_some_and(|(read, logical_type)| read.logical_type != *logical_type)
+}
 
 /// The columns of `node`, each read unchanged from `input`; the constant `EMPTY_STEP_ITEM`
 /// when `node` has no column.

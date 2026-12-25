@@ -101,6 +101,19 @@ pub(crate) fn union_all(
     body
 }
 
+/// `first`, then the line `operator` and `second`, one clause per line (E6-4.9).
+pub(crate) fn combined(
+    dialect: &dyn Dialect,
+    first: SelectBody,
+    operator: String,
+    second: &SelectBody,
+) -> SelectBody {
+    let mut body = first;
+    body.clauses.push(operator);
+    body.clauses.extend(second.lines(0, dialect));
+    body
+}
+
 /// The statement `WITH` every named body, in order, then the final `SELECT` (E6-4.1, E6-4.4),
 /// then the lines `dialect` ends every statement with (E6-7.8).
 pub(crate) fn statement(

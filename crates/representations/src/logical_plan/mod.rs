@@ -136,7 +136,8 @@ impl PlanNode {
             Operation::Scan { .. } | Operation::Periods { .. } => Vec::new(),
             Operation::Join { left, right, .. }
             | Operation::RelationJoin { left, right, .. }
-            | Operation::FullJoin { left, right, .. } => vec![left, right],
+            | Operation::FullJoin { left, right, .. }
+            | Operation::SetOperation { left, right, .. } => vec![left, right],
             Operation::SemiJoin(semi_join) => vec![
                 semi_join.input(),
                 semi_join.related_all(),
@@ -151,7 +152,6 @@ impl PlanNode {
             }
             Operation::Stitch { branches, .. } => branches.iter().collect(),
             Operation::Concatenate { inputs } => inputs.iter().collect(),
-            Operation::SetOperation { left, right, .. } => vec![left, right],
             Operation::Lookup { result, value, .. } => vec![result, value],
             Operation::Window { input, keys, .. } => vec![input, keys],
             Operation::Filter { input, .. }

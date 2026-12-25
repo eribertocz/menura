@@ -132,15 +132,8 @@ fn checked_tree(
         .having
         .map(|having| nesting::having_filter(sql, &having, &grouped, context.subqueries))
         .transpose()?;
-    let ordering = nesting::ordering(
-        sql,
-        &written.order,
-        &items,
-        &key,
-        aggregated,
-        joined.is_some(),
-        written.distinct,
-    )?;
+    let block = nesting::OrderedBlock::new(aggregated, joined.is_some(), written.distinct);
+    let ordering = nesting::ordering(sql, &written.order, &items, &key, block)?;
     let limit = checked_limit(
         sql,
         tokens,

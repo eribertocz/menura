@@ -5,6 +5,7 @@ mod grouping;
 mod join_trees;
 mod joins;
 mod nesting;
+mod set_operations;
 mod subset;
 
 use menura_representations::columns::OutputColumn;

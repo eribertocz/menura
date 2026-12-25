@@ -231,7 +231,7 @@ fn structural_step(
         return Ok(Step::Next(depth));
     }
     if token.is_keyword(sql, "DISTINCT") {
-        return distinct_length(sql, tokens, index).map(Step::Skip);
+        return Ok(Step::Skip(distinct_length(sql, tokens, index)));
     }
     if let Some(keyword) = clause_keyword(sql, tokens, index)? {
         if last.is_some_and(|last| last >= keyword) {
@@ -287,18 +287,18 @@ fn clause_keyword(
 /// The number of tokens to step over at the `DISTINCT` of `tokens[index]`, at depth 0: two
 /// in `IS [NOT] DISTINCT FROM`, whose `FROM` starts no clause, and one elsewhere, `SELECT
 /// DISTINCT` included (SQN-5.4).
-fn distinct_length(sql: &str, tokens: &[Token], index: usize) -> Result<usize, Failure> {
+fn distinct_length(sql: &str, tokens: &[Token], index: usize) -> usize {
     let before = |distance: usize| index.checked_sub(distance).and_then(|at| tokens.get(at));
     let is_word =
         |token: Option<&Token>, word: &str| token.is_some_and(|token| token.is_keyword(sql, word));
     let in_comparison =
         is_word(before(1), "IS") || (is_word(before(1), "NOT") && is_word(before(2), "IS"));
     let followed_by_from = is_word(tokens.get(index + 1), "FROM");
-    Ok(if in_comparison && followed_by_from {
+    if in_comparison && followed_by_from {
         2
     } else {
         1
-    })
+    }
 }
 
 /// `EQRY-05` when `token`, at depth 0, starts a construct outside the subset.

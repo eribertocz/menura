@@ -69,6 +69,71 @@ pub(super) fn masked(
     Some(text)
 }
 
+/// The text of the block that returns the result of `query`, a set operation whose text ends
+/// at byte `end`: `SELECT * FROM "q"`, written in place of its operands, then its `ORDER BY`
+/// and `LIMIT` where they stand (SQN-5). `None` when its operands are too short to hold it.
+pub(super) fn set_operation_shell(
+    sql: &str,
+    tokens: &[Token],
+    query: &QueryText,
+    tail: std::ops::Range<usize>,
+    qualifier: &str,
+    end: usize,
+) -> Option<String> {
+    let start = |index: usize| tokens.get(index).map_or(end, |token| token.start).min(end);
+    let first = start(query.tokens.start);
+    let tail_start = start(tail.start);
+    let last = tail
+        .end
+        .checked_sub(1)
+        .filter(|&index| index >= tail.start)
+        .and_then(|index| tokens.get(index))
+        .map_or(tail_start, |token| token.end)
+        .clamp(tail_start, end);
+    let body = sql.get(first..tail_start)?.trim_end();
+    let quoted = format!("\"{qualifier}\"");
+    let mut text = blank(sql.get(..first)?);
+    text.push_str(&placed(body, &["SELECT", "*", "FROM", &quoted])?);
+    text.push_str(&blank(sql.get(first + body.len()..tail_start)?));
+    text.push_str(sql.get(tail_start..last)?);
+    text.push_str(&blank(sql.get(last..)?));
+    Some(text)
+}
+
+/// `text` replaced by blanks and the words `words`, in order, each separated from the one
+/// before by at least one blank, each on the first line of `text` where it fits after the
+/// one before. `None` when they do not fit.
+fn placed(text: &str, words: &[&str]) -> Option<String> {
+    let mut result = String::with_capacity(text.len());
+    let mut words = words.iter().peekable();
+    for (index, line) in text.split('\n').enumerate() {
+        if index > 0 {
+            result.push('\n');
+        }
+        let mut written = String::new();
+        let mut used = 0_usize;
+        while let Some(word) = words.peek() {
+            let gap = usize::from(used > 0);
+            if used + gap + word.len() > line.len() {
+                break;
+            }
+            written.push_str(&" ".repeat(gap));
+            written.push_str(word);
+            used += gap + word.len();
+            words.next();
+        }
+        let mut consumed = 0;
+        let mut characters = line.chars();
+        while consumed < used {
+            consumed += characters.next()?.len_utf8();
+        }
+        result.push_str(&written);
+        result.push_str(&" ".repeat(consumed - used));
+        result.push_str(&blank(line.get(consumed..)?));
+    }
+    words.peek().is_none().then_some(result)
+}
+
 /// `text` with every character replaced by whitespace of the same length in bytes, a line break
 /// kept, so that offsets and lines do not move, nor columns for characters of up to three bytes.
 fn blank(text: &str) -> String {

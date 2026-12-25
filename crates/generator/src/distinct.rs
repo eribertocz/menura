@@ -9,7 +9,7 @@ use crate::steps::{StepWriter, pass_through};
 
 impl<'input> StepWriter<'input> {
     /// One `SELECT` of the columns of `node` from the step of `input`, grouped by every one of
-    /// them: a `GROUP BY` puts NULLs in one group on DuckDB and on ClickHouse alike, which is
+    /// them: a `GROUP BY` puts NULLs in one group on both dialects alike, which is
     /// the meaning of `SELECT DISTINCT` (SQN-5.4).
     pub(crate) fn distinct(
         &mut self,

@@ -96,41 +96,28 @@ pub fn with_having(
 ///
 /// What dropping the hidden columns reports.
 pub fn with_distinct(plan: &PlanNode, visible: usize) -> Result<PlanNode, PlanError> {
-    let (input, rebuild): (&PlanNode, fn(Box<PlanNode>, &Operation) -> Operation) =
-        match plan.operation() {
-            Operation::Sort { input, .. } | Operation::Limit { input, .. } => (input, reattached),
-            _ => {
-                let kept = without_hidden(plan.clone(), visible)?;
-                let schema = kept.schema().clone();
-                let origin = kept.origin().clone();
-                return Ok(PlanNode::new(
-                    Operation::Distinct {
-                        input: Box::new(kept),
-                    },
-                    schema,
-                    origin,
-                ));
-            }
-        };
-    let input = with_distinct(input, visible)?;
-    let schema = input.schema().clone();
-    Ok(PlanNode::new(
-        rebuild(Box::new(input), plan.operation()),
-        schema,
-        plan.origin().clone(),
-    ))
-}
-
-/// `operation`, a `Sort` or a `Limit`, over `input`; any other operation unchanged.
-fn reattached(input: Box<PlanNode>, operation: &Operation) -> Operation {
-    match operation {
-        Operation::Sort { items, .. } => Operation::Sort {
-            input,
-            items: items.clone(),
-        },
-        Operation::Limit { rows, .. } => Operation::Limit { input, rows: *rows },
-        other => other.clone(),
-    }
+    let (operation, schema) = match plan.operation() {
+        Operation::Sort { input, items } => {
+            let input = with_distinct(input, visible)?;
+            let schema = input.schema().clone();
+            let items = items.clone();
+            let input = Box::new(input);
+            (Operation::Sort { input, items }, schema)
+        }
+        Operation::Limit { input, rows } => {
+            let input = with_distinct(input, visible)?;
+            let schema = input.schema().clone();
+            let input = Box::new(input);
+            (Operation::Limit { input, rows: *rows }, schema)
+        }
+        _ => {
+            let input = without_hidden(plan.clone(), visible)?;
+            let schema = input.schema().clone();
+            let input = Box::new(input);
+            (Operation::Distinct { input }, schema)
+        }
+    };
+    Ok(PlanNode::new(operation, schema, plan.origin().clone()))
 }
 
 /// `plan` followed by a `Project` of its first `visible` columns, when it has more: its hidden

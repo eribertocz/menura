@@ -10,6 +10,7 @@ use menura_model::expression::{Identifier, Reference};
 
 use super::QueryTree;
 use super::elements::{QueryDimension, QueryFilter, QueryMetric};
+use crate::logical_plan::SetOperator;
 use crate::origin::QueryLocation;
 
 /// The nested queries of one block (SQN-1.2).
@@ -61,6 +62,25 @@ pub enum NestedRelation {
     Unknown(Identifier),
     /// A derived table: its query, with its `ORDER BY` and `LIMIT` (SQN-2.3).
     Derived(Box<QueryTree>),
+    /// A set operation, the one relation of the block that returns its columns under the
+    /// output names of its first operand and applies its `ORDER BY` and `LIMIT` (SQN-5).
+    SetOperation(Box<SetOperationQuery>),
+}
+
+/// A set operation over two queries (SQN-5.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SetOperationQuery {
+    /// Its operator.
+    pub operator: SetOperator,
+    /// Whether it is the `ALL` form; `false` for the `DISTINCT` form, the default.
+    pub all: bool,
+    /// Its left operand: a block, or the block of a set operation, with its own `ORDER BY` and
+    /// `LIMIT` when it is written in parentheses.
+    pub left: Box<QueryTree>,
+    /// Its right operand, as the left one.
+    pub right: Box<QueryTree>,
+    /// Where its operator is written.
+    pub origin: QueryLocation,
 }
 
 /// A scalar subquery (SQN-2.5).

@@ -15,16 +15,25 @@ mod block;
 mod hidden;
 mod measures;
 mod scalar;
+mod set_operands;
 mod substitution;
+mod types;
 
-use menura_contracts::normalize_unquoted_identifier;
+pub use set_operands::set_operation_types;
+pub use types::{
+    HavingFilter, NestedBlock, NestedQuery, SetOperationRelation, VirtualKind, VirtualRelation,
+};
+
 use menura_contracts::types::common::Step;
 use menura_model::explanation::{ExplanationEntry, Subject};
-use menura_model::expression::{Expression, Identifier};
+use menura_model::expression::Identifier;
 use menura_model::internal_model::{InternalModel, NormalizedName};
 use menura_representations::columns::OutputColumn;
+use menura_representations::logical_plan::SetOperator;
 use menura_representations::origin::QueryLocation;
-use menura_representations::query_tree::{NestedRelation, QueryLimit, QueryRelation, QueryTree};
+use menura_representations::query_tree::{
+    NestedRelation, QueryRelation, QueryTree, SetOperationQuery,
+};
 use menura_security::{AdmittedSecurityContext, AuthorizationIndex};
 
 use crate::error::{BindCode, BindDiagnostic, BindError};
@@ -39,109 +48,6 @@ const VIRTUAL_PREFIX: &str = "$menura_relation_";
 
 /// The output name of the value of a scalar subquery in its virtual relation.
 pub const SUBQUERY_VALUE: &str = "MENURA_SUBQUERY_VALUE";
-
-/// A block ready to bind.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NestedBlock {
-    /// Its tree, without nesting: its visible columns, then its hidden ones.
-    pub tree: QueryTree,
-    /// The number of its visible columns.
-    pub visible: usize,
-    /// Its `HAVING` condition, over the output names of the tree (SQN-4.3).
-    pub having: Option<HavingFilter>,
-    /// The `LIMIT` of a nested query, which E4 applies after the order the tree states, with
-    /// the tie-breakers of SQN-4.7; the tree itself has no `LIMIT` then (SQN-2.7).
-    pub nested_limit: Option<QueryLimit>,
-    /// Whether the block is unaggregated: one row per row of its `FROM` (SQN-4.4).
-    pub unaggregated: bool,
-    /// Whether the block is `SELECT DISTINCT`: E4 keeps one row of each set of equal rows of
-    /// its visible columns, before its order and limit (SQN-5.4).
-    pub distinct: bool,
-    /// The virtual relations it reads, in query order.
-    pub relations: Vec<VirtualRelation>,
-    /// Its `SQN-3.3` explanation entries, in query order.
-    pub entries: Vec<ExplanationEntry>,
-}
-
-/// The `HAVING` condition of a block, whose references name output columns of its tree.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HavingFilter {
-    /// The condition.
-    pub predicate: Expression,
-    /// Where `HAVING` is written.
-    pub origin: QueryLocation,
-}
-
-/// A value query or a scalar subquery that a block reads as a dataset of its own.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VirtualRelation {
-    /// The name of the virtual dataset.
-    pub dataset: NormalizedName,
-    /// What the relation is.
-    pub kind: VirtualKind,
-    /// Its block.
-    pub block: NestedBlock,
-}
-
-impl VirtualRelation {
-    /// The name of each field of the virtual dataset, in output order: the upper-case mapping
-    /// of the output name of each visible column of its block (E0D-1.1).
-    #[must_use]
-    pub fn field_names(&self) -> Vec<NormalizedName> {
-        self.block
-            .tree
-            .columns()
-            .iter()
-            .take(self.block.visible)
-            .map(|column| {
-                let name = match column {
-                    OutputColumn::Dimension(dimension) => &dimension.output_name,
-                    OutputColumn::Metric(metric) => &metric.output_name,
-                };
-                NormalizedName::new(&normalize_unquoted_identifier(name.as_str()))
-            })
-            .collect()
-    }
-}
-
-/// What a virtual relation is, which names the subjects inside it (SQN-7.4).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum VirtualKind {
-    /// A reference to a value CTE, with the CTE name as written.
-    Cte(String),
-    /// A derived table, with its alias as written.
-    Derived(String),
-    /// A scalar subquery, numbered from 1 in text order in its block, with its correlation
-    /// keys as written (SQN-3.5).
-    Subquery {
-        /// Its number.
-        number: usize,
-        /// Its correlation keys.
-        keys: Vec<String>,
-    },
-}
-
-impl VirtualKind {
-    /// The prefix of the subjects inside the relation (SQN-7.4).
-    #[must_use]
-    pub fn path(&self) -> String {
-        match self {
-            Self::Cte(name) => format!("cte:{name}/"),
-            Self::Derived(alias) => format!("derived:{alias}/"),
-            Self::Subquery { number, .. } => format!("subquery:{number}/"),
-        }
-    }
-}
-
-/// A SQL-form query with nested queries, prepared for binding.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NestedQuery {
-    /// The block of each value CTE, in text order, bound once for its errors and its
-    /// authorization whether or not a query reads it (SQN-3.1, SQN-3.7).
-    pub ctes: Vec<NestedBlock>,
-    /// The top-level query.
-    pub top: NestedBlock,
-}
 
 /// Prepares `tree`, a SQL-form query, for binding against `model`, whose authorization index
 /// is `index`, for the user of `context`: every block becomes a tree without nesting
@@ -280,6 +186,7 @@ impl Preparer<'_> {
             NestedRelation::Derived(tree) => {
                 Ok((self.prepared(&tree)?, VirtualKind::Derived(exposed)))
             }
+            NestedRelation::SetOperation(operation) => self.set_operation(&operation),
             NestedRelation::Unknown(name) => Err(not_found(
                 &written_identifier(&name),
                 "dataset",
@@ -287,6 +194,30 @@ impl Preparer<'_> {
                 Vec::new(),
             )),
         }
+    }
+
+    /// The prepared left operand of `operation` and the kind of its virtual relation, which
+    /// holds its right operand.
+    ///
+    /// # Errors
+    ///
+    /// The errors of each operand, in text order; `EQRY-16` for an operand with a measure
+    /// column (SQN-3.4, SQN-5.3).
+    fn set_operation(
+        &mut self,
+        operation: &SetOperationQuery,
+    ) -> Result<(Prepared, VirtualKind), BindError> {
+        let left = self.prepared(&operation.left)?;
+        check_operand(&left, operation.operator)?;
+        let right = self.prepared(&operation.right)?;
+        check_operand(&right, operation.operator)?;
+        let kind = VirtualKind::SetOperation(Box::new(SetOperationRelation {
+            operator: operation.operator,
+            all: operation.all,
+            right: nested_block(right, true),
+            origin: operation.origin.clone(),
+        }));
+        Ok((left, kind))
     }
 
     /// A name for a new virtual dataset.
@@ -357,20 +288,39 @@ fn substituted_entry(exposed: &str) -> ExplanationEntry {
 
 /// `EQRY-16` for a measure column in the result of the top-level query (SQN-3.4).
 fn check_top_level(top: &Prepared) -> Result<(), BindError> {
-    if let Some(position) = top.measures.iter().position(|measure| *measure) {
-        let (name, origin) = match top.block.columns.get(position) {
-            Some(OutputColumn::Dimension(dimension)) => {
-                (dimension.output_name.as_str(), &dimension.origin)
-            }
-            Some(OutputColumn::Metric(metric)) => (metric.output_name.as_str(), &metric.origin),
-            None => ("", &top.block.relation.origin),
-        };
-        return Err(measure_not_carried(
+    match first_measure(top) {
+        Some((name, origin)) => Err(measure_not_carried(
             &format!("the measure column `{name}` in the result of the top-level query"),
             origin,
-        ));
+        )),
+        None => Ok(()),
     }
-    Ok(())
+}
+
+/// `EQRY-16` for a measure column of `operand`, an operand of `operator` (SQN-3.4, SQN-5.3).
+fn check_operand(operand: &Prepared, operator: SetOperator) -> Result<(), BindError> {
+    match first_measure(operand) {
+        Some((name, origin)) => Err(measure_not_carried(
+            &format!(
+                "the measure column `{name}` of an operand of {}",
+                operator.keyword()
+            ),
+            origin,
+        )),
+        None => Ok(()),
+    }
+}
+
+/// The output name and the location of the first measure column of `prepared`.
+fn first_measure(prepared: &Prepared) -> Option<(&str, &QueryLocation)> {
+    let position = prepared.measures.iter().position(|measure| *measure)?;
+    Some(match prepared.block.columns.get(position) {
+        Some(OutputColumn::Dimension(dimension)) => {
+            (dimension.output_name.as_str(), &dimension.origin)
+        }
+        Some(OutputColumn::Metric(metric)) => (metric.output_name.as_str(), &metric.origin),
+        None => ("", &prepared.block.relation.origin),
+    })
 }
 
 /// `EQRY-16` for `construct`, which cannot carry a measure (SQN-3.4).

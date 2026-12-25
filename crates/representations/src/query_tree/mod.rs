@@ -18,7 +18,8 @@ pub use elements::{
 pub use join_tree::{JoinSides, QueryUsing, QueryUsingName, join_order, paddable_relations};
 pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
 pub use nesting::{
-    Correlation, NestedRelation, QueryCte, QueryNesting, ScalarSubquery, SubqueryClause,
+    Correlation, NestedRelation, QueryCte, QueryNesting, ScalarSubquery, SetOperationQuery,
+    SubqueryClause,
 };
 pub use reference::{QueryReference, ReferencePart};
 

@@ -98,6 +98,15 @@ impl OrderEntry {
         }
     }
 
+    /// Whether it is a position or a bare name, the only items that can name an output of a
+    /// set operation (SQN-4.9).
+    pub(super) fn names_an_output(&self) -> bool {
+        match &self.target {
+            OrderTarget::Position(_) => true,
+            OrderTarget::Expression(expression) => bare_name(expression).is_some(),
+        }
+    }
+
     /// The offset of its first byte.
     pub(super) fn offset(&self) -> usize {
         self.offset

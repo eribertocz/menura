@@ -115,6 +115,11 @@ impl StructureReader<'_> {
                 Some("a scalar subquery with ORDER BY")
             } else if self.is_word(index, "LIMIT") {
                 Some("a scalar subquery with LIMIT")
+            } else if ["UNION", "INTERSECT", "EXCEPT"]
+                .iter()
+                .any(|word| self.is_word(index, word))
+            {
+                Some("a scalar subquery with a set operator")
             } else if self.is_word(index, "DISTINCT")
                 && index
                     .checked_sub(1)

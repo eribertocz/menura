@@ -55,15 +55,32 @@ pub(super) fn with_nested_inputs(
 
 /// The lineage of the nested query of `read`, its own nested queries included.
 fn nested_entries(handle: &Handle, read: &BlockRead) -> Result<Vec<Lineage>, InternalError> {
-    let applicable = ApplicableSets::of(&read.block.planned);
+    block_entries(handle, &read.block)
+}
+
+/// The lineage of `block`, its nested queries included; for a set operation, the column at
+/// each position reads the columns at that position in every operand (SQN-7.5).
+fn block_entries(handle: &Handle, block: &CompiledBlock) -> Result<Vec<Lineage>, InternalError> {
+    let mut operands = block.operands.iter();
+    if let Some(first) = operands.next() {
+        let mut entries = block_entries(handle, first)?;
+        for operand in operands {
+            let other = block_entries(handle, operand)?;
+            for (entry, added) in entries.iter_mut().zip(&other) {
+                merge(entry, added, handle.model());
+            }
+        }
+        return Ok(entries);
+    }
+    let applicable = ApplicableSets::of(&block.planned);
     let inputs = LineageInputs {
         model: handle.model(),
         catalog: handle.catalog_schema(),
         catalog_index: handle.catalog_index(),
         applicable: &applicable,
     };
-    let entries = lineage(&read.block.optimized, &read.block.bound, inputs)?;
-    with_nested_inputs(handle, &read.block, entries)
+    let entries = lineage(&block.optimized, &block.bound, inputs)?;
+    with_nested_inputs(handle, block, entries)
 }
 
 /// The datasets the `WHERE` of `bound` reads.
