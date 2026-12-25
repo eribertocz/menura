@@ -202,11 +202,11 @@ fn sqn_2_7_a_nested_limit_needs_an_order_by() {
 #[test]
 fn sqn_2_8_the_first_failing_block_in_text_order_is_reported() {
     let error = error(
-        "WITH t AS (SELECT region, SUM(amount) AS a FROM slice.sales) \
+        "WITH t AS (SELECT region, SUM(AGG(m)) AS a FROM slice.sales GROUP BY region) \
          SELECT AGG(m) FROM t",
     );
     assert!(
-        error.message.contains("aggregate function"),
+        error.message.contains("ordinary aggregate"),
         "{}",
         error.message
     );

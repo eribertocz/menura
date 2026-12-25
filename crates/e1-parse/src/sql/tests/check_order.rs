@@ -18,9 +18,9 @@ fn e1_4_11_reports_the_first_failure_in_order() {
         let error = error(sql);
         (error.code, error.message)
     };
-    let (code, message) = error("SELECT SUM(amount) AS a, AGG(m) FROM slice.sales");
+    let (code, message) = error("SELECT SUM(AGG(m)) AS a, AGG(m) FROM slice.sales");
     assert_eq!(code, ParseErrorCode::Eqry05, "{message}");
-    assert!(message.contains("aggregate function"), "{message}");
+    assert!(message.contains("ordinary aggregate"), "{message}");
     let (code, message) = error("SELECT region, AGG(m) FROM slice.sales GROUP BY 5");
     assert_eq!(code, ParseErrorCode::Eqry13, "{message}");
     let (code, message) = error("SELECT region, AGG(m) AS m FROM slice.sales WHERE AGG(m) > 1");
@@ -230,10 +230,8 @@ fn e1_4_5_an_over_deep_part_after_a_construct_outside_the_subset_is_eqry_05() {
 #[test]
 fn e1_4_11_a_window_function_after_a_construct_outside_the_subset_is_eqry_05() {
     for sql in [
-        "SELECT status, RANDOM() + SUM(1) OVER () AS t, AGG(m) AS m FROM slice.sales GROUP BY 1",
-        "SELECT status, RANDOM() + SUM(1) OVER () + 1 1 AS t, AGG(m) AS m FROM slice.sales \
-         GROUP BY 1",
         "SELECT AGG(m) AS m FROM slice.sales WHERE RANDOM() + SUM(1) OVER () > 1",
+        "SELECT status, AGG(m) AS m FROM slice.sales GROUP BY 1 ORDER BY RANDOM() + SUM(1) OVER ()",
     ] {
         let error = error(sql);
         assert_eq!(error.code, ParseErrorCode::Eqry05, "`{sql}`: {error}");
@@ -250,4 +248,13 @@ fn e1_4_11_a_window_function_after_a_construct_outside_the_subset_is_eqry_05() {
             error.message
         );
     }
+}
+
+#[test]
+fn sqn_2_8_a_window_function_is_checked_in_the_step_of_its_select_item() {
+    let error = error(
+        "SELECT status, RANDOM() + SUM(1) OVER () AS t, AGG(m) AS m FROM slice.sales GROUP BY 1",
+    );
+    assert_eq!(error.code, ParseErrorCode::E0f02, "{error}");
+    assert!(error.message.contains("RANDOM"), "{error}");
 }

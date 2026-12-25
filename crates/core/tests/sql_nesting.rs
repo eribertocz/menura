@@ -158,10 +158,14 @@ fn sqn_7_4_subjects_inside_nested_queries_carry_their_path() {
 }
 
 #[test]
-fn sqn_3_4_a_top_level_query_over_a_cte_without_agg_or_measure_column_stays_eqry_05() {
-    let error =
-        sqj("WITH staff AS (SELECT job, deptno FROM sqj.emp) SELECT job FROM staff").unwrap_err();
-    assert_eq!(error, "EQRY-05");
+fn sqn_4_4_a_top_level_query_over_a_value_cte_without_agg_returns_its_rows() {
+    let plan = sqj("WITH staff AS (SELECT job, deptno FROM sqj.emp) SELECT job FROM staff").unwrap();
+    let names: Vec<&str> = plan
+        .result_schema
+        .iter()
+        .map(|column| column.name.as_str())
+        .collect();
+    assert_eq!(names, ["job"]);
 }
 
 #[test]

@@ -7,6 +7,7 @@ mod joins;
 mod nesting;
 mod set_operations;
 mod subset;
+mod windows;
 
 use menura_representations::columns::OutputColumn;
 use menura_representations::query_tree::{QueryTree, ReferencePart};
