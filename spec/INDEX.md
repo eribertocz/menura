@@ -1704,4 +1704,4 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-nesting.md](stages/sql-nesting.md#L110) | 110 | rule | SQN-7.5 |
 | [stages/sql-nesting.md](stages/sql-nesting.md#L111) | 111 | rule | SQN-7.6 |
 | [stages/sql-nesting.md](stages/sql-nesting.md#L113) | 113 | section | SQN-8 Conformance cases |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L183) | 183 | section | SQN-9 Diagnostics |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L184) | 184 | section | SQN-9 Diagnostics |
