@@ -254,7 +254,7 @@ pub(super) fn run(plan: PlanNode) -> (PlanNode, Vec<RewriteRecord>) {
         evidence: Evidence::new(&model, None),
     };
     let mut records = Vec::new();
-    let plan = rewrite(plan, &context, &mut records);
+    let plan = rewrite(&plan, &context, &mut records).unwrap_or(plan);
     (plan, records)
 }
 

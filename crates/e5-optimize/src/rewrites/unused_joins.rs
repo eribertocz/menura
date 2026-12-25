@@ -20,14 +20,19 @@ use replace_input::replace_input;
 /// The joins under a `Snapshot` are not considered: the rows it reads besides its input are
 /// joined like its input (E4-7.5, E4-7.6), so they must keep the same columns.
 pub(super) fn rewrite(
-    plan: PlanNode,
+    plan: &PlanNode,
     _context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    if !has_join(&plan) {
-        return plan;
+) -> Option<PlanNode> {
+    if !has_join(plan) {
+        return None;
     }
-    visit(&plan, &PlanPath::default(), ColumnNames::new(), records)
+    Some(visit(
+        plan,
+        &PlanPath::default(),
+        ColumnNames::new(),
+        records,
+    ))
 }
 
 /// The rewrite of `node`, at `path` in the input plan, where `reads` are the columns its

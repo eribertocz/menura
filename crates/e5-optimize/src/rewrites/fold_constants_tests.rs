@@ -174,7 +174,7 @@ fn run(plan: &PlanNode) -> (PlanNode, Vec<RewriteRecord>) {
         evidence: Evidence::new(&model, None),
     };
     let mut records = Vec::new();
-    let plan = rewrite(plan.clone(), &context, &mut records);
+    let plan = rewrite(plan, &context, &mut records).unwrap_or_else(|| plan.clone());
     (plan, records)
 }
 

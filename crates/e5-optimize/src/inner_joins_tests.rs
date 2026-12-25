@@ -278,7 +278,7 @@ fn run(
         .iter()
         .filter(|(rule, _)| *rule == RewriteRule::InnerJoins)
         .fold(plan.clone(), |plan, (_, rewrite)| {
-            rewrite(plan, &context, &mut records)
+            rewrite(&plan, &context, &mut records).unwrap_or(plan)
         });
     (plan, records)
 }

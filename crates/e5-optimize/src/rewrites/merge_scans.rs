@@ -23,59 +23,61 @@ const NOT_IDENTICAL: &str = "no earlier branch is identical except for its compo
 /// for each branch of the `Stitch` after the first, whether it was merged into an earlier one.
 /// The `Stitch` is found below the `Project`, `Sort` and `Limit` nodes E4 puts above it.
 pub(super) fn rewrite(
-    plan: PlanNode,
+    plan: &PlanNode,
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    rewrite_at(plan, Vec::new(), context.model, records)
+) -> Option<PlanNode> {
+    rewrite_at(plan, &[], context.model, records)
 }
 
-/// Rewrites the plan rooted at `plan`, the node at `path` of the input plan.
+/// Rewrites the plan rooted at `plan`, the node at `path` of the input plan; `None` when no
+/// branch under it is merged.
 fn rewrite_at(
-    plan: PlanNode,
-    mut path: Vec<usize>,
+    plan: &PlanNode,
+    path: &[usize],
     model: &InternalModel,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    let schema = plan.schema().clone();
-    let origin = plan.origin().clone();
-    let operation = match plan.operation().clone() {
+) -> Option<PlanNode> {
+    match plan.operation() {
         Operation::Stitch {
             branches,
             keys,
             columns,
-        } => return merge_stitch(plan, branches, keys, columns, &path, model, records),
-        Operation::Project { input, expressions } => {
-            path.push(0);
-            Operation::Project {
-                input: Box::new(rewrite_at(*input, path, model, records)),
-                expressions,
-            }
-        }
-        Operation::Sort { input, items } => {
-            path.push(0);
-            Operation::Sort {
-                input: Box::new(rewrite_at(*input, path, model, records)),
-                items,
-            }
-        }
-        Operation::Limit { input, rows } => {
-            path.push(0);
-            Operation::Limit {
-                input: Box::new(rewrite_at(*input, path, model, records)),
-                rows,
-            }
-        }
+        } => merge_stitch(plan, branches, keys, columns, path, model, records),
         // The `Rank` of a query with `rankings` and its `Filter` sit above the result rows
         // (RNK-6.1); no rewrite changes them (RNK-6.4).
-        Operation::Lookup { .. } | Operation::Rank { .. } | Operation::Filter { .. } => {
-            return map_inputs(&plan, |position, input| {
-                rewrite_at(input.clone(), child(&path, position), model, records)
-            });
-        }
-        _ => return plan,
-    };
-    PlanNode::new(operation, schema, origin)
+        Operation::Project { .. }
+        | Operation::Sort { .. }
+        | Operation::Limit { .. }
+        | Operation::Lookup { .. }
+        | Operation::Rank { .. }
+        | Operation::Filter { .. } => rewrite_inputs(plan, path, model, records),
+        _ => None,
+    }
+}
+
+/// `plan`, the node at `path`, with each of its inputs rewritten; `None` when no input changes.
+fn rewrite_inputs(
+    plan: &PlanNode,
+    path: &[usize],
+    model: &InternalModel,
+    records: &mut Vec<RewriteRecord>,
+) -> Option<PlanNode> {
+    let mut rewritten: Vec<Option<PlanNode>> = plan
+        .inputs()
+        .into_iter()
+        .enumerate()
+        .map(|(position, input)| rewrite_at(input, &child(path, position), model, records))
+        .collect();
+    if rewritten.iter().all(Option::is_none) {
+        return None;
+    }
+    Some(map_inputs(plan, |position, input| {
+        rewritten
+            .get_mut(position)
+            .and_then(Option::take)
+            .unwrap_or_else(|| input.clone())
+    }))
 }
 
 /// `path` followed by `position`: the path of an input of the node at `path`.
@@ -86,48 +88,51 @@ fn child(path: &[usize], position: usize) -> Vec<usize> {
 }
 
 /// The `Stitch` node `stitch`, at `path`, with each branch merged into the first earlier
-/// branch identical to it (E5-3.4a); the merged branch alone when one branch remains.
+/// branch identical to it (E5-3.4a); the merged branch alone when one branch remains; `None`
+/// when no branch is merged.
 fn merge_stitch(
-    stitch: PlanNode,
-    branches: Vec<PlanNode>,
-    keys: Vec<ColumnName>,
-    columns: Vec<StitchColumn>,
+    stitch: &PlanNode,
+    branches: &[PlanNode],
+    keys: &[ColumnName],
+    columns: &[StitchColumn],
     path: &[usize],
     model: &InternalModel,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    let targets = merge_targets(&branches, path, model, records);
+) -> Option<PlanNode> {
+    let targets = merge_targets(branches, path, model, records);
+    if targets
+        .iter()
+        .enumerate()
+        .all(|(position, target)| position == *target)
+    {
+        return None;
+    }
     let mut merged: Vec<PlanNode> = Vec::new();
-    for (branch, target) in branches.into_iter().zip(&targets) {
+    for (branch, target) in branches.iter().zip(&targets) {
         match merged.get_mut(*target) {
-            Some(first) => *first = with_components_of(first, &branch, model),
-            None => merged.push(branch),
+            Some(first) => *first = with_components_of(first, branch, model),
+            None => merged.push(branch.clone()),
         }
     }
-    if merged.len() == targets.len() {
-        return stitch;
-    }
-    if merged.len() == 1
-        && let Some(only) = merged.pop()
-    {
-        return only;
+    if merged.len() == 1 {
+        return merged.pop();
     }
     let columns = columns
-        .into_iter()
+        .iter()
         .map(|column| StitchColumn {
             branch: targets.get(column.branch).copied().unwrap_or(column.branch),
-            ..column
+            ..column.clone()
         })
         .collect();
-    PlanNode::new(
+    Some(PlanNode::new(
         Operation::Stitch {
             branches: merged,
-            keys,
+            keys: keys.to_vec(),
             columns,
         },
         stitch.schema().clone(),
         stitch.origin().clone(),
-    )
+    ))
 }
 
 /// For each branch, the position in the merged `Stitch` of the branch it ends up in, and a

@@ -44,7 +44,7 @@ fn e5_2_1_without_a_catalog_state_the_summary_is_rejected_on_freshness() {
     let plan = by_region_and_month(visible_orders());
     let mut records = Vec::new();
     let rewritten = with_context(&model(), &query(), |context| {
-        rewrite(plan.clone(), context, &mut records)
+        rewrite(&plan, context, &mut records).unwrap_or_else(|| plan.clone())
     });
     assert_eq!(rewritten, plan);
     assert_eq!(
@@ -64,7 +64,7 @@ fn e5_4_an_ineligible_summary_is_recorded_with_its_failed_condition() {
     let plan = by_region_and_month(deduplicate(visible_orders()));
     let mut records = Vec::new();
     let rewritten = with_context(&model(), &query(), |context| {
-        rewrite(plan.clone(), context, &mut records)
+        rewrite(&plan, context, &mut records).unwrap_or_else(|| plan.clone())
     });
     assert_eq!(rewritten, plan);
     assert_eq!(

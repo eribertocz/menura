@@ -146,15 +146,19 @@ fn optimized(plan: &PlanNode, context: &RewriteContext<'_>, summaries: bool) -> 
     }
     let mut records = Vec::new();
     let mut explanation = Vec::new();
-    let plan = PIPELINE
+    // Each rewrite and the explanation of its records borrow its input plan: `None` stands for
+    // `plan` itself, so the plan is copied once at most, when no rewrite changes it.
+    let rewritten = PIPELINE
         .iter()
         .filter(|(rule, _)| summaries || *rule != RewriteRule::UseSummary)
-        .fold(plan.clone(), |plan, (_, rewrite)| {
+        .fold(None, |current: Option<PlanNode>, (_, rewrite)| {
+            let input = current.as_ref().unwrap_or(plan);
             let first = records.len();
-            let rewritten = rewrite(plan.clone(), context, &mut records);
-            explanation.extend(explanation::rewrite_entries(&records[first..], &plan));
-            rewritten
+            let output = rewrite(input, context, &mut records);
+            explanation.extend(explanation::rewrite_entries(&records[first..], input));
+            output.or(current)
         });
+    let plan = rewritten.unwrap_or_else(|| plan.clone());
     explanation.extend(explanation::authorized_executor_entries(&records));
     OptimizedPlan {
         plan,

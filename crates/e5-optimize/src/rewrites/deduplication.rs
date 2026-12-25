@@ -19,11 +19,11 @@ const NOT_A_BRANCH: &str =
 /// Adds one record per `Deduplicate` to `records`: applied, or rejected with the first join
 /// that has no evidence (E5-3.8).
 pub(super) fn rewrite(
-    plan: PlanNode,
+    plan: &PlanNode,
     context: &RewriteContext<'_>,
     records: &mut Vec<RewriteRecord>,
-) -> PlanNode {
-    rewrite_node(&plan, &mut Vec::new(), context, records).unwrap_or(plan)
+) -> Option<PlanNode> {
+    rewrite_node(plan, &mut Vec::new(), context, records)
 }
 
 /// The rewritten `node`, at `path` in the plan, or `None` when nothing under it changes.
