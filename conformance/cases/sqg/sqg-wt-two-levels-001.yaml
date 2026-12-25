@@ -1,0 +1,21 @@
+id: sqg-wt-two-levels-001
+rules: [SQG-9.3, SQG-9.5]
+asserts:
+  SQG-9.3: {checks: [rows], note: "the grouping output is 0 for (region, order_date), 1 for (region) and 3 for the empty set, after the metrics"}
+  SQG-9.5: {checks: [rows], note: "the month time grain applies to the finest set, and each subtotal is the sum over its own base rows"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region", "orders.order_date"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "month"}], "grouping_sets": {"sets": [["region", "order_date"], ["region"], []], "output": "level"}, "order_by": [{"output": "level", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}, {"output": "order_date", "direction": "asc", "nulls": "last"}]}}]
+expect:
+  outcome: "plan"
+  sql: "sqg-wt-two-levels-001.sql"
+  sql_clickhouse: "sqg-wt-two-levels-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-two-levels-001.csv"

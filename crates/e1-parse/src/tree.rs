@@ -15,14 +15,15 @@ use menura_representations::query_tree::{
 use menura_representations::time::QueryTime;
 
 use crate::error::{ParseError, ParseErrorCode};
+use crate::grouping_extension::{grouping_output, grouping_sets};
 use crate::pointer::{self, DIMENSIONS, METRICS};
 use crate::rankings::rankings;
 use crate::references::split_reference;
 
 /// Builds the tree of a wide-table query whose filters are already parsed, under the result
 /// binding `binding`, with the alias as written of each output column (QRY-8.3). Dimensions
-/// come before metrics, and the rank outputs of `rankings` follow them (E1-5 "Column order",
-/// RNK-3.5).
+/// come before metrics, the grouping output of `grouping_sets` follows the metrics (SQG-9.3),
+/// and the rank outputs of `rankings` follow them (E1-5 "Column order", RNK-3.5).
 pub(crate) fn wide_table_tree(
     query: &WideTableQuery,
     time: QueryTime,
@@ -30,20 +31,29 @@ pub(crate) fn wide_table_tree(
     binding: ResultBinding,
 ) -> Result<QueryTree, ParseError> {
     let extension = query.nonportable_extensions.iter().flatten().next();
-    let dimensions = query
+    let dimensions: Vec<QueryDimension> = query
         .dimensions
         .iter()
         .flatten()
         .enumerate()
         .map(|(index, item)| dimension(index, item))
         .collect::<Result<_, _>>()?;
-    let metrics = query
+    let mut metrics: Vec<QueryMetric> = query
         .metrics
         .iter()
         .flatten()
         .enumerate()
         .map(|(index, item)| metric(index, item))
         .collect::<Result<_, _>>()?;
+    if let Some(extension) = extension.and_then(|entry| entry.data.grouping_sets.as_ref()) {
+        let output = grouping_output(extension, dimensions.len()).ok_or_else(|| {
+            broken_invariant(
+                &pointer::extension_member(0, "grouping_sets"),
+                "a placeholder is a delimited name",
+            )
+        })?;
+        metrics.push(output);
+    }
     let mut parts = match extension {
         Some(extension) => extension_parts(&extension.data)?,
         None => QueryTreeParts::default(),
@@ -143,6 +153,7 @@ fn extension_parts(data: &CompilerExtension) -> Result<QueryTreeParts, ParseErro
         joins: Vec::new(),
         nesting: None,
         grouping: None,
+        grouping_extension: data.grouping_sets.as_ref().map(grouping_sets),
     })
 }
 

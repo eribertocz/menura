@@ -11,6 +11,7 @@ mod aliases;
 mod envelope;
 mod error;
 mod filters;
+mod grouping_extension;
 mod pointer;
 mod rankings;
 mod reference_time;

@@ -47,7 +47,8 @@ pub enum BindCode {
     /// dimension (QRY-4.1).
     TimeGrainNotDimension,
     /// `EQRY-10`: an `order_by` output, or a `partition_by` item or `order_by` output of a
-    /// `rankings` entry, that names no output (QRY-4.5, RNK-3.1).
+    /// `rankings` entry, that names no output (QRY-4.5, RNK-3.1); a name of a grouping set that
+    /// names no dimension output (SQG-9.2).
     UnknownOrderOutput,
     /// `EQRY-11`: a date range whose `from` is after its `to` (QRY-4.2).
     ReversedDateRange,
@@ -76,6 +77,9 @@ pub enum BindCode {
     /// `EQRY-05`: a `USING` name that two relations of one input of its join have as a field
     /// (row 3, SQJ-2.9, SQJ-2.15).
     AmbiguousUsingName,
+    /// `EQRY-05`: wide-table form, a name a grouping set lists twice, more than 64 grouping
+    /// sets, more than 31 dimension outputs, or `rankings` with `grouping_sets` (SQG-9.4).
+    InvalidGroupingSets,
 }
 
 impl BindCode {
@@ -111,7 +115,7 @@ impl BindCode {
             Self::InvalidRankReference => "EQRY-14",
             Self::JoinedMetricWithoutPlan => "EQRY-15",
             Self::MeasureNotCarried => "EQRY-16",
-            Self::OutsideSubset | Self::AmbiguousUsingName => "EQRY-05",
+            Self::OutsideSubset | Self::AmbiguousUsingName | Self::InvalidGroupingSets => "EQRY-05",
         }
     }
 }

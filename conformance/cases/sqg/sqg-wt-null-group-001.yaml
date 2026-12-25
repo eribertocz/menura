@@ -1,0 +1,20 @@
+id: sqg-wt-null-group-001
+rules: [SQG-9.3, SQG-9.8]
+asserts:
+  SQG-9.3: {checks: [rows], note: "the NULL year of the order without a date has grouping output 0, the grand total 1"}
+  SQG-9.8: {checks: [rows], note: "with limit, an order_by over the dimension and the grouping output is accepted"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["orders.order_date"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "time_grains": [{"dimension": "orders.order_date", "grain": "year"}], "grouping_sets": {"sets": [["order_date"], []], "output": "g"}, "order_by": [{"output": "order_date", "direction": "asc", "nulls": "last"}, {"output": "g", "direction": "asc", "nulls": "last"}], "limit": 10}}]
+expect:
+  outcome: "plan"
+  sql_clickhouse: "sqg-wt-null-group-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-null-group-001.csv"

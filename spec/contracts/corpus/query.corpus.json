@@ -796,6 +796,127 @@
           ]
         }
       ]
+    },
+    {
+      "name": "grouping sets with the grand total (SQG-9.1)",
+      "valid": true,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [
+              [
+                "region"
+              ],
+              []
+            ],
+            "output": "level"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty grouping sets list (SQG-9.1)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [],
+            "output": "level"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grouping sets without output (SQG-9.1)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [
+              [
+                "region"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "grouping sets with an empty output (SQG-9.1)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [
+              [
+                "region"
+              ]
+            ],
+            "output": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "grouping sets with unknown member (SQG-9.1)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [
+              [
+                "region"
+              ]
+            ],
+            "output": "level",
+            "rollup": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "grouping set that is not a list (SQG-9.1)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [
+              "region"
+            ],
+            "output": "level"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grouping set with an empty name (SQG-9.1)",
+      "valid": false,
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/query/nonportable_extensions/0/data/grouping_sets",
+          "value": {
+            "sets": [
+              [
+                ""
+              ]
+            ],
+            "output": "level"
+          }
+        }
+      ]
     }
   ]
 }

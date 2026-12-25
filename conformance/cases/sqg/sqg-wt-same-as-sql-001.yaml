@@ -1,0 +1,20 @@
+id: sqg-wt-same-as-sql-001
+rules: [SQG-9.6]
+asserts:
+  SQG-9.6: {checks: [rows], note: "the rows equal those of sqg-grouping-null-group-001, ROLLUP (e.mgr), the grouping output equal to its GROUPING (e.mgr)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["emp.mgr"]
+    metrics: [{"metric": "emp.emp_count", "alias": "n"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["mgr"], []], "output": "g"}, "order_by": [{"output": "mgr", "direction": "asc", "nulls": "last"}, {"output": "g", "direction": "asc", "nulls": "last"}], "limit": 20}}]
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql_clickhouse: "sqg-wt-same-as-sql-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-same-as-sql-001.csv"

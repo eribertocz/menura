@@ -3,6 +3,8 @@
 
 use menura_model::expression::{Expression, Identifier, IntegerLiteral, Literal, Reference};
 
+use crate::origin::QueryLocation;
+
 /// The most grouping sets a query may have (SQG-2.4).
 pub const MAXIMUM_GROUPING_SETS: usize = 64;
 
@@ -56,13 +58,34 @@ impl GroupingSet {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GroupingSets {
     sets: Vec<GroupingSet>,
+    extension_origin: Option<QueryLocation>,
 }
 
 impl GroupingSets {
-    /// The sets `sets`, in order; `None` when there is none.
+    /// The sets `sets` of a SQL-form `GROUP BY`, in order; `None` when there is none.
     #[must_use]
     pub fn new(sets: Vec<GroupingSet>) -> Option<Self> {
-        (!sets.is_empty()).then_some(Self { sets })
+        (!sets.is_empty()).then_some(Self {
+            sets,
+            extension_origin: None,
+        })
+    }
+
+    /// The sets `sets` of the wide-table extension `grouping_sets` written at `origin`, in
+    /// order (SQG-9.1); `None` when there is none.
+    #[must_use]
+    pub fn of_extension(sets: Vec<GroupingSet>, origin: QueryLocation) -> Option<Self> {
+        (!sets.is_empty()).then_some(Self {
+            sets,
+            extension_origin: Some(origin),
+        })
+    }
+
+    /// Wide-table form: where the extension `grouping_sets` is written (SQG-9.7); `None` for
+    /// the sets of a SQL-form `GROUP BY`.
+    #[must_use]
+    pub fn extension_origin(&self) -> Option<&QueryLocation> {
+        self.extension_origin.as_ref()
     }
 
     /// The sets, in order.
@@ -100,6 +123,20 @@ impl GroupingItem {
     #[must_use]
     pub fn new(expression: Expression, calls: Vec<Vec<usize>>) -> Self {
         Self { expression, calls }
+    }
+
+    /// The item that is one `GROUPING (…)` term alone over the output positions `arguments`,
+    /// in order: the grouping output of the wide-table form (SQG-9.3).
+    ///
+    /// ```
+    /// use menura_representations::grouping::GroupingItem;
+    /// let item = GroupingItem::lone_term(vec![0, 1]).unwrap();
+    /// assert!(item.is_lone_term());
+    /// assert_eq!(item.calls(), &[vec![0, 1]]);
+    /// ```
+    #[must_use]
+    pub fn lone_term(arguments: Vec<usize>) -> Option<Self> {
+        Self::placeholder(0).map(|expression| Self::new(expression, vec![arguments]))
     }
 
     /// The name of the placeholder of the `GROUPING (…)` term at `index`: a delimited name.

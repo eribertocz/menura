@@ -1,0 +1,25 @@
+id: sqg-wt-total-of-average-001
+rules: [SQG-9.5, SQG-9.1, SQG-9.9, QRY-4.7, SQG-9.10]
+asserts:
+  SQG-9.5: {checks: [rows], note: "the total row averages every employee's salary, not the department averages, and the count is over every row"}
+  SQG-9.1: {checks: [rows], note: "the sets (deptno) and the empty set give the department rows, then the grand total"}
+  SQG-9.9: {checks: [sql, sql_clickhouse], note: "the two sets lower to one Concatenate, generated as UNION ALL with the absent deptno as a typed NULL"}
+  QRY-4.7: {checks: [rows], note: "the grouping_sets extension returns subtotals of two levels in one request, each from base rows"}
+  SQG-9.10: {checks: [sql_clickhouse, rows], note: "a case SQG-9.10 lists, executed on DuckDB and generated for ClickHouse against its golden file"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["emp.deptno"]
+    metrics: [{"metric": "emp.average_sal", "alias": "average_sal"}, {"metric": "emp.emp_count", "alias": "n"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["deptno"], []], "output": "g"}, "order_by": [{"output": "deptno", "direction": "asc", "nulls": "last"}, {"output": "g", "direction": "asc", "nulls": "last"}]}}]
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-wt-total-of-average-001.sql"
+  sql_clickhouse: "sqg-wt-total-of-average-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-total-of-average-001.csv"

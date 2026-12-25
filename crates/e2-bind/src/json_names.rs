@@ -32,7 +32,8 @@ pub(crate) fn with_result_binding(
 }
 
 /// The name of each column of `columns`, in output order: its alias as written, when `tree`
-/// records one, and otherwise its `expression`.
+/// records one, and otherwise its `expression`; the grouping output keeps its name, without
+/// `expression` (SQG-9.3).
 fn json_names(
     tree: &QueryTree,
     model: &InternalModel,
@@ -42,6 +43,19 @@ fn json_names(
         .iter()
         .enumerate()
         .map(|(position, column)| {
+            if let OutputColumn::Metric(BoundMetric {
+                kind: BoundMetricKind::Grouping(_),
+                output_name,
+                ..
+            }) = column
+            {
+                // The grouping output of `grouping_sets` reads no entry of the model: it keeps
+                // its name as written and has no `expression`, as a rank column (SQG-9.3).
+                return Ok(ResultName {
+                    name: output_name.as_str().to_owned(),
+                    expression: None,
+                });
+            }
             let expression = expression(model, column)?;
             let name = tree
                 .alias(position)

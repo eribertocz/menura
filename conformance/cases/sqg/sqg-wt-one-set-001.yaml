@@ -1,0 +1,20 @@
+id: sqg-wt-one-set-001
+rules: [SQG-9.9]
+asserts:
+  SQG-9.9: {checks: [sql, rows], note: "one set has no Concatenate, no UNION ALL, and its grouping output is the constant 0"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region"]], "output": "g"}, "order_by": [{"output": "region", "direction": "asc", "nulls": "last"}]}}]
+expect:
+  outcome: "plan"
+  sql: "sqg-wt-one-set-001.sql"
+  sql_clickhouse: "sqg-wt-one-set-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-one-set-001.csv"
