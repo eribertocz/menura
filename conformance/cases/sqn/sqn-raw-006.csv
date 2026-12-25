@@ -1,0 +1,4 @@
+deptno,job,payroll,staff
+20,ANALYST,6000.00,2
+20,CLERK,1900.00,2
+30,SALESMAN,5600.00,4

@@ -1,0 +1,20 @@
+id: sqn-window-007
+rules: [SQN-6.1, SQN-6.2, SQN-4.9]
+asserts:
+  SQN-6.1: {checks: [rows], note: "MIN(sal) OVER (PARTITION BY deptno) is the lowest salary of each employee's department"}
+  SQN-6.2: {checks: [rows], note: "in an unaggregated block the item subtracts the window function from the field sal of the same row"}
+  SQN-4.9: {checks: [rows], note: "ORDER BY empno, which no item returns, sorts the rows of the block"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT ename, sal - MIN(sal) OVER (PARTITION BY deptno) AS above_lowest FROM sqj.emp ORDER BY empno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-window-007.sql"
+  sql_clickhouse: "sqn-window-007.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-window-007.csv"

@@ -1,0 +1,20 @@
+id: sqn-raw-006
+rules: [SQN-4.1, SQN-4.3, SQN-4.5]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) beside AGG(sum_sal), grouped by two entries"}
+  SQN-4.3: {checks: [rows], note: "HAVING reads the ordinary aggregate after the AGG and raw parts are joined: only groups of two or more employees stay"}
+  SQN-4.5: {checks: [sql, sql_clickhouse], note: "the raw part is joined to the AGG part on both GROUP BY entries, each matched with IS NOT DISTINCT FROM"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, job, AGG(sum_sal) AS payroll, COUNT(*) AS staff FROM sqj.emp GROUP BY deptno, job HAVING COUNT(*) > 1 ORDER BY deptno, job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-006.sql"
+  sql_clickhouse: "sqn-raw-006.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-006.csv"

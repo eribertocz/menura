@@ -1,0 +1,20 @@
+id: sqn-raw-010
+rules: [SQN-4.1, SQN-4.5, SQN-2.5]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) beside AGG(e.sum_sal) over the employees paid more than the average salary"}
+  SQN-4.5: {checks: [rows], note: "the AGG part and the raw part both read the rows that the WHERE subquery keeps"}
+  SQN-2.5: {checks: [rows], note: "the correlated subquery of the SELECT item counts every employee of the job, whatever the WHERE of the containing block"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, COUNT(*) AS above_average, AGG(e.sum_sal) AS payroll, (SELECT AGG(t.emp_count) FROM sqj.emp AS t WHERE t.job = e.job) AS staff FROM sqj.emp AS e WHERE e.sal > (SELECT AGG(average_sal) FROM sqj.emp) GROUP BY e.job ORDER BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-010.sql"
+  sql_clickhouse: "sqn-raw-010.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-010.csv"

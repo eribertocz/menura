@@ -1,0 +1,15 @@
+id: sqn-raw-007
+rules: [SQN-4.1]
+asserts:
+  SQN-4.1: {checks: [error], note: "the measure column sum_sal inside the ordinary aggregate SUM is E_METRIC_IN_DIMENSIONS (E2-5 row 4)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT job, SUM(sum_sal) AS s FROM sqj.emp GROUP BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "E_METRIC_IN_DIMENSIONS"
