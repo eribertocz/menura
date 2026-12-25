@@ -66,123 +66,125 @@ fn every_generate_error_displays_its_code_location_and_subject() {
     }
 }
 
+/// Every violation and its message.
+const VIOLATION_MESSAGES: [(InvariantViolation, &str); 28] = [
+    (
+        InvariantViolation::NodeOutsideSlice,
+        "a node the generator does not generate",
+    ),
+    (
+        InvariantViolation::ExpressionOutsideSlice,
+        "an expression construct the generator does not translate",
+    ),
+    (
+        InvariantViolation::UnknownDataset,
+        "a scan of a dataset the model does not have",
+    ),
+    (
+        InvariantViolation::UnknownRelation,
+        "a dataset source that names no relation of the catalog schema",
+    ),
+    (
+        InvariantViolation::MalformedSource,
+        "a dataset source that is neither a query nor a qualified name",
+    ),
+    (
+        InvariantViolation::UnknownField,
+        "a scan column that names no field of its dataset",
+    ),
+    (
+        InvariantViolation::FieldWithoutExpression,
+        "a field without an expression tree",
+    ),
+    (
+        InvariantViolation::QualifiedReference,
+        "a qualified reference in a plan expression",
+    ),
+    (
+        InvariantViolation::UnknownColumn,
+        "a reference to a column the input node does not produce",
+    ),
+    (
+        InvariantViolation::UntypedOperand,
+        "an operand without a type",
+    ),
+    (
+        InvariantViolation::UnsupportedType,
+        "a type without a name in the dialect",
+    ),
+    (
+        InvariantViolation::UndeclaredAttribute,
+        "a user attribute the model does not declare",
+    ),
+    (
+        InvariantViolation::MissingAttribute,
+        "a user attribute the security context does not provide",
+    ),
+    (
+        InvariantViolation::MisplacedListAttribute,
+        "a list attribute outside an IN list",
+    ),
+    (
+        InvariantViolation::MalformedFunctionCall,
+        "a function call whose arguments do not match its function",
+    ),
+    (
+        InvariantViolation::MissingReferenceTime,
+        "a current date or time in a query without a reference time",
+    ),
+    (
+        InvariantViolation::NonFiniteFloat,
+        "a float literal without a finite value",
+    ),
+    (
+        InvariantViolation::JoinWithoutKeys,
+        "a join without key pairs",
+    ),
+    (
+        InvariantViolation::IncompatibleJoinKeys,
+        "a join key pair without a common type",
+    ),
+    (
+        InvariantViolation::NonNullableJoinedColumn,
+        "a column of the right side of a left join marked as not nullable",
+    ),
+    (
+        InvariantViolation::AmbiguousColumn,
+        "a join column that both inputs produce",
+    ),
+    (
+        InvariantViolation::EmptyIdentity,
+        "a deduplication without identity columns",
+    ),
+    (
+        InvariantViolation::EmptyJoinCondition,
+        "a semi-join without key equalities",
+    ),
+    (
+        InvariantViolation::UnknownRelationship,
+        "a semi-join along a relationship the model does not have",
+    ),
+    (
+        InvariantViolation::UnknownBranch,
+        "a stitch column that names no branch of the node",
+    ),
+    (
+        InvariantViolation::SnapshotOutsideRule,
+        "a snapshot rule its over does not allow",
+    ),
+    (
+        InvariantViolation::ResultColumnMismatch,
+        "a final node whose columns do not match the output columns of the query",
+    ),
+    (
+        InvariantViolation::MalformedRecomposition,
+        "a recomposed component that does not match its recomposition",
+    ),
+];
+
 #[test]
 fn every_invariant_violation_displays_what_the_input_breaks() {
-    let cases = [
-        (
-            InvariantViolation::NodeOutsideSlice,
-            "a node the generator does not generate",
-        ),
-        (
-            InvariantViolation::ExpressionOutsideSlice,
-            "an expression construct the generator does not translate",
-        ),
-        (
-            InvariantViolation::UnknownDataset,
-            "a scan of a dataset the model does not have",
-        ),
-        (
-            InvariantViolation::UnknownRelation,
-            "a dataset source that names no relation of the catalog schema",
-        ),
-        (
-            InvariantViolation::MalformedSource,
-            "a dataset source that is neither a query nor a qualified name",
-        ),
-        (
-            InvariantViolation::UnknownField,
-            "a scan column that names no field of its dataset",
-        ),
-        (
-            InvariantViolation::FieldWithoutExpression,
-            "a field without an expression tree",
-        ),
-        (
-            InvariantViolation::QualifiedReference,
-            "a qualified reference in a plan expression",
-        ),
-        (
-            InvariantViolation::UnknownColumn,
-            "a reference to a column the input node does not produce",
-        ),
-        (
-            InvariantViolation::UntypedOperand,
-            "an operand without a type",
-        ),
-        (
-            InvariantViolation::UnsupportedType,
-            "a type without a name in the dialect",
-        ),
-        (
-            InvariantViolation::UndeclaredAttribute,
-            "a user attribute the model does not declare",
-        ),
-        (
-            InvariantViolation::MissingAttribute,
-            "a user attribute the security context does not provide",
-        ),
-        (
-            InvariantViolation::MisplacedListAttribute,
-            "a list attribute outside an IN list",
-        ),
-        (
-            InvariantViolation::MalformedFunctionCall,
-            "a function call whose arguments do not match its function",
-        ),
-        (
-            InvariantViolation::MissingReferenceTime,
-            "a current date or time in a query without a reference time",
-        ),
-        (
-            InvariantViolation::NonFiniteFloat,
-            "a float literal without a finite value",
-        ),
-        (
-            InvariantViolation::JoinWithoutKeys,
-            "a join without key pairs",
-        ),
-        (
-            InvariantViolation::IncompatibleJoinKeys,
-            "a join key pair without a common type",
-        ),
-        (
-            InvariantViolation::NonNullableJoinedColumn,
-            "a column of the right side of a left join marked as not nullable",
-        ),
-        (
-            InvariantViolation::AmbiguousColumn,
-            "a join column that both inputs produce",
-        ),
-        (
-            InvariantViolation::EmptyIdentity,
-            "a deduplication without identity columns",
-        ),
-        (
-            InvariantViolation::EmptyJoinCondition,
-            "a semi-join without key equalities",
-        ),
-        (
-            InvariantViolation::UnknownRelationship,
-            "a semi-join along a relationship the model does not have",
-        ),
-        (
-            InvariantViolation::UnknownBranch,
-            "a stitch column that names no branch of the node",
-        ),
-        (
-            InvariantViolation::SnapshotOutsideRule,
-            "a snapshot rule its over does not allow",
-        ),
-        (
-            InvariantViolation::ResultColumnMismatch,
-            "a final node whose columns do not match the output columns of the query",
-        ),
-        (
-            InvariantViolation::MalformedRecomposition,
-            "a recomposed component that does not match its recomposition",
-        ),
-    ];
-    for (violation, expected) in cases {
+    for (violation, expected) in VIOLATION_MESSAGES {
         let violation: &dyn std::error::Error = &violation;
         assert_eq!(violation.to_string(), expected);
     }
