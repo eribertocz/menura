@@ -11,7 +11,7 @@ use crate::sql::grouping::{CheckedItem, Items};
 use crate::sql::items::SelectItem;
 use crate::sql::position::{Failure, location, outside_subset};
 use crate::sql::qualified::check_qualified;
-use crate::sql::shape::{children, contents_reading};
+use crate::sql::shape::contents_reading;
 
 use super::walk::normalized;
 
@@ -221,7 +221,7 @@ fn visit_references(expression: &Expression, visit: &mut dyn FnMut(&Reference)) 
         visit(reference);
         return;
     }
-    for child in children(expression) {
+    for child in expression.children() {
         visit_references(child, visit);
     }
 }

@@ -1,7 +1,7 @@
 //! What an expression of the statement contains: field references, `AGG(…)` terms, and the
 //! constructs the SQL form does not accept (E1-4 "SELECT items", "WHERE", E1-4.8).
 
-use menura_model::expression::{AggregateCall, Expression, Reference};
+use menura_model::expression::{Expression, Reference};
 
 /// The kinds of term an expression contains, outside and inside its `AGG(…)` terms.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -54,7 +54,7 @@ pub(super) fn contents_reading(expression: &Expression, subqueries: Option<&str>
             Expression::MetricAggregate(_) => found.aggregated.metric = true,
             Expression::Aggregate { .. } => {
                 found.aggregated.raw = true;
-                for part in children(expression) {
+                for part in expression.children() {
                     let inner = contents_reading(part, subqueries);
                     let construct = if inner.aggregated.metric {
                         Some("AGG(…) inside an ordinary aggregate")
@@ -76,7 +76,7 @@ pub(super) fn contents_reading(expression: &Expression, subqueries: Option<&str>
             }
             _ => {}
         }
-        pending.extend(children(expression));
+        pending.extend(expression.children());
     }
     found
 }
@@ -102,74 +102,9 @@ pub(super) fn references(expression: &Expression) -> Vec<&Reference> {
         {
             found.push(reference);
         }
-        let mut next = children(expression);
+        let mut next = expression.children();
         next.reverse();
         pending.extend(next);
     }
     found
-}
-
-/// The direct subexpressions of `expression`.
-pub(super) fn children(expression: &Expression) -> Vec<&Expression> {
-    match expression {
-        Expression::Literal(_)
-        | Expression::Reference(_)
-        | Expression::MetricAggregate(_)
-        | Expression::UserAttribute(_)
-        | Expression::CurrentDate
-        | Expression::CurrentTime
-        | Expression::CurrentTimestamp => Vec::new(),
-        Expression::Unary { operand, .. }
-        | Expression::IsNull { operand, .. }
-        | Expression::Cast { operand, .. }
-        | Expression::Extract { operand, .. }
-        | Expression::DateTrunc { operand, .. } => vec![operand],
-        Expression::Binary { left, right, .. } | Expression::IsDistinctFrom { left, right, .. } => {
-            vec![left, right]
-        }
-        Expression::InList { operand, list, .. } => {
-            std::iter::once(operand.as_ref()).chain(list).collect()
-        }
-        Expression::Between {
-            operand, low, high, ..
-        } => vec![operand, low, high],
-        Expression::Like {
-            operand, pattern, ..
-        } => vec![operand, pattern],
-        Expression::Case {
-            operand,
-            branches,
-            otherwise,
-        } => operand
-            .as_deref()
-            .into_iter()
-            .chain(
-                branches
-                    .iter()
-                    .flat_map(|branch| [&branch.condition, &branch.result]),
-            )
-            .chain(otherwise.as_deref())
-            .collect(),
-        Expression::DateAdd {
-            amount, operand, ..
-        } => vec![amount, operand],
-        Expression::DateDiff { start, end, .. } => vec![start, end],
-        Expression::Function { arguments, .. } => arguments.iter().collect(),
-        Expression::Aggregate { call, filter } => aggregate_children(call)
-            .into_iter()
-            .chain(filter.as_deref())
-            .collect(),
-    }
-}
-
-fn aggregate_children(call: &AggregateCall) -> Vec<&Expression> {
-    match call {
-        AggregateCall::CountRows => Vec::new(),
-        AggregateCall::Simple { argument, .. } | AggregateCall::Distinct { argument, .. } => {
-            vec![argument]
-        }
-        AggregateCall::Percentile {
-            fraction, ordering, ..
-        } => vec![fraction, ordering],
-    }
 }

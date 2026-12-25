@@ -4,7 +4,7 @@
 
 use menura_model::expression::{AggregateCall, Expression, Reference};
 
-use crate::expression_tree::{aggregate_arguments, children, nodes};
+use crate::expression_tree::nodes;
 
 /// The aggregates and unaggregated references of one metric expression.
 #[derive(Debug, Default)]
@@ -42,7 +42,7 @@ fn collect<'tree>(expression: &'tree Expression, parts: &mut ExpressionParts<'tr
     match expression {
         Expression::Aggregate { call, filter } => {
             let mut argument_references = Vec::new();
-            for argument in aggregate_arguments(call) {
+            for argument in call.arguments() {
                 references(argument, &mut argument_references);
             }
             let mut filter_references = Vec::new();
@@ -58,7 +58,7 @@ fn collect<'tree>(expression: &'tree Expression, parts: &mut ExpressionParts<'tr
         }
         Expression::Reference(reference) => parts.unaggregated_references.push(reference),
         _ => {
-            for child in children(expression) {
+            for child in expression.children() {
                 collect(child, parts);
             }
         }

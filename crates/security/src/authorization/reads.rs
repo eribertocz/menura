@@ -12,7 +12,6 @@ use menura_representations::bound_query::MetricPath;
 
 use crate::restrictions::RestrictionInput;
 use crate::role::Role;
-use crate::walk::children;
 
 /// A source column of a dataset: the dataset, and the column name after the upper-case mapping
 /// of E0D-1.1, which identifies one column of the catalog relation (E0D-1.5).
@@ -353,7 +352,7 @@ fn references(expression: &Expression) -> Vec<&Reference> {
 /// Every node of an expression, in written order: each node before its subexpressions.
 fn nodes(expression: &Expression) -> Vec<&Expression> {
     let mut found = vec![expression];
-    for child in children(expression) {
+    for child in expression.children() {
         found.extend(nodes(child));
     }
     found

@@ -15,7 +15,7 @@ use menura_model::internal_model::{FieldPath, InternalModel, ValueType};
 use menura_representations::bound_query::{BoundDateRange, BoundFilter, BoundQuery};
 use menura_representations::origin::QueryLocation;
 
-use crate::lineage::references::{normalized_name, operands, references};
+use crate::lineage::references::{normalized_name, references};
 
 /// What one side of a comparison of the query-filter predicate reads in the plan.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -124,7 +124,7 @@ fn comparisons(expression: &Expression) -> Vec<&Expression> {
         if is_comparison(current) {
             found.push(current);
         }
-        pending.extend(operands(current).into_iter().rev());
+        pending.extend(current.children_outside_aggregates().into_iter().rev());
     }
     found
 }
@@ -315,7 +315,10 @@ fn written_field(field: &FieldPath) -> String {
 /// Whether `expression` reads `USER_ATTRIBUTE` anywhere.
 fn uses_attribute(expression: &Expression) -> bool {
     matches!(expression, Expression::UserAttribute(_))
-        || operands(expression).into_iter().any(uses_attribute)
+        || expression
+            .children_outside_aggregates()
+            .into_iter()
+            .any(uses_attribute)
 }
 
 /// The term operator of a binary `operator`, when it is one of `=` to `>=` (PLN-9.3).

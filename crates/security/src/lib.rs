@@ -22,7 +22,6 @@ mod protection;
 mod restrictions;
 mod role;
 mod row_filter;
-mod walk;
 
 pub use access::{AccessMode, DatasetAccess, FieldRestriction};
 pub use attribute_type::{AttributeType, ScalarType};

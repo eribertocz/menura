@@ -239,57 +239,10 @@ fn replace_placeholders(
             *node = value;
             continue;
         }
-        pending.extend(children_mut(node));
-    }
-}
-
-/// The direct subexpressions of `expression` that a grouping item may hold (SQG-3.2).
-fn children_mut(expression: &mut Expression) -> Vec<&mut Expression> {
-    match expression {
-        Expression::Unary { operand, .. }
-        | Expression::IsNull { operand, .. }
-        | Expression::Cast { operand, .. }
-        | Expression::Extract { operand, .. }
-        | Expression::DateTrunc { operand, .. } => vec![operand.as_mut()],
-        Expression::Binary { left, right, .. } | Expression::IsDistinctFrom { left, right, .. } => {
-            vec![left.as_mut(), right.as_mut()]
+        // A grouping item holds no aggregate (SQG-3.2): nothing inside one is replaced.
+        if !matches!(node, Expression::Aggregate { .. }) {
+            pending.extend(node.children_mut());
         }
-        Expression::InList { operand, list, .. } => std::iter::once(operand.as_mut())
-            .chain(list.iter_mut())
-            .collect(),
-        Expression::Between {
-            operand, low, high, ..
-        } => vec![operand.as_mut(), low.as_mut(), high.as_mut()],
-        Expression::Like {
-            operand, pattern, ..
-        } => vec![operand.as_mut(), pattern.as_mut()],
-        Expression::Case {
-            operand,
-            branches,
-            otherwise,
-        } => operand
-            .as_deref_mut()
-            .into_iter()
-            .chain(
-                branches
-                    .iter_mut()
-                    .flat_map(|branch| [&mut branch.condition, &mut branch.result]),
-            )
-            .chain(otherwise.as_deref_mut())
-            .collect(),
-        Expression::DateAdd {
-            amount, operand, ..
-        } => vec![amount.as_mut(), operand.as_mut()],
-        Expression::DateDiff { start, end, .. } => vec![start.as_mut(), end.as_mut()],
-        Expression::Function { arguments, .. } => arguments.iter_mut().collect(),
-        Expression::Literal(_)
-        | Expression::Reference(_)
-        | Expression::MetricAggregate(_)
-        | Expression::UserAttribute(_)
-        | Expression::CurrentDate
-        | Expression::CurrentTime
-        | Expression::CurrentTimestamp
-        | Expression::Aggregate { .. } => Vec::new(),
     }
 }
 
