@@ -6,6 +6,7 @@ use menura_representations::logical_plan::{WindowFrame, WindowFunction};
 use menura_representations::query_tree::{QueryTree, QueryWindow};
 
 use super::{assert_eqry_05, error, tree};
+use crate::error::ParseErrorCode;
 
 /// The window functions of the block `tree`, in text order.
 fn windows(tree: &QueryTree) -> &[QueryWindow] {
@@ -211,4 +212,55 @@ fn sqn_6_4_a_window_order_without_nulls_sorts_null_as_the_largest_value() {
             (Direction::Desc, NullsOrder::Last),
         ]
     );
+}
+
+#[test]
+fn sqn_6_1_forms_around_a_window_call_are_eqry_05() {
+    for item in [
+        "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount) OVER ()",
+        "SUM(amount) OVER named_window",
+        "SUM(amount) OVER (PARTITION BY (SELECT AGG(m) AS m FROM slice.sales))",
+        "SUM(amount) OVER (PARTITION BY SUM(amount) OVER () ORDER BY region)",
+        "SUM(amount) OVER (ORDER BY region PARTITION BY channel)",
+    ] {
+        assert_eqry_05(&format!("SELECT region, {item} AS w FROM slice.sales"));
+    }
+}
+
+#[test]
+fn sqn_6_1_an_expression_of_a_window_function_keeps_its_wide_table_code() {
+    for item in [
+        "SUM(RANDOM()) OVER ()",
+        "SUM(amount) OVER (PARTITION BY RANDOM())",
+    ] {
+        let error = error(&format!("SELECT region, {item} AS w FROM slice.sales"));
+        assert_eq!(error.code, ParseErrorCode::E0f02, "{item}: {error}");
+    }
+}
+
+#[test]
+fn sqn_6_1_a_window_function_over_a_join_reads_qualified_references() {
+    let joined = "FROM slice.sales AS s JOIN slice.targets AS t ON s.region = t.region";
+    let tree = tree(&format!(
+        "SELECT s.region, RANK() OVER (PARTITION BY t.region ORDER BY s.amount) AS r {joined}"
+    ));
+    assert_eq!(windows(&tree).len(), 1);
+    let error = error(&format!(
+        "SELECT s.region, RANK() OVER (ORDER BY amount) AS r {joined}"
+    ));
+    assert!(
+        error.message.contains("unqualified reference `amount`"),
+        "{error}"
+    );
+}
+
+#[test]
+fn sqn_6_4_an_explicit_asc_sorts_ascending_with_null_last() {
+    let window = window_of("SUM(amount) OVER (ORDER BY region ASC)");
+    let placements: Vec<(Direction, NullsOrder)> = window
+        .order
+        .iter()
+        .map(|order| (order.direction, order.nulls))
+        .collect();
+    assert_eq!(placements, [(Direction::Asc, NullsOrder::Last)]);
 }

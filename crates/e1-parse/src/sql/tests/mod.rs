@@ -5,6 +5,7 @@ mod grouping;
 mod join_trees;
 mod joins;
 mod nesting;
+mod plain_blocks;
 mod set_operations;
 mod subset;
 mod windows;

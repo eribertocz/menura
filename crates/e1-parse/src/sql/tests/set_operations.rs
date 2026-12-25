@@ -78,3 +78,16 @@ fn sqn_2_5_a_scalar_subquery_with_a_set_operator_is_rejected() {
          SELECT AGG(sale_count) AS n FROM slice.sales) AS s FROM slice.targets",
     );
 }
+
+#[test]
+fn sqn_5_1_an_operand_with_limit_outside_parentheses_or_a_missing_operand_is_eqry_05() {
+    for sql in [
+        "SELECT region FROM slice.sales LIMIT 3 UNION SELECT region FROM slice.targets",
+        "SELECT region FROM slice.sales UNION",
+        "SELECT region FROM slice.sales UNION ALL UNION SELECT region FROM slice.targets",
+    ] {
+        let error = error(sql);
+        assert!(error.message.contains("does not parse"), "{error}");
+        assert_eqry_05(sql);
+    }
+}

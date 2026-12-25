@@ -153,3 +153,23 @@ fn qry_3_1_one_metric_without_dimensions_is_accepted() {
     document["query"] = json!({ "metrics": ["revenue"] });
     assert_eq!(accepted(&document).tree.columns().metrics().count(), 1);
 }
+
+#[test]
+fn e0f_9_4_within_not_followed_by_group_is_not_the_within_group_form() {
+    for (filter, code) in [
+        (
+            "PERCENTILE_CONT(0.5) WITHIN (ORDER BY orders.amount) > 1",
+            ParseErrorCode::E0f02,
+        ),
+        (
+            "NOSUCH(orders.amount) WITHIN orders.amount > 1",
+            ParseErrorCode::E0f02,
+        ),
+        (
+            "MEDIAN(orders.amount) WITHIN orders.amount > 1",
+            ParseErrorCode::E0f01,
+        ),
+    ] {
+        assert_rejected(&with_filter(filter), code, "/query/filter");
+    }
+}
