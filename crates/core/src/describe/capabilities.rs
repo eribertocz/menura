@@ -3,8 +3,8 @@
 
 use menura_contracts::types::audit_record::OssieFormat;
 use menura_contracts::types::capabilities::{
-    Capabilities, CapabilityLimits, CompilerFunction, OssieSupport, QueryFormName,
-    SupportedContract, SupportedExtension,
+    Capabilities, CapabilitiesMembers, CapabilityLimits, CompilerFunction, OssieSupport,
+    QueryFormName, SupportedContract, SupportedExtension,
 };
 use menura_contracts::{ContractKind, ContractVersion, compare_names};
 
@@ -13,11 +13,7 @@ use crate::dialect_name::dialect_names;
 use crate::producer::{OSSIE_NORMATIVE, OSSIE_TRACKED_COMMIT, producer};
 
 /// The roadmap row whose slice the release compiles (7.1, VS-3).
-const SLICE_VERSION: ContractVersion = ContractVersion {
-    major: 1,
-    minor: 1,
-    patch: 0,
-};
+const SLICE_VERSION: ContractVersion = ContractVersion::new(1, 1, 0);
 
 /// The extension keys whose elements the slice compiles, each in data version 1, `id` and
 /// `business` included although they change no compilation result (DSC-4.2).
@@ -49,23 +45,20 @@ const MAX_DECIMAL_PRECISION: u64 = 38;
 ///
 /// An [`InternalError`] when the workspace version is not `MAJOR.MINOR.PATCH`.
 pub(super) fn capabilities() -> Result<Capabilities, InternalError> {
-    Ok(Capabilities {
+    Ok(Capabilities::from(CapabilitiesMembers {
         compiler_version: producer()?.compiler_version,
         slice_version: SLICE_VERSION,
-        ossie: OssieSupport {
-            normative: OSSIE_NORMATIVE.to_owned(),
-            tracked_commit: OSSIE_TRACKED_COMMIT.to_owned(),
-            formats: vec![OssieFormat::Development, OssieFormat::Release],
-        },
+        ossie: OssieSupport::new(
+            OSSIE_NORMATIVE,
+            OSSIE_TRACKED_COMMIT,
+            vec![OssieFormat::Development, OssieFormat::Release],
+        ),
         contracts: contracts(),
         dialects: dialect_names().map(str::to_owned).collect(),
         query_forms: vec![QueryFormName::Sql, QueryFormName::WideTable],
         extensions: EXTENSIONS
             .iter()
-            .map(|key| SupportedExtension {
-                key: (*key).to_owned(),
-                versions: vec![1],
-            })
+            .map(|key| SupportedExtension::new((*key).to_owned(), vec![1]))
             .collect(),
         functions: vec![
             CompilerFunction::Compile,
@@ -79,11 +72,8 @@ pub(super) fn capabilities() -> Result<Capabilities, InternalError> {
             CompilerFunction::Validate,
             CompilerFunction::WithState,
         ],
-        limits: CapabilityLimits {
-            max_identifier_length: MAX_IDENTIFIER_LENGTH,
-            max_decimal_precision: MAX_DECIMAL_PRECISION,
-        },
-    })
+        limits: CapabilityLimits::new(MAX_IDENTIFIER_LENGTH, MAX_DECIMAL_PRECISION),
+    }))
 }
 
 /// Every public contract the release reads or writes, with the latest version it implements,
@@ -103,10 +93,7 @@ fn contracts() -> Vec<SupportedContract> {
 }
 
 fn supported(contract: &str, schema: ContractKind) -> SupportedContract {
-    SupportedContract {
-        contract: contract.to_owned(),
-        version: schema.latest_version(),
-    }
+    SupportedContract::new(contract, schema.latest_version())
 }
 
 #[cfg(test)]

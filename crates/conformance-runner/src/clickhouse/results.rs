@@ -100,14 +100,13 @@ mod tests {
     use super::*;
 
     fn column(logical_type: LogicalType) -> ResultColumn {
-        ResultColumn {
-            name: "c".to_owned(),
-            role: ColumnRole::Dimension,
+        ResultColumn::new(
+            "c",
+            ColumnRole::Dimension,
             logical_type,
-            physical_type: String::new(),
-            nullable: true,
-            expression: None,
-        }
+            String::new(),
+            true,
+        )
     }
 
     #[test]

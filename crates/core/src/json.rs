@@ -13,6 +13,7 @@ use crate::ordered_text::pretty_text;
 
 /// An output document could not be written as JSON.
 #[derive(Debug)]
+#[non_exhaustive]
 pub struct OutputError(serde_json::Error);
 
 impl fmt::Display for OutputError {

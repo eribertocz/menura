@@ -13,7 +13,11 @@ mod clauses;
 mod expression;
 mod first_pass;
 mod from;
+mod group_elements;
 mod grouping;
+mod grouping_calls;
+mod grouping_items;
+mod grouping_sets;
 mod items;
 mod lexer;
 mod nesting;
@@ -43,7 +47,9 @@ use expression::{SqlExpression, comparison_key};
 use first_pass::WrittenQuery;
 use first_pass::{ReadBlock, read_block};
 use from::{WrittenFrom, WrittenJoin};
-use grouping::{CheckedItem, Grouping, check_grouping};
+use group_elements::Grouping;
+use grouping::{CheckedItem, check_grouping};
+use grouping_items::grouping_calls_of_items;
 use items::{SelectItem, comparison_name, item_kind};
 use lexer::Token;
 use ordering::limit;
@@ -116,9 +122,12 @@ fn checked_tree(
         Some(filter) => nesting::where_filter(sql, filter, joined.is_some(), &own, context)?,
         None => (None, Vec::new()),
     };
-    if aggregated {
-        check_grouping(sql, &written.grouping, &items, &key)?;
-    }
+    let grouping = if aggregated {
+        check_grouping(sql, &written.grouping, &items, &key)?.into_tree_sets(&items)
+    } else {
+        None
+    };
+    let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
     let grouped = nesting::GroupedKeys::of(&items, qualifiers.clone());
     let having = written
         .having
@@ -136,11 +145,12 @@ fn checked_tree(
         order,
         limit,
         joins,
+        grouping,
         ..QueryTreeParts::default()
     };
     let tree = QueryTree::in_select_order(
         written.from.relation,
-        tree::columns(sql, &items)?,
+        tree::columns(sql, &items, calls)?,
         time,
         parts,
     );
@@ -286,6 +296,9 @@ fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
     let condition = match &join.condition {
         Some(condition) => {
             let tree = condition.tree()?;
+            if !condition.grouping_calls.is_empty() {
+                return Err(outside_subset(sql, condition.start, "GROUPING (…) in ON"));
+            }
             let found = contents(tree);
             if found.metric_aggregate {
                 return Err(outside_subset(sql, condition.start, "AGG(…) in ON"));

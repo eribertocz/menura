@@ -124,14 +124,7 @@ mod tests {
     use super::*;
 
     fn column(name: &str, logical_type: LogicalType) -> ResultColumn {
-        ResultColumn {
-            name: name.to_owned(),
-            role: ColumnRole::Metric,
-            logical_type,
-            physical_type: String::new(),
-            nullable: true,
-            expression: None,
-        }
+        ResultColumn::new(name, ColumnRole::Metric, logical_type, String::new(), true)
     }
 
     fn schema() -> Vec<ResultColumn> {

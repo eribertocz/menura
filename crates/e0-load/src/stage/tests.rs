@@ -65,13 +65,7 @@ fn edited(edits: &[(&str, &str)]) -> String {
 }
 
 fn options() -> LoadOptions {
-    LoadOptions {
-        grant_authenticated_to_all: false,
-        ossie_format: OssieFormat::Release,
-        namespace: "menura".to_owned(),
-        model_name: None,
-        data_source: None,
-    }
+    LoadOptions::new(false, OssieFormat::Release, "menura")
 }
 
 fn load(model: &str) -> Result<InternalModel, LoadRejection> {

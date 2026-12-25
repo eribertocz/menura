@@ -67,6 +67,6 @@ pub(crate) const DEVELOPMENT_SCHEMA_TEXT: &str =
 pub(crate) fn schema_text(format: OssieFormat) -> &'static str {
     match format {
         OssieFormat::Release => OFFICIAL_SCHEMA_TEXT,
-        OssieFormat::Development => DEVELOPMENT_SCHEMA_TEXT,
+        OssieFormat::Development | _ => DEVELOPMENT_SCHEMA_TEXT,
     }
 }

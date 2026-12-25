@@ -22,16 +22,15 @@ impl Stop {
     pub(crate) fn into_diagnostic(self) -> Diagnostic {
         match self {
             Self::Error(diagnostic) => diagnostic,
-            Self::Internal(error) => Diagnostic {
-                code: "E_INTERNAL".to_owned(),
-                message: format!(
+            Self::Internal(error) => Diagnostic::new(
+                "E_INTERNAL",
+                format!(
                     "internal error of the compiler in stage {}: {}; report it with the inputs \
                      that produced it",
                     error.stage, error.message
                 ),
-                location: None,
-                alternatives: None,
-            },
+                None,
+            ),
         }
     }
 }
@@ -91,17 +90,11 @@ pub(crate) fn query_not_utf8() -> Stop {
 }
 
 fn not_utf8(code: &str, document: InputDocument, name: &str) -> Stop {
-    Diagnostic {
-        code: code.to_owned(),
-        message: format!("the {name} is not valid UTF-8, so it is not JSON; write it as UTF-8"),
-        location: Some(DiagnosticLocation {
-            document,
-            pointer: String::new(),
-            line: None,
-            column: None,
-        }),
-        alternatives: None,
-    }
+    Diagnostic::new(
+        code,
+        format!("the {name} is not valid UTF-8, so it is not JSON; write it as UTF-8"),
+        Some(DiagnosticLocation::new(document, String::new())),
+    )
     .into()
 }
 

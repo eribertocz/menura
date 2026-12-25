@@ -190,6 +190,7 @@ impl fmt::Display for ContractKind {
 /// A contract version, `MAJOR.MINOR.PATCH` (semantic versioning), serialized as that string.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
+#[non_exhaustive]
 pub struct ContractVersion {
     /// Incompatible changes.
     pub major: u64,
@@ -200,6 +201,22 @@ pub struct ContractVersion {
 }
 
 impl ContractVersion {
+    /// Builds a version from its three numbers.
+    ///
+    /// ```
+    /// use menura_contracts::ContractVersion;
+    ///
+    /// assert_eq!(ContractVersion::new(1, 2, 3).to_string(), "1.2.3");
+    /// ```
+    #[must_use]
+    pub const fn new(major: u64, minor: u64, patch: u64) -> Self {
+        Self {
+            major,
+            minor,
+            patch,
+        }
+    }
+
     /// Parses `MAJOR.MINOR.PATCH` with no leading zeros. Returns `None` for any other text.
     ///
     /// ```

@@ -11,10 +11,12 @@ use menura_representations::bound_query::{
 pub(super) fn authorization_entries(decisions: &[AuthorizationDecision]) -> Vec<AuditEntry> {
     decisions
         .iter()
-        .map(|decision| AuditEntry {
-            object: object(&decision.object),
-            decision: decision.access,
-            rule: rule(&decision.rule),
+        .map(|decision| {
+            AuditEntry::new(
+                object(&decision.object),
+                decision.access,
+                rule(&decision.rule),
+            )
         })
         .collect()
 }

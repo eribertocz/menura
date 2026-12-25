@@ -5,6 +5,7 @@ use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::{Expression, Identifier, Reference};
 
 use crate::sql::expression::SqlExpression;
+use crate::sql::grouping_calls::GroupingCalls;
 use crate::sql::items::SelectItem;
 
 /// One relation of `FROM`, as `*` reads it: its exposed name as written and, for a derived
@@ -56,6 +57,7 @@ fn column_item(star: &SqlExpression, relation: &Identifier, column: &Identifier)
             text: format!("{}.{}", relation.text(), column.text()),
             literal_offsets: Vec::new(),
             long_reference: None,
+            grouping_calls: GroupingCalls::default(),
         },
         alias: None,
         star: None,

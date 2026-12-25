@@ -92,13 +92,7 @@ pub struct LoadedModel {
 /// use menura_contracts::types::audit_record::{LoadOptions, OssieFormat};
 /// use menura_e0_load::load_model;
 ///
-/// let options = LoadOptions {
-///     grant_authenticated_to_all: false,
-///     ossie_format: OssieFormat::Release,
-///     namespace: "menura".to_owned(),
-///     model_name: None,
-///     data_source: None,
-/// };
+/// let options = LoadOptions::new(false, OssieFormat::Release, "menura");
 /// let rejection = load_model(b"version: \"0.1.1\"", b"{}", &options).unwrap_err();
 /// assert_eq!(rejection.errors[0].code, "ECAT-02");
 /// ```

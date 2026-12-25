@@ -8,6 +8,7 @@ pub mod catalog_index;
 mod catalog_index_tests;
 pub mod check_shapes;
 pub mod columns;
+pub mod grouping;
 pub mod logical_plan;
 pub mod names;
 pub mod origin;

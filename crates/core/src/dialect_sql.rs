@@ -96,7 +96,7 @@ pub(crate) enum CheckShape<'plan> {
 fn generator(dialect: Dialect) -> &'static dyn menura_generator::Dialect {
     match dialect {
         Dialect::Duckdb => &DuckDb,
-        Dialect::Clickhouse => &ClickHouse,
+        Dialect::Clickhouse | _ => &ClickHouse,
     }
 }
 

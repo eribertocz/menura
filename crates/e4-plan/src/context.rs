@@ -71,6 +71,7 @@ impl ContextQuery {
             joins: self.query.joins().cloned(),
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
+            grouping: None,
         };
         self.query = BoundQuery::new(
             self.query.columns().clone(),
@@ -273,6 +274,6 @@ fn grain_name(grain: Grain) -> &'static str {
         Grain::Week => "week",
         Grain::Month => "month",
         Grain::Quarter => "quarter",
-        Grain::Year => "year",
+        Grain::Year | _ => "year",
     }
 }

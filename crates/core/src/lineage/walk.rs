@@ -60,6 +60,7 @@ impl Sources<'_> {
                 keys,
                 columns,
             } => Ok(stitch(self.branches(branches)?, keys, columns)),
+            Operation::Concatenate { inputs } => Ok(concatenate(node, self.branches(inputs)?)),
             Operation::Lookup { .. } => self.lookup(node),
             Operation::Population { .. } | Operation::Snapshot { .. } => self.semi_additive(node),
             Operation::Periods { .. } => Ok(reads_nothing(node)),
@@ -309,6 +310,32 @@ fn lookup(result: NodeLineage, value: NodeLineage, columns: &[LookupColumn]) -> 
             .insert(column.name.as_str().to_owned(), provenance);
     }
     lineage.branches.extend(value.branches);
+    lineage
+}
+
+/// `Concatenate(inputs)`: each column is the union of the column at the same position in every
+/// input, and the branches of each input follow those of the inputs before it (SQG-6.3,
+/// PLN-4.8).
+fn concatenate(node: &PlanNode, inputs: Vec<NodeLineage>) -> NodeLineage {
+    let mut lineage = NodeLineage::default();
+    for input in inputs {
+        let input = with_branches(input);
+        let offset = lineage.branches.len();
+        for column in node.schema().columns() {
+            let mut provenance = input.provenance_of([column.name.as_str()]);
+            provenance.branches = provenance
+                .branches
+                .iter()
+                .map(|branch| branch + offset)
+                .collect();
+            lineage
+                .columns
+                .entry(column.name.as_str().to_owned())
+                .or_default()
+                .absorb(&provenance);
+        }
+        lineage.branches.extend(input.branches);
+    }
     lineage
 }
 

@@ -169,6 +169,9 @@ impl<'input> StepWriter<'input> {
             )),
             Operation::SemiJoin { .. } => Ok((self.semi_join(node)?, "semijoin")),
             Operation::Stitch { .. } => Ok((self.stitch_node(node)?, "stitch")),
+            Operation::Concatenate { inputs } => {
+                Ok((self.concatenate(node, inputs)?, "concatenate"))
+            }
             Operation::Lookup { .. } => Ok((self.lookup_node(node)?, "lookup")),
             Operation::ToDate { .. } => Ok((self.repeat_to_date(node)?, "todate")),
             Operation::Window { .. } => Ok((self.repeat_window(node)?, "window")),

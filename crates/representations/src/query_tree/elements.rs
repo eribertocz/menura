@@ -5,6 +5,7 @@ use menura_contracts::types::query::{DateBounds, Direction, NullsOrder, RankMeth
 use menura_model::expression::{Expression, Identifier};
 
 use super::reference::QueryReference;
+use crate::grouping::GroupingItem;
 use crate::names::OutputName;
 use crate::origin::QueryLocation;
 
@@ -79,6 +80,19 @@ pub enum QueryMetricKind {
     Reference(QueryReference),
     /// An inline expression over metrics.
     Inline(Expression),
+    /// SQL form: a grouping item, an expression over `GROUPING (…)` terms (SQG-3.2).
+    Grouping(GroupingItem),
+}
+
+impl QueryMetricKind {
+    /// The grouping item of a metric that is one (SQG-3.2).
+    #[must_use]
+    pub fn grouping_item(&self) -> Option<&GroupingItem> {
+        match self {
+            Self::Grouping(item) => Some(item),
+            Self::Reference(_) | Self::Inline(_) => None,
+        }
+    }
 }
 
 /// A filter: a parsed expression, assigned to its datasets in E2.

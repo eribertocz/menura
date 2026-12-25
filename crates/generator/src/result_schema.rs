@@ -41,16 +41,18 @@ pub(crate) fn result_schema(
         .zip(roles)
         .zip(names)
         .map(|((column, role), name)| {
-            Ok(ResultColumn {
-                name: name.name,
+            let physical_type = dialect
+                .column_type_name(&column.logical_type, column.nullable)
+                .ok_or_else(|| error(InvariantViolation::UnsupportedType))?;
+            let mut result_column = ResultColumn::new(
+                name.name,
                 role,
-                logical_type: column.logical_type.clone(),
-                physical_type: dialect
-                    .column_type_name(&column.logical_type, column.nullable)
-                    .ok_or_else(|| error(InvariantViolation::UnsupportedType))?,
-                nullable: column.nullable,
-                expression: name.expression,
-            })
+                column.logical_type.clone(),
+                physical_type,
+                column.nullable,
+            );
+            result_column.expression = name.expression;
+            Ok(result_column)
         })
         .collect()
 }

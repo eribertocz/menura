@@ -111,6 +111,6 @@ fn rank(grain: Grain) -> u8 {
         Grain::Week => 1,
         Grain::Month => 2,
         Grain::Quarter => 3,
-        Grain::Year => 4,
+        Grain::Year | _ => 4,
     }
 }

@@ -38,10 +38,8 @@ fn compiled(
     ossie_format: OssieFormat,
     sql: &str,
 ) -> Result<CompiledPlanDocument, String> {
-    let options = LoadOptions {
-        ossie_format,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = ossie_format;
     let handle = load(model, catalog, None, &options).map_err(|error| format!("{error:?}"))?;
     let query = serde_json::json!({
         "contract": "menura.query",
@@ -56,6 +54,7 @@ fn compiled(
             .errors
             .first()
             .map_or_else(String::new, |diagnostic| diagnostic.code.clone())),
+        other => Err(format!("an unexpected result: {other:?}")),
     }
 }
 

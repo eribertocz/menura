@@ -1,0 +1,19 @@
+id: sqg-cross-product-001
+rules: [SQG-2.3, SQG-6.1]
+asserts:
+  SQG-2.3: {checks: [rows], note: "GROUP BY a, ROLLUP (b, c) has the sets (a, b, c), (a, b) and (a)"}
+  SQG-6.1: {checks: [rows], note: "result columns keep the SELECT order"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, e.job, e.ename, AGG(e.sum_sal) AS sal FROM sqj.emp AS e WHERE e.deptno = 20 GROUP BY e.deptno, ROLLUP (e.job, e.ename) ORDER BY e.deptno, e.job NULLS LAST, e.ename NULLS LAST"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-cross-product-001.sql"
+  sql_clickhouse: "sqg-cross-product-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-cross-product-001.csv"

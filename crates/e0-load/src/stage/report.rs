@@ -47,16 +47,15 @@ impl Report {
     /// Adds the error of a model document that cannot be read (E0.a). The data tree does not
     /// exist, so the error is located by line and column at the empty pointer.
     pub(super) fn add_read_error(&mut self, error: &ReadError) {
-        self.errors.push(Diagnostic {
-            code: error.code.as_str().to_owned(),
-            message: error.message.clone(),
-            location: Some(model_location(
+        self.errors.push(Diagnostic::new(
+            error.code.as_str().to_owned(),
+            error.message.clone(),
+            Some(model_location(
                 "",
                 error.location.line,
                 error.location.column,
             )),
-            alternatives: None,
-        });
+        ));
     }
 
     /// Adds the findings of one substage, in document order then by code, and returns whether
@@ -77,16 +76,15 @@ impl Report {
             location,
             message,
         } = finding;
-        let diagnostic = Diagnostic {
-            code: code.to_owned(),
-            message: message.clone(),
-            location: Some(model_location(
+        let diagnostic = Diagnostic::new(
+            code,
+            message.clone(),
+            Some(model_location(
                 pointer.as_str(),
                 location.line,
                 location.column,
             )),
-            alternatives: None,
-        };
+        );
         if rejects {
             self.errors.push(diagnostic);
             return;
@@ -126,10 +124,10 @@ impl Report {
 
 /// A location in the model document.
 pub(super) fn model_location(pointer: &str, line: usize, column: usize) -> DiagnosticLocation {
-    DiagnosticLocation {
-        document: InputDocument::Model,
-        pointer: pointer.to_owned(),
-        line: u64::try_from(line).ok(),
-        column: u64::try_from(column).ok(),
-    }
+    DiagnosticLocation::with_position(
+        InputDocument::Model,
+        pointer,
+        u64::try_from(line).ok(),
+        u64::try_from(column).ok(),
+    )
 }

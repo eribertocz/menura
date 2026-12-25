@@ -71,10 +71,8 @@ fn mig_3_1_every_model_is_covered_and_model_name_is_ignored() {
         .split_once("  - name: shop\n")
         .map(|(_, model)| format!("  - name: other\n{model}"))
         .unwrap();
-    let options = LoadOptions {
-        model_name: Some("absent".to_owned()),
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.model_name = Some("absent".to_owned());
     let report = report(&format!("{one}{second}"), &options);
     assert_eq!(
         pointers(&report),
@@ -119,10 +117,8 @@ fn mig_3_2a_the_release_format_replaces_only_the_namespace_token() {
 #[test]
 fn mig_3_2a_the_development_format_points_at_the_namespace_member() {
     let model = "version: 0.3.0.dev0\nname: shop\ndatasets:\n  - name: orders\n    source: shop.orders\n    nonportable_extensions:\n      - vendor_name: COMMON\n        data: {namespace: semantic_compiler, version: 1}\n";
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     let report = report(model, &options);
     assert_eq!(
         pointers(&report),
@@ -136,10 +132,8 @@ fn mig_3_2a_the_development_format_points_at_the_namespace_member() {
 
 #[test]
 fn mig_3_2a_the_configured_namespace_is_written() {
-    let options = LoadOptions {
-        namespace: "acme".to_owned(),
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.namespace = "acme".to_owned();
     let report = report(&release(FORMER), &options);
     assert_eq!(report.changes[0].to, "acme");
     assert_eq!(
@@ -150,10 +144,8 @@ fn mig_3_2a_the_configured_namespace_is_written() {
 
 #[test]
 fn mig_3_2a_with_the_former_namespace_configured_nothing_is_rewritten() {
-    let options = LoadOptions {
-        namespace: "semantic_compiler".to_owned(),
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.namespace = "semantic_compiler".to_owned();
     assert!(report(&release(FORMER), &options).changes.is_empty());
 }
 
@@ -260,10 +252,9 @@ fn development(data: &str) -> String {
 }
 
 fn development_options() -> LoadOptions {
-    LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    }
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
+    options
 }
 
 #[test]
@@ -301,11 +292,12 @@ fn mig_3_3_the_report_text_keeps_the_member_order_of_the_model() {
     assert!(text.find("\"pointer\"").unwrap() < text.find("\"rule\"").unwrap());
 }
 
-/// The rule ID of a rewrite; adding a rewrite to the contract breaks this match until the test
-/// below lists it.
+/// The rule ID of a rewrite; a rewrite added to the contract fails this function until it is
+/// listed here and in the test below (the enum is `#[non_exhaustive]`, CON-6.6a).
 fn rule_id(rule: MigrationRule) -> &'static str {
     match rule {
         MigrationRule::FormerNamespace => "MIG-3.2a",
+        other => panic!("a rewrite this test does not list: {other:?}"),
     }
 }
 

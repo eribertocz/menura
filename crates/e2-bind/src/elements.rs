@@ -5,6 +5,7 @@
 use menura_model::expression::{Expression, Reference};
 use menura_representations::bound_query::BoundPath;
 use menura_representations::columns::OutputColumn;
+use menura_representations::grouping::GroupingItem;
 use menura_representations::names::OutputName;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
@@ -57,6 +58,8 @@ pub(crate) struct ResolvedColumn<'tree> {
     pub(crate) reads: Vec<ResolvedRead>,
     pub(crate) output_name: &'tree OutputName,
     pub(crate) origin: &'tree QueryLocation,
+    /// SQL form: the grouping item of a metric column that is one (SQG-3.2).
+    pub(crate) grouping: Option<&'tree GroupingItem>,
 }
 
 /// A filter whose references are resolved and authorized, in written order.
@@ -187,6 +190,7 @@ fn resolve_dimension<'tree>(
         reads,
         output_name: &dimension.output_name,
         origin: &dimension.origin,
+        grouping: None,
     })
 }
 
@@ -210,6 +214,9 @@ fn resolve_metric<'tree>(
             Some(expression),
             expression_reads(expression, scope, &metric.origin, resolver)?,
         ),
+        // A grouping item names no field and no metric: E1 resolved its arguments to keys
+        // (SQG-3.1).
+        QueryMetricKind::Grouping(_) => (None, Vec::new()),
     };
     Ok(ResolvedColumn {
         role: ColumnRole::Metric,
@@ -217,6 +224,7 @@ fn resolve_metric<'tree>(
         reads,
         output_name: &metric.output_name,
         origin: &metric.origin,
+        grouping: metric.kind.grouping_item(),
     })
 }
 

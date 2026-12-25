@@ -75,6 +75,7 @@ fn every_element() -> QueryTreeParts {
         rankings: Vec::new(),
         joins: Vec::new(),
         nesting: None,
+        grouping: None,
     }
 }
 

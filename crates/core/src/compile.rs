@@ -11,7 +11,6 @@ use menura_contracts::types::compiled_plan::{
 };
 use menura_e1_parse::{ParseWarning, ParsedQuery, parse_query_with_binding};
 use menura_e2_bind::{authorization_decisions, bind};
-use menura_e5_optimize::optimize;
 use menura_model::explanation::ExplanationEntry;
 use menura_representations::bound_query::{AuthorizationDecision, BoundQuery};
 use menura_representations::query_tree::QueryTree;
@@ -26,12 +25,12 @@ use crate::lineage::{ApplicableSets, LineageInputs, row_policies};
 use crate::nested::{compile_nested, is_nested};
 use crate::passed_document::PassedDocument;
 use crate::plan_document::{PlanOutputs, plan_document};
-use crate::planning::logical_plan;
-use crate::policy_check::checked_generation;
+use crate::planned_query::planned_query;
 use crate::stop::{Stop, bind_stop, context_not_utf8, query_not_utf8};
 
 /// What `compile` returns: a compiled plan or a compile error (PLN-1, PLN-5).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum CompileResult {
     /// The compiled plan (PLN-1).
     Plan(Box<CompiledPlanDocument>),
@@ -42,6 +41,7 @@ pub enum CompileResult {
 /// What one call of `compile` returns: the compiled plan or the compile error, and, with
 /// `audit: true`, the audit record of the same compilation (architecture section 3.5, VS-1e).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Compilation {
     /// The compiled plan or the compile error; the same with `audit: true` as with
     /// `audit: false` (VS-1e).
@@ -117,7 +117,8 @@ pub(crate) struct Trace {
 ///     "time_zone": "UTC", "query": {"dimensions": ["orders.region"]}}"#;
 /// let context = br#"{"contract": "menura.security_context", "contract_version": "1.1.0",
 ///     "subject": "user-1", "roles": ["admin"], "attributes": {}}"#;
-/// let options = CompileOptions { audit: true, ..CompileOptions::default() };
+/// let mut options = CompileOptions::default();
+/// options.audit = true;
 /// let compilation = compile(&handle, query, context, &options);
 /// let CompileResult::Plan(plan) = compilation.result else {
 ///     panic!("the query compiles");
@@ -289,19 +290,11 @@ fn compile_stages(
     }
     let model = handle.model();
     let bound = bind_tree(&parsed.tree, handle, context, options, trace)?;
-    let planned = logical_plan(handle, &bound, context, trace)?;
-    let applicable = ApplicableSets::of(&planned);
-    let optimized = optimize(
-        &planned,
-        &bound,
-        model,
-        handle.catalog_schema(),
-        handle.catalog_state(),
-    );
-    trace.entries.extend_from_slice(optimized.explanation());
-    let plan = optimized.plan();
+    let planned = planned_query(handle, &bound, context, trace)?;
+    let applicable = ApplicableSets::of(planned.planned());
+    let plan = planned.optimized();
     let sources = QuerySources::of(handle);
-    let generated = checked_generation(&planned, &optimized, model, || {
+    let generated = planned.checked(model, || {
         query_sql(options.dialect, plan, sources, &bound, context)
     })?;
     let lineage_inputs = LineageInputs {

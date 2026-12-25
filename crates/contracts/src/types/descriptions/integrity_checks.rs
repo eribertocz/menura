@@ -8,6 +8,7 @@ use crate::types::common::{Dialect, Grain, LogicalType, Parameter};
 
 /// The `contract` value `menura.integrity_checks`, or its former name (CON-0.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum IntegrityChecksContract {
     /// The name the compiler writes (CON-0.5).
     #[serde(rename = "menura.integrity_checks")]
@@ -72,6 +73,7 @@ impl From<IntegrityChecksMembers> for IntegrityChecksDocument {
 /// Kind of integrity check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum CheckKind {
     /// Relationship key uniqueness.
     KeyUniqueness,
@@ -90,6 +92,7 @@ pub enum CheckKind {
 /// One integrity check (CHK-2).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct IntegrityCheck {
     /// `<kind>:<target>`.
     pub check_id: String,
@@ -122,6 +125,7 @@ pub struct IntegrityCheck {
 /// The build query of a summary (CHK-5.4).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct BuildQuery {
     /// Read-only query in the dialect.
     pub sql: String,
@@ -134,6 +138,7 @@ pub struct BuildQuery {
 /// A positional parameter of a check or build query (CHK-7.1).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum CheckParameter {
     /// A value the compiler fixed; the pipeline binds it unchanged.
     Fixed(Parameter),
@@ -144,6 +149,7 @@ pub enum CheckParameter {
 /// A parameter slot the pipeline fills at run time (CHK-7.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct BoundParameter {
     /// Position, from 1 (`$1`).
     pub position: u64,
@@ -154,9 +160,18 @@ pub struct BoundParameter {
 }
 
 /// The logical type `{"kind": "text"}`, the only type of a parameter slot (CHK-7.2).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "LogicalType", into = "LogicalType")]
+#[non_exhaustive]
 pub struct TextLogicalType;
+
+impl TextLogicalType {
+    /// The logical type `{"kind": "text"}`.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self
+    }
+}
 
 impl TryFrom<LogicalType> for TextLogicalType {
     type Error = String;
@@ -178,6 +193,7 @@ impl From<TextLogicalType> for LogicalType {
 /// What the pipeline binds to a parameter slot (CHK-7.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Binding {
     /// An IANA time-zone name (CHK-7.3).
     TimeZone,

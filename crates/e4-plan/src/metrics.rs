@@ -120,6 +120,7 @@ fn planned_metric<'input>(
                 Some(model_metric(path, model).ok_or(InvariantViolation::UnknownMetric)?),
             ),
             BoundMetricKind::Inline(formula) => (JoinedMetric::Inline(formula), None),
+            BoundMetricKind::Grouping(_) => return Err(InvariantViolation::UnknownMetric),
         };
         return Ok(PlannedMetric {
             bound,
@@ -138,6 +139,9 @@ fn planned_metric<'input>(
             model: None,
             expanded: expand_inline(formula, position, model, site)?,
         }),
+        // A grouping item never reaches E4's metrics: the query of each grouping set has none
+        // (SQG-1.2).
+        BoundMetricKind::Grouping(_) => Err(InvariantViolation::UnknownMetric),
     }
 }
 

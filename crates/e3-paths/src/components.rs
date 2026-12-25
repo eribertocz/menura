@@ -24,6 +24,9 @@ pub(crate) fn components<'model>(
     let expanded = match &metric.kind {
         BoundMetricKind::Reference(path) => base_components(path, model),
         BoundMetricKind::Inline(formula) => inline_components(formula, model),
+        // A grouping item reads no input and never reaches E3: the query of each grouping set
+        // has none (SQG-1.2), so it has no component.
+        BoundMetricKind::Grouping(_) => Ok(Vec::new()),
     };
     let found = expanded.map_err(|failure| match failure {
         ExpansionFailure::UnknownMetric => {

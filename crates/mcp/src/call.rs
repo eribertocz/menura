@@ -2,11 +2,11 @@
 //! documents of the members instead of files (ARC-6.1, ARC-6.8).
 
 use menura_core::{
-    Argument, CommandName, CompileErrorDocument, CompileRequest, CompileResult, DescribeResult,
-    Dialect, Handle, LoadOptions, OutputError, UsageError, audit_record_json, compile_request,
-    dependencies, dependencies_json, describe, description_json, diff, diff_json, document_json,
-    explain_request, integrity_checks, integrity_checks_json, load, migrate, migration_report_json,
-    parse_compile_request, parse_dialect, parse_load_options, plan_json, validate,
+    Argument, CompileErrorDocument, CompileRequest, CompileResult, Dialect, Handle, LoadOptions,
+    OutputError, UsageError, UsageReason, audit_record_json, compile_request, dependencies,
+    dependencies_json, describe, diff, diff_json, document_json, explain_request, integrity_checks,
+    integrity_checks_json, load, migrate, migration_report_json, parse_compile_request,
+    parse_dialect, parse_load_options, validate,
 };
 
 use crate::arguments::ToolCall;
@@ -48,15 +48,26 @@ impl From<OutputError> for CallFailure {
 ///
 /// [`CallFailure`] when an option or the dialect is refused, or a document cannot be written.
 pub(crate) fn run_call(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
-    match call.command {
-        CommandName::Validate => run_validate(call),
-        CommandName::Compile => run_compile(call),
-        CommandName::Explain => run_explain(call),
-        CommandName::Describe => run_describe(call),
-        CommandName::IntegrityChecks => run_integrity_checks(call),
-        CommandName::Dependencies => run_dependencies(call),
-        CommandName::Migrate => run_migrate(call),
-        CommandName::Diff => run_diff(call),
+    run_named(call.command.name(), call)
+}
+
+/// Runs `call` as the tool whose name is `name` (`CommandName::name`). A name this server has
+/// no tool for is refused as an unknown tool, so that a command added to `core` is never run as
+/// another one (CON-6.6a).
+fn run_named(name: &str, call: &ToolCall) -> Result<ToolOutput, CallFailure> {
+    match name {
+        "validate" => run_validate(call),
+        "compile" => run_compile(call),
+        "explain" => run_explain(call),
+        "describe" => run_describe(call),
+        "integrity_checks" => run_integrity_checks(call),
+        "dependencies" => run_dependencies(call),
+        "migrate" => run_migrate(call),
+        "diff" => run_diff(call),
+        _ => Err(CallFailure::Usage(UsageError::new(
+            None,
+            UsageReason::UnknownCommand(name.to_owned()),
+        ))),
     }
 }
 
@@ -147,7 +158,7 @@ fn run_compile(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         call.required(Argument::SecurityContext)?,
         &request,
     );
-    let mut output = compile_output(compilation.result)?;
+    let mut output = compile_output(&compilation.result)?;
     if let Some(record) = &compilation.audit {
         output.texts.push(audit_record_json(record)?);
     }
@@ -160,7 +171,7 @@ fn run_explain(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         Ok(handle) => handle,
         Err(error) => return failure(&error),
     };
-    compile_output(explain_request(
+    compile_output(&explain_request(
         &handle,
         call.required(Argument::Query)?,
         call.required(Argument::SecurityContext)?,
@@ -168,11 +179,11 @@ fn run_explain(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
     ))
 }
 
-fn compile_output(result: CompileResult) -> Result<ToolOutput, CallFailure> {
-    match result {
-        CompileResult::Plan(plan) => Ok(success(plan_json(&plan)?)),
-        CompileResult::Error(error) => failure(&error),
-    }
+fn compile_output(result: &CompileResult) -> Result<ToolOutput, CallFailure> {
+    Ok(ToolOutput {
+        texts: vec![result.json()?],
+        is_error: result.is_error(),
+    })
 }
 
 fn run_describe(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
@@ -180,10 +191,11 @@ fn run_describe(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
         Ok(handle) => handle,
         Err(error) => return failure(&error),
     };
-    match describe(&handle, call.required(Argument::SecurityContext)?) {
-        DescribeResult::Description(document) => Ok(success(description_json(&document)?)),
-        DescribeResult::Error(error) => failure(&error),
-    }
+    let result = describe(&handle, call.required(Argument::SecurityContext)?);
+    Ok(ToolOutput {
+        texts: vec![result.json()?],
+        is_error: result.is_error(),
+    })
 }
 
 fn run_integrity_checks(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
@@ -245,5 +257,43 @@ fn run_diff(call: &ToolCall) -> Result<ToolOutput, CallFailure> {
     match dependencies(&old).and_then(|old| dependencies(&new).and_then(|new| diff(&old, &new))) {
         Ok(document) => Ok(success(diff_json(&document)?)),
         Err(error) => failure(&error),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use menura_core::CommandName;
+    use serde_json::json;
+
+    use super::*;
+    use crate::arguments::parse_call;
+
+    /// The reason `name` refuses the call of `migrate` without a model text: a tool with that name
+    /// reads the model and refuses it, an unknown tool refuses the name.
+    fn refusal(name: &str) -> Option<UsageReason> {
+        let call = parse_call("migrate", Some(&json!({"model": ""}))).unwrap();
+        match run_named(name, &call) {
+            Err(CallFailure::Usage(error)) => Some(error.reason),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn con_6_6a_every_command_of_core_has_a_tool() {
+        for command in CommandName::ALL {
+            assert_ne!(
+                refusal(command.name()),
+                Some(UsageReason::UnknownCommand(command.name().to_owned())),
+                "{command:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn con_6_6a_a_tool_this_server_does_not_know_is_refused() {
+        assert_eq!(
+            refusal("run"),
+            Some(UsageReason::UnknownCommand("run".to_owned()))
+        );
     }
 }

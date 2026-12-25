@@ -19,10 +19,8 @@ const CONTEXT: &str =
     include_str!("../../../conformance/models/qry-result-bindings/contexts/analyst.json");
 
 fn handle() -> Handle {
-    let options = LoadOptions {
-        ossie_format: OssieFormat::Development,
-        ..LoadOptions::default()
-    };
+    let mut options = LoadOptions::default();
+    options.ossie_format = OssieFormat::Development;
     handle_with(MODEL, CATALOG_SCHEMA, None, &options)
 }
 
@@ -34,10 +32,8 @@ fn wide_table(query: &Value) -> String {
 }
 
 fn compiled(query: &str, binding: ResultBinding, dialect: Dialect) -> CompileResult {
-    let options = CompileOptions {
-        dialect,
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.dialect = dialect;
     let request = CompileRequest::new(options, binding);
     compile_request(&handle(), query.as_bytes(), CONTEXT.as_bytes(), &request).result
 }

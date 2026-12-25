@@ -8,6 +8,7 @@ use crate::hash::Sha256Hash;
 
 /// The `contract` value `menura.catalog_schema`, or its former name (CON-0.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum CatalogSchemaContract {
     /// The name the compiler writes (CON-0.5).
     #[serde(rename = "menura.catalog_schema")]
@@ -72,6 +73,7 @@ impl From<CatalogSchemaMembers> for CatalogSchemaDocument {
 /// The database engine, never interpreted (CAT-4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Engine {
     /// Engine name.
     pub name: String,
@@ -82,6 +84,7 @@ pub struct Engine {
 /// One relation of the catalog schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct RelationSchema {
     /// Identical to the `source` of the Apache Ossie dataset it describes.
     pub source: String,
@@ -92,6 +95,7 @@ pub struct RelationSchema {
 /// One column of a relation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Column {
     /// Column name, as the catalog spells it.
     pub name: String,
@@ -105,6 +109,7 @@ pub struct Column {
 
 /// The `contract` value `menura.catalog_state`, or its former name (CON-0.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum CatalogStateContract {
     /// The name the compiler writes (CON-0.5).
     #[serde(rename = "menura.catalog_state")]
@@ -176,6 +181,7 @@ impl From<CatalogStateMembers> for CatalogStateDocument {
 /// The state of one relation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "RelationStateMembers", into = "RelationStateMembers")]
+#[non_exhaustive]
 pub struct RelationState {
     /// The relation, as in the schema document.
     pub source: String,
@@ -187,6 +193,7 @@ pub struct RelationState {
 
 /// How the data of a relation is versioned (CAT-5).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RelationData {
     /// A relation that is not partitioned: the version of the whole relation.
     Version(Token),
@@ -199,6 +206,7 @@ pub enum RelationData {
 /// The data version of each period of a partitioned relation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Partitions {
     /// Partitioning column.
     pub column: String,
@@ -211,6 +219,7 @@ pub struct Partitions {
 /// The version of one canonical period (CAT-5.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct PeriodVersion {
     /// Canonical period.
     pub period: String,
@@ -221,6 +230,7 @@ pub struct PeriodVersion {
 /// How a summary was built.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct AggregateBuild {
     /// Hash of the definition the summary was built from.
     pub definition_hash: Sha256Hash,
@@ -237,6 +247,7 @@ pub struct AggregateBuild {
 /// An inclusive range of periods.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct Coverage {
     /// First period.
     pub from: String,
@@ -247,6 +258,7 @@ pub struct Coverage {
 /// The result of a summary's integrity check.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct SummaryCheck {
     /// Result.
     pub status: CheckStatus,
@@ -259,6 +271,7 @@ pub struct SummaryCheck {
 /// Kinds of check reported in `checks` (summary checks are reported in `aggregate_build`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum StateCheckKind {
     /// Relationship key uniqueness.
     KeyUniqueness,
@@ -275,6 +288,7 @@ pub enum StateCheckKind {
 /// The result of one integrity check (CAT-7.3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct CheckResult {
     /// Relationship, dataset or metric checked.
     pub target: String,
@@ -291,6 +305,7 @@ pub struct CheckResult {
 /// One data version a check was run on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct VerifiedVersion {
     /// Relation.
     pub source: String,

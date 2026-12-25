@@ -130,7 +130,7 @@ fn merge(entry: &mut Lineage, added: &Lineage, model: &InternalModel) {
         .collect();
     entry.physical_inputs = physical
         .into_iter()
-        .map(|(source, column)| PhysicalInput { source, column })
+        .map(|(source, column)| PhysicalInput::new(source, column))
         .collect();
 }
 

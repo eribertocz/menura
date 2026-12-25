@@ -33,17 +33,14 @@ pub(super) fn admit(bytes: &[u8], report: &mut Report) -> Option<CatalogSchemaDo
 }
 
 fn not_utf8() -> Diagnostic {
-    Diagnostic {
-        code: NOT_JSON.to_owned(),
-        message: "the catalog schema is not valid UTF-8, so it is not JSON; publish it as UTF-8 \
+    Diagnostic::new(
+        NOT_JSON,
+        "the catalog schema is not valid UTF-8, so it is not JSON; publish it as UTF-8 \
                   JSON text"
             .to_owned(),
-        location: Some(DiagnosticLocation {
-            document: InputDocument::CatalogSchema,
-            pointer: String::new(),
-            line: None,
-            column: None,
-        }),
-        alternatives: None,
-    }
+        Some(DiagnosticLocation::new(
+            InputDocument::CatalogSchema,
+            String::new(),
+        )),
+    )
 }

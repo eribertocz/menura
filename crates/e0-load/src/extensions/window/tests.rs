@@ -29,13 +29,7 @@ const UP_TO_BASE: &str = "        custom_extensions:\n          - vendor_name: C
 const TRAILING_DATA: &str = "/semantic_model/0/metrics/5/custom_extensions/0/data";
 
 fn options() -> LoadOptions {
-    LoadOptions {
-        grant_authenticated_to_all: true,
-        ossie_format: OssieFormat::Release,
-        namespace: "menura".to_owned(),
-        model_name: None,
-        data_source: None,
-    }
+    LoadOptions::new(true, OssieFormat::Release, "menura")
 }
 
 /// [`MODEL`] with the text `from`, written once in it, replaced by `to`.

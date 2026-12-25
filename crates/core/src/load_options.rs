@@ -21,6 +21,7 @@ const DEFAULT_NAMESPACE: &str = "menura";
 /// # Ok::<(), menura_core::LoadOptionsError>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct LoadOptions {
     /// Which semantic model to load when the document has several (DEV-7).
     pub model_name: Option<String>,
@@ -49,6 +50,7 @@ impl Default for LoadOptions {
 
 /// A load-options document that is not a JSON object of load options (ARC-5.5).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct LoadOptionsError {
     message: String,
 }
@@ -114,13 +116,13 @@ impl LoadOptions {
 
     /// The options the E0 stage function reads.
     pub(crate) fn stage_options(&self) -> audit_record::LoadOptions {
-        audit_record::LoadOptions {
-            grant_authenticated_to_all: self.grant_authenticated_to_all,
-            ossie_format: self.ossie_format,
-            namespace: self.namespace.clone(),
-            model_name: self.model_name.clone(),
-            data_source: None,
-        }
+        let mut options = audit_record::LoadOptions::new(
+            self.grant_authenticated_to_all,
+            self.ossie_format,
+            self.namespace.clone(),
+        );
+        options.model_name.clone_from(&self.model_name);
+        options
     }
 }
 

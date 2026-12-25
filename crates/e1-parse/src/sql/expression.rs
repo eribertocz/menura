@@ -11,7 +11,11 @@ use menura_expressions::{
 use menura_model::expression::Expression;
 
 use super::clauses::next_offset;
+use super::grouping_calls::{
+    GroupingArgument, GroupingCall, GroupingCalls, grouping_calls, placeholder_text,
+};
 use super::lexer::{Token, TokenKind};
+use super::numbers::integer_literal;
 use super::position::{Failure, invalid_expression, outside_subset, unparsable};
 use crate::error::ParseErrorCode;
 
@@ -37,6 +41,9 @@ pub(super) struct SqlExpression {
     /// The offset of the first reference of more than two parts, whose `E0F-02` is `EQRY-05`
     /// in a query with a join (SQJ-2.4); `None` when it has none.
     pub(super) long_reference: Option<usize>,
+    /// Its `GROUPING (…)` calls, in text order, each read as the placeholder of its position
+    /// (SQG-3.1).
+    pub(super) grouping_calls: GroupingCalls,
 }
 
 impl SqlExpression {
@@ -89,7 +96,7 @@ pub(super) fn parse_expression(
         return Err(unparsable(sql, offset, "expected an expression"));
     };
     let (start, stop) = (first.start, last.end);
-    let text = rewritten(sql, slice, start, stop, None);
+    let (text, calls) = parsed_text(sql, tokens, range.clone(), end)?;
     let failure = |error: ExpressionError| {
         let offset = start + error.span().start;
         match (error.code(), error.kind()) {
@@ -131,7 +138,74 @@ pub(super) fn parse_expression(
         text: sql.get(start..stop).unwrap_or_default().to_owned(),
         literal_offsets,
         long_reference,
+        grouping_calls: GroupingCalls::new(calls),
     })
+}
+
+/// The text of the non-empty tokens `range` as the E0F-9 parser reads it (see [`rewritten`]),
+/// and its `GROUPING (…)` calls, in text order, with their arguments read.
+///
+/// # Errors
+///
+/// `EQRY-05` when an argument of a call does not parse (E1-4.5).
+fn parsed_text(
+    sql: &str,
+    tokens: &[Token],
+    range: Range<usize>,
+    end: usize,
+) -> Result<(String, Vec<GroupingCall>), Failure> {
+    let slice = tokens.get(range.clone()).unwrap_or_default();
+    let start = slice.first().map_or(0, |token| token.start);
+    let stop = slice.last().map_or(start, |token| token.end);
+    let calls = parsed_grouping_calls(sql, tokens, range.clone(), end)?;
+    let written = Written {
+        slice,
+        first: range.start,
+        calls: &calls,
+    };
+    let text = rewritten(sql, &written, start, stop, None);
+    Ok((text, calls))
+}
+
+/// The `GROUPING (…)` calls of the tokens `range`, in text order, with their arguments read.
+///
+/// # Errors
+///
+/// `EQRY-05` when an argument does not parse (E1-4.5).
+fn parsed_grouping_calls(
+    sql: &str,
+    tokens: &[Token],
+    range: Range<usize>,
+    end: usize,
+) -> Result<Vec<GroupingCall>, Failure> {
+    let mut calls = grouping_calls(sql, tokens, range);
+    for call in &mut calls {
+        call.parsed = call
+            .arguments
+            .iter()
+            .map(|argument| grouping_argument(sql, tokens, argument.clone(), end))
+            .collect::<Result<_, _>>()?;
+    }
+    Ok(calls)
+}
+
+/// The argument of a `GROUPING (…)` call made of the tokens `range`: a position or an
+/// expression (SQG-3.1).
+///
+/// # Errors
+///
+/// `EQRY-05` when it does not parse (E1-4.5).
+fn grouping_argument(
+    sql: &str,
+    tokens: &[Token],
+    range: Range<usize>,
+    end: usize,
+) -> Result<GroupingArgument, Failure> {
+    if integer_literal(sql, tokens, range.clone()).is_some() {
+        let offset = next_offset(tokens, range.start, end);
+        return Ok(GroupingArgument::Position { offset });
+    }
+    parse_expression(sql, tokens, range, end).map(GroupingArgument::Expression)
 }
 
 /// The offset in the SQL text of each located literal of `parsed`, a tree and the spans of its
@@ -169,9 +243,14 @@ pub(super) fn comparison_key(
 ) -> Option<Expression> {
     let slice = tokens.get(expression.tokens.clone())?;
     let stop = slice.last()?.end;
+    let written = Written {
+        slice,
+        first: expression.tokens.start,
+        calls: expression.grouping_calls.as_slice(),
+    };
     parse(&rewritten(
         sql,
-        slice,
+        &written,
         expression.start,
         stop,
         Some(qualifiers),
@@ -179,20 +258,44 @@ pub(super) fn comparison_key(
     .ok()
 }
 
-/// The text `start..stop` of `sql`, with each `MEASURE` before `(` written as `AGG`. With
-/// `key` qualifiers, the text of a comparison key: every word in upper case, and each qualifier
-/// of `qualifiers` removed with its `.`.
+/// The tokens of an expression: `slice`, whose first token has index `first` in the
+/// statement, and its `GROUPING (…)` calls.
+struct Written<'tokens> {
+    slice: &'tokens [Token],
+    first: usize,
+    calls: &'tokens [GroupingCall],
+}
+
+/// The text `start..stop` of `sql`, with each `MEASURE` before `(` written as `AGG` and each
+/// `GROUPING (…)` call as its placeholder. With `key` qualifiers, the text of a comparison key:
+/// every word in upper case, and each qualifier of `qualifiers` removed with its `.`.
 fn rewritten(
     sql: &str,
-    slice: &[Token],
+    written: &Written<'_>,
     start: usize,
     stop: usize,
     key: Option<&[String]>,
 ) -> String {
+    let slice = written.slice;
     let mut text = String::with_capacity(stop - start);
     let mut copied = start;
     let mut index = 0;
     while let Some(token) = slice.get(index) {
+        let call = written
+            .calls
+            .iter()
+            .position(|call| call.name == written.first + index);
+        if let Some((position, call)) =
+            call.and_then(|position| written.calls.get(position).map(|call| (position, call)))
+        {
+            let close = call.close.saturating_sub(written.first);
+            let end = slice.get(close).map_or(token.end, |last| last.end);
+            text.push_str(sql.get(copied..token.start).unwrap_or_default());
+            text.push_str(&placeholder_text(position, end - token.start));
+            copied = end;
+            index = close + 1;
+            continue;
+        }
         let removed =
             key.is_some_and(|qualifiers| is_removed_qualifier(sql, slice, index, qualifiers));
         let replacement = if removed {

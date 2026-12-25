@@ -185,6 +185,9 @@ fn rewrite_metric(
             None => return Ok(()),
         },
         QueryMetricKind::Inline(expression) => expression.clone(),
+        // An expression over `GROUPING (…)` placeholders, which name `GROUP BY` keys by position
+        // and no column (SQG-3.2): there is nothing to rewrite.
+        QueryMetricKind::Grouping(_) => return Ok(()),
     };
     rewrite(&mut expression, Site::Metric, &metric.origin)?;
     metric.kind = match &expression {

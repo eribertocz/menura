@@ -43,10 +43,8 @@ fn query(time_zone: &str, dimensions: &str, metric: &str) -> String {
 }
 
 fn compiled(handle: &Handle, query: &str, dialect: Dialect) -> CompileResult {
-    let options = CompileOptions {
-        dialect,
-        ..CompileOptions::default()
-    };
+    let mut options = CompileOptions::default();
+    options.dialect = dialect;
     compile(handle, query.as_bytes(), ANALYST.as_bytes(), &options).result
 }
 
@@ -55,6 +53,7 @@ fn sql(result: CompileResult) -> (String, usize) {
     match result {
         CompileResult::Plan(plan) => (plan.sql.clone(), plan.parameters.len()),
         CompileResult::Error(error) => panic!("expected a plan, got {error:?}"),
+        _ => panic!("unexpected variant"),
     }
 }
 

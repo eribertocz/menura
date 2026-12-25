@@ -43,20 +43,21 @@ fn described_dataset(
     model_hash: &Sha256Hash,
 ) -> Result<DescribedDataset, InternalError> {
     let dataset = listed.dataset;
-    Ok(DescribedDataset {
-        name: dataset.name.as_str().to_owned(),
-        label: dataset.descriptions.label.clone(),
-        description: dataset.descriptions.description.clone(),
-        fields: listed
-            .fields
-            .iter()
-            .map(|(field, logical_type)| described_field(dataset, field, logical_type, model_hash))
-            .collect::<Result<_, _>>()?,
-        ai_context: ai_context(&dataset.descriptions, &dataset.location, model_hash),
-        sql_metrics: Some(sql_metrics(dataset, listing)),
-        id: id(&dataset.descriptions),
-        business: dataset_business(&dataset.descriptions)?,
-    })
+    let fields = listed
+        .fields
+        .iter()
+        .map(|(field, logical_type)| described_field(dataset, field, logical_type, model_hash))
+        .collect::<Result<_, _>>()?;
+    let mut described = DescribedDataset::new(dataset.name.as_str(), fields);
+    described.label.clone_from(&dataset.descriptions.label);
+    described
+        .description
+        .clone_from(&dataset.descriptions.description);
+    described.ai_context = ai_context(&dataset.descriptions, &dataset.location, model_hash);
+    described.sql_metrics = Some(sql_metrics(dataset, listing));
+    described.id = id(&dataset.descriptions);
+    described.business = dataset_business(&dataset.descriptions)?;
+    Ok(described)
 }
 
 /// The references of the listed metrics exposed on the relation of `dataset`, in the order of
@@ -78,17 +79,20 @@ fn described_field(
     logical_type: &LogicalType,
     model_hash: &Sha256Hash,
 ) -> Result<DescribedField, InternalError> {
-    Ok(DescribedField {
-        reference: format!("{}.{}", dataset.name.as_str(), field.name.as_str()),
-        label: field.descriptions.label.clone(),
-        description: field.descriptions.description.clone(),
-        logical_type: logical_type.clone(),
-        is_time: field.is_time.unwrap_or(false),
-        time_grains: time_grains(logical_type),
-        ai_context: ai_context(&field.descriptions, &field.location, model_hash),
-        id: id(&field.descriptions),
-        business: business(&field.descriptions)?,
-    })
+    let mut described = DescribedField::new(
+        format!("{}.{}", dataset.name.as_str(), field.name.as_str()),
+        logical_type.clone(),
+        field.is_time.unwrap_or(false),
+        time_grains(logical_type),
+    );
+    described.label.clone_from(&field.descriptions.label);
+    described
+        .description
+        .clone_from(&field.descriptions.description);
+    described.ai_context = ai_context(&field.descriptions, &field.location, model_hash);
+    described.id = id(&field.descriptions);
+    described.business = business(&field.descriptions)?;
+    Ok(described)
 }
 
 /// Every grain for a date or timestamp, none for any other type (DSC-3.8).

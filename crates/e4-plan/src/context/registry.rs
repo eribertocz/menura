@@ -261,6 +261,7 @@ impl<'query> ContextRegistry<'query> {
                 .map(|joins| context_joins(joins, kept, relation)),
             authorization: self.query.authorization().to_vec(),
             subgraph: self.query.subgraph().clone(),
+            grouping: None,
         };
         BoundQuery::new(
             Columns::dimensions_then_metrics(dimensions, vec![metric]),

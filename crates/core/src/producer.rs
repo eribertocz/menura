@@ -29,12 +29,12 @@ pub(crate) fn producer() -> Result<Producer, InternalError> {
             format!("the compiler version `{COMPILER_VERSION}` is not MAJOR.MINOR.PATCH"),
         )
     })?;
-    Ok(Producer {
+    Ok(Producer::new(
         compiler_version,
-        ossie_normative: OSSIE_NORMATIVE.to_owned(),
-        ossie_tracked_commit: OSSIE_TRACKED_COMMIT.to_owned(),
-        tzdata_version: time_zone_database_version().to_owned(),
-    })
+        OSSIE_NORMATIVE,
+        OSSIE_TRACKED_COMMIT,
+        time_zone_database_version().to_owned(),
+    ))
 }
 
 /// The producer of this build, as every compiled plan and audit record writes it (PLN-1,

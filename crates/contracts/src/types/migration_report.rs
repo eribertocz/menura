@@ -9,6 +9,7 @@ use crate::contract::ContractVersion;
 
 /// The `contract` value `menura.migration_report`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum MigrationReportContract {
     /// The name the compiler writes.
     #[serde(rename = "menura.migration_report")]
@@ -70,6 +71,7 @@ impl From<MigrationReportMembers> for MigrationReportDocument {
 /// One rewrite (MIG-3.2).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub struct MigrationChange {
     /// The RFC 6901 pointer of the rewritten member in `model`.
     pub pointer: String,
@@ -83,6 +85,7 @@ pub struct MigrationChange {
 
 /// The rewrite rules of this version (MIG-3.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum MigrationRule {
     /// `MIG-3.2a`: the former extension namespace `semantic_compiler`.
     #[serde(rename = "MIG-3.2a")]

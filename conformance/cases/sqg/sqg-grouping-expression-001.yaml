@@ -1,0 +1,19 @@
+id: sqg-grouping-expression-001
+rules: [SQG-3.2, SQG-6.4]
+asserts:
+  SQG-3.2: {checks: [rows], note: "a grouping item is a scalar expression over GROUPING terms and literals"}
+  SQG-6.4: {checks: [sql], note: "the literals of the grouping item are bound parameters"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, CASE WHEN GROUPING (e.deptno) = 1 THEN 'all' ELSE 'one' END AS level, AGG(e.emp_count) AS n FROM sqj.emp AS e GROUP BY ROLLUP (e.deptno) ORDER BY e.deptno NULLS LAST"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-grouping-expression-001.sql"
+  sql_clickhouse: "sqg-grouping-expression-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-grouping-expression-001.csv"

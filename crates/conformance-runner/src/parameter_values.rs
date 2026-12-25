@@ -57,7 +57,7 @@ fn bound_value(logical_type: &LogicalType, value: &Json) -> Result<Value, String
             .collect::<Result<_, _>>()
             .map(Value::List),
         LogicalType::Uuid => uuid_value(value.as_str().ok_or_else(invalid)?).ok_or_else(invalid),
-        LogicalType::Interval | LogicalType::Binary | LogicalType::Unsupported => Err(format!(
+        LogicalType::Interval | LogicalType::Binary | LogicalType::Unsupported | _ => Err(format!(
             "the runner cannot bind a parameter of type {logical_type:?}"
         )),
     }
@@ -160,6 +160,7 @@ fn integer_value(integer: i128, bits: IntegerBits, signed: bool) -> Option<Value
         (IntegerBits::ThirtyTwo, false) => Value::UInt(integer.try_into().ok()?),
         (IntegerBits::SixtyFour, false) => Value::UBigInt(integer.try_into().ok()?),
         (IntegerBits::OneHundredTwentyEight, false) => Value::UHugeInt(integer.try_into().ok()?),
+        _ => return None,
     })
 }
 
@@ -191,7 +192,7 @@ fn float_value(number: f64, bits: FloatBits) -> Value {
             reason = "a 32-bit float parameter holds a value of 32-bit precision"
         )]
         FloatBits::ThirtyTwo => Value::Float(number as f32),
-        FloatBits::SixtyFour => Value::Double(number),
+        FloatBits::SixtyFour | _ => Value::Double(number),
     }
 }
 
@@ -203,11 +204,7 @@ mod tests {
     use super::*;
 
     fn parameter(position: u64, logical_type: LogicalType, value: Json) -> Parameter {
-        Parameter {
-            position,
-            logical_type,
-            value,
-        }
+        Parameter::new(position, logical_type, value)
     }
 
     fn integer(bits: IntegerBits) -> LogicalType {

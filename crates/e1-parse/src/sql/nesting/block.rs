@@ -96,6 +96,9 @@ pub(in crate::sql) fn where_filter(
     context: &BlockContext<'_>,
 ) -> Result<(Option<QueryFilter>, Vec<Correlation>), Failure> {
     let tree = filter.tree()?;
+    if !filter.grouping_calls.is_empty() {
+        return Err(outside_subset(sql, filter.start, "GROUPING (…) in WHERE"));
+    }
     let found = contents_reading(tree, Some(context.subqueries));
     if found.metric_aggregate {
         return Err(outside_subset(sql, filter.start, "AGG(…) in WHERE"));

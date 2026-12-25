@@ -88,6 +88,7 @@ pub(super) fn replace_input(operation: &Operation, input: PlanNode) -> Operation
         | Operation::Population { .. }
         | Operation::Snapshot { .. }
         | Operation::Stitch { .. }
+        | Operation::Concatenate { .. }
         | Operation::Lookup { .. }
         | Operation::PeriodRange { .. }
         | Operation::RelationJoin { .. }

@@ -15,10 +15,6 @@ query/a04_having_on_unselected_measure:
   reason: "EQRY-04: LIMIT ordered by a metric alone; QRY-4.6 requires every dimension output (SQN-4.9)"
   fixed_in: "1.9.0"
   issue: "#1001"
-query/a09_rollup_not_average_of_averages:
-  reason: subtotals are not supported in 1.0.0 (spec/07-roadmap.md 7.1b)
-  fixed_in: "1.8.0"
-  issue: "#691"
 query/a12_aggregate_over_agg_values:
   reason: a derived table is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"

@@ -1,0 +1,19 @@
+id: sqg-set-error-001
+rules: [SQG-4.2]
+asserts:
+  SQG-4.2: {checks: [error, location], note: "the period-to-date metric fails only for the set ( ), which has no time key: E4-02 for that set"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT order_date AS day, AGG(sales_ytd) AS sales_ytd FROM ctx_to_date.orders GROUP BY ROLLUP (order_date)"
+expect:
+  outcome: "error"
+  error: "E4-02"
+  location:
+    document: "query"
+    pointer: "/sql"
+    line: 1
+    column: 27

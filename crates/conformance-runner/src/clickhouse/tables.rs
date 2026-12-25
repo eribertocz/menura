@@ -247,7 +247,7 @@ fn scalar_type(logical_type: &LogicalType) -> Option<String> {
         | LogicalType::Time
         | LogicalType::Interval
         | LogicalType::List { .. }
-        | LogicalType::Unsupported => return None,
+        | _ => return None,
     })
 }
 
@@ -257,7 +257,7 @@ fn integer_bits(bits: IntegerBits) -> u16 {
         IntegerBits::Sixteen => 16,
         IntegerBits::ThirtyTwo => 32,
         IntegerBits::SixtyFour => 64,
-        IntegerBits::OneHundredTwentyEight => 128,
+        IntegerBits::OneHundredTwentyEight | _ => 128,
     }
 }
 
@@ -266,7 +266,7 @@ fn fraction_digits(precision: TimestampPrecision) -> u8 {
         TimestampPrecision::S => 0,
         TimestampPrecision::Ms => 3,
         TimestampPrecision::Us => 6,
-        TimestampPrecision::Ns => 9,
+        TimestampPrecision::Ns | _ => 9,
     }
 }
 
@@ -322,7 +322,7 @@ fn fraction_format(precision: TimestampPrecision) -> &'static str {
         TimestampPrecision::S => "",
         TimestampPrecision::Ms => ".%g",
         TimestampPrecision::Us => ".%f",
-        TimestampPrecision::Ns => ".%n",
+        TimestampPrecision::Ns | _ => ".%n",
     }
 }
 

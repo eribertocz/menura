@@ -3,6 +3,7 @@
 /// One argument of a command: a document, an options object, the audit-record destination or
 /// the dialect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum Argument {
     /// `model`: the model document.
     Model,

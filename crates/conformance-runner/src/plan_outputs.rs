@@ -152,13 +152,9 @@ mod tests {
     }
 
     fn entry(code: Option<&str>) -> Decision {
-        Decision {
-            code: code.map(str::to_owned),
-            step: Step::E5,
-            subject: None,
-            decision: "d".to_owned(),
-            reason: "r".to_owned(),
-        }
+        let mut decision = Decision::new(Step::E5, "d", "r");
+        decision.code = code.map(str::to_owned);
+        decision
     }
 
     #[test]

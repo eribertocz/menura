@@ -212,6 +212,9 @@ fn dimension_kind(
 
 /// What the metric `column` reads: its metric, or its expression over metrics.
 fn metric_kind(column: &ResolvedColumn<'_>) -> Option<BoundMetricKind> {
+    if let Some(item) = column.grouping {
+        return Some(BoundMetricKind::Grouping(item.clone()));
+    }
     match (column.expression, column.reads.as_slice()) {
         (None, [read]) => match &read.target {
             ResolvedName::Metric(metric) => Some(BoundMetricKind::Reference(metric.clone())),

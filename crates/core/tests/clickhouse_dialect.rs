@@ -19,10 +19,9 @@ const CHECKS_CATALOG_SCHEMA: &str =
     include_str!("../../../conformance/models/chk-relationships/catalog-schema.json");
 
 fn clickhouse() -> CompileOptions {
-    CompileOptions {
-        dialect: Dialect::Clickhouse,
-        ..CompileOptions::default()
-    }
+    let mut options = CompileOptions::default();
+    options.dialect = Dialect::Clickhouse;
+    options
 }
 
 fn compile_clickhouse(handle: &Handle, query: &str, context: &str) -> CompileResult {

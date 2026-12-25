@@ -304,11 +304,11 @@ mod tests {
             "SELECT a FROM t WHERE region = CAST($1 AS VARCHAR) UNION ALL SELECT a FROM u WHERE \
              region = 'NORTH'",
         );
-        plan.parameters = vec![Parameter {
-            position: 1,
-            logical_type: LogicalType::Text,
-            value: serde_json::json!("NORTH"),
-        }];
+        plan.parameters = vec![Parameter::new(
+            1,
+            LogicalType::Text,
+            serde_json::json!("NORTH"),
+        )];
         let query = filtered_query("sales.region = 'NORTH'");
         let reason = inlined_value_mismatch(Some(&query), b"{}", &plan).unwrap();
         assert!(reason.contains("`NORTH`"), "{reason}");

@@ -21,6 +21,7 @@ pub(crate) fn kind(node: &PlanNode) -> &'static str {
         Operation::Periods { .. } => "Periods",
         Operation::Snapshot { .. } => "Snapshot",
         Operation::Stitch { .. } => "Stitch",
+        Operation::Concatenate { .. } => "Concatenate",
         Operation::Lookup { .. } => "Lookup",
         Operation::ToDate { .. } => "ToDate",
         Operation::Window { .. } => "Window",

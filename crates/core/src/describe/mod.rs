@@ -28,6 +28,7 @@ use listing::Listing;
 /// What `describe` returns: the model description, or the compile error of a security context
 /// that is not admitted (DSC-3.12).
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum DescribeResult {
     /// The model description (DSC-2).
     Description(Box<ModelDescriptionDocument>),

@@ -235,6 +235,7 @@ fn visible_bound(bound: &BoundQuery, visible: usize) -> BoundQuery {
         authorization: bound.authorization().to_vec(),
         subgraph: bound.subgraph().clone(),
         joins: bound.joins().cloned(),
+        grouping: bound.grouping().cloned(),
     };
     BoundQuery::new(
         Columns::in_select_order(columns),

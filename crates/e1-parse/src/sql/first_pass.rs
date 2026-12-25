@@ -6,7 +6,7 @@ use std::ops::Range;
 use super::clauses::{Clause, ClauseKeyword, items, scan};
 use super::expression::{SqlExpression, parse_expression};
 use super::from::{WrittenFrom, from_clause};
-use super::grouping::{GroupEntry, Grouping, grouping};
+use super::group_elements::{Grouping, grouping};
 use super::items::{SelectItem, select_item};
 use super::lexer::{Token, tokenize};
 use super::ordering::{OrderEntry, order_entry};
@@ -64,11 +64,12 @@ impl WrittenQuery {
         );
         expressions.extend(self.filter.as_mut());
         expressions.extend(self.having.as_mut());
-        if let Grouping::Entries(entries) = &mut self.grouping {
-            expressions.extend(entries.iter_mut().filter_map(|entry| match entry {
-                GroupEntry::Expression(expression) => Some(expression),
-                GroupEntry::Position { .. } => None,
-            }));
+        if let Grouping::Elements(elements) = &mut self.grouping {
+            expressions.extend(
+                elements
+                    .iter_mut()
+                    .flat_map(|element| element.expressions_mut()),
+            );
         }
         expressions.extend(self.order.iter_mut().filter_map(OrderEntry::expression_mut));
         expressions

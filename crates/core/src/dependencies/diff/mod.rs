@@ -97,7 +97,7 @@ fn change_rank(change: ChangeKind) -> u8 {
     match change {
         ChangeKind::Removed => 0,
         ChangeKind::Changed => 1,
-        ChangeKind::Added => 2,
+        ChangeKind::Added | _ => 2,
     }
 }
 

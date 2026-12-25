@@ -71,11 +71,11 @@ impl<'model> DescribedGraph<'model> {
                 }
                 let found = self.steps.two_smallest(from, to);
                 if found.len() == 2 {
-                    pairs.push(AmbiguousPath {
-                        from: from.as_str().to_owned(),
-                        to: to.as_str().to_owned(),
-                        paths: found.iter().map(names).collect(),
-                    });
+                    pairs.push(AmbiguousPath::new(
+                        from.as_str().to_owned(),
+                        to.as_str().to_owned(),
+                        found.iter().map(names).collect(),
+                    ));
                 }
             }
         }
