@@ -1,5 +1,7 @@
 //! A block with both `AGG(…)` terms and ordinary aggregates: the unaggregated join of its
 //! `AGG(…)` part and its raw part, each grouped by its `GROUP BY` entries (SQN-4.5 step 1).
+//! A block with ordinary aggregates alone and a scalar subquery evaluated per group is the
+//! unaggregated block over its raw part alone, which the subquery is joined to.
 
 use menura_model::expression::{BinaryOperator, Expression, Identifier};
 use menura_representations::columns::OutputColumn;
@@ -9,16 +11,19 @@ use menura_representations::query_tree::{
     QueryMetric, QueryMetricKind, QueryRelation, QueryTree, QueryTreeParts, RelationJoinKind,
 };
 
+use super::subqueries::{Placed, inner_filters, outer_subqueries, with_subqueries};
 use super::terms::{Terms, column, metric_expression, replaced, value_kind};
 use super::{
     RawRewrite, added_alias, added_relation, empty_nesting, key_name, key_replacements, keys,
 };
 
-/// The rewrite of `tree`, whose first relation is `relation`, with both kinds of `terms`.
+/// The rewrite of `tree`, whose first relation is `relation`, with both kinds of `terms` and
+/// its scalar subqueries `placed`.
 pub(super) fn joined(
     tree: &QueryTree,
     relation: &QueryRelation,
     terms: &Terms,
+    placed: &Placed,
 ) -> Option<RawRewrite> {
     let measured_alias = added_alias(tree, "aggregates")?;
     let raw_alias = added_alias(tree, "raw")?;
@@ -36,11 +41,20 @@ pub(super) fn joined(
     let part = |prefix: &str, list: &[Expression]| {
         let mut columns = key_columns.clone();
         columns.extend(term_columns(prefix, list, relation));
-        part_tree(tree, relation, columns)
+        part_tree(tree, relation, columns, placed)
     };
-    let measured = part("measure", &terms.measured);
     let raw = part("raw", &terms.raw);
-    let mut replacements = key_replacements(&keys, &measured_alias)?;
+    let (reader_alias, parts, joins) = if terms.measured.is_empty() {
+        (&raw_alias, vec![raw], Vec::new())
+    } else {
+        let measured = part("measure", &terms.measured);
+        let join = raw_join(keys.len(), &measured_alias, &raw_alias, relation);
+        (&measured_alias, vec![measured, raw], vec![join])
+    };
+    let key_columns = key_replacements(&keys, reader_alias)?;
+    let subqueries = outer_subqueries(placed, &key_columns)?;
+    let mut replacements = key_columns;
+    replacements.extend(placed.outer_replacements.iter().cloned());
     for (prefix, alias, list) in [
         ("measure", &measured_alias, &terms.measured),
         ("raw", &raw_alias, &terms.raw),
@@ -50,15 +64,8 @@ pub(super) fn joined(
             replacements.push((term.clone(), Expression::Reference(reference)));
         }
     }
-    let join = raw_join(keys.len(), &measured_alias, &raw_alias, relation);
-    let reader = reader(
-        tree,
-        relation,
-        &measured_alias,
-        [measured, raw],
-        join,
-        &replacements,
-    )?;
+    let reader = reader(tree, relation, reader_alias, (parts, joins), &replacements)?;
+    let reader = with_subqueries(reader, subqueries);
     Some(RawRewrite {
         tree: reader,
         metrics: Vec::new(),
@@ -102,18 +109,21 @@ fn term_columns<'list>(
     })
 }
 
-/// The block of `tree` over its own `FROM`, joins and `WHERE`, with the columns `columns`.
+/// The block of `tree` over its own `FROM`, joins and `WHERE`, with the subqueries of `WHERE`
+/// in `placed` and the columns `columns`.
 fn part_tree(
     tree: &QueryTree,
     relation: &QueryRelation,
     columns: Vec<OutputColumn<QueryDimension, QueryMetric>>,
+    placed: &Placed,
 ) -> QueryTree {
     let mut nesting = empty_nesting(tree);
     nesting.relations = tree
         .nesting()
         .map_or_else(Vec::new, |written| written.relations.clone());
+    nesting.subqueries.clone_from(&placed.inner);
     let parts = QueryTreeParts {
-        filters: tree.filters().to_vec(),
+        filters: inner_filters(tree, placed),
         joins: tree.joins().to_vec(),
         nesting: Some(Box::new(nesting)),
         ..QueryTreeParts::default()
@@ -149,15 +159,14 @@ fn key_condition(
     })
 }
 
-/// The unaggregated block over the two parts `parts`, joined by `join`, with the columns,
+/// The unaggregated block over the parts and joins `blocks`, with the columns,
 /// `HAVING` (as `WHERE`), hidden `ORDER BY` terms, `DISTINCT`, order and limit of `tree`,
 /// their terms replaced by `replacements`.
 fn reader(
     tree: &QueryTree,
     relation: &QueryRelation,
     alias: &Identifier,
-    parts: [QueryTree; 2],
-    join: QueryJoin,
+    (parts, joins): (Vec<QueryTree>, Vec<QueryJoin>),
     replacements: &[(Expression, Expression)],
 ) -> Option<QueryTree> {
     let columns = tree
@@ -198,7 +207,7 @@ fn reader(
         .collect();
     let parts = QueryTreeParts {
         filters,
-        joins: vec![join],
+        joins,
         order: tree.order().to_vec(),
         limit: tree.limit().cloned(),
         nesting: Some(Box::new(nesting)),

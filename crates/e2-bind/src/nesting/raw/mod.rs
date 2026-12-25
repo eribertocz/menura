@@ -12,6 +12,7 @@
 //! FROM`, or crossed without `GROUP BY` (SQN-4.5 step 1).
 
 mod join;
+mod subqueries;
 pub(super) mod terms;
 
 use menura_model::expression::{Expression, Identifier};
@@ -23,6 +24,7 @@ use menura_representations::query_tree::{
 };
 
 use super::types::VirtualMetric;
+use subqueries::{Placed, inner_filters};
 use terms::{Terms, column, key_expression, reads_input, replaced, value_kind};
 
 /// A block with ordinary aggregates, rewritten.
@@ -35,23 +37,22 @@ pub(super) struct RawRewrite {
 }
 
 /// The rewrite of `tree` when it is an aggregated block with ordinary aggregates, without
-/// scalar subquery or grouping sets; `None` otherwise.
+/// grouping sets; `None` otherwise.
 pub(super) fn rewritten(tree: &QueryTree) -> Option<RawRewrite> {
-    let nesting = tree.nesting();
-    let plain =
-        nesting.is_none_or(|nesting| !nesting.unaggregated && nesting.subqueries.is_empty());
+    let aggregated = tree.nesting().is_none_or(|nesting| !nesting.unaggregated);
     let relation = tree.relation()?;
-    if !plain || tree.grouping().is_some() {
+    if !aggregated || tree.grouping().is_some() {
         return None;
     }
     let terms = Terms::of(tree);
     if terms.raw.is_empty() {
         return None;
     }
-    if terms.measured.is_empty() {
-        raw_only(tree, relation, &terms)
+    let placed = subqueries::placed(tree)?;
+    if terms.measured.is_empty() && placed.outer.is_empty() {
+        raw_only(tree, relation, &terms, &placed)
     } else {
-        join::joined(tree, relation, &terms)
+        join::joined(tree, relation, &terms, &placed)
     }
 }
 
@@ -95,8 +96,14 @@ fn key_name(number: usize) -> String {
     format!("menura.key_{number}")
 }
 
-/// The rewrite of `tree`, whose aggregated terms `terms` are all ordinary aggregates.
-fn raw_only(tree: &QueryTree, relation: &QueryRelation, terms: &Terms) -> Option<RawRewrite> {
+/// The rewrite of `tree`, whose aggregated terms `terms` are all ordinary aggregates and whose
+/// scalar subqueries `placed` are all in `WHERE`.
+fn raw_only(
+    tree: &QueryTree,
+    relation: &QueryRelation,
+    terms: &Terms,
+    placed: &Placed,
+) -> Option<RawRewrite> {
     let alias = added_alias(tree, VALUES)?;
     let keys = keys(tree);
     let mut values: Vec<QueryDimension> = keys
@@ -119,7 +126,7 @@ fn raw_only(tree: &QueryTree, relation: &QueryRelation, terms: &Terms) -> Option
         let reference = column(&alias, &name)?;
         replacements.push((aggregate.clone(), Expression::MetricAggregate(reference)));
     }
-    let value_block = value_tree(tree, relation.clone(), values);
+    let value_block = value_tree(tree, relation.clone(), values, placed);
     let columns = tree
         .columns()
         .iter()
@@ -152,17 +159,33 @@ fn column_at(
     column(alias, &key_name(position? + 1))
 }
 
-/// The `GROUP BY` entries of `tree`, its dimension items, each with its expression.
+/// The `GROUP BY` entries of `tree`, its dimension items that read no scalar subquery, each
+/// with its expression.
 fn keys(tree: &QueryTree) -> Vec<(QueryDimension, Expression)> {
+    let qualifier = tree
+        .nesting()
+        .map(|nesting| nesting.subquery_qualifier.as_str());
     tree.columns()
         .iter()
         .filter_map(|column| match column {
             OutputColumn::Dimension(dimension) => {
-                Some((dimension.clone(), key_expression(dimension)?))
+                let expression = key_expression(dimension)?;
+                (!qualifier.is_some_and(|qualifier| reads_subquery(&expression, qualifier)))
+                    .then(|| (dimension.clone(), expression))
             }
             OutputColumn::Metric(_) => None,
         })
         .collect()
+}
+
+/// Whether `expression` reads a placeholder of a scalar subquery, qualified by `qualifier`.
+fn reads_subquery(expression: &Expression, qualifier: &str) -> bool {
+    crate::walk::nodes(expression).iter().any(|node| {
+        matches!(node, Expression::Reference(reference)
+        if reference.qualifier.as_ref().is_some_and(|written| {
+            written.is_delimited() && written.text() == qualifier
+        }))
+    })
 }
 
 /// Each `GROUP BY` entry of `keys` with the column of the relation `alias` that holds it.
@@ -230,16 +253,22 @@ fn rewritten_metric(
     }
 }
 
-/// The value block of `tree`: its `FROM`, joins and `WHERE`, unaggregated, with the columns
-/// `values`.
-fn value_tree(tree: &QueryTree, relation: QueryRelation, values: Vec<QueryDimension>) -> QueryTree {
+/// The value block of `tree`: its `FROM`, joins and `WHERE` with the subqueries of `WHERE`
+/// in `placed`, unaggregated, with the columns `values`.
+fn value_tree(
+    tree: &QueryTree,
+    relation: QueryRelation,
+    values: Vec<QueryDimension>,
+    placed: &Placed,
+) -> QueryTree {
     let mut nesting = empty_nesting(tree);
     nesting.relations = tree
         .nesting()
         .map_or_else(Vec::new, |written| written.relations.clone());
+    nesting.subqueries.clone_from(&placed.inner);
     nesting.unaggregated = true;
     let parts = QueryTreeParts {
-        filters: tree.filters().to_vec(),
+        filters: inner_filters(tree, placed),
         joins: tree.joins().to_vec(),
         nesting: Some(Box::new(nesting)),
         ..QueryTreeParts::default()
