@@ -1,17 +1,17 @@
 WITH
   "menura_1_scan" AS (
     SELECT
-      "amount" AS "AMOUNT",
       "customer_id" AS "CUSTOMER_ID",
       "order_id" AS "ORDER_ID",
+      "revenue_sum" AS "REVENUE_SUM",
       "status" AS "STATUS"
-    FROM "shop"."orders"
+    FROM "shop"."orders_by_customer_day"
   ),
   "menura_2_filter" AS (
     SELECT
-      "AMOUNT",
       "CUSTOMER_ID",
       "ORDER_ID",
+      "REVENUE_SUM",
       "STATUS"
     FROM "menura_1_scan"
     WHERE TRUE AND TRUE
@@ -48,9 +48,9 @@ WITH
   ),
   "menura_8_semijoin" AS (
     SELECT
-      "menura_row"."AMOUNT" AS "AMOUNT",
       "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
       "menura_row"."ORDER_ID" AS "ORDER_ID",
+      "menura_row"."REVENUE_SUM" AS "REVENUE_SUM",
       "menura_row"."STATUS" AS "STATUS"
     FROM "menura_2_filter" AS "menura_row"
     JOIN "menura_6_related" AS "menura_related" ON "menura_row"."CUSTOMER_ID" = "menura_related"."menura.key_1"
@@ -83,9 +83,9 @@ WITH
   ),
   "menura_13_semijoin" AS (
     SELECT
-      "menura_row"."AMOUNT" AS "AMOUNT",
       "menura_row"."CUSTOMER_ID" AS "CUSTOMER_ID",
       "menura_row"."ORDER_ID" AS "ORDER_ID",
+      "menura_row"."REVENUE_SUM" AS "REVENUE_SUM",
       "menura_row"."STATUS" AS "STATUS"
     FROM "menura_8_semijoin" AS "menura_row"
     JOIN "menura_11_related" AS "menura_related" ON "menura_row"."ORDER_ID" = "menura_related"."menura.key_1"
@@ -95,7 +95,7 @@ WITH
   "menura_14_aggregate" AS (
     SELECT
       "STATUS" AS "dimension_1",
-      accurateCast(sumOrNull(toInt256("AMOUNT")), 'Nullable(Int128)') AS "metric_1_component_1"
+      accurateCast(sumOrNull(toInt256("REVENUE_SUM")), 'Nullable(Int128)') AS "metric_1_component_1"
     FROM "menura_13_semijoin"
     GROUP BY 1
   ),
