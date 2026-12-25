@@ -1,0 +1,20 @@
+id: sqn-window-008
+rules: [SQN-6.1, SQN-6.2, SQN-4.2]
+asserts:
+  SQN-6.1: {checks: [rows], note: "MAX(…) OVER () is the largest department payroll of the result"}
+  SQN-6.2: {checks: [rows], note: "the item subtracts the window function over AGG(sum_sal) from AGG(sum_sal) of its group"}
+  SQN-4.2: {checks: [rows], note: "ORDER BY AGG(emp_count), which no item returns, sorts the departments by staff"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, AGG(sum_sal) AS payroll, AGG(sum_sal) - MAX(AGG(sum_sal)) OVER () AS below_largest FROM sqj.emp GROUP BY deptno ORDER BY AGG(emp_count) DESC, deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-window-008.sql"
+  sql_clickhouse: "sqn-window-008.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-window-008.csv"

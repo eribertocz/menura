@@ -28,13 +28,15 @@ pub(crate) struct JoinedOptimization {
 }
 
 /// Rewrites `plan`, the plan E4 built for a query whose relations and joins are `joins`, in the
-/// order of E5-3 (SQJ-7): the rows of the query, then those of each context or window query in
-/// the order of E4-8.8, whose branches never read a summary (SQJ-6.4, SQJ-7.10). Rows not made
-/// of the nodes E4 builds are kept unchanged, with no record.
+/// order of E5-3 (SQJ-7): the rows of the query, which read a summary only when `summaries`
+/// holds (SQN-7.1), then those of each context or window query in the order of E4-8.8, whose
+/// branches never read a summary (SQJ-6.4, SQJ-7.10). Rows not made of the nodes E4 builds are
+/// kept unchanged, with no record.
 pub(crate) fn optimize_joined(
     plan: &PlanNode,
     context: &RewriteContext<'_>,
     joins: &BoundJoins,
+    summaries: bool,
 ) -> JoinedOptimization {
     let mut optimization = JoinedOptimization {
         plan: plan.clone(),
@@ -42,8 +44,21 @@ pub(crate) fn optimize_joined(
         explanation: Vec::new(),
     };
     let mut rewritten = Vec::new();
-    optimization.plan = optimized_node(plan, context, joins, &mut optimization, &mut rewritten);
+    let rows = Rows {
+        context,
+        joins,
+        summaries,
+    };
+    optimization.plan = optimized_node(plan, &rows, &mut optimization, &mut rewritten);
     optimization
+}
+
+/// What every rows rewrite of a query reads: the context, the relations and joins of the
+/// query, and whether its rows may read a summary.
+struct Rows<'context, 'a> {
+    context: &'context RewriteContext<'a>,
+    joins: &'context BoundJoins,
+    summaries: bool,
 }
 
 /// `node`, a node of the plan above its rows, with its rows and the value of each of its
@@ -52,21 +67,21 @@ pub(crate) fn optimize_joined(
 /// `Window` that reads the result rows as its keys (WIN-6.2) reads them rewritten.
 fn optimized_node(
     node: &PlanNode,
-    context: &RewriteContext<'_>,
-    joins: &BoundJoins,
+    query_rows: &Rows<'_, '_>,
     optimization: &mut JoinedOptimization,
     rewritten: &mut Vec<(PlanNode, PlanNode)>,
 ) -> PlanNode {
+    let (context, joins) = (query_rows.context, query_rows.joins);
     match node.operation() {
         Operation::Stitch { .. } | Operation::Aggregate { .. } => {
-            let rows = optimized_rows(node, context, joins, true, optimization);
+            let rows = optimized_rows(node, context, joins, query_rows.summaries, optimization);
             rewritten.push((node.clone(), rows.clone()));
             rows
         }
         Operation::Lookup { .. } => {
             let lookup = map_inputs(node, |index, input| {
                 if index == 0 {
-                    return optimized_node(input, context, joins, optimization, rewritten);
+                    return optimized_node(input, query_rows, optimization, rewritten);
                 }
                 let value = optimized_value(input, context, joins, optimization);
                 rewritten.iter().fold(value, |value, (original, rows)| {
@@ -78,7 +93,7 @@ fn optimized_node(
         }
         Operation::Limit { .. } | Operation::Sort { .. } | Operation::Project { .. } => {
             map_inputs(node, |_, input| {
-                optimized_node(input, context, joins, optimization, rewritten)
+                optimized_node(input, query_rows, optimization, rewritten)
             })
         }
         _ => node.clone(),

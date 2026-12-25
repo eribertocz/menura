@@ -20,7 +20,8 @@ pub use grouping_extension::{QueryGroupingSets, QuerySetName};
 pub use join_tree::{JoinSides, QueryUsing, QueryUsingName, join_order, paddable_relations};
 pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
 pub use nesting::{
-    Correlation, NestedRelation, QueryCte, QueryNesting, ScalarSubquery, SubqueryClause,
+    Correlation, NestedRelation, QueryCte, QueryNesting, QueryWindow, QueryWindowOrder,
+    ScalarSubquery, SetOperationQuery, SubqueryClause,
 };
 pub use reference::{QueryReference, ReferencePart};
 

@@ -1,0 +1,4 @@
+status,order_rows,revenue
+CANCELLED,1,40
+CLOSED,1,20
+OPEN,3,45

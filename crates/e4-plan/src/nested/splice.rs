@@ -60,8 +60,12 @@ fn is_scan_of(node: &PlanNode, dataset: &NormalizedName) -> bool {
 }
 
 /// The plan of `read` renamed to the columns of `scan`, a `Scan` of its virtual dataset: each
-/// column has the type of the output column it reads.
+/// column has the type of the output column it reads. A `Scan` that reads no column, as
+/// `COUNT(*)` alone does, is the plan of `read` as it is: only its rows are read.
 fn renamed(scan: &PlanNode, read: NestedRead<'_>) -> Result<PlanNode, PlanError> {
+    if scan.schema().columns().is_empty() {
+        return Ok(read.plan.clone());
+    }
     let fail = |violation| PlanError::invariant(violation, scan.origin());
     let inner = read.plan.schema().columns();
     let mut expressions = Vec::new();

@@ -53,8 +53,9 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
 /// The Layer 2 cases the 0.5.0 slice compiles (issue #382), `a15`, which arrived at 4d70c2a
 /// and is in the same subset, the join cases of 1.6.0 (SQJ, issue #879), and the error cases
 /// that pass on any rejection (CS-4.4, "Errors"), and the `MIN` and `MAX` cases that arrived at
-/// 5847888, which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 47] = [
+/// 5847888, which must pass (CS-4.6), and the cases of queries without `AGG(…)`, ordinary
+/// aggregates, set operators, `DISTINCT` and window functions of 1.8.0 (SQN, issue #1002).
+const PASSING_QUERY_CASES: [&str; 77] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -65,9 +66,11 @@ const PASSING_QUERY_CASES: [&str; 47] = [
     "query/a09_rollup_not_average_of_averages",
     "query/a10_cte_passes_measures_through",
     "query/a11_agg_in_where_subquery",
+    "query/a12_aggregate_over_agg_values",
     "query/a13_nested_ctes_pass_measures_through",
     "query/a14_agg_in_correlated_subquery",
     "query/a15_null_measure_propagates",
+    "query/a16_filtered_window_total",
     "query/b01_many_to_one_no_fan_out",
     "query/b02_filter_on_joined_relation",
     "query/b03_top_n_join_as_filter",
@@ -96,12 +99,40 @@ const PASSING_QUERY_CASES: [&str; 47] = [
     "query/b18_filter_restricts_one_side_measure",
     "query/b19_nonunique_filter_no_fan_out",
     "query/b20_having_on_one_side_measure",
+    "query/date_time_construction#1",
+    "query/date_time_construction#2",
+    "query/date_time_construction#3",
+    "query/date_time_construction#4",
+    "query/dayofweek_iso#1",
+    "query/dayofweek_iso#2",
+    "query/dayofweek_iso#3",
+    "query/decimal_division",
+    "query/distinct_join",
     "query/e01_semantic_model_not_a_relation",
+    "query/greatest_least_null#1",
+    "query/greatest_least_null#3",
+    "query/integer_true_division#1",
+    "query/integer_true_division#2",
+    "query/integer_true_division#3",
+    "query/integer_true_division#4",
+    "query/is_distinct_from#1",
+    "query/is_distinct_from#2",
+    "query/join_without_measures#1",
     "query/join_without_measures#2",
     "query/join_without_measures#4",
     "query/join_without_measures#8",
+    "query/lag_lead",
     "query/min_max#1",
     "query/min_max#2",
+    "query/numeric_semantics#1",
+    "query/numeric_semantics#2",
+    "query/numeric_semantics#3",
+    "query/numeric_semantics#4",
+    "query/ranking#1",
+    "query/ranking#2",
+    "query/sample_population",
+    "query/starts_with_ends_with",
+    "query/trim_spaces",
 ];
 
 #[test]

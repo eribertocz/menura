@@ -3,7 +3,8 @@
 
 use menura_model::expression::Expression;
 use menura_representations::query_tree::{
-    Correlation, NestedRelation, QueryCte, QueryNesting, QueryTree, ScalarSubquery, SubqueryClause,
+    Correlation, NestedRelation, QueryCte, QueryNesting, QueryTree, ScalarSubquery,
+    SetOperationQuery, SubqueryClause,
 };
 use menura_representations::time::QueryTime;
 
@@ -61,14 +62,12 @@ impl<'text> Checker<'text> {
             mut relations,
             exposed,
             nested,
+            operands,
         } = read;
-        let reads_nested = relations.iter().any(|relation| {
-            matches!(
-                relation,
-                Some(NestedRelation::Cte(_) | NestedRelation::Derived(_))
-            )
-        });
-        let checked = self.checked_block(block, text, role, reads_nested)?;
+        if let Some(operands) = operands {
+            return self.set_operation(text, block, *operands, role);
+        }
+        let checked = self.checked_block(block, text, role)?;
         let names: Vec<String> = exposed
             .iter()
             .map(|relation| relation_key(&relation.name))
@@ -106,15 +105,60 @@ impl<'text> Checker<'text> {
         Ok(self.assembled(checked, relations, subqueries))
     }
 
-    /// The second pass of the block of a query read as `role`, whose `FROM` reads a CTE or a
-    /// derived table when `reads_nested`, with the check of SQN-2.6 on the correlations of a
+    /// The tree of the block `block` that returns the result of the set operation of `text`,
+    /// read as `role`: its operands first, in text order, then its `ORDER BY` and `LIMIT`,
+    /// which name only output names and positions (SQN-2.8, SQN-4.9).
+    fn set_operation(
+        &mut self,
+        text: &QueryText,
+        block: ReadBlock,
+        (left, right): (ReadQuery<'text>, ReadQuery<'text>),
+        role: &Role<'_>,
+    ) -> Result<(QueryTree, Vec<Correlation>), Failure> {
+        let left_role = match role {
+            Role::Operand => Role::Operand,
+            _ => Role::Nested,
+        };
+        let (left, _) = self.query(left, &left_role)?;
+        let (right, _) = self.query(right, &Role::Operand)?;
+        if let Some(entry) = block
+            .written
+            .order
+            .iter()
+            .find(|entry| !entry.names_an_output())
+        {
+            return Err(outside_subset(
+                self.sql,
+                entry.offset(),
+                "an ORDER BY item of a set operation that is no output name or position",
+            ));
+        }
+        let checked = self.checked_block(block, text, role)?;
+        let Some(operation) = &text.operation else {
+            return Err(unparsable(self.sql, 0, "expected a set operation"));
+        };
+        let operator = self
+            .tokens
+            .get(operation.operator_token)
+            .map_or(0, |token| token.start);
+        let query = SetOperationQuery {
+            operator: operation.operator,
+            all: operation.all,
+            left: Box::new(left),
+            right: Box::new(right),
+            origin: location(self.sql, operator),
+        };
+        let relations = vec![Some(NestedRelation::SetOperation(Box::new(query)))];
+        Ok(self.assembled(checked, relations, Vec::new()))
+    }
+
+    /// The second pass of the block of a query read as `role`, with the check of SQN-2.6 on the correlations of a
     /// scalar subquery in a `SELECT` item or `HAVING` of an aggregated block.
     fn checked_block(
         &self,
         block: ReadBlock,
         text: &QueryText,
         role: &Role<'_>,
-        reads_nested: bool,
     ) -> Result<CheckedBlock, Failure> {
         let outer = match role {
             Role::Scalar { outer, .. } => Some(outer.as_slice()),
@@ -123,8 +167,8 @@ impl<'text> Checker<'text> {
         let context = BlockContext {
             subqueries: self.qualifier,
             nested: !matches!(role, Role::Top),
-            reads_nested,
             outer,
+            named: !matches!(role, Role::Operand),
         };
         let ReadBlock {
             sql,
@@ -178,7 +222,11 @@ impl<'text> Checker<'text> {
             tree,
             having,
             hidden,
+            hidden_dimensions,
             correlations,
+            aggregated,
+            distinct,
+            windows,
             ..
         } = checked;
         let mut nesting = self.empty();
@@ -186,10 +234,17 @@ impl<'text> Checker<'text> {
         nesting.subqueries = subqueries;
         nesting.having = having;
         nesting.hidden_metrics = hidden;
+        nesting.hidden_dimensions = hidden_dimensions;
+        nesting.unaggregated = !aggregated;
+        nesting.distinct = distinct;
+        nesting.windows = windows;
         let has_nesting = nesting.relations.iter().any(Option::is_some)
             || !nesting.subqueries.is_empty()
             || nesting.having.is_some()
-            || !nesting.hidden_metrics.is_empty();
+            || !nesting.hidden_metrics.is_empty()
+            || nesting.unaggregated
+            || nesting.distinct
+            || !nesting.windows.is_empty();
         (
             tree.with_nesting(has_nesting.then_some(nesting)),
             correlations,
@@ -234,6 +289,10 @@ impl<'text> Checker<'text> {
             subquery_qualifier: self.qualifier.to_owned(),
             having: None,
             hidden_metrics: Vec::new(),
+            hidden_dimensions: Vec::new(),
+            unaggregated: false,
+            distinct: false,
+            windows: Vec::new(),
         }
     }
 }

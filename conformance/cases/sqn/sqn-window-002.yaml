@@ -1,0 +1,21 @@
+id: sqn-window-002
+rules: [SQN-6.1, SQN-6.4, SQN-6.5, SQN-7.3]
+asserts:
+  SQN-6.1: {checks: [rows], note: "RANK leaves gaps after the five tied NULLs and DENSE_RANK does not"}
+  SQN-6.4: {checks: [sql, rows], note: "NULL sorts as the largest value: first in DESC and last in ASC without NULLS, and NULLS LAST overrides it"}
+  SQN-6.5: {checks: [sql, sql_clickhouse], note: "the ranking functions return a 64-bit integer, cast in the generated SQL"}
+  SQN-7.3: {checks: [sql_clickhouse, rows], note: "the window functions and their NULL placement give the same rows on ClickHouse"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT ename, comm, RANK() OVER (ORDER BY comm DESC) AS commission_rank, DENSE_RANK() OVER (ORDER BY comm) AS dense_rank_up, RANK() OVER (ORDER BY comm DESC NULLS LAST) AS rank_nulls_last FROM sqj.emp WHERE deptno IN (10, 30) ORDER BY commission_rank, empno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-window-002.sql"
+  sql_clickhouse: "sqn-window-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-window-002.csv"

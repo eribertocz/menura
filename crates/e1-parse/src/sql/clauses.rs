@@ -231,7 +231,7 @@ fn structural_step(
         return Ok(Step::Next(depth));
     }
     if token.is_keyword(sql, "DISTINCT") {
-        return distinct_length(sql, tokens, index).map(Step::Skip);
+        return Ok(Step::Skip(distinct_length(sql, tokens, index)));
     }
     if let Some(keyword) = clause_keyword(sql, tokens, index)? {
         if last.is_some_and(|last| last >= keyword) {
@@ -274,6 +274,14 @@ fn clause_keyword(
     else {
         return Ok(None);
     };
+    let after_within = index
+        .checked_sub(1)
+        .and_then(|before| tokens.get(before))
+        .is_some_and(|before| before.is_keyword(sql, "WITHIN"));
+    if after_within {
+        // `WITHIN GROUP (ORDER BY …)` of an ordered-set aggregate (E0F-9.4, SQN-4.1).
+        return Ok(None);
+    }
     match tokens.get(index + 1) {
         Some(next) if next.is_keyword(sql, "BY") => Ok(Some(keyword)),
         next => Err(unparsable(
@@ -285,27 +293,20 @@ fn clause_keyword(
 }
 
 /// The number of tokens to step over at the `DISTINCT` of `tokens[index]`, at depth 0: two
-/// in `IS [NOT] DISTINCT FROM`, whose `FROM` starts no clause, and one elsewhere.
-///
-/// # Errors
-///
-/// `EQRY-05` for `SELECT DISTINCT`.
-fn distinct_length(sql: &str, tokens: &[Token], index: usize) -> Result<usize, Failure> {
+/// in `IS [NOT] DISTINCT FROM`, whose `FROM` starts no clause, and one elsewhere, `SELECT
+/// DISTINCT` included (SQN-5.4).
+fn distinct_length(sql: &str, tokens: &[Token], index: usize) -> usize {
     let before = |distance: usize| index.checked_sub(distance).and_then(|at| tokens.get(at));
     let is_word =
         |token: Option<&Token>, word: &str| token.is_some_and(|token| token.is_keyword(sql, word));
-    if is_word(before(1), "SELECT") {
-        let offset = tokens.get(index).map_or(sql.len(), |token| token.start);
-        return Err(outside_subset(sql, offset, "SELECT DISTINCT"));
-    }
     let in_comparison =
         is_word(before(1), "IS") || (is_word(before(1), "NOT") && is_word(before(2), "IS"));
     let followed_by_from = is_word(tokens.get(index + 1), "FROM");
-    Ok(if in_comparison && followed_by_from {
+    if in_comparison && followed_by_from {
         2
     } else {
         1
-    })
+    }
 }
 
 /// `EQRY-05` when `token`, at depth 0, starts a construct outside the subset.

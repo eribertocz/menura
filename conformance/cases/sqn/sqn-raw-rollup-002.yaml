@@ -1,0 +1,20 @@
+id: sqn-raw-rollup-002
+rules: [SQN-4.5, SQG-1.2, SQG-3.1]
+asserts:
+  SQN-4.5: {checks: [rows], note: "AGG(sum_sal) beside COUNT(*) and SUM(sal) under ROLLUP: each part is grouped by the grouping sets and the parts are joined per set"}
+  SQG-1.2: {checks: [rows], note: "the total row, 29025 and 14 employees, never meets the group of employees without manager, whose key is also NULL"}
+  SQG-3.1: {checks: [rows], note: "GROUPING(mgr) is 1 only in the total row, 0 in the group of the NULL manager"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT mgr, AGG(sum_sal) AS payroll, COUNT(*) AS staff, SUM(sal) AS paid, GROUPING(mgr) AS subtotal FROM sqj.emp GROUP BY ROLLUP (mgr) ORDER BY subtotal, mgr"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-rollup-002.sql"
+  sql_clickhouse: "sqn-raw-rollup-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-rollup-002.csv"

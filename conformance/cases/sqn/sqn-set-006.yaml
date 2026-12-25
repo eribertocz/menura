@@ -1,0 +1,18 @@
+id: sqn-set-006
+rules: [SQN-5.2]
+asserts:
+  SQN-5.2: {checks: [rows], note: "the items of the second operand have no alias: its output names are never used, so EQRY-13 applies to the first operand only, whose names the result takes (suite case A12)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT 'avg payroll per dept' AS metric, AVG(CAST(dept_sal AS DOUBLE)) AS amount FROM (SELECT deptno, AGG(sum_sal) AS dept_sal FROM sqj.emp GROUP BY deptno) AS d UNION ALL SELECT 'avg salary per emp', AGG(sum_sal) / AGG(emp_count) FROM sqj.emp ORDER BY metric"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-set-006.sql"
+  sql_clickhouse: "sqn-set-006.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-set-006.csv"

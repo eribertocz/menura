@@ -6,7 +6,8 @@ use crate::error::PlanError;
 
 /// `node` with each input replaced by what `map` returns for it. Only the nodes of a block
 /// that can read a nested query are entered: joins, filters, deduplication, aggregation,
-/// projection, stitching, lookups, ranking, sorting and limiting. Any other node, such as a
+/// projection, stitching, lookups, the concatenation of grouping sets, ranking, window
+/// functions, `DISTINCT`, sorting and limiting. Any other node, such as a
 /// row-policy node, which reads a dataset of the model only (E4-6.11), is returned unchanged.
 ///
 /// # Errors
@@ -20,9 +21,9 @@ pub(super) fn map_inputs(
         operation @ (Operation::Join { .. } | Operation::RelationJoin { .. }) => {
             joined(operation, map)?
         }
-        operation @ (Operation::Stitch { .. } | Operation::Lookup { .. }) => {
-            combined(operation, map)?
-        }
+        operation @ (Operation::Stitch { .. }
+        | Operation::Lookup { .. }
+        | Operation::Concatenate { .. }) => combined(operation, map)?,
         operation => match single_input(operation, map)? {
             Some(operation) => operation,
             None => return Ok(node.clone()),
@@ -80,7 +81,8 @@ fn joined(
     })
 }
 
-/// `operation`, a `Stitch` or a `Lookup`, with every input mapped.
+/// `operation`, a `Stitch`, a `Lookup` or the `Concatenate` of the grouping sets of a block
+/// (SQG-5.1), with every input mapped.
 fn combined(
     operation: Operation,
     map: &mut impl FnMut(&PlanNode) -> Result<PlanNode, PlanError>,
@@ -105,6 +107,9 @@ fn combined(
             value: Box::new(map(&value)?),
             mapping,
             columns,
+        },
+        Operation::Concatenate { inputs } => Operation::Concatenate {
+            inputs: inputs.iter().map(&mut *map).collect::<Result<_, _>>()?,
         },
         other => other,
     })
@@ -155,6 +160,13 @@ fn single_input(
         Operation::Limit { input, rows } => Operation::Limit {
             input: mapped(&input)?,
             rows,
+        },
+        Operation::Distinct { input } => Operation::Distinct {
+            input: mapped(&input)?,
+        },
+        Operation::WindowFunctions { input, functions } => Operation::WindowFunctions {
+            input: mapped(&input)?,
+            functions,
         },
         _ => return Ok(None),
     }))

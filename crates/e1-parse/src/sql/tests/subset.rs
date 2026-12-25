@@ -60,14 +60,12 @@ fn e1_4_an_expression_over_agg_terms_is_an_inline_metric() {
 fn e1_4_rejects_constructs_outside_the_subset() {
     for sql in [
         "WITH t AS (SELECT 1) SELECT AGG(m) AS m FROM slice.sales",
-        "SELECT DISTINCT region, AGG(m) AS m FROM slice.sales GROUP BY region",
         "SELECT * FROM slice.sales",
-        "SELECT AGG(m) AS m FROM slice.sales UNION SELECT AGG(m) AS m FROM slice.sales",
         "SELECT AGG(m) AS m FROM slice.sales JOIN slice.targets ON TRUE",
         "SELECT AGG(m) AS m FROM slice.sales, slice.targets",
         "SELECT AGG(m) AS m FROM (SELECT 1) AS t",
         "SELECT AGG(m) AS m FROM slice.sales WHERE region IN (SELECT region FROM slice.targets)",
-        "SELECT SUM(amount) AS m FROM slice.sales",
+        "SELECT SUM(AGG(m)) AS m FROM slice.sales",
         "SELECT AGG(m) AS m FROM slice.sales WHERE AGG(m) > 1",
         "SELECT AGG(m) AS m FROM slice.sales LIMIT 0",
         "SELECT AGG(m) AS m FROM slice.sales LIMIT 1.5",
@@ -128,8 +126,11 @@ fn e1_4_5_clauses_out_of_order_do_not_parse() {
 }
 
 #[test]
-fn e1_4_6_a_query_without_agg_is_rejected() {
-    assert_eqry_05("SELECT region FROM slice.sales GROUP BY region");
+fn sqn_2_8_a_query_without_agg_is_accepted() {
+    let grouped = tree("SELECT region FROM slice.sales GROUP BY region");
+    assert!(grouped.nesting().is_none());
+    let plain = tree("SELECT region FROM slice.sales");
+    assert!(plain.nesting().is_some_and(|nesting| nesting.unaggregated));
 }
 
 #[test]

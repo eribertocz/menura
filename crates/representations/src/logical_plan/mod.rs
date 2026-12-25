@@ -14,6 +14,7 @@ mod pruning;
 mod pruning_tests;
 mod rank;
 mod schema;
+mod set_operation;
 mod shared_steps;
 mod shift;
 mod shift_calendar;
@@ -27,6 +28,7 @@ mod tests;
 mod to_date;
 mod visits;
 mod window;
+mod window_functions;
 
 pub use coverage::{TemporalCoverage, comparison_type};
 pub use items::{
@@ -40,11 +42,13 @@ pub use population::{Membership, PopulationRule};
 pub use pruning::CarriedColumns;
 pub use rank::RankColumn;
 pub use schema::{OutputSchema, SchemaColumn};
+pub use set_operation::SetOperator;
 pub use shift::{PeriodShift, ShiftedRange};
 pub use snapshot::{SnapshotMissing, SnapshotOver, SnapshotRule, TimeSnapshot, UnitKey};
 pub use to_date::{ToDateGrains, ToDateRange};
 pub use visits::VisitedNodes;
 pub use window::{WindowExtent, WindowPeriods};
+pub use window_functions::{WindowFrame, WindowFunction, WindowFunctionColumn};
 
 use crate::origin::Origin;
 
@@ -122,7 +126,8 @@ impl PlanNode {
     /// `RelationJoin` and `FullJoin`, `input`,
     /// `related_all` then `related_visible` for `SemiJoin`, `input` then `periods` for
     /// `Population`, `input` then the plans of its rule for `Snapshot` (`SnapshotRule::inputs`),
-    /// the branches for `Stitch`, the inputs for `Concatenate`, `result` then `value` for `Lookup`, `input` then `keys` for
+    /// the branches for `Stitch`, the inputs for `Concatenate`, `left` then `right` for
+    /// `SetOperation`, `result` then `value` for `Lookup`, `input` then `keys` for
     /// `Window`, and the one input
     /// otherwise.
     #[must_use]
@@ -131,7 +136,8 @@ impl PlanNode {
             Operation::Scan { .. } | Operation::Periods { .. } => Vec::new(),
             Operation::Join { left, right, .. }
             | Operation::RelationJoin { left, right, .. }
-            | Operation::FullJoin { left, right, .. } => vec![left, right],
+            | Operation::FullJoin { left, right, .. }
+            | Operation::SetOperation { left, right, .. } => vec![left, right],
             Operation::SemiJoin(semi_join) => vec![
                 semi_join.input(),
                 semi_join.related_all(),
@@ -156,6 +162,8 @@ impl PlanNode {
             | Operation::Project { input, .. }
             | Operation::PeriodRange { input, .. }
             | Operation::Rank { input, .. }
+            | Operation::Distinct { input }
+            | Operation::WindowFunctions { input, .. }
             | Operation::Sort { input, .. }
             | Operation::Limit { input, .. } => vec![input],
         }

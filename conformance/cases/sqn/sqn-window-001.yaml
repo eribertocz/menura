@@ -1,0 +1,21 @@
+id: sqn-window-001
+rules: [SQN-6.1, SQN-6.2, SQN-6.6, E4-3.21]
+asserts:
+  SQN-6.1: {checks: [rows], note: "SUM(…) OVER () totals the visible clerk payrolls over the whole result, beside a correlated subquery (A16)"}
+  SQN-6.2: {checks: [rows], note: "the argument of the window function reads AGG(e.sum_sal), evaluated per group before the window"}
+  SQN-6.6: {checks: [sql, sql_clickhouse], note: "the window functions of the block are one WindowFunctions node read by the Project that follows"}
+  E4-3.21: {checks: [sql], note: "the WindowFunctions node appends one column per function to its input"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, AGG(e.sum_sal) AS clerk_pay, SUM(AGG(e.sum_sal)) OVER () AS visible_pay, (SELECT AGG(t.sum_sal) FROM sqj.emp AS t WHERE t.deptno = e.deptno) AS dept_pay FROM sqj.emp AS e WHERE e.job = 'CLERK' AND e.deptno IN (10, 20) GROUP BY e.deptno ORDER BY e.deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-window-001.sql"
+  sql_clickhouse: "sqn-window-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-window-001.csv"

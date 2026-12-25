@@ -1,0 +1,19 @@
+id: sqn-raw-rollup-004
+rules: [SQN-4.3, SQG-1.2]
+asserts:
+  SQN-4.3: {checks: [rows], note: "HAVING on COUNT(*) under ROLLUP drops department 10 and keeps the total row"}
+  SQG-1.2: {checks: [rows], note: "the total row of the set () is filtered like any other group"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, COUNT(*) AS staff FROM sqj.emp GROUP BY ROLLUP (deptno) HAVING COUNT(*) > 4 ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-rollup-004.sql"
+  sql_clickhouse: "sqn-raw-rollup-004.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-rollup-004.csv"

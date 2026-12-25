@@ -5,6 +5,7 @@
 use menura_contracts::types::common::LogicalType;
 use menura_contracts::types::query::RankMethod;
 use menura_model::internal_model::NormalizedName;
+use menura_representations::logical_plan::WindowFunction;
 
 use crate::error::GenerateError;
 
@@ -54,6 +55,23 @@ pub trait DialectStatements {
 
     /// The terms of the `PARTITION BY` of a window function on `column`.
     fn partition_terms(&self, column: &str, logical_type: &LogicalType) -> String;
+
+    /// The call of the window function `function` with the written `arguments` and, for
+    /// `NTILE`, `NTH_VALUE`, `LAG` and `LEAD`, its written `count`, before its `OVER`
+    /// (SQN-6.1).
+    fn window_call(
+        &self,
+        function: WindowFunction,
+        arguments: &[String],
+        count: Option<&str>,
+    ) -> String;
+
+    /// The frame clause of a window of `function`, whose written frame is `frame`: `frame`
+    /// by default, which a dialect replaces when its call of `function` needs another frame to
+    /// mean what SQN-6 states.
+    fn window_frame(&self, _function: WindowFunction, frame: Option<String>) -> Option<String> {
+        frame
+    }
 
     /// The ranking function of `method` (RNK-2.4).
     fn rank_function(&self, method: RankMethod) -> &'static str;

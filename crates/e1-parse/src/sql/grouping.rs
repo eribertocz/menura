@@ -122,7 +122,7 @@ fn all_keys(items: &Items) -> Vec<KeyedEntry> {
     items
         .iter()
         .enumerate()
-        .filter(|(_, checked)| checked.kind.is_grouped())
+        .filter(|(_, checked)| checked.kind.is_key_candidate())
         .map(|(position, checked)| KeyedEntry {
             position,
             written: checked.item.expression.text.clone(),
@@ -223,7 +223,7 @@ fn grouped_item(
             };
             if items
                 .get(index)
-                .is_some_and(|checked| !checked.kind.is_grouped())
+                .is_some_and(|checked| !checked.kind.is_key_candidate())
             {
                 return Err(outside_subset(
                     sql,
@@ -262,7 +262,7 @@ pub(super) fn non_aggregated_match(key: Option<&Expression>, items: &Items) -> O
     let key = key?;
     items
         .iter()
-        .position(|checked| checked.kind.is_grouped() && checked.key.as_ref() == Some(key))
+        .position(|checked| checked.kind.is_key_candidate() && checked.key.as_ref() == Some(key))
 }
 
 /// The name of an expression that is one unqualified identifier, as E0D-1.1 compares it.
@@ -272,5 +272,19 @@ pub(super) fn bare_name(expression: &SqlExpression) -> Option<String> {
             Some(comparison_name(&reference.name))
         }
         _ => None,
+    }
+}
+
+/// `items` with each constant item (SQN-4.2) a `GROUP BY` key when `is_key` holds for its
+/// position, and a constant column otherwise: an expression over no `AGG(…)` term.
+pub(super) fn resolve_constants(items: &mut [CheckedItem], is_key: impl Fn(usize) -> bool) {
+    for (position, checked) in items.iter_mut().enumerate() {
+        if matches!(checked.kind, ItemKind::Constant) {
+            checked.kind = if is_key(position) {
+                ItemKind::Scalar
+            } else {
+                ItemKind::MetricExpression
+            };
+        }
     }
 }

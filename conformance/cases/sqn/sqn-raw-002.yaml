@@ -1,0 +1,18 @@
+id: sqn-raw-002
+rules: [SQN-4.1]
+asserts:
+  SQN-4.1: {checks: [rows], note: "MEDIAN and PERCENTILE_CONT/DISC WITHIN GROUP over the four non-NULL commissions 0, 300, 500 and 1400, with no GROUP BY, give one row"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT MEDIAN(comm) AS median_comm, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY comm) AS cont_p50, PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY comm) AS cont_p25, PERCENTILE_DISC(0.25) WITHIN GROUP (ORDER BY comm) AS disc_p25 FROM sqj.emp"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-002.sql"
+  sql_clickhouse: "sqn-raw-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-002.csv"

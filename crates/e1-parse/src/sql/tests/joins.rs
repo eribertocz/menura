@@ -229,11 +229,11 @@ fn sqj_2_8_select_items_come_before_on_conditions() {
 }
 
 #[test]
-fn sqj_2_8_on_conditions_come_after_the_agg_check_and_before_where() {
+fn sqj_2_8_on_conditions_come_after_the_items_and_before_where() {
     let message = eqry_05_message(
         "SELECT d.dname FROM s.emp AS e JOIN s.dept AS d ON AGG(e.m) > 1 GROUP BY 1",
     );
-    assert!(message.contains("no AGG"), "{message}");
+    assert!(message.contains("AGG(…) in ON"), "{message}");
     let message = eqry_05_message(
         "SELECT AGG(e.m) AS m FROM s.emp AS e JOIN s.dept AS d ON AGG(e.m) > 1 \
          JOIN s.x AS x ON SUM(x.a) > 1 WHERE dname = 'A'",

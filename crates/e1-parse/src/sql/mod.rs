@@ -38,8 +38,8 @@ use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
 use menura_representations::grouping::GroupingSets;
 use menura_representations::query_tree::{
-    Correlation, JoinSides, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit, QueryMetric,
-    QueryTree, QueryTreeParts, join_order,
+    Correlation, JoinSides, QueryDimension, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit,
+    QueryMetric, QueryTree, QueryTreeParts, QueryWindow, join_order,
 };
 use menura_representations::time::QueryTime;
 
@@ -49,7 +49,7 @@ use first_pass::WrittenQuery;
 use first_pass::{ReadBlock, read_block};
 use from::{WrittenFrom, WrittenJoin};
 use group_elements::Grouping;
-use grouping::{CheckedItem, check_grouping};
+use grouping::{CheckedItem, check_grouping, resolve_constants};
 use grouping_items::grouping_calls_of_items;
 use items::{SelectItem, comparison_name, item_kind};
 use lexer::Token;
@@ -80,11 +80,12 @@ struct BlockContext<'context> {
     subqueries: &'context str,
     /// Whether the block is the block of a nested query (SQN-1.2).
     nested: bool,
-    /// Whether a relation of its `FROM` is a CTE or a derived table.
-    reads_nested: bool,
     /// For a scalar subquery: the exposed names of the containing block, after the upper-case
     /// mapping (SQN-2.6).
     outer: Option<&'context [String]>,
+    /// Whether the output names of the block are used: not for an operand of a set operation
+    /// after the first, whose items need no alias (SQN-5.2).
+    named: bool,
 }
 
 /// A block after the second pass.
@@ -95,10 +96,16 @@ struct CheckedBlock {
     having: Option<QueryFilter>,
     /// The `AGG(…)` expressions of `ORDER BY` that no item returns (SQN-4.2).
     hidden: Vec<QueryMetric>,
+    /// The `ORDER BY` items of an unaggregated block that no item returns (SQN-4.9).
+    hidden_dimensions: Vec<QueryDimension>,
     /// For a scalar subquery, its correlations (SQN-2.6).
     correlations: Vec<Correlation>,
     /// Whether it is aggregated (SQN-1.3).
     aggregated: bool,
+    /// Whether it is `SELECT DISTINCT` (SQN-5.4).
+    distinct: bool,
+    /// The window functions of its `SELECT` items (SQN-6).
+    windows: Vec<QueryWindow>,
     /// The comparison keys of the items `GROUP BY` lists, and the qualifiers keys remove.
     grouped: nesting::GroupedKeys,
 }
@@ -116,30 +123,29 @@ fn checked_tree(
     let joined = names.as_deref();
     let qualifiers = removed_qualifiers(&written.from);
     let key = |expression: &SqlExpression| comparison_key(sql, tokens, expression, &qualifiers);
-    let (items, aggregated) = block_items(sql, &mut written, joined, &key, context)?;
+    let (mut items, aggregated) = block_items(sql, &mut written, joined, &key, context)?;
     let joins = query_joins(sql, &written.from.joins)?;
     let own = names.clone().unwrap_or_else(|| qualifiers.clone());
     let (filters, correlations) = match &written.filter {
         Some(filter) => nesting::where_filter(sql, filter, joined.is_some(), &own, context)?,
         None => (None, Vec::new()),
     };
-    let grouping = block_grouping(sql, &written.grouping, &items, &key, aggregated)?;
+    let grouping = block_grouping(sql, &written.grouping, &mut items, &key, aggregated)?;
     let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
     let grouped = nesting::GroupedKeys::of(&items, qualifiers.clone());
-    let having = written
-        .having
-        .map(|having| nesting::having_filter(sql, &having, &grouped, context.subqueries))
-        .transpose()?;
-    let (order, hidden) = nesting::ordering(sql, &written.order, &items, &key, aggregated)?;
+    let shape = (aggregated, joined.is_some());
+    let (having, windows) = having_and_windows(sql, &mut written, &grouped, shape, context)?;
+    let block = nesting::OrderedBlock::new(aggregated, joined.is_some(), written.distinct);
+    let ordering = nesting::ordering(sql, &written.order, &items, &key, block)?;
     let limit = checked_limit(
         sql,
         tokens,
         written.limit,
-        context.nested && order.is_empty(),
+        context.nested && ordering.terms.is_empty(),
     )?;
     let parts = QueryTreeParts {
         filters: filters.into_iter().collect(),
-        order,
+        order: ordering.terms,
         limit,
         joins,
         grouping,
@@ -154,11 +160,37 @@ fn checked_tree(
     Ok(CheckedBlock {
         tree,
         having,
-        hidden,
+        hidden: ordering.hidden,
+        hidden_dimensions: ordering.hidden_dimensions,
         correlations,
         aggregated,
+        distinct: written.distinct,
+        windows,
         grouped,
     })
+}
+
+/// The `HAVING` condition of `written` (SQN-4.3) and its window functions (SQN-6.2), both
+/// taken from it, in a block that is aggregated and has a join as `(aggregated, joined)` say.
+fn having_and_windows(
+    sql: &str,
+    written: &mut WrittenQuery,
+    grouped: &nesting::GroupedKeys,
+    (aggregated, joined): (bool, bool),
+    context: &BlockContext<'_>,
+) -> Result<(Option<QueryFilter>, Vec<QueryWindow>), Failure> {
+    let scope = nesting::WindowScope {
+        grouped: aggregated.then_some(grouped),
+        joined,
+        subqueries: context.subqueries,
+    };
+    let having = written
+        .having
+        .take()
+        .map(|having| nesting::having_filter(sql, &having, grouped, scope.subqueries))
+        .transpose()?;
+    let windows = nesting::checked_windows(sql, std::mem::take(&mut written.windows), &scope)?;
+    Ok((having, windows))
 }
 
 /// The grouping sets of the tree of an aggregated block, `GROUP BY` checked against `items`
@@ -166,14 +198,22 @@ fn checked_tree(
 fn block_grouping(
     sql: &str,
     grouping: &Grouping,
-    items: &[CheckedItem],
+    items: &mut [CheckedItem],
     key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
     aggregated: bool,
 ) -> Result<Option<GroupingSets>, Failure> {
     if !aggregated {
+        resolve_constants(items, |_| true);
         return Ok(None);
     }
-    Ok(check_grouping(sql, grouping, items, key)?.into_tree_sets(items))
+    let checked = check_grouping(sql, grouping, items, key)?;
+    resolve_constants(items, |position| {
+        checked
+            .sets
+            .iter()
+            .any(|set| set.keys().contains(&position))
+    });
+    Ok(checked.into_tree_sets(items))
 }
 
 /// The checked `SELECT` items of `written`, taken from it, and whether the block is aggregated
@@ -187,24 +227,14 @@ fn block_items(
 ) -> Result<(Vec<CheckedItem>, bool), Failure> {
     let aggregated = written.grouping != Grouping::None
         || written.having.is_some()
-        || written.items.iter().any(nesting::has_metric_aggregate);
+        || written.items.iter().any(nesting::has_metric_aggregate)
+        || nesting::windows_aggregate(&written.windows);
     let items = checked_items(
         sql,
         std::mem::take(&mut written.items),
         joined,
         key,
         context,
-    )?;
-    // A top-level query that reads model relations only is aggregated, as in E1-4, until
-    // queries without aggregation are specified (#1002); one that reads a nested query reaches
-    // E2, where a measure column in its result is `EQRY-16` (SQN-3.4).
-    let must_aggregate = aggregated || !(context.nested || context.reads_nested);
-    nesting::check_aggregates(
-        sql,
-        &items,
-        must_aggregate,
-        written.having.as_ref(),
-        &written.order,
     )?;
     nesting::check_scalar_items(sql, &items, aggregated, context)?;
     Ok((items, aggregated))
@@ -231,7 +261,9 @@ fn checked_limit(
 
 /// The `SELECT` items in order (E1-4.11 step 2); `joined` holds the exposed names of a query
 /// with a join. The one item of a scalar subquery needs no alias (SQN-2.5): its value has no
-/// output name, so it gets the internal name `SCALAR_SUBQUERY_VALUE`.
+/// output name, so it gets the internal name `SCALAR_SUBQUERY_VALUE`. Nor does an item of an
+/// operand of a set operation after the first (SQN-5.2), whose output names are never used: an
+/// item that is not a field reference gets the internal name `menura.column_<position>`.
 fn checked_items(
     sql: &str,
     items: Vec<SelectItem>,
@@ -241,9 +273,19 @@ fn checked_items(
 ) -> Result<Vec<CheckedItem>, Failure> {
     items
         .into_iter()
-        .map(|mut item| {
+        .enumerate()
+        .map(|(position, mut item)| {
             if context.outer.is_some() && item.alias.is_none() {
                 item.alias = Identifier::delimited(SCALAR_SUBQUERY_VALUE);
+            }
+            if !context.named
+                && item.alias.is_none()
+                && !matches!(
+                    item.expression.tree(),
+                    Ok(menura_model::expression::Expression::Reference(_))
+                )
+            {
+                item.alias = Identifier::delimited(&format!("menura.column_{}", position + 1));
             }
             let kind = item_kind(sql, &item, joined, Some(context.subqueries))?;
             let key = key(&item.expression);
@@ -312,8 +354,15 @@ fn query_join(sql: &str, join: &WrittenJoin) -> Result<QueryJoin, Failure> {
                 return Err(outside_subset(sql, condition.start, "GROUPING (…) in ON"));
             }
             let found = contents(tree);
-            if found.metric_aggregate {
+            if found.aggregated.metric {
                 return Err(outside_subset(sql, condition.start, "AGG(…) in ON"));
+            }
+            if found.aggregated.raw {
+                return Err(outside_subset(
+                    sql,
+                    condition.start,
+                    "an aggregate function in ON",
+                ));
             }
             if let Some(construct) = found.unsupported {
                 return Err(outside_subset(sql, condition.start, construct));

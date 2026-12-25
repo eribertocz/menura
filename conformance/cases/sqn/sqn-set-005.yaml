@@ -1,0 +1,15 @@
+id: sqn-set-005
+rules: [SQN-5.2]
+asserts:
+  SQN-5.2: {checks: [error], note: "a decimal and an integer column combine at column 1, so the text and date columns at column 2 are the first EQRY-17"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AGG(sum_sal) AS v, MAX(job) AS w FROM sqj.emp UNION ALL SELECT deptno AS v, CAST('2024-01-31' AS DATE) AS w FROM sqj.dept"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-17"

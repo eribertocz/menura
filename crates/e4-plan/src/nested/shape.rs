@@ -87,6 +87,39 @@ pub fn with_having(
     }
 }
 
+/// `plan` with a `Distinct` over its first `visible` columns before its `Sort` and `Limit`
+/// (SQN-4.5 step 3, SQN-5.4): its hidden columns are dropped first, since `DISTINCT` compares
+/// the returned columns only, and an order item of a block with `DISTINCT` reads returned
+/// columns only (SQN-4.9).
+///
+/// # Errors
+///
+/// What dropping the hidden columns reports.
+pub fn with_distinct(plan: &PlanNode, visible: usize) -> Result<PlanNode, PlanError> {
+    let (operation, schema) = match plan.operation() {
+        Operation::Sort { input, items } => {
+            let input = with_distinct(input, visible)?;
+            let schema = input.schema().clone();
+            let items = items.clone();
+            let input = Box::new(input);
+            (Operation::Sort { input, items }, schema)
+        }
+        Operation::Limit { input, rows } => {
+            let input = with_distinct(input, visible)?;
+            let schema = input.schema().clone();
+            let input = Box::new(input);
+            (Operation::Limit { input, rows: *rows }, schema)
+        }
+        _ => {
+            let input = without_hidden(plan.clone(), visible)?;
+            let schema = input.schema().clone();
+            let input = Box::new(input);
+            (Operation::Distinct { input }, schema)
+        }
+    };
+    Ok(PlanNode::new(operation, schema, plan.origin().clone()))
+}
+
 /// `plan` followed by a `Project` of its first `visible` columns, when it has more: its hidden
 /// columns are not returned (SQN-4.2, SQN-4.3).
 ///

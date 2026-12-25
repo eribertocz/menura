@@ -1,0 +1,19 @@
+id: sqn-constant-002
+rules: [SQN-4.2, SQN-5.1]
+asserts:
+  SQN-4.2: {checks: [rows], note: "a literal item of an aggregated block without GROUP BY is a constant column: the block returns one row (suite case A12)"}
+  SQN-5.1: {checks: [rows], note: "UNION ALL of a derived-table average and an AGG(…) ratio, each operand naming its row by a literal"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT 'avg payroll per dept' AS metric, AVG(CAST(dept_sal AS DOUBLE)) AS amount FROM (SELECT deptno, AGG(sum_sal) AS dept_sal FROM sqj.emp GROUP BY deptno) AS d UNION ALL SELECT 'avg salary per emp' AS metric, AGG(sum_sal) / AGG(emp_count) AS amount FROM sqj.emp ORDER BY metric"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-constant-002.sql"
+  sql_clickhouse: "sqn-constant-002.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-constant-002.csv"

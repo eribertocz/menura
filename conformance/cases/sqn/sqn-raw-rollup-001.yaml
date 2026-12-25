@@ -1,0 +1,19 @@
+id: sqn-raw-rollup-001
+rules: [SQN-4.1, SQG-1.2]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) without AGG(…) under ROLLUP: an ordinary aggregate is evaluated over the raw rows of each grouping set"}
+  SQG-1.2: {checks: [rows], note: "the set () adds the total row, NULL department and 14 employees, as the query of that set alone gives"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, COUNT(*) AS staff FROM sqj.emp GROUP BY ROLLUP (deptno) ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-rollup-001.sql"
+  sql_clickhouse: "sqn-raw-rollup-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-rollup-001.csv"

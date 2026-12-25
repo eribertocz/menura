@@ -1,0 +1,19 @@
+id: sqn-raw-009
+rules: [SQN-4.1, SQN-2.5]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) counts only the employees that WHERE keeps, those paid more than the average salary"}
+  SQN-2.5: {checks: [rows], note: "a scalar subquery in WHERE filters the rows the ordinary aggregate reads, and one in HAVING keeps departments with fewer than three of them"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, COUNT(*) AS above_average FROM sqj.emp WHERE sal > (SELECT AGG(average_sal) FROM sqj.emp) GROUP BY deptno HAVING COUNT(*) < (SELECT AGG(dept_count) FROM sqj.dept) - 1 ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-009.sql"
+  sql_clickhouse: "sqn-raw-009.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-009.csv"

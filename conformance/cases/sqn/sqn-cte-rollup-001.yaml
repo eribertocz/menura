@@ -1,0 +1,19 @@
+id: sqn-cte-rollup-001
+rules: [SQN-4.6, SQG-1.2]
+asserts:
+  SQN-4.6: {checks: [rows], note: "a CTE whose block groups by ROLLUP is planned on its own and read where a Scan would be read"}
+  SQG-1.2: {checks: [rows], note: "the CTE keeps the total row of the set (), NULL department and 29025"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH pay AS (SELECT deptno, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY ROLLUP (deptno)) SELECT deptno, payroll FROM pay ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-cte-rollup-001.sql"
+  sql_clickhouse: "sqn-cte-rollup-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-cte-rollup-001.csv"

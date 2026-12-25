@@ -14,12 +14,16 @@ use std::collections::BTreeSet;
 
 use menura_contracts::types::compiled_plan::{Lineage, PhysicalInput};
 use menura_model::internal_model::{InternalModel, NormalizedName};
-use menura_representations::bound_query::{BoundDimensionKind, BoundQuery};
+use menura_representations::bound_query::{
+    BoundDimensionKind, BoundMetric, BoundMetricKind, BoundQuery, MetricPath,
+};
 use menura_representations::columns::OutputColumn;
+use menura_representations::logical_plan::Operation;
 
 use super::blocks::{BlockRead, CompiledBlock};
 use crate::compile::InternalError;
 use crate::handle::Handle;
+use crate::lineage::references::{aggregated_references, normalized_name};
 use crate::lineage::{ApplicableSets, LineageInputs, lineage};
 
 /// `entries`, the lineage of the final plan of `block`, with the inputs of the nested queries
@@ -55,15 +59,64 @@ pub(super) fn with_nested_inputs(
 
 /// The lineage of the nested query of `read`, its own nested queries included.
 fn nested_entries(handle: &Handle, read: &BlockRead) -> Result<Vec<Lineage>, InternalError> {
-    let applicable = ApplicableSets::of(&read.block.planned);
+    block_entries(handle, &read.block)
+}
+
+/// The lineage of `block`, its nested queries included; for a set operation, the column at
+/// each position reads the columns at that position in every operand (SQN-7.5).
+fn block_entries(handle: &Handle, block: &CompiledBlock) -> Result<Vec<Lineage>, InternalError> {
+    let mut operands = block.operands.iter();
+    if let Some(first) = operands.next() {
+        let mut entries = block_entries(handle, first)?;
+        for operand in operands {
+            let other = block_entries(handle, operand)?;
+            for (entry, added) in entries.iter_mut().zip(&other) {
+                merge(entry, added, handle.model());
+            }
+        }
+        return Ok(entries);
+    }
+    let applicable = ApplicableSets::of(&block.planned);
     let inputs = LineageInputs {
         model: handle.model(),
         catalog: handle.catalog_schema(),
         catalog_index: handle.catalog_index(),
         applicable: &applicable,
     };
-    let entries = lineage(&read.block.optimized, &read.block.bound, inputs)?;
-    with_nested_inputs(handle, &read.block, entries)
+    let plan = match block.optimized.operation() {
+        Operation::WindowFunctions { input, .. } if !block.windows.is_empty() => input,
+        _ => &block.optimized,
+    };
+    let entries = lineage(plan, &block.bound, inputs)?;
+    let mut entries = with_nested_inputs(handle, block, entries)?;
+    let windows: Vec<Lineage> = block
+        .windows
+        .iter()
+        .filter_map(|positions| window_entry(&entries, positions, handle.model()))
+        .collect();
+    entries.extend(windows);
+    Ok(entries)
+}
+
+/// The lineage of a window column that reads the columns at `positions` of `entries`: their
+/// inputs merged (SQN-6.6). `None` when `entries` is empty.
+fn window_entry(
+    entries: &[Lineage],
+    positions: &[usize],
+    model: &InternalModel,
+) -> Option<Lineage> {
+    let mut entry = entries.first()?.clone();
+    entry.model_inputs.clear();
+    entry.physical_inputs.clear();
+    entry.security_policies.clear();
+    entry.summary = None;
+    for added in positions
+        .iter()
+        .filter_map(|position| entries.get(*position))
+    {
+        merge(&mut entry, added, model);
+    }
+    Some(entry)
 }
 
 /// The datasets the `WHERE` of `bound` reads.
@@ -89,8 +142,10 @@ fn read_entries<'inner>(
     if filtered.contains(&read.dataset) {
         return inner.iter().collect();
     }
-    let Some(OutputColumn::Dimension(dimension)) = bound.columns().iter().nth(position) else {
-        return Vec::new();
+    let dimension = match bound.columns().iter().nth(position) {
+        Some(OutputColumn::Dimension(dimension)) => dimension,
+        Some(OutputColumn::Metric(metric)) => return metric_entries(metric, read, inner),
+        None => return Vec::new(),
     };
     match &dimension.kind {
         BoundDimensionKind::Field { field, .. } if field.dataset == read.dataset => {
@@ -109,6 +164,39 @@ fn read_entries<'inner>(
         }
         _ => Vec::new(),
     }
+}
+
+/// The entries of `inner` that `metric` reads through the metrics of the virtual dataset of
+/// `read`: the columns each ordinary aggregate it evaluates reads (SQN-4.1, SQN-7.5).
+fn metric_entries<'inner>(
+    metric: &BoundMetric,
+    read: &BlockRead,
+    inner: &'inner [Lineage],
+) -> Vec<&'inner Lineage> {
+    let names: Vec<NormalizedName> = match &metric.kind {
+        BoundMetricKind::Reference(MetricPath::Dataset { dataset, metric })
+            if *dataset == read.dataset =>
+        {
+            vec![metric.clone()]
+        }
+        BoundMetricKind::Inline(expression) => aggregated_references(expression)
+            .into_iter()
+            .map(|reference| normalized_name(&reference.name))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let mut positions: Vec<usize> = read
+        .metric_fields
+        .iter()
+        .filter(|(name, _)| names.contains(name))
+        .flat_map(|(_, positions)| positions.iter().copied())
+        .collect();
+    positions.sort_unstable();
+    positions.dedup();
+    positions
+        .into_iter()
+        .filter_map(|position| inner.get(position))
+        .collect()
 }
 
 /// Adds the inputs of `added` to `entry`, each once, in the order of PLN-4.4 and PLN-4.5.

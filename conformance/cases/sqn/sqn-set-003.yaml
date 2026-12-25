@@ -1,0 +1,18 @@
+id: sqn-set-003
+rules: [SQN-5.1]
+asserts:
+  SQN-5.1: {checks: [sql, rows], note: "INTERSECT binds tighter than UNION, and the UNION removes the repeats the UNION ALL to its left appended"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT job FROM sqj.emp WHERE deptno = 10 UNION ALL SELECT job FROM sqj.emp WHERE deptno = 10 UNION SELECT job FROM sqj.emp WHERE deptno = 20 INTERSECT SELECT job FROM sqj.emp WHERE deptno = 30 ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-set-003.sql"
+  sql_clickhouse: "sqn-set-003.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-set-003.csv"

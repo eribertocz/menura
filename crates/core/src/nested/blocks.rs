@@ -4,9 +4,8 @@
 use menura_contracts::types::common::Step;
 use menura_e2_bind::{NestedBlock, SUBQUERY_VALUE, VirtualKind, VirtualRelation, bind};
 use menura_e4_plan::nested::{
-    NestedRead, nested_limit, splice, unaggregated, with_having, without_hidden,
+    NestedRead, nested_limit, splice, unaggregated, with_distinct, with_having, without_hidden,
 };
-use menura_e5_optimize::optimize;
 use menura_model::explanation::{ExplanationEntry, Subject};
 use menura_model::internal_model::NormalizedName;
 use menura_representations::bound_query::{
@@ -17,11 +16,11 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use super::lookup_entries::without_lookup_joins;
+use super::set_operations::compile_relation;
 use super::virtual_datasets::virtual_dataset;
 use crate::compile::Trace;
 use crate::handle::Handle;
-use crate::planning::logical_plan;
-use crate::policy_check::checked_generation;
+use crate::planned_query::planned_query;
 use crate::stop::{Stop, bind_stop, plan_stop};
 
 /// A block compiled: its plan before and after E5, with the plans of its nested queries
@@ -32,6 +31,12 @@ pub(super) struct CompiledBlock {
     pub(super) bound: BoundQuery,
     /// The nested queries the block reads, for its lineage (SQN-7.5).
     pub(super) reads: Vec<BlockRead>,
+    /// For a set operation, its operands, whose columns at each position its column reads
+    /// (SQN-7.5); empty for a block.
+    pub(super) operands: Vec<CompiledBlock>,
+    /// For the relation of a block's window functions, the positions of the columns each
+    /// window column reads, after the columns of its bound query (SQN-6.6); empty otherwise.
+    pub(super) windows: Vec<Vec<usize>>,
 }
 
 /// A nested query a block reads through a virtual dataset.
@@ -42,12 +47,16 @@ pub(super) struct BlockRead {
     pub(super) fields: Vec<NormalizedName>,
     /// Whether it is a scalar subquery.
     pub(super) scalar: bool,
+    /// Each metric of the virtual dataset, an ordinary aggregate of the reading block, with
+    /// the positions of the fields it reads (SQN-4.1, SQN-7.5).
+    pub(super) metric_fields: Vec<(NormalizedName, Vec<usize>)>,
     /// The nested query, compiled.
     pub(super) block: CompiledBlock,
 }
 
-/// Compiles `block`, whose subjects have the prefix `path` (SQN-7.4), recording its
-/// authorization decisions and explanation entries in `trace`.
+/// Compiles `block`, whose subjects have the prefix `path` (SQN-7.4) and whose branches may
+/// read a summary when `summaries` holds (SQN-7.1), recording its authorization decisions and
+/// explanation entries in `trace`.
 ///
 /// # Errors
 ///
@@ -55,16 +64,16 @@ pub(super) struct BlockRead {
 pub(super) fn compile_block(
     handle: &Handle,
     block: &NestedBlock,
-    path: &str,
+    (path, summaries): (&str, bool),
     context: &AdmittedSecurityContext,
     trace: &mut Trace,
 ) -> Result<CompiledBlock, Stop> {
     let mut reads = Vec::new();
     for relation in &block.relations {
         let inner_path = format!("{path}{}", relation.kind.path());
-        reads.push(compile_block(
+        reads.push(compile_relation(
             handle,
-            &relation.block,
+            relation,
             &inner_path,
             context,
             trace,
@@ -72,7 +81,7 @@ pub(super) fn compile_block(
     }
     let local = local_handle(handle, &block.relations, &reads);
     let (bound, mut entries) = bound_block(&local, block, context, trace)?;
-    let (planned, optimized) = planned_block(&local, &bound, context, &mut entries)?;
+    let (planned, optimized) = planned_block(&local, &bound, (context, summaries), &mut entries)?;
     let mut planned = shaped(&planned, block)?;
     let mut optimized = shaped(&optimized, block)?;
     for (relation, read) in block.relations.iter().zip(&reads) {
@@ -89,6 +98,8 @@ pub(super) fn compile_block(
         optimized,
         bound: visible_bound(&bound, block.visible),
         reads: block_reads(&block.relations, reads),
+        operands: Vec::new(),
+        windows: Vec::new(),
     })
 }
 
@@ -116,32 +127,24 @@ fn bound_block(
 }
 
 /// The plan of `bound` before and after E5, checked as E5-8 checks a query's, adding the
-/// explanation entries of E3 to E5 to `entries`.
+/// explanation entries of E3 to E5 to `entries`; E5 gives its branches a summary only when
+/// `summaries` holds (SQN-7.1).
 fn planned_block(
     local: &Handle,
     bound: &BoundQuery,
-    context: &AdmittedSecurityContext,
+    (context, summaries): (&AdmittedSecurityContext, bool),
     entries: &mut Vec<ExplanationEntry>,
 ) -> Result<(PlanNode, PlanNode), Stop> {
-    let model = local.model();
     let mut block_trace = Trace {
         authorization: Vec::new(),
         entries: Vec::new(),
         rankings: Vec::new(),
         row_policies: Vec::new(),
     };
-    let planned = logical_plan(local, bound, context, &mut block_trace)?;
+    let planned = planned_query(local, bound, (context, summaries), &mut block_trace)?;
+    planned.checked(local.model(), || Ok(()))?;
     entries.append(&mut block_trace.entries);
-    let optimized = optimize(
-        &planned,
-        bound,
-        model,
-        local.catalog_schema(),
-        local.catalog_state(),
-    );
-    checked_generation(&planned, &optimized, model, || Ok(()))?;
-    entries.extend_from_slice(optimized.explanation());
-    Ok((planned, optimized.into_plan()))
+    Ok((planned.planned().clone(), planned.optimized().clone()))
 }
 
 /// `plan` with `inner`, the plan of the nested query of `relation`, in place of the `Scan` of
@@ -171,7 +174,30 @@ fn block_reads(relations: &[VirtualRelation], reads: Vec<CompiledBlock>) -> Vec<
             dataset: relation.dataset.clone(),
             fields: relation.field_names(),
             scalar: matches!(relation.kind, VirtualKind::Subquery { .. }),
+            metric_fields: metric_fields(relation),
             block,
+        })
+        .collect()
+}
+
+/// Each metric of the virtual dataset of `relation` with the positions of the fields it reads.
+fn metric_fields(relation: &VirtualRelation) -> Vec<(NormalizedName, Vec<usize>)> {
+    let fields = relation.field_names();
+    relation
+        .metrics
+        .iter()
+        .map(|metric| {
+            let mut positions: Vec<usize> =
+                crate::lineage::references::plain_references(&metric.expression)
+                    .into_iter()
+                    .filter_map(|reference| {
+                        let name = NormalizedName::new(reference.name.text());
+                        fields.iter().position(|field| *field == name)
+                    })
+                    .collect();
+            positions.sort_unstable();
+            positions.dedup();
+            (NormalizedName::new(&metric.name), positions)
         })
         .collect()
 }
@@ -210,6 +236,9 @@ fn shaped(plan: &PlanNode, block: &NestedBlock) -> Result<PlanNode, Stop> {
             })
             .collect();
         plan = with_having(&plan, &having.predicate, &outputs, &having.origin).map_err(stop)?;
+    }
+    if block.distinct {
+        plan = with_distinct(&plan, block.visible).map_err(stop)?;
     }
     if let Some(limit) = &block.nested_limit {
         plan = nested_limit(&plan, block.visible, limit.rows, &limit.origin);

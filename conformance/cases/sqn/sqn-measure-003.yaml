@@ -1,0 +1,16 @@
+id: sqn-measure-003
+rules: [SQN-3.4, SQN-5.3]
+asserts:
+  SQN-3.4: {checks: [error], note: "an operand of UNION that carries the measure column sum_sal of a pass-through CTE cannot carry it: EQRY-16"}
+  SQN-5.3: {checks: [error], note: "a set operator rejects an operand that carries a measure column, as Layer 2 section 7.8 requires"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH a AS (SELECT deptno, sum_sal FROM sqj.emp), b AS (SELECT deptno, sum_sal FROM sqj.emp) SELECT deptno, AGG(sum_sal) AS total FROM (SELECT deptno, sum_sal FROM a UNION SELECT deptno, sum_sal FROM b) AS u GROUP BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-16"

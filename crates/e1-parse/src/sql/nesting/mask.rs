@@ -22,9 +22,10 @@ pub(super) fn placeholder_qualifier(sql: &str, tokens: &[Token]) -> String {
 }
 
 /// The text of `query`, whose text ends at byte `end`, with every other character of `sql`
-/// blank and each nested query replaced by its placeholder: `"q"` for a derived table, `"q"."n"`
-/// for the n-th scalar subquery, from 1. `None` when a placeholder is longer than its nested
-/// query.
+/// blank, each nested query replaced by its placeholder: `"q"` for a derived table, `"q"."n"`
+/// for the n-th scalar subquery, from 1; and each window function of a `SELECT` item by
+/// `"q"."wn"` for the n-th, from 1 (SQN-6.1). `None` when a placeholder is longer than what it
+/// replaces.
 pub(super) fn masked(
     sql: &str,
     tokens: &[Token],
@@ -45,28 +46,120 @@ pub(super) fn masked(
         .clamp(first, end);
     let mut text = blank(sql.get(..first)?);
     let mut copied = first;
-    let mut scalars = 0_usize;
-    for nested in &query.nested {
-        let (Some(open), Some(close)) = (tokens.get(nested.open), tokens.get(nested.close)) else {
-            continue;
-        };
-        if open.start < copied || close.end > last {
+    for (start, stop, placeholder) in replacements(tokens, query, qualifier) {
+        if start < copied || stop > last {
             continue;
         }
-        text.push_str(sql.get(copied..open.start)?);
-        let placeholder = match nested.kind {
-            NestedKind::Derived => format!("\"{qualifier}\""),
-            NestedKind::Scalar(_) => {
-                scalars += 1;
-                format!("\"{qualifier}\".\"{scalars}\"")
-            }
-        };
-        text.push_str(&replaced(sql.get(open.start..close.end)?, &placeholder)?);
-        copied = close.end;
+        text.push_str(sql.get(copied..start)?);
+        text.push_str(&replaced(sql.get(start..stop)?, &placeholder)?);
+        copied = stop;
     }
     text.push_str(sql.get(copied..last)?);
     text.push_str(&blank(sql.get(last..)?));
     Some(text)
+}
+
+/// The byte ranges of `query` that placeholders replace, each with its placeholder, in text
+/// order: its nested queries and its window functions.
+fn replacements(
+    tokens: &[Token],
+    query: &QueryText,
+    qualifier: &str,
+) -> Vec<(usize, usize, String)> {
+    let mut scalars = 0_usize;
+    let mut found: Vec<(usize, usize, String)> = query
+        .nested
+        .iter()
+        .filter_map(|nested| {
+            let (open, close) = (tokens.get(nested.open)?, tokens.get(nested.close)?);
+            let placeholder = match nested.kind {
+                NestedKind::Derived => format!("\"{qualifier}\""),
+                NestedKind::Scalar(_) => {
+                    scalars += 1;
+                    format!("\"{qualifier}\".\"{scalars}\"")
+                }
+            };
+            Some((open.start, close.end, placeholder))
+        })
+        .collect();
+    found.extend(
+        query
+            .windows
+            .iter()
+            .enumerate()
+            .filter_map(|(index, window)| {
+                let (name, end) = (tokens.get(window.name)?, tokens.get(window.end)?);
+                let placeholder = format!("\"{qualifier}\".\"w{}\"", index + 1);
+                Some((name.start, end.end, placeholder))
+            }),
+    );
+    found.sort_by_key(|(start, _, _)| *start);
+    found
+}
+
+/// The text of the block that returns the result of `query`, a set operation whose text ends
+/// at byte `end`: `SELECT * FROM "q"`, written in place of its operands, then its `ORDER BY`
+/// and `LIMIT` where they stand (SQN-5). `None` when its operands are too short to hold it.
+pub(super) fn set_operation_shell(
+    sql: &str,
+    tokens: &[Token],
+    query: &QueryText,
+    tail: std::ops::Range<usize>,
+    qualifier: &str,
+    end: usize,
+) -> Option<String> {
+    let start = |index: usize| tokens.get(index).map_or(end, |token| token.start).min(end);
+    let first = start(query.tokens.start);
+    let tail_start = start(tail.start);
+    let last = tail
+        .end
+        .checked_sub(1)
+        .filter(|&index| index >= tail.start)
+        .and_then(|index| tokens.get(index))
+        .map_or(tail_start, |token| token.end)
+        .clamp(tail_start, end);
+    let body = sql.get(first..tail_start)?.trim_end();
+    let quoted = format!("\"{qualifier}\"");
+    let mut text = blank(sql.get(..first)?);
+    text.push_str(&placed(body, &["SELECT", "*", "FROM", &quoted])?);
+    text.push_str(&blank(sql.get(first + body.len()..tail_start)?));
+    text.push_str(sql.get(tail_start..last)?);
+    text.push_str(&blank(sql.get(last..)?));
+    Some(text)
+}
+
+/// `text` replaced by blanks and the words `words`, in order, each separated from the one
+/// before by at least one blank, each on the first line of `text` where it fits after the
+/// one before. `None` when they do not fit.
+fn placed(text: &str, words: &[&str]) -> Option<String> {
+    let mut result = String::with_capacity(text.len());
+    let mut words = words.iter().peekable();
+    for (index, line) in text.split('\n').enumerate() {
+        if index > 0 {
+            result.push('\n');
+        }
+        let mut written = String::new();
+        let mut used = 0_usize;
+        while let Some(word) = words.peek() {
+            let gap = usize::from(used > 0);
+            if used + gap + word.len() > line.len() {
+                break;
+            }
+            written.push_str(&" ".repeat(gap));
+            written.push_str(word);
+            used += gap + word.len();
+            words.next();
+        }
+        let mut consumed = 0;
+        let mut characters = line.chars();
+        while consumed < used {
+            consumed += characters.next()?.len_utf8();
+        }
+        result.push_str(&written);
+        result.push_str(&" ".repeat(consumed - used));
+        result.push_str(&blank(line.get(consumed..)?));
+    }
+    words.peek().is_none().then_some(result)
 }
 
 /// `text` with every character replaced by whitespace of the same length in bytes, a line break

@@ -15,94 +15,12 @@ query/a04_having_on_unselected_measure:
   reason: "EQRY-04: LIMIT ordered by a metric alone; QRY-4.6 requires every dimension output (SQN-4.9)"
   fixed_in: "1.9.0"
   issue: "#1001"
-query/a12_aggregate_over_agg_values:
-  reason: a derived table is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
-query/a16_filtered_window_total:
-  reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
 query/commission_percentiles:
-  reason: an ordered-set aggregate (WITHIN GROUP) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/date_time_construction#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/date_time_construction#2:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/date_time_construction#3:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/date_time_construction#4:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/dayofweek_iso#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/dayofweek_iso#2:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/dayofweek_iso#3:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/decimal_division:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/distinct_join:
-  reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/greatest_least_null#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
+  reason: "E0F-03 (E0F-3, E0F-5a): the arguments of NULLIF(comm, 0), a decimal(7,2) and an integer literal, have no common type without CAST (case e0f-nullif-decimal-integer-001)"
+  fixed_in: "1.9.0"
 query/greatest_least_null#2:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/greatest_least_null#3:
-  reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/integer_true_division#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/integer_true_division#2:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/integer_true_division#3:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/integer_true_division#4:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/is_distinct_from#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/is_distinct_from#2:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/join_without_measures#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#691"
+  reason: "E0F-03 (E0F-3, E0F-5a): the arguments of GREATEST(sal, comm, 1000), two decimal(7,2) and an integer literal, have no common type without CAST (case e0f-greatest-decimal-integer-001)"
+  fixed_in: "1.9.0"
 query/join_without_measures#3:
   reason: a subquery is outside the SQL subset of version 1 (EQRY-05, F28)
   fixed_in: "1.8.0"
@@ -119,46 +37,6 @@ query/join_without_measures#7:
   reason: the model `natural_model` does not load first, as the catalog schema describes no relation for a dataset whose source is a query (E0D-02)
   fixed_in: "1.9.0"
   issue: "#691"
-query/lag_lead:
-  reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/numeric_semantics#1:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/numeric_semantics#2:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/numeric_semantics#3:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/numeric_semantics#4:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/ranking#1:
-  reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/ranking#2:
-  reason: a window function is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/sample_population:
-  reason: an aggregate function other than AGG(metric) is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/starts_with_ends_with:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
-query/trim_spaces:
-  reason: a query with no AGG(…) item is outside the SQL subset of version 1 (EQRY-05, F28)
-  fixed_in: "1.8.0"
-  issue: "#888"
 query/try_cast:
   reason: TRY_CAST is outside the accepted expression subset (E0F-02)
   fixed_in: "1.8.0"

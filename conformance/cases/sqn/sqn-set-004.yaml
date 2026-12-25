@@ -1,0 +1,15 @@
+id: sqn-set-004
+rules: [SQN-5.2]
+asserts:
+  SQN-5.2: {checks: [error], note: "operands of UNION with two and one columns are EQRY-17, the message naming UNION and column 2"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, job FROM sqj.emp UNION SELECT deptno FROM sqj.dept"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-17"

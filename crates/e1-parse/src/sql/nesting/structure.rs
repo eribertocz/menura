@@ -12,14 +12,25 @@ use crate::sql::position::{Failure, outside_subset, unparsable};
 use crate::sql::relation::identifier;
 
 mod nested_checks;
+mod set_operation;
+mod windows;
+mod words;
+
+pub(super) use set_operation::SetOperationText;
+pub(super) use windows::WindowText;
+use words::{AGGREGATES, RELATION_ENDS};
 
 /// The text of one query: its tokens and its nested queries.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct QueryText {
     /// Its tokens, without the parentheses of a nested query.
     pub(super) tokens: Range<usize>,
-    /// Its direct nested queries, in text order.
+    /// Its direct nested queries, in text order; none for a set operation.
     pub(super) nested: Vec<NestedText>,
+    /// Its set operation, when it is one (SQN-5.1): its operands hold its nested queries.
+    pub(super) operation: Option<Box<SetOperationText>>,
+    /// The window functions of its `SELECT` items, in text order (SQN-6.1).
+    pub(super) windows: Vec<WindowText>,
 }
 
 /// A nested query of a query: where its parentheses are, what it is, and its own text.
@@ -84,54 +95,6 @@ pub(super) struct StatementText {
     /// The top-level query.
     pub(super) top: QueryText,
 }
-
-/// Aggregate function names whose argument cannot be a scalar subquery (SQN-2.5).
-const AGGREGATES: [&str; 22] = [
-    "AGG",
-    "MEASURE",
-    "SUM",
-    "COUNT",
-    "AVG",
-    "MIN",
-    "MAX",
-    "MEDIAN",
-    "MODE",
-    "STDDEV",
-    "STDDEV_POP",
-    "STDDEV_SAMP",
-    "VARIANCE",
-    "VAR_POP",
-    "VAR_SAMP",
-    "PERCENTILE_CONT",
-    "PERCENTILE_DISC",
-    "ANY_VALUE",
-    "COUNT_DISTINCT",
-    "STRING_AGG",
-    "LISTAGG",
-    "ARRAY_AGG",
-];
-
-/// Words that end a relation, and so are never the alias of a derived table.
-const RELATION_ENDS: [&str; 18] = [
-    "JOIN",
-    "INNER",
-    "LEFT",
-    "RIGHT",
-    "FULL",
-    "CROSS",
-    "OUTER",
-    "NATURAL",
-    "ON",
-    "USING",
-    "WHERE",
-    "GROUP",
-    "HAVING",
-    "ORDER",
-    "LIMIT",
-    "UNION",
-    "INTERSECT",
-    "EXCEPT",
-];
 
 /// The reader of one statement.
 pub(super) struct StructureReader<'text> {
@@ -249,7 +212,7 @@ impl StructureReader<'_> {
                 &format!("a second CTE named `{}`", name.text()),
             ));
         }
-        if !self.is_word(open + 1, "SELECT") {
+        if !self.is_word(open + 1, "SELECT") && !self.is_symbol(open + 1, '(') {
             return Err(outside_subset(
                 self.sql,
                 self.offset(open + 1),
@@ -326,10 +289,16 @@ impl StructureReader<'_> {
 
     /// The query made of the tokens `range`, its nested queries found and checked.
     fn query(&mut self, range: Range<usize>) -> QueryText {
+        if let Some(operation) = self.set_operation(range.clone()) {
+            return operation;
+        }
         let mut nested = Vec::new();
+        let mut windows = Vec::new();
         let mut clause = Clause::Select;
-        // The word before each open parenthesis of the query, innermost last.
+        // The word before each open parenthesis of the query, innermost last, and where it is.
         let mut enclosing: Vec<Option<usize>> = Vec::new();
+        let mut opens: Vec<usize> = Vec::new();
+        let mut closed = None;
         let mut index = range.start;
         while index < range.end {
             let Some(token) = self.token(index) else {
@@ -345,16 +314,18 @@ impl StructureReader<'_> {
                     index = close + 1;
                     continue;
                 }
-                if self.is_word(index + 1, "WITH") {
-                    self.failures.push(outside_subset(
-                        self.sql,
-                        self.offset(index + 1),
-                        "a WITH clause anywhere but at the start of the query",
-                    ));
-                }
+                self.check_inner_with(index);
                 enclosing.push(index.checked_sub(1));
+                opens.push(index);
             } else if token.is_symbol(')') {
                 enclosing.pop();
+                closed = opens.pop().map(|open| (open, index));
+            } else if token.is_keyword(self.sql, "OVER")
+                && let Some(end) =
+                    self.window_at(index, closed, clause, (&enclosing, &nested), &mut windows)
+            {
+                index = end + 1;
+                continue;
             } else if enclosing.is_empty() {
                 clause = self.clause_at(index, clause);
             }
@@ -363,6 +334,19 @@ impl StructureReader<'_> {
         QueryText {
             tokens: range,
             nested,
+            operation: None,
+            windows,
+        }
+    }
+
+    /// Records `WITH` after the `(` at `index`, anywhere but at the start of the query.
+    fn check_inner_with(&mut self, index: usize) {
+        if self.is_word(index + 1, "WITH") {
+            self.failures.push(outside_subset(
+                self.sql,
+                self.offset(index + 1),
+                "a WITH clause anywhere but at the start of the query",
+            ));
         }
     }
 

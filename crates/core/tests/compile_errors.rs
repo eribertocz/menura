@@ -292,7 +292,7 @@ fn pln_5_a_filter_text_error_keeps_the_former_name_warning() {
 #[test]
 fn pln_5_the_sql_form_keeps_the_former_name_warning() {
     let sql_form = r#"{"contract": "menura.query", "contract_version": "1.1.0", "time_zone": "UTC",
-        "sql": "SELECT region FROM orders"}"#;
+        "sql": "SELECT region FROM shop.orders.extra"}"#;
     assert_eq!(
         former_query_error(sql_form),
         ("EQRY-05".to_owned(), former_query_warning())

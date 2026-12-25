@@ -1,0 +1,21 @@
+id: sqn-set-001
+rules: [SQN-5.1, SQN-5.3, SQN-5.5, E4-3.18]
+asserts:
+  SQN-5.1: {checks: [rows], note: "UNION ALL appends the average of the three department payrolls and the average salary, ordered by the output name"}
+  SQN-5.3: {checks: [rows], note: "operands whose measures AGG(…) evaluated in an aggregated block are value queries, valid in a set operation (A12)"}
+  SQN-5.5: {checks: [sql, sql_clickhouse], note: "UNION ALL is a Concatenate whose inputs are each cast to the result types"}
+  E4-3.18: {checks: [sql], note: "the Concatenate of UNION ALL reads two inputs of the same schema"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT AVG(CAST(dept_sal AS DOUBLE)) AS amount FROM (SELECT deptno, AGG(sum_sal) AS dept_sal FROM sqj.emp GROUP BY deptno) AS d UNION ALL SELECT AGG(average_sal) AS amount FROM sqj.emp ORDER BY amount"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-set-001.sql"
+  sql_clickhouse: "sqn-set-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-set-001.csv"

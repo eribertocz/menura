@@ -1,7 +1,7 @@
 //! The virtual datasets a block reads: one per nested query, with one field per visible output
 //! column of its plan, read by every user, without row policy (SQN-4.6, SQN-4.10).
 
-use menura_e2_bind::VirtualRelation;
+use menura_e2_bind::{VirtualRelation, virtual_metric};
 use menura_model::internal_model::{
     AccessMode, Dataset, DatasetAccess, Descriptions, Field, SourceLocation, TypedValue, ValueType,
 };
@@ -33,11 +33,16 @@ pub(super) fn virtual_dataset(relation: &VirtualRelation, plan: &PlanNode) -> Da
         })
         .collect();
     fields.sort_by(|left, right| left.name.cmp(&right.name));
+    let metrics = relation
+        .metrics
+        .iter()
+        .map(|metric| virtual_metric(metric, &relation.dataset, &fields, &location))
+        .collect();
     Dataset {
         name: relation.dataset.clone(),
         source: relation.dataset.as_str().to_owned(),
         fields,
-        metrics: Vec::new(),
+        metrics,
         primary_key: Vec::new(),
         unique_keys: Vec::new(),
         access: Some(DatasetAccess {

@@ -73,8 +73,12 @@ fn visit(
             visit_row_policy(node, path, reads, records)
         }
         // The operations of integrity checks never occur in a query plan, and a `Join` is
-        // rewritten by `visit_join` above.
+        // rewritten by `visit_join` above. No rewrite crosses the boundary of a block of a
+        // SQL-form query: a set operation, `DISTINCT` or window functions (SQN-7.1).
         Operation::Scan { .. }
+        | Operation::SetOperation { .. }
+        | Operation::Distinct { .. }
+        | Operation::WindowFunctions { .. }
         | Operation::Periods { .. }
         | Operation::Population { .. }
         | Operation::Snapshot { .. }

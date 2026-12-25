@@ -1,0 +1,19 @@
+id: sqn-raw-008
+rules: [SQN-4.1, SQN-2.6]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) counts the employees of each job beside a correlated scalar subquery"}
+  SQN-2.6: {checks: [rows], note: "the subquery of the SELECT item reads the GROUP BY entry job of the block that has ordinary aggregates alone"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT job, COUNT(*) AS staff, (SELECT AGG(t.sum_sal) FROM sqj.emp AS t WHERE t.job = e.job) AS payroll FROM sqj.emp AS e GROUP BY job ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-008.sql"
+  sql_clickhouse: "sqn-raw-008.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-008.csv"

@@ -63,7 +63,7 @@ fn not_boolean(typed: &Typed) -> Option<(TypingCode, String)> {
 
 /// The type E0.f gave the field `reference` names. Rows 3 to 12a resolved every reference of
 /// a filter to a usable field, so any other reference is left to those checks.
-fn field_type(model: &InternalModel, reference: &Reference) -> Outcome<Typed> {
+pub(super) fn field_type(model: &InternalModel, reference: &Reference) -> Outcome<Typed> {
     let qualifier = reference
         .qualifier
         .as_ref()

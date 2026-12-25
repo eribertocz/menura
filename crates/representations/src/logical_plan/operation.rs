@@ -13,10 +13,12 @@ use super::lookup::{LookupColumn, LookupKey};
 use super::policy_nodes::{RowPolicyOperation, SemiJoinOperation};
 use super::population::PopulationRule;
 use super::rank::RankColumn;
+use super::set_operation::SetOperator;
 use super::shift::{PeriodShift, ShiftedRange};
 use super::snapshot::SnapshotRule;
 use super::to_date::{ToDateGrains, ToDateRange};
 use super::window::WindowPeriods;
+use super::window_functions::WindowFunctionColumn;
 use crate::names::{ColumnName, ColumnPrefix};
 use crate::paths::FollowedRelationship;
 use crate::query_tree::RelationJoinKind;
@@ -280,6 +282,36 @@ pub enum Operation {
     Concatenate {
         /// The inputs, in order: at least two.
         inputs: Vec<PlanNode>,
+    },
+    /// `SetOperation(kind, all, inputs)`: combine the rows of two inputs by `UNION` (distinct
+    /// only), `INTERSECT` or `EXCEPT`, `all` or distinct, NULLs compared equal (E4-3.19,
+    /// SQN-5.1). Both inputs have the same columns, by name and type; its output is those
+    /// columns, each nullable when it is nullable in one input (SQN-5.2).
+    SetOperation {
+        /// The operator.
+        kind: SetOperator,
+        /// Whether it keeps duplicates (`ALL`): min(m, n) copies for `INTERSECT ALL`,
+        /// max(m − n, 0) for `EXCEPT ALL`; at most one copy otherwise.
+        all: bool,
+        /// The left input.
+        left: Box<PlanNode>,
+        /// The right input.
+        right: Box<PlanNode>,
+    },
+    /// `Distinct(input)`: keep one row of each set of equal rows, NULLs compared equal
+    /// (E4-3.20, SQN-5.4). Its output is the columns of `input`.
+    Distinct {
+        /// The input.
+        input: Box<PlanNode>,
+    },
+    /// `WindowFunctions(input, functions)`: add to each row of `input` one column per window
+    /// function, computed over the rows of `input` (E4-3.21, SQN-6). It never adds or removes
+    /// a row. Its output is the columns of `input`, then the columns of `functions`, in order.
+    WindowFunctions {
+        /// The input: the rows of a block after its `HAVING` (SQN-6.2).
+        input: Box<PlanNode>,
+        /// The window functions, in the order their columns follow.
+        functions: Vec<WindowFunctionColumn>,
     },
     /// `Sort(input, items)`: order the rows.
     Sort {

@@ -36,7 +36,8 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         Operation::Scan { .. } | Operation::Periods { .. } => None,
         Operation::Join { left, right, .. }
         | Operation::RelationJoin { left, right, .. }
-        | Operation::FullJoin { left, right, .. } => pair(left, right, index),
+        | Operation::FullJoin { left, right, .. }
+        | Operation::SetOperation { left, right, .. } => pair(left, right, index),
         // The related rows of a `SemiJoin` are part of the node, which E5 never changes
         // (E4-6.11, E4-6.12): only the input below it can be replaced.
         Operation::SemiJoin(semi_join) => (index == 0).then_some(semi_join.input_mut()),
@@ -58,6 +59,8 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         | Operation::Project { input, .. }
         | Operation::PeriodRange { input, .. }
         | Operation::Rank { input, .. }
+        | Operation::Distinct { input }
+        | Operation::WindowFunctions { input, .. }
         | Operation::Sort { input, .. }
         | Operation::Limit { input, .. } => (index == 0).then_some(input.as_mut()),
     }

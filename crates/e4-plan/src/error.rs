@@ -185,6 +185,12 @@ pub enum InvariantViolation {
     UnknownOrderColumn,
     /// A column name that is empty.
     EmptyName,
+    /// An operand of a set operation without one column per result type, which E2 rules out
+    /// (SQN-5.2).
+    SetOperandWidth,
+    /// A window function that reads a column its input does not have, or whose type is not
+    /// known, which E2 and the typing of its block rule out (SQN-6.5).
+    UntypedWindowFunction,
 }
 
 impl fmt::Display for PlanError {

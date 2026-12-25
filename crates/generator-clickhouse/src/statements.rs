@@ -6,6 +6,7 @@ use menura_contracts::types::common::LogicalType;
 use menura_contracts::types::query::RankMethod;
 use menura_generator::{AdditivityCondition, DialectStatements, GenerateError};
 use menura_model::internal_model::NormalizedName;
+use menura_representations::logical_plan::WindowFunction;
 
 use crate::dialect::ClickHouse;
 use crate::messages::error_message;
@@ -83,6 +84,26 @@ impl DialectStatements for ClickHouse {
         partition_terms(column, logical_type)
     }
 
+    fn window_call(
+        &self,
+        function: WindowFunction,
+        arguments: &[String],
+        count: Option<&str>,
+    ) -> String {
+        window_call(function, arguments, count.unwrap_or_default())
+    }
+
+    /// `lagInFrame` and `leadInFrame` read the rows of their frame only: the whole partition
+    /// makes them `LAG` and `LEAD` (SQN-6.1), which take no frame of their own (SQN-6.3).
+    fn window_frame(&self, function: WindowFunction, frame: Option<String>) -> Option<String> {
+        match function {
+            WindowFunction::Lag(_) | WindowFunction::Lead(_) => {
+                Some("ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING".to_owned())
+            }
+            _ => frame,
+        }
+    }
+
     /// `rank()` and `dense_rank()` return an unsigned integer (E6-7.9).
     fn rank_function(&self, method: RankMethod) -> &'static str {
         match method {
@@ -146,6 +167,41 @@ impl DialectStatements for ClickHouse {
     fn casts_union_branches(&self) -> bool {
         true
     }
+}
+
+/// The call of `function` with `arguments` in this dialect (SQN-6.1): `first_value` and
+/// `last_value` that read NULL as a value, as standard SQL does, and `lagInFrame` and
+/// `leadInFrame` for `LAG` and `LEAD`.
+fn window_call(function: WindowFunction, arguments: &[String], count: &str) -> String {
+    let joined = arguments.join(", ");
+    match function {
+        WindowFunction::RowNumber => "row_number()".to_owned(),
+        WindowFunction::Rank => "rank()".to_owned(),
+        WindowFunction::DenseRank => "dense_rank()".to_owned(),
+        WindowFunction::Ntile(_) => format!("ntile({count})"),
+        WindowFunction::PercentRank => "percent_rank()".to_owned(),
+        WindowFunction::CumeDist => "cume_dist()".to_owned(),
+        WindowFunction::Lag(_) => offset_call("lagInFrame", count, arguments),
+        WindowFunction::Lead(_) => offset_call("leadInFrame", count, arguments),
+        WindowFunction::FirstValue => format!("first_value_respect_nulls({joined})"),
+        WindowFunction::LastValue => format!("last_value_respect_nulls({joined})"),
+        WindowFunction::NthValue(_) => format!("nth_value({joined}, {count})"),
+        WindowFunction::Sum => format!("sum({joined})"),
+        WindowFunction::Count => format!("count({joined})"),
+        WindowFunction::CountRows => "count()".to_owned(),
+        WindowFunction::Avg => format!("avg({joined})"),
+        WindowFunction::Min => format!("min({joined})"),
+        WindowFunction::Max => format!("max({joined})"),
+    }
+}
+
+/// `lagInFrame` or `leadInFrame`, named `name`, of the first of `arguments` by `offset`, with
+/// the second of `arguments` as its default when there is one.
+fn offset_call(name: &str, offset: &str, arguments: &[String]) -> String {
+    let mut parts: Vec<String> = arguments.iter().take(1).cloned().collect();
+    parts.push(offset.to_owned());
+    parts.extend(arguments.iter().skip(1).cloned());
+    format!("{name}({})", parts.join(", "))
 }
 
 #[cfg(test)]

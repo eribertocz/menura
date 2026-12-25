@@ -14,6 +14,8 @@ use super::position::{Failure, unparsable};
 
 /// The statement as written, after the first pass.
 pub(in crate::sql) struct WrittenQuery {
+    /// Whether the block is `SELECT DISTINCT` (SQN-5.4).
+    pub(in crate::sql) distinct: bool,
     pub(in crate::sql) items: Vec<SelectItem>,
     pub(in crate::sql) from: WrittenFrom,
     pub(in crate::sql) filter: Option<SqlExpression>,
@@ -21,6 +23,8 @@ pub(in crate::sql) struct WrittenQuery {
     pub(in crate::sql) having: Option<SqlExpression>,
     pub(in crate::sql) order: Vec<OrderEntry>,
     pub(in crate::sql) limit: Option<Range<usize>>,
+    /// The window functions of its `SELECT` items, in text order (SQN-6.1).
+    pub(in crate::sql) windows: Vec<super::nesting::SqlWindow>,
 }
 
 /// One block after the first pass (E1-4.11 step 1): the text the block parser reads, its tokens
@@ -79,6 +83,7 @@ impl WrittenQuery {
 /// The clauses read by the first pass, each once its text has been read without failure.
 #[derive(Default)]
 struct Read {
+    distinct: bool,
     items: Option<Vec<SelectItem>>,
     from: Option<WrittenFrom>,
     filter: Option<SqlExpression>,
@@ -118,6 +123,7 @@ fn written_query(
     }
     match (read.items, read.from) {
         (Some(items), Some(from)) => Ok(WrittenQuery {
+            distinct: read.distinct,
             items,
             from,
             filter: read.filter,
@@ -125,6 +131,7 @@ fn written_query(
             having: read.having,
             order: read.order,
             limit: read.limit,
+            windows: Vec::new(),
         }),
         _ => Err(unparsable(sql, end, "expected SELECT and FROM")),
     }
@@ -140,8 +147,10 @@ fn read_clause(
 ) -> Result<(), Failure> {
     match clause.keyword {
         ClauseKeyword::Select => {
+            let (distinct, clause) = without_quantifier(sql, tokens, clause);
+            read.distinct = distinct;
             read.items = Some(
-                items(sql, tokens, clause, end)?
+                items(sql, tokens, &clause, end)?
                     .into_iter()
                     .map(|range| select_item(sql, tokens, range, end))
                     .collect::<Result<_, _>>()?,
@@ -167,4 +176,23 @@ fn read_clause(
         ClauseKeyword::Limit => read.limit = Some(clause.tokens.clone()),
     }
     Ok(())
+}
+
+/// The `SELECT` clause `clause` without its set quantifier, `DISTINCT` or `ALL`, and whether it
+/// is `DISTINCT` (SQN-5.4); `ALL` is the default and changes nothing.
+fn without_quantifier(sql: &str, tokens: &[Token], clause: &Clause) -> (bool, Clause) {
+    let first = tokens.get(clause.tokens.start);
+    let is_word = |word: &str| first.is_some_and(|token| token.is_keyword(sql, word));
+    let distinct = is_word("DISTINCT");
+    if !distinct && !is_word("ALL") {
+        return (false, clause.clone());
+    }
+    let start = (clause.tokens.start + 1).min(clause.tokens.end);
+    (
+        distinct,
+        Clause {
+            keyword: clause.keyword,
+            tokens: start..clause.tokens.end,
+        },
+    )
 }

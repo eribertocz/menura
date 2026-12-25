@@ -48,7 +48,7 @@ fn sqn_1_3_an_unaggregated_nested_block_parses() {
     let tree = tree(A10);
     let body = &nesting(&tree).ctes[0].query;
     assert_eq!(output_names(body), ["region", "payroll"]);
-    assert!(body.nesting().is_none());
+    assert!(body.nesting().is_some_and(|nesting| nesting.unaggregated));
 }
 
 #[test]
@@ -202,11 +202,11 @@ fn sqn_2_7_a_nested_limit_needs_an_order_by() {
 #[test]
 fn sqn_2_8_the_first_failing_block_in_text_order_is_reported() {
     let error = error(
-        "WITH t AS (SELECT region, SUM(amount) AS a FROM slice.sales) \
+        "WITH t AS (SELECT region, SUM(AGG(m)) AS a FROM slice.sales GROUP BY region) \
          SELECT AGG(m) FROM t",
     );
     assert!(
-        error.message.contains("aggregate function"),
+        error.message.contains("ordinary aggregate"),
         "{}",
         error.message
     );

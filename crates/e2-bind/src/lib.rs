@@ -39,8 +39,9 @@ pub use bind::bind;
 pub use error::{BindCode, BindDiagnostic, BindError, InvariantViolation};
 pub use explanation::explanation;
 pub use nesting::{
-    HavingFilter, NestedBlock, NestedQuery, SUBQUERY_VALUE, VirtualKind, VirtualRelation,
-    prepare_nested,
+    HavingFilter, NestedBlock, NestedQuery, SUBQUERY_VALUE, SetOperationRelation, VirtualKind,
+    VirtualMetric, VirtualRelation, VirtualWindow, VirtualWindowArgument, prepare_nested,
+    reads_constant_columns, reads_ordinary_aggregates, set_operation_types, virtual_metric,
 };
 
 use menura_model::internal_model::{InternalModel, NormalizedName};
@@ -77,7 +78,8 @@ pub fn resolve_and_authorize(
 ) -> Result<AuthorizedQuery, BindError> {
     let mut resolver = Resolver::new(model, index, context);
     let elements = resolve_elements(tree, &mut resolver)?;
-    check_rows_4_to_9(&elements, tree.rankings())?;
+    let unaggregated = tree.nesting().is_some_and(|nesting| nesting.unaggregated);
+    check_rows_4_to_9(&elements, unaggregated, tree.rankings())?;
     let named = named_elements(tree, &elements);
     let (authorization, subgraph) = resolver.finish();
     let joins = joins::authorized_joins(tree, &elements)?;

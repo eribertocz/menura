@@ -4,10 +4,10 @@
 use menura_representations::logical_plan::{Operation, PlanNode};
 use menura_representations::names::ColumnPrefix;
 
-use super::filter_columns;
 use super::joins::semi_join;
 use crate::compile::InternalError;
 use crate::lineage::provenance::NodeLineage;
+use crate::lineage::references::columns_read;
 use crate::lineage::scan::Sources;
 
 impl Sources<'_> {
@@ -77,5 +77,24 @@ fn row_node_input(node: &PlanNode) -> Option<&PlanNode> {
         Operation::RowPolicy(row_policy) => Some(row_policy.input()),
         Operation::SemiJoin(semi_join_node) => Some(semi_join_node.input()),
         _ => None,
+    }
+}
+
+/// The columns a `Filter`, a `RowPolicy` or a `ShiftedFilter` reads: its predicate, and the
+/// column of its shifted range (E4-8.4); none for another operation.
+fn filter_columns(operation: &Operation) -> Vec<&str> {
+    match operation {
+        Operation::Filter { predicate, .. } => columns_read(predicate),
+        Operation::RowPolicy(row_policy) => columns_read(row_policy.predicate()),
+        Operation::ShiftedFilter {
+            predicate, range, ..
+        } => {
+            let mut columns = columns_read(&range.column);
+            if let Some(predicate) = predicate {
+                columns.extend(columns_read(predicate));
+            }
+            columns
+        }
+        _ => Vec::new(),
     }
 }

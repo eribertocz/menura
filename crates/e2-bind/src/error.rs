@@ -71,6 +71,9 @@ pub enum BindCode {
     JoinedMetricWithoutPlan,
     /// `EQRY-16`: a measure column where a measure cannot be carried (SQN-3.4).
     MeasureNotCarried,
+    /// `EQRY-17`: operands of a set operator with different column counts or incompatible
+    /// column types (SQN-5.2).
+    SetOperandMismatch,
     /// `EQRY-05`: a top-level query without aggregation, specified with the ordinary
     /// aggregates (SQN-1.3, E1-4.6 until then).
     OutsideSubset,
@@ -115,6 +118,7 @@ impl BindCode {
             Self::InvalidRankReference => "EQRY-14",
             Self::JoinedMetricWithoutPlan => "EQRY-15",
             Self::MeasureNotCarried => "EQRY-16",
+            Self::SetOperandMismatch => "EQRY-17",
             Self::OutsideSubset | Self::AmbiguousUsingName | Self::InvalidGroupingSets => "EQRY-05",
         }
     }
@@ -235,6 +239,7 @@ mod tests {
     #[test]
     fn sqn_3_4_the_codes_of_nested_queries_print_as_their_specification_codes() {
         assert_eq!(BindCode::MeasureNotCarried.to_string(), "EQRY-16");
+        assert_eq!(BindCode::SetOperandMismatch.to_string(), "EQRY-17");
         assert_eq!(BindCode::OutsideSubset.to_string(), "EQRY-05");
     }
 }

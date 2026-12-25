@@ -1,0 +1,19 @@
+id: sqn-raw-005
+rules: [SQN-4.1, SQN-4.3]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) over the rows of each department, without AGG(…): a block of ordinary aggregates alone"}
+  SQN-4.3: {checks: [rows], note: "HAVING on an ordinary aggregate keeps departments 20 and 30, which have more than three employees"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, COUNT(*) AS staff FROM sqj.emp GROUP BY deptno HAVING COUNT(*) > 3 ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-005.sql"
+  sql_clickhouse: "sqn-raw-005.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-005.csv"

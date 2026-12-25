@@ -1,0 +1,19 @@
+id: sqn-raw-001
+rules: [SQN-4.1, SQN-4.5]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) and SUM(e.sal) count each department row once per joined employee, while AGG(d.dept_count) stays 1"}
+  SQN-4.5: {checks: [sql, sql_clickhouse, rows], note: "the ordinary aggregates are a raw branch without Deduplicate, joined by the dimension keys to the AGG branch"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT d.dname, COUNT(*) AS joined_rows, SUM(e.sal) AS raw_sal, AGG(d.dept_count) AS departments FROM sqj.dept AS d JOIN sqj.emp AS e ON d.deptno = e.deptno GROUP BY d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-001.sql"
+  sql_clickhouse: "sqn-raw-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-001.csv"
