@@ -1,6 +1,8 @@
 //! The forms of the values of business metadata, checked by form only (BIZ-3.1, BIZ-3.2,
 //! BIZ-3.4, BIZ-3.5).
 
+use menura_model::calendar::parse_date;
+
 /// Whether `text` is a currency code by form: three upper-case ASCII letters (BIZ-3.1).
 pub(super) fn is_currency(text: &str) -> bool {
     text.len() == 3 && text.bytes().all(|byte| byte.is_ascii_uppercase())
@@ -26,33 +28,7 @@ pub(super) fn is_ucum(text: &str) -> bool {
 /// Whether `text` is a date `YYYY-MM-DD` of the proleptic Gregorian calendar from
 /// `0001-01-01` to `9999-12-31` (BIZ-3.5, CON-4).
 pub(super) fn is_date(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    let digits_at = |positions: &[usize]| positions.iter().all(|&at| bytes[at].is_ascii_digit());
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
-        return false;
-    }
-    if !digits_at(&[0, 1, 2, 3, 5, 6, 8, 9]) {
-        return false;
-    }
-    let number = |range: std::ops::Range<usize>| {
-        bytes[range]
-            .iter()
-            .fold(0_u32, |value, digit| value * 10 + u32::from(digit - b'0'))
-    };
-    let (year, month, day) = (number(0..4), number(5..7), number(8..10));
-    year >= 1 && (1..=12).contains(&month) && day >= 1 && day <= days_in_month(year, month)
-}
-
-/// The number of days of `month` (1 to 12) of `year` in the proleptic Gregorian calendar.
-fn days_in_month(year: u32, month: u32) -> u32 {
-    match month {
-        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
-            29
-        }
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
-    }
+    parse_date(text).is_some()
 }
 
 /// Whether `text` is a language tag of BIZ-3.4 in its canonical case:

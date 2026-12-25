@@ -1,5 +1,7 @@
 //! Literal values of the accepted subset (E0F-2.2, E0F-9.3).
 
+use crate::calendar::days_in_month;
+
 /// A constant written in an expression, of one of the literal kinds of E0F-9.3.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Literal {
@@ -186,7 +188,7 @@ impl DateValue {
         let valid = (1..=9999).contains(&year)
             && (1..=12).contains(&month)
             && day >= 1
-            && day <= days_in_month(year, month);
+            && day <= days_in_month(i64::from(year), month);
         valid.then_some(Self { year, month, day })
     }
 
@@ -206,17 +208,6 @@ impl DateValue {
     #[must_use]
     pub fn day(self) -> u8 {
         self.day
-    }
-}
-
-fn days_in_month(year: u16, month: u8) -> u8 {
-    match month {
-        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
-            29
-        }
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
     }
 }
 

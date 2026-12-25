@@ -2,6 +2,7 @@
 //! dates.
 
 use menura_contracts::types::query::DateBounds;
+use menura_model::calendar::parse_date;
 use menura_model::expression::DateValue;
 use menura_model::internal_model::InternalModel;
 use menura_representations::bound_query::BoundDateRange;
@@ -9,7 +10,7 @@ use menura_representations::origin::QueryLocation;
 
 use super::model_now::{first_column_reading_now, holds_now};
 use crate::authorized_query::{AuthorizedDateRange, AuthorizedQuery, ResolvedName};
-use crate::calendar::{parse_date, whole_units};
+use crate::calendar::whole_units;
 use crate::error::{BindCode, BindDiagnostic, BindError, InvariantViolation};
 
 /// `EQRY-11`: an absolute range whose `from` is after its `to`.

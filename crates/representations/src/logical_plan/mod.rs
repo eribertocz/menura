@@ -17,7 +17,6 @@ mod schema;
 mod set_operation;
 mod shared_steps;
 mod shift;
-mod shift_calendar;
 mod snapshot;
 #[cfg(test)]
 mod snapshot_tests;
