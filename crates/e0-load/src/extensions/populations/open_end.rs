@@ -2,7 +2,7 @@
 //! form (VAL-1.2, VAL-1.5).
 
 use menura_contracts::types::common::{LogicalType, TimestampPrecision};
-use menura_model::expression::DateValue;
+use menura_model::calendar::parse_date;
 use menura_model::internal_model::{OpenEnd, OpenEndTimestamp};
 
 /// The value `text` writes when it is a value of `logical_type` in its CON-4 form: `YYYY-MM-DD`
@@ -18,18 +18,6 @@ pub(crate) fn parse_open_end(text: &str, logical_type: &LogicalType) -> Option<O
         } => parse_timestamp(text, *precision, *with_time_zone).map(OpenEnd::Timestamp),
         _ => None,
     }
-}
-
-/// `YYYY-MM-DD`, a day of the years 1–9999.
-fn parse_date(text: &str) -> Option<DateValue> {
-    let mut parts = text.split('-');
-    let year = number(parts.next()?, 4)?;
-    let month = number(parts.next()?, 2)?;
-    let day = number(parts.next()?, 2)?;
-    if parts.next().is_some() {
-        return None;
-    }
-    DateValue::new(year, u8::try_from(month).ok()?, u8::try_from(day).ok()?)
 }
 
 /// `YYYY-MM-DDTHH:MM:SS[.fraction]`, then `Z` exactly when `with_time_zone`.

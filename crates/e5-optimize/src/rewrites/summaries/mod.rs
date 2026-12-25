@@ -19,9 +19,6 @@ mod freshness_build_tests;
 mod freshness_fixture;
 #[cfg(test)]
 mod freshness_tests;
-mod period;
-#[cfg(test)]
-mod period_tests;
 mod reads;
 mod restricted;
 pub(crate) mod selection;

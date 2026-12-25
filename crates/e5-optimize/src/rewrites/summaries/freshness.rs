@@ -9,12 +9,11 @@ use menura_contracts::types::catalog::{
     RelationData,
 };
 use menura_contracts::types::common::{CheckStatus, Grain, LogicalType, Token};
+use menura_model::calendar::{Day, Period};
 use menura_model::expression::{Expression, Identifier, Reference};
 use menura_model::internal_model::{Dataset, InternalModel, Summary, SummaryDimension, ValueType};
 use menura_representations::bound_query::BoundDateRange;
 use menura_representations::time::TimeZoneName;
-
-use super::period::{Day, Period};
 
 /// The condition of CAT-7.2 that a summary fails, in the order they are checked. A missing
 /// datum fails the first condition that reads it.

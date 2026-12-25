@@ -7,13 +7,12 @@
 use std::num::NonZeroU64;
 
 use menura_contracts::types::common::Grain;
+use menura_model::calendar::{Day, Period};
 use menura_model::expression::{
     BinaryOperator, DateUnit, DateValue, Expression, ExtractPart, IntegerLiteral, Literal,
     ScalarFunction, UnaryOperator,
 };
 use menura_model::internal_model::FieldPath;
-
-use super::shift_calendar::{previous_day, shifted_start_date, start_of, start_of_next};
 
 /// The shift of the periods of the query grain of a `prior_period` modifier (CTX-3a.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,9 +113,17 @@ impl PeriodShift {
     /// of the shifted period that contains `to`; `None` outside the years 0001–9999.
     #[must_use]
     pub fn shifted_dates(&self, from: DateValue, to: DateValue) -> Option<(DateValue, DateValue)> {
-        let first = shifted_start_date(start_of(from, self.query_grain)?, *self)?;
-        let last_start = shifted_start_date(start_of(to, self.query_grain)?, *self)?;
-        let last = previous_day(start_of_next(last_start, self.query_grain)?)?;
+        let shifted_start = |date: DateValue| {
+            let period = Period::containing(Day::of_date(date), self.query_grain);
+            period.shifted_start(self.grain, self.offset.get())
+        };
+        let first = shifted_start(from)?.date()?;
+        // Each start of the computation is a date of the years 0001–9999, like the bounds.
+        let last_start = shifted_start(to)?;
+        last_start.date()?;
+        let next_start = last_start.plus_units(self.query_grain, 1)?;
+        next_start.date()?;
+        let last = next_start.plus(-1)?.date()?;
         Some((first, last))
     }
 
@@ -218,5 +225,42 @@ fn negative(value: u64) -> Expression {
     Expression::Unary {
         operator: UnaryOperator::Minus,
         operand: Box::new(integer(value)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn date(year: u16, month: u8, day: u8) -> DateValue {
+        DateValue::new(year, month, day).expect("a valid date")
+    }
+
+    fn shift(query_grain: Grain, grain: Grain) -> PeriodShift {
+        PeriodShift {
+            query_grain,
+            grain,
+            offset: NonZeroU64::MIN,
+        }
+    }
+
+    #[test]
+    fn e4_8_4_the_shifted_range_runs_over_whole_shifted_periods() {
+        let dates =
+            shift(Grain::Month, Grain::Year).shifted_dates(date(2024, 2, 10), date(2024, 3, 31));
+        assert_eq!(dates, Some((date(2023, 2, 1), date(2023, 3, 31))));
+    }
+
+    #[test]
+    fn e4_8_4_a_week_range_shifted_by_a_year_keeps_its_week_numbers() {
+        let dates =
+            shift(Grain::Week, Grain::Year).shifted_dates(date(2021, 1, 1), date(2021, 1, 6));
+        assert_eq!(dates, Some((date(2019, 12, 23), date(2020, 1, 5))));
+    }
+
+    #[test]
+    fn e4_8_4_a_shift_before_the_year_0001_is_none() {
+        let dates = shift(Grain::Day, Grain::Year).shifted_dates(date(1, 6, 1), date(1, 6, 2));
+        assert_eq!(dates, None);
     }
 }

@@ -1,6 +1,7 @@
 //! The `reference_time` of a query, read into the query tree (E1-5, QRY-2).
 
-use menura_model::expression::{DateValue, TimeOfDay, TimestampValue};
+use menura_model::calendar::parse_date;
+use menura_model::expression::{TimeOfDay, TimestampValue};
 use menura_representations::time::{ReferenceTime, UtcOffset};
 
 /// The first and last years of a timestamp (QRY-2, E0F-9.3).
@@ -25,7 +26,7 @@ pub(crate) fn read_reference_time(text: &str) -> Option<ReferenceTime> {
     let (time, offset) = rest.split_at(offset_start);
     let time = ReferenceTime {
         local: TimestampValue {
-            date: read_date(date)?,
+            date: parse_date(date)?,
             time: read_time(time)?,
         },
         offset: read_offset(offset)?,
@@ -43,18 +44,6 @@ fn is_in_range_in_utc(time: &ReferenceTime) -> bool {
     let is_first_day = date.year() == FIRST_YEAR && date.month() == 1 && date.day() == 1;
     let is_last_day = date.year() == LAST_YEAR && date.month() == 12 && date.day() == 31;
     !(is_first_day && utc_minute_of_day < 0 || is_last_day && utc_minute_of_day >= MINUTES_PER_DAY)
-}
-
-/// `YYYY-MM-DD`.
-fn read_date(text: &str) -> Option<DateValue> {
-    let mut fields = text.split('-');
-    let year = fields.next()?.parse().ok()?;
-    let month = fields.next()?.parse().ok()?;
-    let day = fields.next()?.parse().ok()?;
-    if fields.next().is_some() {
-        return None;
-    }
-    DateValue::new(year, month, day)
 }
 
 /// `HH:MM:SS[.fraction]`, keeping at most six fraction digits; second 60 reads as

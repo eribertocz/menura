@@ -7,6 +7,8 @@
 //!
 //! This is the form E0A-2.8 fixes.
 
+use menura_model::calendar::days_in_month;
+
 /// The parts of a date or timestamp, as written.
 struct Parts {
     year: u32,
@@ -71,7 +73,11 @@ fn validate(parts: &Parts) -> Result<(), &'static str> {
     if !(1..=12).contains(&parts.month) {
         return Err("the month is outside 1 to 12");
     }
-    if parts.day == 0 || parts.day > days_in_month(parts.year, parts.month) {
+    let last_day = days_in_month(
+        i64::from(parts.year),
+        u8::try_from(parts.month).unwrap_or_default(),
+    );
+    if parts.day == 0 || parts.day > u32::from(last_day) {
         return Err("the day is out of range for the month");
     }
     let Some(time) = &parts.time else {
@@ -87,17 +93,6 @@ fn validate(parts: &Parts) -> Result<(), &'static str> {
         return Err("the time zone offset is 24 hours or more");
     }
     Ok(())
-}
-
-fn days_in_month(year: u32, month: u32) -> u32 {
-    match month {
-        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
-            29
-        }
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
-    }
 }
 
 /// Reads the YAML 1.1 timestamp expression:
