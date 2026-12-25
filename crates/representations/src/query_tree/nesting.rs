@@ -9,7 +9,7 @@
 use menura_model::expression::{Identifier, Reference};
 
 use super::QueryTree;
-use super::elements::{QueryFilter, QueryMetric};
+use super::elements::{QueryDimension, QueryFilter, QueryMetric};
 use crate::origin::QueryLocation;
 
 /// The nested queries of one block (SQN-1.2).
@@ -30,6 +30,13 @@ pub struct QueryNesting {
     /// The `AGG(…)` expressions of `ORDER BY` that no `SELECT` item returns (SQN-4.2), each
     /// evaluated like a metric item and named by the ordering term that reads it.
     pub hidden_metrics: Vec<QueryMetric>,
+    /// The `ORDER BY` items of an unaggregated block that no `SELECT` item returns (SQN-4.9),
+    /// each evaluated like a value item and named by the ordering term that reads it.
+    pub hidden_dimensions: Vec<QueryDimension>,
+    /// Whether the block is unaggregated: no `GROUP BY`, `HAVING`, aggregate or `AGG(…)` term
+    /// outside a window function or a scalar subquery (SQN-1.3); such a block returns one row
+    /// for each row of its `FROM` (SQN-4.4).
+    pub unaggregated: bool,
 }
 
 /// One common table expression (SQN-2.1).

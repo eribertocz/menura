@@ -16,9 +16,7 @@ mod structure;
 mod terms;
 mod walk;
 
-pub(super) use block::{
-    GroupedKeys, check_aggregates, check_scalar_items, has_metric_aggregate, where_filter,
-};
+pub(super) use block::{GroupedKeys, check_scalar_items, has_metric_aggregate, where_filter};
 pub(super) use terms::{having_filter, ordering};
 
 use menura_contracts::normalize_unquoted_identifier;

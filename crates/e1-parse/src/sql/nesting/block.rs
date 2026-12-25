@@ -9,7 +9,6 @@ use crate::sql::BlockContext;
 use crate::sql::expression::SqlExpression;
 use crate::sql::grouping::{CheckedItem, Items};
 use crate::sql::items::SelectItem;
-use crate::sql::ordering::OrderEntry;
 use crate::sql::position::{Failure, location, outside_subset};
 use crate::sql::qualified::check_qualified;
 use crate::sql::shape::{children, contents_reading};
@@ -21,33 +20,6 @@ pub(in crate::sql) fn has_metric_aggregate(item: &SelectItem) -> bool {
     item.expression
         .tree()
         .is_ok_and(|tree| contents_reading(tree, None).metric_aggregate)
-}
-
-/// `EQRY-05` at the first item of an aggregated block with no `AGG(…)` term in its items, its
-/// `HAVING` or its `ORDER BY`: a query without aggregation is specified with the ordinary
-/// aggregates (E1-4.6 until then).
-pub(in crate::sql) fn check_aggregates(
-    sql: &str,
-    items: &Items,
-    aggregated: bool,
-    having: Option<&SqlExpression>,
-    order: &[OrderEntry],
-) -> Result<(), Failure> {
-    let reads = |expression: &SqlExpression| {
-        expression
-            .tree()
-            .is_ok_and(|tree| contents_reading(tree, None).metric_aggregate)
-    };
-    let any = items.iter().any(|checked| checked.kind.is_aggregated())
-        || having.is_some_and(reads)
-        || order.iter().filter_map(OrderEntry::expression).any(reads);
-    if aggregated && !any {
-        let start = items
-            .first()
-            .map_or(0, |checked| checked.item.expression.start);
-        return Err(outside_subset(sql, start, "a query with no AGG(…) item"));
-    }
-    Ok(())
 }
 
 /// For a scalar subquery: `EQRY-05` unless it has exactly one item and is aggregated (SQN-2.5).

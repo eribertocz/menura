@@ -128,8 +128,11 @@ fn e1_4_5_clauses_out_of_order_do_not_parse() {
 }
 
 #[test]
-fn e1_4_6_a_query_without_agg_is_rejected() {
-    assert_eqry_05("SELECT region FROM slice.sales GROUP BY region");
+fn sqn_2_8_a_query_without_agg_is_accepted() {
+    let grouped = tree("SELECT region FROM slice.sales GROUP BY region");
+    assert!(grouped.nesting().is_none());
+    let plain = tree("SELECT region FROM slice.sales");
+    assert!(plain.nesting().is_some_and(|nesting| nesting.unaggregated));
 }
 
 #[test]

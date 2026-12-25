@@ -23,8 +23,6 @@ fn e1_4_11_reports_the_first_failure_in_order() {
     assert!(message.contains("aggregate function"), "{message}");
     let (code, message) = error("SELECT region, AGG(m) FROM slice.sales GROUP BY 5");
     assert_eq!(code, ParseErrorCode::Eqry13, "{message}");
-    let (code, message) = error("SELECT region FROM slice.sales GROUP BY region HAVING region > 1");
-    assert!(message.contains("no AGG"), "{code}: {message}");
     let (code, message) = error("SELECT region, AGG(m) AS m FROM slice.sales WHERE AGG(m) > 1");
     assert!(message.contains("WHERE"), "{code}: {message}");
     let (code, message) =

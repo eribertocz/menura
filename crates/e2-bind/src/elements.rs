@@ -81,6 +81,9 @@ pub(crate) struct ResolvedElements<'tree> {
     pub(crate) time_grains: Vec<AuthorizedTimeGrain>,
     pub(crate) date_range: Option<AuthorizedDateRange>,
     pub(crate) paths: Vec<BoundPath>,
+    /// SQL form: whether the block is unaggregated (SQN-1.3), so that a value item may read no
+    /// field (SQN-4.4).
+    pub(crate) unaggregated: bool,
 }
 
 /// SQL form: the `FROM` relation, resolved and authorized.
@@ -143,6 +146,7 @@ pub(crate) fn resolve_elements<'tree>(
         time_grains,
         date_range,
         paths,
+        unaggregated: tree.nesting().is_some_and(|nesting| nesting.unaggregated),
     })
 }
 

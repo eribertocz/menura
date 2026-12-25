@@ -150,8 +150,7 @@ pub struct NestedQuery {
 /// (SQN-2.2) or a model relation of a pass-through CTE that is unknown or not authorized
 /// (SQN-3.7); `E_METRIC_IN_DIMENSIONS` for a measure column used outside `AGG(…)` and outside a
 /// bare item of an unaggregated block, `E_FIELD_IN_METRICS` for `AGG(…)` of a value column of
-/// a pass-through relation (SQN-3.2); `EQRY-16` where a measure cannot be carried (SQN-3.4);
-/// then `EQRY-05` for a top-level query without aggregation (SQN-1.3).
+/// a pass-through relation (SQN-3.2); `EQRY-16` where a measure cannot be carried (SQN-3.4).
 pub fn prepare_nested(
     tree: &QueryTree,
     model: &InternalModel,
@@ -353,8 +352,7 @@ fn substituted_entry(exposed: &str) -> ExplanationEntry {
     }
 }
 
-/// `EQRY-16` for a measure column in the result of the top-level query (SQN-3.4), then
-/// `EQRY-05` for a top-level query without aggregation (SQN-1.3).
+/// `EQRY-16` for a measure column in the result of the top-level query (SQN-3.4).
 fn check_top_level(top: &Prepared) -> Result<(), BindError> {
     if let Some(position) = top.measures.iter().position(|measure| *measure) {
         let (name, origin) = match top.block.columns.get(position) {
@@ -368,14 +366,6 @@ fn check_top_level(top: &Prepared) -> Result<(), BindError> {
             &format!("the measure column `{name}` in the result of the top-level query"),
             origin,
         ));
-    }
-    if hidden::is_unaggregated(&top.block) {
-        return Err(BindDiagnostic::new(
-            BindCode::OutsideSubset,
-            "a query with no AGG(…) item is outside the SQL subset of version 1".to_owned(),
-            &top.block.relation.origin,
-        )
-        .into());
     }
     Ok(())
 }

@@ -62,13 +62,7 @@ impl<'text> Checker<'text> {
             exposed,
             nested,
         } = read;
-        let reads_nested = relations.iter().any(|relation| {
-            matches!(
-                relation,
-                Some(NestedRelation::Cte(_) | NestedRelation::Derived(_))
-            )
-        });
-        let checked = self.checked_block(block, text, role, reads_nested)?;
+        let checked = self.checked_block(block, text, role)?;
         let names: Vec<String> = exposed
             .iter()
             .map(|relation| relation_key(&relation.name))
@@ -106,15 +100,13 @@ impl<'text> Checker<'text> {
         Ok(self.assembled(checked, relations, subqueries))
     }
 
-    /// The second pass of the block of a query read as `role`, whose `FROM` reads a CTE or a
-    /// derived table when `reads_nested`, with the check of SQN-2.6 on the correlations of a
+    /// The second pass of the block of a query read as `role`, with the check of SQN-2.6 on the correlations of a
     /// scalar subquery in a `SELECT` item or `HAVING` of an aggregated block.
     fn checked_block(
         &self,
         block: ReadBlock,
         text: &QueryText,
         role: &Role<'_>,
-        reads_nested: bool,
     ) -> Result<CheckedBlock, Failure> {
         let outer = match role {
             Role::Scalar { outer, .. } => Some(outer.as_slice()),
@@ -123,7 +115,6 @@ impl<'text> Checker<'text> {
         let context = BlockContext {
             subqueries: self.qualifier,
             nested: !matches!(role, Role::Top),
-            reads_nested,
             outer,
         };
         let ReadBlock {
@@ -178,7 +169,9 @@ impl<'text> Checker<'text> {
             tree,
             having,
             hidden,
+            hidden_dimensions,
             correlations,
+            aggregated,
             ..
         } = checked;
         let mut nesting = self.empty();
@@ -186,10 +179,13 @@ impl<'text> Checker<'text> {
         nesting.subqueries = subqueries;
         nesting.having = having;
         nesting.hidden_metrics = hidden;
+        nesting.hidden_dimensions = hidden_dimensions;
+        nesting.unaggregated = !aggregated;
         let has_nesting = nesting.relations.iter().any(Option::is_some)
             || !nesting.subqueries.is_empty()
             || nesting.having.is_some()
-            || !nesting.hidden_metrics.is_empty();
+            || !nesting.hidden_metrics.is_empty()
+            || nesting.unaggregated;
         (
             tree.with_nesting(has_nesting.then_some(nesting)),
             correlations,
@@ -234,6 +230,8 @@ impl<'text> Checker<'text> {
             subquery_qualifier: self.qualifier.to_owned(),
             having: None,
             hidden_metrics: Vec::new(),
+            hidden_dimensions: Vec::new(),
+            unaggregated: false,
         }
     }
 }

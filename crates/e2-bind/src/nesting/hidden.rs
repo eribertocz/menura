@@ -14,15 +14,10 @@ use super::block::{Block, expression_reference, query_reference};
 use super::{HavingFilter, NestedBlock, VirtualRelation};
 use crate::walk::for_each_node_mut;
 
-/// Whether `block` is unaggregated: no `AGG(…)` item, hidden term or `HAVING` (SQN-1.3). E1
-/// rejects a block with `GROUP BY` and no `AGG(…)` in version 1.
+/// Whether `block` is unaggregated: no `GROUP BY`, `HAVING`, aggregate or `AGG(…)` term
+/// (SQN-1.3), as E1 found.
 pub(super) fn is_unaggregated(block: &Block) -> bool {
-    block.hidden.is_empty()
-        && block.having.is_none()
-        && !block
-            .columns
-            .iter()
-            .any(|column| matches!(column, OutputColumn::Metric(_)))
+    block.unaggregated
 }
 
 /// The block to bind of `block`, which reads `relations`, with its explanation `entries`: a
@@ -39,12 +34,17 @@ pub(super) fn finished(
     if nested && nested_limit.is_none() {
         block.order.clear();
         block.hidden.clear();
+        block.hidden_dimensions.clear();
     }
     let visible = block.columns.len();
     let hidden = std::mem::take(&mut block.hidden);
     block
         .columns
         .extend(hidden.into_iter().map(OutputColumn::Metric));
+    let hidden_dimensions = std::mem::take(&mut block.hidden_dimensions);
+    block
+        .columns
+        .extend(hidden_dimensions.into_iter().map(OutputColumn::Dimension));
     let having = block.having.take().map(|having| {
         let mut predicate = having.expression;
         hide_having_terms(&mut block, &mut predicate);

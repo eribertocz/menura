@@ -2,8 +2,9 @@
 //! and the `ORDER BY` items over `AGG(…)` terms that no item returns (SQN-4.2).
 
 use menura_model::expression::{Expression, Identifier, Reference};
+use menura_representations::names::OutputName;
 use menura_representations::query_tree::{
-    QueryFilter, QueryMetric, QueryMetricKind, QueryOrderItem,
+    QueryDimension, QueryDimensionKind, QueryFilter, QueryMetric, QueryMetricKind, QueryOrderItem,
 };
 
 use super::block::GroupedKeys;
@@ -11,6 +12,7 @@ use crate::sql::expression::SqlExpression;
 use crate::sql::grouping::Items;
 use crate::sql::ordering::{OrderEntry, order_item};
 use crate::sql::position::{Failure, location, outside_subset};
+use crate::sql::qualified::check_qualified;
 use crate::sql::shape::{children, contents_reading, is_subquery};
 
 /// The `HAVING` condition (SQN-4.3, SQN-4.2).
@@ -73,8 +75,20 @@ fn ungrouped_reference<'tree>(
     }
 }
 
-/// The ordering terms of `order` and the hidden metrics they read: an `AGG(…)` expression of an
-/// aggregated block that no item returns is a metric named by its term (SQN-4.2).
+/// The ordering terms of a block, and the hidden columns they read (SQN-4.2, SQN-4.9).
+pub(in crate::sql) struct Ordering {
+    /// The ordering terms, in the order written.
+    pub(in crate::sql) terms: Vec<QueryOrderItem>,
+    /// The `AGG(…)` expressions of an aggregated block that no item returns.
+    pub(in crate::sql) hidden: Vec<QueryMetric>,
+    /// The expressions of an unaggregated block that no item returns.
+    pub(in crate::sql) hidden_dimensions: Vec<QueryDimension>,
+}
+
+/// The ordering terms of `order` and the hidden columns they read: an `AGG(…)` expression of an
+/// aggregated block that no item returns is a metric named by its term (SQN-4.2); an expression
+/// of an unaggregated block that no item returns is a value column named by its term (SQN-4.9).
+/// In a block with a join (`joined`), every reference is qualified (SQJ-2.4).
 ///
 /// # Errors
 ///
@@ -86,26 +100,58 @@ pub(in crate::sql) fn ordering(
     items: &Items,
     key: &dyn Fn(&SqlExpression) -> Option<Expression>,
     aggregated: bool,
-) -> Result<(Vec<QueryOrderItem>, Vec<QueryMetric>), Failure> {
-    let mut terms = Vec::new();
-    let mut hidden = Vec::new();
+    joined: bool,
+) -> Result<Ordering, Failure> {
+    let mut ordering = Ordering {
+        terms: Vec::new(),
+        hidden: Vec::new(),
+        hidden_dimensions: Vec::new(),
+    };
     for entry in order {
         let written = order_item(sql, entry, items, key);
         let expression = entry.expression();
         let reads_metrics = expression
             .and_then(|expression| expression.tree().ok())
             .is_some_and(|tree| contents_reading(tree, None).metric_aggregate);
+        let count = ordering.hidden.len() + ordering.hidden_dimensions.len();
         match (written, expression) {
-            (Ok(term), _) => terms.push(term),
+            (Ok(term), _) => ordering.terms.push(term),
             (Err(_), Some(expression)) if aggregated && reads_metrics => {
-                let (term, metric) = hidden_term(sql, entry, expression, items, key, hidden.len())?;
-                terms.push(term);
-                hidden.extend(metric);
+                let (term, metric) = hidden_term(sql, entry, expression, items, key, count)?;
+                ordering.terms.push(term);
+                ordering.hidden.extend(metric);
+            }
+            (Err(failure), Some(expression)) if !aggregated && !reads_metrics => {
+                let tree = expression.tree()?;
+                if let Some(construct) = contents_reading(tree, None).unsupported {
+                    return Err(outside_subset(sql, entry.offset(), construct));
+                }
+                if expression.tree().is_err() {
+                    return Err(failure);
+                }
+                if joined {
+                    check_qualified(sql, expression, tree)?;
+                }
+                let output = OutputName::new(&format!("menura.order_{}", count + 1));
+                ordering.hidden_dimensions.push(QueryDimension {
+                    kind: match tree {
+                        Expression::Reference(reference) => match query_reference(reference) {
+                            Some(reference) => QueryDimensionKind::Field { reference },
+                            None => QueryDimensionKind::Expression(tree.clone()),
+                        },
+                        _ => QueryDimensionKind::Expression(tree.clone()),
+                    },
+                    output_name: output.clone(),
+                    origin: location(sql, expression.start),
+                });
+                ordering
+                    .terms
+                    .push(entry.term(output, location(sql, entry.offset())));
             }
             (Err(failure), _) => return Err(failure),
         }
     }
-    Ok((terms, hidden))
+    Ok(ordering)
 }
 
 /// The ordering term of `entry`, whose expression `expression` reads `AGG(…)` terms: the

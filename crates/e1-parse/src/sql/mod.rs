@@ -38,8 +38,8 @@ use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
 use menura_representations::grouping::GroupingSets;
 use menura_representations::query_tree::{
-    Correlation, JoinSides, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit, QueryMetric,
-    QueryTree, QueryTreeParts, join_order,
+    Correlation, JoinSides, QueryDimension, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit,
+    QueryMetric, QueryTree, QueryTreeParts, join_order,
 };
 use menura_representations::time::QueryTime;
 
@@ -80,8 +80,6 @@ struct BlockContext<'context> {
     subqueries: &'context str,
     /// Whether the block is the block of a nested query (SQN-1.2).
     nested: bool,
-    /// Whether a relation of its `FROM` is a CTE or a derived table.
-    reads_nested: bool,
     /// For a scalar subquery: the exposed names of the containing block, after the upper-case
     /// mapping (SQN-2.6).
     outer: Option<&'context [String]>,
@@ -95,6 +93,8 @@ struct CheckedBlock {
     having: Option<QueryFilter>,
     /// The `AGG(…)` expressions of `ORDER BY` that no item returns (SQN-4.2).
     hidden: Vec<QueryMetric>,
+    /// The `ORDER BY` items of an unaggregated block that no item returns (SQN-4.9).
+    hidden_dimensions: Vec<QueryDimension>,
     /// For a scalar subquery, its correlations (SQN-2.6).
     correlations: Vec<Correlation>,
     /// Whether it is aggregated (SQN-1.3).
@@ -130,16 +130,23 @@ fn checked_tree(
         .having
         .map(|having| nesting::having_filter(sql, &having, &grouped, context.subqueries))
         .transpose()?;
-    let (order, hidden) = nesting::ordering(sql, &written.order, &items, &key, aggregated)?;
+    let ordering = nesting::ordering(
+        sql,
+        &written.order,
+        &items,
+        &key,
+        aggregated,
+        joined.is_some(),
+    )?;
     let limit = checked_limit(
         sql,
         tokens,
         written.limit,
-        context.nested && order.is_empty(),
+        context.nested && ordering.terms.is_empty(),
     )?;
     let parts = QueryTreeParts {
         filters: filters.into_iter().collect(),
-        order,
+        order: ordering.terms,
         limit,
         joins,
         grouping,
@@ -154,7 +161,8 @@ fn checked_tree(
     Ok(CheckedBlock {
         tree,
         having,
-        hidden,
+        hidden: ordering.hidden,
+        hidden_dimensions: ordering.hidden_dimensions,
         correlations,
         aggregated,
         grouped,
@@ -194,17 +202,6 @@ fn block_items(
         joined,
         key,
         context,
-    )?;
-    // A top-level query that reads model relations only is aggregated, as in E1-4, until
-    // queries without aggregation are specified (#1002); one that reads a nested query reaches
-    // E2, where a measure column in its result is `EQRY-16` (SQN-3.4).
-    let must_aggregate = aggregated || !(context.nested || context.reads_nested);
-    nesting::check_aggregates(
-        sql,
-        &items,
-        must_aggregate,
-        written.having.as_ref(),
-        &written.order,
     )?;
     nesting::check_scalar_items(sql, &items, aggregated, context)?;
     Ok((items, aggregated))

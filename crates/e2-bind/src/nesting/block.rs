@@ -6,8 +6,8 @@ use menura_representations::columns::OutputColumn;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
     NestedRelation, QueryDimension, QueryDimensionKind, QueryFilter, QueryJoin, QueryLimit,
-    QueryMetric, QueryMetricKind, QueryOrderItem, QueryReference, QueryRelation, QueryTree,
-    QueryTreeParts, ReferencePart, ScalarSubquery,
+    QueryMetric, QueryMetricKind, QueryNesting, QueryOrderItem, QueryReference, QueryRelation,
+    QueryTree, QueryTreeParts, ReferencePart, ScalarSubquery,
 };
 use menura_representations::time::QueryTime;
 
@@ -44,12 +44,16 @@ pub(super) struct Block {
     pub(super) having: Option<QueryFilter>,
     /// The `AGG(…)` terms of `ORDER BY` that no item returns (SQN-4.2).
     pub(super) hidden: Vec<QueryMetric>,
+    /// The `ORDER BY` items of an unaggregated block that no item returns (SQN-4.9).
+    pub(super) hidden_dimensions: Vec<QueryDimension>,
     /// Its scalar subqueries, numbered from 1 in text order (SQN-2.5).
     pub(super) subqueries: Vec<ScalarSubquery>,
     /// The qualifier of the references that stand for its scalar subqueries.
     pub(super) qualifier: String,
     /// The nested relation each relation of `FROM` names, in `FROM` order.
     pub(super) slots: Vec<Option<NestedRelation>>,
+    /// Whether the block is unaggregated (SQN-1.3).
+    pub(super) unaggregated: bool,
 }
 
 impl Block {
@@ -69,21 +73,37 @@ impl Block {
             time: tree.time().clone(),
             having: nesting.and_then(|nesting| nesting.having.clone()),
             hidden: nesting.map_or_else(Vec::new, |nesting| nesting.hidden_metrics.clone()),
+            hidden_dimensions: nesting
+                .map_or_else(Vec::new, |nesting| nesting.hidden_dimensions.clone()),
             subqueries: nesting.map_or_else(Vec::new, |nesting| nesting.subqueries.clone()),
             qualifier: nesting
                 .map_or_else(String::new, |nesting| nesting.subquery_qualifier.clone()),
             slots: nesting.map_or_else(Vec::new, |nesting| nesting.relations.clone()),
+            unaggregated: nesting.is_some_and(|nesting| nesting.unaggregated),
         })
     }
 
     /// The query tree of the block, without nesting: its hidden terms and `HAVING` must have
     /// been made columns first.
     pub(super) fn into_tree(self) -> QueryTree {
+        let nesting = self.unaggregated.then(|| {
+            Box::new(QueryNesting {
+                ctes: Vec::new(),
+                relations: Vec::new(),
+                subqueries: Vec::new(),
+                subquery_qualifier: self.qualifier.clone(),
+                having: None,
+                hidden_metrics: Vec::new(),
+                hidden_dimensions: Vec::new(),
+                unaggregated: true,
+            })
+        });
         let parts = QueryTreeParts {
             filters: self.filters,
             order: self.order,
             limit: self.limit,
             joins: self.joins,
+            nesting,
             ..QueryTreeParts::default()
         };
         QueryTree::in_select_order(self.relation, self.columns, self.time, parts)
@@ -132,6 +152,9 @@ impl Block {
         }
         for metric in &mut self.hidden {
             rewrite_metric(metric, rewrite)?;
+        }
+        for dimension in &mut self.hidden_dimensions {
+            rewrite_dimension(dimension, rewrite)?;
         }
         for subquery in &mut self.subqueries {
             for correlation in &mut subquery.correlations {

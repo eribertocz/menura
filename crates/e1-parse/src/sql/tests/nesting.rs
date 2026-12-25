@@ -48,7 +48,7 @@ fn sqn_1_3_an_unaggregated_nested_block_parses() {
     let tree = tree(A10);
     let body = &nesting(&tree).ctes[0].query;
     assert_eq!(output_names(body), ["region", "payroll"]);
-    assert!(body.nesting().is_none());
+    assert!(body.nesting().is_some_and(|nesting| nesting.unaggregated));
 }
 
 #[test]

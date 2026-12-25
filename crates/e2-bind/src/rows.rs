@@ -25,7 +25,7 @@ pub(crate) fn check_rows_4_to_9(
 ) -> Result<(), BindDiagnostic> {
     let sql_form = elements.relation.is_some();
     metric_in_conditions(&elements.joins)?;
-    metric_in_dimensions(&elements.columns, sql_form)?;
+    metric_in_dimensions(&elements.columns, sql_form, elements.unaggregated)?;
     field_in_metrics(&elements.columns, sql_form)?;
     aggregate_in_where(&elements.filters)?;
     window_in_where(&elements.filters)?;
@@ -81,10 +81,12 @@ pub(crate) fn filter_datasets(filter: &ResolvedFilter<'_>) -> Vec<NormalizedName
 }
 
 /// Row 4: a dimension MUST name a field, and an expression dimension of the SQL form MUST read
-/// fields and no metric (E2-3.3, E1-4.9).
+/// fields and no metric (E2-3.3, E1-4.9); a value item of an unaggregated block may read no field
+/// (SQN-4.4).
 fn metric_in_dimensions(
     columns: &[ResolvedColumn<'_>],
     sql_form: bool,
+    unaggregated: bool,
 ) -> Result<(), BindDiagnostic> {
     for column in columns
         .iter()
@@ -104,7 +106,7 @@ fn metric_in_dimensions(
                 "dimension `{}` names a metric; request it under `metrics`",
                 read.written
             ),
-            None if column.reads.is_empty() => format!(
+            None if column.reads.is_empty() && !unaggregated => format!(
                 "`{}` reads no field; a `SELECT` item without `AGG(…)` reads fields of the \
                  relation",
                 column.output_name.as_str()
