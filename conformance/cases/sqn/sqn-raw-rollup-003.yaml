@@ -1,0 +1,20 @@
+id: sqn-raw-rollup-003
+rules: [SQN-4.5, SQG-1.2, SQG-3.1]
+asserts:
+  SQN-4.5: {checks: [rows], note: "AGG(sum_sal) beside COUNT(*) under GROUPING SETS of two keys, filtered by WHERE"}
+  SQG-1.2: {checks: [rows], note: "one row per group of each grouping set: department and job, department, and the total"}
+  SQG-3.1: {checks: [rows], note: "GROUPING(deptno, job) is 0, 1 and 3 in the rows of the three sets"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, job, AGG(sum_sal) AS payroll, COUNT(*) AS staff, GROUPING(deptno, job) AS g FROM sqj.emp WHERE deptno < 30 GROUP BY GROUPING SETS ((deptno, job), (deptno), ()) ORDER BY g, deptno, job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-rollup-003.sql"
+  sql_clickhouse: "sqn-raw-rollup-003.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-rollup-003.csv"

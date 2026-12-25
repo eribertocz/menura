@@ -181,8 +181,7 @@ fn sqn_3_4_a_measure_column_in_the_top_level_result_is_eqry_16() {
 
 #[test]
 fn sqn_5_2_a_number_and_a_text_column_have_no_common_type() {
-    let error =
-        sqj("SELECT deptno FROM sqj.emp UNION ALL SELECT dname FROM sqj.dept").unwrap_err();
+    let error = sqj("SELECT deptno FROM sqj.emp UNION ALL SELECT dname FROM sqj.dept").unwrap_err();
     assert_eq!(error, "EQRY-17");
 }
 
@@ -199,4 +198,42 @@ fn sqn_6_2_a_window_function_inside_an_expression_reads_the_fields_of_its_block(
         .map(|column| column.name.as_str())
         .collect();
     assert_eq!(names, ["ename", "above_lowest"]);
+}
+
+/// Queries with grouping sets in every form a block can take: ordinary aggregates alone or
+/// beside `AGG(…)` terms, `GROUPING (…)`, `HAVING`, `DISTINCT`, window functions, scalar
+/// subqueries, CTEs, derived tables, set operators and `LIMIT`.
+const GROUPING_SETS_QUERIES: &[&str] = &[
+    "SELECT deptno, COUNT(*) AS staff FROM sqj.emp GROUP BY ROLLUP (deptno)",
+    "SELECT deptno, job, COUNT(*) AS staff FROM sqj.emp GROUP BY CUBE (deptno, job)",
+    "SELECT deptno, AGG(sum_sal) AS payroll, AVG(sal) AS average FROM sqj.emp \
+     GROUP BY ROLLUP (deptno)",
+    "SELECT deptno, job, SUM(sal) AS paid, GROUPING(deptno, job) AS level FROM sqj.emp \
+     GROUP BY GROUPING SETS ((deptno, job), (deptno), ())",
+    "SELECT deptno, AGG(sum_sal) AS payroll, COUNT(*) AS staff, GROUPING(deptno) AS level \
+     FROM sqj.emp GROUP BY ROLLUP (deptno) HAVING COUNT(*) > 4",
+    "SELECT DISTINCT deptno, MAX(sal) AS top FROM sqj.emp GROUP BY ROLLUP (deptno)",
+    "SELECT deptno, COUNT(*) AS staff, SUM(COUNT(*)) OVER () AS everyone FROM sqj.emp \
+     GROUP BY ROLLUP (deptno)",
+    "SELECT deptno, (SELECT AGG(d.dept_count) FROM sqj.dept AS d WHERE d.deptno = e.deptno) \
+     AS departments FROM sqj.emp AS e GROUP BY ROLLUP (deptno)",
+    "SELECT deptno, COUNT(*) AS staff, (SELECT AGG(d.dept_count) FROM sqj.dept AS d \
+     WHERE d.deptno = e.deptno) AS departments FROM sqj.emp AS e GROUP BY ROLLUP (deptno)",
+    "SELECT deptno, COUNT(*) AS staff FROM sqj.emp AS e WHERE sal > \
+     (SELECT AGG(t.sum_sal) / 100 FROM sqj.emp AS t) GROUP BY ROLLUP (deptno)",
+    "WITH pay AS (SELECT deptno, COUNT(*) AS staff FROM sqj.emp GROUP BY ROLLUP (deptno)) \
+     SELECT deptno, staff FROM pay",
+    "SELECT deptno, staff FROM (SELECT deptno, AGG(sum_sal) AS payroll, COUNT(*) AS staff \
+     FROM sqj.emp GROUP BY ROLLUP (deptno)) AS pay",
+    "SELECT deptno, COUNT(*) AS staff FROM sqj.emp GROUP BY ROLLUP (deptno) UNION ALL \
+     SELECT deptno, COUNT(*) AS staff FROM sqj.dept GROUP BY deptno",
+    "SELECT deptno, COUNT(*) AS staff, GROUPING(deptno) AS level FROM sqj.emp \
+     GROUP BY ROLLUP (deptno) ORDER BY level, deptno LIMIT 2",
+];
+
+#[test]
+fn sqg_1_2_no_query_with_grouping_sets_and_nesting_reaches_e_internal() {
+    for sql in GROUPING_SETS_QUERIES {
+        assert!(sqj(sql).is_ok(), "`{sql}` gives {:?}", sqj(sql).err());
+    }
 }

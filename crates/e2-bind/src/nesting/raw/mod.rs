@@ -10,14 +10,20 @@
 //! of two blocks over its `FROM`: one with its `AGG(…)` terms and one with its ordinary
 //! aggregates, each grouped by its `GROUP BY` entries, matched on them with `IS NOT DISTINCT
 //! FROM`, or crossed without `GROUP BY` (SQN-4.5 step 1).
+//!
+//! With grouping sets (SQG-1.2), the value block keeps its rows and the block that reads it
+//! is grouped by the grouping sets; joined blocks are each grouped by them and also matched
+//! on the grouping set of each row.
 
+mod grouping;
 mod join;
 mod subqueries;
 pub(super) mod terms;
 
-use menura_model::expression::{Expression, Identifier};
+use menura_model::expression::{AggregateCall, Expression, Identifier, Literal};
 use menura_representations::columns::OutputColumn;
 use menura_representations::names::OutputName;
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{
     NestedRelation, QueryDimension, QueryMetric, QueryMetricKind, QueryNesting, QueryRelation,
     QueryTree, QueryTreeParts,
@@ -36,19 +42,30 @@ pub(super) struct RawRewrite {
     pub(super) metrics: Vec<VirtualMetric>,
 }
 
-/// The rewrite of `tree` when it is an aggregated block with ordinary aggregates, without
-/// grouping sets; `None` otherwise.
+/// The rewrite of `tree` when it is an aggregated block with ordinary aggregates, or with
+/// grouping sets and a scalar subquery evaluated per group; `None` otherwise. Such a subquery
+/// reads the keys of each grouping set, NULL in the rows of the sets without them, so it is
+/// joined to the rows of the grouping sets (SQG-1.2, SQN-2.6).
 pub(super) fn rewritten(tree: &QueryTree) -> Option<RawRewrite> {
     let aggregated = tree.nesting().is_none_or(|nesting| !nesting.unaggregated);
     let relation = tree.relation()?;
-    if !aggregated || tree.grouping().is_some() {
+    if !aggregated {
         return None;
     }
-    let terms = Terms::of(tree);
-    if terms.raw.is_empty() {
-        return None;
-    }
+    let mut terms = Terms::of(tree);
     let placed = subqueries::placed(tree)?;
+    let grouped_subqueries = tree.grouping().is_some() && !placed.outer.is_empty();
+    if terms.raw.is_empty() && !grouped_subqueries {
+        return None;
+    }
+    if terms.raw.is_empty() && terms.measured.is_empty() {
+        // A part needs an aggregated column in the grouping set without key: a hidden
+        // `COUNT(*)`, which no column reads.
+        terms.raw.push(Expression::Aggregate {
+            call: AggregateCall::CountRows,
+            filter: None,
+        });
+    }
     if terms.measured.is_empty() && placed.outer.is_empty() {
         raw_only(tree, relation, &terms, &placed)
     } else {
@@ -126,6 +143,9 @@ fn raw_only(
         let reference = column(&alias, &name)?;
         replacements.push((aggregate.clone(), Expression::MetricAggregate(reference)));
     }
+    if values.is_empty() {
+        values.push(row_column(&relation.origin));
+    }
     let value_block = value_tree(tree, relation.clone(), values, placed);
     let columns = tree
         .columns()
@@ -149,6 +169,16 @@ fn raw_only(
         tree: reader,
         metrics,
     })
+}
+
+/// The one column of a value block that has neither `GROUP BY` entry nor argument, as for
+/// `COUNT(*)` alone: TRUE for each row, so that the block has a column.
+fn row_column(origin: &QueryLocation) -> QueryDimension {
+    QueryDimension {
+        kind: value_kind(&Expression::Literal(Literal::Boolean(true))),
+        output_name: OutputName::new("menura.row"),
+        origin: origin.clone(),
+    }
 }
 
 /// The reference to the `GROUP BY` entry at `position` of the relation exposed as `alias`.
@@ -312,8 +342,9 @@ pub(super) fn added_relation(relation: &QueryRelation, alias: &Identifier) -> Qu
 }
 
 /// The block that replaces `tree`: `columns` over the query `inner`, exposed as `alias`, with
-/// the `HAVING`, hidden `ORDER BY` terms, `DISTINCT`, order and limit of `tree`, their terms
-/// replaced by `replacements`.
+/// the grouping sets, `HAVING`, hidden `ORDER BY` terms, `DISTINCT`, order and limit of
+/// `tree`, their terms replaced by `replacements`. Each column keeps its output position, so
+/// the grouping sets and grouping items of `tree` hold as written (SQG-1.2).
 fn reader_tree(
     tree: &QueryTree,
     relation: &QueryRelation,
@@ -341,6 +372,7 @@ fn reader_tree(
         order: tree.order().to_vec(),
         limit: tree.limit().cloned(),
         nesting: Some(Box::new(nesting)),
+        grouping: tree.grouping().cloned(),
         ..QueryTreeParts::default()
     };
     QueryTree::in_select_order(

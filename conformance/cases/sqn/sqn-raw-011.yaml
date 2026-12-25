@@ -1,0 +1,18 @@
+id: sqn-raw-011
+rules: [SQN-4.1]
+asserts:
+  SQN-4.1: {checks: [rows], note: "COUNT(*) alone, without GROUP BY or AGG(…): one row with the 14 employees"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT COUNT(*) AS staff FROM sqj.emp"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-011.sql"
+  sql_clickhouse: "sqn-raw-011.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-011.csv"

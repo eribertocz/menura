@@ -1,7 +1,8 @@
 //! A block with both `AGG(…)` terms and ordinary aggregates: the unaggregated join of its
 //! `AGG(…)` part and its raw part, each grouped by its `GROUP BY` entries (SQN-4.5 step 1).
 //! A block with ordinary aggregates alone and a scalar subquery evaluated per group is the
-//! unaggregated block over its raw part alone, which the subquery is joined to.
+//! unaggregated block over its raw part alone, which the subquery is joined to; so is a block
+//! with grouping sets and such a subquery over its `AGG(…)` part alone.
 
 use menura_model::expression::{BinaryOperator, Expression, Identifier};
 use menura_representations::columns::OutputColumn;
@@ -11,6 +12,7 @@ use menura_representations::query_tree::{
     QueryMetric, QueryMetricKind, QueryRelation, QueryTree, QueryTreeParts, RelationJoinKind,
 };
 
+use super::grouping::{PartGrouping, item_name, key_positions, part_grouping};
 use super::subqueries::{Placed, inner_filters, outer_subqueries, with_subqueries};
 use super::terms::{Terms, column, metric_expression, replaced, value_kind};
 use super::{
@@ -28,29 +30,18 @@ pub(super) fn joined(
     let measured_alias = added_alias(tree, "aggregates")?;
     let raw_alias = added_alias(tree, "raw")?;
     let keys = keys(tree);
-    let key_columns: Vec<_> = keys
-        .iter()
-        .enumerate()
-        .map(|(index, (dimension, _))| {
-            OutputColumn::Dimension(QueryDimension {
-                output_name: OutputName::new(&key_name(index + 1)),
-                ..dimension.clone()
-            })
-        })
-        .collect();
-    let part = |prefix: &str, list: &[Expression]| {
-        let mut columns = key_columns.clone();
-        columns.extend(term_columns(prefix, list, relation));
-        part_tree(tree, relation, columns, placed)
+    let grouping = match tree.grouping() {
+        Some(_) => Some(part_grouping(tree, &key_positions(tree, &keys))?),
+        None => None,
     };
-    let raw = part("raw", &terms.raw);
-    let (reader_alias, parts, joins) = if terms.measured.is_empty() {
-        (&raw_alias, vec![raw], Vec::new())
-    } else {
-        let measured = part("measure", &terms.measured);
-        let join = raw_join(keys.len(), &measured_alias, &raw_alias, relation);
-        (&measured_alias, vec![measured, raw], vec![join])
+    let layout = Layout {
+        tree,
+        relation,
+        placed,
+        keys: &keys,
+        grouping: grouping.as_ref(),
     };
+    let (reader_alias, parts, joins) = layout.parts(terms, (&measured_alias, &raw_alias));
     let key_columns = key_replacements(&keys, reader_alias)?;
     let subqueries = outer_subqueries(placed, &key_columns)?;
     let mut replacements = key_columns;
@@ -72,8 +63,80 @@ pub(super) fn joined(
     })
 }
 
+/// What the parts of a block are made of.
+struct Layout<'tree> {
+    /// The block.
+    tree: &'tree QueryTree,
+    /// Its first relation.
+    relation: &'tree QueryRelation,
+    /// Its scalar subqueries.
+    placed: &'tree Placed,
+    /// Its `GROUP BY` entries.
+    keys: &'tree [(QueryDimension, Expression)],
+    /// The grouping of its parts, when it has grouping sets.
+    grouping: Option<&'tree PartGrouping>,
+}
+
+impl Layout<'_> {
+    /// The parts of the block for `terms`, the joins between them, and the alias of the part
+    /// it reads its keys from, among `aliases`: that of its `AGG(…)` part, then of its raw part.
+    fn parts<'alias>(
+        &self,
+        terms: &Terms,
+        (measured_alias, raw_alias): (&'alias Identifier, &'alias Identifier),
+    ) -> (&'alias Identifier, Vec<QueryTree>, Vec<QueryJoin>) {
+        match (terms.measured.is_empty(), terms.raw.is_empty()) {
+            (true, false) => (
+                raw_alias,
+                vec![self.part("raw", &terms.raw, true)],
+                Vec::new(),
+            ),
+            (_, true) => (
+                measured_alias,
+                vec![self.part("measure", &terms.measured, true)],
+                Vec::new(),
+            ),
+            (false, false) => {
+                let count = self.keys.len() * if self.grouping.is_some() { 2 } else { 1 };
+                let join = raw_join(count, measured_alias, raw_alias, self.relation);
+                let parts = vec![
+                    self.part("measure", &terms.measured, true),
+                    self.part("raw", &terms.raw, false),
+                ];
+                (measured_alias, parts, vec![join])
+            }
+        }
+    }
+
+    /// The part of the terms `list`, named `menura.<prefix>_<number>`: its `GROUP BY` entries,
+    /// then, with grouping sets, the `GROUPING (…)` of each, then the terms, then, when
+    /// `with_items`, the grouping items of the block.
+    fn part(&self, prefix: &str, list: &[Expression], with_items: bool) -> QueryTree {
+        let mut columns: Vec<_> = self
+            .keys
+            .iter()
+            .enumerate()
+            .map(|(index, (dimension, _))| {
+                OutputColumn::Dimension(QueryDimension {
+                    output_name: OutputName::new(&key_name(index + 1)),
+                    ..dimension.clone()
+                })
+            })
+            .collect();
+        if let Some(grouping) = self.grouping {
+            columns.extend(grouping.discriminators.iter().cloned());
+        }
+        columns.extend(term_columns(prefix, list, self.relation));
+        if let Some(grouping) = self.grouping.filter(|_| with_items) {
+            columns.extend(grouping.items.iter().cloned());
+        }
+        let sets = self.grouping.map(|grouping| grouping.sets.clone());
+        part_tree(self.tree, self.relation, (columns, sets), self.placed)
+    }
+}
+
 /// The join of the raw part, exposed as `raw_alias`, to the `AGG(…)` part, exposed as
-/// `measured_alias`, on their `count` `GROUP BY` entries; a cross join without entry.
+/// `measured_alias`, on their first `count` key columns; a cross join without one.
 fn raw_join(
     count: usize,
     measured_alias: &Identifier,
@@ -110,11 +173,14 @@ fn term_columns<'list>(
 }
 
 /// The block of `tree` over its own `FROM`, joins and `WHERE`, with the subqueries of `WHERE`
-/// in `placed` and the columns `columns`.
+/// in `placed`, the columns `columns` and the grouping sets `sets`.
 fn part_tree(
     tree: &QueryTree,
     relation: &QueryRelation,
-    columns: Vec<OutputColumn<QueryDimension, QueryMetric>>,
+    (columns, sets): (
+        Vec<OutputColumn<QueryDimension, QueryMetric>>,
+        Option<menura_representations::grouping::GroupingSets>,
+    ),
     placed: &Placed,
 ) -> QueryTree {
     let mut nesting = empty_nesting(tree);
@@ -126,6 +192,7 @@ fn part_tree(
         filters: inner_filters(tree, placed),
         joins: tree.joins().to_vec(),
         nesting: Some(Box::new(nesting)),
+        grouping: sets,
         ..QueryTreeParts::default()
     };
     QueryTree::in_select_order(relation.clone(), columns, tree.time().clone(), parts)
@@ -169,21 +236,7 @@ fn reader(
     (parts, joins): (Vec<QueryTree>, Vec<QueryJoin>),
     replacements: &[(Expression, Expression)],
 ) -> Option<QueryTree> {
-    let columns = tree
-        .columns()
-        .iter()
-        .map(|column| {
-            Some(OutputColumn::Dimension(match column {
-                OutputColumn::Dimension(dimension) => value(
-                    &dimension.output_name,
-                    &super::terms::key_expression(dimension)?,
-                    dimension.origin.clone(),
-                    replacements,
-                ),
-                OutputColumn::Metric(metric) => metric_value(metric, replacements)?,
-            }))
-        })
-        .collect::<Option<Vec<_>>>()?;
+    let columns = reader_columns(tree, alias, replacements)?;
     let written = tree.nesting();
     let mut nesting = empty_nesting(tree);
     nesting.relations = parts
@@ -219,6 +272,40 @@ fn reader(
         tree.time().clone(),
         parts,
     ))
+}
+
+/// The columns of the unaggregated block over the parts of `tree`: its own, their terms
+/// replaced by `replacements`, each grouping item read from the part exposed as `alias`.
+fn reader_columns(
+    tree: &QueryTree,
+    alias: &Identifier,
+    replacements: &[(Expression, Expression)],
+) -> Option<Vec<OutputColumn<QueryDimension, QueryMetric>>> {
+    let mut items = 0;
+    tree.columns()
+        .iter()
+        .map(|written| {
+            Some(OutputColumn::Dimension(match written {
+                OutputColumn::Dimension(dimension) => value(
+                    &dimension.output_name,
+                    &super::terms::key_expression(dimension)?,
+                    dimension.origin.clone(),
+                    replacements,
+                ),
+                OutputColumn::Metric(QueryMetric {
+                    kind: QueryMetricKind::Grouping(_),
+                    output_name,
+                    origin,
+                    ..
+                }) => {
+                    items += 1;
+                    let item = Expression::Reference(column(alias, &item_name(items))?);
+                    value(output_name, &item, origin.clone(), &[])
+                }
+                OutputColumn::Metric(metric) => metric_value(metric, replacements)?,
+            }))
+        })
+        .collect()
 }
 
 /// The value column `output_name` of the joined block: `expression` with `replacements`.

@@ -1,0 +1,19 @@
+id: sqn-raw-rollup-005
+rules: [SQN-2.6, SQG-1.2]
+asserts:
+  SQN-2.6: {checks: [rows], note: "a correlated scalar subquery evaluated per group of ROLLUP reads the department of each row"}
+  SQG-1.2: {checks: [rows], note: "in the total row the department is NULL, so the subquery counts no department"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT deptno, (SELECT AGG(d.dept_count) FROM sqj.dept AS d WHERE d.deptno = e.deptno) AS departments FROM sqj.emp AS e GROUP BY ROLLUP (deptno) ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-raw-rollup-005.sql"
+  sql_clickhouse: "sqn-raw-rollup-005.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-raw-rollup-005.csv"
