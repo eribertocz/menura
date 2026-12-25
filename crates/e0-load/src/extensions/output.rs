@@ -205,7 +205,7 @@ pub(crate) struct OwnEntry {
 #[cfg(test)]
 mod display_tests {
     use super::ExtensionsFailure;
-    use crate::extensions::diagnostic::{ExtensionCode, ExtensionDiagnostic};
+    use crate::extensions::{ExtensionCode, ExtensionDiagnostic};
     use crate::pointer::JsonPointer;
     use crate::read::Location;
 

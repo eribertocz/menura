@@ -6,6 +6,9 @@ use std::fmt;
 
 use menura_representations::origin::Origin;
 
+#[cfg(test)]
+mod tests;
+
 /// How the input of E6 breaks the contract of the stages before it. Each one is a defect of
 /// the stage that built the plan, not a query error, so it has no specification code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -257,36 +260,3 @@ impl fmt::Display for GenerateError {
 }
 
 impl std::error::Error for GenerateError {}
-
-#[cfg(test)]
-mod tests {
-    use menura_representations::origin::{Origin, QueryLocation};
-
-    use super::{GenerateError, InvariantViolation};
-
-    fn origin() -> Origin {
-        Origin::Query(QueryLocation::new("/query/select/0", None))
-    }
-
-    #[test]
-    fn an_e6_01_error_displays_its_code_and_location() {
-        let error = GenerateError::InexpressibleSource {
-            origin: origin(),
-            dataset: "orders".to_owned(),
-        };
-        assert_eq!(
-            error.to_string(),
-            "E6-01 at /query/select/0: the dialect cannot name the source of dataset orders"
-        );
-    }
-
-    #[test]
-    fn an_invariant_error_displays_its_violation_as_a_std_error() {
-        let error = GenerateError::new(InvariantViolation::JoinWithoutKeys, &origin());
-        let error: &dyn std::error::Error = &error;
-        assert_eq!(
-            error.to_string(),
-            "internal error at /query/select/0: a join without key pairs"
-        );
-    }
-}

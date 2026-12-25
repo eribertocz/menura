@@ -68,3 +68,29 @@ pub(crate) struct UnusableElement {
     /// references, the first that E2-5 row 12a raises.
     pub query_error: ReferenceCode,
 }
+
+#[cfg(test)]
+mod display_tests {
+    use super::ReferenceRejection;
+    use crate::pointer::JsonPointer;
+    use crate::read::Location;
+    use crate::references::{ReferenceCode, ReferenceDiagnostic};
+
+    #[test]
+    fn a_reference_rejection_displays_each_error_as_a_std_error() {
+        let rejection = ReferenceRejection {
+            errors: vec![ReferenceDiagnostic {
+                code: ReferenceCode::InvalidName,
+                pointer: JsonPointer::root(),
+                location: Location { line: 3, column: 5 },
+                message: "the name is used twice".to_owned(),
+            }],
+            warnings: Vec::new(),
+        };
+        let rejection: &dyn std::error::Error = &rejection;
+        assert_eq!(
+            rejection.to_string(),
+            "the references of the model do not resolve; E0D-01 (E0D-01) at `` (line 3, column 5): the name is used twice"
+        );
+    }
+}

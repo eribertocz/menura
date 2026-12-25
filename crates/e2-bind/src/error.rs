@@ -298,6 +298,32 @@ mod tests {
     }
 
     #[test]
+    fn every_bind_invariant_violation_displays_what_the_tree_breaks() {
+        let cases = [
+            (
+                InvariantViolation::SqlFormElement,
+                "an element of the SQL form in a tree of the wide-table form",
+            ),
+            (
+                InvariantViolation::PathWithoutRelationship,
+                "a path without relationships",
+            ),
+            (
+                InvariantViolation::UnresolvableDateRange,
+                "a date range whose bounds cannot be resolved to dates",
+            ),
+            (
+                InvariantViolation::UnboundElement,
+                "an element left without the model elements it needs",
+            ),
+        ];
+        for (violation, expected) in cases {
+            let violation: &dyn std::error::Error = &violation;
+            assert_eq!(violation.to_string(), expected);
+        }
+    }
+
+    #[test]
     fn an_invariant_bind_error_is_a_std_error() {
         let location = QueryLocation::new("/query/path/0", None);
         let error = BindError::invariant(InvariantViolation::PathWithoutRelationship, &location);
