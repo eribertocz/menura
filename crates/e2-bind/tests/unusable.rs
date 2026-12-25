@@ -21,7 +21,7 @@ fn error(code: BindCode, pointer: &str) -> (BindCode, String) {
     (code, pointer.to_owned())
 }
 
-fn unusable(code: &str) -> BindCode {
+fn unusable(code: &'static str) -> BindCode {
     BindCode::Unusable(DiagnosticCode::new(code))
 }
 

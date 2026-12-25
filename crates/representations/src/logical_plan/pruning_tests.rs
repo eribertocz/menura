@@ -1,5 +1,6 @@
 //! Unit tests of the columns each node of a plan carries (E6-4.14).
 
+use crate::non_empty::NonEmpty;
 use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{
     AggregateCall, DateUnit, Expression, Identifier, Literal, Reference, ScalarFunction,
@@ -41,6 +42,7 @@ fn scan(dataset: &str, names: &[&str]) -> PlanNode {
         columns(names),
         in_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 fn column(text: &str) -> Expression {
@@ -65,6 +67,7 @@ fn grouped(input: PlanNode, key: &str) -> PlanNode {
         columns(&[key]),
         in_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 fn carried(carried: &CarriedColumns, node: &PlanNode, names: &[&str]) -> Vec<bool> {
@@ -107,7 +110,8 @@ fn e6_4_14_a_node_carries_the_columns_read_above_it() {
         },
         schema,
         in_model("/semantic_model/0/datasets/0"),
-    );
+    )
+    .expect("a valid plan node");
     let plan = grouped(filter, "D");
     let carried_columns = CarriedColumns::of(&plan);
     let scan = plan.inputs()[0].inputs()[0];
@@ -138,10 +142,10 @@ fn temporal_join() -> PlanNode {
             right: Box::new(right),
             relationship: name("ORDERS_TO_STORES"),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new("STORE_ID"),
                 right: ColumnName::new("J1.STORE_ID"),
-            }],
+            }),
             temporal: Some(TemporalCoverage {
                 from_time: ColumnName::new("ORDER_DATE"),
                 range: VersionRange {
@@ -157,6 +161,7 @@ fn temporal_join() -> PlanNode {
         schema,
         in_model("/semantic_model/0/relationships/0"),
     )
+    .expect("a valid plan node")
 }
 
 #[test]
@@ -195,6 +200,7 @@ fn filtered(input: PlanNode, predicate: Expression) -> PlanNode {
         schema,
         in_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 #[test]
@@ -234,7 +240,8 @@ fn e6_4_14_a_shifted_filter_reads_its_range_and_its_query_filters() {
         },
         schema,
         in_model("/semantic_model/0/datasets/0"),
-    );
+    )
+    .expect("a valid plan node");
     let plan = grouped(shifted, "D");
     let carried_columns = CarriedColumns::of(&plan);
     let scan = plan.inputs()[0].inputs()[0];

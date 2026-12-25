@@ -155,7 +155,7 @@ mod tests {
             primary_key: Vec::new(),
             unique_keys: Vec::new(),
             access: None,
-            row_policies: Vec::new(),
+            row_policies: menura_model::internal_model::RowPolicies::default(),
             populations: Vec::new(),
             summary: false,
             descriptions: Descriptions::default(),

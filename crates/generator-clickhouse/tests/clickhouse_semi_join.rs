@@ -11,20 +11,22 @@ use std::sync::Arc;
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{JoinCondition, Operation, PlanNode, SemiJoinOperation};
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use support::{from_model, generate_propagation, orders_scan, policy, query, scan_fields};
 
 /// The `SemiJoin` of `input` along `ORDERS_CUSTOMER` by `CUSTOMER_ID`, against the visible rows
 /// `visible`, shared, with the schema of `input`.
+#[cfg(test)]
 fn shared_semi_join(input: PlanNode, visible: &Arc<PlanNode>) -> PlanNode {
     let schema = input.schema().clone();
     PlanNode::new(
         Operation::SemiJoin(SemiJoinOperation::new(
             input,
             NormalizedName::new("ORDERS_CUSTOMER"),
-            vec![JoinCondition {
+            NonEmpty::one(JoinCondition {
                 left: ColumnName::new("CUSTOMER_ID"),
                 right: ColumnName::new("CUSTOMER_ID"),
-            }],
+            }),
             None,
             scan_fields("CUSTOMERS", &["CUSTOMER_ID"]),
             Arc::clone(visible),
@@ -32,6 +34,7 @@ fn shared_semi_join(input: PlanNode, visible: &Arc<PlanNode>) -> PlanNode {
         schema,
         from_model("/semantic_model/0/relationships/0"),
     )
+    .expect("a valid plan node")
 }
 
 #[test]

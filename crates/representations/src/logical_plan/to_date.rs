@@ -50,7 +50,8 @@ mod tests {
             },
             OutputSchema::new(vec![date_column("ORDER_DATE")]),
             origin.clone(),
-        );
+        )
+        .expect("a valid plan node");
         let to_date = PlanNode::new(
             Operation::ToDate {
                 input: Box::new(input),
@@ -67,7 +68,8 @@ mod tests {
                 date_column("menura.period"),
             ]),
             origin,
-        );
+        )
+        .expect("a valid plan node");
         let inputs = to_date.inputs();
         assert_eq!(inputs.len(), 1);
         assert!(matches!(

@@ -129,9 +129,6 @@ impl<'input> StepWriter<'input> {
         if !known {
             return Err(error(InvariantViolation::UnknownRelationship, node));
         }
-        if inputs.on.is_empty() {
-            return Err(error(InvariantViolation::EmptyJoinCondition, node));
-        }
         for condition in inputs.on {
             let present = has_column(inputs.input.schema(), &condition.left)
                 && has_column(inputs.related_all.schema(), &condition.right)

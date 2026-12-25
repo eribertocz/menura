@@ -13,7 +13,9 @@ use menura_representations::logical_plan::{
     JoinCondition, JoinKind, Operation, PlanNode, TemporalCoverage,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 
+use crate::checked::node_or;
 use crate::context::RewriteContext;
 use crate::plan_inputs::map_inputs;
 use crate::plan_path::PlanPath;
@@ -65,7 +67,7 @@ struct ChainJoin<'plan> {
     /// Its kind in the input plan.
     kind: JoinKind,
     /// Its key equalities.
-    on: &'plan [JoinCondition],
+    on: &'plan NonEmpty<JoinCondition>,
     /// Its coverage condition, along a temporal relationship (VAL-2.8).
     temporal: &'plan Option<TemporalCoverage>,
     /// The prefix of the columns of its joined side.
@@ -212,13 +214,14 @@ fn rebuilt_join(
     records: &mut Vec<RewriteRecord>,
 ) -> PlanNode {
     let right = rewrite_node(join.right, join.path.child(1), context, records);
-    PlanNode::new(
+    node_or(
+        join.node,
         Operation::Join {
             left: Box::new(left),
             right: Box::new(right),
             relationship: join.relationship.clone(),
             kind,
-            on: join.on.to_vec(),
+            on: join.on.clone(),
             temporal: join.temporal.clone(),
             right_prefix: join.right_prefix.clone(),
         },

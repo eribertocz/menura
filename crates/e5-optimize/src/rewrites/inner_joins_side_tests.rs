@@ -4,15 +4,16 @@ use std::collections::BTreeSet;
 
 use menura_representations::logical_plan::JoinCondition;
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 
 use super::{Side, Sides, from_side_reads_every_row};
 
 /// The key pair on `CUSTOMER_ID`.
-fn keys() -> Vec<JoinCondition> {
-    vec![JoinCondition {
+fn keys() -> NonEmpty<JoinCondition> {
+    NonEmpty::one(JoinCondition {
         left: ColumnName::new("CUSTOMER_ID"),
         right: ColumnName::new("SALE_CUSTOMER.CUSTOMER_ID"),
-    }]
+    })
 }
 
 /// The home side, with `CUSTOMER_ID` and `SOLD_ON`, then a side joined by a `left` join with

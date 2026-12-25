@@ -29,14 +29,15 @@ pub fn unaggregated(plan: &PlanNode) -> Result<PlanNode, PlanError> {
     } = plan.operation()
         && components.is_empty()
     {
-        return Ok(PlanNode::new(
+        return PlanNode::new(
             Operation::Project {
                 input: input.clone(),
                 expressions: keys.clone(),
             },
             plan.schema().clone(),
             plan.origin().clone(),
-        ));
+        )
+        .map_err(PlanError::from);
     }
     map_inputs(plan, &mut unaggregated)
 }
@@ -75,14 +76,15 @@ pub fn with_having(
                     .map(Some)
                     .map_err(|violation| PlanError::invariant(violation, plan.origin()))
             })?;
-            Ok(PlanNode::new(
+            PlanNode::new(
                 Operation::Filter {
                     input: Box::new(plan.clone()),
                     predicate,
                 },
                 plan.schema().clone(),
                 Origin::Query(origin.clone()),
-            ))
+            )
+            .map_err(PlanError::from)
         }
     }
 }
@@ -117,7 +119,7 @@ pub fn with_distinct(plan: &PlanNode, visible: usize) -> Result<PlanNode, PlanEr
             (Operation::Distinct { input }, schema)
         }
     };
-    Ok(PlanNode::new(operation, schema, plan.origin().clone()))
+    PlanNode::new(operation, schema, plan.origin().clone()).map_err(PlanError::from)
 }
 
 /// `plan` followed by a `Project` of its first `visible` columns, when it has more: its hidden
@@ -144,14 +146,15 @@ pub fn without_hidden(plan: PlanNode, visible: usize) -> Result<PlanNode, PlanEr
         })
         .collect::<Result<Vec<_>, PlanError>>()?;
     let origin = plan.origin().clone();
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(plan),
             expressions,
         },
         OutputSchema::new(kept),
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// `plan`, the plan of a nested query whose order ends with a `Sort`, with the tie-breakers of
@@ -178,24 +181,9 @@ pub fn nested_limit(
                     });
                 }
             }
-            PlanNode::new(
-                Operation::Sort {
-                    input: input.clone(),
-                    items,
-                },
-                plan.schema().clone(),
-                plan.origin().clone(),
-            )
+            PlanNode::sort((**input).clone(), items, plan.origin().clone())
         }
         _ => plan.clone(),
     };
-    let schema = sorted.schema().clone();
-    PlanNode::new(
-        Operation::Limit {
-            input: Box::new(sorted),
-            rows,
-        },
-        schema,
-        Origin::Query(origin.clone()),
-    )
+    PlanNode::limit(sorted, rows, Origin::Query(origin.clone()))
 }

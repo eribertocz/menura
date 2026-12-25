@@ -110,10 +110,10 @@ fn e4_6_9_the_population_dataset_is_visited_before_the_datasets_of_its_visible_r
 
 fn stores_needing_regions() -> menura_model::internal_model::Dataset {
     let mut dataset = stores();
-    dataset.row_policies = vec![needing(
+    dataset.row_policies = menura_model::internal_model::RowPolicies::new(vec![needing(
         "regions",
         "/semantic_model/0/datasets/2/custom_extensions/0/data",
-    )];
+    )]);
     dataset
 }
 

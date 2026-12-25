@@ -60,14 +60,15 @@ pub(crate) fn project(
             }
         }
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(aggregate),
             expressions,
         },
         OutputSchema::new(columns),
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The output column of `metric`: with the type E0.f gave its metric, or for an inline metric
@@ -141,26 +142,10 @@ pub(crate) fn order_and_limit(query: &BoundQuery, input: PlanNode) -> Result<Pla
                 })
             })
             .collect::<Result<Vec<_>, PlanError>>()?;
-        let schema = node.schema().clone();
-        node = PlanNode::new(
-            Operation::Sort {
-                input: Box::new(node),
-                items,
-            },
-            schema,
-            Origin::Query(first.origin.clone()),
-        );
+        node = PlanNode::sort(node, items, Origin::Query(first.origin.clone()));
     }
     if let Some(limit) = query.limit() {
-        let schema = node.schema().clone();
-        node = PlanNode::new(
-            Operation::Limit {
-                input: Box::new(node),
-                rows: limit.rows,
-            },
-            schema,
-            Origin::Query(limit.origin.clone()),
-        );
+        node = PlanNode::limit(node, limit.rows, Origin::Query(limit.origin.clone()));
     }
     Ok(node)
 }

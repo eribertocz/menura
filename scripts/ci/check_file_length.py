@@ -33,11 +33,11 @@ ALLOWED = {
     "crates/e2-bind/tests/resolution.rs": (402, "test file: the resolution tests (E2-1 to E2-3)"),
     "crates/e4-plan/tests/derived.rs": (439, "test file: the derived metric tests (DER-4)"),
     "crates/e4-plan/tests/support/mod.rs": (431, "test file: the model, queries and branches shared by the E4 tests"),
-    "crates/e5-optimize/src/inner_joins_tests.rs": (412, "test file: the inner-join rewrite tests (E5-3.3)"),
-    "crates/e5-optimize/src/rewrites/deduplication_tests.rs": (431, "test file: the deduplication rewrite tests (E5-3.2)"),
-    "crates/e5-optimize/src/rewrites/merge_scans_tests.rs": (564, "test file: the branch merge tests (E5-3.4)"),
+    "crates/e5-optimize/src/inner_joins_tests.rs": (411, "test file: the inner-join rewrite tests (E5-3.3)"),
+    "crates/e5-optimize/src/rewrites/deduplication_tests.rs": (427, "test file: the deduplication rewrite tests (E5-3.2)"),
+    "crates/e5-optimize/src/rewrites/merge_scans_tests.rs": (562, "test file: the branch merge tests (E5-3.4)"),
     "crates/generator-clickhouse/tests/clickhouse_rules.rs": (440, "test file: the ClickHouse rule tests (E6-7)"),
-    "crates/generator-duckdb/tests/snapshot_time.rs": (421, "test file: the Snapshot tests across a time over (issue #358)"),
+    "crates/generator-duckdb/tests/snapshot_time.rs": (419, "test file: the Snapshot tests across a time over (issue #358)"),
 }
 
 

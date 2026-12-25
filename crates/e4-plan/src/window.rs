@@ -14,7 +14,7 @@ use menura_representations::paths::{Branch, BranchKind, QueryElement};
 
 use crate::columns::{column_reference, dimension_column};
 use crate::dimensions::grain_unit;
-use crate::error::{InvariantViolation, PlanError};
+use crate::error::{InvariantViolation, PlanError, malformed};
 use crate::layout::Layout;
 use crate::to_date::{KeyGrain, dimension_grain, field_type};
 
@@ -198,7 +198,7 @@ impl WindowStep {
             logical_type: self.period_type.clone(),
             nullable: false,
         });
-        Ok(PlanNode::new(
+        PlanNode::new(
             Operation::Window {
                 input: Box::new(input),
                 dimension: self.dimension.clone(),
@@ -209,7 +209,8 @@ impl WindowStep {
             },
             OutputSchema::new(columns),
             origin,
-        ))
+        )
+        .map_err(malformed)
     }
 }
 

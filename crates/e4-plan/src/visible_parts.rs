@@ -6,8 +6,9 @@ use std::sync::Arc;
 
 use menura_model::expression::Expression;
 use menura_model::internal_model::{Dataset, GraphEdge, NormalizedName, Relationship};
-use menura_representations::logical_plan::{JoinCondition, Operation, PlanNode, SemiJoinOperation};
+use menura_representations::logical_plan::{JoinCondition, PlanNode, SemiJoinOperation};
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use crate::columns::column_reference;
@@ -47,7 +48,7 @@ pub(crate) struct PendingSemiJoin<'plan> {
     /// The chain of E4-6.5b once it steps on to the related dataset.
     pub(crate) related_chain: Vec<NormalizedName>,
     /// The key pairs.
-    pub(crate) on: Vec<JoinCondition>,
+    pub(crate) on: NonEmpty<JoinCondition>,
     /// The temporal coverage, placed.
     pub(crate) placed: Option<PlacedCoverage>,
     /// The unfiltered `Scan` of the related dataset.
@@ -74,17 +75,15 @@ impl PendingSemiJoin<'_> {
             .map(|placed| coverage(&placed, input.schema(), self.related_all.schema()))
             .transpose()
             .map_err(|violation| PlanError::invariant(violation, &self.origin))?;
-        let schema = input.schema().clone();
-        Ok(PlanNode::new(
-            Operation::SemiJoin(SemiJoinOperation::new(
+        Ok(PlanNode::semi_join(
+            SemiJoinOperation::new(
                 input,
                 self.relationship,
                 self.on,
                 temporal,
                 self.related_all,
                 related_visible,
-            )),
-            schema,
+            ),
             self.origin,
         ))
     }
@@ -120,8 +119,8 @@ pub(crate) fn key_pairs(
     dataset: &Dataset,
     related: &Dataset,
     prefix: Option<&ColumnPrefix>,
-) -> Vec<JoinCondition> {
-    relationship
+) -> Result<NonEmpty<JoinCondition>, InvariantViolation> {
+    let pairs = relationship
         .from_columns
         .iter()
         .zip(&relationship.to_columns)
@@ -129,7 +128,8 @@ pub(crate) fn key_pairs(
             left: column_of(&key_name(dataset, from), prefix),
             right: ColumnName::new(key_name(related, to).as_str()),
         })
-        .collect()
+        .collect();
+    NonEmpty::new(pairs).ok_or(InvariantViolation::KeylessRelationship)
 }
 
 pub(crate) fn unknown_relationship(dataset: &Dataset) -> PlanError {

@@ -54,19 +54,17 @@ pub(crate) fn join_instances(
         let columns = joined_columns(&node, &right, |name| {
             above.contains(name) || later.reads(name)
         });
-        node = PlanNode::new(
-            Operation::Join {
-                left: Box::new(node),
-                right: Box::new(right),
-                relationship: instance.relationship.clone(),
-                kind: JoinKind::Left,
-                on: instance.on.clone(),
-                temporal,
-                right_prefix: instance.prefix.clone(),
-            },
-            OutputSchema::new(columns),
-            instance.origin.clone(),
-        );
+        let operation = Operation::Join {
+            left: Box::new(node),
+            right: Box::new(right),
+            relationship: instance.relationship.clone(),
+            kind: JoinKind::Left,
+            on: instance.on.clone(),
+            temporal,
+            right_prefix: instance.prefix.clone(),
+        };
+        let schema = OutputSchema::new(columns);
+        node = PlanNode::new(operation, schema, instance.origin.clone())?;
     }
     Ok(node)
 }

@@ -24,6 +24,7 @@ fn periods(grain: Grain, logical_type: LogicalType) -> PlanNode {
         OutputSchema::new(vec![column("PERIOD", logical_type, false)]),
         from_query("/query/date_range"),
     )
+    .expect("a valid plan node")
 }
 
 #[test]

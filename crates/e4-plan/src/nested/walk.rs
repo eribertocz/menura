@@ -9,10 +9,12 @@ use crate::error::PlanError;
 /// projection, stitching, lookups, the concatenation of grouping sets, ranking, window
 /// functions, `DISTINCT`, sorting and limiting. Any other node, such as a
 /// row-policy node, which reads a dataset of the model only (E4-6.11), is returned unchanged.
+/// The schema of a rebuilt node is derived again from its new inputs where its operation
+/// defines it from them (E4-3).
 ///
 /// # Errors
 ///
-/// What `map` returns.
+/// What `map` returns, and an internal error when a rebuilt node is not well formed (E4-3).
 pub(super) fn map_inputs(
     node: &PlanNode,
     map: &mut impl FnMut(&PlanNode) -> Result<PlanNode, PlanError>,
@@ -29,11 +31,7 @@ pub(super) fn map_inputs(
             None => return Ok(node.clone()),
         },
     };
-    Ok(PlanNode::new(
-        operation,
-        node.schema().clone(),
-        node.origin().clone(),
-    ))
+    Ok(node.with_operation(operation)?)
 }
 
 /// `operation`, a join, with both inputs mapped.
@@ -178,25 +176,36 @@ mod tests {
     use menura_model::expression::{Expression, Literal};
     use menura_model::internal_model::NormalizedName;
     use menura_representations::logical_plan::{
-        JoinKind, LookupColumn, LookupKey, Operation, OutputSchema, PlanNode, SchemaColumn,
-        StitchColumn,
+        JoinCondition, JoinKind, LookupColumn, LookupKey, Operation, OutputSchema, PlanNode,
+        SchemaColumn, StitchColumn,
     };
     use menura_representations::names::{ColumnName, ColumnPrefix};
+    use menura_representations::non_empty::NonEmpty;
     use menura_representations::origin::{Origin, QueryLocation};
 
     use super::map_inputs;
     use crate::error::PlanError;
 
     fn node(operation: Operation) -> PlanNode {
-        PlanNode::new(
-            operation,
-            OutputSchema::new(vec![SchemaColumn {
-                name: ColumnName::new("region"),
+        named(operation, &["region"])
+    }
+
+    /// The node of `operation` whose columns are `names`, all nullable text.
+    fn named(operation: Operation, names: &[&str]) -> PlanNode {
+        let columns = names
+            .iter()
+            .map(|name| SchemaColumn {
+                name: ColumnName::new(name),
                 logical_type: LogicalType::Text,
                 nullable: true,
-            }]),
+            })
+            .collect();
+        PlanNode::new(
+            operation,
+            OutputSchema::new(columns),
             Origin::Query(QueryLocation::new("/query", None)),
         )
+        .expect("a valid plan node")
     }
 
     fn scan(dataset: &str) -> PlanNode {
@@ -230,36 +239,45 @@ mod tests {
             right: Box::new(scan("DEPT")),
             relationship: NormalizedName::new("EMP_DEPT"),
             kind: JoinKind::Left,
-            on: Vec::new(),
+            on: NonEmpty::one(JoinCondition {
+                left: ColumnName::new("DEPT_ID"),
+                right: ColumnName::new("EMP_DEPT.DEPT_ID"),
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new("EMP_DEPT."),
         });
-        let stitch = node(Operation::Stitch {
-            branches: vec![join, scan("VIRTUAL")],
-            keys: vec![ColumnName::new("region")],
-            columns: vec![StitchColumn {
-                name: ColumnName::new("amount"),
-                branch: 0,
-                empty_value: None,
-            }],
-        });
+        let stitch = named(
+            Operation::Stitch {
+                branches: vec![join, scan("VIRTUAL")],
+                keys: vec![ColumnName::new("region")],
+                columns: vec![StitchColumn {
+                    name: ColumnName::new("amount"),
+                    branch: 0,
+                    empty_value: None,
+                }],
+            },
+            &["region", "amount"],
+        );
         let filter = node(Operation::Filter {
             input: Box::new(scan("VIRTUAL")),
             predicate: Expression::Literal(Literal::Boolean(true)),
         });
-        let lookup = node(Operation::Lookup {
-            result: Box::new(stitch),
-            value: Box::new(filter),
-            mapping: vec![LookupKey::Equal {
-                result: ColumnName::new("region"),
-                value: ColumnName::new("region"),
-            }],
-            columns: vec![LookupColumn {
-                value: ColumnName::new("amount"),
-                name: ColumnName::new("context_1_component_1"),
-                empty_value: None,
-            }],
-        });
+        let lookup = named(
+            Operation::Lookup {
+                result: Box::new(stitch),
+                value: Box::new(filter),
+                mapping: vec![LookupKey::Equal {
+                    result: ColumnName::new("region"),
+                    value: ColumnName::new("region"),
+                }],
+                columns: vec![LookupColumn {
+                    value: ColumnName::new("amount"),
+                    name: ColumnName::new("context_1_component_1"),
+                    empty_value: None,
+                }],
+            },
+            &["region", "amount", "context_1_component_1"],
+        );
 
         let mapped = renamed(&lookup).unwrap();
 
@@ -274,29 +292,44 @@ mod tests {
         let deduplicate = node(Operation::Deduplicate {
             input: Box::new(scan("VIRTUAL")),
             group: Vec::new(),
-            identity: Vec::new(),
+            identity: NonEmpty::one(ColumnName::new("menura.row")),
         });
-        let aggregate = node(Operation::Aggregate {
-            input: Box::new(deduplicate),
-            keys: Vec::new(),
-            components: Vec::new(),
-        });
-        let project = node(Operation::Project {
-            input: Box::new(aggregate),
-            expressions: Vec::new(),
-        });
-        let rank = node(Operation::Rank {
-            input: Box::new(project),
-            rankings: Vec::new(),
-        });
-        let sort = node(Operation::Sort {
-            input: Box::new(rank),
-            items: Vec::new(),
-        });
-        let limit = node(Operation::Limit {
-            input: Box::new(sort),
-            rows: 5,
-        });
+        let aggregate = named(
+            Operation::Aggregate {
+                input: Box::new(deduplicate),
+                keys: Vec::new(),
+                components: Vec::new(),
+            },
+            &[],
+        );
+        let project = named(
+            Operation::Project {
+                input: Box::new(aggregate),
+                expressions: Vec::new(),
+            },
+            &[],
+        );
+        let rank = named(
+            Operation::Rank {
+                input: Box::new(project),
+                rankings: Vec::new(),
+            },
+            &[],
+        );
+        let sort = named(
+            Operation::Sort {
+                input: Box::new(rank),
+                items: Vec::new(),
+            },
+            &[],
+        );
+        let limit = named(
+            Operation::Limit {
+                input: Box::new(sort),
+                rows: 5,
+            },
+            &[],
+        );
 
         let mapped = renamed(&limit).unwrap();
 

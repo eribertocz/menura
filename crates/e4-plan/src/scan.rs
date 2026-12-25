@@ -58,14 +58,15 @@ pub(crate) fn scan(
     if let Some(identity) = identity {
         columns.push(identity_column(identity.clone()));
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Scan {
             dataset: home.name.clone(),
             row_identity: identity.cloned(),
         },
         OutputSchema::new(columns),
         origin.clone(),
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The `Scan` of the join instance of `dataset` whose columns are under `prefix`: the fields
@@ -116,22 +117,30 @@ pub(crate) fn instance_scan(
         relation = Some(found);
         columns.push(source_column(found, name, catalog_name).map_err(fail)?);
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Scan {
             dataset: dataset.name.clone(),
             row_identity: None,
         },
         OutputSchema::new(columns),
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// `scanned`, the `Scan` of a join instance, with the synthesized row `identity` as its last
 /// column: the `Scan` of a measured instance of a SQL-form query with a join (SQJ-5.1). Any
 /// other node is returned unchanged.
-pub(crate) fn with_identity(scanned: PlanNode, identity: &ColumnName) -> PlanNode {
+///
+/// # Errors
+///
+/// An internal error when the `Scan` is not well formed (E4-3).
+pub(crate) fn with_identity(
+    scanned: PlanNode,
+    identity: &ColumnName,
+) -> Result<PlanNode, PlanError> {
     let Operation::Scan { dataset, .. } = scanned.operation() else {
-        return scanned;
+        return Ok(scanned);
     };
     let mut columns = scanned.schema().columns().to_vec();
     columns.push(identity_column(identity.clone()));
@@ -143,6 +152,7 @@ pub(crate) fn with_identity(scanned: PlanNode, identity: &ColumnName) -> PlanNod
         OutputSchema::new(columns),
         scanned.origin().clone(),
     )
+    .map_err(PlanError::from)
 }
 
 /// The synthesized row identity `name`: a 64-bit integer, never NULL (E4-4.0f).

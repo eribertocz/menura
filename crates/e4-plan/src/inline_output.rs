@@ -68,13 +68,13 @@ pub(crate) fn project(
         };
         outputs.push(output);
     }
-    let lower = values.into_node(input, origin.clone());
+    let lower = values.into_node(input, origin.clone())?;
     let columns = outputs
         .iter()
         .map(|output| typed_column(output.name.clone(), &output.expression, lower.schema()))
         .collect::<Result<Vec<_>, _>>()
         .map_err(|violation| PlanError::invariant(violation, &inline_origin))?;
-    Ok(project_node(lower, outputs, columns, inline_origin))
+    project_node(lower, outputs, columns, inline_origin)
 }
 
 /// The expressions and schema of the `Project` of the model metrics.
@@ -84,7 +84,7 @@ struct Values {
 }
 
 impl Values {
-    fn into_node(self, input: PlanNode, origin: Origin) -> PlanNode {
+    fn into_node(self, input: PlanNode, origin: Origin) -> Result<PlanNode, PlanError> {
         project_node(input, self.expressions, self.columns, origin)
     }
 }
@@ -143,12 +143,17 @@ fn read(name: &str, column: &ColumnName) -> Result<NamedExpression, InvariantVio
     })
 }
 
+/// The `Project` of `input` that computes `expressions`, whose columns are `columns`.
+///
+/// # Errors
+///
+/// An internal error when `columns` are not the names of `expressions` (E4-3).
 fn project_node(
     input: PlanNode,
     expressions: Vec<NamedExpression>,
     columns: Vec<SchemaColumn>,
     origin: Origin,
-) -> PlanNode {
+) -> Result<PlanNode, PlanError> {
     PlanNode::new(
         Operation::Project {
             input: Box::new(input),
@@ -157,4 +162,5 @@ fn project_node(
         OutputSchema::new(columns),
         origin,
     )
+    .map_err(PlanError::from)
 }

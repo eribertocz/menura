@@ -54,7 +54,7 @@ pub(crate) fn customers(policies: Vec<RowPolicy>) -> Dataset {
             ("SEGMENT", LogicalType::Text, false),
         ],
     );
-    customers.row_policies = policies;
+    customers.row_policies = menura_model::internal_model::RowPolicies::new(policies);
     customers
 }
 

@@ -8,6 +8,7 @@ use menura_representations::logical_plan::{
     PlanNode, PolicyNames, RowPolicyOperation, SchemaColumn, SemiJoinOperation,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use super::expressions::{binary, call, column, equals, text, truncated};
@@ -35,6 +36,7 @@ pub(in super::super) fn scan(dataset: &str, fields: &[&str]) -> PlanNode {
         OutputSchema::new(columns),
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Scan` of the join instance of `CUSTOMERS` under the prefix `j1.`.
@@ -52,6 +54,7 @@ pub(in super::super) fn customers() -> PlanNode {
         OutputSchema::new(columns),
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// `Filter(input, predicate)` from `origin`.
@@ -69,6 +72,7 @@ pub(in super::super) fn filter_from(
         schema,
         origin,
     )
+    .expect("a valid plan node")
 }
 
 /// The `RowPolicy` of the dataset that `input`, a `Scan`, reads: of `ORDERS` over a `Scan` of
@@ -89,6 +93,7 @@ pub(in super::super) fn policy(input: PlanNode, predicate: Expression) -> PlanNo
         schema,
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// The query-filter `Filter`.
@@ -104,10 +109,10 @@ pub(in super::super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
         Operation::SemiJoin(SemiJoinOperation::new(
             input,
             NormalizedName::new("ORDERS_TO_CUSTOMERS"),
-            vec![JoinCondition {
+            NonEmpty::one(JoinCondition {
                 left: ColumnName::new(from),
                 right: ColumnName::new("CUSTOMER_ID"),
-            }],
+            }),
             None,
             related.clone(),
             std::sync::Arc::new(policy(related, equals("COUNTRY", "FR"))),
@@ -115,6 +120,7 @@ pub(in super::super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
         schema,
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Join` of `left` to the instance of `CUSTOMERS` from its column `from`.
@@ -128,16 +134,17 @@ pub(in super::super) fn join(left: PlanNode, from: &str) -> PlanNode {
             right: Box::new(right),
             relationship: NormalizedName::new("ORDERS_TO_CUSTOMERS"),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new(from),
                 right: ColumnName::new("j1.CUSTOMER_ID"),
-            }],
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new("j1."),
         },
         OutputSchema::new(columns),
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Deduplicate` of `input` per home row.
@@ -147,11 +154,12 @@ pub(in super::super) fn deduplicate(input: PlanNode) -> PlanNode {
         Operation::Deduplicate {
             input: Box::new(input),
             group: Vec::new(),
-            identity: vec![ColumnName::new("menura.row")],
+            identity: NonEmpty::one(ColumnName::new("menura.row")),
         },
         schema,
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// The component `name` computing `function` over the column `argument`.
@@ -199,6 +207,7 @@ pub(in super::super) fn aggregate(
         OutputSchema::new(columns),
         Origin::Model(location()),
     )
+    .expect("a valid plan node")
 }
 
 /// The `Aggregate` of the sum of `AMOUNT` per region and month over `input`.

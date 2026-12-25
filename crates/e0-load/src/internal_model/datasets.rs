@@ -1,7 +1,7 @@
 //! The datasets and fields of the internal model (E0H-2 "Datasets").
 
 use menura_model::internal_model::{
-    Dataset, DatasetAccess, Field, NormalizedName, Population, RowPolicy,
+    Dataset, DatasetAccess, Field, NormalizedName, Population, RowPolicies,
 };
 
 use super::assembly::Assembly;
@@ -62,14 +62,13 @@ fn access(assembly: &Assembly<'_, '_>, pointer: &JsonPointer) -> Option<DatasetA
         .map(dataset_access)
 }
 
-fn row_policies(assembly: &Assembly<'_, '_>, pointer: &JsonPointer) -> Vec<RowPolicy> {
-    by_name(
-        assembly
-            .row_policies(pointer)
-            .iter()
-            .map(|policy| row_policy(policy)),
-        |policy| &policy.name,
-    )
+/// The row policies of the dataset at `pointer`, ordered by name (E0H-1.4).
+fn row_policies(assembly: &Assembly<'_, '_>, pointer: &JsonPointer) -> RowPolicies {
+    assembly
+        .row_policies(pointer)
+        .iter()
+        .map(|policy| row_policy(policy))
+        .collect()
 }
 
 /// The populations the dataset at `pointer` declares, over its `fields`.

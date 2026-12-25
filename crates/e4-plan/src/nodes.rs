@@ -6,6 +6,7 @@ use menura_representations::logical_plan::{
     AggregateComponent, NamedExpression, Operation, OutputSchema, PlanNode,
 };
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use crate::columns::column_reference;
@@ -15,15 +16,7 @@ use crate::typing::typed_column;
 
 /// The `Filter` of `input` by `predicate`: it keeps the input's schema.
 pub(crate) fn filter(input: PlanNode, predicate: Expression, origin: Origin) -> PlanNode {
-    let schema = input.schema().clone();
-    PlanNode::new(
-        Operation::Filter {
-            input: Box::new(input),
-            predicate,
-        },
-        schema,
-        origin,
-    )
+    PlanNode::filter(input, predicate, origin)
 }
 
 /// The `Project` of `input` that passes every column of `input` through, in order, then
@@ -58,14 +51,15 @@ pub(crate) fn compute_dimensions(
         );
         expressions.push(dimension.clone());
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(input),
             expressions,
         },
         OutputSchema::new(columns),
         Origin::Query(computed.origin.clone()),
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The `Deduplicate` of `input` that keeps one row per (`keys` values, `identity`) pair
@@ -77,14 +71,10 @@ pub(crate) fn deduplicate(
     identity: ColumnName,
     origin: Origin,
 ) -> PlanNode {
-    let schema = input.schema().clone();
-    PlanNode::new(
-        Operation::Deduplicate {
-            input: Box::new(input),
-            group: keys.iter().map(|key| key.expression.clone()).collect(),
-            identity: vec![identity],
-        },
-        schema,
+    PlanNode::deduplicate(
+        input,
+        keys.iter().map(|key| key.expression.clone()).collect(),
+        NonEmpty::one(identity),
         origin,
     )
 }
@@ -107,7 +97,7 @@ pub(crate) fn aggregate(
         columns
             .push(typed_column(component.name.clone(), &expression, input.schema()).map_err(fail)?);
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Aggregate {
             input: Box::new(input),
             keys,
@@ -115,7 +105,8 @@ pub(crate) fn aggregate(
         },
         OutputSchema::new(columns),
         origin.clone(),
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The aggregate expression of `component`.

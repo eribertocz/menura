@@ -34,6 +34,7 @@ fn node(operation: Operation, columns: &[&str]) -> PlanNode {
         OutputSchema::new(schema),
         in_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 fn scan(dataset: &str) -> PlanNode {
@@ -105,6 +106,7 @@ fn snapshot(rule: SnapshotRule) -> PlanNode {
         ]),
         Origin::Query(at("/query/metrics/0")),
     )
+    .expect("a valid plan node")
 }
 
 fn scanned(node: &PlanNode) -> Vec<String> {

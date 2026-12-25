@@ -146,7 +146,7 @@ fn dataset((name, source, fields): &Shape) -> Dataset {
         primary_key: Vec::new(),
         unique_keys: Vec::new(),
         access: None,
-        row_policies: Vec::new(),
+        row_policies: menura_model::internal_model::RowPolicies::default(),
         populations: Vec::new(),
         summary: false,
         descriptions: Descriptions::default(),
@@ -229,6 +229,7 @@ pub(crate) fn population_scan(dataset: &str, fields: &[&str]) -> PlanNode {
         OutputSchema::new(columns),
         from_model("/semantic_model/0/datasets/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The validity membership of `CUSTOMERS` under `partial_period`.
@@ -292,6 +293,7 @@ pub(crate) fn population_over(
         ]),
         from_model("/semantic_model/0/datasets/0/custom_extensions/0"),
     )
+    .expect("a valid plan node")
 }
 
 /// The SQL of `plan` over the population model, for a query of `CUSTOMER_ID` and `PERIOD`.

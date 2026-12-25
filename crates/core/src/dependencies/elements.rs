@@ -86,7 +86,7 @@ fn relationship_inputs(
             .and_then(|found| found.field(key));
         match field {
             Some(field) => {
-                upstream.extend(field.query_errors.iter().cloned());
+                upstream.extend(field.query_errors.iter().copied());
                 inputs.absorb(&resolver.field(&FieldPath {
                     dataset: dataset.clone(),
                     field: key.clone(),

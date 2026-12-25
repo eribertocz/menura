@@ -5,6 +5,7 @@
 //! projects: a projection never changes rows. The home `Scan` is the one reached through the
 //! first input of every node.
 
+use crate::checked::node_or;
 use menura_model::internal_model::{InternalModel, NormalizedName};
 use menura_representations::logical_plan::{Operation, OutputSchema, PlanNode, SchemaColumn};
 use menura_representations::names::ColumnName;
@@ -129,7 +130,12 @@ pub(super) fn with_columns_of(
             &fields,
             row_identity.as_ref(),
         );
-        return PlanNode::new(first.operation().clone(), columns, first.origin().clone());
+        return node_or(
+            first,
+            first.operation().clone(),
+            columns,
+            first.origin().clone(),
+        );
     }
     let (Some(input), Some(other_input)) = (first_input(first), first_input(other)) else {
         return first.clone();
@@ -147,7 +153,8 @@ pub(super) fn with_columns_of(
         .chain(added)
         .cloned()
         .collect();
-    PlanNode::new(
+    node_or(
+        first,
         replaced_first_input(first.operation(), new_input),
         OutputSchema::new(columns),
         first.origin().clone(),

@@ -100,7 +100,7 @@ pub(crate) fn plan_population_shared(
         period,
         ..
     } = request;
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Population {
             input: Box::new(visible),
             dataset: dataset.name.clone(),
@@ -112,7 +112,8 @@ pub(crate) fn plan_population_shared(
         },
         schema,
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The visible rows V(D) of `dataset` that `population` reads: its `Scan` of the population

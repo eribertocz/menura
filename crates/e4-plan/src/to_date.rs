@@ -14,7 +14,7 @@ use menura_representations::paths::QueryElement;
 
 use crate::columns::{column_reference, field_name};
 use crate::dimensions::grain_unit;
-use crate::error::InvariantViolation;
+use crate::error::{InvariantViolation, malformed};
 use crate::layout::Layout;
 
 /// The base of the synthesized column that holds the period t of a `ToDate` (E6-4.12).
@@ -186,7 +186,7 @@ impl ToDateStep {
             logical_type: time.logical_type.clone(),
             nullable: false,
         });
-        Ok(PlanNode::new(
+        PlanNode::new(
             Operation::ToDate {
                 input: Box::new(input),
                 dimension: self.dimension.clone(),
@@ -196,7 +196,8 @@ impl ToDateStep {
             },
             OutputSchema::new(columns),
             origin,
-        ))
+        )
+        .map_err(malformed)
     }
 }
 

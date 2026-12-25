@@ -1,6 +1,8 @@
 //! The security of the model: roles, attributes, dataset access and row policies (E0H-2
 //! "Security", SCY-2 to SCY-4).
 
+use std::ops::Deref;
+
 use super::common::{NormalizedName, SourceLocation};
 use crate::expression::Expression;
 
@@ -96,6 +98,60 @@ pub struct FieldRestriction {
     pub fields: Vec<NormalizedName>,
     /// The roles they are restricted to, ordered by name.
     pub roles: Vec<RoleName>,
+}
+
+/// The row policies of a dataset, ordered by name (SCY-4, E0H-1.4). The order is established
+/// when the collection is built, so that every reader, such as the row filter that reads the
+/// policies in CON-5 order of their names (E4-6.9), can rely on it.
+///
+/// ```
+/// use menura_model::internal_model::{RowPolicies, RowPolicy, SourceLocation};
+///
+/// let policy = |name: &str| RowPolicy {
+///     name: name.to_owned(),
+///     condition: None,
+///     roles: None,
+///     exempt_roles: None,
+///     id: None,
+///     location: SourceLocation { pointer: String::new(), line: 1, column: 1 },
+/// };
+/// let policies = RowPolicies::new(vec![policy("beta"), policy("alpha")]);
+/// let names: Vec<&str> = policies.iter().map(|policy| policy.name.as_str()).collect();
+/// assert_eq!(names, ["alpha", "beta"]);
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RowPolicies(Vec<RowPolicy>);
+
+impl RowPolicies {
+    /// `policies`, ordered by name. The sort is stable.
+    #[must_use]
+    pub fn new(mut policies: Vec<RowPolicy>) -> Self {
+        policies.sort_by(|left, right| left.name.cmp(&right.name));
+        Self(policies)
+    }
+}
+
+impl Deref for RowPolicies {
+    type Target = [RowPolicy];
+
+    fn deref(&self) -> &[RowPolicy] {
+        &self.0
+    }
+}
+
+impl FromIterator<RowPolicy> for RowPolicies {
+    fn from_iter<Policies: IntoIterator<Item = RowPolicy>>(policies: Policies) -> Self {
+        Self::new(policies.into_iter().collect())
+    }
+}
+
+impl<'policies> IntoIterator for &'policies RowPolicies {
+    type Item = &'policies RowPolicy;
+    type IntoIter = std::slice::Iter<'policies, RowPolicy>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
 }
 
 /// One row policy of a dataset (SCY-4).

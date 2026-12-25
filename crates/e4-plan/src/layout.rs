@@ -8,6 +8,7 @@ use menura_model::internal_model::{
 };
 use menura_representations::logical_plan::JoinCondition;
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 use menura_representations::paths::{Branch, InstanceId, JoinInstance, QueryElement};
 
@@ -29,7 +30,7 @@ pub(crate) struct PlacedInstance<'model> {
     /// The prefix of the columns of its `Scan` (E6-4.12).
     pub(crate) prefix: ColumnPrefix,
     /// The equalities of its `Join`, over the plan columns.
-    pub(crate) on: Vec<JoinCondition>,
+    pub(crate) on: NonEmpty<JoinCondition>,
     /// Along a temporal relationship, the coverage its `Join` also requires, over the plan
     /// columns (VAL-2.8): `from_time` read from the instance the step starts from (E3-4.2a),
     /// the range read from this instance. `None` for a plain relationship.
@@ -157,8 +158,8 @@ impl<'model> Layout<'model> {
         dataset: &Dataset,
         prefix: &ColumnPrefix,
         relationship: &Relationship,
-    ) -> Result<Vec<JoinCondition>, InvariantViolation> {
-        relationship
+    ) -> Result<NonEmpty<JoinCondition>, InvariantViolation> {
+        let pairs = relationship
             .from_columns
             .iter()
             .zip(&relationship.to_columns)
@@ -168,7 +169,8 @@ impl<'model> Layout<'model> {
                     right: prefix.column(key_name(dataset, to).as_str()),
                 })
             })
-            .collect()
+            .collect::<Result<Vec<_>, _>>()?;
+        NonEmpty::new(pairs).ok_or(InvariantViolation::KeylessRelationship)
     }
 
     /// The prefix of [`Self::unique_prefix`] for the columns `names`, whose columns under it are

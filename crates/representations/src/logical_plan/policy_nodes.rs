@@ -13,6 +13,7 @@ use menura_model::internal_model::NormalizedName;
 use super::PlanNode;
 use super::coverage::TemporalCoverage;
 use super::items::JoinCondition;
+use crate::non_empty::NonEmpty;
 
 /// The policies of one dataset that a `RowPolicy` names, from the one computation of E4-6.13,
 /// each by its name as declared, in CON-5 order of the names.
@@ -129,7 +130,7 @@ impl RowPolicyOperation {
 pub struct SemiJoinOperation {
     input: Box<PlanNode>,
     relationship: NormalizedName,
-    on: Vec<JoinCondition>,
+    on: NonEmpty<JoinCondition>,
     temporal: Option<TemporalCoverage>,
     related_all: Box<PlanNode>,
     /// Shared by every reader of the same visible rows (E4-6.5c).
@@ -139,15 +140,15 @@ pub struct SemiJoinOperation {
 impl SemiJoinOperation {
     /// The rows of `input`, rows of a dataset D, visible along `relationship` from D to D':
     /// `on` pairs a column of `input` with a column of `related_all` and `related_visible`, in
-    /// the order written; `temporal` is the coverage along a temporal relationship;
-    /// `related_all` is the unfiltered `Scan` of D', and `related_visible` the plan of V(D'),
-    /// the one node that every reader of the same visible rows shares (E4-6.5c). Built only by
-    /// E4 (E4-6.12).
+    /// the order written, at least once (E4-3.4); `temporal` is the coverage along a temporal
+    /// relationship; `related_all` is the unfiltered `Scan` of D', and `related_visible` the
+    /// plan of V(D'), the one node that every reader of the same visible rows shares (E4-6.5c).
+    /// Built only by E4 (E4-6.12).
     #[must_use]
     pub fn new(
         input: PlanNode,
         relationship: NormalizedName,
-        on: Vec<JoinCondition>,
+        on: NonEmpty<JoinCondition>,
         temporal: Option<TemporalCoverage>,
         related_all: PlanNode,
         related_visible: Arc<PlanNode>,
@@ -225,7 +226,7 @@ impl SemiJoinOperation {
     /// base field mapped to its summary field (E5-3.5a, SUM-3.6); `None` along a temporal
     /// relationship, which never uses a summary (VAL-2.19).
     #[must_use]
-    pub fn mapped(&self, input: PlanNode, on: Vec<JoinCondition>) -> Option<Self> {
+    pub fn mapped(&self, input: PlanNode, on: NonEmpty<JoinCondition>) -> Option<Self> {
         self.temporal.is_none().then(|| Self {
             input: Box::new(input),
             relationship: self.relationship.clone(),

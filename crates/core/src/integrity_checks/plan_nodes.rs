@@ -4,16 +4,56 @@
 use menura_model::expression::{BinaryOperator, Expression, Identifier, Reference};
 use menura_model::internal_model::NormalizedName;
 use menura_representations::logical_plan::{
-    NamedExpression, Operation, OutputSchema, PlanNode, SchemaColumn,
+    JoinCondition, MalformedNode, NamedExpression, Operation, OutputSchema, PlanNode, SchemaColumn,
 };
 use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use super::key_columns::{KeyColumn, STAGE};
 use crate::compile::InternalError;
 
+/// The node of `operation`, `schema` and `origin`.
+///
+/// # Errors
+///
+/// An internal error when `schema` is not the schema `operation` defines (E4-3).
+pub(super) fn node(
+    operation: Operation,
+    schema: OutputSchema,
+    origin: &Origin,
+) -> Result<PlanNode, InternalError> {
+    PlanNode::new(operation, schema, origin.clone()).map_err(malformed)
+}
+
+/// The key pairs `pairs` of a join, at least one (E4-3.2).
+///
+/// # Errors
+///
+/// An internal error when `pairs` is empty, which a relationship's keys (E0D-3.1) and a
+/// summary's dimensions (SUM-6.1.1) rule out.
+pub(super) fn key_pairs(
+    pairs: Vec<JoinCondition>,
+) -> Result<NonEmpty<JoinCondition>, InternalError> {
+    NonEmpty::new(pairs).ok_or_else(|| InternalError::new(STAGE, "a join without key pairs"))
+}
+
+/// The internal error of a plan node whose schema is not the schema its operation defines
+/// (E4-3).
+pub(super) fn malformed(MalformedNode { error, .. }: MalformedNode) -> InternalError {
+    InternalError::new(STAGE, error.to_string())
+}
+
 /// The `Scan` of `dataset` that reads `columns`, each once, in order.
-pub(super) fn scan(dataset: &NormalizedName, columns: &[KeyColumn], origin: &Origin) -> PlanNode {
+///
+/// # Errors
+///
+/// An internal error when the `Scan` is not well formed (E4-3).
+pub(super) fn scan(
+    dataset: &NormalizedName,
+    columns: &[KeyColumn],
+    origin: &Origin,
+) -> Result<PlanNode, InternalError> {
     let mut schema: Vec<SchemaColumn> = Vec::new();
     for column in columns {
         if schema.iter().all(|known| known.name != column.scan) {
@@ -24,27 +64,19 @@ pub(super) fn scan(dataset: &NormalizedName, columns: &[KeyColumn], origin: &Ori
             });
         }
     }
-    PlanNode::new(
+    node(
         Operation::Scan {
             dataset: dataset.clone(),
             row_identity: None,
         },
         OutputSchema::new(schema),
-        origin.clone(),
+        origin,
     )
 }
 
 /// The `Filter` of `input` on `predicate`, with the columns of `input`.
 pub(super) fn filter(input: PlanNode, predicate: Expression, origin: &Origin) -> PlanNode {
-    let schema = input.schema().clone();
-    PlanNode::new(
-        Operation::Filter {
-            input: Box::new(input),
-            predicate,
-        },
-        schema,
-        origin.clone(),
-    )
+    PlanNode::filter(input, predicate, origin.clone())
 }
 
 /// The `Project` of `input` that renames each column of `columns` (input column, output
@@ -75,14 +107,14 @@ pub(super) fn project(
             nullable: read.nullable,
         });
     }
-    Ok(PlanNode::new(
+    node(
         Operation::Project {
             input: Box::new(input),
             expressions,
         },
         OutputSchema::new(schema),
-        origin.clone(),
-    ))
+        origin,
+    )
 }
 
 /// The unqualified reference to the input column `column`, as a delimited identifier so that

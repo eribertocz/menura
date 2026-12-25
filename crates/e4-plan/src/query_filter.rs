@@ -6,7 +6,7 @@ use menura_contracts::types::common::LogicalType;
 use menura_model::expression::{BinaryOperator, DateValue, Expression, Literal, Reference};
 use menura_model::internal_model::{FieldPath, ValueType};
 use menura_representations::bound_query::{BoundDateRange, BoundFilter, BoundQuery};
-use menura_representations::logical_plan::{Operation, PeriodShift, PlanNode, ShiftedRange};
+use menura_representations::logical_plan::{PeriodShift, PlanNode, ShiftedRange};
 use menura_representations::origin::{Origin, QueryLocation};
 use menura_representations::paths::QueryElement;
 
@@ -46,18 +46,7 @@ impl QueryPredicate {
     pub(crate) fn filter(self, input: PlanNode) -> PlanNode {
         let origin = Origin::Query(self.origin);
         match (self.predicate, self.shifted) {
-            (predicate, Some(range)) => {
-                let schema = input.schema().clone();
-                PlanNode::new(
-                    Operation::ShiftedFilter {
-                        input: Box::new(input),
-                        predicate,
-                        range,
-                    },
-                    schema,
-                    origin,
-                )
-            }
+            (predicate, Some(range)) => PlanNode::shifted_filter(input, predicate, range, origin),
             (Some(predicate), None) => filter(input, predicate, origin),
             (None, None) => input,
         }

@@ -123,7 +123,7 @@ pub(crate) fn orders(policies: Vec<RowPolicy>) -> Dataset {
         primary_key: Vec::new(),
         unique_keys: Vec::new(),
         access: None,
-        row_policies: policies,
+        row_policies: menura_model::internal_model::RowPolicies::new(policies),
         populations: Vec::new(),
         summary: false,
         descriptions: Descriptions::default(),

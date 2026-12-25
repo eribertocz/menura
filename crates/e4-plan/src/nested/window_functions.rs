@@ -72,14 +72,15 @@ pub fn window_functions(input: PlanNode, windows: &[WindowRequest]) -> Result<Pl
         functions.push(function);
         columns.push(column);
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::WindowFunctions {
             input: Box::new(input),
             functions,
         },
         OutputSchema::new(columns),
         origin,
-    ))
+    )
+    .map_err(PlanError::from)
 }
 
 /// The function `window` computes over `input`, and the column it adds.

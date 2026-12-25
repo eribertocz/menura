@@ -2,14 +2,15 @@
 
 use menura_contracts::types::catalog::CatalogStateDocument;
 use menura_contracts::types::common::LogicalType;
-use menura_model::expression::{Expression, Literal};
+use menura_model::expression::{Expression, Identifier, Literal, Reference};
 use menura_model::internal_model::{
     CheckKind, Descriptions, InternalModel, NormalizedName, RecordedCheck, Relationship,
 };
 use menura_representations::logical_plan::{
-    JoinCondition, JoinKind, Operation, OutputSchema, PlanNode, SchemaColumn,
+    JoinCondition, JoinKind, NamedExpression, Operation, OutputSchema, PlanNode, SchemaColumn,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 use serde_json::{Value, json};
 
@@ -42,7 +43,7 @@ fn column(name: &str, nullable: bool) -> SchemaColumn {
 /// A plan node with `columns`, from the `ORDERS` dataset of the model.
 fn node(operation: Operation, columns: Vec<SchemaColumn>) -> PlanNode {
     let origin = Origin::Model(location("/semantic_model/0/datasets/1"));
-    PlanNode::new(operation, OutputSchema::new(columns), origin)
+    PlanNode::new(operation, OutputSchema::new(columns), origin).expect("a valid plan node")
 }
 
 /// The visible rows of the home dataset `ORDERS`: `Filter(Scan(ORDERS), TRUE)`, with the
@@ -57,15 +58,10 @@ fn home(identity: bool) -> PlanNode {
             dataset: NormalizedName::new("ORDERS"),
             row_identity: identity.then(|| ColumnName::new(IDENTITY)),
         },
-        columns.clone(),
-    );
-    node(
-        Operation::Filter {
-            input: Box::new(scan),
-            predicate: Expression::Literal(Literal::Boolean(true)),
-        },
         columns,
-    )
+    );
+    let origin = scan.origin().clone();
+    PlanNode::filter(scan, Expression::Literal(Literal::Boolean(true)), origin)
 }
 
 /// The `Scan` of the joined dataset `dataset`, with the columns `keys` under `prefix`.
@@ -102,10 +98,10 @@ fn join(
             right: Box::new(right),
             relationship: NormalizedName::new(relationship),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new(keys.0),
                 right: ColumnName::new(keys.1),
-            }],
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new(&format!("{prefix}.")),
         },
@@ -138,36 +134,36 @@ fn two_joins(identity: bool) -> PlanNode {
     )
 }
 
-/// `Limit(Deduplicate(input), 10)`: the `Deduplicate` is at path `[0]`.
+/// `Project(Deduplicate(input))`: the `Deduplicate` is at path `[0]`.
 fn deduplicated(input: PlanNode) -> PlanNode {
-    let columns = input.schema().columns().to_vec();
-    let deduplicate = node(
-        Operation::Deduplicate {
-            input: Box::new(input),
-            group: Vec::new(),
-            identity: vec![ColumnName::new(IDENTITY)],
-        },
-        columns.clone(),
-    );
-    limited(deduplicate)
+    let identity = NonEmpty::one(ColumnName::new(IDENTITY));
+    let origin = input.origin().clone();
+    projected(PlanNode::deduplicate(input, Vec::new(), identity, origin))
 }
 
-/// `Limit(input, 10)`, whose output has the columns of `input` but the row identity.
-fn limited(input: PlanNode) -> PlanNode {
-    let columns = input
+/// The `Project` of every column of `input` but the row identity, as the `Aggregate` above a
+/// `Deduplicate` outputs no row identity.
+fn projected(input: PlanNode) -> PlanNode {
+    let columns: Vec<SchemaColumn> = input
         .schema()
         .columns()
         .iter()
         .filter(|column| column.name.as_str() != IDENTITY)
         .cloned()
         .collect();
-    node(
-        Operation::Limit {
-            input: Box::new(input),
-            rows: 10,
-        },
-        columns,
-    )
+    let expressions = columns
+        .iter()
+        .map(|column| NamedExpression {
+            name: column.name.clone(),
+            expression: Expression::Reference(Reference {
+                qualifier: None,
+                name: Identifier::delimited(column.name.as_str()).expect("a column name"),
+            }),
+            derived: None,
+        })
+        .collect();
+    let input = Box::new(input);
+    node(Operation::Project { input, expressions }, columns)
 }
 
 /// `shop_model` with the dataset `REGIONS` (`shop.regions`) and `SECOND_RELATIONSHIP`
@@ -294,7 +290,7 @@ fn e5_3_2_evidence_for_the_only_join_removes_the_deduplicate_and_the_row_identit
 
     let (plan, records) = run(deduplicated(one_join(true)), &shop_model(), Some(&state));
 
-    assert_eq!(plan, limited(one_join(false)));
+    assert_eq!(plan, projected(one_join(false)));
     assert_eq!(records, [record(RewriteOutcome::Applied)]);
 }
 
@@ -308,7 +304,7 @@ fn e5_3_2a_evidence_for_every_join_removes_the_deduplicate() {
         Some(&state),
     );
 
-    assert_eq!(plan, limited(two_joins(false)));
+    assert_eq!(plan, projected(two_joins(false)));
     assert_eq!(records, [record(RewriteOutcome::Applied)]);
 }
 
@@ -422,7 +418,7 @@ fn e5_3_2a_a_join_that_does_not_follow_its_relationship_keeps_the_deduplicate() 
 #[test]
 fn e5_3_8_a_plan_without_a_deduplicate_has_no_record() {
     let state = state(&[customers_unique()]);
-    let plan = limited(one_join(false));
+    let plan = projected(one_join(false));
 
     let (rewritten, records) = run(plan.clone(), &shop_model(), Some(&state));
 

@@ -10,7 +10,7 @@ use menura_representations::logical_plan::{
 use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
-use super::plan_nodes::{filter, is_null, reference};
+use super::plan_nodes::{filter, is_null, key_pairs, malformed, reference};
 use super::result_names::added_column_name;
 use super::summary_base::{SummaryField, SummaryParts, base_aggregate, defect, field_column};
 use super::typed_columns::typed_column;
@@ -29,7 +29,7 @@ pub(super) fn summary_check_plan(parts: &SummaryParts<'_>) -> Result<PlanNode, I
         stored_rows(parts, &fields, &origin)?,
         &fields,
         &prefix,
-    );
+    )?;
     let compared = compared(joined, parts, &fields, &prefix)?;
     let violation = compared
         .schema()
@@ -64,26 +64,32 @@ fn stored_rows(
         },
         OutputSchema::new(schema),
         origin.clone(),
-    );
+    )
+    .map_err(malformed)?;
     let schema = scan.schema().clone();
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::PeriodRange {
             input: Box::new(scan),
             coverage: ColumnName::new(parts.summary.coverage_field.as_str()),
         },
         schema,
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }
 
 /// The `FullJoin` of the base aggregate `base` and the summary rows `stored` on every
 /// dimension, the columns of `stored` under `prefix`; every column is nullable.
+///
+/// # Errors
+///
+/// An internal error when a node is not well formed (E4-3).
 fn full_join(
     base: PlanNode,
     stored: PlanNode,
     fields: &[SummaryField<'_>],
     prefix: &ColumnPrefix,
-) -> PlanNode {
+) -> Result<PlanNode, InternalError> {
     let origin = base.origin().clone();
     let nullable = |column: &SchemaColumn, name: ColumnName| SchemaColumn {
         name,
@@ -103,14 +109,16 @@ fn full_join(
             .iter()
             .map(|column| nullable(column, prefix.column(column.name.as_str()))),
     );
-    let on = fields
-        .iter()
-        .filter(|field| matches!(field, SummaryField::Dimension(_)))
-        .map(|field| JoinCondition {
-            left: ColumnName::new(field.name().as_str()),
-            right: prefix.column(field.name().as_str()),
-        })
-        .collect();
+    let on = key_pairs(
+        fields
+            .iter()
+            .filter(|field| matches!(field, SummaryField::Dimension(_)))
+            .map(|field| JoinCondition {
+                left: ColumnName::new(field.name().as_str()),
+                right: prefix.column(field.name().as_str()),
+            })
+            .collect(),
+    )?;
     PlanNode::new(
         Operation::FullJoin {
             left: Box::new(base),
@@ -121,6 +129,7 @@ fn full_join(
         OutputSchema::new(schema),
         origin,
     )
+    .map_err(malformed)
 }
 
 /// The `Project` of the compared columns of `joined` (CHK-6.6).
@@ -226,14 +235,15 @@ fn project_expressions(
             derived: None,
         });
     }
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Project {
             input: Box::new(input),
             expressions,
         },
         OutputSchema::new(schema),
         origin,
-    ))
+    )
+    .map_err(malformed)
 }
 
 /// The shortest `menura.summary.` followed by one or more `.` that no column of `base` starts

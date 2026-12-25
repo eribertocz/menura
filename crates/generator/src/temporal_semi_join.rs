@@ -269,9 +269,6 @@ fn key_conditions(
     rows: &OutputSchema,
     versions: &OutputSchema,
 ) -> Result<Vec<String>, GenerateError> {
-    if on.is_empty() {
-        return Err(error(InvariantViolation::EmptyJoinCondition, node));
-    }
     on.iter()
         .map(|condition| {
             let left_type = column_type(node, rows, condition.left.as_str())?;

@@ -11,6 +11,7 @@ pub mod columns;
 pub mod grouping;
 pub mod logical_plan;
 pub mod names;
+pub mod non_empty;
 pub mod origin;
 pub mod paths;
 pub mod query_tree;

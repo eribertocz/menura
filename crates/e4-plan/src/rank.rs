@@ -38,15 +38,13 @@ pub(crate) fn rank(query: &BoundQuery, input: PlanNode) -> Result<PlanNode, Plan
         nullable: false,
     }));
     let schema = OutputSchema::new(columns);
-    let ranked = PlanNode::new(
-        Operation::Rank {
-            input: Box::new(input),
-            rankings,
-        },
-        schema.clone(),
-        Origin::Query(first.origin.clone()),
-    );
-    keep(query, ranked, schema)
+    let operation = Operation::Rank {
+        input: Box::new(input),
+        rankings,
+    };
+    let origin = Origin::Query(first.origin.clone());
+    let ranked = PlanNode::new(operation, schema, origin)?;
+    keep(query, ranked)
 }
 
 /// The type of every rank column: a 64-bit signed integer (RNK-4.4).
@@ -93,7 +91,7 @@ fn rank_column(ranking: &BoundRanking, input: &OutputSchema) -> Result<RankColum
 
 /// `ranked` under the `Filter` of every `keep` of `query`, in index order, located at the
 /// first entry with `keep`; `ranked` unchanged when no entry has one (RNK-6.1, RNK-4.7).
-fn keep(query: &BoundQuery, ranked: PlanNode, schema: OutputSchema) -> Result<PlanNode, PlanError> {
+fn keep(query: &BoundQuery, ranked: PlanNode) -> Result<PlanNode, PlanError> {
     let mut predicate: Option<Expression> = None;
     let mut origin = None;
     for ranking in query.rankings() {
@@ -119,14 +117,9 @@ fn keep(query: &BoundQuery, ranked: PlanNode, schema: OutputSchema) -> Result<Pl
         origin.get_or_insert_with(|| ranking.origin.clone());
     }
     Ok(match (predicate, origin) {
-        (Some(predicate), Some(origin)) => PlanNode::new(
-            Operation::Filter {
-                input: Box::new(ranked),
-                predicate,
-            },
-            schema,
-            Origin::Query(origin),
-        ),
+        (Some(predicate), Some(origin)) => {
+            PlanNode::filter(ranked, predicate, Origin::Query(origin))
+        }
         _ => ranked,
     })
 }

@@ -140,8 +140,9 @@ impl<'input> Rewrites<'input> {
             for key in &branch.keys {
                 add_expression_reads(&key.expression, &mut reads);
             }
-            let aggregate = branch.plan(&self.shared.base);
-            add_operation_reads(aggregate.operation(), &mut reads);
+            if let Some(aggregate) = branch.plan(&self.shared.base) {
+                add_operation_reads(aggregate.operation(), &mut reads);
+            }
             if let Some(special) = &branch.special {
                 special.add_reads(&mut reads);
             }

@@ -7,11 +7,12 @@ use menura_representations::logical_plan::{
     JoinCondition, NamedExpression, Operation, OutputSchema, PlanNode, ShiftedRange,
 };
 use menura_representations::names::ColumnName;
-use menura_representations::origin::Origin;
+use menura_representations::non_empty::NonEmpty;
 
 use super::branch::{BranchShape, ShiftedPart};
 use super::eligibility::SummaryUse;
 use super::expression_map::{column_reference, columns_read, renamed};
+use crate::checked::node;
 
 /// The branch `branch` reading the summary of `summary_use` (E5-3.5a): a `Scan` of the
 /// summary, then the `RowPolicy` of the base's applicable row policies and its propagation
@@ -30,7 +31,7 @@ pub(crate) fn summary_branch(branch: &PlanNode, summary_use: &SummaryUse) -> Opt
         return None;
     }
     let mapping = Mapping::new(summary_use, shape.scan);
-    let mut node = summary_scan(summary_use);
+    let mut node = summary_scan(summary_use)?;
     if let Some(policy) = shape.row_policy {
         node = mapping.row_policy(node, policy.node)?;
     }
@@ -41,10 +42,10 @@ pub(crate) fn summary_branch(branch: &PlanNode, summary_use: &SummaryUse) -> Opt
         node = mapping.join(node, join.node)?;
     }
     if let Some(query_filter) = shape.query_filter {
-        node = filter(
+        node = PlanNode::filter(
             node,
             mapping.expression(query_filter.value)?,
-            query_filter.node.origin(),
+            query_filter.node.origin().clone(),
         );
     }
     if let Some(shifted) = shape.shifted_filter {
@@ -71,40 +72,24 @@ fn shifted_filter(
         column: mapping.expression(&shifted.range.column)?,
         ..shifted.range.clone()
     };
-    let schema = input.schema().clone();
-    Some(PlanNode::new(
-        Operation::ShiftedFilter {
-            input: Box::new(input),
-            predicate,
-            range,
-        },
-        schema,
+    Some(PlanNode::shifted_filter(
+        input,
+        predicate,
+        range,
         shifted.node.origin().clone(),
     ))
 }
 
-/// The `Scan` of the summary of `summary_use`, with the columns its branch reads.
-fn summary_scan(summary_use: &SummaryUse) -> PlanNode {
-    PlanNode::new(
+/// The `Scan` of the summary of `summary_use`, with the columns its branch reads; `None` when
+/// its schema breaks its operation's (E4-3).
+fn summary_scan(summary_use: &SummaryUse) -> Option<PlanNode> {
+    node(
         Operation::Scan {
             dataset: summary_use.summary.clone(),
             row_identity: None,
         },
         OutputSchema::new(summary_use.columns.clone()),
         summary_use.origin.clone(),
-    )
-}
-
-/// `Filter(input, predicate)`, with the schema of `input`.
-fn filter(input: PlanNode, predicate: Expression, origin: &Origin) -> PlanNode {
-    let schema = input.schema().clone();
-    PlanNode::new(
-        Operation::Filter {
-            input: Box::new(input),
-            predicate,
-        },
-        schema,
-        origin.clone(),
     )
 }
 
@@ -141,7 +126,7 @@ impl<'input> Mapping<'input> {
                 })
             })
             .collect::<Option<Vec<_>>>()?;
-        Some(PlanNode::new(
+        node(
             Operation::Aggregate {
                 input: Box::new(input),
                 keys,
@@ -149,7 +134,7 @@ impl<'input> Mapping<'input> {
             },
             shape.aggregate.schema().clone(),
             shape.aggregate.origin().clone(),
-        ))
+        )
     }
 
     /// The summary field of the home `Scan` column `column`; `None` for a column of another
@@ -185,7 +170,7 @@ impl<'input> Mapping<'input> {
             .into_iter()
             .rev()
             .try_fold(
-                summary_scan(self.summary_use),
+                summary_scan(self.summary_use)?,
                 |input, policy| match policy.operation() {
                     Operation::RowPolicy(_) => self.row_policy(input, policy),
                     _ => self.semi_join(input, policy),
@@ -205,8 +190,9 @@ impl<'input> Mapping<'input> {
     }
 
     /// `on` with its home `from_columns` mapped; `None` when one has no summary field.
-    fn conditions(&self, on: &[JoinCondition]) -> Option<Vec<JoinCondition>> {
-        on.iter()
+    fn conditions(&self, on: &[JoinCondition]) -> Option<NonEmpty<JoinCondition>> {
+        let mapped = on
+            .iter()
             .map(|condition| {
                 let left = match self.column(condition.left.as_str()) {
                     Some(field) => field,
@@ -218,7 +204,8 @@ impl<'input> Mapping<'input> {
                     right: condition.right.clone(),
                 })
             })
-            .collect()
+            .collect::<Option<Vec<_>>>()?;
+        NonEmpty::new(mapped)
     }
 
     /// The `RowPolicy` `base` moved onto `input`, its predicate mapped (E4-6.12); `None` when
@@ -228,10 +215,8 @@ impl<'input> Mapping<'input> {
             return None;
         };
         let predicate = self.expression(row_policy.predicate())?;
-        let schema = input.schema().clone();
-        Some(PlanNode::new(
-            Operation::RowPolicy(row_policy.mapped(input, predicate)),
-            schema,
+        Some(PlanNode::row_policy(
+            row_policy.mapped(input, predicate),
             base.origin().clone(),
         ))
     }
@@ -243,10 +228,8 @@ impl<'input> Mapping<'input> {
             return None;
         };
         let on = self.conditions(semi_join.on())?;
-        let schema = input.schema().clone();
-        Some(PlanNode::new(
-            Operation::SemiJoin(semi_join.mapped(input, on)?),
-            schema,
+        Some(PlanNode::semi_join(
+            semi_join.mapped(input, on)?,
             base.origin().clone(),
         ))
     }
@@ -285,7 +268,7 @@ impl<'input> Mapping<'input> {
                 .filter(|column| right_names.contains(column.name.as_str()))
                 .cloned(),
         );
-        Some(PlanNode::new(
+        node(
             Operation::Join {
                 left: Box::new(left),
                 right: right.clone(),
@@ -297,7 +280,7 @@ impl<'input> Mapping<'input> {
             },
             OutputSchema::new(columns),
             base.origin().clone(),
-        ))
+        )
     }
 
     /// The `Project` of the branch over `input`: every column of `input`, then the computed
@@ -327,13 +310,13 @@ impl<'input> Mapping<'input> {
                 ..dimension.clone()
             });
         }
-        Some(PlanNode::new(
+        node(
             Operation::Project {
                 input: Box::new(input),
                 expressions,
             },
             OutputSchema::new(columns),
             project.node.origin().clone(),
-        ))
+        )
     }
 }

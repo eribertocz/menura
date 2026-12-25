@@ -7,6 +7,8 @@
 mod support;
 
 use menura_contracts::types::common::LogicalType;
+use menura_representations::names::ColumnName;
+use menura_representations::non_empty::NonEmpty;
 use support::{
     aggregate, assert_golden, big_integer, column, component, deduplicate, filter, from_query,
     generate, named, query, scan,
@@ -91,11 +93,6 @@ fn e6_4_2_each_literal_occurrence_is_its_own_parameter() {
 }
 
 #[test]
-fn e6_4_14_deduplicate_without_identity_is_an_error() {
-    let plan = deduplicate(scan("ORDERS", &["REGION"]), &["REGION"], &[]);
-    let error = generate(&plan, &query(&["REGION"], &[])).expect_err("no identity");
-    assert_eq!(
-        error.violation(),
-        Some(menura_generator_duckdb::InvariantViolation::EmptyIdentity)
-    );
+fn e6_4_14_deduplicate_without_identity_cannot_be_built() {
+    assert_eq!(NonEmpty::<ColumnName>::new(Vec::new()), None);
 }

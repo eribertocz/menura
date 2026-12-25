@@ -50,7 +50,7 @@ pub(crate) fn check_rows_10_to_12a(
                 .flatten();
             return Err(unusable(
                 element,
-                BindCode::Unusable(code.clone()),
+                BindCode::Unusable(*code),
                 code.as_str(),
                 cut,
             ));
@@ -110,7 +110,7 @@ fn unusable(
 mod tests {
     use super::*;
 
-    fn rank(code: &str) -> Option<u8> {
+    fn rank(code: &'static str) -> Option<u8> {
         row_12a_rank(&DiagnosticCode::new(code)).map(|(group, _)| group)
     }
 

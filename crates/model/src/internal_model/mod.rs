@@ -11,6 +11,7 @@ mod dataset;
 mod declared_names;
 mod diagnostics;
 mod metric;
+mod ordering;
 mod relationship;
 mod security;
 mod summary;
@@ -34,8 +35,8 @@ pub use relationship::{
     RelationshipGraph, TemporalJoin, TemporalRange,
 };
 pub use security::{
-    AccessMode, AttributeType, DatasetAccess, FieldRestriction, RoleName, RowPolicy, ScalarType,
-    SecurityAttribute, SecurityContext,
+    AccessMode, AttributeType, DatasetAccess, FieldRestriction, RoleName, RowPolicies, RowPolicy,
+    ScalarType, SecurityAttribute, SecurityContext,
 };
 pub use summary::{Summary, SummaryDimension, SummaryMeasure};
 pub use validity::{OpenEnd, OpenEndTimestamp, ValidToBound};
@@ -78,11 +79,16 @@ pub struct InternalModel {
 }
 
 impl InternalModel {
-    /// Seals `parts` with `hash`, the model hash computed over them (E0H-3.2).
+    /// Seals `parts` with `hash`, the model hash computed over them (E0H-3.2). Every collection of
+    /// named elements is put in the order of E0H-1.4 here, so that every model holds it, whoever
+    /// built its parts: the datasets, relationships and metrics, and the fields, metrics and
+    /// populations of each dataset by name (its row policies are ordered by their own type,
+    /// [`RowPolicies`]), the summaries by summary dataset name, the unusable elements by kind, then
+    /// by qualified name. Parts already in that order, as E0.h builds them, are kept as they are.
     #[must_use]
     pub fn new(parts: ModelParts, hash: Sha256Hash) -> Self {
         Self {
-            parts,
+            parts: ordering::ordered(parts),
             hash,
             declared_names: DeclaredNames::default(),
         }

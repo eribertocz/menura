@@ -48,7 +48,7 @@ pub(super) fn semi_additive_check_sql(
         &home.name,
         &read_columns,
         &Origin::Model(metric.location.clone()),
-    );
+    )?;
     let mut result_columns: Vec<String> =
         read.iter().map(|name| name.as_str().to_owned()).collect();
     result_columns.push(added_column_name("violation", &result_columns));

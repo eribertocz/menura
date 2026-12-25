@@ -15,7 +15,9 @@ use menura_representations::names::{ColumnName, ColumnPrefix};
 use menura_representations::origin::Origin;
 
 use super::key_columns::{KeyColumn, STAGE, key_columns};
-use super::plan_nodes::{all_not_null, filter, is_null, project, reference, scan};
+use super::plan_nodes::{
+    all_not_null, filter, is_null, key_pairs, malformed, project, reference, scan,
+};
 use super::result_names::added_column_name;
 use crate::compile::InternalError;
 
@@ -34,7 +36,7 @@ pub(super) fn key_uniqueness_plan(
     let to = dataset(model, &relationship.to)?;
     let keys = key_columns(to, &relationship.to_columns, catalog)?;
     let complete = filter(
-        scan(&to.name, &keys, &origin),
+        scan(&to.name, &keys, &origin)?,
         all_not_null(&keys)?,
         &origin,
     );
@@ -64,7 +66,7 @@ pub(super) fn orphan_keys_plan(
     let from_keys = key_columns(from, &relationship.from_columns, catalog)?;
     let to_keys = key_columns(to, &relationship.to_columns, catalog)?;
     let complete = filter(
-        scan(&from.name, &from_keys, &origin),
+        scan(&from.name, &from_keys, &origin)?,
         all_not_null(&from_keys)?,
         &origin,
     );
@@ -76,7 +78,7 @@ pub(super) fn orphan_keys_plan(
         &from_keys,
         relationship,
         &prefix,
-    );
+    )?;
     let first_right = to_keys
         .first()
         .map(|key| prefix.column(key.scan.as_str()))
@@ -91,6 +93,10 @@ pub(super) fn orphan_keys_plan(
 
 /// The left `Join` of `left` with the `Scan` of `to` along `relationship`, every column of the
 /// right side under `prefix` and nullable (E6-4.12, PLN-1).
+///
+/// # Errors
+///
+/// An internal error when a node is not well formed (E4-3).
 fn left_join(
     left: PlanNode,
     to: &NormalizedName,
@@ -98,9 +104,9 @@ fn left_join(
     from_keys: &[KeyColumn],
     relationship: &Relationship,
     prefix: &ColumnPrefix,
-) -> PlanNode {
+) -> Result<PlanNode, InternalError> {
     let origin = Origin::Model(relationship.location.clone());
-    let right = scan(to, to_keys, &origin);
+    let right = scan(to, to_keys, &origin)?;
     let mut schema: Vec<SchemaColumn> = left.schema().columns().to_vec();
     let right_schema: Vec<SchemaColumn> = right
         .schema()
@@ -117,15 +123,18 @@ fn left_join(
         right.operation().clone(),
         OutputSchema::new(right_schema),
         origin.clone(),
-    );
-    let on = from_keys
-        .iter()
-        .zip(to_keys)
-        .map(|(from_key, to_key)| JoinCondition {
-            left: from_key.scan.clone(),
-            right: prefix.column(to_key.scan.as_str()),
-        })
-        .collect();
+    )
+    .map_err(malformed)?;
+    let on = key_pairs(
+        from_keys
+            .iter()
+            .zip(to_keys)
+            .map(|(from_key, to_key)| JoinCondition {
+                left: from_key.scan.clone(),
+                right: prefix.column(to_key.scan.as_str()),
+            })
+            .collect(),
+    )?;
     PlanNode::new(
         Operation::Join {
             left: Box::new(left),
@@ -139,6 +148,7 @@ fn left_join(
         OutputSchema::new(schema),
         origin,
     )
+    .map_err(malformed)
 }
 
 /// The `Aggregate` of `input` grouped by every column of `input`, with `COUNT(*)` as `count`.
@@ -168,7 +178,7 @@ fn group_count(
         },
         nullable: false,
     });
-    Ok(PlanNode::new(
+    PlanNode::new(
         Operation::Aggregate {
             input: Box::new(input),
             keys,
@@ -181,7 +191,8 @@ fn group_count(
         },
         OutputSchema::new(schema),
         origin.clone(),
-    ))
+    )
+    .map_err(malformed)
 }
 
 /// `count > 1`.

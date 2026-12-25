@@ -196,14 +196,14 @@ fn e4_6_5_the_population_read_propagates_the_policies_of_related_datasets() {
     let mut dataset = subscriptions(vec![active(None)], Vec::new());
     dataset.location = located("/semantic_model/0/datasets/1");
     let mut related = stores();
-    related.row_policies = vec![RowPolicy {
+    related.row_policies = menura_model::internal_model::RowPolicies::new(vec![RowPolicy {
         name: "region_scope".to_owned(),
         condition: Some(tree("region = USER_ATTRIBUTE('region')")),
         roles: None,
         exempt_roles: None,
         id: None,
         location: located("/semantic_model/0/datasets/2/custom_extensions/0/data"),
-    }];
+    }]);
     let model = linked_model(
         vec![orders(Vec::new()), related, dataset],
         &[(
@@ -250,14 +250,14 @@ fn e4_3_12_a_population_of_an_unusable_dataset_is_an_internal_error() {
 fn e4_6_5_a_related_dataset_that_is_unusable_is_an_internal_error() {
     let dataset = subscriptions(vec![active(None)], Vec::new());
     let mut related = stores();
-    related.row_policies = vec![RowPolicy {
+    related.row_policies = menura_model::internal_model::RowPolicies::new(vec![RowPolicy {
         name: "region_scope".to_owned(),
         condition: Some(tree("region = USER_ATTRIBUTE('region')")),
         roles: None,
         exempt_roles: None,
         id: None,
         location: located("/semantic_model/0/datasets/2/custom_extensions/0/data"),
-    }];
+    }]);
     related.query_errors = vec![DiagnosticCode::new("E0H-01")];
     let model = linked_model(
         vec![orders(Vec::new()), related, dataset],

@@ -16,6 +16,7 @@ use menura_representations::logical_plan::{
     SchemaColumn, SemiJoinOperation,
 };
 use menura_representations::names::{ColumnName, ColumnPrefix};
+use menura_representations::non_empty::NonEmpty;
 use menura_representations::origin::Origin;
 
 use menura_e5_optimize::{NodePath, RewriteOutcome, RewriteRecord, RewriteRule, RewriteSubject};
@@ -50,7 +51,7 @@ pub(super) fn schema(columns: &[&str]) -> OutputSchema {
 }
 
 pub(super) fn node(operation: Operation, columns: &[&str]) -> PlanNode {
-    PlanNode::new(operation, schema(columns), origin())
+    PlanNode::new(operation, schema(columns), origin()).expect("a valid plan node")
 }
 
 pub(super) fn scan(dataset: &str, columns: &[&str]) -> PlanNode {
@@ -101,6 +102,7 @@ pub(super) fn row_policy(input: PlanNode, dataset: &str, predicate: Expression) 
         columns,
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 pub(super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
@@ -110,10 +112,10 @@ pub(super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
         Operation::SemiJoin(SemiJoinOperation::new(
             input,
             NormalizedName::new("ORDERS_CUSTOMERS"),
-            vec![JoinCondition {
+            NonEmpty::one(JoinCondition {
                 left: ColumnName::new(from),
                 right: ColumnName::new("CUSTOMER_ID"),
-            }],
+            }),
             None,
             related.clone(),
             std::sync::Arc::new(row_policy(related, "CUSTOMERS", predicate(true, "SEGMENT"))),
@@ -121,6 +123,7 @@ pub(super) fn semi_join(input: PlanNode, from: &str) -> PlanNode {
         columns,
         origin(),
     )
+    .expect("a valid plan node")
 }
 
 /// The visible rows of `ORDERS` over `home`, a `Scan` of it or of its summary, whose columns
@@ -157,20 +160,28 @@ pub(super) fn customers(granted: bool) -> PlanNode {
 
 /// The branch over `rows`, joined to the rows `right` of `CUSTOMERS`, under an `Aggregate`.
 pub(super) fn joined_branch(rows: PlanNode, right: PlanNode) -> PlanNode {
+    let names: Vec<String> = rows
+        .schema()
+        .columns()
+        .iter()
+        .chain(right.schema().columns())
+        .map(|column| column.name.as_str().to_owned())
+        .collect();
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
     let join = node(
         Operation::Join {
             left: Box::new(rows),
             right: Box::new(right),
             relationship: NormalizedName::new("ORDERS_CUSTOMERS"),
             kind: JoinKind::Left,
-            on: vec![JoinCondition {
+            on: NonEmpty::one(JoinCondition {
                 left: ColumnName::new("CUSTOMER_ID"),
                 right: ColumnName::new("J.CUSTOMER_ID"),
-            }],
+            }),
             temporal: None,
             right_prefix: ColumnPrefix::new("J."),
         },
-        &["CUSTOMER_ID", "REGION", "J.CUSTOMER_ID", "J.SEGMENT"],
+        &names,
     );
     aggregate(join)
 }

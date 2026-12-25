@@ -5,7 +5,7 @@ use menura_model::internal_model::{DiagnosticCode, ElementKind, InternalModel};
 
 use super::{CATALOG, edited, fixture, load, name};
 
-fn codes(texts: &[&str]) -> Vec<DiagnosticCode> {
+fn codes(texts: &[&'static str]) -> Vec<DiagnosticCode> {
     texts.iter().map(|text| DiagnosticCode::new(text)).collect()
 }
 
