@@ -4,6 +4,7 @@ mod check_order;
 mod grouping;
 mod join_trees;
 mod joins;
+mod nesting;
 mod subset;
 
 use menura_representations::columns::OutputColumn;

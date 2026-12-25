@@ -41,6 +41,14 @@ pub enum Subject {
     /// `relation:<name>`: a relation of the `FROM` clause of a SQL-form query with a join, by
     /// its exposed name as the query writes it (PLN-7.2, SQJ-6.1).
     Relation(String),
+    /// A subject inside a nested query of a SQL-form query, prefixed by the path of nested
+    /// queries that contains it, such as `cte:staff/` (SQN-7.4).
+    Nested {
+        /// The path, each step ending with `/`.
+        path: String,
+        /// The subject inside the nested query.
+        subject: Box<Subject>,
+    },
 }
 
 impl fmt::Display for Subject {
@@ -66,6 +74,7 @@ impl fmt::Display for Subject {
             Self::Attribute(name) => write!(formatter, "attribute:{name}"),
             Self::LoadOption(name) => write!(formatter, "load_option:{name}"),
             Self::Relation(name) => write!(formatter, "relation:{name}"),
+            Self::Nested { path, subject } => write!(formatter, "{path}{subject}"),
         }
     }
 }

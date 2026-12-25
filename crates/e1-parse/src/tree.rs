@@ -151,6 +151,7 @@ fn extension_parts(data: &CompilerExtension) -> Result<QueryTreeParts, ParseErro
         }),
         rankings: data.rankings.as_deref().map(rankings).unwrap_or_default(),
         joins: Vec::new(),
+        nesting: None,
         grouping: None,
         grouping_extension: data.grouping_sets.as_ref().map(grouping_sets),
     })

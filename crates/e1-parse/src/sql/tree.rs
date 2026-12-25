@@ -45,7 +45,7 @@ pub(super) fn columns(
                     output_name,
                     origin,
                 }),
-                ItemKind::Scalar => OutputColumn::Dimension(QueryDimension {
+                ItemKind::Scalar | ItemKind::Subquery => OutputColumn::Dimension(QueryDimension {
                     kind: QueryDimensionKind::Expression(tree),
                     output_name,
                     origin,

@@ -69,6 +69,11 @@ pub enum BindCode {
     /// `EQRY-15`: in a query with a join, `AGG(…)` of a semi-additive metric that SQJ-3.6 does
     /// not admit, or of a metric that reads one (SQJ-3.4).
     JoinedMetricWithoutPlan,
+    /// `EQRY-16`: a measure column where a measure cannot be carried (SQN-3.4).
+    MeasureNotCarried,
+    /// `EQRY-05`: a top-level query without aggregation, specified with the ordinary
+    /// aggregates (SQN-1.3, E1-4.6 until then).
+    OutsideSubset,
     /// `EQRY-05`: a `USING` name that two relations of one input of its join have as a field
     /// (row 3, SQJ-2.9, SQJ-2.15).
     AmbiguousUsingName,
@@ -109,7 +114,8 @@ impl BindCode {
             Self::LimitWithoutTotalOrder => "EQRY-04",
             Self::InvalidRankReference => "EQRY-14",
             Self::JoinedMetricWithoutPlan => "EQRY-15",
-            Self::AmbiguousUsingName | Self::InvalidGroupingSets => "EQRY-05",
+            Self::MeasureNotCarried => "EQRY-16",
+            Self::OutsideSubset | Self::AmbiguousUsingName | Self::InvalidGroupingSets => "EQRY-05",
         }
     }
 }
@@ -219,5 +225,16 @@ impl BindError {
 impl From<BindDiagnostic> for BindError {
     fn from(diagnostic: BindDiagnostic) -> Self {
         Self::Diagnostic(diagnostic)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::BindCode;
+
+    #[test]
+    fn sqn_3_4_the_codes_of_nested_queries_print_as_their_specification_codes() {
+        assert_eq!(BindCode::MeasureNotCarried.to_string(), "EQRY-16");
+        assert_eq!(BindCode::OutsideSubset.to_string(), "EQRY-05");
     }
 }

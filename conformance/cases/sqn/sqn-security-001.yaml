@@ -1,0 +1,19 @@
+id: sqn-security-001
+rules: [SQN-3.7, SQN-4.10]
+asserts:
+  SQN-3.7: {checks: [sql, rows], note: "every model relation of every block is used, with its row policy for regional"}
+  SQN-4.10: {checks: [sql, rows], note: "visible_dept and own_locations apply in the CTE, the derived table and the scalar subquery: only RESEARCH remains"}
+model: sqj
+security_context: regional.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH pay AS (SELECT deptno, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY deptno) SELECT d.deptno, d.dname, (SELECT AGG(x.emp_count) FROM sqj.emp AS x WHERE x.deptno = d.deptno) AS employees, AGG(d.dept_count) AS departments FROM sqj.dept AS d JOIN pay AS p ON d.deptno = p.deptno JOIN (SELECT deptno FROM sqj.emp WHERE job = 'CLERK') AS t ON d.deptno = t.deptno GROUP BY d.deptno, d.dname ORDER BY d.dname"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-security-001.sql"
+  sql_clickhouse: "sqn-security-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-security-001.csv"

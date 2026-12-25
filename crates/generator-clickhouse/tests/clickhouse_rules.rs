@@ -383,11 +383,11 @@ fn e6_7_14_float_comparisons_treat_nan_as_duckdb_does() {
     let (sql, _) = item("CAST(AMOUNT AS DOUBLE) > 1.5", boolean());
     assert_eq!(
         sql,
-        "CAST(CASE WHEN CAST(\"AMOUNT\" AS Nullable(Float64)) IS NULL OR {p1:Decimal(2, 1)} IS NULL \
+        "CAST(CASE WHEN CAST(\"AMOUNT\" AS Nullable(Float64)) IS NULL OR toFloat64({p1:Decimal(2, 1)}) IS NULL \
          THEN NULL ELSE (isNaN(CAST(\"AMOUNT\" AS Nullable(Float64))), \
          if(isNaN(CAST(\"AMOUNT\" AS Nullable(Float64))), 0, CAST(\"AMOUNT\" AS Nullable(Float64)))) \
-         > (isNaN({p1:Decimal(2, 1)}), if(isNaN({p1:Decimal(2, 1)}), 0, {p1:Decimal(2, 1)})) END \
-         AS Nullable(Bool)) AS \"X\""
+         > (isNaN(toFloat64({p1:Decimal(2, 1)})), if(isNaN(toFloat64({p1:Decimal(2, 1)})), 0, \
+         toFloat64({p1:Decimal(2, 1)}))) END AS Nullable(Bool)) AS \"X\""
     );
 }
 

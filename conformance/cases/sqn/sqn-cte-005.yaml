@@ -1,0 +1,15 @@
+id: sqn-cte-005
+rules: [SQN-2.1]
+asserts:
+  SQN-2.1: {checks: [error], note: "CTE names compare under the upper-case mapping, so staff and STAFF are equal names: EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll FROM sqj.emp), STAFF AS (SELECT deptno, sum_sal AS payroll FROM sqj.emp) SELECT deptno, AGG(payroll) AS payroll FROM staff GROUP BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

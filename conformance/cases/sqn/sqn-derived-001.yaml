@@ -1,0 +1,19 @@
+id: sqn-derived-001
+rules: [SQN-2.3, SQN-4.6]
+asserts:
+  SQN-2.3: {checks: [rows], note: "a derived table with an alias is the relation a join names"}
+  SQN-4.6: {checks: [sql, rows], note: "the top-2 derived table ordered by AGG is planned on its own and read as the right input of the join (B3)"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(e.sum_sal) AS sum_sal FROM sqj.emp AS e JOIN (SELECT deptno FROM sqj.emp GROUP BY deptno ORDER BY AGG(sum_sal) DESC LIMIT 2) AS t ON e.deptno = t.deptno GROUP BY e.job ORDER BY e.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-derived-001.sql"
+  sql_clickhouse: "sqn-derived-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-derived-001.csv"

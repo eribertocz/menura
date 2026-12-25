@@ -1,0 +1,15 @@
+id: sqn-derived-004
+rules: [SQN-2.4]
+asserts:
+  SQN-2.4: {checks: [error], note: "SELECT * over a model relation is EQRY-05"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT t.job, AGG(t.sum_sal) AS sum_sal FROM (SELECT * FROM sqj.emp) AS t GROUP BY t.job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "error"
+  error: "EQRY-05"

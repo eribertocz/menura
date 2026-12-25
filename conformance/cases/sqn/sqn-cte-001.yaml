@@ -1,0 +1,23 @@
+id: sqn-cte-001
+rules: [SQN-2.1, SQN-3.2, SQN-3.3, SQN-7.2, SQN-7.6]
+asserts:
+  SQN-2.1: {checks: [rows], note: "the CTE staff is in scope in the top-level query, which reads it by its one-part name"}
+  SQN-3.2: {checks: [rows], note: "AGG of the renamed measure columns payroll and headcount evaluates sum_sal and emp_count over the filtered rows"}
+  SQN-3.3: {checks: [sql, explanation], note: "the pass-through CTE is substituted: one block scans emp with the CTE filter, and E2 records an SQN-3.3 entry"}
+  SQN-7.2: {checks: [sql], note: "the values CLERK and SALESMAN written in the CTE are bound parameters of the generated SQL"}
+  SQN-7.6: {checks: [rows], note: "the result columns are those of the top-level query in SELECT order"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT deptno, sum_sal AS payroll, emp_count AS headcount FROM sqj.emp WHERE job IN ('CLERK', 'SALESMAN')) SELECT deptno, AGG(payroll) AS payroll, AGG(headcount) AS headcount FROM staff GROUP BY deptno ORDER BY deptno"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-cte-001.sql"
+  sql_clickhouse: "sqn-cte-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-cte-001.csv"
+  explanation: [DEV-4, SQN-3.3]

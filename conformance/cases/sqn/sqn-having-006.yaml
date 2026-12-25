@@ -1,0 +1,18 @@
+id: sqn-having-006
+rules: [SQN-4.3]
+asserts:
+  SQN-4.3: {checks: [rows], note: "HAVING compares AGG of the substituted measure column payroll with an uncorrelated scalar subquery: the jobs whose payroll exceeds 2.5 times the average salary"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "WITH staff AS (SELECT job, sum_sal AS payroll FROM sqj.emp) SELECT job, AGG(payroll) AS payroll FROM staff GROUP BY job HAVING AGG(payroll) > (SELECT AGG(average_sal) FROM sqj.emp) * 2.5 ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-having-006.sql"
+  sql_clickhouse: "sqn-having-006.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-having-006.csv"

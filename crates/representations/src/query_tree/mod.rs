@@ -6,6 +6,7 @@ mod join_tree;
 #[cfg(test)]
 mod join_tree_tests;
 mod joins;
+mod nesting;
 mod reference;
 #[cfg(test)]
 mod tests;
@@ -18,6 +19,9 @@ pub use elements::{
 pub use grouping_extension::{QueryGroupingSets, QuerySetName};
 pub use join_tree::{JoinSides, QueryUsing, QueryUsingName, join_order, paddable_relations};
 pub use joins::{QueryJoin, QueryJoinCondition, RelationJoinKind, paddable};
+pub use nesting::{
+    Correlation, NestedRelation, QueryCte, QueryNesting, ScalarSubquery, SubqueryClause,
+};
 pub use reference::{QueryReference, ReferencePart};
 
 use menura_contracts::types::common::ResultBinding;
@@ -48,6 +52,9 @@ pub struct QueryTreeParts {
     /// SQL form: the joins of `FROM` after its first relation, in text order; empty for a
     /// query without a join (SQJ-2).
     pub joins: Vec<QueryJoin>,
+    /// SQL form: the nested queries of the block, its `HAVING` and the `AGG(…)` terms it does
+    /// not return; `None` for a block without any (SQN).
+    pub nesting: Option<Box<QueryNesting>>,
     /// SQL form: the grouping sets in their order, when `GROUP BY` has a grouping element of
     /// SQG-2; `None` otherwise (E1-5 "Grouping sets").
     pub grouping: Option<GroupingSets>,
@@ -137,6 +144,13 @@ impl QueryTree {
         }
     }
 
+    /// The same tree with `nesting`, its nested queries, `HAVING` and hidden metrics (SQN).
+    #[must_use]
+    pub fn with_nesting(mut self, nesting: Option<QueryNesting>) -> Self {
+        self.parts.nesting = nesting.map(Box::new);
+        self
+    }
+
     /// The result binding the output names follow (QRY-8).
     #[must_use]
     pub fn result_binding(&self) -> ResultBinding {
@@ -209,6 +223,13 @@ impl QueryTree {
     #[must_use]
     pub fn limit(&self) -> Option<&QueryLimit> {
         self.parts.limit.as_ref()
+    }
+
+    /// SQL form: the nested queries of the block, its `HAVING` and the `AGG(…)` terms it does
+    /// not return; `None` for a block without any (SQN).
+    #[must_use]
+    pub fn nesting(&self) -> Option<&QueryNesting> {
+        self.parts.nesting.as_deref()
     }
 
     /// SQL form: the grouping sets in their order, when `GROUP BY` has a grouping element of

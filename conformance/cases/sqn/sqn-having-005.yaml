@@ -1,0 +1,18 @@
+id: sqn-having-005
+rules: [SQN-4.3]
+asserts:
+  SQN-4.3: {checks: [rows], note: "HAVING reads the GROUP BY entry emp.job unqualified, as job: the condition is evaluated per group and drops the clerks"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT emp.job, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY emp.job HAVING job <> 'CLERK' ORDER BY job"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqn-having-005.sql"
+  sql_clickhouse: "sqn-having-005.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqn-having-005.csv"

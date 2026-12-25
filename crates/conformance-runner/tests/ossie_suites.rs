@@ -54,7 +54,7 @@ fn suite_cases(report: &Report, suite: &str) -> usize {
 /// and is in the same subset, the join cases of 1.6.0 (SQJ, issue #879), and the error cases
 /// that pass on any rejection (CS-4.4, "Errors"), and the `MIN` and `MAX` cases that arrived at
 /// 5847888, which must pass (CS-4.6).
-const PASSING_QUERY_CASES: [&str; 40] = [
+const PASSING_QUERY_CASES: [&str; 47] = [
     "query/a01_grand_total",
     "query/a02_measure_per_group",
     "query/a03_where_before_measure",
@@ -63,9 +63,14 @@ const PASSING_QUERY_CASES: [&str; 40] = [
     "query/a07_empty_input_set",
     "query/a08_group_by_all_skips_measures",
     "query/a09_rollup_not_average_of_averages",
+    "query/a10_cte_passes_measures_through",
+    "query/a11_agg_in_where_subquery",
+    "query/a13_nested_ctes_pass_measures_through",
+    "query/a14_agg_in_correlated_subquery",
     "query/a15_null_measure_propagates",
     "query/b01_many_to_one_no_fan_out",
     "query/b02_filter_on_joined_relation",
+    "query/b03_top_n_join_as_filter",
     "query/b04_one_side_counted_once",
     "query/b05_manager_counted_once#B5",
     "query/b05_manager_counted_once#B5a",
@@ -89,6 +94,8 @@ const PASSING_QUERY_CASES: [&str; 40] = [
     "query/b16_on_filter_keeps_left_rows",
     "query/b17_left_join_empty_group",
     "query/b18_filter_restricts_one_side_measure",
+    "query/b19_nonunique_filter_no_fan_out",
+    "query/b20_having_on_one_side_measure",
     "query/e01_semantic_model_not_a_relation",
     "query/join_without_measures#2",
     "query/join_without_measures#4",

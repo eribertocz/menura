@@ -1,15 +1,17 @@
 //! The SQL form (E1-4): the version 1 subset of Apache Ossie Layer 2, parsed into the same
 //! query tree as the wide-table form (E1-5).
 //!
-//! The text is read in two passes, which report the first failure in the order of E1-4.11.
-//! The first reads its structure: the tokens, the clauses, the relation and every expression,
-//! in text order (E1-4.5, the statement-level constructs outside the subset, and E1-4.12). The
-//! second checks the items clause by clause: the `SELECT` items in order (E1-4.8, `EQRY-13`),
-//! at least one `AGG(…)` item (E1-4.6), `WHERE`, `GROUP BY` (E1-4.7), `ORDER BY`, then
-//! `LIMIT`.
+//! A statement may hold nested queries (SQN-2): the `nesting` module splits it into blocks and
+//! checks them in the order of SQN-2.8. Each block is read in two passes, which report the
+//! first failure in the order of E1-4.11. The first reads its structure: the tokens, the
+//! clauses, the relation and every expression, in text order (E1-4.5, the statement-level
+//! constructs outside the subset, and E1-4.12). The second checks the items clause by clause:
+//! the `SELECT` items in order (E1-4.8, `EQRY-13`), `WHERE`, `GROUP BY` (E1-4.7), `HAVING`,
+//! `ORDER BY`, then `LIMIT`.
 
 mod clauses;
 mod expression;
+mod first_pass;
 mod from;
 mod group_elements;
 mod grouping;
@@ -18,6 +20,7 @@ mod grouping_items;
 mod grouping_sets;
 mod items;
 mod lexer;
+mod nesting;
 mod numbers;
 mod ordering;
 mod position;
@@ -32,34 +35,28 @@ mod using;
 use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
+use menura_model::expression::Identifier;
+use menura_representations::grouping::GroupingSets;
 use menura_representations::query_tree::{
-    JoinSides, QueryFilter, QueryJoin, QueryJoinCondition, QueryTree, QueryTreeParts, join_order,
+    Correlation, JoinSides, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit, QueryMetric,
+    QueryTree, QueryTreeParts, join_order,
 };
 use menura_representations::time::QueryTime;
 
 use crate::error::ParseError;
-use clauses::{Clause, ClauseKeyword, items, scan};
-use expression::{SqlExpression, comparison_key, parse_expression};
-use from::{WrittenFrom, WrittenJoin, from_clause};
-use group_elements::{Grouping, grouping};
+use expression::{SqlExpression, comparison_key};
+use first_pass::WrittenQuery;
+use first_pass::{ReadBlock, read_block};
+use from::{WrittenFrom, WrittenJoin};
+use group_elements::Grouping;
 use grouping::{CheckedItem, check_grouping};
 use grouping_items::grouping_calls_of_items;
-use items::{SelectItem, comparison_name, item_kind, select_item};
-use lexer::{Token, tokenize};
-use ordering::{OrderEntry, limit, order_entry, order_item};
-use position::{Failure, location, outside_subset, unparsable};
+use items::{SelectItem, comparison_name, item_kind};
+use lexer::Token;
+use ordering::limit;
+use position::{Failure, location, outside_subset};
 use qualified::check_qualified;
 use shape::contents;
-
-/// The statement as written, after the first pass.
-struct WrittenQuery {
-    items: Vec<SelectItem>,
-    from: WrittenFrom,
-    filter: Option<SqlExpression>,
-    grouping: Grouping,
-    order: Vec<OrderEntry>,
-    limit: Option<Range<usize>>,
-}
 
 /// Parses the SQL text `sql` of a query whose time is `time` into its query tree.
 ///
@@ -71,201 +68,188 @@ struct WrittenQuery {
 /// for an item without its required alias, all located at `/sql` with the line and column in
 /// the message.
 pub(crate) fn sql_tree(sql: &str, time: QueryTime) -> Result<QueryTree, ParseError> {
-    let (tokens, lexical) = tokenize(sql);
-    let end = lexical.map_or(sql.len(), |error| error.offset);
-    let lexical = lexical.map(|error| unparsable(sql, error.offset, error.problem));
-    let mut written = written_query(sql, &tokens, end, lexical)?;
-    if !written.from.joins.is_empty() {
-        for expression in written.expressions_mut() {
-            expression.join_query(sql);
-        }
-    }
-    checked_tree(sql, &tokens, written, time).map_err(ParseError::from)
+    nesting::statement_tree(sql, time).map_err(ParseError::from)
 }
 
-impl WrittenQuery {
-    /// Every expression of the statement.
-    fn expressions_mut(&mut self) -> Vec<&mut SqlExpression> {
-        let mut expressions: Vec<&mut SqlExpression> = self
-            .items
-            .iter_mut()
-            .map(|item| &mut item.expression)
-            .collect();
-        expressions.extend(
-            self.from
-                .joins
-                .iter_mut()
-                .filter_map(|join| join.condition.as_mut()),
-        );
-        expressions.extend(self.filter.as_mut());
-        if let Grouping::Elements(elements) = &mut self.grouping {
-            expressions.extend(
-                elements
-                    .iter_mut()
-                    .flat_map(|element| element.expressions_mut()),
-            );
-        }
-        expressions.extend(self.order.iter_mut().filter_map(OrderEntry::expression_mut));
-        expressions
-    }
+/// The output name of the one item of a scalar subquery written without alias (SQN-2.5).
+pub(crate) const SCALAR_SUBQUERY_VALUE: &str = "menura.value";
+
+/// What the nesting layer tells the block parser about the block it reads.
+struct BlockContext<'context> {
+    /// The qualifier of the references that stand for scalar subqueries (SQN-2.5).
+    subqueries: &'context str,
+    /// Whether the block is the block of a nested query (SQN-1.2).
+    nested: bool,
+    /// Whether a relation of its `FROM` is a CTE or a derived table.
+    reads_nested: bool,
+    /// For a scalar subquery: the exposed names of the containing block, after the upper-case
+    /// mapping (SQN-2.6).
+    outer: Option<&'context [String]>,
 }
 
-/// The second pass, in the order of E1-4.11 steps 2 to 7 with step 3a of SQJ-2.8, then the
-/// tree.
+/// A block after the second pass.
+struct CheckedBlock {
+    /// Its tree, without nesting.
+    tree: QueryTree,
+    /// Its `HAVING` condition (SQN-4.3).
+    having: Option<QueryFilter>,
+    /// The `AGG(…)` expressions of `ORDER BY` that no item returns (SQN-4.2).
+    hidden: Vec<QueryMetric>,
+    /// For a scalar subquery, its correlations (SQN-2.6).
+    correlations: Vec<Correlation>,
+    /// Whether it is aggregated (SQN-1.3).
+    aggregated: bool,
+    /// The comparison keys of the items `GROUP BY` lists, and the qualifiers keys remove.
+    grouped: nesting::GroupedKeys,
+}
+
+/// The second pass, in the order of E1-4.11 steps 2 to 7 with step 3a of SQJ-2.8 and step 5a of
+/// SQN-2.8, then the tree.
 fn checked_tree(
     sql: &str,
     tokens: &[Token],
-    written: WrittenQuery,
+    mut written: WrittenQuery,
+    context: &BlockContext<'_>,
     time: QueryTime,
-) -> Result<QueryTree, Failure> {
+) -> Result<CheckedBlock, Failure> {
     let names = exposed_names(&written.from);
     let joined = names.as_deref();
     let qualifiers = removed_qualifiers(&written.from);
     let key = |expression: &SqlExpression| comparison_key(sql, tokens, expression, &qualifiers);
-    let items = checked_items(sql, written.items, joined, &key)?;
+    let (items, aggregated) = block_items(sql, &mut written, joined, &key, context)?;
     let joins = query_joins(sql, &written.from.joins)?;
-    let filters = written
-        .filter
-        .map(|filter| query_filter(sql, &filter, joined.is_some()))
-        .transpose()?;
-    let grouping = check_grouping(sql, &written.grouping, &items, &key)?;
+    let own = names.clone().unwrap_or_else(|| qualifiers.clone());
+    let (filters, correlations) = match &written.filter {
+        Some(filter) => nesting::where_filter(sql, filter, joined.is_some(), &own, context)?,
+        None => (None, Vec::new()),
+    };
+    let grouping = block_grouping(sql, &written.grouping, &items, &key, aggregated)?;
     let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
-    let order = written
-        .order
-        .iter()
-        .map(|entry| order_item(sql, entry, &items, &key))
-        .collect::<Result<_, _>>()?;
-    let limit = written
-        .limit
-        .map(|range| limit(sql, tokens, range))
+    let grouped = nesting::GroupedKeys::of(&items, qualifiers.clone());
+    let having = written
+        .having
+        .map(|having| nesting::having_filter(sql, &having, &grouped, context.subqueries))
         .transpose()?;
+    let (order, hidden) = nesting::ordering(sql, &written.order, &items, &key, aggregated)?;
+    let limit = checked_limit(
+        sql,
+        tokens,
+        written.limit,
+        context.nested && order.is_empty(),
+    )?;
     let parts = QueryTreeParts {
         filters: filters.into_iter().collect(),
         order,
         limit,
         joins,
-        grouping: grouping.into_tree_sets(&items),
+        grouping,
         ..QueryTreeParts::default()
     };
-    Ok(QueryTree::in_select_order(
+    let tree = QueryTree::in_select_order(
         written.from.relation,
         tree::columns(sql, &items, calls)?,
         time,
         parts,
-    ))
+    );
+    Ok(CheckedBlock {
+        tree,
+        having,
+        hidden,
+        correlations,
+        aggregated,
+        grouped,
+    })
 }
 
-/// The `SELECT` items in order (E1-4.11 step 2), then E1-4.6 (step 3); `joined` holds the
-/// exposed names of a query with a join.
+/// The grouping sets of the tree of an aggregated block, `GROUP BY` checked against `items`
+/// (E1-4.11 step 5, SQG-4.1); none for an unaggregated block, which has no `GROUP BY` (SQN-1.3).
+fn block_grouping(
+    sql: &str,
+    grouping: &Grouping,
+    items: &[CheckedItem],
+    key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
+    aggregated: bool,
+) -> Result<Option<GroupingSets>, Failure> {
+    if !aggregated {
+        return Ok(None);
+    }
+    Ok(check_grouping(sql, grouping, items, key)?.into_tree_sets(items))
+}
+
+/// The checked `SELECT` items of `written`, taken from it, and whether the block is aggregated
+/// (SQN-1.3): it has `GROUP BY`, `HAVING` or an `AGG(…)` item.
+fn block_items(
+    sql: &str,
+    written: &mut WrittenQuery,
+    joined: Option<&[String]>,
+    key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
+    context: &BlockContext<'_>,
+) -> Result<(Vec<CheckedItem>, bool), Failure> {
+    let aggregated = written.grouping != Grouping::None
+        || written.having.is_some()
+        || written.items.iter().any(nesting::has_metric_aggregate);
+    let items = checked_items(
+        sql,
+        std::mem::take(&mut written.items),
+        joined,
+        key,
+        context,
+    )?;
+    // A top-level query that reads model relations only is aggregated, as in E1-4, until
+    // queries without aggregation are specified (#1002); one that reads a nested query reaches
+    // E2, where a measure column in its result is `EQRY-16` (SQN-3.4).
+    let must_aggregate = aggregated || !(context.nested || context.reads_nested);
+    nesting::check_aggregates(
+        sql,
+        &items,
+        must_aggregate,
+        written.having.as_ref(),
+        &written.order,
+    )?;
+    nesting::check_scalar_items(sql, &items, aggregated, context)?;
+    Ok((items, aggregated))
+}
+
+/// The `LIMIT` of a block, read from the tokens `range`; `EQRY-04` when `unordered`, the block
+/// being a nested query without `ORDER BY` (SQN-2.7).
+fn checked_limit(
+    sql: &str,
+    tokens: &[Token],
+    range: Option<Range<usize>>,
+    unordered: bool,
+) -> Result<Option<QueryLimit>, Failure> {
+    let Some(range) = range else {
+        return Ok(None);
+    };
+    let offset = clauses::next_offset(tokens, range.start, sql.len());
+    let limit = limit(sql, tokens, range)?;
+    if unordered {
+        return Err(position::limit_without_order(sql, offset));
+    }
+    Ok(Some(limit))
+}
+
+/// The `SELECT` items in order (E1-4.11 step 2); `joined` holds the exposed names of a query
+/// with a join. The one item of a scalar subquery needs no alias (SQN-2.5): its value has no
+/// output name, so it gets the internal name `SCALAR_SUBQUERY_VALUE`.
 fn checked_items(
     sql: &str,
     items: Vec<SelectItem>,
     joined: Option<&[String]>,
     key: &dyn Fn(&SqlExpression) -> Option<menura_model::expression::Expression>,
+    context: &BlockContext<'_>,
 ) -> Result<Vec<CheckedItem>, Failure> {
-    let items = items
+    items
         .into_iter()
-        .map(|item| {
-            let kind = item_kind(sql, &item, joined)?;
+        .map(|mut item| {
+            if context.outer.is_some() && item.alias.is_none() {
+                item.alias = Identifier::delimited(SCALAR_SUBQUERY_VALUE);
+            }
+            let kind = item_kind(sql, &item, joined, Some(context.subqueries))?;
             let key = key(&item.expression);
             Ok(CheckedItem { item, kind, key })
         })
-        .collect::<Result<Vec<_>, Failure>>()?;
-    if !items.iter().any(|checked| checked.kind.is_aggregated()) {
-        let start = items
-            .first()
-            .map_or(0, |checked| checked.item.expression.start);
-        return Err(outside_subset(sql, start, "a query with no AGG(…) item"));
-    }
-    Ok(items)
-}
-
-/// The clauses read by the first pass, each once its text has been read without failure.
-#[derive(Default)]
-struct Read {
-    items: Option<Vec<SelectItem>>,
-    from: Option<WrittenFrom>,
-    filter: Option<SqlExpression>,
-    grouping: Option<Grouping>,
-    order: Vec<OrderEntry>,
-    limit: Option<Range<usize>>,
-}
-
-/// The first pass (E1-4.11 step 1): the structure, the relation and every expression. The
-/// failure reported is the first in text order: `lexical`, the failures of the structure, and
-/// the first failure of each clause, each where a reader going from left to right detects it.
-fn written_query(
-    sql: &str,
-    tokens: &[Token],
-    end: usize,
-    lexical: Option<Failure>,
-) -> Result<WrittenQuery, Failure> {
-    let scanned = scan(sql, tokens, end);
-    let mut failures: Vec<Failure> = lexical.into_iter().chain(scanned.failures).collect();
-    let mut read = Read::default();
-    for clause in &scanned.clauses {
-        if let Err(failure) = read_clause(sql, tokens, clause, end, &mut read) {
-            failures.push(failure);
-        }
-    }
-    if read.from.is_none()
-        && !scanned
-            .clauses
-            .iter()
-            .any(|clause| clause.keyword == ClauseKeyword::From)
-    {
-        failures.push(unparsable(sql, end, "expected FROM"));
-    }
-    if let Some(first) = failures.into_iter().min_by_key(|failure| failure.offset) {
-        return Err(first);
-    }
-    match (read.items, read.from) {
-        (Some(items), Some(from)) => Ok(WrittenQuery {
-            items,
-            from,
-            filter: read.filter,
-            grouping: read.grouping.unwrap_or(Grouping::None),
-            order: read.order,
-            limit: read.limit,
-        }),
-        _ => Err(unparsable(sql, end, "expected SELECT and FROM")),
-    }
-}
-
-/// Reads one clause into `read`.
-fn read_clause(
-    sql: &str,
-    tokens: &[Token],
-    clause: &Clause,
-    end: usize,
-    read: &mut Read,
-) -> Result<(), Failure> {
-    match clause.keyword {
-        ClauseKeyword::Select => {
-            read.items = Some(
-                items(sql, tokens, clause, end)?
-                    .into_iter()
-                    .map(|range| select_item(sql, tokens, range, end))
-                    .collect::<Result<_, _>>()?,
-            );
-        }
-        ClauseKeyword::From => read.from = Some(from_clause(sql, tokens, clause, end)?),
-        ClauseKeyword::Where => {
-            read.filter = Some(parse_expression(sql, tokens, clause.tokens.clone(), end)?);
-        }
-        ClauseKeyword::GroupBy => {
-            let entries = items(sql, tokens, clause, end)?;
-            read.grouping = Some(grouping(sql, tokens, Some(entries), end)?);
-        }
-        ClauseKeyword::OrderBy => {
-            read.order = items(sql, tokens, clause, end)?
-                .into_iter()
-                .map(|range| order_entry(sql, tokens, range, end))
-                .collect::<Result<_, _>>()?;
-        }
-        ClauseKeyword::Limit => read.limit = Some(clause.tokens.clone()),
-    }
-    Ok(())
+        .collect()
 }
 
 /// The qualifiers that comparison keys remove (E1-4.11): the alias and dataset name of the
@@ -362,34 +346,4 @@ fn literal_origins(
         .iter()
         .map(|offset| location(sql, *offset))
         .collect()
-}
-
-/// The `WHERE` condition as a query filter: an expression over fields of the relations; in a
-/// query with a join (`joined`), every reference qualified (SQJ-2.4).
-///
-/// # Errors
-///
-/// The E1-4.12 failure of the condition; `EQRY-05` for an `AGG(…)` term, an aggregate
-/// function, `USER_ATTRIBUTE`, or in a query with a join an unqualified reference.
-fn query_filter(sql: &str, filter: &SqlExpression, joined: bool) -> Result<QueryFilter, Failure> {
-    let tree = filter.tree()?;
-    if !filter.grouping_calls.is_empty() {
-        return Err(outside_subset(sql, filter.start, "GROUPING (…) in WHERE"));
-    }
-    let found = contents(tree);
-    if found.metric_aggregate {
-        return Err(outside_subset(sql, filter.start, "AGG(…) in WHERE"));
-    }
-    if let Some(construct) = found.unsupported {
-        return Err(outside_subset(sql, filter.start, construct));
-    }
-    if joined {
-        check_qualified(sql, filter, tree)?;
-    }
-    Ok(QueryFilter {
-        origin: location(sql, filter.start),
-        expression: tree.clone(),
-        windowed_calls: Vec::new(),
-        literal_origins: literal_origins(sql, filter),
-    })
 }

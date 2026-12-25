@@ -5,6 +5,7 @@ use std::ops::Range;
 use menura_contracts::types::query::{Direction, NullsOrder};
 use menura_model::expression::Expression;
 use menura_representations::names::OutputName;
+use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{QueryLimit, QueryOrderItem};
 
 use super::clauses::next_offset;
@@ -90,6 +91,30 @@ pub(super) fn order_entry(
 
 impl OrderEntry {
     /// The expression it orders by, when it is not a position.
+    pub(super) fn expression(&self) -> Option<&SqlExpression> {
+        match &self.target {
+            OrderTarget::Position(_) => None,
+            OrderTarget::Expression(expression) => Some(expression),
+        }
+    }
+
+    /// The offset of its first byte.
+    pub(super) fn offset(&self) -> usize {
+        self.offset
+    }
+
+    /// The ordering term that sorts by `output` with its direction and NULL placement, written
+    /// at `origin`.
+    pub(super) fn term(&self, output: OutputName, origin: QueryLocation) -> QueryOrderItem {
+        QueryOrderItem {
+            output,
+            direction: self.direction,
+            nulls: self.nulls,
+            origin,
+        }
+    }
+
+    /// The expression it orders by, when it is not a position, mutably.
     pub(super) fn expression_mut(&mut self) -> Option<&mut SqlExpression> {
         match &mut self.target {
             OrderTarget::Position(_) => None,
