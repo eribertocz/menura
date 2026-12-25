@@ -6,11 +6,12 @@
 //! a scalar subquery stands in the expression that contains it as a reference to the column it
 //! yields, qualified by [`QueryNesting::subquery_qualifier`] and named by its number from 1.
 
-use menura_model::expression::{Identifier, Reference};
+use menura_contracts::types::query::{Direction, NullsOrder};
+use menura_model::expression::{Expression, Identifier, Reference};
 
 use super::QueryTree;
 use super::elements::{QueryDimension, QueryFilter, QueryMetric};
-use crate::logical_plan::SetOperator;
+use crate::logical_plan::{SetOperator, WindowFrame, WindowFunction};
 use crate::origin::QueryLocation;
 
 /// The nested queries of one block (SQN-1.2).
@@ -38,6 +39,9 @@ pub struct QueryNesting {
     /// outside a window function or a scalar subquery (SQN-1.3); such a block returns one row
     /// for each row of its `FROM` (SQN-4.4).
     pub unaggregated: bool,
+    /// The window functions of its `SELECT` items, in text order (SQN-6). The n-th stands in
+    /// its item as the reference `"<qualifier>"."wn"`, n from 1.
+    pub windows: Vec<QueryWindow>,
     /// Whether the block is `SELECT DISTINCT` (SQN-5.4).
     pub distinct: bool,
 }
@@ -115,4 +119,34 @@ pub struct Correlation {
     pub inner: Reference,
     /// The side that reads a relation of the containing block.
     pub outer: Reference,
+}
+
+/// A window function of a block (SQN-6.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryWindow {
+    /// The function.
+    pub function: WindowFunction,
+    /// Its arguments: `x` for the offset, value and aggregate functions, then the `default`
+    /// of `LAG` and `LEAD` when written; none otherwise.
+    pub arguments: Vec<Expression>,
+    /// The expressions of its `PARTITION BY`, in order.
+    pub partition: Vec<Expression>,
+    /// The items of its `ORDER BY`, in order.
+    pub order: Vec<QueryWindowOrder>,
+    /// Its frame; `None` for the default of standard SQL (SQN-6.3).
+    pub frame: Option<WindowFrame>,
+    /// Where its function name is written.
+    pub origin: QueryLocation,
+}
+
+/// An item of the `ORDER BY` of a window function.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryWindowOrder {
+    /// The expression it orders by.
+    pub expression: Expression,
+    /// The direction.
+    pub direction: Direction,
+    /// Where NULLs go, as written or by the default of E1-4.10: NULL sorts as the largest
+    /// value (SQN-6.4).
+    pub nulls: NullsOrder,
 }

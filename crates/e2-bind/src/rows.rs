@@ -17,15 +17,17 @@ use crate::error::{BindCode, BindDiagnostic};
 use crate::names::{output_key, written_expression_reference};
 use crate::walk::nodes;
 
-/// Rows 4 to 9, in order, over the elements row 3 resolved and the `rankings` entries, whose
-/// rank outputs follow the output columns (RNK-3.4, RNK-3.5).
+/// Rows 4 to 9, in order, over the elements row 3 resolved, in a block that is unaggregated
+/// when `unaggregated` (SQN-1.3), and the `rankings` entries, whose rank outputs follow the
+/// output columns (RNK-3.4, RNK-3.5).
 pub(crate) fn check_rows_4_to_9(
     elements: &ResolvedElements<'_>,
+    unaggregated: bool,
     rankings: &[QueryRanking],
 ) -> Result<(), BindDiagnostic> {
     let sql_form = elements.relation.is_some();
     metric_in_conditions(&elements.joins)?;
-    metric_in_dimensions(&elements.columns, sql_form, elements.unaggregated)?;
+    metric_in_dimensions(&elements.columns, sql_form, unaggregated)?;
     field_in_metrics(&elements.columns, sql_form)?;
     aggregate_in_where(&elements.filters)?;
     window_in_where(&elements.filters)?;

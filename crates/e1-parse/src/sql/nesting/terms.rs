@@ -57,7 +57,7 @@ pub(in crate::sql) fn having_filter(
 
 /// The first reference of `tree`, in written order, outside every `AGG(…)` term and every part
 /// written as a grouped item, that does not stand for a scalar subquery.
-fn ungrouped_reference<'tree>(
+pub(super) fn ungrouped_reference<'tree>(
     tree: &'tree Expression,
     grouped: &GroupedKeys,
     subqueries: &str,

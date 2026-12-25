@@ -39,7 +39,7 @@ use menura_model::expression::Identifier;
 use menura_representations::grouping::GroupingSets;
 use menura_representations::query_tree::{
     Correlation, JoinSides, QueryDimension, QueryFilter, QueryJoin, QueryJoinCondition, QueryLimit,
-    QueryMetric, QueryTree, QueryTreeParts, join_order,
+    QueryMetric, QueryTree, QueryTreeParts, QueryWindow, join_order,
 };
 use menura_representations::time::QueryTime;
 
@@ -101,6 +101,8 @@ struct CheckedBlock {
     aggregated: bool,
     /// Whether it is `SELECT DISTINCT` (SQN-5.4).
     distinct: bool,
+    /// The window functions of its `SELECT` items (SQN-6).
+    windows: Vec<QueryWindow>,
     /// The comparison keys of the items `GROUP BY` lists, and the qualifiers keys remove.
     grouped: nesting::GroupedKeys,
 }
@@ -128,10 +130,8 @@ fn checked_tree(
     let grouping = block_grouping(sql, &written.grouping, &items, &key, aggregated)?;
     let calls = grouping_calls_of_items(sql, tokens, &items, &key)?;
     let grouped = nesting::GroupedKeys::of(&items, qualifiers.clone());
-    let having = written
-        .having
-        .map(|having| nesting::having_filter(sql, &having, &grouped, context.subqueries))
-        .transpose()?;
+    let shape = (aggregated, joined.is_some());
+    let (having, windows) = having_and_windows(sql, &mut written, &grouped, shape, context)?;
     let block = nesting::OrderedBlock::new(aggregated, joined.is_some(), written.distinct);
     let ordering = nesting::ordering(sql, &written.order, &items, &key, block)?;
     let limit = checked_limit(
@@ -162,8 +162,32 @@ fn checked_tree(
         correlations,
         aggregated,
         distinct: written.distinct,
+        windows,
         grouped,
     })
+}
+
+/// The `HAVING` condition of `written` (SQN-4.3) and its window functions (SQN-6.2), both
+/// taken from it, in a block that is aggregated and has a join as `(aggregated, joined)` say.
+fn having_and_windows(
+    sql: &str,
+    written: &mut WrittenQuery,
+    grouped: &nesting::GroupedKeys,
+    (aggregated, joined): (bool, bool),
+    context: &BlockContext<'_>,
+) -> Result<(Option<QueryFilter>, Vec<QueryWindow>), Failure> {
+    let scope = nesting::WindowScope {
+        grouped: aggregated.then_some(grouped),
+        joined,
+        subqueries: context.subqueries,
+    };
+    let having = written
+        .having
+        .take()
+        .map(|having| nesting::having_filter(sql, &having, grouped, scope.subqueries))
+        .transpose()?;
+    let windows = nesting::checked_windows(sql, std::mem::take(&mut written.windows), &scope)?;
+    Ok((having, windows))
 }
 
 /// The grouping sets of the tree of an aggregated block, `GROUP BY` checked against `items`
@@ -192,7 +216,8 @@ fn block_items(
 ) -> Result<(Vec<CheckedItem>, bool), Failure> {
     let aggregated = written.grouping != Grouping::None
         || written.having.is_some()
-        || written.items.iter().any(nesting::has_metric_aggregate);
+        || written.items.iter().any(nesting::has_metric_aggregate)
+        || nesting::windows_aggregate(&written.windows);
     let items = checked_items(
         sql,
         std::mem::take(&mut written.items),

@@ -22,9 +22,10 @@ pub(super) fn placeholder_qualifier(sql: &str, tokens: &[Token]) -> String {
 }
 
 /// The text of `query`, whose text ends at byte `end`, with every other character of `sql`
-/// blank and each nested query replaced by its placeholder: `"q"` for a derived table, `"q"."n"`
-/// for the n-th scalar subquery, from 1. `None` when a placeholder is longer than its nested
-/// query.
+/// blank, each nested query replaced by its placeholder: `"q"` for a derived table, `"q"."n"`
+/// for the n-th scalar subquery, from 1; and each window function of a `SELECT` item by
+/// `"q"."wn"` for the n-th, from 1 (SQN-6.1). `None` when a placeholder is longer than what it
+/// replaces.
 pub(super) fn masked(
     sql: &str,
     tokens: &[Token],
@@ -45,28 +46,55 @@ pub(super) fn masked(
         .clamp(first, end);
     let mut text = blank(sql.get(..first)?);
     let mut copied = first;
-    let mut scalars = 0_usize;
-    for nested in &query.nested {
-        let (Some(open), Some(close)) = (tokens.get(nested.open), tokens.get(nested.close)) else {
-            continue;
-        };
-        if open.start < copied || close.end > last {
+    for (start, stop, placeholder) in replacements(tokens, query, qualifier) {
+        if start < copied || stop > last {
             continue;
         }
-        text.push_str(sql.get(copied..open.start)?);
-        let placeholder = match nested.kind {
-            NestedKind::Derived => format!("\"{qualifier}\""),
-            NestedKind::Scalar(_) => {
-                scalars += 1;
-                format!("\"{qualifier}\".\"{scalars}\"")
-            }
-        };
-        text.push_str(&replaced(sql.get(open.start..close.end)?, &placeholder)?);
-        copied = close.end;
+        text.push_str(sql.get(copied..start)?);
+        text.push_str(&replaced(sql.get(start..stop)?, &placeholder)?);
+        copied = stop;
     }
     text.push_str(sql.get(copied..last)?);
     text.push_str(&blank(sql.get(last..)?));
     Some(text)
+}
+
+/// The byte ranges of `query` that placeholders replace, each with its placeholder, in text
+/// order: its nested queries and its window functions.
+fn replacements(
+    tokens: &[Token],
+    query: &QueryText,
+    qualifier: &str,
+) -> Vec<(usize, usize, String)> {
+    let mut scalars = 0_usize;
+    let mut found: Vec<(usize, usize, String)> = query
+        .nested
+        .iter()
+        .filter_map(|nested| {
+            let (open, close) = (tokens.get(nested.open)?, tokens.get(nested.close)?);
+            let placeholder = match nested.kind {
+                NestedKind::Derived => format!("\"{qualifier}\""),
+                NestedKind::Scalar(_) => {
+                    scalars += 1;
+                    format!("\"{qualifier}\".\"{scalars}\"")
+                }
+            };
+            Some((open.start, close.end, placeholder))
+        })
+        .collect();
+    found.extend(
+        query
+            .windows
+            .iter()
+            .enumerate()
+            .filter_map(|(index, window)| {
+                let (name, end) = (tokens.get(window.name)?, tokens.get(window.end)?);
+                let placeholder = format!("\"{qualifier}\".\"w{}\"", index + 1);
+                Some((name.start, end.end, placeholder))
+            }),
+    );
+    found.sort_by_key(|(start, _, _)| *start);
+    found
 }
 
 /// The text of the block that returns the result of `query`, a set operation whose text ends

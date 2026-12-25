@@ -173,7 +173,31 @@ impl<'input> StepWriter<'input> {
             Operation::Concatenate { inputs } => {
                 Ok((self.concatenate(node, inputs)?, "concatenate"))
             }
+            Operation::Distinct { .. }
+            | Operation::WindowFunctions { .. }
+            | Operation::SetOperation { .. } => self.block_step(node),
+            Operation::Lookup { .. } => Ok((self.lookup_node(node)?, "lookup")),
+            Operation::ToDate { .. } => Ok((self.repeat_to_date(node)?, "todate")),
+            Operation::Window { .. } => Ok((self.repeat_window(node)?, "window")),
+            Operation::Population { .. } => Ok((self.population(node)?, "population")),
+            Operation::Periods { .. } => Ok((self.periods(node)?, "periods")),
+            Operation::Snapshot { .. } => Ok((self.snapshot(node)?, "snapshot")),
+            _ => self.check_step(node),
+        }
+    }
+
+    /// The step of a node only a SQL-form block plans: `Distinct`, `WindowFunctions` or
+    /// `SetOperation` (SQN-5, SQN-6).
+    fn block_step(
+        &mut self,
+        node: &'input PlanNode,
+    ) -> Result<(SelectBody, &'static str), GenerateError> {
+        match node.operation() {
             Operation::Distinct { input } => Ok((self.distinct(node, input)?, "distinct")),
+            Operation::WindowFunctions { input, functions } => Ok((
+                self.window_functions(node, input, functions)?,
+                "windowfunctions",
+            )),
             Operation::SetOperation {
                 kind,
                 all,
@@ -183,13 +207,7 @@ impl<'input> StepWriter<'input> {
                 self.set_operation(node, *kind, *all, left, right)?,
                 "setoperation",
             )),
-            Operation::Lookup { .. } => Ok((self.lookup_node(node)?, "lookup")),
-            Operation::ToDate { .. } => Ok((self.repeat_to_date(node)?, "todate")),
-            Operation::Window { .. } => Ok((self.repeat_window(node)?, "window")),
-            Operation::Population { .. } => Ok((self.population(node)?, "population")),
-            Operation::Periods { .. } => Ok((self.periods(node)?, "periods")),
-            Operation::Snapshot { .. } => Ok((self.snapshot(node)?, "snapshot")),
-            _ => self.check_step(node),
+            _ => Err(error(InvariantViolation::NodeOutsideSlice, node)),
         }
     }
 

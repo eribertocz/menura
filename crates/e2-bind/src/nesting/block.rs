@@ -100,6 +100,7 @@ impl Block {
                 hidden_dimensions: Vec::new(),
                 unaggregated: true,
                 distinct: false,
+                windows: Vec::new(),
             })
         });
         let parts = QueryTreeParts {

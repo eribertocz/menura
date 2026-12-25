@@ -3,7 +3,10 @@
 //! combined by the `CASE` rule of E0F-5a.
 
 use menura_contracts::types::common::LogicalType;
-use menura_expressions::typing::{ExpressionType, case_type, describe};
+use menura_expressions::typing::{
+    Aggregates, ExpressionType, Stop, Typed, TypingScope, describe, type_expression,
+};
+use menura_model::expression::{Expression, Identifier, Reference, ScalarFunction};
 use menura_representations::logical_plan::SetOperator;
 use menura_representations::origin::QueryLocation;
 
@@ -41,7 +44,7 @@ pub fn set_operation_types(
         let combined = if left_type == right_type {
             Some((*left_type).clone())
         } else if is_numeric(left_type) && is_numeric(right_type) {
-            case_type(&[left_type, right_type])
+            case_type(left_type, right_type)
         } else {
             None
         };
@@ -74,4 +77,34 @@ fn is_numeric(logical: &LogicalType) -> bool {
         logical,
         LogicalType::Integer { .. } | LogicalType::Decimal { .. } | LogicalType::Float { .. }
     )
+}
+
+/// The type the `CASE` rule (E0F-5a) gives to a value of type `left` and one of type `right`:
+/// the type of `COALESCE` over them, which E0F types by that rule; `None` when there is none.
+fn case_type(left: &LogicalType, right: &LogicalType) -> Option<LogicalType> {
+    let reference = |name: &str| {
+        Some(Expression::Reference(Reference {
+            qualifier: None,
+            name: Identifier::delimited(name)?,
+        }))
+    };
+    let call = Expression::Function {
+        function: ScalarFunction::Coalesce,
+        arguments: vec![reference("left")?, reference("right")?],
+    };
+    let resolve = |reference: &Reference| {
+        let logical = match reference.name.text() {
+            "left" => left,
+            _ => right,
+        };
+        Ok::<Typed, Stop>(Typed {
+            value_type: ExpressionType::Value(logical.clone()),
+            nullable: true,
+        })
+    };
+    let scope = TypingScope::new(&resolve, Aggregates::NotAllowed);
+    match type_expression(&call, &scope).ok()?.value_type {
+        ExpressionType::Value(logical) => Some(logical),
+        ExpressionType::Null => None,
+    }
 }

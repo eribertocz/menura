@@ -36,6 +36,9 @@ pub(super) struct CompiledBlock {
     /// For a set operation, its operands, whose columns at each position its column reads
     /// (SQN-7.5); empty for a block.
     pub(super) operands: Vec<CompiledBlock>,
+    /// For the relation of a block's window functions, the positions of the columns each
+    /// window column reads, after the columns of its bound query (SQN-6.6); empty otherwise.
+    pub(super) windows: Vec<Vec<usize>>,
 }
 
 /// A nested query a block reads through a virtual dataset.
@@ -97,6 +100,7 @@ pub(super) fn compile_block(
         bound: visible_bound(&bound, block.visible),
         reads: block_reads(&block.relations, reads),
         operands: Vec::new(),
+        windows: Vec::new(),
     })
 }
 

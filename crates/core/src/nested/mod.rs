@@ -8,6 +8,7 @@ mod lineage;
 mod lookup_entries;
 mod set_operations;
 mod virtual_datasets;
+mod windowed;
 
 use menura_contracts::types::compiled_plan::{CompiledPlanDocument, Diagnostic};
 use menura_e2_bind::{prepare_nested, reads_ordinary_aggregates};

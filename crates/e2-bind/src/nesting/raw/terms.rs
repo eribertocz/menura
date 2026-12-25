@@ -60,7 +60,7 @@ fn aggregated_expressions(tree: &QueryTree) -> Vec<Expression> {
 }
 
 /// The expression of `metric`: its inline expression, or `AGG(…)` of the metric it names.
-pub(super) fn metric_expression(metric: &QueryMetric) -> Option<Expression> {
+pub(in crate::nesting) fn metric_expression(metric: &QueryMetric) -> Option<Expression> {
     match &metric.kind {
         QueryMetricKind::Inline(expression) => Some(expression.clone()),
         QueryMetricKind::Reference(reference) => {
@@ -71,7 +71,7 @@ pub(super) fn metric_expression(metric: &QueryMetric) -> Option<Expression> {
 }
 
 /// The expression of the `GROUP BY` entry `dimension`.
-pub(super) fn key_expression(dimension: &QueryDimension) -> Option<Expression> {
+pub(in crate::nesting) fn key_expression(dimension: &QueryDimension) -> Option<Expression> {
     match &dimension.kind {
         QueryDimensionKind::Field { reference } => {
             expression_reference(reference).map(Expression::Reference)
@@ -82,7 +82,7 @@ pub(super) fn key_expression(dimension: &QueryDimension) -> Option<Expression> {
 
 /// Whether `left` and `right` are the same expression once regular identifiers are mapped to
 /// upper case (E0D-1.1).
-pub(super) fn same(left: &Expression, right: &Expression) -> bool {
+pub(in crate::nesting) fn same(left: &Expression, right: &Expression) -> bool {
     normalized(left) == normalized(right)
 }
 
@@ -106,7 +106,10 @@ fn normalized(expression: &Expression) -> Expression {
 
 /// `expression` with each subexpression that is one of the `terms` replaced by its
 /// replacement, outermost first.
-pub(super) fn replaced(expression: &Expression, terms: &[(Expression, Expression)]) -> Expression {
+pub(in crate::nesting) fn replaced(
+    expression: &Expression,
+    terms: &[(Expression, Expression)],
+) -> Expression {
     let mut expression = expression.clone();
     for_each_node_mut(&mut expression, &mut |node| match terms
         .iter()
@@ -123,7 +126,7 @@ pub(super) fn replaced(expression: &Expression, terms: &[(Expression, Expression
 
 /// The reference to the column `name` of the relation exposed as `alias`, as its field is
 /// named (E0D-1.1).
-pub(super) fn column(alias: &Identifier, name: &str) -> Option<Reference> {
+pub(in crate::nesting) fn column(alias: &Identifier, name: &str) -> Option<Reference> {
     Some(Reference {
         qualifier: Some(alias.clone()),
         name: Identifier::delimited(&normalize_unquoted_identifier(name))?,
@@ -131,7 +134,7 @@ pub(super) fn column(alias: &Identifier, name: &str) -> Option<Reference> {
 }
 
 /// The kind of the value column that evaluates `expression`.
-pub(super) fn value_kind(expression: &Expression) -> QueryDimensionKind {
+pub(in crate::nesting) fn value_kind(expression: &Expression) -> QueryDimensionKind {
     match expression {
         Expression::Reference(reference) => match query_reference(reference) {
             Some(reference) => QueryDimensionKind::Field { reference },
@@ -142,7 +145,7 @@ pub(super) fn value_kind(expression: &Expression) -> QueryDimensionKind {
 }
 
 /// Whether `expression` reads a field or a value column.
-pub(super) fn reads_input(expression: &Expression) -> bool {
+pub(in crate::nesting) fn reads_input(expression: &Expression) -> bool {
     nodes(expression)
         .iter()
         .any(|node| matches!(node, Expression::Reference(_)))

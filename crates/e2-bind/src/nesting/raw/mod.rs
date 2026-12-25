@@ -12,7 +12,7 @@
 //! FROM`, or crossed without `GROUP BY` (SQN-4.5 step 1).
 
 mod join;
-mod terms;
+pub(super) mod terms;
 
 use menura_model::expression::{Expression, Identifier};
 use menura_representations::columns::OutputColumn;
@@ -64,25 +64,28 @@ pub fn reads_ordinary_aggregates(tree: &QueryTree) -> bool {
 
 /// The alias of a relation that the compiler adds to the block of `tree`: the qualifier of
 /// its scalar subqueries, which no relation of the statement writes, followed by `role`.
-fn added_alias(tree: &QueryTree, role: &str) -> Option<Identifier> {
+pub(super) fn added_alias(tree: &QueryTree, role: &str) -> Option<Identifier> {
     let qualifier = tree
         .nesting()
         .map_or("$", |nesting| nesting.subquery_qualifier.as_str());
     Identifier::delimited(&format!("{qualifier}{role}"))
 }
 
-/// Whether `alias` is the exposed name of a relation the compiler added to a block of
-/// ordinary aggregates.
-pub(super) fn is_added(alias: &Identifier, qualifier: &str) -> bool {
-    alias.is_delimited()
-        && alias
-            .text()
-            .strip_prefix(qualifier)
-            .is_some_and(|role| ROLES.contains(&role))
+/// The role of the relation exposed as `alias` when the compiler added it to a block with
+/// ordinary aggregates or window functions; `None` for a relation as written.
+pub(super) fn added_role<'alias>(
+    alias: &'alias Identifier,
+    qualifier: &str,
+) -> Option<&'alias str> {
+    let role = alias.text().strip_prefix(qualifier)?;
+    (alias.is_delimited() && (ROLES.contains(&role) || role == WINDOWS)).then_some(role)
 }
 
 /// The roles of the relations the compiler adds.
 const ROLES: [&str; 3] = ["values", "aggregates", "raw"];
+
+/// The role of the relation the compiler adds to compute the window functions of a block.
+pub(super) const WINDOWS: &str = "windows";
 
 /// The output name of the `GROUP BY` entry `number`, from 1, in an added relation.
 fn key_name(number: usize) -> String {
@@ -247,7 +250,7 @@ fn value_tree(tree: &QueryTree, relation: QueryRelation, values: Vec<QueryDimens
 }
 
 /// A nesting of the block of `tree` with nothing in it but its qualifier.
-fn empty_nesting(tree: &QueryTree) -> QueryNesting {
+pub(super) fn empty_nesting(tree: &QueryTree) -> QueryNesting {
     QueryNesting {
         ctes: Vec::new(),
         relations: Vec::new(),
@@ -261,12 +264,13 @@ fn empty_nesting(tree: &QueryTree) -> QueryNesting {
         hidden_dimensions: Vec::new(),
         unaggregated: false,
         distinct: false,
+        windows: Vec::new(),
     }
 }
 
 /// The relation, exposed as `alias`, that stands for a query the compiler adds in place of
 /// `relation`, the first relation of the block.
-fn added_relation(relation: &QueryRelation, alias: &Identifier) -> QueryRelation {
+pub(super) fn added_relation(relation: &QueryRelation, alias: &Identifier) -> QueryRelation {
     QueryRelation {
         model: relation.model.clone(),
         dataset: alias.clone(),

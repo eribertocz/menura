@@ -7,11 +7,13 @@ use menura_representations::logical_plan::PlanNode;
 use menura_security::AdmittedSecurityContext;
 
 use super::blocks::{CompiledBlock, compile_block};
+use super::windowed::windowed;
 use crate::compile::Trace;
 use crate::handle::Handle;
 use crate::stop::{Stop, bind_stop, plan_stop};
 
 /// Compiles the nested query of `relation`, whose subjects have the prefix `path`: its block,
+/// followed by its window functions for the relation of a block's window functions (SQN-6.6),
 /// or, for a set operation, each of its operands and then their combination.
 ///
 /// # Errors
@@ -26,8 +28,10 @@ pub(super) fn compile_relation(
     trace: &mut Trace,
 ) -> Result<CompiledBlock, Stop> {
     let left = compile_block(handle, &relation.block, path, context, trace)?;
-    let VirtualKind::SetOperation(operation) = &relation.kind else {
-        return Ok(left);
+    let operation = match &relation.kind {
+        VirtualKind::SetOperation(operation) => operation,
+        VirtualKind::Windows(windows) => return windowed(relation, windows, left),
+        _ => return Ok(left),
     };
     let right = compile_block(handle, &operation.right, path, context, trace)?;
     let types = set_operation_types(
@@ -54,6 +58,7 @@ pub(super) fn compile_relation(
         bound: left.bound.clone(),
         reads: Vec::new(),
         operands: vec![left, right],
+        windows: Vec::new(),
     })
 }
 

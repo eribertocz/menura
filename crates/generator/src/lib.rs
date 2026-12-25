@@ -62,6 +62,7 @@ mod typed_columns;
 mod values;
 pub mod walk;
 mod window;
+mod window_functions;
 
 pub use additivity_error::AdditivityCondition;
 pub use attribute_types::attribute_logical_type;

@@ -23,6 +23,8 @@ pub(in crate::sql) struct WrittenQuery {
     pub(in crate::sql) having: Option<SqlExpression>,
     pub(in crate::sql) order: Vec<OrderEntry>,
     pub(in crate::sql) limit: Option<Range<usize>>,
+    /// The window functions of its `SELECT` items, in text order (SQN-6.1).
+    pub(in crate::sql) windows: Vec<super::nesting::SqlWindow>,
 }
 
 /// One block after the first pass (E1-4.11 step 1): the text the block parser reads, its tokens
@@ -129,6 +131,7 @@ fn written_query(
             having: read.having,
             order: read.order,
             limit: read.limit,
+            windows: Vec::new(),
         }),
         _ => Err(unparsable(sql, end, "expected SELECT and FROM")),
     }

@@ -18,6 +18,7 @@ use menura_representations::bound_query::{
     BoundDimensionKind, BoundMetric, BoundMetricKind, BoundQuery, MetricPath,
 };
 use menura_representations::columns::OutputColumn;
+use menura_representations::logical_plan::Operation;
 
 use super::blocks::{BlockRead, CompiledBlock};
 use crate::compile::InternalError;
@@ -82,8 +83,40 @@ fn block_entries(handle: &Handle, block: &CompiledBlock) -> Result<Vec<Lineage>,
         catalog_index: handle.catalog_index(),
         applicable: &applicable,
     };
-    let entries = lineage(&block.optimized, &block.bound, inputs)?;
-    with_nested_inputs(handle, block, entries)
+    let plan = match block.optimized.operation() {
+        Operation::WindowFunctions { input, .. } if !block.windows.is_empty() => input,
+        _ => &block.optimized,
+    };
+    let entries = lineage(plan, &block.bound, inputs)?;
+    let mut entries = with_nested_inputs(handle, block, entries)?;
+    let windows: Vec<Lineage> = block
+        .windows
+        .iter()
+        .filter_map(|positions| window_entry(&entries, positions, handle.model()))
+        .collect();
+    entries.extend(windows);
+    Ok(entries)
+}
+
+/// The lineage of a window column that reads the columns at `positions` of `entries`: their
+/// inputs merged (SQN-6.6). `None` when `entries` is empty.
+fn window_entry(
+    entries: &[Lineage],
+    positions: &[usize],
+    model: &InternalModel,
+) -> Option<Lineage> {
+    let mut entry = entries.first()?.clone();
+    entry.model_inputs.clear();
+    entry.physical_inputs.clear();
+    entry.security_policies.clear();
+    entry.summary = None;
+    for added in positions
+        .iter()
+        .filter_map(|position| entries.get(*position))
+    {
+        merge(&mut entry, added, model);
+    }
+    Some(entry)
 }
 
 /// The datasets the `WHERE` of `bound` reads.

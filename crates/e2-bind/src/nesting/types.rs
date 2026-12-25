@@ -2,11 +2,12 @@
 //! relations they read (SQN-3, SQN-4.6, SQN-4.8, SQN-5).
 
 use menura_contracts::normalize_unquoted_identifier;
+use menura_contracts::types::query::{Direction, NullsOrder};
 use menura_model::explanation::ExplanationEntry;
 use menura_model::expression::Expression;
 use menura_model::internal_model::NormalizedName;
 use menura_representations::columns::OutputColumn;
-use menura_representations::logical_plan::SetOperator;
+use menura_representations::logical_plan::{SetOperator, WindowFrame, WindowFunction};
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{QueryLimit, QueryTree};
 
@@ -82,7 +83,20 @@ impl VirtualRelation {
                 };
                 NormalizedName::new(&normalize_unquoted_identifier(name.as_str()))
             })
+            .chain(self.window_fields())
             .collect()
+    }
+
+    /// The names of the fields of its window functions (SQN-6.6); none for a relation of
+    /// another kind.
+    fn window_fields(&self) -> Vec<NormalizedName> {
+        match &self.kind {
+            VirtualKind::Windows(windows) => windows
+                .iter()
+                .map(|window| NormalizedName::new(&window.field))
+                .collect(),
+            _ => Vec::new(),
+        }
     }
 }
 
@@ -107,6 +121,39 @@ pub enum VirtualKind {
     /// A query the compiler adds to plan the ordinary aggregates of a block (SQN-4.5): its
     /// subjects are those of the block.
     Values,
+    /// The block without its window functions, which the compiler adds to compute them
+    /// (SQN-6.6): its subjects are those of the block, and its dataset has a field for each
+    /// window function, after the columns of its query.
+    Windows(Vec<VirtualWindow>),
+}
+
+/// A window function computed over the rows of a virtual relation (SQN-6.6).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VirtualWindow {
+    /// The name of the field it adds, as a model normalizes it.
+    pub field: String,
+    /// The function.
+    pub function: WindowFunction,
+    /// Its arguments, in order.
+    pub arguments: Vec<VirtualWindowArgument>,
+    /// The fields of its `PARTITION BY`, in order.
+    pub partition: Vec<String>,
+    /// The fields of its `ORDER BY`, in order, each with its direction and the placement of
+    /// NULLs (SQN-6.4).
+    pub order: Vec<(String, Direction, NullsOrder)>,
+    /// Its frame; `None` for the default of standard SQL (SQN-6.3).
+    pub frame: Option<WindowFrame>,
+    /// Where its function name is written.
+    pub origin: QueryLocation,
+}
+
+/// An argument of a window function over a virtual relation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VirtualWindowArgument {
+    /// A field of the relation.
+    Field(String),
+    /// An expression that reads nothing, such as a literal.
+    Constant(Expression),
 }
 
 /// The operator and the right operand of a set operation read as a virtual relation.
@@ -130,7 +177,7 @@ impl VirtualKind {
             Self::Cte(name) => format!("cte:{name}/"),
             Self::Derived(alias) => format!("derived:{alias}/"),
             Self::Subquery { number, .. } => format!("subquery:{number}/"),
-            Self::SetOperation(_) | Self::Values => String::new(),
+            Self::SetOperation(_) | Self::Values | Self::Windows(_) => String::new(),
         }
     }
 }

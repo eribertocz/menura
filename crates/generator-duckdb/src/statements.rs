@@ -5,6 +5,7 @@ use menura_contracts::types::common::LogicalType;
 use menura_contracts::types::query::RankMethod;
 use menura_generator::{DialectStatements, GenerateError};
 use menura_model::internal_model::NormalizedName;
+use menura_representations::logical_plan::WindowFunction;
 
 use crate::dialect::DuckDb;
 use crate::types::physical_type;
@@ -55,6 +56,10 @@ impl DialectStatements for DuckDb {
             RankMethod::Rank => "RANK()",
             RankMethod::DenseRank => "DENSE_RANK()",
         }
+    }
+
+    fn window_call(&self, function: WindowFunction, arguments: &[String]) -> String {
+        window_call(function, arguments)
     }
 
     fn rank_cast(&self, value: &str, logical_type: &LogicalType) -> Option<String> {
@@ -108,6 +113,39 @@ impl DialectStatements for DuckDb {
     fn casts_union_branches(&self) -> bool {
         false
     }
+}
+
+/// The call of `function` with `arguments`, written as standard SQL writes it (SQN-6.1).
+fn window_call(function: WindowFunction, arguments: &[String]) -> String {
+    let joined = arguments.join(", ");
+    match function {
+        WindowFunction::RowNumber => "ROW_NUMBER()".to_owned(),
+        WindowFunction::Rank => "RANK()".to_owned(),
+        WindowFunction::DenseRank => "DENSE_RANK()".to_owned(),
+        WindowFunction::Ntile(buckets) => format!("NTILE({buckets})"),
+        WindowFunction::PercentRank => "PERCENT_RANK()".to_owned(),
+        WindowFunction::CumeDist => "CUME_DIST()".to_owned(),
+        WindowFunction::Lag(offset) => offset_call("LAG", offset, arguments),
+        WindowFunction::Lead(offset) => offset_call("LEAD", offset, arguments),
+        WindowFunction::FirstValue => format!("FIRST_VALUE({joined})"),
+        WindowFunction::LastValue => format!("LAST_VALUE({joined})"),
+        WindowFunction::NthValue(position) => format!("NTH_VALUE({joined}, {position})"),
+        WindowFunction::Sum => format!("SUM({joined})"),
+        WindowFunction::Count => format!("COUNT({joined})"),
+        WindowFunction::CountRows => "COUNT(*)".to_owned(),
+        WindowFunction::Avg => format!("AVG({joined})"),
+        WindowFunction::Min => format!("MIN({joined})"),
+        WindowFunction::Max => format!("MAX({joined})"),
+    }
+}
+
+/// `LAG` or `LEAD`, named `name`, of the first of `arguments` by `offset`, with the second of
+/// `arguments` as its default when there is one.
+fn offset_call(name: &str, offset: u32, arguments: &[String]) -> String {
+    let mut parts: Vec<String> = arguments.iter().take(1).cloned().collect();
+    parts.push(offset.to_string());
+    parts.extend(arguments.iter().skip(1).cloned());
+    format!("{name}({})", parts.join(", "))
 }
 
 #[cfg(test)]

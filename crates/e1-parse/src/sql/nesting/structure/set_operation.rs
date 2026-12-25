@@ -69,6 +69,7 @@ impl StructureReader<'_> {
             tokens: range,
             nested: Vec::new(),
             operation,
+            windows: Vec::new(),
         })
     }
 
@@ -200,6 +201,7 @@ fn combined(left: Term, operator: &WrittenOperator, right: Term) -> Term {
         text: QueryText {
             tokens: span.clone(),
             nested: Vec::new(),
+            windows: Vec::new(),
             operation: Some(Box::new(SetOperationText {
                 operator: operator.operator,
                 all: operator.all,

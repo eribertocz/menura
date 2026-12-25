@@ -13,9 +13,11 @@ use crate::sql::relation::identifier;
 
 mod nested_checks;
 mod set_operation;
+mod windows;
 mod words;
 
 pub(super) use set_operation::SetOperationText;
+pub(super) use windows::WindowText;
 use words::{AGGREGATES, RELATION_ENDS};
 
 /// The text of one query: its tokens and its nested queries.
@@ -27,6 +29,8 @@ pub(super) struct QueryText {
     pub(super) nested: Vec<NestedText>,
     /// Its set operation, when it is one (SQN-5.1): its operands hold its nested queries.
     pub(super) operation: Option<Box<SetOperationText>>,
+    /// The window functions of its `SELECT` items, in text order (SQN-6.1).
+    pub(super) windows: Vec<WindowText>,
 }
 
 /// A nested query of a query: where its parentheses are, what it is, and its own text.
@@ -289,9 +293,12 @@ impl StructureReader<'_> {
             return operation;
         }
         let mut nested = Vec::new();
+        let mut windows = Vec::new();
         let mut clause = Clause::Select;
-        // The word before each open parenthesis of the query, innermost last.
+        // The word before each open parenthesis of the query, innermost last, and where it is.
         let mut enclosing: Vec<Option<usize>> = Vec::new();
+        let mut opens: Vec<usize> = Vec::new();
+        let mut closed = None;
         let mut index = range.start;
         while index < range.end {
             let Some(token) = self.token(index) else {
@@ -307,16 +314,18 @@ impl StructureReader<'_> {
                     index = close + 1;
                     continue;
                 }
-                if self.is_word(index + 1, "WITH") {
-                    self.failures.push(outside_subset(
-                        self.sql,
-                        self.offset(index + 1),
-                        "a WITH clause anywhere but at the start of the query",
-                    ));
-                }
+                self.check_inner_with(index);
                 enclosing.push(index.checked_sub(1));
+                opens.push(index);
             } else if token.is_symbol(')') {
                 enclosing.pop();
+                closed = opens.pop().map(|open| (open, index));
+            } else if token.is_keyword(self.sql, "OVER")
+                && let Some(end) =
+                    self.window_at(index, closed, clause, (&enclosing, &nested), &mut windows)
+            {
+                index = end + 1;
+                continue;
             } else if enclosing.is_empty() {
                 clause = self.clause_at(index, clause);
             }
@@ -326,6 +335,18 @@ impl StructureReader<'_> {
             tokens: range,
             nested,
             operation: None,
+            windows,
+        }
+    }
+
+    /// Records `WITH` after the `(` at `index`, anywhere but at the start of the query.
+    fn check_inner_with(&mut self, index: usize) {
+        if self.is_word(index + 1, "WITH") {
+            self.failures.push(outside_subset(
+                self.sql,
+                self.offset(index + 1),
+                "a WITH clause anywhere but at the start of the query",
+            ));
         }
     }
 

@@ -15,9 +15,13 @@ mod star;
 mod structure;
 mod terms;
 mod walk;
+mod window_checks;
+mod windows;
 
 pub(super) use block::{GroupedKeys, check_scalar_items, has_metric_aggregate, where_filter};
 pub(super) use terms::{OrderedBlock, having_filter, ordering};
+pub(super) use window_checks::{WindowScope, checked_windows, windows_aggregate};
+pub(super) use windows::SqlWindow;
 
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
@@ -154,6 +158,8 @@ impl<'text> Reader<'text> {
         let nested: Vec<ReadQuery<'text>> = nested.into_iter().collect::<Option<_>>()?;
         let (relations, exposed) = self.relations(&block, query, &nested, scope);
         let mut block = block;
+        block.written.windows =
+            self.windows(query, query_end, !block.written.from.joins.is_empty())?;
         block.written.items = expanded(std::mem::take(&mut block.written.items), &exposed);
         Some(ReadQuery {
             text: query,
@@ -163,6 +169,20 @@ impl<'text> Reader<'text> {
             nested,
             operands: None,
         })
+    }
+
+    /// The window functions of `query`, whose text ends at byte `query_end`, read in text
+    /// order, in a query with a join when `joined`. `None`, with its failure recorded, when
+    /// one does not read.
+    fn windows(
+        &mut self,
+        query: &QueryText,
+        query_end: usize,
+        joined: bool,
+    ) -> Option<Vec<SqlWindow>> {
+        windows::read_windows(self.sql, self.tokens, &query.windows, (query_end, joined))
+            .map_err(|failure| self.failures.push(failure))
+            .ok()
     }
 
     /// The first passes of the operands of `operation`, the set operation of `query`, then of
