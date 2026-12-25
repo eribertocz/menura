@@ -1,0 +1,20 @@
+id: sqg-wt-metric-in-set-001
+rules: [SQG-9.2]
+asserts:
+  SQG-9.2: {checks: [error, location], note: "a set name that matches a metric output is EQRY-10: a set lists dimensions only"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region", "sales"]], "output": "g"}}}]
+expect:
+  outcome: "error"
+  error: "EQRY-10"
+  location:
+    document: "query"
+    pointer: "/query/nonportable_extensions/0/data/grouping_sets/sets/0/1"

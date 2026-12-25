@@ -1,0 +1,21 @@
+id: sqg-wt-empty-set-001
+rules: [SQG-9.1, SQG-9.5]
+asserts:
+  SQG-9.1: {checks: [rows], note: "the empty set is the grand total: one row with region NULL"}
+  SQG-9.5: {checks: [rows], note: "the query filter applies to every set, so the total excludes the orders of amount 7 or less"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region"], []], "output": "level"}, "order_by": [{"output": "level", "direction": "asc", "nulls": "last"}, {"output": "region", "direction": "asc", "nulls": "last"}]}}]
+    filters: ["orders.amount > 7"]
+expect:
+  outcome: "plan"
+  sql_clickhouse: "sqg-wt-empty-set-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-wt-empty-set-001.csv"

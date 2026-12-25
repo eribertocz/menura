@@ -1,7 +1,8 @@
 //! E3 to E5 of a bound query, with the check of E5-6.1 between E5 and E6: once for a query
 //! without grouping sets, once per grouping set for a query with them (SQG-4.2, SQG-5).
 
-use menura_e4_plan::{PlannedSet, grouping_set_query, grouping_sets_plan};
+use menura_contracts::types::compiled_plan::{Diagnostic, DiagnosticLocation, InputDocument};
+use menura_e4_plan::{PlannedSet, check_result_names, grouping_set_query, grouping_sets_plan};
 use menura_e5_optimize::{OptimizedPlan, optimize};
 use menura_model::explanation::ExplanationEntry;
 use menura_model::internal_model::InternalModel;
@@ -90,6 +91,8 @@ pub(crate) fn planned_query(
         trace.entries.extend_from_slice(optimized.explanation());
         return Ok(PlannedQuery::Single { planned, optimized });
     };
+    // Row 17a runs on the whole query: the query of a set has no grouping output (SQG-9.3).
+    check_result_names(bound).map_err(|error| plan_stop(&error))?;
     let mut plans = Vec::with_capacity(grouping.sets().len());
     for (index, set) in grouping.sets().iter().enumerate() {
         match set_plans(handle, bound, set, context) {
@@ -177,11 +180,32 @@ fn set_error(
                 Err(Stop::Error(other)) if other == diagnostic)
         });
     if !same_for_every_set && let Some(set) = sets.get(index) {
+        name_set(&mut diagnostic, grouping, set);
+    }
+    Stop::Error(diagnostic)
+}
+
+/// `diagnostic` of the query of `set` of `grouping`, its message naming the set as the query
+/// writes it: by its keys in the SQL form (SQG-4.2), or by its output names in the wide-table
+/// form, located at `grouping_sets` (SQG-9.7).
+fn name_set(diagnostic: &mut Diagnostic, grouping: &GroupingSets, set: &GroupingSet) {
+    let Some(origin) = grouping.extension_origin() else {
         diagnostic.message = format!(
             "{} (in the grouping set {} of GROUP BY)",
             diagnostic.message,
             set.written()
         );
-    }
-    Stop::Error(diagnostic)
+        return;
+    };
+    diagnostic.message = format!(
+        "{} (in the grouping set {} of `grouping_sets`)",
+        diagnostic.message,
+        set.written()
+    );
+    diagnostic.location = Some(DiagnosticLocation {
+        document: InputDocument::Query,
+        pointer: origin.pointer().to_owned(),
+        line: None,
+        column: None,
+    });
 }

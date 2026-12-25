@@ -1,0 +1,20 @@
+id: sqg-wt-limit-without-grouping-001
+rules: [SQG-9.8]
+asserts:
+  SQG-9.8: {checks: [error, location], note: "a limit whose order_by has every dimension but not the grouping output is EQRY-04"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region"], []], "output": "g"}, "order_by": [{"output": "region", "direction": "asc", "nulls": "last"}], "limit": 5}}]
+expect:
+  outcome: "error"
+  error: "EQRY-04"
+  location:
+    document: "query"
+    pointer: "/query/nonportable_extensions/0/data/limit"

@@ -1,0 +1,20 @@
+id: sqg-wt-too-many-sets-001
+rules: [SQG-9.4]
+asserts:
+  SQG-9.4: {checks: [error, location], note: "65 sets is EQRY-05, located at sets"}
+model: ctx-to-date
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.5.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["customers.region"]
+    metrics: [{"metric": "sales", "alias": "sales"}]
+    nonportable_extensions: [{"vendor_name": "MENURA", "data": {"namespace": "menura", "version": 1, "grouping_sets": {"sets": [["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"], ["region"]], "output": "g"}}}]
+expect:
+  outcome: "error"
+  error: "EQRY-05"
+  location:
+    document: "query"
+    pointer: "/query/nonportable_extensions/0/data/grouping_sets/sets"
