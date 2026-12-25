@@ -84,8 +84,13 @@ impl DialectStatements for ClickHouse {
         partition_terms(column, logical_type)
     }
 
-    fn window_call(&self, function: WindowFunction, arguments: &[String]) -> String {
-        window_call(function, arguments)
+    fn window_call(
+        &self,
+        function: WindowFunction,
+        arguments: &[String],
+        count: Option<&str>,
+    ) -> String {
+        window_call(function, arguments, count.unwrap_or_default())
     }
 
     /// `lagInFrame` and `leadInFrame` read the rows of their frame only: the whole partition
@@ -167,20 +172,20 @@ impl DialectStatements for ClickHouse {
 /// The call of `function` with `arguments` in this dialect (SQN-6.1): `first_value` and
 /// `last_value` that read NULL as a value, as standard SQL does, and `lagInFrame` and
 /// `leadInFrame` for `LAG` and `LEAD`.
-fn window_call(function: WindowFunction, arguments: &[String]) -> String {
+fn window_call(function: WindowFunction, arguments: &[String], count: &str) -> String {
     let joined = arguments.join(", ");
     match function {
         WindowFunction::RowNumber => "row_number()".to_owned(),
         WindowFunction::Rank => "rank()".to_owned(),
         WindowFunction::DenseRank => "dense_rank()".to_owned(),
-        WindowFunction::Ntile(buckets) => format!("ntile({buckets})"),
+        WindowFunction::Ntile(_) => format!("ntile({count})"),
         WindowFunction::PercentRank => "percent_rank()".to_owned(),
         WindowFunction::CumeDist => "cume_dist()".to_owned(),
-        WindowFunction::Lag(offset) => offset_call("lagInFrame", offset, arguments),
-        WindowFunction::Lead(offset) => offset_call("leadInFrame", offset, arguments),
+        WindowFunction::Lag(_) => offset_call("lagInFrame", count, arguments),
+        WindowFunction::Lead(_) => offset_call("leadInFrame", count, arguments),
         WindowFunction::FirstValue => format!("first_value_respect_nulls({joined})"),
         WindowFunction::LastValue => format!("last_value_respect_nulls({joined})"),
-        WindowFunction::NthValue(position) => format!("nth_value({joined}, {position})"),
+        WindowFunction::NthValue(_) => format!("nth_value({joined}, {count})"),
         WindowFunction::Sum => format!("sum({joined})"),
         WindowFunction::Count => format!("count({joined})"),
         WindowFunction::CountRows => "count()".to_owned(),
@@ -192,9 +197,9 @@ fn window_call(function: WindowFunction, arguments: &[String]) -> String {
 
 /// `lagInFrame` or `leadInFrame`, named `name`, of the first of `arguments` by `offset`, with
 /// the second of `arguments` as its default when there is one.
-fn offset_call(name: &str, offset: u32, arguments: &[String]) -> String {
+fn offset_call(name: &str, offset: &str, arguments: &[String]) -> String {
     let mut parts: Vec<String> = arguments.iter().take(1).cloned().collect();
-    parts.push(offset.to_string());
+    parts.push(offset.to_owned());
     parts.extend(arguments.iter().skip(1).cloned());
     format!("{name}({})", parts.join(", "))
 }

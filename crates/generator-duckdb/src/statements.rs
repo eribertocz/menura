@@ -58,8 +58,13 @@ impl DialectStatements for DuckDb {
         }
     }
 
-    fn window_call(&self, function: WindowFunction, arguments: &[String]) -> String {
-        window_call(function, arguments)
+    fn window_call(
+        &self,
+        function: WindowFunction,
+        arguments: &[String],
+        count: Option<&str>,
+    ) -> String {
+        window_call(function, arguments, count.unwrap_or_default())
     }
 
     fn rank_cast(&self, value: &str, logical_type: &LogicalType) -> Option<String> {
@@ -116,20 +121,20 @@ impl DialectStatements for DuckDb {
 }
 
 /// The call of `function` with `arguments`, written as standard SQL writes it (SQN-6.1).
-fn window_call(function: WindowFunction, arguments: &[String]) -> String {
+fn window_call(function: WindowFunction, arguments: &[String], count: &str) -> String {
     let joined = arguments.join(", ");
     match function {
         WindowFunction::RowNumber => "ROW_NUMBER()".to_owned(),
         WindowFunction::Rank => "RANK()".to_owned(),
         WindowFunction::DenseRank => "DENSE_RANK()".to_owned(),
-        WindowFunction::Ntile(buckets) => format!("NTILE({buckets})"),
+        WindowFunction::Ntile(_) => format!("NTILE({count})"),
         WindowFunction::PercentRank => "PERCENT_RANK()".to_owned(),
         WindowFunction::CumeDist => "CUME_DIST()".to_owned(),
-        WindowFunction::Lag(offset) => offset_call("LAG", offset, arguments),
-        WindowFunction::Lead(offset) => offset_call("LEAD", offset, arguments),
+        WindowFunction::Lag(_) => offset_call("LAG", count, arguments),
+        WindowFunction::Lead(_) => offset_call("LEAD", count, arguments),
         WindowFunction::FirstValue => format!("FIRST_VALUE({joined})"),
         WindowFunction::LastValue => format!("LAST_VALUE({joined})"),
-        WindowFunction::NthValue(position) => format!("NTH_VALUE({joined}, {position})"),
+        WindowFunction::NthValue(_) => format!("NTH_VALUE({joined}, {count})"),
         WindowFunction::Sum => format!("SUM({joined})"),
         WindowFunction::Count => format!("COUNT({joined})"),
         WindowFunction::CountRows => "COUNT(*)".to_owned(),
@@ -141,9 +146,9 @@ fn window_call(function: WindowFunction, arguments: &[String]) -> String {
 
 /// `LAG` or `LEAD`, named `name`, of the first of `arguments` by `offset`, with the second of
 /// `arguments` as its default when there is one.
-fn offset_call(name: &str, offset: u32, arguments: &[String]) -> String {
+fn offset_call(name: &str, offset: &str, arguments: &[String]) -> String {
     let mut parts: Vec<String> = arguments.iter().take(1).cloned().collect();
-    parts.push(offset.to_string());
+    parts.push(offset.to_owned());
     parts.extend(arguments.iter().skip(1).cloned());
     format!("{name}({})", parts.join(", "))
 }
