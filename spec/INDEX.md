@@ -323,39 +323,40 @@ Find a rule ID or a section here, then open only that file at that line.
 | [architecture/README.md](architecture/README.md#L38) | 38 | section | 3.3 Contract evolution |
 | [architecture/README.md](architecture/README.md#L47) | 47 | section | 3.4 Compiled plan |
 | [architecture/README.md](architecture/README.md#L60) | 60 | section | 3.5 Public functions |
-| [architecture/README.md](architecture/README.md#L94) | 94 | rule | ARC-5.1 |
-| [architecture/README.md](architecture/README.md#L95) | 95 | rule | ARC-5.2 |
-| [architecture/README.md](architecture/README.md#L97) | 97 | rule | ARC-5.3 |
-| [architecture/README.md](architecture/README.md#L98) | 98 | rule | ARC-5.4 |
-| [architecture/README.md](architecture/README.md#L99) | 99 | rule | ARC-5.5 |
-| [architecture/README.md](architecture/README.md#L100) | 100 | rule | ARC-5.6 |
-| [architecture/README.md](architecture/README.md#L101) | 101 | rule | ARC-5.7 |
-| [architecture/README.md](architecture/README.md#L102) | 102 | rule | ARC-5.8 |
-| [architecture/README.md](architecture/README.md#L103) | 103 | rule | ARC-5.9 |
-| [architecture/README.md](architecture/README.md#L104) | 104 | rule | ARC-5.10 |
-| [architecture/README.md](architecture/README.md#L105) | 105 | rule | ARC-5.11 |
-| [architecture/README.md](architecture/README.md#L107) | 107 | section | 3.6 Delivery forms |
-| [architecture/README.md](architecture/README.md#L121) | 121 | rule | ARC-6.1 |
-| [architecture/README.md](architecture/README.md#L122) | 122 | rule | ARC-6.2 |
-| [architecture/README.md](architecture/README.md#L124) | 124 | section | 3.6.1 Python package |
-| [architecture/README.md](architecture/README.md#L126) | 126 | rule | ARC-6.3 |
-| [architecture/README.md](architecture/README.md#L127) | 127 | rule | ARC-6.4 |
-| [architecture/README.md](architecture/README.md#L128) | 128 | rule | ARC-6.5 |
-| [architecture/README.md](architecture/README.md#L129) | 129 | rule | ARC-6.5a |
-| [architecture/README.md](architecture/README.md#L131) | 131 | section | 3.6.2 MCP server |
-| [architecture/README.md](architecture/README.md#L133) | 133 | rule | ARC-6.6 |
-| [architecture/README.md](architecture/README.md#L134) | 134 | rule | ARC-6.7 |
-| [architecture/README.md](architecture/README.md#L135) | 135 | rule | ARC-6.8 |
-| [architecture/README.md](architecture/README.md#L136) | 136 | rule | ARC-6.9 |
-| [architecture/README.md](architecture/README.md#L138) | 138 | section | 3.7 Integration |
-| [architecture/README.md](architecture/README.md#L146) | 146 | section | 3.8 Boundary enforcement (from the first commit) |
-| [architecture/README.md](architecture/README.md#L153) | 153 | rule | A1 |
-| [architecture/README.md](architecture/README.md#L154) | 154 | rule | A2 |
-| [architecture/README.md](architecture/README.md#L155) | 155 | rule | A3 |
-| [architecture/README.md](architecture/README.md#L156) | 156 | rule | A4 |
-| [architecture/README.md](architecture/README.md#L157) | 157 | rule | A5 |
-| [architecture/README.md](architecture/README.md#L158) | 158 | rule | A6 |
-| [architecture/README.md](architecture/README.md#L163) | 163 | section | 3.9 Lineage and audit |
+| [architecture/README.md](architecture/README.md#L95) | 95 | rule | ARC-5.1 |
+| [architecture/README.md](architecture/README.md#L96) | 96 | rule | ARC-5.2 |
+| [architecture/README.md](architecture/README.md#L98) | 98 | rule | ARC-5.3 |
+| [architecture/README.md](architecture/README.md#L99) | 99 | rule | ARC-5.4 |
+| [architecture/README.md](architecture/README.md#L100) | 100 | rule | ARC-5.5 |
+| [architecture/README.md](architecture/README.md#L101) | 101 | rule | ARC-5.6 |
+| [architecture/README.md](architecture/README.md#L102) | 102 | rule | ARC-5.7 |
+| [architecture/README.md](architecture/README.md#L103) | 103 | rule | ARC-5.8 |
+| [architecture/README.md](architecture/README.md#L104) | 104 | rule | ARC-5.9 |
+| [architecture/README.md](architecture/README.md#L105) | 105 | rule | ARC-5.10 |
+| [architecture/README.md](architecture/README.md#L106) | 106 | rule | ARC-5.11 |
+| [architecture/README.md](architecture/README.md#L107) | 107 | rule | ARC-5.12 |
+| [architecture/README.md](architecture/README.md#L109) | 109 | section | 3.6 Delivery forms |
+| [architecture/README.md](architecture/README.md#L123) | 123 | rule | ARC-6.1 |
+| [architecture/README.md](architecture/README.md#L124) | 124 | rule | ARC-6.2 |
+| [architecture/README.md](architecture/README.md#L126) | 126 | section | 3.6.1 Python package |
+| [architecture/README.md](architecture/README.md#L128) | 128 | rule | ARC-6.3 |
+| [architecture/README.md](architecture/README.md#L129) | 129 | rule | ARC-6.4 |
+| [architecture/README.md](architecture/README.md#L130) | 130 | rule | ARC-6.5 |
+| [architecture/README.md](architecture/README.md#L131) | 131 | rule | ARC-6.5a |
+| [architecture/README.md](architecture/README.md#L133) | 133 | section | 3.6.2 MCP server |
+| [architecture/README.md](architecture/README.md#L135) | 135 | rule | ARC-6.6 |
+| [architecture/README.md](architecture/README.md#L136) | 136 | rule | ARC-6.7 |
+| [architecture/README.md](architecture/README.md#L137) | 137 | rule | ARC-6.8 |
+| [architecture/README.md](architecture/README.md#L138) | 138 | rule | ARC-6.9 |
+| [architecture/README.md](architecture/README.md#L140) | 140 | section | 3.7 Integration |
+| [architecture/README.md](architecture/README.md#L148) | 148 | section | 3.8 Boundary enforcement (from the first commit) |
+| [architecture/README.md](architecture/README.md#L155) | 155 | rule | A1 |
+| [architecture/README.md](architecture/README.md#L156) | 156 | rule | A2 |
+| [architecture/README.md](architecture/README.md#L157) | 157 | rule | A3 |
+| [architecture/README.md](architecture/README.md#L158) | 158 | rule | A4 |
+| [architecture/README.md](architecture/README.md#L159) | 159 | rule | A5 |
+| [architecture/README.md](architecture/README.md#L160) | 160 | rule | A6 |
+| [architecture/README.md](architecture/README.md#L165) | 165 | section | 3.9 Lineage and audit |
 | [architecture/platforms.md](architecture/platforms.md#L1) | 1 | section | Platforms |
 | [architecture/platforms.md](architecture/platforms.md#L7) | 7 | section | PLT-1 Supported platforms |
 | [architecture/platforms.md](architecture/platforms.md#L11) | 11 | rule | PLT-1.1 |
@@ -383,26 +384,26 @@ Find a rule ID or a section here, then open only that file at that line.
 | [audits/2026-12-14.md](audits/2026-12-14.md#L576) | 576 | section | 9. Dropped after self-attack |
 | [audits/2026-12-14.md](audits/2026-12-14.md#L588) | 588 | section | 10. Could not measure |
 | [contracts/README.md](contracts/README.md#L1) | 1 | section | Contracts |
-| [contracts/README.md](contracts/README.md#L24) | 24 | section | Public contracts |
-| [contracts/README.md](contracts/README.md#L26) | 26 | rule | CON-0.1 |
-| [contracts/README.md](contracts/README.md#L27) | 27 | rule | CON-0.2 |
-| [contracts/README.md](contracts/README.md#L28) | 28 | rule | CON-0.3 |
-| [contracts/README.md](contracts/README.md#L29) | 29 | rule | CON-0.4 |
-| [contracts/README.md](contracts/README.md#L30) | 30 | rule | CON-0.5 |
-| [contracts/README.md](contracts/README.md#L35) | 35 | section | Shared rules |
-| [contracts/README.md](contracts/README.md#L37) | 37 | rule | CON-1 |
-| [contracts/README.md](contracts/README.md#L38) | 38 | rule | CON-2 |
-| [contracts/README.md](contracts/README.md#L39) | 39 | rule | CON-3 |
-| [contracts/README.md](contracts/README.md#L40) | 40 | rule | CON-4 |
-| [contracts/README.md](contracts/README.md#L41) | 41 | rule | CON-5 |
-| [contracts/README.md](contracts/README.md#L43) | 43 | section | Evolution |
-| [contracts/README.md](contracts/README.md#L48) | 48 | rule | CON-6.1 |
-| [contracts/README.md](contracts/README.md#L49) | 49 | rule | CON-6.2 |
-| [contracts/README.md](contracts/README.md#L50) | 50 | rule | CON-6.3 |
-| [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.4 |
-| [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.5 |
-| [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.6 |
-| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.6a |
+| [contracts/README.md](contracts/README.md#L26) | 26 | section | Public contracts |
+| [contracts/README.md](contracts/README.md#L28) | 28 | rule | CON-0.1 |
+| [contracts/README.md](contracts/README.md#L29) | 29 | rule | CON-0.2 |
+| [contracts/README.md](contracts/README.md#L30) | 30 | rule | CON-0.3 |
+| [contracts/README.md](contracts/README.md#L31) | 31 | rule | CON-0.4 |
+| [contracts/README.md](contracts/README.md#L32) | 32 | rule | CON-0.5 |
+| [contracts/README.md](contracts/README.md#L37) | 37 | section | Shared rules |
+| [contracts/README.md](contracts/README.md#L39) | 39 | rule | CON-1 |
+| [contracts/README.md](contracts/README.md#L40) | 40 | rule | CON-2 |
+| [contracts/README.md](contracts/README.md#L41) | 41 | rule | CON-3 |
+| [contracts/README.md](contracts/README.md#L42) | 42 | rule | CON-4 |
+| [contracts/README.md](contracts/README.md#L43) | 43 | rule | CON-5 |
+| [contracts/README.md](contracts/README.md#L45) | 45 | section | Evolution |
+| [contracts/README.md](contracts/README.md#L50) | 50 | rule | CON-6.1 |
+| [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.2 |
+| [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.3 |
+| [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.4 |
+| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.5 |
+| [contracts/README.md](contracts/README.md#L55) | 55 | rule | CON-6.6 |
+| [contracts/README.md](contracts/README.md#L56) | 56 | rule | CON-6.6a |
 | [contracts/catalog.md](contracts/catalog.md#L1) | 1 | section | Contract: catalog |
 | [contracts/catalog.md](contracts/catalog.md#L5) | 5 | section | CAT-1 Purpose |
 | [contracts/catalog.md](contracts/catalog.md#L10) | 10 | section | CAT-2 Two documents |
@@ -472,32 +473,33 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L84) | 84 | rule | PLN-5.4 |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L89) | 89 | rule | PLN-5.4a |
 | [contracts/compiled-plan.md](contracts/compiled-plan.md#L90) | 90 | rule | PLN-5.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L94) | 94 | section | PLN-6 Audit record |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L107) | 107 | rule | PLN-6.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L108) | 108 | rule | PLN-6.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L109) | 109 | rule | PLN-6.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L110) | 110 | rule | PLN-6.3a |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L111) | 111 | rule | PLN-6.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L112) | 112 | rule | PLN-6.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L118) | 118 | rule | PLN-6.6 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L119) | 119 | rule | PLN-6.7 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L120) | 120 | rule | PLN-6.8 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L122) | 122 | section | PLN-7 Explanation |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L134) | 134 | rule | PLN-7.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L135) | 135 | rule | PLN-7.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L136) | 136 | rule | PLN-7.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L157) | 157 | rule | PLN-7.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L159) | 159 | section | PLN-8 Explain |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L161) | 161 | rule | PLN-8.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L162) | 162 | rule | PLN-8.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L163) | 163 | rule | PLN-8.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L165) | 165 | section | PLN-9 Filter terms |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L172) | 172 | rule | PLN-9.1 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L173) | 173 | rule | PLN-9.2 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L174) | 174 | rule | PLN-9.3 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L175) | 175 | rule | PLN-9.4 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L176) | 176 | rule | PLN-9.5 |
-| [contracts/compiled-plan.md](contracts/compiled-plan.md#L177) | 177 | rule | PLN-9.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L91) | 91 | rule | PLN-5.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L95) | 95 | section | PLN-6 Audit record |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L108) | 108 | rule | PLN-6.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L109) | 109 | rule | PLN-6.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L110) | 110 | rule | PLN-6.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L111) | 111 | rule | PLN-6.3a |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L112) | 112 | rule | PLN-6.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L113) | 113 | rule | PLN-6.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L119) | 119 | rule | PLN-6.6 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L120) | 120 | rule | PLN-6.7 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L121) | 121 | rule | PLN-6.8 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L123) | 123 | section | PLN-7 Explanation |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L135) | 135 | rule | PLN-7.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L136) | 136 | rule | PLN-7.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L137) | 137 | rule | PLN-7.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L158) | 158 | rule | PLN-7.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L160) | 160 | section | PLN-8 Explain |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L162) | 162 | rule | PLN-8.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L163) | 163 | rule | PLN-8.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L164) | 164 | rule | PLN-8.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L166) | 166 | section | PLN-9 Filter terms |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L173) | 173 | rule | PLN-9.1 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L174) | 174 | rule | PLN-9.2 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L175) | 175 | rule | PLN-9.3 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L176) | 176 | rule | PLN-9.4 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L177) | 177 | rule | PLN-9.5 |
+| [contracts/compiled-plan.md](contracts/compiled-plan.md#L178) | 178 | rule | PLN-9.6 |
 | [contracts/executor.md](contracts/executor.md#L1) | 1 | section | Executor: running a compiled plan |
 | [contracts/executor.md](contracts/executor.md#L12) | 12 | section | EXE-1 Engine and connection |
 | [contracts/executor.md](contracts/executor.md#L16) | 16 | rule | EXE-1.1 |
@@ -636,6 +638,36 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/model.md](contracts/model.md#L27) | 27 | rule | MDL-2.6 |
 | [contracts/model.md](contracts/model.md#L43) | 43 | section | MDL-3 Hash |
 | [contracts/model.md](contracts/model.md#L45) | 45 | rule | MDL-3.1 |
+| [contracts/permissions.md](contracts/permissions.md#L1) | 1 | section | Contract: permissions |
+| [contracts/permissions.md](contracts/permissions.md#L5) | 5 | section | PRM-1 Purpose |
+| [contracts/permissions.md](contracts/permissions.md#L16) | 16 | section | PRM-2 Document |
+| [contracts/permissions.md](contracts/permissions.md#L28) | 28 | section | PRM-3 Loading |
+| [contracts/permissions.md](contracts/permissions.md#L30) | 30 | rule | PRM-3.1 |
+| [contracts/permissions.md](contracts/permissions.md#L31) | 31 | rule | PRM-3.2 |
+| [contracts/permissions.md](contracts/permissions.md#L32) | 32 | rule | PRM-3.3 |
+| [contracts/permissions.md](contracts/permissions.md#L33) | 33 | rule | PRM-3.4 |
+| [contracts/permissions.md](contracts/permissions.md#L34) | 34 | rule | PRM-3.5 |
+| [contracts/permissions.md](contracts/permissions.md#L35) | 35 | rule | PRM-3.6 |
+| [contracts/permissions.md](contracts/permissions.md#L37) | 37 | section | PRM-4 Rules of the document |
+| [contracts/permissions.md](contracts/permissions.md#L39) | 39 | rule | PRM-4.1 |
+| [contracts/permissions.md](contracts/permissions.md#L40) | 40 | rule | PRM-4.2 |
+| [contracts/permissions.md](contracts/permissions.md#L41) | 41 | rule | PRM-4.3 |
+| [contracts/permissions.md](contracts/permissions.md#L42) | 42 | rule | PRM-4.4 |
+| [contracts/permissions.md](contracts/permissions.md#L44) | 44 | section | PRM-5 Combination by role |
+| [contracts/permissions.md](contracts/permissions.md#L48) | 48 | rule | PRM-5.1 |
+| [contracts/permissions.md](contracts/permissions.md#L49) | 49 | rule | PRM-5.2 |
+| [contracts/permissions.md](contracts/permissions.md#L54) | 54 | rule | PRM-5.3 |
+| [contracts/permissions.md](contracts/permissions.md#L55) | 55 | rule | PRM-5.4 |
+| [contracts/permissions.md](contracts/permissions.md#L56) | 56 | rule | PRM-5.5 |
+| [contracts/permissions.md](contracts/permissions.md#L57) | 57 | rule | PRM-5.6 |
+| [contracts/permissions.md](contracts/permissions.md#L58) | 58 | rule | PRM-5.7 |
+| [contracts/permissions.md](contracts/permissions.md#L60) | 60 | section | PRM-6 Moving permissions out of a model |
+| [contracts/permissions.md](contracts/permissions.md#L62) | 62 | rule | PRM-6.1 |
+| [contracts/permissions.md](contracts/permissions.md#L63) | 63 | rule | PRM-6.1a |
+| [contracts/permissions.md](contracts/permissions.md#L64) | 64 | rule | PRM-6.2 |
+| [contracts/permissions.md](contracts/permissions.md#L71) | 71 | section | PRM-7 Error codes |
+| [contracts/permissions.md](contracts/permissions.md#L87) | 87 | rule | PRM-7.1 |
+| [contracts/permissions.md](contracts/permissions.md#L89) | 89 | section | PRM-8 Cases |
 | [contracts/query.md](contracts/query.md#L1) | 1 | section | Contract: query |
 | [contracts/query.md](contracts/query.md#L5) | 5 | section | QRY-1 Purpose and Apache Ossie status |
 | [contracts/query.md](contracts/query.md#L14) | 14 | rule | QRY-1.1 |
@@ -961,17 +993,18 @@ Find a rule ID or a section here, then open only that file at that line.
 | [extensions/security.md](extensions/security.md#L56) | 56 | rule | SCY-4.1 |
 | [extensions/security.md](extensions/security.md#L57) | 57 | rule | SCY-4.2 |
 | [extensions/security.md](extensions/security.md#L58) | 58 | rule | SCY-4.3 |
-| [extensions/security.md](extensions/security.md#L60) | 60 | section | SCY-4a Confidentiality of the compiled plan |
-| [extensions/security.md](extensions/security.md#L64) | 64 | section | SCY-5 Validation |
-| [extensions/security.md](extensions/security.md#L81) | 81 | section | SCY-5.1 Validation details |
-| [extensions/security.md](extensions/security.md#L85) | 85 | rule | SCY-5.1.1 |
-| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.2 |
-| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.3 |
-| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.4 |
-| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.5 |
-| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.6 |
-| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.7 |
-| [extensions/security.md](extensions/security.md#L92) | 92 | rule | SCY-5.1.8 |
+| [extensions/security.md](extensions/security.md#L59) | 59 | rule | SCY-4.4 |
+| [extensions/security.md](extensions/security.md#L61) | 61 | section | SCY-4a Confidentiality of the compiled plan |
+| [extensions/security.md](extensions/security.md#L65) | 65 | section | SCY-5 Validation |
+| [extensions/security.md](extensions/security.md#L82) | 82 | section | SCY-5.1 Validation details |
+| [extensions/security.md](extensions/security.md#L86) | 86 | rule | SCY-5.1.1 |
+| [extensions/security.md](extensions/security.md#L87) | 87 | rule | SCY-5.1.2 |
+| [extensions/security.md](extensions/security.md#L88) | 88 | rule | SCY-5.1.3 |
+| [extensions/security.md](extensions/security.md#L89) | 89 | rule | SCY-5.1.4 |
+| [extensions/security.md](extensions/security.md#L90) | 90 | rule | SCY-5.1.5 |
+| [extensions/security.md](extensions/security.md#L91) | 91 | rule | SCY-5.1.6 |
+| [extensions/security.md](extensions/security.md#L92) | 92 | rule | SCY-5.1.7 |
+| [extensions/security.md](extensions/security.md#L93) | 93 | rule | SCY-5.1.8 |
 | [extensions/summaries.md](extensions/summaries.md#L1) | 1 | section | Extension: summaries |
 | [extensions/summaries.md](extensions/summaries.md#L5) | 5 | section | SUM-1 Principle |
 | [extensions/summaries.md](extensions/summaries.md#L11) | 11 | section | SUM-2 Declaration |
@@ -1404,31 +1437,32 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/E4-plan.md](stages/E4-plan.md#L91) | 91 | rule | E4-6.11 |
 | [stages/E4-plan.md](stages/E4-plan.md#L92) | 92 | rule | E4-6.12 |
 | [stages/E4-plan.md](stages/E4-plan.md#L93) | 93 | rule | E4-6.13 |
-| [stages/E4-plan.md](stages/E4-plan.md#L95) | 95 | section | E4-7 Additivity |
-| [stages/E4-plan.md](stages/E4-plan.md#L103) | 103 | rule | E4-7.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L104) | 104 | rule | E4-7.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L105) | 105 | rule | E4-7.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L106) | 106 | rule | E4-7.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L107) | 107 | rule | E4-7.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L108) | 108 | rule | E4-7.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L109) | 109 | rule | E4-7.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L110) | 110 | rule | E4-7.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L111) | 111 | rule | E4-7.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L113) | 113 | section | E4-8 Context modifiers |
-| [stages/E4-plan.md](stages/E4-plan.md#L121) | 121 | rule | E4-8.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-8.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-8.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L124) | 124 | rule | E4-8.4 |
-| [stages/E4-plan.md](stages/E4-plan.md#L125) | 125 | rule | E4-8.5 |
-| [stages/E4-plan.md](stages/E4-plan.md#L126) | 126 | rule | E4-8.6 |
-| [stages/E4-plan.md](stages/E4-plan.md#L127) | 127 | rule | E4-8.7 |
-| [stages/E4-plan.md](stages/E4-plan.md#L128) | 128 | rule | E4-8.8 |
-| [stages/E4-plan.md](stages/E4-plan.md#L129) | 129 | rule | E4-8.9 |
-| [stages/E4-plan.md](stages/E4-plan.md#L131) | 131 | section | E4-9 Order and limit |
-| [stages/E4-plan.md](stages/E4-plan.md#L135) | 135 | rule | E4-9.1 |
-| [stages/E4-plan.md](stages/E4-plan.md#L136) | 136 | rule | E4-9.2 |
-| [stages/E4-plan.md](stages/E4-plan.md#L137) | 137 | rule | E4-9.3 |
-| [stages/E4-plan.md](stages/E4-plan.md#L139) | 139 | section | E4-10 Diagnostics |
+| [stages/E4-plan.md](stages/E4-plan.md#L94) | 94 | rule | E4-6.14 |
+| [stages/E4-plan.md](stages/E4-plan.md#L96) | 96 | section | E4-7 Additivity |
+| [stages/E4-plan.md](stages/E4-plan.md#L104) | 104 | rule | E4-7.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L105) | 105 | rule | E4-7.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L106) | 106 | rule | E4-7.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L107) | 107 | rule | E4-7.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L108) | 108 | rule | E4-7.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L109) | 109 | rule | E4-7.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L110) | 110 | rule | E4-7.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L111) | 111 | rule | E4-7.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L112) | 112 | rule | E4-7.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L114) | 114 | section | E4-8 Context modifiers |
+| [stages/E4-plan.md](stages/E4-plan.md#L122) | 122 | rule | E4-8.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L123) | 123 | rule | E4-8.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L124) | 124 | rule | E4-8.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L125) | 125 | rule | E4-8.4 |
+| [stages/E4-plan.md](stages/E4-plan.md#L126) | 126 | rule | E4-8.5 |
+| [stages/E4-plan.md](stages/E4-plan.md#L127) | 127 | rule | E4-8.6 |
+| [stages/E4-plan.md](stages/E4-plan.md#L128) | 128 | rule | E4-8.7 |
+| [stages/E4-plan.md](stages/E4-plan.md#L129) | 129 | rule | E4-8.8 |
+| [stages/E4-plan.md](stages/E4-plan.md#L130) | 130 | rule | E4-8.9 |
+| [stages/E4-plan.md](stages/E4-plan.md#L132) | 132 | section | E4-9 Order and limit |
+| [stages/E4-plan.md](stages/E4-plan.md#L136) | 136 | rule | E4-9.1 |
+| [stages/E4-plan.md](stages/E4-plan.md#L137) | 137 | rule | E4-9.2 |
+| [stages/E4-plan.md](stages/E4-plan.md#L138) | 138 | rule | E4-9.3 |
+| [stages/E4-plan.md](stages/E4-plan.md#L140) | 140 | section | E4-10 Diagnostics |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L1) | 1 | section | E5 Optimize |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L3) | 3 | section | E5-1 Purpose |
 | [stages/E5-optimize.md](stages/E5-optimize.md#L9) | 9 | section | E5-2 Input and output |

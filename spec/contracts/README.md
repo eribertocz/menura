@@ -10,6 +10,7 @@ examples in `examples/`, all checked in CI.
 | Catalog state | `menura.catalog_state` | In | [catalog.md](catalog.md) |
 | Query | `menura.query` | In | [query.md](query.md) |
 | Security context | `menura.security_context` | In | [security-context.md](security-context.md) |
+| Permissions (from Menura 1.9.0) | `menura.permissions` | In | [permissions.md](permissions.md) |
 | Compiled plan | `menura.compiled_plan` | Out | [compiled-plan.md](compiled-plan.md) |
 | Compile error | `menura.compile_error` | Out | [compiled-plan.md](compiled-plan.md) |
 | Audit record | `menura.audit_record` | Out | [compiled-plan.md](compiled-plan.md) |
@@ -18,6 +19,7 @@ examples in `examples/`, all checked in CI.
 | Model dependencies | `menura.model_dependencies` | Out | [model-dependencies.md](model-dependencies.md) |
 | Model diff | `menura.model_diff` | Out | [model-dependencies.md](model-dependencies.md) |
 | Migration report | `menura.migration_report` | Out | [migration-report.md](migration-report.md) |
+| Split report (from Menura 1.9.0) | `menura.split_report` | Out | [permissions.md](permissions.md) |
 
 The obligations of an executor that runs a compiled plan are rules, not a document: [executor.md](executor.md).
 
