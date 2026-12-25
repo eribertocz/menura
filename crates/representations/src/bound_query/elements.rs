@@ -5,6 +5,7 @@ use menura_contracts::types::query::{Direction, NullsOrder, RankMethod};
 use menura_model::expression::{DateValue, Expression};
 use menura_model::internal_model::{FieldPath, NormalizedName};
 
+use crate::grouping::GroupingItem;
 use crate::names::OutputName;
 use crate::origin::QueryLocation;
 
@@ -73,6 +74,9 @@ pub enum BoundMetricKind {
     Reference(MetricPath),
     /// An inline expression over metrics.
     Inline(Expression),
+    /// SQL form: a grouping item, an expression over `GROUPING (…)` terms (SQG-3.2). It reads
+    /// no input; only the outputs of the query of each grouping set compute it (SQG-1.2).
+    Grouping(GroupingItem),
 }
 
 /// A filter assigned to the datasets it reads.

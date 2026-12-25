@@ -81,6 +81,7 @@ fn visit(
         | Operation::PeriodRange { .. }
         | Operation::RelationJoin { .. }
         | Operation::FullJoin { .. }
+        | Operation::Concatenate { .. }
         | Operation::Join { .. } => node.clone(),
     }
 }

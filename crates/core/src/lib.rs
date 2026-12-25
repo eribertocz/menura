@@ -68,6 +68,7 @@ mod migrate;
 mod ordered_text;
 mod passed_document;
 mod plan_document;
+mod planned_query;
 mod planning;
 mod policy_check;
 mod producer;

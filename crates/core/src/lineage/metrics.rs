@@ -30,6 +30,8 @@ pub(super) fn metrics_read(
                 add_metric(&path, model, &mut visited)?;
             }
         }
+        // A grouping item reads no input (SQG-6.3).
+        BoundMetricKind::Grouping(_) => {}
     }
     Ok(visited
         .into_iter()

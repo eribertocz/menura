@@ -77,7 +77,7 @@ fn expression(
             BoundMetricKind::Reference(MetricPath::Dataset { dataset, metric }) => {
                 Ok(names.dataset_metric_reference(dataset, metric))
             }
-            BoundMetricKind::Inline(_) => Err(BindError::invariant(
+            BoundMetricKind::Inline(_) | BoundMetricKind::Grouping(_) => Err(BindError::invariant(
                 InvariantViolation::SqlFormElement,
                 &metric.origin,
             )),

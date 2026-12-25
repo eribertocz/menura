@@ -1,0 +1,19 @@
+id: sqg-rollup-two-levels-001
+rules: [SQG-2.2, SQG-1.2]
+asserts:
+  SQG-2.2: {checks: [rows], note: "ROLLUP (e.deptno, e.job) stands for the sets (e.deptno, e.job), (e.deptno) and ( )"}
+  SQG-1.2: {checks: [rows], note: "each subtotal is evaluated over its own rows, the absent keys NULL"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.deptno, e.job, AGG(e.sum_sal) AS sal FROM sqj.emp AS e GROUP BY ROLLUP (e.deptno, e.job) ORDER BY e.deptno NULLS LAST, e.job NULLS LAST"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-rollup-two-levels-001.sql"
+  sql_clickhouse: "sqg-rollup-two-levels-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-rollup-two-levels-001.csv"

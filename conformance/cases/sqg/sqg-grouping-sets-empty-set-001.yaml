@@ -1,0 +1,19 @@
+id: sqg-grouping-sets-empty-set-001
+rules: [SQG-2.2, SQG-1.1]
+asserts:
+  SQG-2.2: {checks: [rows], note: "GROUPING SETS stands for its sets as written, ( ) being the grand total"}
+  SQG-1.1: {checks: [rows], note: "GROUPING SETS extends the GROUP BY of a SQL-form query"}
+model: sqj
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT e.job, AGG(e.emp_count) AS n FROM sqj.emp AS e GROUP BY GROUPING SETS ((e.job), ()) ORDER BY e.job NULLS LAST"
+load_options: {ossie_format: development}
+expect:
+  outcome: "plan"
+  sql: "sqg-grouping-sets-empty-set-001.sql"
+  sql_clickhouse: "sqg-grouping-sets-empty-set-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-grouping-sets-empty-set-001.csv"

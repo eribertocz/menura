@@ -214,6 +214,8 @@ fn metric_needs(needs: &Needs<'_>, kind: &BoundMetricKind) -> bool {
             let scope = Scope::Fields(needs.model.parts().datasets.iter().collect());
             needs.expression(expression, &scope, true, 0)
         }
+        // A grouping item holds integers only (SQG-3.1, SQG-6.4).
+        BoundMetricKind::Grouping(_) => false,
     }
 }
 
@@ -238,7 +240,7 @@ fn metric_subject(kind: &BoundMetricKind) -> Option<String> {
         BoundMetricKind::Reference(MetricPath::Dataset { dataset, metric }) => {
             Some(format!("metric:{}.{}", dataset.as_str(), metric.as_str()))
         }
-        BoundMetricKind::Inline(_) => None,
+        BoundMetricKind::Inline(_) | BoundMetricKind::Grouping(_) => None,
     }
 }
 

@@ -85,6 +85,7 @@ fn terms(kind: &BoundMetricKind) -> Vec<MetricPath> {
     match kind {
         BoundMetricKind::Reference(path) => vec![path.clone()],
         BoundMetricKind::Inline(formula) => aggregate_terms(formula),
+        BoundMetricKind::Grouping(_) => Vec::new(),
     }
 }
 

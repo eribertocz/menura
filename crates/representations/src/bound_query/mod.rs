@@ -21,6 +21,7 @@ pub use subgraph::{AuthorizedSubgraph, DatasetRule, RelationshipRule, SubgraphIn
 use menura_contracts::types::common::ResultBinding;
 
 use crate::columns::{Columns, OutputColumn};
+use crate::grouping::GroupingSets;
 use crate::origin::QueryLocation;
 use crate::query_tree::QueryLimit;
 use crate::result_names::{ResultName, first_repeated_name};
@@ -47,6 +48,9 @@ pub struct BoundQueryParts {
     pub subgraph: AuthorizedSubgraph,
     /// SQL form with a join: its relations and joins (SQJ-3); `None` otherwise.
     pub joins: Option<BoundJoins>,
+    /// SQL form: the grouping sets in their order (SQG-2.3), when `GROUP BY` has a grouping
+    /// element of SQG-2; `None` otherwise.
+    pub grouping: Option<GroupingSets>,
 }
 
 /// A query whose every name is resolved and authorized (E2-2).
@@ -198,6 +202,19 @@ impl BoundQuery {
     #[must_use]
     pub fn joins(&self) -> Option<&BoundJoins> {
         self.parts.joins.as_ref()
+    }
+
+    /// SQL form: the grouping sets in their order (SQG-2.3), when `GROUP BY` has a grouping
+    /// element of SQG-2; `None` otherwise.
+    #[must_use]
+    pub fn grouping(&self) -> Option<&GroupingSets> {
+        self.parts.grouping.as_ref()
+    }
+
+    /// The parts of the query other than its output columns.
+    #[must_use]
+    pub fn parts(&self) -> &BoundQueryParts {
+        &self.parts
     }
 
     /// The authorized subgraph (E2-4.8).

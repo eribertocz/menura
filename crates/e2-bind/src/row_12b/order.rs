@@ -3,8 +3,11 @@
 
 use std::collections::BTreeSet;
 
-use menura_representations::bound_query::{BoundDimension, BoundMetric, BoundOrderItem};
+use menura_representations::bound_query::{
+    BoundDimension, BoundMetric, BoundMetricKind, BoundOrderItem,
+};
 use menura_representations::columns::{Columns, OutputColumn};
+use menura_representations::grouping::GroupingSets;
 use menura_representations::names::OutputName;
 use menura_representations::origin::QueryLocation;
 use menura_representations::query_tree::{QueryLimit, QueryOrderItem, QueryRanking};
@@ -117,6 +120,48 @@ pub(crate) fn check_limit(
     Err(BindDiagnostic::new(
         BindCode::LimitWithoutTotalOrder,
         "a `limit` needs an `order_by` that includes every dimension of the query".to_owned(),
+        &limit.origin,
+    ))
+}
+
+/// `EQRY-04`: with grouping sets, a limit needs an ordering that also includes, for each key
+/// absent from at least one grouping set, a grouping item that is exactly `GROUPING (k)` for
+/// that key (SQG-3.5).
+pub(crate) fn check_grouping_limit(
+    columns: &Columns<BoundDimension, BoundMetric>,
+    order: &[BoundOrderItem],
+    limit: Option<&QueryLimit>,
+    grouping: Option<&GroupingSets>,
+) -> Result<(), BindDiagnostic> {
+    let (Some(limit), Some(grouping)) = (limit, grouping) else {
+        return Ok(());
+    };
+    let ordered_terms: Vec<&[usize]> = order
+        .iter()
+        .filter_map(|item| match columns.get(item.column) {
+            Some(OutputColumn::Metric(BoundMetric {
+                kind: BoundMetricKind::Grouping(item),
+                ..
+            })) if item.is_lone_term() => item.calls().first().map(Vec::as_slice),
+            _ => None,
+        })
+        .collect();
+    let missing = columns.iter().enumerate().find(|(position, column)| {
+        matches!(column, OutputColumn::Dimension(_))
+            && grouping.is_sometimes_absent(*position)
+            && !ordered_terms.contains(&std::slice::from_ref(position))
+    });
+    let Some((_, OutputColumn::Dimension(dimension))) = missing else {
+        return Ok(());
+    };
+    Err(BindDiagnostic::new(
+        BindCode::LimitWithoutTotalOrder,
+        format!(
+            "a `limit` needs an `order_by` that includes `GROUPING ({})`, as an item of its own, \
+             because `{}` is a subtotal in some rows",
+            dimension.output_name.as_str(),
+            dimension.output_name.as_str()
+        ),
         &limit.origin,
     ))
 }

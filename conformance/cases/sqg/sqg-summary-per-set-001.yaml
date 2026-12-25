@@ -1,0 +1,18 @@
+id: sqg-summary-per-set-001
+rules: [SQG-5.3]
+asserts:
+  SQG-5.3: {checks: [sql, explanation], note: "the summary serves the sets (o.status) and ( ) and not (o.status, o.store_id), whose store_id it lacks"}
+model: sqj-summary
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  sql: "SELECT o.status, o.store_id, AGG(o.revenue) AS revenue FROM sqj_summary.orders AS o GROUP BY ROLLUP (o.status, o.store_id) ORDER BY o.status NULLS LAST, o.store_id NULLS LAST"
+expect:
+  outcome: "plan"
+  sql: "sqg-summary-per-set-001.sql"
+  sql_clickhouse: "sqg-summary-per-set-001.clickhouse.sql"
+  row_order: "exact"
+  rows: "sqg-summary-per-set-001.csv"
+  explanation: [DEV-4, E5-3.5, E5-4]

@@ -87,6 +87,7 @@ pub(crate) fn check_row_12b(
     date_range::check_reference_time(model, query, tree.time().reference_time.is_some())?;
     date_range::check_range_years(query.date_range.as_ref(), reference_date)?;
     order::check_limit(&query.columns, &order, tree.limit())?;
+    order::check_grouping_limit(&query.columns, &order, tree.limit(), tree.grouping())?;
     rankings::check_rank_references(&query.columns, &rankings)?;
     joined_metrics::check_joined_metrics(
         model,
