@@ -1,0 +1,141 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "c52dbc5e04aaf943cf84c515c12de49323a262562abed4f9ec869018931e28bf",
+  "datasets": [
+    {
+      "object": "dataset:PAYMENTS",
+      "definition_hash": "33cf95d2b1332cc0b391f544fd693b637d48af54580a2e9d0d94bf0693c12a1e",
+      "usable": true,
+      "model_inputs": [
+        "field:PAYMENTS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "amount"
+        }
+      ],
+      "security_policies": [
+        "PAYMENTS.PAYMENTS_AMOUNT_SCOPE"
+      ],
+      "sources": [
+        "shop.payments"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:PAYMENTS.AMOUNT",
+      "definition_hash": "477cdbde158753cd131ecf5e9b73c728bceac22b300a1656aea8ff1afe7c1734",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "amount"
+        }
+      ],
+      "security_policies": [
+        "PAYMENTS.PAYMENTS_AMOUNT_SCOPE"
+      ]
+    },
+    {
+      "object": "field:PAYMENTS.PAYMENT_ID",
+      "definition_hash": "a66ae227c36aab546fcdb90b4c02fa2b9e6957ae32efc38dc048684c044c1182",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS",
+        "field:PAYMENTS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "amount"
+        },
+        {
+          "source": "shop.payments",
+          "column": "payment_id"
+        }
+      ],
+      "security_policies": [
+        "PAYMENTS.PAYMENTS_AMOUNT_SCOPE"
+      ]
+    },
+    {
+      "object": "field:PAYMENTS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS",
+        "field:PAYMENTS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "amount"
+        },
+        {
+          "source": "shop.payments",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "PAYMENTS.PAYMENTS_AMOUNT_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:PAYMENT_COUNT",
+      "kind": "base",
+      "definition_hash": "c5df60e9d05c52952803b87f52c1d13c4bcfa07b1e2a9ec335d6ce0d7e818c48",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS",
+        "field:PAYMENTS.AMOUNT",
+        "field:PAYMENTS.PAYMENT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "amount"
+        },
+        {
+          "source": "shop.payments",
+          "column": "payment_id"
+        }
+      ],
+      "security_policies": [
+        "PAYMENTS.PAYMENTS_AMOUNT_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:PAYMENTS.PAYMENTS_AMOUNT_SCOPE",
+      "definition_hash": "e55f9082ca6ff4300ca5e534498e48b912d9bd2ae17c6857ada99ea63c95a963",
+      "usable": true,
+      "model_inputs": [
+        "dataset:PAYMENTS",
+        "field:PAYMENTS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

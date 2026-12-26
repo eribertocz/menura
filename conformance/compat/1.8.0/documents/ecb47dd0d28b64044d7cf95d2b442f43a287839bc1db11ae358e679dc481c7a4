@@ -1,0 +1,54 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "b082ef42aadecaf3484c3736615e2a1f4758599a78de8462815e6f4e3a66cc38",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "key_uniqueness:ORDERS_CUSTOMERS",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_CUSTOMERS",
+      "definition_hash": "f8597d6b488e89cd9afa2546e6b1e90cc9aa60057ff24233032f0c50bc8d1b6b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:RETURNS_CUSTOMERS",
+      "kind": "key_uniqueness",
+      "target": "RETURNS_CUSTOMERS",
+      "definition_hash": "e3bba57a53adf3506803d92b613603a78475c45b5b029f18d85ba42285630014",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_CUSTOMERS",
+      "kind": "orphan_keys",
+      "target": "ORDERS_CUSTOMERS",
+      "definition_hash": "c4c39401313681262409185ecd215261e35f32322d42a87a0a8fcf94d7c1afcf",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_CUSTOMERS.CUSTOMER_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.orders"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:RETURNS_CUSTOMERS",
+      "kind": "orphan_keys",
+      "target": "RETURNS_CUSTOMERS",
+      "definition_hash": "55fa9aa79c891c9d4ce5f784d6ddb748eb38c127f472edb4a6546a785a753cf9",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"returns\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"RETURNS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"RETURNS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"RETURNS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"RETURNS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"RETURNS_CUSTOMERS.CUSTOMER_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.returns"
+      ]
+    }
+  ]
+}

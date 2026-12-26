@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "EQRY-15",
+      "message": "the SELECT item `balance` reads the semi-additive metric `CARRIED_BALANCE`, which has a time `over` and a `missing` other than `exclude`; it cannot be evaluated in a query with a join",
+      "location": {
+        "document": "query",
+        "pointer": "/sql",
+        "line": 1,
+        "column": 18
+      }
+    }
+  ],
+  "warnings": []
+}

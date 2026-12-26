@@ -1,0 +1,10 @@
+{
+  "contract": "menura.security_context",
+  "contract_version": "1.1.0",
+  "subject": "finance-1",
+  "roles": [
+    "analyst",
+    "finance"
+  ],
+  "attributes": {}
+}

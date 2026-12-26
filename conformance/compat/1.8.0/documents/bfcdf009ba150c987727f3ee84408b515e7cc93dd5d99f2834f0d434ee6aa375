@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT o.status, AGG(o.revenue) AS revenue, AGG(s.shipped_weight) AS weight FROM sqj_summary.orders AS o JOIN sqj_summary.shipments AS s ON s.order_id = o.order_id GROUP BY o.status ORDER BY o.status","time_zone":"UTC"}

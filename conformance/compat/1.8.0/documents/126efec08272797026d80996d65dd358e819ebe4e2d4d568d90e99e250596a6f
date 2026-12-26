@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT DATE_TRUNC('hour', v.visited_at) AS visit_hour, AGG(visits_running) AS visits_running FROM win_plan.visits AS v GROUP BY 1","time_zone":"UTC"}

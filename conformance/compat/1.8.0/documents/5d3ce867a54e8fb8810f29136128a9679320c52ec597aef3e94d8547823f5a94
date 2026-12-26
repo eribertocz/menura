@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT t.job, AGG(t.deptno) AS departments FROM (SELECT job, deptno, emp_count FROM sqj.emp) AS t GROUP BY t.job","time_zone":"UTC"}

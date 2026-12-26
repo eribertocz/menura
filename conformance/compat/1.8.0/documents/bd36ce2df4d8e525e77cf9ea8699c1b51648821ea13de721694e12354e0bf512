@@ -1,0 +1,283 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "deptno",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "dname",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "employees",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    },
+    {
+      "name": "departments",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "9b563fd4dea1c176bd7e5faa85616c7c21df32c37f35a9ce7b37ab5d22ff70c0",
+    "plan_hash": "2c7393a539d7bd79c8561f31708201c3023bacd36465bc31d5b18f8585303a38",
+    "security_fingerprint": "a3738b59c2cc2bc6f86fab060e22854c0e73ea1b841ad6c973789a2fd59285aa",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "deptno",
+      "model_inputs": [
+        "field:DEPT.DEPTNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "DEPT.OWN_LOCATIONS",
+        "EMP.VISIBLE_DEPT"
+      ]
+    },
+    {
+      "output": "dname",
+      "model_inputs": [
+        "field:DEPT.DNAME"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "dname"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "DEPT.OWN_LOCATIONS",
+        "EMP.VISIBLE_DEPT"
+      ]
+    },
+    {
+      "output": "employees",
+      "model_inputs": [
+        "field:EMP.DEPTNO",
+        "metric:EMP_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "DEPT.OWN_LOCATIONS",
+        "EMP.VISIBLE_DEPT"
+      ]
+    },
+    {
+      "output": "departments",
+      "model_inputs": [
+        "metric:DEPT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "DEPT.OWN_LOCATIONS",
+        "EMP.VISIBLE_DEPT"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:p",
+      "decision": "inner join",
+      "reason": "it follows no relationship, and pads no relation"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:t",
+      "decision": "inner join",
+      "reason": "it follows no relationship, and pads no relation"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:DEPT.own_locations",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of DEPT are visible; reaches EMP"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "cte:pay/policy:DEPT.own_locations",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of DEPT are visible; reaches EMP"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "derived:t/policy:DEPT.own_locations",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of DEPT are visible; reaches EMP"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "subquery:1/policy:DEPT.own_locations",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of DEPT are visible; reaches EMP"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:d",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:$1",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "SQN-4.8",
+      "step": "E4",
+      "subject": "relation:subquery:1",
+      "decision": "lookup",
+      "reason": "a correlated scalar subquery, whose row for each value of its correlation keys x.deptno is looked up for each row"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:d",
+      "decision": "rejected",
+      "reason": "condition not met: the join of p follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of d are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

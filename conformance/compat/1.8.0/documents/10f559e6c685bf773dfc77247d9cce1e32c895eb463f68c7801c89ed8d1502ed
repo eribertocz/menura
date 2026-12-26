@@ -1,0 +1,116 @@
+{
+  "contract": "menura.catalog_state",
+  "contract_version": "1.1.0",
+  "document_id": {
+    "origin": "conformance:sqj-evidence",
+    "snapshot": "state-1"
+  },
+  "schema_document_id": {
+    "origin": "conformance:sqj-evidence",
+    "snapshot": "sqj-evidence-001"
+  },
+  "relations": [
+    {
+      "source": "hr.emp",
+      "row_count_estimate": 10,
+      "version": {
+        "origin": "conformance:sqj-evidence",
+        "snapshot": "emp-1"
+      }
+    },
+    {
+      "source": "hr.dept",
+      "row_count_estimate": 10,
+      "version": {
+        "origin": "conformance:sqj-evidence",
+        "snapshot": "dept-1"
+      }
+    },
+    {
+      "source": "hr.bonus",
+      "row_count_estimate": 10,
+      "version": {
+        "origin": "conformance:sqj-evidence",
+        "snapshot": "bonus-1"
+      }
+    },
+    {
+      "source": "hr.salgrade",
+      "row_count_estimate": 10,
+      "version": {
+        "origin": "conformance:sqj-evidence",
+        "snapshot": "salgrade-1"
+      }
+    },
+    {
+      "source": "hr.pet",
+      "row_count_estimate": 10,
+      "version": {
+        "origin": "conformance:sqj-evidence",
+        "snapshot": "pet-1"
+      }
+    },
+    {
+      "source": "hr.vault",
+      "row_count_estimate": 10,
+      "version": {
+        "origin": "conformance:sqj-evidence",
+        "snapshot": "vault-1"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "target": "EMP_TO_DEPT",
+      "check": "key_uniqueness",
+      "definition_hash": "79e1e4b10918a2203fbc047feeff7b100d14af37c27cd1bec338c387653e3cf5",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "hr.dept",
+          "version": {
+            "origin": "conformance:sqj-evidence",
+            "snapshot": "dept-1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "EMP_TO_DEPT",
+      "check": "orphan_keys",
+      "definition_hash": "ef9974aaf979d89d2de4abc624cc1a2e119c2542cb681f53b4ecc43db089100f",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "hr.emp",
+          "version": {
+            "origin": "conformance:sqj-evidence",
+            "snapshot": "emp-1"
+          }
+        },
+        {
+          "source": "hr.dept",
+          "version": {
+            "origin": "conformance:sqj-evidence",
+            "snapshot": "dept-1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "DEPT_HEAD",
+      "check": "key_uniqueness",
+      "definition_hash": "e0775cc61d2f3a71d19e4cc5a1eeeb00cfc4a612ef4ef88d48788002d906368c",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "hr.emp",
+          "version": {
+            "origin": "conformance:sqj-evidence",
+            "snapshot": "emp-1"
+          }
+        }
+      ]
+    }
+  ]
+}

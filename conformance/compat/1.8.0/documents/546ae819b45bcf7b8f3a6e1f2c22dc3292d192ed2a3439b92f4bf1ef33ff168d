@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["customers.region","orders.status"],"filter":"orders.amount > 0","metrics":[{"alias":"sales_share_in_region","metric":"sales_share_in_region"},{"alias":"sales_share_in_region_too","metric":"sales_share_in_region_too"}]},"time_zone":"UTC"}

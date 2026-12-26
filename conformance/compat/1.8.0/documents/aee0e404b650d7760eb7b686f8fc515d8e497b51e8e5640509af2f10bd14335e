@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT RANDOM() AS r, AGG(sale_count) FROM slice.sales GROUP BY 1","time_zone":"UTC"}

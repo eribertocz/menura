@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"metrics":[{"alias":"strict_balance","metric":"strict_balance"}]},"time_zone":"UTC"}

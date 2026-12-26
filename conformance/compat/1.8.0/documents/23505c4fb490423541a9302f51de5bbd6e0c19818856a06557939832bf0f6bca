@@ -1,0 +1,20 @@
+version: "0.3.0.dev0"
+name: oss_5_5_source_number_001
+description: Development-line model whose dataset source breaks the Source schema (OSS-5.5)
+nonportable_extensions:
+  - vendor_name: MENURA
+    data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
+datasets:
+  - name: orders
+    source: 5
+    fields:
+      - name: region
+        expression: {sql: region}
+      - name: amount
+        expression: {sql: amount}
+    metrics:
+      - name: total_amount
+        expression: {sql: SUM(amount)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}

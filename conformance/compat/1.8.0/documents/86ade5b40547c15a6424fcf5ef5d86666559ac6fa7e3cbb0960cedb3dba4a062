@@ -1,0 +1,238 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-special",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "month",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": false
+    },
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "c94600f008493508c739e992da6a9e43cb2b51f48744cf386d6f5c89a0e51390",
+    "plan_hash": "5b231c3b338e7d284bd2ae3243c4af859d73339482a193349921ef8cbcf07dc3",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "month",
+      "model_inputs": [
+        "field:ORDERS.ORDER_DATE",
+        "relationship:HOLDERS_ACCOUNTS",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:ACCOUNTS.REGION",
+        "relationship:HOLDERS_ACCOUNTS",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "region"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "relationship:HOLDERS_ACCOUNTS",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "trailing",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES",
+        "metric:SALES_TRAILING",
+        "relationship:HOLDERS_ACCOUNTS",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:a",
+      "decision": "inner join",
+      "reason": "it follows ORDERS_ACCOUNTS toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:h",
+      "decision": "inner join",
+      "reason": "it follows HOLDERS_ACCOUNTS toward the many side, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:SALES_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of SALES over 2 periods of grain month: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:o",
+      "decision": "rejected",
+      "reason": "condition not met: the join of a follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of o are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": []
+}

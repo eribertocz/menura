@@ -1,0 +1,215 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "deptno",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "job",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "payroll",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "staff",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "8bb8def71751ac340bc5ce6ac9d70b8d0ab1573b2ddeef62ec2fcfd99a6926fd",
+    "plan_hash": "72da1d6b91a2ae3b289fe04fbc64b6072808ba94040b0d96a124baf8008c4e35",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "deptno",
+      "model_inputs": [
+        "field:EMP.DEPTNO",
+        "field:EMP.JOB"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "job",
+      "model_inputs": [
+        "field:EMP.DEPTNO",
+        "field:EMP.JOB"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "payroll",
+      "model_inputs": [
+        "field:EMP.DEPTNO",
+        "field:EMP.JOB",
+        "field:EMP.SAL",
+        "metric:SUM_SAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        },
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "staff",
+      "model_inputs": [
+        "field:EMP.DEPTNO",
+        "field:EMP.JOB"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:$menura_relation_3.MENURA.RAW_1"
+      ],
+      "operator": ">",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:$raw",
+      "decision": "inner join",
+      "reason": "it follows no relationship, and pads no relation"
+    },
+    {
+      "code": "SQJ-4.7",
+      "step": "E4",
+      "subject": "relation:$aggregates",
+      "decision": "adds group keys",
+      "reason": "every measured relation is paddable, so a key branch supplies every group of the joined rows"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

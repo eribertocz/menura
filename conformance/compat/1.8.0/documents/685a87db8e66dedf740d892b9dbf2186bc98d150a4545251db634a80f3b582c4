@@ -1,0 +1,37 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(invoices.billed) OVER (ORDER BY invoices.invoice_id)` cannot be used (E_DEFERRED_WINDOWED_METRIC): E0F-02 at bytes 0..56: window functions are not part of version 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/4/expression",
+        "line": 45,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the window metric `billed_ranked_running` reads the metric at `/semantic_model/0/metrics/4`, which is unusable (E_DEFERRED_WINDOWED_METRIC)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/5",
+        "line": 46,
+        "column": 9
+      }
+    }
+  ]
+}

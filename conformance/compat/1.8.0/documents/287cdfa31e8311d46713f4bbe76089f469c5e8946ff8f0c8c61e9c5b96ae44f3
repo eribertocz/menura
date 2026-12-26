@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT d.dname, e.ename, e.sal FROM sqj.dept AS d JOIN sqj.emp AS e ON d.deptno = e.deptno WHERE e.job = 'CLERK' ORDER BY d.dname, e.ename","time_zone":"UTC"}

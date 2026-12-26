@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT b.ename, AGG(b.sum_bonus) AS bonus, AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.bonus AS b USING (ename, job) GROUP BY b.ename ORDER BY b.ename","time_zone":"UTC"}

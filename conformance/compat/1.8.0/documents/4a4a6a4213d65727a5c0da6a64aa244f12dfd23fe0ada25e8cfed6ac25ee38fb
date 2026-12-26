@@ -1,0 +1,56 @@
+version: "0.1.1"
+semantic_model:
+  - name: unusable_policy_field
+    description: 'A row policy of customers reads a field whose expression reads a missing column'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": [{"name": "region", "type": "text"}]}}'
+    datasets:
+      - name: customers
+        source: shop.customers
+        primary_key: [customer_id]
+        fields:
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'customer_id'}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'regon'}]}
+          - name: tier
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'tier'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}, "row_access": [{"name": "customer_tier", "condition": "tier = ''gold''"}, {"name": "customer_region", "condition": "region = USER_ATTRIBUTE(''region'')"}]}'
+      - name: orders
+        source: shop.orders
+        primary_key: [order_id]
+        fields:
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'order_id'}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'customer_id'}]}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'amount'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: stores
+        source: shop.stores
+        primary_key: [store_id]
+        fields:
+          - name: store_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'store_id'}]}
+          - name: city
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'city'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+    relationships:
+      - name: orders_customers
+        from: orders
+        to: customers
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+    metrics:
+      - name: order_total
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(orders.amount)'}]}
+      - name: store_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(stores.store_id)'}]}

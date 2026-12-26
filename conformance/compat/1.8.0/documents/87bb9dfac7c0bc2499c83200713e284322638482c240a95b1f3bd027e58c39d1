@@ -1,0 +1,142 @@
+version: "0.1.1"
+semantic_model:
+  - name: win_plan
+    description: 'Cumulative and trailing window metrics planned and generated (WIN-4 to WIN-7): invoices by date, customers, segments whose key repeats, and visits by timestamp; analyst sees invoices from April 2025, admin is exempt, guest cannot see invoice_date'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["admin", "analyst", "guest"], "attributes": []}}'
+    datasets:
+      - name: invoices
+        source: shop.invoices
+        primary_key: [invoice_id]
+        fields:
+          - name: invoice_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: invoice_id}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: invoice_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: invoice_date}]}
+            dimension: {is_time: true}
+          - name: invoice_year
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'YEAR(invoice_date)'}]}
+          - name: billed
+            expression: {dialects: [{dialect: ANSI_SQL, expression: billed}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["admin", "analyst", "guest"], "fields": [{"names": ["invoice_date"], "roles": ["admin", "analyst"]}]}, "row_access": [{"name": "from_april", "condition": "invoice_date >= DATE ''2025-04-01''", "exempt_roles": ["admin"]}]}'
+      - name: customers
+        source: shop.customers
+        primary_key: [customer_id]
+        fields:
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: region}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["admin", "analyst", "guest"]}}'
+      - name: segments
+        source: shop.segments
+        primary_key: [segment_row]
+        fields:
+          - name: segment_row
+            expression: {dialects: [{dialect: ANSI_SQL, expression: segment_row}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: segment
+            expression: {dialects: [{dialect: ANSI_SQL, expression: segment}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["admin", "analyst", "guest"]}}'
+      - name: visits
+        source: shop.visits
+        primary_key: [visit_id]
+        fields:
+          - name: visit_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: visit_id}]}
+          - name: visited_at
+            expression: {dialects: [{dialect: ANSI_SQL, expression: visited_at}]}
+            dimension: {is_time: true}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["admin", "analyst", "guest"]}}'
+    relationships:
+      - name: invoices_customers
+        from: invoices
+        to: customers
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+      - name: invoices_segments
+        from: invoices
+        to: segments
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+    metrics:
+      - name: billed
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(invoices.billed)'}]}
+      - name: invoice_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(invoices.invoice_id)'}]}
+      - name: buyer_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(DISTINCT invoices.customer_id)'}]}
+      - name: average_bill
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed) / AGG(invoice_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "derived": {"on_division_by_zero": "null"}}'
+      - name: visit_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(visits.visit_id)'}]}
+      - name: billed_running
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "billed", "time_dimension": "invoices.invoice_date", "type": "cumulative"}}'
+      - name: invoice_count_running
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(invoice_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "invoice_count", "time_dimension": "invoices.invoice_date", "type": "cumulative"}}'
+      - name: billed_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "billed", "time_dimension": "invoices.invoice_date", "type": "trailing", "periods": 3, "grain": "month"}}'
+      - name: billed_trailing_again
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "billed", "time_dimension": "invoices.invoice_date", "type": "trailing", "periods": 3, "grain": "month"}}'
+      - name: billed_two_quarters
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "billed", "time_dimension": "invoices.invoice_date", "type": "trailing", "periods": 2, "grain": "quarter"}}'
+      - name: buyers_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(buyer_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "buyer_count", "time_dimension": "invoices.invoice_date", "type": "trailing", "periods": 3, "grain": "month"}}'
+      - name: average_bill_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(average_bill)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "average_bill", "time_dimension": "invoices.invoice_date", "type": "trailing", "periods": 3, "grain": "month"}}'
+      - name: visits_trailing
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(visit_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "visit_count", "time_dimension": "visits.visited_at", "type": "trailing", "periods": 2, "grain": "week"}}'
+      - name: visits_running
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(visit_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "visit_count", "time_dimension": "visits.visited_at", "type": "cumulative"}}'
+      - name: billed_share
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "billed", "modifier": {"type": "share_of_total", "remove": "all"}}}'
+      - name: billed_year_to_date
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "billed", "modifier": {"type": "period_to_date", "time_dimension": "invoices.invoice_date", "grain": "year"}}}'

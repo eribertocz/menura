@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0B-04",
+      "message": "the member `schema` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/source/schema",
+        "line": 9,
+        "column": 52
+      }
+    }
+  ],
+  "warnings": []
+}

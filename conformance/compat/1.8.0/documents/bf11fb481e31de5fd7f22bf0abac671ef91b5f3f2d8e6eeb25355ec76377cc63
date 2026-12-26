@@ -1,0 +1,118 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\",\n      \"job\" AS \"JOB\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_4_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_6_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_3_scan\"\n    GROUP BY 1\n  ),\n  \"menura_7_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_filter\"\n    GROUP BY 1\n  ),\n  \"menura_8_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_2_filter\" AS \"menura_row\"\n    JOIN \"menura_6_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_7_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_9_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_8_semijoin\"\n    WHERE \"DEPTNO\" = CAST($1 AS BIGINT)\n  ),\n  \"menura_10_project\" AS (\n    SELECT\n      \"JOB\" AS \"dimension_1\"\n    FROM \"menura_9_filter\"\n  ),\n  \"menura_11_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_10_project\"\n  ),\n  \"menura_12_project\" AS (\n    SELECT\n      \"job\" AS \"job\"\n    FROM \"menura_11_project\"\n  ),\n  \"menura_13_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\",\n      \"job\" AS \"JOB\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_14_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_13_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_15_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_16_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_17_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_16_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_18_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_15_scan\"\n    GROUP BY 1\n  ),\n  \"menura_19_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_17_filter\"\n    GROUP BY 1\n  ),\n  \"menura_20_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_14_filter\" AS \"menura_row\"\n    JOIN \"menura_18_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_19_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_21_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_20_semijoin\"\n    WHERE \"DEPTNO\" = CAST($2 AS BIGINT)\n  ),\n  \"menura_22_project\" AS (\n    SELECT\n      \"JOB\" AS \"dimension_1\"\n    FROM \"menura_21_filter\"\n  ),\n  \"menura_23_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_22_project\"\n  ),\n  \"menura_24_project\" AS (\n    SELECT\n      \"job\" AS \"job\"\n    FROM \"menura_23_project\"\n  ),\n  \"menura_25_concatenate\" AS (\n    SELECT\n      \"job\"\n    FROM \"menura_12_project\"\n    UNION ALL\n    SELECT\n      \"job\"\n    FROM \"menura_24_project\"\n  ),\n  \"menura_26_project\" AS (\n    SELECT\n      \"job\" AS \"JOB\"\n    FROM \"menura_25_concatenate\"\n  ),\n  \"menura_27_project\" AS (\n    SELECT\n      \"JOB\" AS \"JOB\",\n      \"JOB\" AS \"menura.dimension_1\"\n    FROM \"menura_26_project\"\n  ),\n  \"menura_28_project\" AS (\n    SELECT\n      \"menura.dimension_1\" AS \"dimension_1\"\n    FROM \"menura_27_project\"\n  ),\n  \"menura_29_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_28_project\"\n  ),\n  \"menura_30_project\" AS (\n    SELECT\n      \"job\" AS \"job\"\n    FROM \"menura_29_project\"\n  ),\n  \"menura_31_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\",\n      \"job\" AS \"JOB\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_32_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_31_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_33_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_34_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_35_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_34_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_36_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_33_scan\"\n    GROUP BY 1\n  ),\n  \"menura_37_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_35_filter\"\n    GROUP BY 1\n  ),\n  \"menura_38_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_32_filter\" AS \"menura_row\"\n    JOIN \"menura_36_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_37_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_39_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_38_semijoin\"\n    WHERE \"DEPTNO\" = CAST($3 AS BIGINT)\n  ),\n  \"menura_40_project\" AS (\n    SELECT\n      \"JOB\" AS \"dimension_1\"\n    FROM \"menura_39_filter\"\n  ),\n  \"menura_41_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_40_project\"\n  ),\n  \"menura_42_project\" AS (\n    SELECT\n      \"job\" AS \"job\"\n    FROM \"menura_41_project\"\n  ),\n  \"menura_43_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\",\n      \"job\" AS \"JOB\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_44_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_43_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_45_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_46_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_47_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_46_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_48_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_45_scan\"\n    GROUP BY 1\n  ),\n  \"menura_49_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_47_filter\"\n    GROUP BY 1\n  ),\n  \"menura_50_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_44_filter\" AS \"menura_row\"\n    JOIN \"menura_48_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_49_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_51_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"JOB\"\n    FROM \"menura_50_semijoin\"\n    WHERE \"DEPTNO\" = CAST($4 AS BIGINT)\n  ),\n  \"menura_52_project\" AS (\n    SELECT\n      \"JOB\" AS \"dimension_1\"\n    FROM \"menura_51_filter\"\n  ),\n  \"menura_53_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_52_project\"\n  ),\n  \"menura_54_project\" AS (\n    SELECT\n      \"job\" AS \"job\"\n    FROM \"menura_53_project\"\n  ),\n  \"menura_55_setoperation\" AS (\n    SELECT\n      \"job\"\n    FROM \"menura_42_project\"\n    INTERSECT DISTINCT\n    SELECT\n      \"job\"\n    FROM \"menura_54_project\"\n  ),\n  \"menura_56_project\" AS (\n    SELECT\n      \"job\" AS \"JOB\"\n    FROM \"menura_55_setoperation\"\n  ),\n  \"menura_57_project\" AS (\n    SELECT\n      \"JOB\" AS \"JOB\",\n      \"JOB\" AS \"menura.dimension_1\"\n    FROM \"menura_56_project\"\n  ),\n  \"menura_58_project\" AS (\n    SELECT\n      \"menura.dimension_1\" AS \"dimension_1\"\n    FROM \"menura_57_project\"\n  ),\n  \"menura_59_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_58_project\"\n  ),\n  \"menura_60_project\" AS (\n    SELECT\n      \"job\" AS \"job\"\n    FROM \"menura_59_project\"\n  ),\n  \"menura_61_setoperation\" AS (\n    SELECT\n      \"job\"\n    FROM \"menura_30_project\"\n    UNION DISTINCT\n    SELECT\n      \"job\"\n    FROM \"menura_60_project\"\n  ),\n  \"menura_62_project\" AS (\n    SELECT\n      \"job\" AS \"JOB\"\n    FROM \"menura_61_setoperation\"\n  ),\n  \"menura_63_project\" AS (\n    SELECT\n      \"JOB\" AS \"JOB\",\n      \"JOB\" AS \"menura.dimension_1\"\n    FROM \"menura_62_project\"\n  ),\n  \"menura_64_project\" AS (\n    SELECT\n      \"menura.dimension_1\" AS \"dimension_1\"\n    FROM \"menura_63_project\"\n  ),\n  \"menura_65_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"job\"\n    FROM \"menura_64_project\"\n  ),\n  \"menura_66_sort\" AS (\n    SELECT\n      \"job\"\n    FROM \"menura_65_project\"\n    ORDER BY \"job\" ASC NULLS LAST\n  )\nSELECT\n  \"job\"\nFROM \"menura_66_sort\"\nORDER BY \"job\" ASC NULLS LAST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 10
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 10
+    },
+    {
+      "position": 3,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 20
+    },
+    {
+      "position": 4,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 30
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "job",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "853188ebe9e3720427fcfb0cdfa20dee3be380f4e83a166ff9534283dfef1c7c",
+    "plan_hash": "82d7c635d038e5bace749e0ee216025f0e7509b6656be8d628a8334d9c6e7d43",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "job",
+      "model_inputs": [
+        "field:EMP.JOB"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT AGG(e.sum_sal) AS sal FROM sqj.emp AS e JOIN sqj.dept AS d ON e.deptno = d.deptno JOIN sqj.emp AS m USING (deptno)","time_zone":"UTC"}

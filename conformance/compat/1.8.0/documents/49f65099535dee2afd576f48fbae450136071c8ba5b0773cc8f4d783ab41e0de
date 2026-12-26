@@ -1,0 +1,303 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "8a2972959f65f4637bcd84f93ce0d5d07e905b2483e700974a1f84583fa86f26",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8d335623727103b1ec160775bb18e8240ea47b84e5daec6eb472a9a5fa4f1804",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "field:CUSTOMERS.TIER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "tier"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.CUSTOMER_REGION",
+        "CUSTOMERS.CUSTOMER_TIER"
+      ],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "2d9f3ba1820b330d1d7d8ff95d31ced5ed12ffa952294c85e0e5ce6e3c86f0b4",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stores"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "field:CUSTOMERS.TIER",
+        "field:ORDERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "tier"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "da8dbb5753dc337bc704626cd7ef883e3fe14cb30b5646bca86ebd8138152547",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION",
+        "field:CUSTOMERS.TIER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "tier"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.CUSTOMER_REGION",
+        "CUSTOMERS.CUSTOMER_TIER"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "59cc1794e914d2f34f911b9cd35b0b86a6f104e2d01839935ddbe3eb5cb9f577",
+      "usable": false,
+      "query_error_code": "E0D-03",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.TIER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "tier"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.CUSTOMER_REGION",
+        "CUSTOMERS.CUSTOMER_TIER"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.TIER",
+      "definition_hash": "fba041fc6b8a9f5eb055b3dc9f14683709d686406a288dbbe8c0d4a8f62f3eea",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "tier"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.CUSTOMER_REGION",
+        "CUSTOMERS.CUSTOMER_TIER"
+      ]
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "22823a44e62e6b46b8ae8d5866935992beb424f81779177eaefa8bd45535dc10",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "da8dbb5753dc337bc704626cd7ef883e3fe14cb30b5646bca86ebd8138152547",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "d889b6c44b50ba8125387ded4a11b580cc57043a0fae76a99ac7a66edac49f9f",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.CITY",
+      "definition_hash": "e8173c89b09bc33a149b6049128418892bd6ae311f4992e27ca5127faf068c87",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "city"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDER_TOTAL",
+      "kind": "base",
+      "definition_hash": "f77ace7cf979272b3c4fb6a9a9ea1a0288246fbabce5e25dc766a700cd61bd2b",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:STORE_COUNT",
+      "kind": "base",
+      "definition_hash": "032076e5d2660ead61862fdaf31e2dbb3bf34adda28fdc63bfcf2e4f6bc61535",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.STORE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_REGION",
+      "definition_hash": "a5fc837687ec3ed1379d53b6fcb964c8b0ab82cb39a6a11a862cf70ae83763d0",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_TIER",
+      "definition_hash": "9fae78e9e72217b9fbe483bb327c98efd909347d86a184506ec2a08a08c7f610",
+      "usable": false,
+      "query_error_code": "E0H-01",
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.TIER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "tier"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

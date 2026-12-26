@@ -1,0 +1,242 @@
+{
+  "contract": "menura.catalog_state",
+  "contract_version": "1.2.0",
+  "document_id": {
+    "origin": "conformance:sqj-summary",
+    "snapshot": "state-1"
+  },
+  "schema_document_id": {
+    "origin": "conformance:sqj-summary",
+    "snapshot": "sqj-summary"
+  },
+  "relations": [
+    {
+      "source": "shop.customers",
+      "row_count_estimate": 3,
+      "version": {
+        "origin": "conformance:sqj-summary",
+        "snapshot": "customers-1"
+      }
+    },
+    {
+      "source": "shop.orders",
+      "row_count_estimate": 6,
+      "partitions": {
+        "column": "ordered_on",
+        "grain": "day",
+        "versions": [
+          {
+            "period": "2026-01-10",
+            "version": {
+              "origin": "conformance:sqj-summary",
+              "snapshot": "orders-2026-01-10"
+            }
+          },
+          {
+            "period": "2026-02-05",
+            "version": {
+              "origin": "conformance:sqj-summary",
+              "snapshot": "orders-2026-02-05"
+            }
+          },
+          {
+            "period": "2026-03-01",
+            "version": {
+              "origin": "conformance:sqj-summary",
+              "snapshot": "orders-2026-03-01"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "shop.orders_by_customer_day",
+      "row_count_estimate": 6,
+      "aggregate_build": {
+        "definition_hash": "58a0ab5508cdcf6218245096143b7569aac3f281b40027193d9ffa6474235e08",
+        "coverage": {
+          "from": "2026-01-10",
+          "to": "2026-03-01"
+        },
+        "built_from": [
+          {
+            "period": "2026-01-10",
+            "version": {
+              "origin": "conformance:sqj-summary",
+              "snapshot": "orders-2026-01-10"
+            }
+          },
+          {
+            "period": "2026-02-05",
+            "version": {
+              "origin": "conformance:sqj-summary",
+              "snapshot": "orders-2026-02-05"
+            }
+          },
+          {
+            "period": "2026-03-01",
+            "version": {
+              "origin": "conformance:sqj-summary",
+              "snapshot": "orders-2026-03-01"
+            }
+          }
+        ],
+        "integrity_check": {
+          "status": "passed",
+          "definition_hash": "58a0ab5508cdcf6218245096143b7569aac3f281b40027193d9ffa6474235e08",
+          "verified": [
+            {
+              "period": "2026-01-10",
+              "version": {
+                "origin": "conformance:sqj-summary",
+                "snapshot": "orders-2026-01-10"
+              }
+            },
+            {
+              "period": "2026-02-05",
+              "version": {
+                "origin": "conformance:sqj-summary",
+                "snapshot": "orders-2026-02-05"
+              }
+            },
+            {
+              "period": "2026-03-01",
+              "version": {
+                "origin": "conformance:sqj-summary",
+                "snapshot": "orders-2026-03-01"
+              }
+            }
+          ]
+        },
+        "time_zone": "UTC"
+      }
+    },
+    {
+      "source": "shop.shipments",
+      "row_count_estimate": 6,
+      "version": {
+        "origin": "conformance:sqj-summary",
+        "snapshot": "shipments-1"
+      }
+    },
+    {
+      "source": "shop.stores",
+      "row_count_estimate": 2,
+      "version": {
+        "origin": "conformance:sqj-summary",
+        "snapshot": "stores-1"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "target": "ORDER_CUSTOMER",
+      "check": "key_uniqueness",
+      "definition_hash": "b651b451e980c7694a5b9ccf398aa45529d66432671151290ae2162b828dd413",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "shop.customers",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "customers-1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "ORDER_PARENT",
+      "check": "key_uniqueness",
+      "definition_hash": "573596a47cce144b646e0474d134ec7c411b4e54c16a0b0c729027fb2904c1f1",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "shop.orders",
+          "period": "2026-01-10",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "orders-2026-01-10"
+          }
+        },
+        {
+          "source": "shop.orders",
+          "period": "2026-02-05",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "orders-2026-02-05"
+          }
+        },
+        {
+          "source": "shop.orders",
+          "period": "2026-03-01",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "orders-2026-03-01"
+          }
+        }
+      ]
+    },
+    {
+      "target": "ORDER_SHIPMENT",
+      "check": "key_uniqueness",
+      "definition_hash": "a6fea4dd03a3ba2e7a17e7ee57283dd7c8812410653eda0b0983f692460e1ab2",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "shop.shipments",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "shipments-1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "ORDER_STORE",
+      "check": "key_uniqueness",
+      "definition_hash": "f8b776a5db6553d3d73ad3b174ff0ff09395b8d7f9f868e3d72ba29910ef6fc7",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "shop.stores",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "stores-1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "SHIPMENT_ORDER",
+      "check": "key_uniqueness",
+      "definition_hash": "514e72113976e127918a82ad983674405ae4faef89d6b0c408067ce6e92153a3",
+      "status": "passed",
+      "verified": [
+        {
+          "source": "shop.orders",
+          "period": "2026-01-10",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "orders-2026-01-10"
+          }
+        },
+        {
+          "source": "shop.orders",
+          "period": "2026-02-05",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "orders-2026-02-05"
+          }
+        },
+        {
+          "source": "shop.orders",
+          "period": "2026-03-01",
+          "version": {
+            "origin": "conformance:sqj-summary",
+            "snapshot": "orders-2026-03-01"
+          }
+        }
+      ]
+    }
+  ]
+}

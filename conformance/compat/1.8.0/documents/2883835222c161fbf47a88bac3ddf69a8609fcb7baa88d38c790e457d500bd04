@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"WITH staff AS (SELECT deptno, payroll FROM staff) SELECT deptno, AGG(payroll) AS payroll FROM staff GROUP BY deptno","time_zone":"UTC"}

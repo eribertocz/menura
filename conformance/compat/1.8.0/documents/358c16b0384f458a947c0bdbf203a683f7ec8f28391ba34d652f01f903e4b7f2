@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT o.status, o.store_id, AGG(o.revenue) AS revenue FROM sqj_summary.orders AS o GROUP BY ROLLUP (o.status, o.store_id) ORDER BY o.status NULLS LAST, o.store_id NULLS LAST","time_zone":"UTC"}

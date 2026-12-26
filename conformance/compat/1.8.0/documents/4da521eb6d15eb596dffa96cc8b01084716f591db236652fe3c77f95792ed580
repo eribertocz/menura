@@ -1,0 +1,52 @@
+version: "0.1.1"
+semantic_model:
+  - name: rnk_plan
+    description: 'Ranking and top N per group (RNK-4 to RNK-7): sales by region, product, date and rating, with a NULL region, a NULL and a NaN rating, and a product sold with no units; analyst cannot see the EAST region, admin is exempt, guest cannot see region'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["admin", "analyst", "guest"], "attributes": []}}'
+    datasets:
+      - name: sales
+        source: shop.sales
+        primary_key: [sale_id]
+        fields:
+          - name: sale_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sale_id}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: region}]}
+          - name: product
+            expression: {dialects: [{dialect: ANSI_SQL, expression: product}]}
+          - name: sold_on
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sold_on}]}
+            dimension: {is_time: true}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}
+          - name: units
+            expression: {dialects: [{dialect: ANSI_SQL, expression: units}]}
+          - name: rating
+            expression: {dialects: [{dialect: ANSI_SQL, expression: rating}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["admin", "analyst", "guest"], "fields": [{"names": ["region"], "roles": ["admin", "analyst"]}]}, "row_access": [{"name": "not_east", "condition": "COALESCE(region, '''') <> ''EAST''", "exempt_roles": ["admin"]}]}'
+    metrics:
+      - name: revenue
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(sales.amount)'}]}
+      - name: units
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(sales.units)'}]}
+      - name: revenue_rounded
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'ROUND(SUM(sales.amount), 0)'}]}
+      - name: revenue_per_unit
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(revenue) / AGG(units)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "derived": {"on_division_by_zero": "null"}}'
+      - name: revenue_share
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(revenue)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "revenue", "modifier": {"type": "share_of_total", "remove": "all"}}}'
+      - name: revenue_running
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(revenue)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "revenue", "time_dimension": "sales.sold_on", "type": "cumulative"}}'

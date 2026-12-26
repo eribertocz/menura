@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT d.dname, AGG(s.grade_count) AS grades FROM sqj.salgrade AS s, sqj.emp AS e RIGHT JOIN sqj.dept AS d ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname","time_zone":"UTC"}

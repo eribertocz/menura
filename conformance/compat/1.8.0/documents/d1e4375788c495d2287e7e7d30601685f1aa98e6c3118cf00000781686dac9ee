@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT channel, AGG(total_amount) / AGG(total_quantity) AS per_unit FROM slice.sales WHERE quantity = 0 GROUP BY channel","time_zone":"UTC"}

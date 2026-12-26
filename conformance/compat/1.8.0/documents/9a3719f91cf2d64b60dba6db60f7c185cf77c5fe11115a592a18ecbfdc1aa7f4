@@ -1,0 +1,231 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "ename",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "bonus",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "sal",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "b8d11332b395e56590c89391cc033574717f6415977349e30bc4b72d6807bdf3",
+    "plan_hash": "097b439bf95a1f07fe6946abe30a785f83e3a030176d06913a2f2c55d6c530f9",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "ename",
+      "model_inputs": [
+        "field:BONUS.ENAME",
+        "relationship:BONUS_TO_EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.bonus",
+          "column": "job"
+        },
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "bonus",
+      "model_inputs": [
+        "field:BONUS.COMM",
+        "metric:SUM_BONUS",
+        "relationship:BONUS_TO_EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "comm"
+        },
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.bonus",
+          "column": "job"
+        },
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sal",
+      "model_inputs": [
+        "field:EMP.SAL",
+        "metric:SUM_SAL",
+        "relationship:BONUS_TO_EMP"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.bonus",
+          "column": "ename"
+        },
+        {
+          "source": "hr.bonus",
+          "column": "job"
+        },
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "ename"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        },
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:b",
+      "decision": "inner join",
+      "reason": "it follows BONUS_TO_EMP toward the many side, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:b",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "rejected",
+      "reason": "condition not met: the join of b follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of e are never repeated (SQJ-7.2)"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:b",
+      "decision": "rejected",
+      "reason": "condition not met: the join of b follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of b are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "a5ec636ab70faf81ecba1c492d6cc391b23533c84bea819f6988ed68907224e3",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "key_uniqueness:BONUS_TO_EMP",
+      "kind": "key_uniqueness",
+      "target": "BONUS_TO_EMP",
+      "definition_hash": "6b25c3fbc46b85d45c6a6cea8252a8f4748b32b87509b4bfe9449745b71cfda7",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"ename\" AS \"ENAME\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"ENAME\"\n    FROM \"menura_1_scan\"\n    WHERE \"ENAME\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"ENAME\" AS \"ENAME\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"ENAME\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"ENAME\" AS \"ENAME\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"ENAME\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:DEPT_HEAD",
+      "kind": "key_uniqueness",
+      "target": "DEPT_HEAD",
+      "definition_hash": "e0775cc61d2f3a71d19e4cc5a1eeeb00cfc4a612ef4ef88d48788002d906368c",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"EMPNO\"\n    FROM \"menura_1_scan\"\n    WHERE \"EMPNO\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"EMPNO\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"EMPNO\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:EMP_TO_DEPT",
+      "kind": "key_uniqueness",
+      "target": "EMP_TO_DEPT",
+      "definition_hash": "79e1e4b10918a2203fbc047feeff7b100d14af37c27cd1bec338c387653e3cf5",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_1_scan\"\n    WHERE \"DEPTNO\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"DEPTNO\" AS \"DEPTNO\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"DEPTNO\" AS \"DEPTNO\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"DEPTNO\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.dept"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:EMP_TO_MANAGER",
+      "kind": "key_uniqueness",
+      "target": "EMP_TO_MANAGER",
+      "definition_hash": "fd81fead3a41d07ccdd0ead60ccf8bbbfd683c7694d04e6e6479161a3c916706",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"EMPNO\"\n    FROM \"menura_1_scan\"\n    WHERE \"EMPNO\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"EMPNO\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"EMPNO\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:PET_TO_OWNER",
+      "kind": "key_uniqueness",
+      "target": "PET_TO_OWNER",
+      "definition_hash": "2d6d900590551e2076bc01006f4275d5e046eefc3cab3366a8df265b77d15a29",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"EMPNO\"\n    FROM \"menura_1_scan\"\n    WHERE \"EMPNO\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"EMPNO\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"EMPNO\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:BONUS_TO_EMP",
+      "kind": "orphan_keys",
+      "target": "BONUS_TO_EMP",
+      "definition_hash": "b66c32c4b0d19e2d8af8f31460b13844bfb495d6e70ebdb11bcab11a0d74c942",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"ename\" AS \"ENAME\"\n    FROM \"hr\".\"bonus\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"ENAME\"\n    FROM \"menura_1_scan\"\n    WHERE \"ENAME\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"ename\" AS \"BONUS_TO_EMP.ENAME\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"ENAME\",\n      \"BONUS_TO_EMP.ENAME\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"ENAME\" = \"menura_3_scan\".\"BONUS_TO_EMP.ENAME\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"ENAME\",\n      \"BONUS_TO_EMP.ENAME\"\n    FROM \"menura_4_join\"\n    WHERE \"BONUS_TO_EMP.ENAME\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"ENAME\" AS \"ENAME\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"ENAME\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.bonus",
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:DEPT_HEAD",
+      "kind": "orphan_keys",
+      "target": "DEPT_HEAD",
+      "definition_hash": "5f11be746a1e2bb4fc41fcb08a492ad3830209433e27c10382f727cee3e1258e",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"head\" AS \"HEAD\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"HEAD\"\n    FROM \"menura_1_scan\"\n    WHERE \"HEAD\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"empno\" AS \"DEPT_HEAD.EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"HEAD\",\n      \"DEPT_HEAD.EMPNO\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"HEAD\" = \"menura_3_scan\".\"DEPT_HEAD.EMPNO\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"HEAD\",\n      \"DEPT_HEAD.EMPNO\"\n    FROM \"menura_4_join\"\n    WHERE \"DEPT_HEAD.EMPNO\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"HEAD\" AS \"HEAD\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"HEAD\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.dept",
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:EMP_TO_DEPT",
+      "kind": "orphan_keys",
+      "target": "EMP_TO_DEPT",
+      "definition_hash": "ef9974aaf979d89d2de4abc624cc1a2e119c2542cb681f53b4ecc43db089100f",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_1_scan\"\n    WHERE \"DEPTNO\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"deptno\" AS \"EMP_TO_DEPT.DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"EMP_TO_DEPT.DEPTNO\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"DEPTNO\" = \"menura_3_scan\".\"EMP_TO_DEPT.DEPTNO\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"EMP_TO_DEPT.DEPTNO\"\n    FROM \"menura_4_join\"\n    WHERE \"EMP_TO_DEPT.DEPTNO\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"DEPTNO\" AS \"DEPTNO\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"DEPTNO\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.dept",
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:EMP_TO_MANAGER",
+      "kind": "orphan_keys",
+      "target": "EMP_TO_MANAGER",
+      "definition_hash": "06ae2dd25a9a196e2d6f1a67b825cb03904c1cfa985a5be3c2a15324e2d7768d",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"mgr\" AS \"MGR\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"MGR\"\n    FROM \"menura_1_scan\"\n    WHERE \"MGR\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMP_TO_MANAGER.EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"MGR\",\n      \"EMP_TO_MANAGER.EMPNO\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"MGR\" = \"menura_3_scan\".\"EMP_TO_MANAGER.EMPNO\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"MGR\",\n      \"EMP_TO_MANAGER.EMPNO\"\n    FROM \"menura_4_join\"\n    WHERE \"EMP_TO_MANAGER.EMPNO\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"MGR\" AS \"MGR\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"MGR\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.emp"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:PET_TO_OWNER",
+      "kind": "orphan_keys",
+      "target": "PET_TO_OWNER",
+      "definition_hash": "2002c33ac9932d21bfd7156114fcbed858a7debc8978703f504762f127f0e49e",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"empno\" AS \"EMPNO\"\n    FROM \"hr\".\"pet\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"EMPNO\"\n    FROM \"menura_1_scan\"\n    WHERE \"EMPNO\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"empno\" AS \"PET_TO_OWNER.EMPNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"EMPNO\",\n      \"PET_TO_OWNER.EMPNO\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"EMPNO\" = \"menura_3_scan\".\"PET_TO_OWNER.EMPNO\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"EMPNO\",\n      \"PET_TO_OWNER.EMPNO\"\n    FROM \"menura_4_join\"\n    WHERE \"PET_TO_OWNER.EMPNO\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"EMPNO\" AS \"EMPNO\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"EMPNO\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "hr.emp",
+        "hr.pet"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.4.0","query":{"dimensions":["customers.region"],"filters":["customers.region <> 'NORTH'"],"metrics":["orders.total_amount"],"nonportable_extensions":[{"data":{"filters":["orders.amount >= 25","orders.order_id <> 3"],"namespace":"menura","version":1},"vendor_name":"MENURA"}]},"time_zone":"UTC"}

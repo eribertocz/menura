@@ -1,0 +1,201 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-special",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"account_id\" AS \"ACCOUNT_ID\",\n      \"amount\" AS \"AMOUNT\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"account_id\" AS \"A.ACCOUNT_ID\",\n      \"branch\" AS \"A.BRANCH\",\n      \"region\" AS \"A.REGION\"\n    FROM \"shop\".\"accounts\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"menura.row_identity\",\n      \"A.BRANCH\",\n      \"A.REGION\"\n    FROM \"menura_1_scan\"\n    INNER JOIN \"menura_2_scan\" ON \"ACCOUNT_ID\" = \"A.ACCOUNT_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"A.BRANCH\",\n      \"A.REGION\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"A.REGION\", \"A.BRANCH\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"A.REGION\" AS \"dimension_1\",\n      \"A.BRANCH\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1, 2\n  ),\n  \"menura_6_scan\" AS (\n    SELECT\n      \"account_id\" AS \"A.ACCOUNT_ID\",\n      \"region\" AS \"A.REGION\"\n    FROM \"shop\".\"accounts\"\n  ),\n  \"menura_7_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"menura.row_identity\",\n      \"A.REGION\"\n    FROM \"menura_1_scan\"\n    INNER JOIN \"menura_6_scan\" ON \"ACCOUNT_ID\" = \"A.ACCOUNT_ID\"\n  ),\n  \"menura_8_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"A.REGION\"\n    FROM \"menura_7_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"A.REGION\", \"menura.row_identity\") = 1\n  ),\n  \"menura_9_aggregate\" AS (\n    SELECT\n      \"A.REGION\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_8_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_10_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_9_aggregate\"\n  ),\n  \"menura_11_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"dimension_2\" AS \"dimension_2\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_5_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_10_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_12_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"dimension_2\" AS \"branch\",\n      \"metric_1_component_1\" AS \"sales\",\n      CAST(CASE WHEN CAST(\"context_1_component_1\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_2_component_1\" AS DOUBLE) / CAST(\"context_1_component_1\" AS DOUBLE) END AS DOUBLE) AS \"share\"\n    FROM \"menura_11_lookup\"\n  ),\n  \"menura_13_sort\" AS (\n    SELECT\n      \"region\",\n      \"branch\",\n      \"sales\",\n      \"share\"\n    FROM \"menura_12_project\"\n    ORDER BY \"region\" ASC NULLS LAST, \"branch\" ASC NULLS LAST\n  )\nSELECT\n  \"region\",\n  \"branch\",\n  \"sales\",\n  \"share\"\nFROM \"menura_13_sort\"\nORDER BY \"region\" ASC NULLS LAST, \"branch\" ASC NULLS LAST",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "branch",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "share",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ea3729c618566ebf20010dbf59fb87a753797728f3960b858b82753221ad1596",
+    "plan_hash": "c31ec6506e3f58e34db4a618a247548ffacaf8249d832e9207f2facc474344b5",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:ACCOUNTS.REGION",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "branch",
+      "model_inputs": [
+        "field:ACCOUNTS.BRANCH",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "branch"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "share",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_SHARE_IN_REGION",
+        "relationship:ORDERS_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:a",
+      "decision": "inner join",
+      "reason": "it follows ORDERS_ACCOUNTS toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_SHARE_IN_REGION",
+      "decision": "context query",
+      "reason": "share_of_total of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:o",
+      "decision": "rejected",
+      "reason": "condition not met: the join of a follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of o are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": []
+}

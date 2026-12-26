@@ -1,0 +1,26 @@
+version: "0.1.1"
+semantic_model:
+  - name: e0_metric_call_windowed
+    description: Model with a metric that calls METRIC with OVER, a windowed call
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
+    datasets:
+      - name: orders
+        source: shop.orders
+        primary_key: [order_id]
+        fields:
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
+          - name: status
+            expression: {dialects: [{dialect: ANSI_SQL, expression: status}]}
+          - name: metric
+            expression: {dialects: [{dialect: ANSI_SQL, expression: metric}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+    metrics:
+      - name: metric
+        expression: {dialects: [{dialect: ANSI_SQL, expression: SUM(orders.metric)}]}
+      - name: windowed_metric_call
+        expression: {dialects: [{dialect: ANSI_SQL, expression: "METRIC(SUM(orders.metric)) OVER (ORDER BY orders.order_id)"}]}

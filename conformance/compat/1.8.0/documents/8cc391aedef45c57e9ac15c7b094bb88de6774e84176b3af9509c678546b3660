@@ -1,0 +1,58 @@
+version: "0.1.1"
+semantic_model:
+  - name: win_window
+    description: A window metric whose base reads a context metric through a derived metric
+    datasets:
+      - name: invoices
+        source: shop.invoices
+        primary_key: [invoice_id]
+        fields:
+          - name: invoice_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: invoice_id}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: invoice_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: invoice_date}]}
+          - name: billed
+            expression: {dialects: [{dialect: ANSI_SQL, expression: billed}]}
+      - name: customers
+        source: shop.customers
+        primary_key: [customer_id]
+        fields:
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: region}]}
+    relationships:
+      - name: invoices_customers
+        from: invoices
+        to: customers
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+    metrics:
+      - name: billed
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(invoices.billed)'}]}
+      - name: invoice_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(invoices.invoice_id)'}]}
+      - name: buyer_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(DISTINCT invoices.customer_id)'}]}
+      - name: average_bill
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed) / AGG(invoice_count)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "derived": {"on_division_by_zero": "null"}}'
+      - name: billed_share
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "billed", "modifier": {"type": "share_of_total", "remove": "all"}}}'
+      - name: billed_share_percent
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed_share) * 100'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "derived": {}}'
+      - name: billed_share_running
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(billed_share_percent)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "window": {"base": "billed_share_percent", "time_dimension": "invoices.invoice_date", "type": "cumulative"}}'

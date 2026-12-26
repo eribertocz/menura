@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT g.grade, AGG(e.emp_count) AS n, AGG(g.grade_count) AS grades FROM sqj.emp AS e CROSS JOIN sqj.salgrade AS g WHERE e.sal BETWEEN g.losal AND g.hisal GROUP BY g.grade ORDER BY g.grade","time_zone":"UTC"}
