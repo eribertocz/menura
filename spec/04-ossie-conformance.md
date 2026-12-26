@@ -87,6 +87,8 @@ the same internal model:
 
 Each deviation is deliberate, justified, and reported with its own code.
 
+From 1.10.0 a deviation stays only if it rejects what Apache Ossie leaves undefined or ambiguous, or adds security Apache Ossie does not define (P10). A deviation that rejects or changes a model or query Apache Ossie defines (such as DEV-3, a `source` that is a query; DEV-6, division semantics; DEV-7, several semantic models; DEV-10, the `MILLISECOND` part) is reviewed in 1.10.0 and removed, or kept with the reason this rule accepts.
+
 | ID | Apache Ossie behavior | Compiler behavior | Reason |
 |---|---|---|---|
 | DEV-1 | The 0.1.1 reference validator accepts duplicate YAML keys (the last value wins) | Duplicate keys are an error (`E0A-04`) | A document with two readings violates P1 |

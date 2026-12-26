@@ -11,4 +11,4 @@
 | P7 | Explainable | Every plan MUST carry an explanation of each choice made. |
 | P8 | Independent stages | Each stage MUST have a defined input and output and be testable alone. |
 | P9 | Deny by default | Access requires explicit authorization, followed by row-level rules. Absence of a rule never grants access. |
-| P10 | Apache Ossie first | The latest official Apache Ossie release is normative for the model; parts no release contains yet follow the tracked development commit (section 4.1). Every deviation is declared (section 4.6). |
+| P10 | Apache Ossie first | The latest official Apache Ossie release is normative for the model; parts no release contains yet follow the tracked development commit (section 4.1). What Apache Ossie specifies is supported natively and in full: a model or query it defines is accepted, with its meaning. A custom extension (section 4.3) covers only what Apache Ossie does not specify. A deviation (section 4.6) may only reject what Apache Ossie leaves undefined or ambiguous, or add security it does not define; every other deviation is removed in the version the roadmap names. |
