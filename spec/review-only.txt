@@ -114,3 +114,5 @@ WF-6.9 specification-session how sessions are started, briefed and archived happ
 WF-8.0 maintainer it states where and when CI runs; CI cannot check its own triggers
 WF-9.1 maintainer whether text is English needs reading it; the language check only warns (WF-9.3)
 WF-9.2 maintainer it extends WF-9.1 to every session; whether text is English needs reading it
+CI-3.3a maintainer a CI check can verify it and none does yet; #1120 adds the check and removes this line
+CI-4.6 maintainer a CI check can verify it and none does yet; #1120 adds the check and removes this line
