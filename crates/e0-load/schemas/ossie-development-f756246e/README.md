@@ -9,7 +9,7 @@ source.
 | | |
 |---|---|
 | Repository | https://github.com/apache/ossie |
-| Commit | `438b953e991c0e119e9c508592c0552bcc48fad8` |
+| Commit | `f756246ede24a68e780c164a0bbe7af6b4b8633c` |
 | Path | `core-spec/ossie-schema.json` |
 | Git blob | `c3bc165396ea61c2cd44e2a8e723068814760c58` |
 | License | Apache-2.0 (see `conformance/ossie/LICENSE` and `NOTICE`) |

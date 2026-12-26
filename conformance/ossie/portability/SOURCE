@@ -1,5 +1,5 @@
 Vendored from the Apache Ossie repository, https://github.com/apache/ossie
-Commit: 438b953e991c0e119e9c508592c0552bcc48fad8 (438b953, the tracked commit of spec/04-ossie-conformance.md section 4.1)
+Commit: f756246ede24a68e780c164a0bbe7af6b4b8633c (f756246, the tracked commit of spec/04-ossie-conformance.md section 4.1)
 Files: compliance/portability/README.md, compliance/portability/manifest.yaml and every fixture of compliance/portability/m0 to m8, unchanged. The grader (compliance/portability/grader) is not vendored: the runner grades the outcomes of OSS-2.7a itself.
 Added here: one <fixture>.catalog-schema.json beside each fixture, which describes each source column the fixture reads with the logical type its datatype maps to (OSS-2.7, OSS-5.2). These are Menura's files, not Apache Ossie's.
 License: Apache License, Version 2.0, as the header of each vendored file states.
