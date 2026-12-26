@@ -23,7 +23,7 @@ pub use common::{
 };
 pub use dataset::{Dataset, Field, PartialPeriod, Population, PopulationMode};
 pub use declared_names::{DeclaredName, DeclaredNames};
-pub use diagnostics::{ElementKind, RowAccessCut, UnusableElement, Warning};
+pub use diagnostics::{ElementKind, RowAccessCause, RowAccessCut, UnusableElement, Warning};
 pub use metric::{
     Additivity, Component, ContextMetric, ContextModifier, DeclaredAdditivity,
     DecomposabilityClass, DerivedMetric, DivisionByZero, Metric, MetricClassification,

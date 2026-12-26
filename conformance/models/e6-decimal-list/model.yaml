@@ -1,0 +1,24 @@
+version: "0.1.1"
+semantic_model:
+  - name: payments
+    description: 'A row policy that compares a decimal field with a list of decimals of the security context'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": [{"name": "amounts", "type": "list<decimal(10,2)>"}]}}'
+    datasets:
+      - name: payments
+        source: shop.payments
+        primary_key: [payment_id]
+        fields:
+          - name: payment_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'payment_id'}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'region'}]}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'amount'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}, "row_access": [{"name": "payments_amount_scope", "condition": "amount IN (USER_ATTRIBUTE(''amounts''))"}]}'
+    metrics:
+      - name: payment_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(payments.payment_id)'}]}

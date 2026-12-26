@@ -1,0 +1,19 @@
+id: e6-decimal-list-parameter-001
+rules: [E6-7.3]
+asserts:
+  E6-7.3: {checks: [sql_clickhouse, rows], note: "a list of decimals of the security context is bound as one typed parameter, whose rows are the same on both dialects"}
+model: e6-decimal-list
+security_context: analyst.json
+query:
+  contract: "menura.query"
+  contract_version: "1.1.0"
+  time_zone: "UTC"
+  query:
+    dimensions: ["payments.region"]
+    metrics:
+      - {"metric": "payment_count", "alias": "payment_count"}
+expect:
+  outcome: "plan"
+  sql_clickhouse: e6-decimal-list-parameter-001.clickhouse.sql
+  rows: "e6-decimal-list-parameter-001.csv"
+  row_order: "any"

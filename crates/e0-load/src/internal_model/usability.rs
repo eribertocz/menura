@@ -5,16 +5,18 @@
 //! metrics of a dataset, the fields and metrics an expression or an extension reads, the
 //! datasets and fields a relationship names, the fields a population names, and the
 //! population a semi-additive metric or a temporal relationship names. A dataset that reaches
-//! an unusable relationship leading to row policies is then unusable too (`E0H-01`), and is
-//! propagated in turn with the relationship that cuts it off. A propagated cause reports no
-//! new warning.
+//! an unusable relationship leading to row policies, or the dataset of a row policy that reads
+//! an unusable field and every dataset that reaches it, is then unusable too (`E0H-01`), and
+//! is propagated in turn with that relationship or policy. A propagated cause reports no new
+//! warning.
 
 use std::collections::{BTreeSet, VecDeque};
 
-use menura_model::internal_model::{DiagnosticCode, NormalizedName, RowAccessCut};
+use menura_model::internal_model::{DiagnosticCode, NormalizedName, RowAccessCause, RowAccessCut};
 
 use super::ModelInput;
 use super::index::{ModelIndex, ReadNames};
+use super::policy_reads::policies_reading_unusable_fields;
 use super::reads::reads;
 use super::row_access_routes::{DeclaredGraph, UNREACHABLE_ROW_ACCESS};
 use crate::classification::ClassificationCode;
@@ -67,8 +69,8 @@ impl Usability {
         self.cuts.get(pointer).cloned()
     }
 
-    /// Records `cut` for the element at `pointer` unless it already has a smaller one, by
-    /// relationship name, then by dataset name; whether it changed.
+    /// Records `cut` for the element at `pointer` unless it already has a smaller one in the
+    /// order of [`cut_order`]; whether it changed.
     fn record_cut(&mut self, pointer: &JsonPointer, cut: RowAccessCut) -> bool {
         let smaller = self
             .cuts
@@ -112,9 +114,14 @@ pub(super) fn usability(input: &ModelInput<'_, '_>, model: &ModelOutline<'_>) ->
     let dependencies = reads(input, model, &index);
     propagate(&mut usability, &dependencies);
     // One pass is enough: a relationship made unusable by `E0H-01` touches a dataset already
-    // cut off, and every dataset that reaches it reaches the same unusable relationship.
-    let cut_off =
-        DeclaredGraph::new(input, model).cut_off(|relationship| usability.is_usable(relationship));
+    // cut off, and every dataset that reaches it reaches the same unusable relationship; a
+    // field made unusable by `E0H-01` belongs to a dataset already cut off, and a row policy
+    // reads only the fields of its own dataset (SCY-4.2).
+    let graph = DeclaredGraph::new(input, model);
+    let mut cut_off = graph.cut_off(|relationship| usability.is_usable(relationship));
+    let policies =
+        policies_reading_unusable_fields(input, model, |field| usability.is_usable(field));
+    cut_off.extend(graph.reaching_policies(&policies));
     for (dataset, cut) in cut_off {
         usability.record_without_warning(dataset, UNREACHABLE_ROW_ACCESS);
         usability.record_cut(dataset, cut);
@@ -124,9 +131,10 @@ pub(super) fn usability(input: &ModelInput<'_, '_>, model: &ModelOutline<'_>) ->
     usability
 }
 
-/// The order of cuts: by relationship name, then by dataset name (E0-4.2a).
-fn cut_order(cut: &RowAccessCut) -> (&NormalizedName, &NormalizedName) {
-    (&cut.relationship, &cut.dataset)
+/// The order of cuts: an unusable relationship before a row policy, then by the name of the
+/// relationship or policy, then by dataset name (E0-4.2a).
+fn cut_order(cut: &RowAccessCut) -> (&RowAccessCause, &NormalizedName) {
+    (&cut.cause, &cut.dataset)
 }
 
 /// The causes every substage recorded, in substage order (E0-4 table).

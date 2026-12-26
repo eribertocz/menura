@@ -7,7 +7,8 @@ mod support;
 use menura_contracts::types::common::Grain;
 use menura_e2_bind::BindCode;
 use menura_model::internal_model::{
-    DiagnosticCode, ElementKind, NormalizedName, RowAccessCut, SourceLocation, UnusableElement,
+    DiagnosticCode, ElementKind, NormalizedName, RowAccessCause, RowAccessCut, SourceLocation,
+    UnusableElement,
 };
 use menura_representations::query_tree::QueryTreeParts;
 
@@ -161,7 +162,7 @@ fn e2_5_row_12a_the_e0h_01_message_names_the_dataset_and_the_relationship() {
             query_errors: vec![DiagnosticCode::new("E0H-01")],
             row_access_cut: Some(RowAccessCut {
                 dataset: NormalizedName::new("ORDERS"),
-                relationship: NormalizedName::new("ORDERS_TO_CUSTOMERS"),
+                cause: RowAccessCause::Relationship(NormalizedName::new("ORDERS_TO_CUSTOMERS")),
             }),
             location: SourceLocation {
                 pointer: "/semantic_model/0/metrics/0".to_owned(),
@@ -172,6 +173,42 @@ fn e2_5_row_12a_the_e0h_01_message_names_the_dataset_and_the_relationship() {
     });
     let diagnostic = support::bind_diagnostic(&two_metrics(), &model, &["admin"]);
     for expected in ["`revenue`", "E0H-01", "`ORDERS`", "`ORDERS_TO_CUSTOMERS`"] {
+        assert!(
+            diagnostic.message.contains(expected),
+            "{}",
+            diagnostic.message
+        );
+    }
+}
+
+#[test]
+fn e0_4_2a_the_e0h_01_message_names_the_dataset_and_the_policy() {
+    let model = model_with(|parts| {
+        mark_metric(parts, "REVENUE", &["E0H-01"]);
+        parts.unusable.push(UnusableElement {
+            kind: ElementKind::Metric,
+            name: vec![NormalizedName::new("REVENUE")],
+            load_warning: None,
+            query_errors: vec![DiagnosticCode::new("E0H-01")],
+            row_access_cut: Some(RowAccessCut {
+                dataset: NormalizedName::new("CUSTOMERS"),
+                cause: RowAccessCause::Policy(NormalizedName::new("CUSTOMER_REGION")),
+            }),
+            location: SourceLocation {
+                pointer: "/semantic_model/0/metrics/0".to_owned(),
+                line: 1,
+                column: 1,
+            },
+        });
+    });
+    let diagnostic = support::bind_diagnostic(&two_metrics(), &model, &["admin"]);
+    for expected in [
+        "`revenue`",
+        "E0H-01",
+        "`CUSTOMERS`",
+        "`CUSTOMER_REGION`",
+        "unusable field",
+    ] {
         assert!(
             diagnostic.message.contains(expected),
             "{}",
