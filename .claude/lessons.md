@@ -60,3 +60,4 @@ The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never
 - Read Apache Ossie through the public git proxy (`git clone https://github.com/apache/ossie`); its GitHub API is not available here.
 - Only squash merging is enabled; the changelog script reads the squash subjects.
 - Before every tag, check the last run of every scheduled workflow (generated-inputs, mutants-full, dependency-watch, ruleset-watch, ossie-watch), open watch issues and the compatibility capture of the previous version (7.2a rule 12). 1.6.0 and 1.7.0 needed patches because only pull request CI was checked; 1.8.0 found two defects, a stale Apache Ossie commit and a missing capture this way before the tag.
+- Merge commits need the co-author trailer too: one merge commit without it fails `co-author` and costs a new branch (#1104). A link for merging or tagging is given only when CI is green, with the full SHA; the tag link comes prefilled (tag, target, title).
