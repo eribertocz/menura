@@ -1,0 +1,412 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "e7ad0cdba64a71d2a58f35ce72a4c1c7a081bc6ed0ab12262e4244f8e54342b5",
+  "datasets": [
+    {
+      "object": "dataset:CALENDAR",
+      "definition_hash": "00cad1229dd87a1e430c91aa7e4ffdff64d895de82930f614b19a9f516e71071",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.calendar"
+      ]
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8d335623727103b1ec160775bb18e8240ea47b84e5daec6eb472a9a5fa4f1804",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:FISCAL_YEARS",
+      "definition_hash": "b3e314bc61aeb0a833c90094342bf9fa017e5f1959696117a6bc20c2ad733316",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.fiscal_years"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    },
+    {
+      "object": "dataset:REGIONS",
+      "definition_hash": "542ee3084992691b5128e2e9c2929ca44d7e81e952ff336d5b451d9a28e97714",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.regions"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:CALENDAR_FISCAL_YEAR",
+      "definition_hash": "ad7e1ff56c180714d5a3f823399ef76ec5cf08ee155d5feebf13ae70ed08ca4f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:FISCAL_YEARS",
+        "field:CALENDAR.FISCAL_YEAR",
+        "field:FISCAL_YEARS.FISCAL_YEAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "fiscal_year"
+        },
+        {
+          "source": "shop.fiscal_years",
+          "column": "fiscal_year"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CUSTOMERS_REGIONS",
+      "definition_hash": "4acbea98f52b6a558aaebc47ff14cb6983e537bf3e2be3d42e9bbb614c847faf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:REGIONS",
+        "field:CUSTOMERS.REGION_ID",
+        "field:REGIONS.REGION_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region_id"
+        },
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDER_DATE",
+      "definition_hash": "24663f98c25c40f46688aa1eb124099536c5aba21c53a3c7c08de694feb9fe23",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DAY",
+        "field:ORDERS.ORDER_DAY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:SHIP_DATE",
+      "definition_hash": "a58578b244c46d90ee10a1fb6ad32f72940706b65a4241bce6ef93a882e61c4f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DAY",
+        "field:ORDERS.SHIP_DAY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ship_day"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CALENDAR.DAY",
+      "definition_hash": "84cde964917505ae6e2972a58e44f176523d492768d96747d90709ebf01f626a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CALENDAR.FISCAL_YEAR",
+      "definition_hash": "498218eda727e63a080d86835bb353c626b6db163ca7879014fb7aaf045ede24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "fiscal_year"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CALENDAR.MONTH",
+      "definition_hash": "fb0854e4f29ccbe093d1c0500174a964e8edd46d0c0abc22ed388d64e0833124",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "month"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION_ID",
+      "definition_hash": "298caab5bd410dba00e199834e0b62df272d1b888bdad874b09fba22664ea128",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:FISCAL_YEARS.FISCAL_YEAR",
+      "definition_hash": "498218eda727e63a080d86835bb353c626b6db163ca7879014fb7aaf045ede24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:FISCAL_YEARS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.fiscal_years",
+          "column": "fiscal_year"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:FISCAL_YEARS.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:FISCAL_YEARS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.fiscal_years",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_DAY",
+      "definition_hash": "adcb9e0a1e090cfbc66bda5c67283d85ee617354c18490c07340034e79ebb3cb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.SHIP_DAY",
+      "definition_hash": "f5fd3c332072870e104bc109287eca5ca0ff015227d34362d1b70da7cc84b686",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ship_day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REGIONS.REGION_ID",
+      "definition_hash": "298caab5bd410dba00e199834e0b62df272d1b888bdad874b09fba22664ea128",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REGIONS.REGION_NAME",
+      "definition_hash": "94f20e09022fc1247057a1c7e5c49b23981def6317006ab6582ef87ecc1305fe",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REGIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.regions",
+          "column": "region_name"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

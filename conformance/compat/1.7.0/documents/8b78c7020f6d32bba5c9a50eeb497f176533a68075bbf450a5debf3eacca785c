@@ -1,0 +1,187 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"product\" AS \"PRODUCT\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"PRODUCT\",\n      \"REGION\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      \"PRODUCT\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"dimension_2\" AS \"product\",\n      \"metric_1_component_1\" AS \"revenue\"\n    FROM \"menura_3_aggregate\"\n  ),\n  \"menura_5_rank\" AS (\n    SELECT\n      \"region\",\n      \"product\",\n      \"revenue\",\n      CAST(RANK() OVER (PARTITION BY \"region\" ORDER BY \"revenue\" DESC NULLS LAST) AS BIGINT) AS \"rank_with_gaps\",\n      CAST(DENSE_RANK() OVER (PARTITION BY \"region\" ORDER BY \"revenue\" DESC NULLS LAST) AS BIGINT) AS \"rank_without_gaps\"\n    FROM \"menura_4_project\"\n  )\nSELECT\n  \"region\",\n  \"product\",\n  \"revenue\",\n  \"rank_with_gaps\",\n  \"rank_without_gaps\"\nFROM \"menura_5_rank\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "product",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "revenue",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "rank_with_gaps",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "rank_without_gaps",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "7d7a3af1f6ff4a20ad23e9c68d2bbcd4d25363a7f73cdf8cbaba8daf3b1d8b9a",
+    "plan_hash": "fe558c387c5b8e4b34ec7520aa9e5b667665a50cd8ef8155883dbe78e76904dd",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "product",
+      "model_inputs": [
+        "field:SALES.PRODUCT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "product"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "revenue",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:REVENUE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "rank_with_gaps",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.REGION",
+        "metric:REVENUE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "rank_without_gaps",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.REGION",
+        "metric:REVENUE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:rank_with_gaps",
+      "decision": "rank, removes no rows",
+      "reason": "partitioned by region; ranked by revenue descending, NULLs last over the result rows, before order_by and limit"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:rank_without_gaps",
+      "decision": "dense_rank, removes no rows",
+      "reason": "partitioned by region; ranked by revenue descending, NULLs last over the result rows, before order_by and limit"
+    }
+  ],
+  "warnings": []
+}

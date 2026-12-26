@@ -1,0 +1,77 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "d85d23de9d6aaf5b17768592cf17f713a61e747bce532745a9c3ccc2e49e2e11",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "fc6a12e559a182ee0768bee75f0c20f87a1eac952078862a395caa03d1d5e477",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "\"main\".\"a.b\""
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "\"main\".\"a.b\"",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "\"main\".\"a.b\"",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDERS.TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7ec807fdd687078fbad30104770f511f6b103452de48c2c19f63e3132e84186",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "\"main\".\"a.b\"",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

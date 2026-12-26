@@ -1,0 +1,118 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "9a3b165896e6ab4feba4eb94d69b63a86c4945d3fe276e7dfe7a9d6444a6ce88",
+  "new_model_hash": "724797c67d8a85b633a6867796af0c9f0f96e367070f091a9ceee2212c12b7b7",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMER_TIERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "relationship:VISIT_TIER",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMER_TIERS.SILVER_ONLY",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMER_VERSIONS.RETAIL_ONLY",
+      "change": "added"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "421b5156bcc249b2434459c327647cc073238e22da09f83de72737b5c7fd7cc4",
+  "datasets": [
+    {
+      "object": "dataset:TEXTS",
+      "definition_hash": "7f9987e15630851dfe86e361876179560e59fcb81bd7025ecf9c288c49097831",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.texts"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:TEXTS.COLUMN_PATTERN",
+      "definition_hash": "7ddd9a0be330fd5eaa822ca110a8cf8d4135fd9eed1fc5b629570479816cf4ca",
+      "usable": false,
+      "query_error_code": "E0F-03",
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.FLAGGED",
+      "definition_hash": "9859a119dcabefd7647d922f61bea42f3a4608051152ca2e1f60c12d99a4a674",
+      "usable": false,
+      "query_error_code": "E0F-02",
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.NAME",
+      "definition_hash": "b6d397d39632b3a1b6b88f6d566a00461ea600bd745ce2e29cb5e33e2c371048",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.NULL_PATTERN",
+      "definition_hash": "240f1b6a47d7d9f4a62af149f125457e96a3f8de84193bdd8c127364ffcfd85f",
+      "usable": false,
+      "query_error_code": "E0F-03",
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.NUMBER_TEXT",
+      "definition_hash": "20ce0ac62d9d374317462d684ec50e58e569bed283d9bd4c687f014ff6d94820",
+      "usable": false,
+      "query_error_code": "E0F-03",
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.TEXT_ID",
+      "definition_hash": "674702e1e3a05ec88782ba0f5f470e18aea41edabe4cac6988f27f0cd811432e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.UNCLOSED_GROUP",
+      "definition_hash": "a8a5677248a1a13aa32dc57f42cb515a86eebc5baea554fa129f40df1e72ee42",
+      "usable": false,
+      "query_error_code": "E0F-09",
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:TEXT_COUNT",
+      "kind": "base",
+      "definition_hash": "ae92f068511d6c699edf5d544b84368a08451495bfd130cd30524766b95055d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS",
+        "field:TEXTS.TEXT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

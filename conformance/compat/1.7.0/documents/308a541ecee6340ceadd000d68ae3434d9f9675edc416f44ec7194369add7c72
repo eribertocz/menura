@@ -1,0 +1,31 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "da7a102574aeb5a2fbd3cd0274171f7913167088d05da325742485979b140c93",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "population:CUSTOMER_HISTORY",
+      "kind": "population",
+      "target": "CUSTOMER_HISTORY",
+      "definition_hash": "6e2b5fc96d447f53bee1dc9b30f88e5bd15b5a08a2f408921945007737cbc98b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"customer_versions\"\n  ),\n  \"menura_2_bounds\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VALID_FROM\",\n      \"VALID_TO\",\n      \"VALID_FROM\" AS \"menura.from\",\n      NULLIF(\"VALID_TO\", CAST('2099-12-31' AS DATE)) AS \"menura.to\",\n      row_number() OVER (ORDER BY \"CUSTOMER_ID\", \"VALID_FROM\", \"VALID_TO\") AS \"menura.row\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_3_overlaps\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_2_bounds\" AS \"menura_row\"\n    JOIN \"menura_2_bounds\" AS \"menura_other\" ON \"menura_row\".\"menura.row\" <> \"menura_other\".\"menura.row\" AND \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL AND \"menura_row\".\"CUSTOMER_ID\" = \"menura_other\".\"CUSTOMER_ID\" AND \"menura_row\".\"menura.from\" IS NOT NULL AND (\"menura_row\".\"menura.to\" IS NULL OR \"menura_row\".\"menura.from\" < \"menura_row\".\"menura.to\") AND \"menura_other\".\"menura.from\" IS NOT NULL AND (\"menura_other\".\"menura.to\" IS NULL OR \"menura_other\".\"menura.from\" < \"menura_other\".\"menura.to\") AND (\"menura_other\".\"menura.to\" IS NULL OR \"menura_row\".\"menura.from\" < \"menura_other\".\"menura.to\") AND (\"menura_row\".\"menura.to\" IS NULL OR \"menura_other\".\"menura.from\" < \"menura_row\".\"menura.to\")\n    GROUP BY 1\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'invalid_interval' AS \"violation\"\nFROM \"menura_2_bounds\"\nWHERE \"menura.from\" IS NOT NULL AND \"menura.to\" IS NOT NULL AND \"menura.from\" >= \"menura.to\"\nUNION ALL\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'overlap' AS \"violation\"\nFROM \"menura_2_bounds\"\nWHERE \"menura.row\" IN (SELECT \"menura.row\" FROM \"menura_3_overlaps\")",
+      "parameters": [],
+      "sources": [
+        "shop.customer_versions"
+      ]
+    },
+    {
+      "check_id": "temporal_orphans:SALE_CUSTOMER",
+      "kind": "temporal_orphans",
+      "target": "SALE_CUSTOMER",
+      "definition_hash": "914a1679419ad6d424a8460481f85b14baed6257e8d4bc97dd00752c4f789cfe",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"sold_on\" AS \"SOLD_ON\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"SOLD_ON\"\n    FROM \"menura_1_scan\"\n    WHERE (\"CUSTOMER_ID\" IS NOT NULL) AND (\"SOLD_ON\" IS NOT NULL)\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"customer_versions\"\n  ),\n  \"menura_4_rows\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"SOLD_ON\",\n      row_number() OVER (ORDER BY \"CUSTOMER_ID\", \"SOLD_ON\") AS \"menura.row\"\n    FROM \"menura_2_filter\"\n  ),\n  \"menura_5_covered\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_4_rows\" AS \"menura_row\"\n    JOIN \"menura_3_scan\" AS \"menura_version\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_version\".\"CUSTOMER_ID\" AND \"menura_version\".\"VALID_FROM\" IS NOT NULL AND \"menura_version\".\"VALID_FROM\" <= \"menura_row\".\"SOLD_ON\" AND (NULLIF(\"menura_version\".\"VALID_TO\", CAST('2099-12-31' AS DATE)) IS NULL OR \"menura_row\".\"SOLD_ON\" < NULLIF(\"menura_version\".\"VALID_TO\", CAST('2099-12-31' AS DATE)))\n    GROUP BY 1\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"SOLD_ON\" AS \"SOLD_ON\"\nFROM \"menura_4_rows\"\nWHERE \"menura.row\" NOT IN (SELECT \"menura.row\" FROM \"menura_5_covered\")",
+      "parameters": [],
+      "sources": [
+        "shop.customer_versions",
+        "shop.sales"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:qry-result-bindings",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"J1.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"menura.row_identity\",\n      \"J1.CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"J1.CUSTOMER_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"J1.CUSTOMER_ID\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.CUSTOMER_ID\", \"CUSTOMER_ID\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"J1.CUSTOMER_ID\" AS \"dimension_1\",\n      \"CUSTOMER_ID\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1, 2\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"menura_output_1\",\n      \"dimension_2\" AS \"menura_output_2\",\n      \"metric_1_component_1\" AS \"menura_output_3\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"menura_output_1\" AS \"customer_id\",\n  \"menura_output_2\" AS \"customer_id\",\n  \"menura_output_3\" AS \"customer_id\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "customer_id",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "customer_id",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "customer_id",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "bd8eff7adb551349983cd70ba6b464149e171917057af61261cb863fd9989330",
+    "plan_hash": "f8ae88f59497fcd431533c977a3d637d87466ac8f245a1a1d1d1f6175a1006d8",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "customer_id",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "customer_id",
+      "model_inputs": [
+        "field:ORDERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "customer_id",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": []
+}

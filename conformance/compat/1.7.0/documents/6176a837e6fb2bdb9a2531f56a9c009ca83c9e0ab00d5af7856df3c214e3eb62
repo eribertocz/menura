@@ -1,0 +1,26 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0G-01",
+      "message": "`balance_above_average` cannot be used: the model marks it unusable (E0G-01); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0G-01",
+      "message": "the metric is declared semi-additive, but an algebraic or holistic component makes it non-additive (E0G-4.1)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1",
+        "line": 49,
+        "column": 9
+      }
+    }
+  ]
+}

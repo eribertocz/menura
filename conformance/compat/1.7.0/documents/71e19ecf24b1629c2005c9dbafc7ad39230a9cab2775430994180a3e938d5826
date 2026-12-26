@@ -1,0 +1,163 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "invoice_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "billed",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "billed_running",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ad4b2ce43c9a41bee44759d4dfc6b2ec611aed4213d3d70920cd46897d6c32f6",
+    "plan_hash": "fac1dbce1048eb5635b025da530850888621d62a5195ebc5e3f0342955a968b1",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "invoice_date",
+      "model_inputs": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "billed",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "billed_running",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "metric:BILLED",
+        "metric:BILLED_RUNNING"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:BILLED_RUNNING",
+      "decision": "window query",
+      "reason": "cumulative window of BILLED: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `invoices_segments` are not a declared key of `segments`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 73,
+        "column": 21
+      }
+    }
+  ]
+}

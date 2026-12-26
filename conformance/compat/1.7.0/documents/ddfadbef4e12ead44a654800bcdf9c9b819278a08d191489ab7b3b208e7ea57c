@@ -1,0 +1,160 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "dd3b44b0f5fa0fe8c504f0f774cf1662a2413493187f4646a8edd8300201ba74",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    },
+    {
+      "object": "dataset:REFUNDS",
+      "definition_hash": "d8b7cf9035373205702c088cf059afa6bd92bdef7603749048387f465a68df92",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.refunds"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REFUNDS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REFUNDS.REFUND_ID",
+      "definition_hash": "f5efd211c6ea50371745273ad771455304390d16ee6426e7226d50080494c288",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "refund_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDERS.TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7ec807fdd687078fbad30104770f511f6b103452de48c2c19f63e3132e84186",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:REFUNDS.TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7ec807fdd687078fbad30104770f511f6b103452de48c2c19f63e3132e84186",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS",
+        "field:REFUNDS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:REFUND_RATE",
+      "kind": "base",
+      "definition_hash": "1add0056cebfedef7286ce1ba56858c0397135b223923bb2e9eaee3fbe7402c8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:REFUNDS",
+        "field:ORDERS.AMOUNT",
+        "field:REFUNDS.AMOUNT",
+        "metric:ORDERS.TOTAL_AMOUNT",
+        "metric:REFUNDS.TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

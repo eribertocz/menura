@@ -1,0 +1,350 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "4ee7d7c330e6bf6abca809e1eee898245923544af1f48e369680e25b09697fd9",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "256bcb293caf8bb5727f9b3eef1fd3d52ba50ba6774905698fb2ba5fa9f103e3",
+      "usable": true,
+      "model_inputs": [
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:INVOICES",
+      "definition_hash": "d3032a00754ecba586382fd2d7bd899bed23d867aecd0c17d06085aaec76ddfb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "field:INVOICES.CUSTOMER_ID",
+        "relationship:INVOICES_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.invoices"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "702776cc3d2f1add53e9ffbbb0ec7b1170deada0003139cd7ead186d6739201a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stores"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:INVOICES_CUSTOMER",
+      "definition_hash": "de816df9097ad99b4ece0f2fcf2d9d5c51826a9573eef6657b4503842c06b2a4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "field:INVOICES.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:INVOICES_STORE",
+      "definition_hash": "7751dbde52debf51fbba859e215da105e162840e2107086141c369c3e3199dff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES",
+        "field:STORES.STORE_CODE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "store_code"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_code"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:INVOICES.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "field:INVOICES.CUSTOMER_ID",
+        "relationship:INVOICES_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "amount"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "relationship:INVOICES_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "definition_hash": "440ff40faf45ab8aba5d23b505c2e0f9ef2ed623133aa024368770ceaffb0aea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "field:INVOICES.CUSTOMER_ID",
+        "relationship:INVOICES_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ]
+    },
+    {
+      "object": "field:STORES.CITY",
+      "definition_hash": "e8173c89b09bc33a149b6049128418892bd6ae311f4992e27ca5127faf068c87",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "city"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.STORE_CODE",
+      "definition_hash": "fd781eb3e16ec444400c175ed8f4cc783a0f777aa8b5e91513e52a4ca862bd58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "store_code"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "1d8f62668bc41635380448e31f982e3bd23d06b3eedc6780e8ecd73cda1188ef",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:CUSTOMERS.REGION",
+        "field:INVOICES.AMOUNT",
+        "field:INVOICES.CUSTOMER_ID",
+        "relationship:INVOICES_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "amount"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NORTH_ONLY"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:CUSTOMERS.NORTH_ONLY",
+      "definition_hash": "268a3de7a63c42554f654017816dc86ae6534ef825470af2d1376e8dbee4878e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

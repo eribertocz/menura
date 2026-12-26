@@ -1,0 +1,194 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "9b59c901cf8643cd30ff7741ee8634d85760712d3fc3def6acf0c48e1d11d79b",
+  "new_model_hash": "e119ca268337a5273199bc46cd43140cc59eb7e9a17caa9e01bbf25989d02d17",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STOCK",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BALANCES_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PAID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CATEGORY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:STOCK.PRODUCT",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.WAREHOUSE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BALANCE_PRIOR_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_WITH_ZERO",
+      "change": "added"
+    },
+    {
+      "object": "metric:BALANCE_AND_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:CARRIED_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:FIRST_GLOBAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:FIRST_PER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_GLOBAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_PER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT_PRIOR_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PEAK_STOCK",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_CHANGE_ON_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_MONTH",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_QUARTER",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR_AT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STALE_ERROR",
+      "change": "added"
+    },
+    {
+      "object": "metric:STALE_EXCLUDED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_PAID",
+      "change": "added"
+    },
+    {
+      "object": "metric:ZERO_MINIMUM",
+      "change": "added"
+    }
+  ]
+}

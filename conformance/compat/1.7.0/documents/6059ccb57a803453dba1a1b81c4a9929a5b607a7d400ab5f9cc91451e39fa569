@@ -1,0 +1,50 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "013a15d22feff34955b2fe2211a3777b0db5fb44b718919b224d74b5533e2c4d",
+  "new_model_hash": "d97370281169300d9af8bdb62413f090c2bc95f556bca8cfd5c01a79c39e24f9",
+  "changes": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CENTS_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.METRIC",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:LOWER_CASE_METRIC_CALL",
+      "change": "added"
+    },
+    {
+      "object": "metric:METRIC",
+      "change": "added"
+    },
+    {
+      "object": "metric:METRIC_CALL",
+      "change": "added"
+    },
+    {
+      "object": "metric:OVERFLOWING_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

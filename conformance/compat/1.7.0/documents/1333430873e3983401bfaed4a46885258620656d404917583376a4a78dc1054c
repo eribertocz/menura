@@ -1,0 +1,126 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"refund\" AS \"REFUND\",\n      \"sale_id\" AS \"SALE_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"returns\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"sale_id\" AS \"SALE_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"sale_id\" AS \"SALE_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"SALE_ID\"\n    FROM \"menura_3_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_5_related\" AS (\n    SELECT\n      \"SALE_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_2_scan\"\n    GROUP BY 1\n  ),\n  \"menura_6_visible\" AS (\n    SELECT\n      \"SALE_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_4_filter\"\n    GROUP BY 1\n  ),\n  \"menura_7_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_1_scan\" AS \"menura_row\"\n    JOIN \"menura_5_related\" AS \"menura_related\" ON \"menura_row\".\"SALE_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_6_visible\" AS \"menura_visible\" ON \"menura_row\".\"SALE_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_8_scan\" AS (\n    SELECT\n      \"region\" AS \"J1.REGION\",\n      \"sale_id\" AS \"J1.SALE_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_9_filter\" AS (\n    SELECT\n      \"J1.REGION\",\n      \"J1.SALE_ID\"\n    FROM \"menura_8_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_10_join\" AS (\n    SELECT\n      \"REFUND\",\n      \"menura.row_identity\",\n      \"J1.REGION\"\n    FROM \"menura_7_semijoin\"\n    LEFT JOIN \"menura_9_filter\" ON \"menura_7_semijoin\".\"SALE_ID\" = \"menura_9_filter\".\"J1.SALE_ID\"\n  ),\n  \"menura_11_deduplicate\" AS (\n    SELECT\n      \"REFUND\",\n      \"J1.REGION\"\n    FROM \"menura_10_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.REGION\", \"menura.row_identity\") = 1\n  ),\n  \"menura_12_aggregate\" AS (\n    SELECT\n      \"J1.REGION\" AS \"dimension_1\",\n      CAST(SUM(\"REFUND\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_11_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_13_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"total_refund\"\n    FROM \"menura_12_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"total_refund\"\nFROM \"menura_13_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "total_refund",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "b9b70349b6eaa57387ba5ff1b55fe108af01f40b907a78cc008c100354ad29b0",
+    "plan_hash": "2be61bdb8eb7173565341016e0c35d347373c4bad8a038331fbcc798fee3fe7a",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION",
+        "relationship:RETURNS_SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_refund",
+      "model_inputs": [
+        "field:RETURNS.REFUND",
+        "metric:TOTAL_REFUND"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "refund"
+        },
+        {
+          "source": "shop.returns",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:RETURNS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:RETURNS_SALES",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of RETURNS without a visible match in SALES falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:RETURNS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship RETURNS_SALES (E5-3.2a)"
+    }
+  ],
+  "warnings": []
+}

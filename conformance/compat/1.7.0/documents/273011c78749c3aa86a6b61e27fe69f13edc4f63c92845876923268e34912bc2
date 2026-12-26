@@ -1,0 +1,113 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:next-semi-additive",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "period_year",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": false
+    },
+    {
+      "name": "balance",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "4c06b2f987b0703976b3df534b7f42668e28ed071382b71c0d32c6435b0eb4cb",
+    "plan_hash": "0f8aa64e120cad0fbeee0ab6f6032e61b343a9e225817ced904f4ee06711b2f1",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "period_year",
+      "model_inputs": [
+        "field:BALANCES.PERIOD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "balance",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "metric:LAST_GLOBAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

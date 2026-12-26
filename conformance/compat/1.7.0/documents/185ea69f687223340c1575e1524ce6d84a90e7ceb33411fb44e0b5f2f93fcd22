@@ -1,0 +1,152 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"channel\" AS \"CHANNEL\",\n      \"quantity\" AS \"QUANTITY\",\n      \"region\" AS \"REGION\",\n      \"sale_id\" AS \"SALE_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CHANNEL\",\n      \"QUANTITY\",\n      \"REGION\",\n      \"SALE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_filter\" AS (\n    SELECT\n      \"REGION\",\n      \"SALE_ID\"\n    FROM \"menura_2_filter\"\n    WHERE (\"QUANTITY\" >= CAST($1 AS BIGINT)) AND (\"CHANNEL\" = CAST($2 AS VARCHAR))\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(COUNT(\"SALE_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_3_filter\"\n    GROUP BY 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"sale_count\"\n    FROM \"menura_4_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"sale_count\"\nFROM \"menura_5_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 1
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "web"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "8dd2d43bd6ac30d5b2e5c112713524483b871e1db73db2d23573fe12274c366c",
+    "plan_hash": "64064da719d0ae15e5531ec41c082ffe3310e4d324d45a1c250e73060a4c2f68",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "channel"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:SALES.QUANTITY"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:SALES.CHANNEL"
+      ],
+      "operator": "=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WQRY-02",
+      "message": "the query member `filter` is deprecated and removed at 2.0.0; write its text as the one entry of `filters`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      },
+      "removal": "2.0.0"
+    }
+  ]
+}

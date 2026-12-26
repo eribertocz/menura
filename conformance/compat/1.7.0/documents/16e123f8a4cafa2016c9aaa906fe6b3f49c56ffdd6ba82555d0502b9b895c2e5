@@ -1,0 +1,70 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "574c04c9c3a42e78f553dcc97bcc6f7ed09855ee942dd86eab47f88aaa76a866",
+  "new_model_hash": "49bb899cfbbacfe69d1ebfece52dbab4ca5f284116ee82d71d0f7b209ee812f2",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:LABELS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CLIENTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_BY_CLIENT",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:LABELS.LABEL_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LABELS.NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.QUALIFIED_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_MISSING_DATASET",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_MISSING_FIELD",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_UNQUALIFIED",
+      "change": "removed"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "fd15191f3a97aad0d5458fac3efca1245ecaa3d7bf27895bf5d9d5fedda930bb",
+  "dialect": "duckdb",
+  "checks": []
+}

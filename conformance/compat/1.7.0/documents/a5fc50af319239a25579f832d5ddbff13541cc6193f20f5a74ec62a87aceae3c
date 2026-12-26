@@ -1,0 +1,197 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "b3543c7222f42d59201d810611584bdc812dc7b2e7ea073528c72570196dfac3",
+  "datasets": [
+    {
+      "object": "dataset:NOTES",
+      "definition_hash": "0720c01652e68409b1f3ce75d8c303110741e1d1dbb156c99d57aef54e8c5123",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.notes"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "e00ee6b95467cb9de0e0eb758e0fdb98967c30adea19fb890d58bd48788227b2",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:NOTES.BODY",
+      "definition_hash": "14a004f13673e00c52892572b009c97aa756e0401034a4579189fc1c5f608adc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:NOTES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "body"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:NOTES.NOTE_ID",
+      "definition_hash": "bcadb90114642fc11b4dee05ec29aac4da68741d4e6e8eabea445facf0998e19",
+      "usable": true,
+      "model_inputs": [
+        "dataset:NOTES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "note_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.COST_COPY",
+      "definition_hash": "4b809543bfc6ea9b492b04c7056ba1998750612a4505ee6412c7457abe02e2c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.UNIT_COST",
+      "definition_hash": "96d24620c8f462c017fc96a0696163a95cdaf9e429a3ca2f42e5922134e65040",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:NOTE_COUNT",
+      "kind": "base",
+      "definition_hash": "9e82be40b761c65f785130716bf1d33e758f81fec2f20ef7ecf88c279cf31011",
+      "usable": true,
+      "model_inputs": [
+        "dataset:NOTES",
+        "field:NOTES.NOTE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "note_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "kind": "base",
+      "definition_hash": "08efe3667772bc62a408aba1a40d186827317f29ae3d6578fe8bd351ec9ffa77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.COST_COPY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

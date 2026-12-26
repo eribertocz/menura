@@ -1,0 +1,254 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "revenue_per_unit",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "asc_first",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "asc_last",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "desc_first",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "desc_last",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "32a400c009a22d27a936d858fb8a3f3ae18f3dbf1e960c391260d815672502be",
+    "plan_hash": "5b03820ee3ba59162f9d5fd6b27ebddae5704929bdb3c20c9aad5cc2488c6b14",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "revenue_per_unit",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.UNITS",
+        "metric:REVENUE",
+        "metric:REVENUE_PER_UNIT",
+        "metric:UNITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "units"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "asc_first",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.UNITS",
+        "metric:REVENUE",
+        "metric:REVENUE_PER_UNIT",
+        "metric:UNITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "units"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "asc_last",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.UNITS",
+        "metric:REVENUE",
+        "metric:REVENUE_PER_UNIT",
+        "metric:UNITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "units"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "desc_first",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.UNITS",
+        "metric:REVENUE",
+        "metric:REVENUE_PER_UNIT",
+        "metric:UNITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "units"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "desc_last",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.UNITS",
+        "metric:REVENUE",
+        "metric:REVENUE_PER_UNIT",
+        "metric:UNITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "units"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:asc_first",
+      "decision": "rank, removes no rows",
+      "reason": "the whole result is one partition; ranked by revenue_per_unit ascending, NULLs first over the result rows, before order_by and limit"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:asc_last",
+      "decision": "rank, removes no rows",
+      "reason": "the whole result is one partition; ranked by revenue_per_unit ascending, NULLs last over the result rows, before order_by and limit"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:desc_first",
+      "decision": "rank, removes no rows",
+      "reason": "the whole result is one partition; ranked by revenue_per_unit descending, NULLs first over the result rows, before order_by and limit"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:desc_last",
+      "decision": "rank, removes no rows",
+      "reason": "the whole result is one partition; ranked by revenue_per_unit descending, NULLs last over the result rows, before order_by and limit"
+    }
+  ],
+  "warnings": []
+}

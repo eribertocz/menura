@@ -1,0 +1,118 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "75bbca923be3773d925e220e145607e94390d3849563a03367b16cae0da75c6d",
+  "new_model_hash": "68b543f297ba2c5d2a64852cf2c8a767e4d8feea054a07f32dd173968059c370",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.AGE",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.METRIC",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AGE_SPREAD",
+      "change": "added"
+    },
+    {
+      "object": "metric:AMOUNT_PER_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "metric:AMOUNT_PLUS_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:AMOUNT_RANGE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AMOUNT_TIMES_AGE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_AGE",
+      "change": "added"
+    },
+    {
+      "object": "metric:CONSTANT_TOTAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:MEDIAN_AGE",
+      "change": "added"
+    },
+    {
+      "object": "metric:METRIC",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NESTED_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:NORTH_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:OPEN_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:OPEN_ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDERING_CUSTOMER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:RAW_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:WINDOWED_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:WINDOWED_METRIC_CALL",
+      "change": "removed"
+    }
+  ]
+}

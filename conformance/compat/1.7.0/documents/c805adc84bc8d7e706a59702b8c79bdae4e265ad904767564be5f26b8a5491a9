@@ -1,0 +1,149 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-relationships",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"currency\" AS \"CURRENCY\",\n      \"rate\" AS \"RATE\"\n    FROM \"shop\".\"exchange_rates\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"CURRENCY\" AS \"dimension_1\",\n      CAST(SUM(\"RATE\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"currency\",\n      \"metric_1_component_1\" AS \"total_rate\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"currency\",\n  \"total_rate\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "currency",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "total_rate",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "77d18d541a47f44dd7e93740a96bfc697cdb80189929441abb13577a628938b1",
+    "plan_hash": "9699453bc52e8bde89a41493c0ae749532f4befb2af2e37ea45f8a104f7da4e3",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "currency",
+      "model_inputs": [
+        "field:EXCHANGE_RATES.CURRENCY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.exchange_rates",
+          "column": "currency"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_rate",
+      "model_inputs": [
+        "field:EXCHANGE_RATES.RATE",
+        "metric:TOTAL_RATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.exchange_rates",
+          "column": "rate"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `regions`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `calendar`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 14,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `orders_promotions` are not a declared key of `promotions`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/6/to_columns",
+        "line": 207,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0E-03",
+      "message": "relationship `employees_managers` relates `employees` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/10",
+        "line": 223,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_customers_wide` has 2 `from_columns` and 1 `to_columns`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/11",
+        "line": 228,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_by_day_calendar` refers to the summary dataset `orders_by_day`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/12/from",
+        "line": 234,
+        "column": 15
+      }
+    }
+  ]
+}

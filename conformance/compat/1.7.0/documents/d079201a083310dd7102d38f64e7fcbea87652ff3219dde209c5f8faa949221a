@@ -1,0 +1,107 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "n",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "d5e83037cb028b09962e442c851920150b1036b1a76198a69b24ae9d6885973b",
+    "plan_hash": "69c8a6e51943d11cbc648800cb02231fb96decdd8a06ff5609f03211f4131166",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "n",
+      "model_inputs": [
+        "metric:EMP_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:d",
+      "decision": "left join",
+      "reason": "it follows EMP_TO_DEPT toward the one side, forward, and pads d"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E5-3.1",
+      "step": "E5",
+      "subject": "relation:d",
+      "decision": "applied",
+      "reason": "a left join to a relation no dimension, later ON condition, WHERE or identity reads"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

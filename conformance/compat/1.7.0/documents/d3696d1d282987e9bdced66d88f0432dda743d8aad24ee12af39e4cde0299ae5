@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-21",
+      "message": "population keys do not match the mode: item 0: `grain` is a key of the mode `periodic`, not of `validity`; item 0 has no `partial_period`, which the mode `validity` requires",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/0/data",
+        "line": 22,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

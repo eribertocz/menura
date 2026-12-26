@@ -1,0 +1,197 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "3f30776f58bfdb3f48e3e79330d62482777e5aa869ef6ebb707841e53a473641",
+  "datasets": [
+    {
+      "object": "dataset:TEXTS",
+      "definition_hash": "7f9987e15630851dfe86e361876179560e59fcb81bd7025ecf9c288c49097831",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.texts"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:TEXTS.DECIMAL_DIGIT",
+      "definition_hash": "a5fc873318f44cafe3625f775c5ab84c23f62f7674a958976fa955e40c815a85",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.DOT_ALL",
+      "definition_hash": "0bad64560039446047a0a20cd963309db9dced73b7fd4133629d92bff5138b35",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.DOT_DEFAULT",
+      "definition_hash": "1473cef486ef01bcb30695dc576766ed0746bfd137635ea925c8d91c98aec3e3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.FOLDED_E_ACUTE",
+      "definition_hash": "c142ae948333d448d474939faf624b0e558af798f0a0d68dd9e234cf9b279c0e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.HAS_A",
+      "definition_hash": "52fb185bf9d050ac244c8ac3dfe89ab91a53ae21d014428d5c1fc944a58209eb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.NAME",
+      "definition_hash": "b6d397d39632b3a1b6b88f6d566a00461ea600bd745ce2e29cb5e33e2c371048",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.START_DEFAULT",
+      "definition_hash": "c20609f535ec8e6d3d3d8bc1cd1f08366bebadb811f052e3636608393c23b70a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.START_MULTILINE",
+      "definition_hash": "4439c18a35bcdca66115d5b9bc532842314d40b3f2e1c66fa2666b3bff761f5c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.TEXT_ID",
+      "definition_hash": "674702e1e3a05ec88782ba0f5f470e18aea41edabe4cac6988f27f0cd811432e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:TEXTS.WORD_CHARACTER",
+      "definition_hash": "8152accf3b29c9e802e65205e6cfb724d14508de93145c617dd7c068ea780165",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:TEXT_COUNT",
+      "kind": "base",
+      "definition_hash": "ae92f068511d6c699edf5d544b84368a08451495bfd130cd30524766b95055d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:TEXTS",
+        "field:TEXTS.TEXT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

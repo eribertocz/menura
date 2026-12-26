@@ -1,0 +1,335 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "6940e7d865a01d373094946cd25c8f4a3a9ab1410c8d2c816de71700fc24a687",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "key_uniqueness:CUSTOMERS_PROFILES",
+      "kind": "key_uniqueness",
+      "target": "CUSTOMERS_PROFILES",
+      "definition_hash": "c2bc95a38bd61be6cda045b07cb801302d40c7bb985da0c8cf447bf8605ac683",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customer_profiles\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customer_profiles"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CUSTOMERS_REGIONS",
+      "kind": "key_uniqueness",
+      "target": "CUSTOMERS_REGIONS",
+      "definition_hash": "ea47005a2175786a1a35f0cd17bf0974c48328df4e8d85bf5ed721433d6b5444",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"region_id\" AS \"REGION_ID\"\n    FROM \"shop\".\"regions\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"REGION_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"REGION_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION_ID\" AS \"REGION_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"REGION_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"REGION_ID\" AS \"REGION_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"REGION_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.regions"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:DELIVERIES_STORE_DAYS",
+      "kind": "key_uniqueness",
+      "target": "DELIVERIES_STORE_DAYS",
+      "definition_hash": "0b9e1c8f29fd3161c9b5717a1cdbfa29928bfdd2fadf4b8666bfcdbd7d98c84c",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DATE_KEY\",\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"store_days\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE (\"DATE_KEY\" IS NOT NULL) AND (\"STORE_ID\" IS NOT NULL)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      \"STORE_ID\" AS \"STORE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"STORE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      \"STORE_ID\" AS \"STORE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"DATE_KEY\",\n  \"STORE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.store_days"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:EMPLOYEES_MANAGERS",
+      "kind": "key_uniqueness",
+      "target": "EMPLOYEES_MANAGERS",
+      "definition_hash": "3e47e1d522d7f4fdaa773d75455d6c69902a8bc17bfbbd2671ee844692bc8b29",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"employee_id\" AS \"EMPLOYEE_ID\"\n    FROM \"shop\".\"employees\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"EMPLOYEE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"EMPLOYEE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"EMPLOYEE_ID\" AS \"EMPLOYEE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"EMPLOYEE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"EMPLOYEE_ID\" AS \"EMPLOYEE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"EMPLOYEE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.employees"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:EMPLOYEES_STORES",
+      "kind": "key_uniqueness",
+      "target": "EMPLOYEES_STORES",
+      "definition_hash": "6211fd70041e3d4cf5397ca7447b97164b0ef17d74fc4d075f81dec8ec92c563",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"STORE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_CUSTOMERS",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_CUSTOMERS",
+      "definition_hash": "f8597d6b488e89cd9afa2546e6b1e90cc9aa60057ff24233032f0c50bc8d1b6b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_ORDER_DATE",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_ORDER_DATE",
+      "definition_hash": "06de209dd66ff9fa2932eef2d1adfb448736f4a1516f9edfc85d4a21e890f9c4",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DATE_KEY\"\n    FROM \"shop\".\"calendar\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DATE_KEY\"\n    FROM \"menura_1_scan\"\n    WHERE \"DATE_KEY\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"DATE_KEY\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.calendar"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_PROMOTIONS",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_PROMOTIONS",
+      "definition_hash": "3a3c393fc32de98b2114f657cb07268537b88e5092dab1475b4d7aa8979774c4",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"promotion_code\" AS \"PROMOTION_CODE\"\n    FROM \"shop\".\"promotions\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"PROMOTION_CODE\"\n    FROM \"menura_1_scan\"\n    WHERE \"PROMOTION_CODE\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"PROMOTION_CODE\" AS \"PROMOTION_CODE\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"PROMOTION_CODE\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"PROMOTION_CODE\" AS \"PROMOTION_CODE\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"PROMOTION_CODE\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.promotions"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_SHIP_DATE",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_SHIP_DATE",
+      "definition_hash": "c2596f21b374a8e3863d7cf069a4b070232214318b801dd6bb69951345843394",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DATE_KEY\"\n    FROM \"shop\".\"calendar\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DATE_KEY\"\n    FROM \"menura_1_scan\"\n    WHERE \"DATE_KEY\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"DATE_KEY\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.calendar"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:ORDERS_STORES",
+      "kind": "key_uniqueness",
+      "target": "ORDERS_STORES",
+      "definition_hash": "93cb44cd9cd6d1868195b3a7672242a155d140c82aacdfe115abe59e7c375aae",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"STORE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:STORES_MANAGERS",
+      "kind": "key_uniqueness",
+      "target": "STORES_MANAGERS",
+      "definition_hash": "e2cf3856ae3b76bbd039673fa7d1c36e5842f4c67075fa126bb82f20649a92e9",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"employee_id\" AS \"EMPLOYEE_ID\"\n    FROM \"shop\".\"employees\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"EMPLOYEE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"EMPLOYEE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"EMPLOYEE_ID\" AS \"EMPLOYEE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"EMPLOYEE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"EMPLOYEE_ID\" AS \"EMPLOYEE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"EMPLOYEE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.employees"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:STORES_REGIONS",
+      "kind": "key_uniqueness",
+      "target": "STORES_REGIONS",
+      "definition_hash": "44ad3a366700fd0569483406b52ef9e3f3159bddbed9207af570a5d534f5206b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"region_id\" AS \"REGION_ID\"\n    FROM \"shop\".\"regions\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"REGION_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"REGION_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION_ID\" AS \"REGION_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"REGION_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"REGION_ID\" AS \"REGION_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"REGION_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.regions"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CUSTOMERS_PROFILES",
+      "kind": "orphan_keys",
+      "target": "CUSTOMERS_PROFILES",
+      "definition_hash": "4ecda25d57fd7dbb9f95cda49ed72f4af91b3d6c3eeacca15274fade7cf1455b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMERS_PROFILES.CUSTOMER_ID\"\n    FROM \"shop\".\"customer_profiles\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"CUSTOMERS_PROFILES.CUSTOMER_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"CUSTOMERS_PROFILES.CUSTOMER_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"CUSTOMERS_PROFILES.CUSTOMER_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CUSTOMERS_PROFILES.CUSTOMER_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customer_profiles",
+        "shop.customers"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CUSTOMERS_REGIONS",
+      "kind": "orphan_keys",
+      "target": "CUSTOMERS_REGIONS",
+      "definition_hash": "3c78c698924020132d1d78312dbf95d841e86b4c2e2ceb31ae2092cc93c6b884",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"region_id\" AS \"REGION_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"REGION_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"REGION_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"region_id\" AS \"CUSTOMERS_REGIONS.REGION_ID\"\n    FROM \"shop\".\"regions\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"REGION_ID\",\n      \"CUSTOMERS_REGIONS.REGION_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"REGION_ID\" = \"menura_3_scan\".\"CUSTOMERS_REGIONS.REGION_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"REGION_ID\",\n      \"CUSTOMERS_REGIONS.REGION_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CUSTOMERS_REGIONS.REGION_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"REGION_ID\" AS \"REGION_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"REGION_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.regions"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:DELIVERIES_STORE_DAYS",
+      "kind": "orphan_keys",
+      "target": "DELIVERIES_STORE_DAYS",
+      "definition_hash": "1de27693186f8bc0a0ea713d6b1bd5229e7265538fc48ede491040a9f2af165c",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DATE_KEY\",\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"deliveries\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE (\"DATE_KEY\" IS NOT NULL) AND (\"STORE_ID\" IS NOT NULL)\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"date_key\" AS \"DELIVERIES_STORE_DAYS.DATE_KEY\",\n      \"store_id\" AS \"DELIVERIES_STORE_DAYS.STORE_ID\"\n    FROM \"shop\".\"store_days\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"STORE_ID\",\n      \"DELIVERIES_STORE_DAYS.DATE_KEY\",\n      \"DELIVERIES_STORE_DAYS.STORE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON (\"menura_2_filter\".\"DATE_KEY\" = \"menura_3_scan\".\"DELIVERIES_STORE_DAYS.DATE_KEY\") AND (\"menura_2_filter\".\"STORE_ID\" = \"menura_3_scan\".\"DELIVERIES_STORE_DAYS.STORE_ID\")\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"DATE_KEY\",\n      \"STORE_ID\",\n      \"DELIVERIES_STORE_DAYS.DATE_KEY\",\n      \"DELIVERIES_STORE_DAYS.STORE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"DELIVERIES_STORE_DAYS.DATE_KEY\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"DATE_KEY\" AS \"DATE_KEY\",\n      \"STORE_ID\" AS \"STORE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"DATE_KEY\",\n  \"STORE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.deliveries",
+        "shop.store_days"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:EMPLOYEES_MANAGERS",
+      "kind": "orphan_keys",
+      "target": "EMPLOYEES_MANAGERS",
+      "definition_hash": "2085818ad0e13914a4afa51a073f1f69a059eb6782c0068ee8a6375496687b62",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"manager_id\" AS \"MANAGER_ID\"\n    FROM \"shop\".\"employees\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"MANAGER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"MANAGER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"employee_id\" AS \"EMPLOYEES_MANAGERS.EMPLOYEE_ID\"\n    FROM \"shop\".\"employees\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"MANAGER_ID\",\n      \"EMPLOYEES_MANAGERS.EMPLOYEE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"MANAGER_ID\" = \"menura_3_scan\".\"EMPLOYEES_MANAGERS.EMPLOYEE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"MANAGER_ID\",\n      \"EMPLOYEES_MANAGERS.EMPLOYEE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"EMPLOYEES_MANAGERS.EMPLOYEE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"MANAGER_ID\" AS \"MANAGER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"MANAGER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.employees"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:EMPLOYEES_STORES",
+      "kind": "orphan_keys",
+      "target": "EMPLOYEES_STORES",
+      "definition_hash": "10f01d4f4cea848a2838a8906a350d3b4ef3cad3570ec0850c4bf24f887f0082",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"employees\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"store_id\" AS \"EMPLOYEES_STORES.STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"EMPLOYEES_STORES.STORE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"STORE_ID\" = \"menura_3_scan\".\"EMPLOYEES_STORES.STORE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"EMPLOYEES_STORES.STORE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"EMPLOYEES_STORES.STORE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"STORE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.employees",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_CUSTOMERS",
+      "kind": "orphan_keys",
+      "target": "ORDERS_CUSTOMERS",
+      "definition_hash": "c4c39401313681262409185ecd215261e35f32322d42a87a0a8fcf94d7c1afcf",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"CUSTOMER_ID\" = \"menura_3_scan\".\"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDERS_CUSTOMERS.CUSTOMER_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_CUSTOMERS.CUSTOMER_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"CUSTOMER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"CUSTOMER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.customers",
+        "shop.orders"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_ORDER_DATE",
+      "kind": "orphan_keys",
+      "target": "ORDERS_ORDER_DATE",
+      "definition_hash": "4d436f33afab618401fa4ec64450b7d650368720265c4aa03220814b93ec47df",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"order_date\" AS \"ORDER_DATE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"ORDER_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE \"ORDER_DATE\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"date_key\" AS \"ORDERS_ORDER_DATE.DATE_KEY\"\n    FROM \"shop\".\"calendar\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"ORDER_DATE\",\n      \"ORDERS_ORDER_DATE.DATE_KEY\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"ORDER_DATE\" = \"menura_3_scan\".\"ORDERS_ORDER_DATE.DATE_KEY\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"ORDER_DATE\",\n      \"ORDERS_ORDER_DATE.DATE_KEY\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_ORDER_DATE.DATE_KEY\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"ORDER_DATE\" AS \"ORDER_DATE\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"ORDER_DATE\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.calendar",
+        "shop.orders"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_PROMOTIONS",
+      "kind": "orphan_keys",
+      "target": "ORDERS_PROMOTIONS",
+      "definition_hash": "aaf2a130a092a81b36316e3314e1461330c90a8b9ed992dadbb14bfd3d49b460",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"promotion_code\" AS \"PROMOTION_CODE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"PROMOTION_CODE\"\n    FROM \"menura_1_scan\"\n    WHERE \"PROMOTION_CODE\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"promotion_code\" AS \"ORDERS_PROMOTIONS.PROMOTION_CODE\"\n    FROM \"shop\".\"promotions\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"PROMOTION_CODE\",\n      \"ORDERS_PROMOTIONS.PROMOTION_CODE\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"PROMOTION_CODE\" = \"menura_3_scan\".\"ORDERS_PROMOTIONS.PROMOTION_CODE\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"PROMOTION_CODE\",\n      \"ORDERS_PROMOTIONS.PROMOTION_CODE\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_PROMOTIONS.PROMOTION_CODE\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"PROMOTION_CODE\" AS \"PROMOTION_CODE\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"PROMOTION_CODE\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.orders",
+        "shop.promotions"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_SHIP_DATE",
+      "kind": "orphan_keys",
+      "target": "ORDERS_SHIP_DATE",
+      "definition_hash": "c046e5b380403331e9ee7868c64129adc5acbc7d9762bdc623620e53100797cd",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"ship_date\" AS \"SHIP_DATE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"SHIP_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE \"SHIP_DATE\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"date_key\" AS \"ORDERS_SHIP_DATE.DATE_KEY\"\n    FROM \"shop\".\"calendar\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"SHIP_DATE\",\n      \"ORDERS_SHIP_DATE.DATE_KEY\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"SHIP_DATE\" = \"menura_3_scan\".\"ORDERS_SHIP_DATE.DATE_KEY\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"SHIP_DATE\",\n      \"ORDERS_SHIP_DATE.DATE_KEY\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_SHIP_DATE.DATE_KEY\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"SHIP_DATE\" AS \"SHIP_DATE\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"SHIP_DATE\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.calendar",
+        "shop.orders"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ORDERS_STORES",
+      "kind": "orphan_keys",
+      "target": "ORDERS_STORES",
+      "definition_hash": "39caf0e9a58a4bd04d644ff9fd416938d64a19e46e72ef9775fa61db74f8b58f",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"store_id\" AS \"STORE_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"STORE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"STORE_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"store_id\" AS \"ORDERS_STORES.STORE_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"ORDERS_STORES.STORE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"STORE_ID\" = \"menura_3_scan\".\"ORDERS_STORES.STORE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"STORE_ID\",\n      \"ORDERS_STORES.STORE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"ORDERS_STORES.STORE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"STORE_ID\" AS \"STORE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"STORE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.orders",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:STORES_MANAGERS",
+      "kind": "orphan_keys",
+      "target": "STORES_MANAGERS",
+      "definition_hash": "dbf753bef5dc85e7733ec0932204502958f5ed6ea9ab6aa390c8451a65e2bf89",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"manager_id\" AS \"MANAGER_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"MANAGER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"MANAGER_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"employee_id\" AS \"STORES_MANAGERS.EMPLOYEE_ID\"\n    FROM \"shop\".\"employees\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"MANAGER_ID\",\n      \"STORES_MANAGERS.EMPLOYEE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"MANAGER_ID\" = \"menura_3_scan\".\"STORES_MANAGERS.EMPLOYEE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"MANAGER_ID\",\n      \"STORES_MANAGERS.EMPLOYEE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"STORES_MANAGERS.EMPLOYEE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"MANAGER_ID\" AS \"MANAGER_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"MANAGER_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.employees",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:STORES_REGIONS",
+      "kind": "orphan_keys",
+      "target": "STORES_REGIONS",
+      "definition_hash": "ee5924987ceafd33358d9d973edb7df08c0184deb988e7bdad85fb164e050643",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"region_id\" AS \"REGION_ID\"\n    FROM \"shop\".\"stores\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"REGION_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"REGION_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"region_id\" AS \"STORES_REGIONS.REGION_ID\"\n    FROM \"shop\".\"regions\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"REGION_ID\",\n      \"STORES_REGIONS.REGION_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"REGION_ID\" = \"menura_3_scan\".\"STORES_REGIONS.REGION_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"REGION_ID\",\n      \"STORES_REGIONS.REGION_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"STORES_REGIONS.REGION_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"REGION_ID\" AS \"REGION_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"REGION_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.regions",
+        "shop.stores"
+      ]
+    },
+    {
+      "check_id": "summary:ORDERS_BY_DAY",
+      "kind": "summary",
+      "target": "ORDERS_BY_DAY",
+      "definition_hash": "d127fcfc764ab6305c569626407e87233dc7f3e3f51d161118e3fa5ac170caff",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_periodrange\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDER_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE \"ORDER_DATE\" >= CASE WHEN length(CAST($1 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($1 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($1 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($1 AS VARCHAR) AS DATE) END AND \"ORDER_DATE\" <= CAST(CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($2 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($2 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($2 AS VARCHAR) AS DATE) END + CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN INTERVAL 1 YEAR WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN INTERVAL 3 MONTH WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN INTERVAL 7 DAY WHEN length(CAST($2 AS VARCHAR)) = 7 THEN INTERVAL 1 MONTH ELSE INTERVAL 1 DAY END - INTERVAL 1 DAY AS DATE)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('day', \"ORDER_DATE\") AS DATE) AS \"ORDER_DATE\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"AMOUNT\"\n    FROM \"menura_2_periodrange\"\n    GROUP BY 1\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\"\n    FROM \"shop\".\"orders_by_day\"\n  ),\n  \"menura_5_periodrange\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDER_DATE\"\n    FROM \"menura_4_scan\"\n    WHERE \"ORDER_DATE\" >= CASE WHEN length(CAST($1 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($1 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($1 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($1 AS VARCHAR) AS DATE) END AND \"ORDER_DATE\" <= CAST(CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($2 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($2 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($2 AS VARCHAR) AS DATE) END + CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN INTERVAL 1 YEAR WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN INTERVAL 3 MONTH WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN INTERVAL 7 DAY WHEN length(CAST($2 AS VARCHAR)) = 7 THEN INTERVAL 1 MONTH ELSE INTERVAL 1 DAY END - INTERVAL 1 DAY AS DATE)\n  ),\n  \"menura_6_fulljoin\" AS (\n    SELECT\n      \"menura_3_aggregate\".\"ORDER_DATE\" AS \"ORDER_DATE\",\n      \"menura_3_aggregate\".\"AMOUNT\" AS \"AMOUNT\",\n      \"menura_5_periodrange\".\"AMOUNT\" AS \"menura.summary.AMOUNT\",\n      \"menura_5_periodrange\".\"ORDER_DATE\" AS \"menura.summary.ORDER_DATE\"\n    FROM \"menura_3_aggregate\"\n    FULL OUTER JOIN \"menura_5_periodrange\" ON (\"menura_3_aggregate\".\"ORDER_DATE\" IS NOT DISTINCT FROM \"menura_5_periodrange\".\"ORDER_DATE\")\n  ),\n  \"menura_7_project\" AS (\n    SELECT\n      CAST(CAST(coalesce(CAST(\"ORDER_DATE\" AS DATE), CAST(\"menura.summary.ORDER_DATE\" AS DATE)) AS DATE) AS DATE) AS \"ORDER_DATE\",\n      \"AMOUNT\" AS \"base.AMOUNT\",\n      \"menura.summary.AMOUNT\" AS \"summary.AMOUNT\",\n      CAST(CASE WHEN (\"menura.summary.ORDER_DATE\" IS NULL) THEN 'missing_in_summary' WHEN (\"ORDER_DATE\" IS NULL) THEN 'missing_in_base' WHEN (\"AMOUNT\" IS DISTINCT FROM \"menura.summary.AMOUNT\") THEN 'measure_differs' END AS VARCHAR) AS \"violation\"\n    FROM \"menura_6_fulljoin\"\n  ),\n  \"menura_8_filter\" AS (\n    SELECT\n      \"ORDER_DATE\",\n      \"base.AMOUNT\",\n      \"summary.AMOUNT\",\n      \"violation\"\n    FROM \"menura_7_project\"\n    WHERE \"violation\" IS NOT NULL\n  )\nSELECT\n  \"ORDER_DATE\",\n  \"base.AMOUNT\",\n  \"summary.AMOUNT\",\n  \"violation\"\nFROM \"menura_8_filter\"",
+      "parameters": [
+        {
+          "position": 1,
+          "logical_type": {
+            "kind": "text"
+          },
+          "binding": "period_from"
+        },
+        {
+          "position": 2,
+          "logical_type": {
+            "kind": "text"
+          },
+          "binding": "period_to"
+        }
+      ],
+      "sources": [
+        "shop.orders",
+        "shop.orders_by_day"
+      ],
+      "build": {
+        "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_periodrange\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDER_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE \"ORDER_DATE\" >= CASE WHEN length(CAST($1 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($1 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($1 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($1 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($1 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($1 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($1 AS VARCHAR) AS DATE) END AND \"ORDER_DATE\" <= CAST(CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 7, 1) AS INTEGER) * 3 - 2, 1) WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN CAST(date_trunc('week', make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), 1, 4)) AS DATE) + 7 * (CAST(substr(CAST($2 AS VARCHAR), 7, 2) AS INTEGER) - 1) WHEN length(CAST($2 AS VARCHAR)) = 7 THEN make_date(CAST(substr(CAST($2 AS VARCHAR), 1, 4) AS INTEGER), CAST(substr(CAST($2 AS VARCHAR), 6, 2) AS INTEGER), 1) ELSE CAST(CAST($2 AS VARCHAR) AS DATE) END + CASE WHEN length(CAST($2 AS VARCHAR)) = 4 THEN INTERVAL 1 YEAR WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'Q' THEN INTERVAL 3 MONTH WHEN substr(CAST($2 AS VARCHAR), 6, 1) = 'W' THEN INTERVAL 7 DAY WHEN length(CAST($2 AS VARCHAR)) = 7 THEN INTERVAL 1 MONTH ELSE INTERVAL 1 DAY END - INTERVAL 1 DAY AS DATE)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('day', \"ORDER_DATE\") AS DATE) AS \"ORDER_DATE\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"AMOUNT\"\n    FROM \"menura_2_periodrange\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"AMOUNT\" AS \"amount\",\n      \"ORDER_DATE\" AS \"order_date\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"amount\",\n  \"order_date\"\nFROM \"menura_4_project\"",
+        "parameters": [
+          {
+            "position": 1,
+            "logical_type": {
+              "kind": "text"
+            },
+            "binding": "period_from"
+          },
+          {
+            "position": 2,
+            "logical_type": {
+              "kind": "text"
+            },
+            "binding": "period_to"
+          }
+        ],
+        "columns": [
+          "amount",
+          "order_date"
+        ]
+      },
+      "coverage_grain": "day",
+      "base": "shop.orders"
+    }
+  ]
+}

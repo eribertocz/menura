@@ -1,0 +1,107 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.3.0.dev0",
+    "name": "e0_metrics_development",
+    "description": "Development-line model whose dataset metrics are classified with the metric's own dataset as home dataset",
+    "nonportable_extensions": [
+      {
+        "vendor_name": "MENURA",
+        "data": {
+          "namespace": "menura",
+          "version": 1,
+          "security_context": {
+            "roles": [
+              "analyst"
+            ],
+            "attributes": []
+          }
+        }
+      }
+    ],
+    "datasets": [
+      {
+        "name": "orders",
+        "source": "shop.orders",
+        "primary_key": [
+          "order_id"
+        ],
+        "fields": [
+          {
+            "name": "order_id",
+            "expression": {
+              "sql": "order_id"
+            }
+          },
+          {
+            "name": "status",
+            "expression": {
+              "sql": "status"
+            }
+          },
+          {
+            "name": "amount",
+            "expression": {
+              "sql": "amount"
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "name": "order_count",
+            "expression": {
+              "sql": "COUNT(*)"
+            }
+          },
+          {
+            "name": "open_order_count",
+            "expression": {
+              "sql": "COUNT(*) FILTER (WHERE status = 'OPEN')"
+            }
+          },
+          {
+            "name": "source_total_amount",
+            "expression": {
+              "sql": "SUM(source.amount)"
+            }
+          },
+          {
+            "name": "amount_plus_amount",
+            "expression": {
+              "sql": "SUM(amount) + amount"
+            }
+          },
+          {
+            "name": "constant_total",
+            "expression": {
+              "sql": "1 + 2"
+            }
+          }
+        ],
+        "nonportable_extensions": [
+          {
+            "vendor_name": "MENURA",
+            "data": {
+              "namespace": "menura",
+              "version": 1,
+              "access": {
+                "mode": "roles",
+                "roles": [
+                  "analyst"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

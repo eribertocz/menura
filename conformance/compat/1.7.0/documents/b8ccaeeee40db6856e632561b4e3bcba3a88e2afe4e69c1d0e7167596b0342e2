@@ -1,0 +1,243 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-shared-rows",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "h1_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "h2_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "dde3b1da712d5544d6d97bce6d430c415a395f0e121b651d3dc66cb2066b3ea6",
+    "plan_hash": "44d84718e795e7c11a4383e4abdf4e847b883ec7e4461b1ee02cc0b11ed43aa1",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "h1_count",
+      "model_inputs": [
+        "field:H1.H1_ID",
+        "metric:H1_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h1",
+          "column": "h1_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "h2_count",
+      "model_inputs": [
+        "field:H2.H2_ID",
+        "metric:H2_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h2",
+          "column": "h2_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:C1.c1_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of C1 are visible; reaches H1, H2"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:C2.c2_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of C2 are visible; reaches H1, H2"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:C3.c3_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of C3 are visible; reaches H1, H2"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `l2a`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `l2b`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `l1a` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 22,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `l1b` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/2",
+        "line": 35,
+        "column": 9
+      }
+    }
+  ]
+}

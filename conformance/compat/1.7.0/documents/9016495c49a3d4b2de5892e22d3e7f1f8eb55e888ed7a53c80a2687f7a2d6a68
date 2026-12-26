@@ -1,0 +1,232 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:ctx-prior",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDER_DATE\",\n      \"REGION\"\n    FROM \"menura_1_scan\"\n    WHERE (\"REGION\" = CAST($1 AS VARCHAR)) AND ((\"ORDER_DATE\" >= CAST($2 AS DATE)) AND (\"ORDER_DATE\" <= CAST($3 AS DATE)))\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"ORDER_DATE\") AS DATE) AS \"dimension_1\",\n      \"REGION\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"dimension_2\" AS \"dimension_2\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"metric_2_component_1\" AS \"metric_2_component_1\",\n      CAST(CAST(\"dimension_1\" + to_years(CAST(-CAST(1 AS HUGEINT) AS INTEGER)) AS DATE) AS DATE) AS \"context_1_shifted_time\",\n      CAST(TRUE AS BOOLEAN) AS \"context_1_time_present\"\n    FROM \"menura_3_aggregate\"\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_6_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDER_DATE\",\n      \"REGION\"\n    FROM \"menura_5_scan\"\n    WHERE (\"REGION\" = CAST($1 AS VARCHAR)) AND ((\"ORDER_DATE\" >= CAST(CAST(date_trunc('month', CAST($2 AS DATE)) AS DATE) + to_years(CAST(-CAST(1 AS HUGEINT) AS INTEGER)) AS DATE)) AND (\"ORDER_DATE\" < CAST(CAST(CAST(date_trunc('month', CAST($3 AS DATE)) AS DATE) + to_years(CAST(-CAST(1 AS HUGEINT) AS INTEGER)) AS DATE) + to_months(CAST(1 AS INTEGER)) AS DATE)))\n  ),\n  \"menura_7_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"ORDER_DATE\") AS DATE) AS \"dimension_1\",\n      \"REGION\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_6_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_8_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"dimension_2\" AS \"dimension_2\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      CAST(\"dimension_1\" IS NOT NULL AS BOOLEAN) AS \"context_1_time_present\"\n    FROM \"menura_7_aggregate\"\n  ),\n  \"menura_9_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"dimension_2\",\n      \"metric_1_component_1\",\n      \"context_1_time_present\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_8_project\"\n  ),\n  \"menura_10_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"dimension_2\" AS \"dimension_2\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"menura_result\".\"context_1_shifted_time\" AS \"context_1_shifted_time\",\n      \"menura_result\".\"context_1_time_present\" AS \"context_1_time_present\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_4_project\" AS \"menura_result\"\n    LEFT JOIN \"menura_9_present\" AS \"menura_context\" ON \"menura_result\".\"context_1_shifted_time\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\" AND \"menura_result\".\"dimension_2\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_2\" AND \"menura_result\".\"context_1_time_present\" IS NOT DISTINCT FROM \"menura_context\".\"context_1_time_present\"\n  ),\n  \"menura_11_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"order_date\",\n      \"dimension_2\" AS \"region\",\n      \"metric_1_component_1\" AS \"sales\",\n      \"context_1_component_1\" AS \"sales_prior_year\"\n    FROM \"menura_10_lookup\"\n  )\nSELECT\n  \"order_date\",\n  \"region\",\n  \"sales\",\n  \"sales_prior_year\"\nFROM \"menura_11_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "NORTH"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2024-03-01"
+    },
+    {
+      "position": 3,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2024-03-31"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "order_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_prior_year",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "cff9e459a8d3da84bba306fc262ee6645dd588c5782884a2a8f4f6c9a93778f1",
+    "plan_hash": "7d5a25fa234a37b6f7b194abef84ec9f5a1e7ee4245e6905086f5f3c016b5237",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "order_date",
+      "model_inputs": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_prior_year",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_PRIOR_YEAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:ORDERS.REGION"
+      ],
+      "operator": "=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        3
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_PRIOR_YEAR",
+      "decision": "context query",
+      "reason": "prior_period of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WQRY-02",
+      "message": "the query member `filter` is deprecated and removed at 2.0.0; write its text as the one entry of `filters`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      },
+      "removal": "2.0.0"
+    }
+  ]
+}

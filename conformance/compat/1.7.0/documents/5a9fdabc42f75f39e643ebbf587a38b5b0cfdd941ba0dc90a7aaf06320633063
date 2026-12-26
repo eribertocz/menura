@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-02",
+      "message": "no extension defines the key `colour`",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/custom_extensions/0/data",
+        "line": 30,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,78 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "a10d513976e4146f12a709f3d270f8cc7c57afa06347409d825c888b47cc8e3d",
+  "new_model_hash": "541580d8195428ee05f2d908f5d81a07b18fb0992f0c55d1d9382c951abb3838",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:DEBT",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:DEBT_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CATEGORY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:DEBT.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:DEBT.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:DEBT.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ROUNDED_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_POSITIVE_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:DEBT_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "removed"
+    }
+  ]
+}

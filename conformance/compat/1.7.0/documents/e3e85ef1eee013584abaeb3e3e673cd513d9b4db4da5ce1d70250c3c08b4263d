@@ -1,0 +1,445 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "8cebf39feffe24959a910055411980e4d268f1eeefae0c568a16491a0147ec9a",
+  "datasets": [
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "a08b6be101d2292332a5b4985ff3cf082a1b0ec2866ed72de4911d8e2d80d79a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    },
+    {
+      "object": "dataset:DATE_RANGES",
+      "definition_hash": "db56e9fc1da290b57ab36d90d7436c14fa32f6f4bff160adb7deee2aa8358fa7",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.date_ranges"
+      ]
+    },
+    {
+      "object": "dataset:STAMP_RANGES",
+      "definition_hash": "ee7d2fd9e3a7375f20b998942ab9f34e955d0cde71b179a0e2341e3b4b758653",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stamp_ranges"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "definition_hash": "7bdc4bc1bdf02f95900db815f45313bdfaa823f6e47a1797f7ab83e6fb7292ea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DATE_RANGES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DATE_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DATE_RANGES.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DATE_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DATE_RANGES.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DATE_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMP_RANGES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMP_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamp_ranges",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMP_RANGES.VALID_FROM",
+      "definition_hash": "3e289e1df34ffcf6456e37546022c36ba997aaa84a79b00418288e8b5dcd0a5e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMP_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMP_RANGES.VALID_TO",
+      "definition_hash": "1d92d290b42acd68dbddaa442f6837f0d0ee62bc536cb09a3ff2857600184a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMP_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:DATE_EXCLUSIVE_BALANCE",
+      "kind": "base",
+      "definition_hash": "702f595b18275aebb917ddaba4066d7a1b7a5fde2af68500cfff486fb10214da",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:DATE_RANGES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:DATE_RANGES.CUSTOMER_ID",
+        "field:DATE_RANGES.VALID_FROM",
+        "field:DATE_RANGES.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:DATE_EXCLUSIVE_END_BALANCE",
+      "kind": "base",
+      "definition_hash": "2b33e85811c0ddbefa3514aa12cf9fdd961b94f4a7d8747f4d8b6ee6aed8a727",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:DATE_RANGES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:DATE_RANGES.CUSTOMER_ID",
+        "field:DATE_RANGES.VALID_FROM",
+        "field:DATE_RANGES.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:DATE_EXCLUSIVE_OPEN_END_BALANCE",
+      "kind": "base",
+      "definition_hash": "97ba78dbe6fd2d5f6ddd22668f369239549cc0a27cb748a4988becdf216ebcc9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:DATE_RANGES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:DATE_RANGES.CUSTOMER_ID",
+        "field:DATE_RANGES.VALID_FROM",
+        "field:DATE_RANGES.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:DATE_OPEN_END_BALANCE",
+      "kind": "base",
+      "definition_hash": "ccf1ade5fbd09ecaca20dd1d1531982031219ff611fea5f362b50214a1ea569b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:DATE_RANGES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:DATE_RANGES.CUSTOMER_ID",
+        "field:DATE_RANGES.VALID_FROM",
+        "field:DATE_RANGES.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:STAMP_EXCLUSIVE_BALANCE",
+      "kind": "base",
+      "definition_hash": "350454fea4a4db7f7e02331f1a7b16a718f4c6275467bcbab5df3ed6d3642cab",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:STAMP_RANGES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:STAMP_RANGES.CUSTOMER_ID",
+        "field:STAMP_RANGES.VALID_FROM",
+        "field:STAMP_RANGES.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.stamp_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:STAMP_EXCLUSIVE_OPEN_END_BALANCE",
+      "kind": "base",
+      "definition_hash": "34581146a152b543a9efb7005185b4ea34ba5d1eb7da79027737d6f18cf55235",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:STAMP_RANGES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:STAMP_RANGES.CUSTOMER_ID",
+        "field:STAMP_RANGES.VALID_FROM",
+        "field:STAMP_RANGES.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.stamp_ranges",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

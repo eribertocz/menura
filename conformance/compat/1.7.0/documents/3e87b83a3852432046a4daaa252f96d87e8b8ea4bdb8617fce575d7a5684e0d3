@@ -1,0 +1,174 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "c2fb6db5a6cf801cfe2da7846de048c9188c7a0eee8e45b197a13d6fe3490c38",
+  "new_model_hash": "a44fe12909734a6c5f9c00190c6e0484a1e9331732faa1e8eb81ca7fb8312845",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:DEBT",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:DEBT_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.BROKEN_PERIOD",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.BROKEN_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CATEGORY",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:DEBT.BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "field:DEBT.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:DEBT.PERIOD",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "metric:ACTIVE_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:BROKEN_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:DOUBLE_PRECISION_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ENGINE_SPECIFIC_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ESCAPED_LIKE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:LATE_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:LEFT_ASSOCIATIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:MILLISECOND_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:OPEN_PREFIX_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:POSITIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:RANDOM_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROSTER_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ROUNDED_HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALVES",
+      "change": "added"
+    },
+    {
+      "object": "metric:RUNNING_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:STAR_SUM",
+      "change": "added"
+    },
+    {
+      "object": "metric:SUBQUERY_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_REFORMATTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TRY_CAST_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNPARSABLE_AMOUNT",
+      "change": "added"
+    }
+  ]
+}

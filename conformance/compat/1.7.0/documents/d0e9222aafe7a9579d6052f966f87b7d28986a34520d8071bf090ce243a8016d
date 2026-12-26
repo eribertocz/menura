@@ -1,0 +1,97 @@
+{
+  "contract": "menura.audit_record",
+  "contract_version": "1.3.0",
+  "subject": "partial-state-analyst",
+  "inputs": {
+    "model": "401727b070e38d4c4bc7bfbaa6a4d8a593786b4ecfd72c1fc4c2ef21ccbb65fc",
+    "catalog_schema": "bc266e5de1d5db6ad88fe9adae623d19a03b5e650c2da3551da0ab204d880cf8",
+    "catalog_state": "6c1950c2a313d106b1ea64defb5a3eeffd8ea739f438eb542b70a2699416d535",
+    "query": "5a31255dac20a6f0264f1212391d81cdb0c5e663962831aa53ca589fa4e1cc66",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286"
+  },
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "outcome": {
+    "plan_hash": "7be0f1f8b2c71a6b2fdb156b28f2fb0ed7fea99961ae1c586ff0b0df66e7b9ea"
+  },
+  "authorization": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "decision": "granted",
+      "rule": "access:roles"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "decision": "granted",
+      "rule": "no_field_restriction"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "decision": "granted",
+      "rule": "access:roles"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "decision": "granted",
+      "rule": "metric_components"
+    }
+  ],
+  "row_policies": [],
+  "decisions": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "load_options": {
+    "grant_authenticated_to_all": false,
+    "ossie_format": "release",
+    "namespace": "menura",
+    "data_source": "conformance:catalog"
+  },
+  "compile_options": {
+    "dialect": "duckdb"
+  },
+  "contract_versions": {
+    "catalog_schema": "1.1.0",
+    "catalog_state": "1.1.0",
+    "model": "0.1.1",
+    "query": "1.1.0",
+    "security_context": "1.1.0"
+  }
+}

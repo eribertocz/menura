@@ -1,0 +1,50 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "97e3c0f469ed79f43403651f8aefcbade357b7717ee6322c067720cacf276660",
+  "new_model_hash": "dd3b44b0f5fa0fe8c504f0f774cf1662a2413493187f4646a8edd8300201ba74",
+  "changes": [
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:REFUNDS",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:REFUNDS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.REFUND_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:REFUNDS.TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:REFUND_RATE",
+      "change": "added"
+    }
+  ]
+}

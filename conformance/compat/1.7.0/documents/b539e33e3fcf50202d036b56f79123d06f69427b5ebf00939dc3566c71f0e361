@@ -1,0 +1,194 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "2ce146da9c1a7021e3ee25ef03f7a8eb281cbd46c724c477fa59dfe5aee2e64d",
+  "datasets": [
+    {
+      "object": "dataset:ACCOUNTS",
+      "definition_hash": "0e9a8bc62c14a0b2e98020bba9590387d423c9760a9b90f1ac5c14c2ebb755d2",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.accounts"
+      ]
+    },
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "1bfbb601f29f15afe1a4e43ac635bae7326cba6e72b329fc39f16b0ebfbefbc6",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:BALANCES_ACCOUNTS",
+      "definition_hash": "4077275bdf6394483300c48ce45bda21e75ae39e27ffed64dc2bb8395f21a2c9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:BALANCES.ACCOUNT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:ACCOUNTS.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNTS.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "definition_hash": "4b64f8ffd473a7f541ff08232ea1cdb05dc17842b2567aa551e2619f70b42991",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.SNAPSHOT",
+      "definition_hash": "a6048b4347b7566cf48dc9ba4ecb42dfb64f260604cd765e4d0c0e0bf2059b72",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "snapshot"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ACCOUNT_BALANCE",
+      "kind": "base",
+      "definition_hash": "bb668350bb43d23c38490e5fe119c8086b1ee8e9df8b01841b7d6a56073706d1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.SNAPSHOT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "snapshot"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:CUSTOMER_BALANCE",
+      "kind": "base",
+      "definition_hash": "66a3593e0b392756de2cf5ab5eecc11a3ffc107bae13c6a452386af781f0f5ee",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.CUSTOMER_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.SNAPSHOT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "snapshot"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

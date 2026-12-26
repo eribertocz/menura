@@ -1,0 +1,234 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-derived",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(COUNT(DISTINCT \"CUSTOMER_ID\") AS BIGINT) AS \"metric_3_component_2\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"billed\" AS \"BILLED\",\n      \"collected\" AS \"COLLECTED\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"J1.CUSTOMER_ID\",\n      \"region\" AS \"J1.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_5_join\" AS (\n    SELECT\n      \"BILLED\",\n      \"COLLECTED\",\n      \"menura.row_identity\",\n      \"J1.REGION\"\n    FROM \"menura_3_scan\"\n    LEFT JOIN \"menura_4_scan\" ON \"menura_3_scan\".\"CUSTOMER_ID\" = \"menura_4_scan\".\"J1.CUSTOMER_ID\"\n  ),\n  \"menura_6_deduplicate\" AS (\n    SELECT\n      \"BILLED\",\n      \"COLLECTED\",\n      \"J1.REGION\"\n    FROM \"menura_5_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.REGION\", \"menura.row_identity\") = 1\n  ),\n  \"menura_7_aggregate\" AS (\n    SELECT\n      \"J1.REGION\" AS \"dimension_1\",\n      CAST(SUM(\"COLLECTED\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_1_component_2\",\n      CAST(SUM(\"COLLECTED\") AS HUGEINT) AS \"metric_2_component_1\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_2_component_2\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_3_component_1\"\n    FROM \"menura_6_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_8_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_3_component_2\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_2_aggregate\"\n  ),\n  \"menura_9_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      \"metric_1_component_2\",\n      \"metric_2_component_1\",\n      \"metric_2_component_2\",\n      \"metric_3_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_7_aggregate\"\n  ),\n  \"menura_10_keys\" AS (\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_2_aggregate\"\n    UNION\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_7_aggregate\"\n  ),\n  \"menura_11_stitch\" AS (\n    SELECT\n      \"menura_keys\".\"dimension_1\" AS \"dimension_1\",\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_3_component_2\" ELSE CAST(0 AS BIGINT) END AS \"metric_3_component_2\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_1_component_1\" ELSE NULL END AS \"metric_1_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_1_component_2\" ELSE NULL END AS \"metric_1_component_2\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_2_component_1\" ELSE NULL END AS \"metric_2_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_2_component_2\" ELSE NULL END AS \"metric_2_component_2\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_3_component_1\" ELSE NULL END AS \"metric_3_component_1\"\n    FROM \"menura_10_keys\" AS \"menura_keys\"\n    LEFT JOIN \"menura_8_present\" AS \"menura_branch_1\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_1\".\"dimension_1\"\n    LEFT JOIN \"menura_9_present\" AS \"menura_branch_2\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_2\".\"dimension_1\"\n  ),\n  \"menura_12_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"metric_3_component_2\" AS \"metric_3_component_2\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"metric_1_component_2\" AS \"metric_1_component_2\",\n      \"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"metric_2_component_2\" AS \"metric_2_component_2\",\n      \"metric_3_component_1\" AS \"metric_3_component_1\",\n      CAST(CASE WHEN CAST(\"metric_2_component_2\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_2_component_1\" AS DOUBLE) / CAST(\"metric_2_component_2\" AS DOUBLE) END AS DOUBLE) AS \"metric_2_input_1\"\n    FROM \"menura_11_stitch\"\n  ),\n  \"menura_13_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      CAST(CASE WHEN CAST(\"metric_1_component_2\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_1_component_1\" AS DOUBLE) / CAST(\"metric_1_component_2\" AS DOUBLE) END AS DOUBLE) AS \"collection_rate\",\n      CAST(1 - \"metric_2_input_1\" AS DOUBLE) AS \"uncollected_rate\",\n      CAST(CASE WHEN CAST(\"metric_3_component_2\" AS DOUBLE) = 0 THEN error('RDER-01: division by zero in metric BILLED_PER_CUSTOMER') ELSE CAST(\"metric_3_component_1\" AS DOUBLE) / CAST(\"metric_3_component_2\" AS DOUBLE) END AS DOUBLE) AS \"billed_per_customer\"\n    FROM \"menura_12_project\"\n  )\nSELECT\n  \"region\",\n  \"collection_rate\",\n  \"uncollected_rate\",\n  \"billed_per_customer\"\nFROM \"menura_13_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "collection_rate",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "uncollected_rate",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "billed_per_customer",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ceca0c346e84ec713c4c7b1be086f773e17aa589cd8a58a47173462224d5d12a",
+    "plan_hash": "7eeff1efb751715ad025c7ac7bdd936f2eb98f06b67b4af6bcfb17d09b61b23a",
+    "security_fingerprint": "faceca80cb17680ed7e76414ca277a3367877d395538ce9d3db1a1b82b7a6ed0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:INVOICES_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "collection_rate",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.COLLECTED",
+        "metric:BILLED",
+        "metric:COLLECTED",
+        "metric:COLLECTION_RATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "collected"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "uncollected_rate",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.COLLECTED",
+        "metric:BILLED",
+        "metric:COLLECTED",
+        "metric:COLLECTION_RATE",
+        "metric:UNCOLLECTED_RATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "collected"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "billed_per_customer",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:INVOICES.BILLED",
+        "metric:BILLED",
+        "metric:BILLED_PER_CUSTOMER",
+        "metric:CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are read as authenticated",
+      "reason": "grant_authenticated_to_all is true"
+    },
+    {
+      "code": "SEC-3.2",
+      "step": "E2",
+      "subject": "role:analyst",
+      "decision": "role ignored",
+      "reason": "the model does not declare the role, so it grants nothing"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:INVOICES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:INVOICES_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of INVOICES without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:INVOICES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship INVOICES_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:INVOICES_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    }
+  ]
+}

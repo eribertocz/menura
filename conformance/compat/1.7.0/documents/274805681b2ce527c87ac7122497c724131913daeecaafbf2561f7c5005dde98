@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.4.0","query":{"dimensions":["customers.region"],"metrics":[{"alias":"total","metric":"orders.total_amount"},{"alias":"Total","metric":"returns.total_amount"}]},"time_zone":"UTC"}

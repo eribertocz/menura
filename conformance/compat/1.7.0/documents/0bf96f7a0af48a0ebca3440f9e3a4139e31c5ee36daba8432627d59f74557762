@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-81",
+      "message": "`business.unit.currency` \"eur\" is not an ISO 4217 code of three upper-case letters",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/0/custom_extensions/0/data",
+        "line": 94,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

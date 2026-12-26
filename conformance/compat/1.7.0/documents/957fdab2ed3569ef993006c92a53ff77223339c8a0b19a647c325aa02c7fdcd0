@@ -1,0 +1,109 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-metric-call",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"metric\" AS \"METRIC\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"STATUS\" AS \"dimension_1\",\n      CAST(SUM(\"METRIC\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"status\",\n      \"metric_1_component_1\" AS \"metric\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"status\",\n  \"metric\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "metric",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ddcb3c6aa50564f33a8af5884761dd523e5f4cfd4a608774207da67df457e673",
+    "plan_hash": "75749faa32071b550d7548bf7991475b2df34a4960932fdfa4f99e67993ec30d",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "metric",
+      "model_inputs": [
+        "field:ORDERS.METRIC",
+        "metric:METRIC"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "metric"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `METRIC(SUM(orders.metric))` cannot be used (E0F-02): E0F-02 at bytes 0..6: function METRIC is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/1/expression",
+        "line": 26,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `metric(SUM(orders.metric)) + 1` cannot be used (E0F-02): E0F-02 at bytes 0..6: function metric is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/2/expression",
+        "line": 28,
+        "column": 21
+      }
+    }
+  ]
+}

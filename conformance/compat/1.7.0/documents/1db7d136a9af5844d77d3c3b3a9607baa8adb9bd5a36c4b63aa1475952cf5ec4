@@ -1,0 +1,160 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-far-end",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "segment",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "bf9bdd9b72ed1cfa3c331a56e428ced66e51baebd92ddd1c291315ed6d4fff13",
+    "plan_hash": "191a5932c09d7c01deaa81411266b7caf45ba713e4a5c885d87b14f6e8cfdfa8",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "segment",
+      "model_inputs": [
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:CUSTOMER_VERSIONS.VALID_FROM",
+        "field:CUSTOMER_VERSIONS.VALID_TO",
+        "field:SALES.SOLD_ON",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:SALES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of SALES without a visible match in CUSTOMER_VERSIONS falls into the NULL group of the dimensions read through it, and so does a row whose time no version covers (VAL-2.10)"
+    },
+    {
+      "code": "VAL-2.8",
+      "step": "E4",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "temporal join",
+      "reason": "a row of SALES matches the versions of CUSTOMER_VERSIONS in population CUSTOMER_HISTORY that cover its field SOLD_ON"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:SALES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing population evidence for population CUSTOMER_HISTORY of temporal relationship SALE_CUSTOMER (E5-3.2a, VAL-2.14)"
+    }
+  ],
+  "warnings": []
+}

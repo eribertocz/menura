@@ -1,0 +1,56 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0D-03",
+      "message": "`sale_customer_to` cannot be used: the model marks it unusable (E0D-03); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/paths/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `sold_day`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/4/expression",
+        "line": 24,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `broken_from`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/fields/4/expression",
+        "line": 44,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `broken_to`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/fields/5/expression",
+        "line": 47,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `customer_versions`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    }
+  ]
+}

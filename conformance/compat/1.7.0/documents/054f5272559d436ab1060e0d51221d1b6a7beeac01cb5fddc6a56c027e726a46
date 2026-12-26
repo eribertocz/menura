@@ -1,0 +1,122 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "5d2feaca819f3cf378ea3a3eccb51d0b0fe0edf78aa2f666b0ca1d1a7b3b9843",
+  "new_model_hash": "a9da2b5f2586475e8a632859320ecd1ad52ab3a5b09b692ef28d697a06693f8f",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:MEMBERSHIPS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ROSTER",
+      "change": "added"
+    },
+    {
+      "object": "dataset:STAMPED_MEMBERSHIPS",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.SNAPSHOT",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERSHIPS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ROSTER.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ROSTER.PERIOD_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROSTER_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:SNAPSHOT_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

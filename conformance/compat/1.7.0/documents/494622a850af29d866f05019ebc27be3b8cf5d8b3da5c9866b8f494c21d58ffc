@@ -1,0 +1,114 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "450701ca4a4bd76f7f5095660f031a4d1321663d7c2ada70802c97677531db2d",
+  "new_model_hash": "6e84a14b4c6700979a241ae2a4618aa63168dec6093ad22afb45414d0027a104",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES_COPY",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_SECRET",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:REGIONS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_COPY.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_COPY.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_COPY.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_COPY.UNIT_COST",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.ALL_ROWS",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.NORTH_ONLY",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES_COPY.COPY_ALL",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES_COPY.COPY_NORTH",
+      "change": "added"
+    }
+  ]
+}

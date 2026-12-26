@@ -1,0 +1,308 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "a9da2b5f2586475e8a632859320ecd1ad52ab3a5b09b692ef28d697a06693f8f",
+  "datasets": [
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "1bfbb601f29f15afe1a4e43ac635bae7326cba6e72b329fc39f16b0ebfbefbc6",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    },
+    {
+      "object": "dataset:MEMBERSHIPS",
+      "definition_hash": "df665da7dab409f68aa36121b395ee1226a936c0b281011f71df66408c8b2154",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.memberships"
+      ]
+    },
+    {
+      "object": "dataset:ROSTER",
+      "definition_hash": "8c184609c39ec660b2e55b13ae47ba89681561b0f22b006a2212ec40ce9523c4",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.roster"
+      ]
+    },
+    {
+      "object": "dataset:STAMPED_MEMBERSHIPS",
+      "definition_hash": "efacdf8982e192e94b733f28a706fc3f18408989d4182c19be28861fb37e0d79",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stamped_memberships"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "definition_hash": "5eba10468bf6cf4c40bea1c10a698792b1b1efffbcc2b155a3d1c5ba5230f3ae",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.SNAPSHOT",
+      "definition_hash": "a6048b4347b7566cf48dc9ba4ecb42dfb64f260604cd765e4d0c0e0bf2059b72",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "snapshot"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERSHIPS.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.memberships",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_FROM",
+      "definition_hash": "956de48ae3f59e5384bb57938e9c62238217d73eca12030cdc48e163f37116c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.memberships",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ROSTER.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ROSTER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.roster",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ROSTER.PERIOD_AT",
+      "definition_hash": "6c283fc463097375e419e5b37889c6f0634b5e29e4d5afe49f2e7fbe2e7e915d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ROSTER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.roster",
+          "column": "period_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMPED_MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamped_memberships",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_FROM",
+      "definition_hash": "3e289e1df34ffcf6456e37546022c36ba997aaa84a79b00418288e8b5dcd0a5e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMPED_MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamped_memberships",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_TO",
+      "definition_hash": "1d92d290b42acd68dbddaa442f6837f0d0ee62bc536cb09a3ff2857600184a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMPED_MEMBERSHIPS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamped_memberships",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ROSTER_BALANCE",
+      "kind": "base",
+      "definition_hash": "6f42969d5754622ef9c66757979c0dde0e8f3154bfac8a0e88cd0c7efe1262ed",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:ROSTER",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:ROSTER.CUSTOMER_ID",
+        "field:ROSTER.PERIOD_AT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.roster",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.roster",
+          "column": "period_at"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SNAPSHOT_BALANCE",
+      "kind": "base",
+      "definition_hash": "dc6ac41f18594132bd06d3b97b37c9e2addd5bde196d50bd0e4ba8e771546f52",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.SNAPSHOT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "snapshot"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

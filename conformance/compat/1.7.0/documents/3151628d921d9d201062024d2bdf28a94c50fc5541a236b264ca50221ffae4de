@@ -1,0 +1,126 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:next-semi-additive",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"balance\" AS \"BALANCE\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"period\" AS \"PERIOD\"\n    FROM \"shop\".\"balances\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"BALANCE\",\n      \"CUSTOMER_ID\",\n      \"PERIOD\"\n    FROM \"menura_1_scan\"\n    WHERE (\"PERIOD\" >= CAST($1 AS DATE)) AND (\"PERIOD\" <= CAST($2 AS DATE))\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"members\"\n  ),\n  \"menura_4_periods\" AS (\n    SELECT\n      CAST(\"menura.start\" AS DATE) AS \"period\"\n    FROM generate_series(CAST(date_trunc('month', CAST($1 AS DATE)) AS TIMESTAMP), CAST(CAST($2 AS DATE) AS TIMESTAMP), INTERVAL 1 MONTH) AS \"menura_periods\"(\"menura.start\")\n  ),\n  \"menura_5_population\" AS (\n    SELECT\n      \"menura_row\".\"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n      \"menura_period\".\"period\" AS \"period\"\n    FROM \"menura_3_scan\" AS \"menura_row\"\n    JOIN \"menura_4_periods\" AS \"menura_period\" ON \"menura_row\".\"VALID_FROM\" <= CAST(\"menura_period\".\"period\" + INTERVAL 1 MONTH - INTERVAL 1 DAY AS DATE) AND (\"menura_row\".\"VALID_TO\" IS NULL OR \"menura_row\".\"VALID_TO\" >= \"menura_period\".\"period\")\n    WHERE \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL\n    GROUP BY 1, 2\n  ),\n  \"menura_6_values\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"entity_1\",\n      CAST(date_trunc('month', \"PERIOD\") AS DATE) AS \"menura.period\",\n      SUM(\"BALANCE\") AS \"metric_1_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_7_checked\" AS (\n    SELECT\n      \"menura_value\".\"entity_1\",\n      \"menura_value\".\"menura.period\",\n      \"menura_value\".\"metric_1_component_1\" AS \"metric_1_component_1\"\n    FROM \"menura_6_values\" AS \"menura_value\"\n    LEFT JOIN \"menura_5_population\" AS \"menura_expected\" ON \"menura_value\".\"entity_1\" = \"menura_expected\".\"CUSTOMER_ID\" AND \"menura_value\".\"menura.period\" = \"menura_expected\".\"period\"\n    WHERE \"menura_expected\".\"period\" IS NOT NULL\n  ),\n  \"menura_8_snapshot\" AS (\n    SELECT\n      \"entity_1\",\n      CAST(AVG(\"metric_1_component_1\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_7_checked\"\n    GROUP BY 1\n  ),\n  \"menura_9_aggregate\" AS (\n    SELECT\n      CAST(SUM(\"metric_1_component_1\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_8_snapshot\"\n  ),\n  \"menura_10_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"average_balance\"\n    FROM \"menura_9_aggregate\"\n  )\nSELECT\n  \"average_balance\"\nFROM \"menura_10_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-01-01"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-04-30"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "average_balance",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "8d5fb844210ea140cbc4f8dff20a33dc679fbf15d78c530b296a26e9e1cba220",
+    "plan_hash": "fc86c77ec83e7225e0d97fa6f610a484b72073b1579249c3c62b398913f426c1",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "average_balance",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "metric:AVERAGE_BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

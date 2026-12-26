@@ -1,0 +1,210 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "c9c1d9712621a638105bcd7a9b5d90fa017c6332e116c0ac71b9e239607d0fe3",
+  "new_model_hash": "8bc954266e50f5d81f31d13227dce9a4b764b650b0e1bca16411a4b440f4e699",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_CUSTOMER_DAY",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_BY_CUSTOMER_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SHIPMENTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDER_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDER_PARENT",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDER_SHIPMENT",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDER_STORE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SHIPMENT_ORDER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.ACTIVE",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CREDIT_LIMIT",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PARENT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.ORDERED_DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.PARENT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.REVENUE_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.AMOUNT_SUM",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.SOLD_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:SHIPMENTS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SHIPMENTS.WEIGHT",
+      "change": "added"
+    },
+    {
+      "object": "field:STORES.CITY",
+      "change": "added"
+    },
+    {
+      "object": "field:STORES.ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:CREDIT",
+      "change": "added"
+    },
+    {
+      "object": "metric:REVENUE",
+      "change": "added"
+    },
+    {
+      "object": "metric:SHIPPED_WEIGHT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMERS.NOT_SOUTH",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NOT_CANCELLED",
+      "change": "added"
+    }
+  ]
+}

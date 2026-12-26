@@ -1,0 +1,346 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "92ec29df3f683cd7a0657944c0aee202b35d3794023328cfa9af5e7e94d26955",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "9f8ee4305854667ef97d823c9d0f7866aab184cf4548c7f26e05f4d2a7dd2bd2",
+      "usable": true,
+      "model_inputs": [
+        "field:CUSTOMERS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE"
+      ],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "2c3b938da3cbfd25c26921599cf9cf0eef3d86da50013f418de930a7b8cc3df8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.SEGMENT",
+        "field:ORDERS.AMOUNT",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE",
+        "ORDERS.STAFF_SCOPE"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_KEY",
+      "definition_hash": "502d1b0aca95ca512cde25ea0cef2de24f18b93800ff3ea42ac32df127ee0ddb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "definition_hash": "b518a49619cd3163fef9efb645f5121a04c445e06bf21159ba47021d90516e1f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.SEGMENT",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE",
+        "ORDERS.STAFF_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_CUSTOMER_KEY",
+      "definition_hash": "e839dd2833beb7389a7eebc5339dcaab92df365c353862982c8b2136e2a364e8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.SEGMENT",
+        "field:ORDERS.AMOUNT",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE",
+        "ORDERS.STAFF_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.SEGMENT",
+        "field:ORDERS.AMOUNT",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE",
+        "ORDERS.STAFF_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.SEGMENT",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_ID",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE",
+        "ORDERS.STAFF_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.SEGMENT",
+        "field:ORDERS.AMOUNT",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.MANAGER_SCOPE",
+        "ORDERS.STAFF_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:CUSTOMERS.MANAGER_SCOPE",
+      "definition_hash": "58f6c72364dbd8be5c391a4549117ae3f52b430899dee7b3d09bbfe3dfe06c53",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:ORDERS.STAFF_SCOPE",
+      "definition_hash": "abff8942924c13b880960ef9cf45a64fa97493a0613e9918d3655233183f6999",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

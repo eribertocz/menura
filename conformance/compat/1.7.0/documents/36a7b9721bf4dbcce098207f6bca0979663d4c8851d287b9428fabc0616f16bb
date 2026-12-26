@@ -1,0 +1,229 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-evidence",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"sale_id\" AS \"SALE_ID\",\n      \"sold_on\" AS \"SOLD_ON\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"J1.CUSTOMER_ID\",\n      \"segment\" AS \"J1.SEGMENT\",\n      \"valid_from\" AS \"J1.VALID_FROM\",\n      \"valid_to\" AS \"J1.VALID_TO\"\n    FROM \"shop\".\"customer_versions\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"SALE_ID\",\n      \"J1.SEGMENT\"\n    FROM \"menura_1_scan\"\n    INNER JOIN \"menura_2_scan\" ON (\"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"J1.CUSTOMER_ID\") AND (\"menura_2_scan\".\"J1.VALID_FROM\" IS NOT NULL) AND (\"menura_2_scan\".\"J1.VALID_FROM\" <= \"menura_1_scan\".\"SOLD_ON\") AND ((NULLIF(\"menura_2_scan\".\"J1.VALID_TO\", CAST('2099-12-31' AS DATE)) IS NULL OR \"menura_1_scan\".\"SOLD_ON\" < NULLIF(\"menura_2_scan\".\"J1.VALID_TO\", CAST('2099-12-31' AS DATE))))\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      \"SALE_ID\" AS \"dimension_1\",\n      \"J1.SEGMENT\" AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_3_join\"\n    GROUP BY 1, 2\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"sale_id\",\n      \"dimension_2\" AS \"segment\",\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_4_aggregate\"\n  )\nSELECT\n  \"sale_id\",\n  \"segment\",\n  \"total_amount\"\nFROM \"menura_5_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "sale_id",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "segment",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "c3c15288e4a2d60c86b15d46e3b553ec92e84a68d0e2352445ca30f15c51a797",
+    "plan_hash": "5bded441477a5c91d17b2fc2f0dc05969ca2182a20e7329e6370be6882c8b794",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.customer_versions",
+        "period": "*",
+        "version": {
+          "origin": "conformance:val-temporal-evidence",
+          "snapshot": "customer_versions-1"
+        }
+      },
+      {
+        "source": "shop.sales",
+        "period": "*",
+        "version": {
+          "origin": "conformance:val-temporal-evidence",
+          "snapshot": "sales-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "sale_id",
+      "model_inputs": [
+        "field:SALES.SALE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "segment",
+      "model_inputs": [
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:CUSTOMER_VERSIONS.VALID_FROM",
+        "field:CUSTOMER_VERSIONS.VALID_TO",
+        "field:SALES.SOLD_ON",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:SALES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of SALES without a visible match in CUSTOMER_VERSIONS falls into the NULL group of the dimensions read through it, and so does a row whose time no version covers (VAL-2.10)"
+    },
+    {
+      "code": "VAL-2.8",
+      "step": "E4",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "temporal join",
+      "reason": "a row of SALES matches the versions of CUSTOMER_VERSIONS in population CUSTOMER_HISTORY that cover its field SOLD_ON"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:SALES",
+      "decision": "applied",
+      "reason": "passing key_uniqueness evidence for every plain relationship, and population evidence for the population of every temporal relationship, that caused the Deduplicate"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:SALE_CUSTOMER",
+      "decision": "applied",
+      "reason": "passing temporal_orphans evidence, no NULL value possible in from_columns and from_time, and every row of both sides reaches the join"
+    }
+  ],
+  "warnings": []
+}

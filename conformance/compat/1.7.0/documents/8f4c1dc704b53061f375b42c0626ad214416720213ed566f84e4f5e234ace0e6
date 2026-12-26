@@ -1,0 +1,134 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "9b59c901cf8643cd30ff7741ee8634d85760712d3fc3def6acf0c48e1d11d79b",
+  "new_model_hash": "b082ef42aadecaf3484c3736615e2a1f4758599a78de8462815e6f4e3a66cc38",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:RETURNS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:NET_SALES",
+      "change": "added"
+    },
+    {
+      "object": "metric:NET_SALES_SHARE_OF_REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT_PRIOR_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT_SHARE_OF_ALL",
+      "change": "added"
+    },
+    {
+      "object": "metric:REFUNDS",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_CHANGE_ON_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_MONTH",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_QUARTER",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_YEAR_AT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION_TOO",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_ALL",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_REGIONS",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NOT_VOID",
+      "change": "added"
+    }
+  ]
+}

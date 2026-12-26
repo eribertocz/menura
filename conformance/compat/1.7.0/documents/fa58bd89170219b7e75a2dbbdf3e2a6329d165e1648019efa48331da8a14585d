@@ -1,0 +1,98 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "82852645f2880edbe8dad3e58029b15522e2f7954ddfbea88d4ccabc97ba7406",
+  "new_model_hash": "d2998692f0020e6d8711e70ce4ddeed57aab6399c3bbffe8e33a3f9835c39d7e",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:NOTES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:NOTES.BODY",
+      "change": "added"
+    },
+    {
+      "object": "field:NOTES.NOTE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.COST_COPY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.UNIT_COST",
+      "change": "added"
+    },
+    {
+      "object": "metric:NOTE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_TOTAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "change": "added"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_REGION",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.OPEN_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.REGION_SCOPE",
+      "change": "added"
+    }
+  ]
+}

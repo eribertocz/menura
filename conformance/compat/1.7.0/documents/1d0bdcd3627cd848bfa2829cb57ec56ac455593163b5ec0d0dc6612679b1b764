@@ -1,0 +1,106 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-populations",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "segment",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "customer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "42ff7233f4817ba52ba334ed274312ac4a2001c0a48b1b8ee31019c2451c87b7",
+    "plan_hash": "5d495a6b615c6eba4ae9a32e1a955c57652d7fe6995c56445ab3cf3fbf3aa4da",
+    "security_fingerprint": "faceca80cb17680ed7e76414ca277a3367877d395538ce9d3db1a1b82b7a6ed0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "segment",
+      "model_inputs": [
+        "field:CUSTOMERS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "customer_count",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "metric:CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are read as authenticated",
+      "reason": "grant_authenticated_to_all is true"
+    },
+    {
+      "code": "SEC-3.2",
+      "step": "E2",
+      "subject": "role:analyst",
+      "decision": "role ignored",
+      "reason": "the model does not declare the role, so it grants nothing"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    }
+  ]
+}

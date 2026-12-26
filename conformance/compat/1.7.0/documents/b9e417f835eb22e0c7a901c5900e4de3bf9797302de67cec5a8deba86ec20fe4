@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT straße, AGG(sale_count) AS c FROM e1_simple.sales AS maß GROUP BY MASS.straße","time_zone":"UTC"}
