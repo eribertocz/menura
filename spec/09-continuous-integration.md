@@ -8,30 +8,30 @@ GitHub Actions (WF-8.0). Blocking checks are required by branch protection.
 | Check name | Command or mechanism | Enforces | Blocks |
 |---|---|---|---|
 | `format` | `cargo fmt --check` | Q3 | Yes |
-| `lint` | `cargo clippy --all-targets -- -D warnings` with `pedantic`, `unwrap_used`, `expect_used`, `panic`, `missing_docs` denied | Q2, Q3, Q4, Q7 | Yes |
+| `lint` | `cargo clippy --all-targets -- -D warnings` with `pedantic`, `unwrap_used`, `expect_used`, `panic`, `missing_docs` denied | P2, Q2, Q3, Q4, Q5, Q7 | Yes |
 | `unsafe` | Every crate root has `#![forbid(unsafe_code)]` | Q1 | Yes |
 | `test` | `cargo test --all-targets` | T2, T5 | Yes |
-| `dependencies` | `cargo deny check` (allowlist, banned I/O crates, licenses), and from 1.7.0 the same check of the `fuzz/` package with `--manifest-path fuzz/Cargo.toml` (T17) | A1, A2, T17 | Yes |
+| `dependencies` | `cargo deny check` (allowlist, banned I/O crates, licenses), and from 1.7.0 the same check of the `fuzz/` package with `--manifest-path fuzz/Cargo.toml` (T17) | A1, A2, P2, T17 | Yes |
 | `dependency-graph` | Workspace graph test: direction of chapter 5.2, no cycles, wrappers depend only on `core` | S6–S8, A4 | Yes |
-| `conformance` | `just conformance` with non-default DuckDB settings | T1–T3, E6-5.4 | Yes |
+| `conformance` | `just conformance` with non-default DuckDB settings | T1–T3, E6-5.4, CS-2.1, CS-2.2, CS-2.4, CS-2.4a, CS-2.4c, CS-2.7, CS-2.9, CS-2.10, CS-2.11, CS-2.12, CS-2.13, CS-2.14, CS-2.15, CS-2.16, CS-2.17, CS-2.18, CS-4.1, CS-4.2, CS-4.5, CS-4.8, CS-5.1, CS-5.2, CS-5.3, CS-6.2, CS-6.3, CS-6.4 | Yes |
 | `conformance-wrappers` | The suite run through the Python package, the CLI and the MCP server, results identical to `core` (ARC-6.9) | A4 | Yes |
-| `conformance-clickhouse` | From 1.1.0: every `plan` and `runtime_error` case run with `dialect: clickhouse` on the pinned ClickHouse release, with the E6-7.8 settings reversed at session level and a server time zone that is not UTC (E6-7.10, CS-2.3a) | T3, E6-7.10 | Yes |
+| `conformance-clickhouse` | From 1.1.0: every `plan` and `runtime_error` case run with `dialect: clickhouse` on the pinned ClickHouse release, with the E6-7.8 settings reversed at session level and a server time zone that is not UTC (E6-7.10, CS-2.3a) | T3, E6-7.10, CS-2.3a | Yes |
 | `platforms` | On Linux aarch64, macOS arm64, macOS x86_64 and Windows x86_64: build and test the crates `core`, `cli` and `mcp`; compile every conformance case with `core` and compare each output with its golden file as CS-2.3 and CS-2.10 state, without executing SQL and with no pending case; prove that every CLI and MCP output equals the `core` output for the same call (ARC-6.9); and check that the SHA-256 of every CLI output equals the one the `conformance-wrappers` job computes on Linux x86_64 for the same call (PLT-1.2) | PLT-1 | Yes |
 | `agent-smoke` | From 0.9.0: one scripted client that uses only `menura-mcp` (discover with `describe`, `compile`, a typed error, a refused metric), against a deterministic stub; never blocks a release (7.1) | ARC-6.7 | No |
-| `ossie-suites` | Apache Ossie suites at the tracked commit against `expected-failures.yaml` | OSS-2.3, OSS-2.4 | Layer 3 from 0.7.0; Layer 2 never until it blocks (OSS-2.3) |
-| `rule-coverage` | Every behavioral rule ID of the coverage scope (CS-2.6) is covered by a case through its `asserts` entry or by a test (CS-2.6a, CS-2.6e), and every process rule ID of the scope by a CI check that declares it or by an entry of `spec/review-only.txt` (CS-2.6c); exemptions quote their unobservable clause (CS-2.6f); the rest is reported | T1, CS-2.6, CS-2.6c, CS-2.6e, CS-2.6f | Yes |
+| `ossie-suites` | Apache Ossie suites at the tracked commit against `expected-failures.yaml` | OSS-2.3, OSS-2.4, CS-4.6 | Layer 3 from 0.7.0; Layer 2 never until it blocks (OSS-2.3) |
+| `rule-coverage` | Every behavioral rule ID of the coverage scope (CS-2.6) is covered by a case through its `asserts` entry or by a test (CS-2.6a, CS-2.6e), and every process rule ID of the scope by a CI check that declares it or by an entry of `spec/review-only.txt` (CS-2.6c); exemptions quote their unobservable clause (CS-2.6f); the rest is reported | T1, CS-2.1, CS-2.6, CS-2.6c, CS-2.6d, CS-2.6e, CS-2.6f | Yes |
 | `contracts` | Each contract schema is valid; a changed schema has a bumped version and updated examples, an output contract's minor version only adds optional members (CON-6.4); the supported Rust surface of `core` is compared with the latest release tag (CON-6.6) | A3, A5, CON-6.4, CON-6.6 | Yes |
 | `examples` | `python3 scripts/check_examples.py` | Contracts chapter | Yes |
 | `index` | `python3 scripts/build_index.py --check` | Index | Yes |
 | `stubs` | End-to-end tests with stub modules that only speak the contracts | A6 | Yes |
-| `benchmarks` | Benchmarks of R1–R3; a regression above 10 % fails; the model-size sweep, compile and memory budgets of R8–R14 | R1–R3, R8–R14 | Yes |
+| `benchmarks` | Benchmarks of R1–R3; a regression above 10 % fails; the model-size sweep, compile and memory budgets of R8–R14 | R1–R3, R5–R14 | Yes |
 | `determinism` | Compiles every conformance case twice through `core`, in two separate processes, the second with the keys of every input document reordered with a fixed seed, and fails on any byte difference between the documents of the two runs (PLN-2.4); from 1.7.0 it does the same over the replayed corpus and the 256 generated input sets of seed `1` (T8, T9, T10, CI-7.1) | P3, PLN-2.4, T4, T8 | Yes |
 | `python-wheels` | Builds the `abi3` wheel on Linux x86_64, then on Linux aarch64, macOS x86_64, macOS arm64 and Windows x86_64, installs it and runs the tests of the Python package against it (ARC-6.3) | ARC-6.3 | Yes |
-| `properties` | Replays the failure corpus, runs T6 and T7 on 256 generated input sets of seed `1`, and every fuzz target once over its seeds and regressions (CI-7.1) | T6, T7, T9–T12 | Yes |
-| `coverage` | `cargo llvm-cov` with branch coverage over `cargo test` and `just conformance`, against the floors of `quality-floors.json` (CI-7.2) | T13, T14, T17 | Yes |
-| `mutants` | `cargo mutants --in-diff` against the base commit, over the mutation scope only; a missed mutant fails (CI-7.3) | T15 | Yes |
+| `properties` | Replays the failure corpus, runs T6 and T7 on 256 generated input sets of seed `1`, and every fuzz target once over its seeds and regressions (CI-7.1) | T6, T7, T9–T12, CI-7.1 | Yes |
+| `coverage` | `cargo llvm-cov` with branch coverage over `cargo test` and `just conformance`, against the floors of `quality-floors.json` (CI-7.2) | T13, T14, T17, CI-7.2 | Yes |
+| `mutants` | `cargo mutants --in-diff` against the base commit, over the mutation scope only; a missed mutant fails (CI-7.3) | T15, CI-7.3 | Yes |
 | `check-catalogue` | The jobs and workflows of `.github/workflows/` match the rows of CI-1 and CI-2 (CI-3.4) | CI-3.4 | Yes |
-| `scope` | Branch name prefix vs files changed (`spec/` inside the specification scope only, `issue-` outside it only) | WF-6.3 | Yes |
+| `scope` | Branch name prefix vs files changed (`spec/` inside the specification scope only, `issue-` outside it only) | WF-6.3, WF-6.3a | Yes |
 | `co-author` | Every commit has a `Co-Authored-By` trailer | WF-6.4 | Yes |
 | `issue-label` | The linked issue carries exactly one of `spec` or `impl` | WF-6.5 | Yes |
 | `language` | Non-English titles, bodies and commit subjects | WF-9.3 | No (warning) |
@@ -40,15 +40,15 @@ GitHub Actions (WF-8.0). Blocking checks are required by branch protection.
 
 ## CI-2 Scheduled
 
-| Check name | Schedule | Action |
-|---|---|---|
-| `ossie-watch` | Daily at 05:23 UTC (CI-6.6) | Opens an `ossie-watch` issue for each Apache Ossie release or specification change (OSS-4.1) |
-| `dependency-watch` | Daily at 06:47 UTC (CI-6.6) | Runs `cargo deny --locked check` on `main`. On failure it opens an issue labeled `impl` titled "Dependency check fails on main", with the failing advisories and yanked crates in its body; while such an issue is open, it adds a comment to it instead of opening another. It never changes code or `Cargo.lock` |
-| `ruleset-watch` | Daily at 06:47 UTC, beside `dependency-watch` and as light (CI-6.6) | Compares the required status checks of the live ruleset of `main` with `spec/required-checks.txt` (CI-3.3). On a difference it opens an issue labeled `impl` titled "Required checks differ from the specification", listing the missing and the extra checks; while such an issue is open, it adds a comment to it instead of opening another. It never changes the ruleset |
-| `generated-inputs` | Daily at 03:11 UTC (CI-6.6) | Every fuzz target and T6 to T8 on the generated inputs of the day (CI-7.4); never blocks a pull request |
-| `mutants-full` | Weekly on Mondays at 04:13 UTC (CI-6.6) | `cargo mutants` over the whole mutation scope on `main`, opening an `impl` issue when the score is below the floor (CI-7.5) |
-| `release-assets` | When a release is published, or dispatched by hand with a tag | Attaches every `spec/contracts/schemas/*.schema.json` of the release's tag, and the consumer schema of every output contract (CON-6.4), as a release asset, replacing an asset of the same name, then fails if any schema of the tag is missing from the release (CON-0.3); from 1.0.0 also attaches the compatibility matrix (CI-4) |
-| `release-distribution` | On the push of a tag `v<version>` whose version is `1.6.0-0` or later (CI-5.1) | Builds the command-line archives and the wheels of the tag, their bills of materials, the release sheet and the checksums file, signs every file with a Sigstore bundle, runs the platform's delivery check, and attaches them to the release of the tag (CI-5) |
+| Check name | Schedule | Action | Enforces |
+|---|---|---|---|
+| `ossie-watch` | Daily at 05:23 UTC (CI-6.6) | Opens an `ossie-watch` issue for each Apache Ossie release or specification change (OSS-4.1) |  |
+| `dependency-watch` | Daily at 06:47 UTC (CI-6.6) | Runs `cargo deny --locked check` on `main`. On failure it opens an issue labeled `impl` titled "Dependency check fails on main", with the failing advisories and yanked crates in its body; while such an issue is open, it adds a comment to it instead of opening another. It never changes code or `Cargo.lock` | A1, A2 |
+| `ruleset-watch` | Daily at 06:47 UTC, beside `dependency-watch` and as light (CI-6.6) | Compares the required status checks of the live ruleset of `main` with `spec/required-checks.txt` (CI-3.3). On a difference it opens an issue labeled `impl` titled "Required checks differ from the specification", listing the missing and the extra checks; while such an issue is open, it adds a comment to it instead of opening another. It never changes the ruleset | CI-3.3 |
+| `generated-inputs` | Daily at 03:11 UTC (CI-6.6) | Every fuzz target and T6 to T8 on the generated inputs of the day (CI-7.4); never blocks a pull request | CI-7.4 |
+| `mutants-full` | Weekly on Mondays at 04:13 UTC (CI-6.6) | `cargo mutants` over the whole mutation scope on `main`, opening an `impl` issue when the score is below the floor (CI-7.5) | CI-7.5 |
+| `release-assets` | When a release is published, or dispatched by hand with a tag | Attaches every `spec/contracts/schemas/*.schema.json` of the release's tag, and the consumer schema of every output contract (CON-6.4), as a release asset, replacing an asset of the same name, then fails if any schema of the tag is missing from the release (CON-0.3); from 1.0.0 also attaches the compatibility matrix (CI-4) | CI-4.1, CI-4.5 |
+| `release-distribution` | On the push of a tag `v<version>` whose version is `1.6.0-0` or later (CI-5.1) | Builds the command-line archives and the wheels of the tag, their bills of materials, the release sheet and the checksums file, signs every file with a Sigstore bundle, runs the platform's delivery check, and attaches them to the release of the tag (CI-5) | CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9 |
 
 ## CI-3 Rules
 

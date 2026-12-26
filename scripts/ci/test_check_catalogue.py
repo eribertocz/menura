@@ -320,5 +320,75 @@ class DeclarationTest(unittest.TestCase):
         self.assertEqual(self.run_main(DECLARED_CI, gate=True)[0], 0)
 
 
+SCHEDULED_SPECIFICATION = DECLARED_SPECIFICATION.replace(
+    "| Check name | Schedule | Action |\n|---|---|---|\n"
+    "| `dependency-watch` | Daily at 06:47 UTC (CI-6.6) | Runs `cargo deny` |",
+    "| Check name | Schedule | Action | Enforces |\n|---|---|---|---|\n"
+    "| `dependency-watch` | Daily at 06:47 UTC (CI-6.6) | Runs `cargo deny` | A1, CI-5.1–CI-5.3 |",
+)
+
+SCHEDULED_WATCH = WATCH.replace(
+    "  dependency-watch:\n", "  dependency-watch:\n    # enforces: A1, CI-5.1–CI-5.3\n"
+) + """  report:
+    # enforces: A1, CI-5.1–CI-5.3
+    runs-on: ubuntu-latest
+"""
+
+
+def scheduled(*texts):
+    """The declaration differences of SCHEDULED_SPECIFICATION and the given workflow texts."""
+    enforces = check_catalogue.catalogue_enforces(SCHEDULED_SPECIFICATION)
+    return check_catalogue.declaration_differences(enforces, workflows(*texts))
+
+
+class ScheduledDeclarationTest(unittest.TestCase):
+    """CI-3.4 and CS-2.6c: the jobs of a CI-2 workflow declare the Enforces column of its row."""
+
+    def test_ci_3_4_reads_the_enforces_column_of_ci_2(self):
+        self.assertEqual(
+            check_catalogue.catalogue_enforces(SCHEDULED_SPECIFICATION)[1],
+            {"dependency-watch": ("A1", "CI-5.1–CI-5.3")},
+        )
+
+    def test_ci_3_4_matching_ci_2_declarations_have_no_difference(self):
+        self.assertEqual(scheduled(DECLARED_CI, DECLARED_GUARDS, SCHEDULED_WATCH), [])
+
+    def test_ci_3_4_a_ci_2_declaration_that_differs_from_its_row_is_a_difference(self):
+        for written in ("", "A1", "CI-5.1–CI-5.3, A1", "A1, CI-5.1, CI-5.2, CI-5.3"):
+            with self.subTest(written=written):
+                watch = SCHEDULED_WATCH.replace(
+                    "  report:\n    # enforces: A1, CI-5.1–CI-5.3\n", f"  report:\n    # enforces: {written}\n")
+                self.assertEqual(
+                    scheduled(DECLARED_CI, DECLARED_GUARDS, watch),
+                    [f"job `report` of workflow `dependency-watch` declares `{written}`, "
+                     "its row of CI-2 enforces `A1, CI-5.1–CI-5.3`"],
+                )
+
+    def test_ci_3_4_every_job_of_a_ci_2_workflow_needs_its_declaration_line(self):
+        watch = SCHEDULED_WATCH.replace("  report:\n    # enforces: A1, CI-5.1–CI-5.3\n", "  report:\n")
+        self.assertEqual(
+            scheduled(DECLARED_CI, DECLARED_GUARDS, watch),
+            ["job `report` of workflow `dependency-watch` has no declaration line "
+             "`# enforces: A1, CI-5.1–CI-5.3` as the first line of its mapping"],
+        )
+
+    def test_ci_3_4_a_ci_2_difference_fails_from_the_gate(self):
+        watch = SCHEDULED_WATCH.replace("  report:\n    # enforces: A1, CI-5.1–CI-5.3\n", "  report:\n    # enforces: A1\n")
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "spec").mkdir()
+            (root / "spec" / "09-continuous-integration.md").write_text(SCHEDULED_SPECIFICATION, encoding="utf-8")
+            (root / "spec" / "review-only.txt").write_text("", encoding="utf-8")
+            folder = root / ".github" / "workflows"
+            folder.mkdir(parents=True)
+            for name, text in (("ci.yml", DECLARED_CI), ("guards.yml", DECLARED_GUARDS), ("watch.yml", watch)):
+                (folder / name).write_text(text, encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = check_catalogue.main([directory])
+        self.assertEqual(status, 1)
+        self.assertIn("::error title=check-catalogue::CI-3.4, CS-2.6c: job `report` of workflow `dependency-watch` "
+                      "declares `A1`, its row of CI-2 enforces `A1, CI-5.1–CI-5.3`", output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   ruleset-watch:
-    # enforces:
+    # enforces: CI-3.3
     name: ruleset-watch
     runs-on: ubuntu-latest
     timeout-minutes: 5

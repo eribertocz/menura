@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   scope:
-    # enforces: WF-6.3
+    # enforces: WF-6.3, WF-6.3a
     name: scope
     runs-on: ubuntu-latest
     timeout-minutes: 5

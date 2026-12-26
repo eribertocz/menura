@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   release-assets:
-    # enforces:
+    # enforces: CI-4.1, CI-4.5
     name: release-assets
     runs-on: ubuntu-latest
     timeout-minutes: 15
