@@ -44,6 +44,7 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - exemptions quote their clause, deferral lines, CS-2.6h list corrected (#1097) (#1098)
 - the gate of the 1.8.0 coverage rules, spec/review-only.txt (#1103) (#1105)
 - a row policy that reads an unusable field makes its dataset unusable (#1109) (#1110)
+- release of 1.8.0, Apache Ossie f756246, nothing pending at the tag (#1115) (#1116)
 
 ### Maintenance
 
