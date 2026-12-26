@@ -4,6 +4,58 @@ Every version of Menura, newest first. Each section is generated from the Conven
 subjects of the version (`scripts/release/changelog.py`), during the release checklist
 (`docs/release-checklist.md`). Versions before 1.6.0 are described by their GitHub releases.
 
+## [1.8.0] - 2026-12-26
+
+### Added
+
+- **ci**: process rules covered only by declared CI checks or a review-only list (#997) (#1037)
+- **e4, security, ci**: iterative E4 walks, reads.rs mutants, checker findings as data (#1014) (#1040)
+- **e2, e3, e4, e5**: semi-additive, context and window metrics in SQL queries with a join (#992) (#1052)
+- **sql**: SQL-form join forms: USING, commas and parenthesized joins (#995) (#1051)
+- **sql**: grouping sets with ROLLUP, CUBE, GROUPING SETS and GROUPING() (#994) (#1056)
+- **contracts, core**: every type of the Rust surface is non_exhaustive (#1058) (#1061)
+- nested queries: CTEs, derived tables, scalar subqueries and HAVING (SQN) (#1001) (#1057)
+- **query**: subtotals in the wide-table form with grouping_sets (#1023) (#1068)
+- **sql**: queries without AGG, ordinary aggregates, set operators, DISTINCT and window functions (#1002) (#1071)
+- **errors**: Display and Error on every public stage error (#1079) (#1085)
+- **ci**: declare the process rules each CI job enforces, Enforces column in CI-2 (#1096) (#1101)
+
+### Specification
+
+- hand-over after 1.7.0; one session per job and read-only subagents (#1032) (#1033)
+- the Nucifraga plan in the roadmap rows (#1034) (#1035)
+- the dialect-neutral generator crate of E6 (#810) (#1039)
+- a semi-additive metric reads its over and entity (#1044) (#1045)
+- the result_schema role of grouping items (#1048) (#1049)
+- special metrics keep their lineage in a query with a join (#1050) (#1053)
+- Apache Ossie a04 moves to the 1.9.0 row (#1054) (#1055)
+- an extensible Rust surface; describe additivity moves to 1.9.0 (#1059) (#1060)
+- the grouping output in the JSON result binding (#1062) (#1063)
+- CON-6.6a is covered; drop its exemption (#1066) (#1067)
+- the SQJ and SQN rules of #992, #995 and #1001 are covered (#1069) (#1070)
+- no alias needed on the items of a set operand after the first (#1073) (#1074)
+- the SQG-9 and QRY-4.7 rules of #1023 are covered (#1075) (#1076)
+- the SQN and E4-3.19 to E4-3.21 rules of #1002 are covered (#1077) (#1078)
+- permissions apart from the model, combined by role (#1089) (#1090)
+- exemptions quote their clause, deferral lines, CS-2.6h list corrected (#1097) (#1098)
+- the gate of the 1.8.0 coverage rules, spec/review-only.txt (#1103) (#1105)
+
+### Maintenance
+
+- **ci**: list the contract paths of #1018 and #1023 (#1036) (#1038)
+- **conformance**: what each case asserts, and cases for the observable exemptions (#998) (#1042)
+- **ci**: list the SQL-form query example of #1023 (#1064) (#1065)
+- one Expression traversal API, the walker copies deleted (#1081) (#1087)
+- **e5**: borrow the plan for each rewrite and its explanation (#1080) (#1086)
+- **model**: one calendar day and period type, the calendar copies deleted (#1082) (#1088)
+- invariants in types: validated plan nodes, non-empty keys, ordered model, typed codes (#1083) (#1091)
+- deny the remaining panic lints in library crates, overflow checks (#1084) (#1095)
+- **ci**: list the CI catalogue path of #1096 (#1099) (#1100)
+
+### Other
+
+- Shared generator core, structured select items, iterative E6 walks and generated differential testing (#810) (#1043)
+
 ## [1.7.0] - 2026-12-23
 
 ### Added

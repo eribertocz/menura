@@ -4,15 +4,17 @@ A semantic compiler: it turns a question in business terms (metrics, dimensions,
 correct, secure, deterministic SQL. It reads semantic models in the **Apache Ossie** format,
 speaks standard SQL, and never stores or reads data itself.
 
-> Status: **1.7.0**: Apache Ossie first, without new extensions. 1.7.0 is the 1.6.2 feature set
-> plus the contract evolution and deprecation policy (CON-6, #938); the Ossie `filters` list, the
-> deprecated `filter` and the SQL and JSON result bindings (#939); tracking of the Apache Ossie
-> development line, now at commit `438b953`, with the table `source` object and the portability
-> ladder (#940, #1026); `REGEXP_LIKE` with RE2 on DuckDB and ClickHouse (#941); row-policy nodes
-> checked after E5 (#942) and summaries for join branches (#943); the model-size sweep and memory
-> budget (#944), shared visible rows, short instance names and pruning of carried columns (#945),
-> and a model indexed per handle so that compile cost depends on the query (R12, #953); property
-> tests and fuzzing (#946), coverage floors and mutation testing (#947).
+> Status: **1.8.0**: Layer 2 completion. 1.8.0 is the 1.7.0 feature set plus nested queries in
+> the SQL form: CTEs, derived tables, scalar subqueries and `HAVING` (#1001); queries without
+> `AGG`, ordinary aggregates, set operators, `DISTINCT` and window functions (#1002); grouping
+> sets with `ROLLUP`, `CUBE`, `GROUPING SETS` and `GROUPING()` (#994), and subtotals in the
+> wide-table form with the `grouping_sets` extension (#1023); `USING`, relations separated by
+> commas and parenthesized joins (#995); semi-additive, context and window metrics in queries
+> with a join (#992); every type of the Rust surface extensible (CON-6.6a, #1058); `Display` and
+> `Error` on every public stage error, invariants in types and one traversal and calendar API
+> (#812); a shared generator core with generated differential testing (#810); iterative plan
+> walks (#1014); and process rules checked by CI, with what each conformance case asserts
+> (#807, #997, #998).
 > Contracts are frozen at major version 1 and follow
 > [contract evolution, architecture 3.3](spec/architecture/README.md).
 
