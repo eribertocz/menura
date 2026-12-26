@@ -1,57 +1,45 @@
-# Rules with no observable behavior of their own (spec/08-conformance-suite.md CS-2.6b).
-# One rule ID per line, then its reason. Only the specification session edits this file.
-VS-5 superseded by VS-1e in 0.7.0; kept so that earlier references resolve
-CON-0.1 definition of what is public
-CON-0.2 publication statement about the repository
-CON-0.4 pointer to the evolution rules of architecture section 3.3
-CAT-4.4 obligation of a catalog producer, not of the compiler
-CAT-7.1.1 guarantee of a catalog producer, not of the compiler
-CAT-7.1.2 guarantee of a catalog producer, not of the compiler
-CAT-7.1.3 guarantee of a catalog producer, not of the compiler
-CAT-7.1.4 guarantee of a catalog producer, not of the compiler
-CAT-7.1.5 guarantee of a catalog producer, not of the compiler
-CAT-7.1.7 guarantee of a catalog producer, not of the compiler
-CAT-7.1.8 guarantee of a catalog producer, not of the compiler
-CAT-7.1.9 guarantee of a catalog producer, not of the compiler
-QRY-1.1 statement of which Apache Ossie layers are normative
-QRY-1.2 merged into OSS-2.5 in 1.8.0 (CS-2.6g), kept so that references resolve
-QRY-3.3 pointer to stages E1 to E4
-CHK-2.1 definition of a passing check, run by the catalog producer
-STG-3.1 statement of architecture: what each stage consumes
-STG-3.2 statement of architecture: where row policies are injected
-STG-3.3 statement of architecture: where grain and context are resolved
-E6-3.1 statement of architecture: one generator crate per dialect
-E6-3.2 merged into S4 in 1.8.0 (CS-2.6g), kept so that references resolve
-E6-6.2 statement of architecture: which generator builds integrity checks
-E2-5.2 statement of what a conformance case compares
-E4-9.2 row order without order_by is undefined: no behavior to observe
-SCY-3.2 scope statement: value masking is out of version 1 and has no syntax
-SCY-4.3 pointer to E4-6
-PLN-2.5 obligation of the executor, not of the compiler
-ARC-5.3 statement of architecture: the conformance runner is test tooling
-ARC-6.2 statement of the audience of the wrappers; the boundary is enforced by deployment (P2)
-SUM-4.2 deployment requirement on the physical relation; the compiler cannot enforce it (P2)
-OSS-2.5 statement of what conformance the project claims
-OSS-2.6 rule for documentation and wording, checked in review
-E2-5.1 statement of architecture: which stage runs which check
-E5-3.1 the rewrite has no observable effect on results; the SQL shape is not normative
-E5-3.1a definition used by E5-3.1
-EXE-1.1 executor obligation: which engine version it runs; verified by the executor's own suite (EXE chapter intro)
-EXE-1.3 executor obligation: its own connection and credentials; verified by the executor's own suite (EXE chapter intro)
-EXE-1.5 executor obligation: the extensions it loads to read its sources; verified by the executor's own suite (EXE chapter intro)
-EXE-3.1 executor obligation: the Arrow schema of its result; verified by the executor's own suite (EXE chapter intro)
-EXE-3.2 executor obligation: Arrow values and row order of its result; verified by the executor's own suite (EXE chapter intro)
-EXE-3.3 executor obligation: Arrow time units of its result; verified by the executor's own suite (EXE chapter intro)
-EXE-3.4 executor obligation: NaN and infinity in its Arrow result; verified by the executor's own suite (EXE chapter intro)
-EXE-4.1 executor obligation: enforcing the plan's limits; verified by the executor's own suite (EXE chapter intro)
-EXE-4.2 executor obligation: cancelling and failing with REXE-01 or REXE-02; verified by the executor's own suite (EXE chapter intro)
-EXE-5.1 pointer to E6-4.6a, E6-4.6b and E6-7.5, whose cases cover the raised message
-EXE-5.2 statement of how the engines report a raised message; no behavior of Menura or of the executor
-EXE-5.4 the executor's own reporting format, not part of any Menura contract
-EXE-7.1 executor obligation: reading exactly the plan's data versions or failing with REXE-04; verified by the executor's own suite (EXE chapter intro)
-EXE-7.2 executor obligation: how it guarantees the data versions is its own choice; verified by the executor's own suite (EXE chapter intro)
-EXE-7.3 executor obligation: results tied to no data version; verified by the executor's own suite (EXE chapter intro)
-EXE-7.4 executor obligation: keeping results of different engine versions apart in its cache; verified by the executor's own suite (EXE chapter intro)
+# Rules with no observable behavior of their own (spec/08-conformance-suite.md CS-2.6b), written <rule ID> "<clause>" <reason> (CS-2.6f),
+# and rules deferred to the version that covers them, written <rule ID> deferred to <version> (#<issue>): <reason>. Only the specification session edits this file.
+VS-5 "**Superseded by VS-1e in 0.7.0.** No version from 0.7.0 on applies this rule" superseded by VS-1e in 0.7.0; kept so that earlier references resolve
+CON-0.2 "A contract is published as its chapter, its JSON Schema and its examples, in this repository, under the Apache 2.0 license" publication statement about the repository
+CAT-7.1.1 "A token is never reused for different data" guarantee of a catalog producer, not of the compiler
+CAT-7.1.2 "`schema_document_id` names exactly the schema the state is consistent with" guarantee of a catalog producer, not of the compiler
+CAT-7.1.3 "`aggregate_build.definition_hash` is the hash the compiler computed for the definition the summary was built from" guarantee of a catalog producer, not of the compiler
+CAT-7.1.4 "`integrity_check` reports the result of the check query the compiler generated for that same hash, run on the versions listed in `verified`" guarantee of a catalog producer, not of the compiler
+CAT-7.1.5 "`partitions.versions` lists every period of the relation that contains rows" guarantee of a catalog producer, not of the compiler
+CAT-7.1.7 "`aggregate_build.time_zone` is the time zone the producer bound when it built the summary and ran its check (CHK-5.2)" guarantee of a catalog producer, not of the compiler
+CAT-7.1.8 "`aggregate_build.built_from` lists every base period the summary's rows were built from, and the summary has rows only from those periods" guarantee of a catalog producer, not of the compiler
+CAT-7.1.9 "`aggregate_build` describes the rows the summary relation holds when the state is published" guarantee of a catalog producer, not of the compiler
+QRY-1.1 "Apache Ossie 0.1.1 defines the semantic model only" statement of which Apache Ossie layers are normative
+QRY-1.2 "Merged into OSS-2.5 in 1.8.0" merged into OSS-2.5 in 1.8.0 (CS-2.6g), kept so that references resolve
+QRY-3.3 "All other Layer 3 rules apply as specified in stages E1–E4" pointer to stages E1 to E4
+STG-3.1 "Each stage consumes only the output of the previous stages, never the model or query documents" statement of architecture: what each stage consumes
+STG-3.3 "Grain and context are resolved together in E4, because a context modifier (for example, percent of total) changes the grain" statement of architecture: where grain and context are resolved
+E6-3.1 "One generator per dialect, each in its own crate" statement of architecture: one generator crate per dialect
+E6-3.2 "Merged into S4 in 1.8.0" merged into S4 in 1.8.0 (CS-2.6g), kept so that references resolve
+E6-6.2 "Integrity-check queries (E0H-4) are generated by this same generator, called by `core`" statement of architecture: which generator builds integrity checks
+E2-5.2 "Only the first error is guaranteed" statement of what a conformance case compares
+E4-9.2 "Without `order_by`, the row order is undefined, as in Apache Ossie" row order without order_by is undefined: no behavior to observe
+SCY-3.2 "Value masking is out of version 1" scope statement: value masking is out of version 1 and has no syntax
+SCY-4.3 "Semantics (combination, exemption, propagation, no grant) are in E4-6" pointer to E4-6
+PLN-2.5 "The executor MUST NOT modify `sql` or `parameters`" obligation of the executor, not of the compiler
+ARC-5.3 "The conformance runner (chapter 8) is **test tooling, not part of the compiler**" statement of architecture: the conformance runner is test tooling
+ARC-6.2 "**Audience boundary.** `menura-mcp` and the CLI serve modelers and developers (authoring), and may show the whole compiled plan, SQL, parameters and policy conditions included" statement of the audience of the wrappers; the boundary is enforced by deployment (P2)
+EXE-1.1 "**Engine versions.** A plan is valid for the exact DuckDB version (E6-5.4) and the exact ClickHouse version (E6-7.10) pinned by the Menura release that produced it (`producer.compiler_version`), which the compatibility matrix of that release records (CI-4.3)" executor obligation: which engine version it runs; verified by the executor's own suite (EXE chapter intro)
+EXE-1.3 "**Data source.** The executor maps `data_source` to a connection of its own, with its own credentials (PLN-1)" executor obligation: its own connection and credentials; verified by the executor's own suite (EXE chapter intro)
+EXE-1.5 "**Storage extensions.** When it prepares its connection, before it executes the plan, the executor MAY load the DuckDB extensions it needs to read its sources (for example `ducklake`, `parquet`, or an extension for object-storage access)" executor obligation: the extensions it loads to read its sources; verified by the executor's own suite (EXE chapter intro)
+EXE-3.1 "**Schema.** The result is Apache Arrow with one field per `result_schema` column, in `result_schema` order" executor obligation: the Arrow schema of its result; verified by the executor's own suite (EXE chapter intro)
+EXE-3.2 "**Values and order.** Every value is the exact value the engine returns, converted to its Arrow type without rounding, truncation or a change of time zone" executor obligation: Arrow values and row order of its result; verified by the executor's own suite (EXE chapter intro)
+EXE-3.3 "**Precision.** A `timestamp` precision maps to the Arrow time unit of the same name" executor obligation: Arrow time units of its result; verified by the executor's own suite (EXE chapter intro)
+EXE-3.4 "**NaN.** A float NaN in a result is an IEEE NaN in Arrow, and an infinite float is the IEEE infinity of its sign" executor obligation: NaN and infinity in its Arrow result; verified by the executor's own suite (EXE chapter intro)
+EXE-4.1 "**Enforced limits.** The executor enforces the plan's `limits` (PLN-1)" executor obligation: enforcing the plan's limits; verified by the executor's own suite (EXE chapter intro)
+EXE-4.2 "**No truncated result.** When the result has more rows than `max_rows`, the executor cancels the statement and fails with `REXE-01`" executor obligation: cancelling and failing with REXE-01 or REXE-02; verified by the executor's own suite (EXE chapter intro)
+EXE-5.1 "**Raised message.** A runtime failure of the plan (EXT-1) is raised by its SQL with a constant message that starts with the runtime code, a colon and a space" pointer to E6-4.6a, E6-4.6b and E6-7.5, whose cases cover the raised message
+EXE-5.4 "**Reporting.** How the executor reports a runtime code, an `REXE` code or any other failure to its own clients is the executor's own format, not part of any Menura contract" the executor's own reporting format, not part of any Menura contract
+EXE-7.1 "**Exact versions.** When `cache_key.data_versions` is not `null` (PLN-3.3), the executor MUST NOT return a result of the plan, and MUST NOT store or serve one under its `cache_key.key`, unless it guarantees that the statement read every listed `source` and `period` at exactly the listed `version`" executor obligation: reading exactly the plan's data versions or failing with REXE-04; verified by the executor's own suite (EXE chapter intro)
+EXE-7.2 "**Means.** How the executor guarantees it is its own choice" executor obligation: how it guarantees the data versions is its own choice; verified by the executor's own suite (EXE chapter intro)
+EXE-7.3 "**No versions.** When `data_versions` is `null`, the result is tied to no version and `REXE-04` never applies" executor obligation: results tied to no data version; verified by the executor's own suite (EXE chapter intro)
+EXE-7.4 "**Cache partitions.** `cache_key.key` deliberately contains neither the compiler version nor the engine version (PLN-3)" executor obligation: keeping results of different engine versions apart in its cache; verified by the executor's own suite (EXE chapter intro)
 WF-6.8 specification-session obligation: decision records are checked in review, not by CI
 WF-6.9 specification-session obligation: how sessions are started, briefed and archived is not observable by CI
 WF-6.10 specification-session obligation: what a subagent does inside a session is not observable by CI
@@ -73,14 +61,13 @@ WF-11.2 specification-session obligation: the version hand-over is checked by th
 WF-11.3 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
 WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
-DEV-11 removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
+DEV-11 "Removed in 1.7.0 (#920)" removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
 WF-6.3a deferred to 1.8.0 (#997): specified before its implementation; this exemption is removed when its cases land
-CON-6.1 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
-CON-6.5 deferred to 1.8.0 (#998): implemented in 1.7.0 (#970) without a test named after the rule; this exemption is removed when #998 adds it
-E4-3.18 deferred to 1.8.0 (#994): specified before its implementation; this exemption is removed when its cases land
-DSC-3.13 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
-DSC-3.14 deferred to 1.8.0 (#1018): specified before its implementation; this exemption is removed when its cases land
-ARC-5.12 deferred to 1.9.0 (#1089): specified before its implementation; this exemption is removed when its cases land
-PLN-5.6 deferred to 1.9.0 (#1089): specified before its implementation; this exemption is removed when its cases land
-SCY-4.4 deferred to 1.9.0 (#1089): specified before its implementation; this exemption is removed when its cases land
-E4-6.14 deferred to 1.9.0 (#1089): specified before its implementation; this exemption is removed when its cases land
+DSC-3.13 deferred to 1.9.0 (#1018): specified before its implementation; this exemption is removed when its cases land
+DSC-3.14 deferred to 1.9.0 (#1018): specified before its implementation; this exemption is removed when its cases land
+ARC-5.12 deferred to 1.9.0 (#1092): specified before its implementation; this exemption is removed when its cases land
+PLN-5.6 deferred to 1.9.0 (#1092): specified before its implementation; this exemption is removed when its cases land
+SCY-4.4 deferred to 1.9.0 (#1092): specified before its implementation; this exemption is removed when its cases land
+E4-6.14 deferred to 1.9.0 (#1093): specified before its implementation; this exemption is removed when its cases land
+CON-0.4 "Changing a public contract follows the evolution rules of architecture section 3.3" pointer to architecture section 3.3, whose rules are covered there
+OSS-2.5 deferred to 1.8.0 (#1096): a test that no document of the repository claims full conformance to an interface with suite cases in the expected-failure list; this line is removed when it lands
