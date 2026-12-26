@@ -118,7 +118,7 @@ jobs:
         run: cargo fmt --check --manifest-path fuzz/Cargo.toml
 
   lint:
-    # enforces: Q2, Q3, Q4, Q7
+    # enforces: P2, Q2, Q3, Q4, Q5, Q7
     name: lint
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -237,7 +237,7 @@ jobs:
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   dependencies:
-    # enforces: A1, A2, T17
+    # enforces: A1, A2, P2, T17
     name: dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -303,7 +303,7 @@ jobs:
         run: python3 -I scripts/ci/check_unused_dependencies.py
 
   conformance:
-    # enforces: T1–T3, E6-5.4
+    # enforces: T1–T3, E6-5.4, CS-2.1, CS-2.2, CS-2.4, CS-2.4a, CS-2.4c, CS-2.7, CS-2.9, CS-2.10, CS-2.11, CS-2.12, CS-2.13, CS-2.14, CS-2.15, CS-2.16, CS-2.17, CS-2.18, CS-4.1, CS-4.2, CS-4.5, CS-4.8, CS-5.1, CS-5.2, CS-5.3, CS-6.2, CS-6.3, CS-6.4
     name: conformance
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -364,7 +364,7 @@ jobs:
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   conformance-clickhouse:
-    # enforces: T3, E6-7.10
+    # enforces: T3, E6-7.10, CS-2.3a
     name: conformance-clickhouse
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -435,7 +435,7 @@ jobs:
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   ossie-suites:
-    # enforces: OSS-2.3, OSS-2.4
+    # enforces: OSS-2.3, OSS-2.4, CS-4.6
     name: ossie-suites
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -487,7 +487,7 @@ jobs:
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   rule-coverage:
-    # enforces: T1, CS-2.6, CS-2.6c, CS-2.6e, CS-2.6f
+    # enforces: T1, CS-2.1, CS-2.6, CS-2.6c, CS-2.6d, CS-2.6e, CS-2.6f
     name: rule-coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -651,7 +651,7 @@ jobs:
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   benchmarks:
-    # enforces: R1–R3, R8–R14
+    # enforces: R1–R3, R5–R14
     name: benchmarks
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -963,7 +963,7 @@ jobs:
   # settings of CS-4.2, then every fuzz target's function over its seeds and regressions, on the
   # pinned stable toolchain (T10, T12). Not yet in CI-1 or spec/required-checks.txt (CI-7.6).
   properties:
-    # enforces: T6, T7, T9–T12
+    # enforces: T6, T7, T9–T12, CI-7.1
     name: properties
     runs-on: ubuntu-latest
     # Measured locally (#946): release build of the runner about 3 minutes, the properties 15 s,
@@ -1024,7 +1024,7 @@ jobs:
   # floors of quality-floors.json of the base commit (T13), and every branch of the security scope
   # covered unless exempted (T14). The base commit of a push to main is the commit before it.
   coverage:
-    # enforces: T13, T14, T17
+    # enforces: T13, T14, T17, CI-7.2
     name: coverage
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -1086,7 +1086,7 @@ jobs:
   # mutation scope fails; the others are reported. A push to main, and a pull request that changes
   # no Rust file, do no work and pass.
   mutants:
-    # enforces: T15
+    # enforces: T15, CI-7.3
     name: mutants
     runs-on: ubuntu-latest
     timeout-minutes: 90

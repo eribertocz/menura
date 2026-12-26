@@ -32,7 +32,7 @@ env:
 
 jobs:
   mutants-full:
-    # enforces:
+    # enforces: CI-7.5
     name: mutants-full
     runs-on: ubuntu-latest
     timeout-minutes: 180

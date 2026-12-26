@@ -41,7 +41,7 @@ env:
 jobs:
   # CI-5.1: the version of the tag, whether it is distributed, and the workspace version check.
   scope:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: scope
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -65,7 +65,7 @@ jobs:
   # pinned tools from Cargo.lock for that platform's target, without development or build
   # dependencies. Both tools read the dependency graph only, so one Linux job serves every target.
   materials:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: materials
     needs: scope
     if: needs.scope.outputs.distribute == 'true'
@@ -118,7 +118,7 @@ jobs:
 
   # CI-5.2: one archive per platform, built on a runner of that platform.
   archives:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: archives (${{ matrix.platform }})
     needs: [scope, materials]
     if: needs.scope.outputs.distribute == 'true'
@@ -191,7 +191,7 @@ jobs:
   # CI-5.4: one wheel per platform of the `python-wheels` matrix (ARC-6.3), built and tested as
   # that job does, keeping the file name maturin writes.
   wheels:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: wheels (${{ matrix.platform }})
     needs: scope
     if: needs.scope.outputs.distribute == 'true'
@@ -243,7 +243,7 @@ jobs:
   # CI-5.5: the release sheet, generated from the tag's files and the built files, with the
   # resources measured by compiling the smallest conformance case.
   release-sheet:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: release-sheet
     needs: [scope, materials, archives, wheels]
     if: needs.scope.outputs.distribute == 'true'
@@ -291,7 +291,7 @@ jobs:
 
   # CI-5.6: the checksums file, and the list of files to sign.
   checksums:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: checksums
     needs: [scope, release-sheet]
     if: needs.scope.outputs.distribute == 'true'
@@ -332,7 +332,7 @@ jobs:
   # CI-5.7: one keyless Sigstore bundle per file, with SLSA Provenance v1 as its only statement
   # and that file as its only subject, recorded in the public transparency log.
   sign:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: sign (${{ matrix.file }})
     needs: [scope, checksums]
     if: needs.scope.outputs.distribute == 'true'
@@ -374,7 +374,7 @@ jobs:
   # CI-5.8: the pinned `ornis-delivery check` on the files of the release; any finding fails the
   # run and nothing is attached.
   delivery-check:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: delivery-check
     needs: [scope, sign]
     if: needs.scope.outputs.distribute == 'true'
@@ -415,7 +415,7 @@ jobs:
   # CI-5.9: waits for the release of the tag, attaches every file, then downloads them again and
   # checks each against the checksums file.
   attach:
-    # enforces:
+    # enforces: CI-5.1, CI-5.2, CI-5.4, CI-5.8, CI-5.9
     name: attach
     needs: [scope, delivery-check]
     if: needs.scope.outputs.distribute == 'true'

@@ -41,7 +41,7 @@ env:
 
 jobs:
   generated-inputs:
-    # enforces:
+    # enforces: CI-7.4
     name: generated-inputs
     runs-on: ubuntu-latest
     # Five targets of about 10 minutes each (CI-7.4), the builds (about 10 minutes) and the
