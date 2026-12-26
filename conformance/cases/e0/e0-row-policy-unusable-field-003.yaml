@@ -1,0 +1,19 @@
+id: e0-row-policy-unusable-field-003
+rules: [E0-4.2a]
+asserts:
+  E0-4.2a: {checks: [rows, warnings], note: "a dataset that does not reach the dataset with the unusable policy stays usable and its metric compiles"}
+model: e0-row-policy-unusable-field
+security_context: analyst.json
+query:
+  contract: menura.query
+  contract_version: "1.1.0"
+  time_zone: UTC
+  query:
+    metrics:
+      - {metric: store_count, alias: store_count}
+expect:
+  outcome: plan
+  warnings: [W0D-01]
+  sql_clickhouse: e0-row-policy-unusable-field-003.clickhouse.sql
+  rows: e0-row-policy-unusable-field-003.csv
+  row_order: any

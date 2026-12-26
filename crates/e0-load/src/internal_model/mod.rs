@@ -31,6 +31,7 @@ pub(crate) mod hashing;
 mod index;
 mod located;
 mod metrics;
+mod policy_reads;
 mod reads;
 mod row_access_routes;
 mod security;

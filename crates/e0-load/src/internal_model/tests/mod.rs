@@ -12,6 +12,7 @@ mod metadata;
 mod order;
 mod propagation;
 mod row_access_routes;
+mod row_policy_reads;
 
 use menura_contracts::types::audit_record::OssieFormat;
 use menura_contracts::{admit_catalog_schema, normalize_unquoted_identifier};

@@ -3,7 +3,9 @@
 //! dataset with `row_access`, even if other routes stay usable: E4-6.5 follows every route, so
 //! losing one would drop a row policy (E0-4.2a, E0H-2.3). It is computed by reachability: one
 //! backward pass from the datasets with `row_access`, then one backward pass from the sources
-//! of those unusable relationships, taken by normalized name.
+//! of those unusable relationships, taken by normalized name. A dataset whose row policy reads
+//! an unusable field is unusable too, with every dataset that reaches it, by one backward pass
+//! from each such dataset, taken by the normalized name of the policy.
 
 use std::collections::VecDeque;
 
@@ -108,17 +110,7 @@ impl<'model> DeclaredGraph<'model> {
                     .unwrap_or(false)
         });
         for edge in cutting {
-            let mut pending = VecDeque::from([edge.from]);
-            while let Some(current) = pending.pop_front() {
-                let Some(slot) = cut.get_mut(current) else {
-                    continue;
-                };
-                if slot.is_some() {
-                    continue;
-                }
-                *slot = Some(&edge.name);
-                pending.extend(self.incoming.get(current).into_iter().flatten().copied());
-            }
+            self.claim_reaching(&mut cut, edge.from, &edge.name);
         }
         self.datasets
             .iter()
@@ -133,6 +125,64 @@ impl<'model> DeclaredGraph<'model> {
                 ))
             })
             .collect()
+    }
+    /// Every dataset that is or reaches the dataset of one of `policies` (E0-4.2a), with the
+    /// first such policy by normalized name and the dataset of that policy, in document order.
+    pub(super) fn reaching_policies(
+        &self,
+        policies: &[(&JsonPointer, NormalizedName)],
+    ) -> Vec<(&'model JsonPointer, RowAccessCut)> {
+        let position: HashMap<&JsonPointer, usize> = self
+            .datasets
+            .iter()
+            .enumerate()
+            .map(|(index, (pointer, _))| (*pointer, index))
+            .collect();
+        let mut ordered: Vec<(usize, &NormalizedName)> = policies
+            .iter()
+            .filter_map(|(dataset, policy)| position.get(dataset).map(|index| (*index, policy)))
+            .collect();
+        ordered.sort_by(|left, right| left.1.cmp(right.1));
+        let mut cut: Vec<Option<(usize, &NormalizedName)>> = vec![None; self.datasets.len()];
+        for (origin, policy) in ordered {
+            self.claim_reaching(&mut cut, origin, (origin, policy));
+        }
+        self.datasets
+            .iter()
+            .zip(cut)
+            .filter_map(|((pointer, _), claim)| {
+                let (origin, policy) = claim?;
+                let (_, dataset) = self.datasets.get(origin)?;
+                Some((
+                    *pointer,
+                    RowAccessCut {
+                        dataset: dataset.clone(),
+                        cause: RowAccessCause::Policy(policy.clone()),
+                    },
+                ))
+            })
+            .collect()
+    }
+
+    /// Gives `claim` to the dataset at `start` and to every dataset that reaches it, except
+    /// those already claimed, whose own reaching datasets an earlier claim already took.
+    fn claim_reaching<Claim: Copy>(
+        &self,
+        claims: &mut [Option<Claim>],
+        start: usize,
+        claim: Claim,
+    ) {
+        let mut pending = VecDeque::from([start]);
+        while let Some(current) = pending.pop_front() {
+            let Some(slot) = claims.get_mut(current) else {
+                continue;
+            };
+            if slot.is_some() {
+                continue;
+            }
+            *slot = Some(claim);
+            pending.extend(self.incoming.get(current).into_iter().flatten().copied());
+        }
     }
 }
 
