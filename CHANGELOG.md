@@ -20,6 +20,10 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - **errors**: Display and Error on every public stage error (#1079) (#1085)
 - **ci**: declare the process rules each CI job enforces, Enforces column in CI-2 (#1096) (#1101)
 
+### Fixed
+
+- generated-inputs on main: ClickHouse decimal-list binding and row policies over unusable fields (#1107) (#1114)
+
 ### Specification
 
 - hand-over after 1.7.0; one session per job and read-only subagents (#1032) (#1033)
@@ -39,6 +43,7 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - permissions apart from the model, combined by role (#1089) (#1090)
 - exemptions quote their clause, deferral lines, CS-2.6h list corrected (#1097) (#1098)
 - the gate of the 1.8.0 coverage rules, spec/review-only.txt (#1103) (#1105)
+- a row policy that reads an unusable field makes its dataset unusable (#1109) (#1110)
 
 ### Maintenance
 
@@ -51,6 +56,8 @@ subjects of the version (`scripts/release/changelog.py`), during the release che
 - invariants in types: validated plan nodes, non-empty keys, ordered model, typed codes (#1083) (#1091)
 - deny the remaining panic lints in library crates, overflow checks (#1084) (#1095)
 - **ci**: list the CI catalogue path of #1096 (#1099) (#1100)
+- **ossie**: track Apache Ossie f756246 (#1047) (#1108)
+- **conformance**: capture the compatibility suite of release 1.7.0 (#1112) (#1113)
 
 ### Other
 
