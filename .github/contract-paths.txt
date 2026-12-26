@@ -8,3 +8,4 @@ issue-1023-wide-table-grouping-sets spec/contracts/schemas/query.schema.json
 issue-1023-wide-table-grouping-sets spec/contracts/examples/query.json-form.example.json
 issue-1023-wide-table-grouping-sets spec/contracts/examples/query.sql-form.example.json
 issue-1023-wide-table-grouping-sets spec/contracts/corpus/query.corpus.json
+issue-1096-ci-declarations spec/09-continuous-integration.md
