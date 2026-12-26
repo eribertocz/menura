@@ -59,18 +59,18 @@ Find a rule ID or a section here, then open only that file at that line.
 | [04-ossie-conformance.md](04-ossie-conformance.md#L83) | 83 | rule | OSS-5.6 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L84) | 84 | rule | OSS-5.7 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L86) | 86 | section | 4.6 Declared deviations |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L92) | 92 | rule | DEV-1 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L93) | 93 | rule | DEV-2 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L94) | 94 | rule | DEV-3 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L95) | 95 | rule | DEV-4 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L96) | 96 | rule | DEV-5 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L97) | 97 | rule | DEV-6 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L98) | 98 | rule | DEV-7 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L99) | 99 | rule | DEV-8 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L100) | 100 | rule | DEV-9 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L101) | 101 | rule | DEV-10 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L102) | 102 | rule | DEV-11 |
-| [04-ossie-conformance.md](04-ossie-conformance.md#L103) | 103 | rule | DEV-12 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L94) | 94 | rule | DEV-1 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L95) | 95 | rule | DEV-2 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L96) | 96 | rule | DEV-3 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L97) | 97 | rule | DEV-4 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L98) | 98 | rule | DEV-5 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L99) | 99 | rule | DEV-6 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L100) | 100 | rule | DEV-7 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L101) | 101 | rule | DEV-8 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L102) | 102 | rule | DEV-9 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L103) | 103 | rule | DEV-10 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L104) | 104 | rule | DEV-11 |
+| [04-ossie-conformance.md](04-ossie-conformance.md#L105) | 105 | rule | DEV-12 |
 | [05-engineering-standards.md](05-engineering-standards.md#L1) | 1 | section | 5. Engineering standards |
 | [05-engineering-standards.md](05-engineering-standards.md#L6) | 6 | section | 5.1 Single responsibility |
 | [05-engineering-standards.md](05-engineering-standards.md#L10) | 10 | rule | S1 |

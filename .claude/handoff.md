@@ -46,6 +46,6 @@ issues were not created: the auto-mode check refused the calls.
 
 ## Maintainer decisions since the last hand-over
 
-Reply in Spanish, short; platform answers in one English block. No patch release: nothing
+Apache Ossie in full and natively (P10): a custom extension only for what Apache Ossie does not specify; deviations that reject a model Apache Ossie defines go in 1.10.0. Reply in Spanish, short; platform answers in one English block. No patch release: nothing
 pending at the tag (7.2a rule 12). A merge link only when CI is green, with the full SHA; the
 tag link prefilled. Root fixes only; Apache Ossie standard first.
