@@ -42,12 +42,12 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 | dev (tracked) | Expression language §Pattern Matching: `REGEXP_LIKE` (REQUIRED) | Regular expression match; syntax and anchoring not fixed by Ossie | E0F-12 (Menura's reading: RE2, partial match), E6-5.8, E6-7.18 | planned in #920 |
 | dev (tracked) | Expression language §Date/Time Extraction: `MILLISECOND` (REQUIRED) | A date part of `EXTRACT` and `DATE_PART` | DEV-10 (outside the subset until Ossie fixes whether it includes the seconds) | — |
 | dev (tracked) | Core §Expression Object (#868) | An entry of `nonportable_dialects`, `ANSI_SQL` included, never stands in for the top-level `sql` | DEV-12 | — |
-| dev (tracked) | Compliance `compliance/portability` (M0–M8) | Fixtures and outcome vocabulary for model portability | OSS-2.7, OSS-2.7a, OSS-2.7b (through `migrate` and `describe`) | planned in #920 |
+| dev (tracked) | Compliance `compliance/portability` (M0–M8) | Fixtures and outcome vocabulary for model portability | OSS-2.7, OSS-2.7a, OSS-2.7b (through `migrate` and `describe`) | implemented in 1.7.0 (#920) |
 | dev (tracked) | `extensions/` (registry, not normative) | Dialect and vendor tokens, function mappings, NULL placement by engine | OSS-4.9, OSS-4.9a | — |
 
 ## Inventory of `apache/ossie` (OSS-4.8)
 
-Read at `438b953e991c0e119e9c508592c0552bcc48fad8` (2026-12-23); latest release tag `osi-0.1.1-rc1`. Core specification and ontology on that commit: `0.3.0.dev0` (draft). Since `c964cb7`, `core-spec/`, `extensions/`, `ontology/` and `rest/` are unchanged; the changes are suites (`compliance/expressions`, three new `compliance/query` scripts, four `compliance/wide_table` scripts no longer skipped) and Ossie's own tooling (`validation/`, `ost/`). `438b953`, after `58478883`, changes only `validation/` (a portable `CAST` type takes at most two parameters, which E0F already enforces), so no vendored suite changes.
+Read at `f756246ede24a68e780c164a0bbe7af6b4b8633c` (2026-12-26); latest release tag `osi-0.1.1-rc1`. Core specification on that commit: `0.3.0.dev0` (draft). Since `438b953`: `compliance/wide_table/` (README, `a34`, `e34`, the retail keys model) and 13 lines of `compliance/expressions/invalid.txt` (vendored; two of them needed the E0F-9.1 code `E0F-01` for an unclosed `CAST`, #1108); `ontology/ontology.md` states that `derived_by` entries combine by union and `requires` entries by conjunction (#1207, recorded for the Layer 4 design); `python/` and the portability grader are Ossie tooling, not vendored. `core-spec/ossie-schema.json`, `compliance/query/` and the vendored portability files are byte-identical. No registry difference with E6 (OSS-4.9a).
 
 | Directory or document | Status | Rule, reason or plan |
 |---|---|---|
@@ -57,9 +57,9 @@ Read at `438b953e991c0e119e9c508592c0552bcc48fad8` (2026-12-23); latest release 
 | `core-spec/wide_table_semantics.md` | Implemented except `filters` | Layer 3; `filters` in 1.7.0 (#809) |
 | `core-spec/spec_layers.md` | Not applicable | Informational overview |
 | `compliance/query`, `compliance/wide_table`, `compliance/expressions` | Implemented | Vendored suites (OSS-2.3, OSS-2.4, E0F-9.1); the new scripts `date_time_construction`, `integer_true_division` and `min_max`, and the unskipped `a16`, `a19`, `a20` and `a21`, are vendored with the tracked commit (#920) |
-| `compliance/portability` | Planned | 1.7.0, #920: OSS-2.7 to OSS-2.7b |
+| `compliance/portability` | Implemented | 1.7.0 (#920): OSS-2.7 to OSS-2.7b |
 | `extensions/README.md`, `dialects/`, `function_mappings.md`, `vendors.md`, `nonportable_dialects.md`, `nonportable_extensions.md` | Implemented as a registry | OSS-4.9, OSS-4.9a: not normative; the E6 rules agree with its DuckDB and ClickHouse entries. Difference: Menura's extensions use `vendor_name: COMMON` (MDL-2), which the registry does not list and which it describes as no shared token |
-| `ontology/` | Planned | Layer 4, 1.13.0 to 1.15.0, decision 0008, after an official release; unchanged since `c964cb7` |
+| `ontology/` | Planned | Layer 4, 1.13.0 to 1.15.0, decision 0008, after an official release; `ontology/ontology.md` changed at `f756246` (#1207: `derived_by` by union, `requires` by conjunction), recorded for that design |
 | `rest/openapi.yaml` | Not applicable | Served by Accipiter (Accipiter decision 0122); Menura gives the validation it needs (#935) |
 | `validation/` | Not applicable | Ossie's reference validator; Menura compares against it (OSS-2.1) |
 | `bi-sql-examples/`, `examples/`, `docs/` | Not applicable | Informational |
