@@ -74,8 +74,13 @@ impl Parser<'_> {
         } else {
             simple_cast_target(&word).filter(|_| !self.symbol_at(0, Symbol::LeftParenthesis))
         };
+        let next_is_word = matches!(self.peek_kind_at(0), Some(TokenKind::Word(_)));
         match target {
             Some(target) if self.symbol_at(0, Symbol::RightParenthesis) => Ok(target),
+            // The grammar needs `)` right after the type, so a supported type followed by
+            // anything else but another word does not parse (E0F-9.1); a further word is
+            // reported as part of an unsupported type name (E0F-11.1).
+            Some(_) if !next_is_word => Err(self.unexpected("`)`")),
             _ => {
                 let end = self.next_span();
                 let span = start.to(self.previous_span());

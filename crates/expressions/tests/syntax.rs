@@ -30,6 +30,18 @@ fn e0f_9_1_texts_the_grammar_rejects_are_e0f_01() {
 }
 
 #[test]
+fn e0f_9_1_a_cast_without_its_closing_parenthesis_is_e0f_01() {
+    assert_code(
+        ExpressionCode::Unparsable,
+        &[
+            "CAST(x AS INTEGER",
+            "CAST(x AS DECIMAL(10, 2)",
+            "CAST(x AS DATE + 1",
+        ],
+    );
+}
+
+#[test]
 fn e0f_9_1_an_in_list_holds_value_expressions_only() {
     assert_code(
         ExpressionCode::Unparsable,
