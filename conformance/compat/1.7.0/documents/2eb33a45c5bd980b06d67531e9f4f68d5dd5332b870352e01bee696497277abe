@@ -1,0 +1,209 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-summary",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "credit",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "1b2782dea13c33c6b7270daea099fab655e5fd28a2673a527a18c9729e2e9aa4",
+    "plan_hash": "ee95ea1ef8b98a25bf662657f72179a96a5686beee74697446993707206df182",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.customers",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "customers-1"
+        }
+      },
+      {
+        "source": "shop.orders",
+        "period": "2026-01-10",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-01-10"
+        }
+      },
+      {
+        "source": "shop.orders",
+        "period": "2026-02-05",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-02-05"
+        }
+      },
+      {
+        "source": "shop.orders",
+        "period": "2026-03-01",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-03-01"
+        }
+      },
+      {
+        "source": "shop.shipments",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "shipments-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:ORDER_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "credit",
+      "model_inputs": [
+        "field:CUSTOMERS.CREDIT_LIMIT",
+        "metric:CREDIT",
+        "relationship:ORDER_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "credit_limit"
+        },
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:c",
+      "decision": "left join",
+      "reason": "it follows ORDER_CUSTOMER toward the one side, forward, and pads c"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:c",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:c",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "SQJ-4.7",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "adds group keys",
+      "reason": "every measured relation is paddable, so a key branch supplies every group of the joined rows"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:c",
+      "decision": "rejected",
+      "reason": "condition not met: the measured relation c is not paddable (SQJ-7.2)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `order_parent` relates `orders` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/2",
+        "line": 99,
+        "column": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:next-semi-additive",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "category",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "last_global",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "total_paid",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "03ed8efd49093aba7d2460515efdb647b56f7d1913ffa5e2d104620bd9eaecf0",
+    "plan_hash": "dc30825acfb8388df9d113a07cb272819fd3538d5f5ff0b43fc9a7d62e6b10df",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "category",
+      "model_inputs": [
+        "field:CUSTOMERS.CATEGORY",
+        "relationship:BALANCES_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.customers",
+          "column": "category"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "last_global",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "metric:LAST_GLOBAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_paid",
+      "model_inputs": [
+        "field:BALANCES.PAID",
+        "metric:TOTAL_PAID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "paid"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:BALANCES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:BALANCES_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of BALANCES without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:BALANCES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship BALANCES_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:BALANCES_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    },
+    {
+      "code": "E5-3.4",
+      "step": "E5",
+      "subject": "dataset:BALANCES",
+      "decision": "rejected",
+      "reason": "condition not met: the branch has a Population, Snapshot, Periods or Window node (E5-3.4a)"
+    }
+  ],
+  "warnings": []
+}

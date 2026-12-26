@@ -1,0 +1,230 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "12d1ba4509472a3025ef8528592ab797c15ccdd141e44e5dbe22bacea5628a4e",
+  "new_model_hash": "a44fe12909734a6c5f9c00190c6e0484a1e9331732faa1e8eb81ca7fb8312845",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_BY_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.IS_OPEN",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.PAIR_MARKER",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PAYLOAD",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PRICE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PRICE_BAND",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.RATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.STATUS_PLUS_ONE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.TOTAL_QUANTITY_FIELD",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:DOUBLE_PRECISION_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ENGINE_SPECIFIC_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ESCAPED_LIKE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:LATE_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:LEFT_ASSOCIATIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:MEDIAN_DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:MILLISECOND_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:NOTHING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:OPEN_PREFIX_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:PADDED_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:POSITIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:QUANTITY_AT_DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:QUANTITY_PER_NOTHING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:QUANTITY_PER_ORDER",
+      "change": "removed"
+    },
+    {
+      "object": "metric:RANDOM_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALVES",
+      "change": "added"
+    },
+    {
+      "object": "metric:RUNNING_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:SQUARED_RATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STAR_SUM",
+      "change": "added"
+    },
+    {
+      "object": "metric:STATUS_PART_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SUBQUERY_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_REFORMATTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_LINE_PRICE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_OF_NULL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_PRICE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_ROUNDED_TO_TENS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TRY_CAST_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNPARSABLE_AMOUNT",
+      "change": "added"
+    }
+  ]
+}

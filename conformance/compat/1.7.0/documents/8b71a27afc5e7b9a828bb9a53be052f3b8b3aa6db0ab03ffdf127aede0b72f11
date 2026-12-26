@@ -1,0 +1,179 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e5-summary-join",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"C.CUSTOMER_ID\",\n      \"segment\" AS \"C.SEGMENT\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"C.SEGMENT\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON (\"CUSTOMER_ID\" = \"C.CUSTOMER_ID\") AND (\"C.SEGMENT\" <> CAST($1 AS VARCHAR))\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      \"C.SEGMENT\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_3_join\"\n    GROUP BY 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"segment\",\n      \"metric_1_component_1\" AS \"total\"\n    FROM \"menura_4_aggregate\"\n  ),\n  \"menura_6_sort\" AS (\n    SELECT\n      \"segment\",\n      \"total\"\n    FROM \"menura_5_project\"\n    ORDER BY \"segment\" ASC NULLS LAST\n  )\nSELECT\n  \"segment\",\n  \"total\"\nFROM \"menura_6_sort\"\nORDER BY \"segment\" ASC NULLS LAST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "NONE"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "segment",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "717a6e1273d2773d88bd90f55707ea853213b8d8798223babc9e94eeaaeff61b",
+    "plan_hash": "3b36160febebd0b7dca1ed990223ca241ac31412735d82bcfe196d999a84b035",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.customers",
+        "period": "*",
+        "version": {
+          "origin": "conformance:e5-summary-join",
+          "snapshot": "customers-1"
+        }
+      },
+      {
+        "source": "shop.sales",
+        "period": "2026-01-15",
+        "version": {
+          "origin": "conformance:e5-summary-join",
+          "snapshot": "sales-2026-01-15"
+        }
+      },
+      {
+        "source": "shop.sales",
+        "period": "2026-02-01",
+        "version": {
+          "origin": "conformance:e5-summary-join",
+          "snapshot": "sales-2026-02-01"
+        }
+      },
+      {
+        "source": "shop.sales",
+        "period": "2026-03-10",
+        "version": {
+          "origin": "conformance:e5-summary-join",
+          "snapshot": "sales-2026-03-10"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "segment",
+      "model_inputs": [
+        "field:CUSTOMERS.SEGMENT",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:TOTAL_AMOUNT",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:c",
+      "decision": "left join",
+      "reason": "it follows SALE_CUSTOMER toward the one side, forward, and pads c"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:s",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:c",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:s",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    }
+  ],
+  "warnings": []
+}

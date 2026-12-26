@@ -1,0 +1,25 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E_UNSUPPORTED_FILTER_PATH",
+      "message": "the dataset the rows come from does not reach dataset `RETURNS`, which this filter reads, through the relationships you may use; remove the filter or filter on a dataset it reaches",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WQRY-02",
+      "message": "the query member `filter` is deprecated and removed at 2.0.0; write its text as the one entry of `filters`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      },
+      "removal": "2.0.0"
+    }
+  ]
+}

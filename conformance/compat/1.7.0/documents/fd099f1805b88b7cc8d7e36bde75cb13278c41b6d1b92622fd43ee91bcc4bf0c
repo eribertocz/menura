@@ -1,0 +1,214 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-references-development-missing",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"name\" AS \"J1.CUSTOMER_NAME\",\n      \"customer_id\" AS \"J1.menura.source.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"menura.row_identity\",\n      \"J1.CUSTOMER_NAME\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"CUSTOMER_ID\" = \"menura_2_scan\".\"J1.menura.source.CUSTOMER_ID\"\n  ),\n  \"menura_4_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"J1.CUSTOMER_NAME\"\n    FROM \"menura_3_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.CUSTOMER_NAME\", \"menura.row_identity\") = 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      \"J1.CUSTOMER_NAME\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"customer_name\",\n      \"metric_1_component_1\" AS \"total_amount\"\n    FROM \"menura_5_aggregate\"\n  )\nSELECT\n  \"customer_name\",\n  \"total_amount\"\nFROM \"menura_6_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "customer_name",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "163adb332a1ee7e40ec691d27fb3e3e93c8b9ccfb4964263e816824805c1e5ad",
+    "plan_hash": "4a0744b14b657e7a87e8f494aa5f4a14a89bfb12a36c54237f5c42168c93a5a5",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "customer_name",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_NAME",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "name"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `discount`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/fields/4/expression",
+        "line": 21,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the dataset metric refers to `tax`, not a field of its dataset",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/metrics/1/expression",
+        "line": 26,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the dataset metric reads `source`.`discount`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/metrics/2/expression",
+        "line": 28,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "`name` is a field of `labels` that is not exactly the source column `name`",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/2/primary_key/0",
+        "line": 45,
+        "column": 19
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the relationship refers to `clients`, not a dataset of the model",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1/to",
+        "line": 62,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "`client_id` is neither a field of `orders` nor a column of its source",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/2/from_columns/0",
+        "line": 68,
+        "column": 20
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the metric refers to `orders`.`tax`, not a field of a dataset of the model",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics/1/expression",
+        "line": 74,
+        "column": 17
+      }
+    },
+    {
+      "code": "W0D-01",
+      "message": "the metric refers to `refunds`.`amount`, not a field of a dataset of the model",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics/2/expression",
+        "line": 76,
+        "column": 17
+      }
+    }
+  ]
+}

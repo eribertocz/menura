@@ -109,15 +109,19 @@ fn list_text(element: &LogicalType, value: &Json) -> Result<String, String> {
     Ok(format!("[{}]", texts.join(",")))
 }
 
-/// The quoted form of one list element: `NULL`, a number or a boolean as it is, any other value
-/// between single quotes.
+/// The quoted form of one list element: `NULL`, a number (integer, float or decimal) or a boolean
+/// as it is, any other value between single quotes. `ClickHouse` refuses a quoted decimal in the
+/// text of an `Array(Decimal(p, s))`.
 fn element_text(element: &LogicalType, item: &Json) -> Result<String, String> {
     if item.is_null() {
         return Ok("NULL".to_owned());
     }
     let text = scalar_text(element, item)?;
     Ok(match element {
-        LogicalType::Boolean | LogicalType::Integer { .. } | LogicalType::Float { .. } => text,
+        LogicalType::Boolean
+        | LogicalType::Integer { .. }
+        | LogicalType::Float { .. }
+        | LogicalType::Decimal { .. } => text,
         _ => format!("'{}'", escape(&text).replace('\'', "\\'")),
     })
 }
@@ -202,6 +206,21 @@ mod tests {
         assert_eq!(
             parameter_texts(&parameters).unwrap()[0].1,
             "['it\\'s',NULL,'a\\\\b']"
+        );
+    }
+
+    #[test]
+    fn e6_7_3_writes_a_decimal_list_with_unquoted_elements() {
+        let list = LogicalType::List {
+            element: Box::new(LogicalType::Decimal {
+                precision: 10,
+                scale: 2,
+            }),
+        };
+        let parameters = [parameter(1, list, json!(["0.50", null, "-1.25"]))];
+        assert_eq!(
+            parameter_texts(&parameters).unwrap()[0].1,
+            "[0.50,NULL,-1.25]"
         );
     }
 

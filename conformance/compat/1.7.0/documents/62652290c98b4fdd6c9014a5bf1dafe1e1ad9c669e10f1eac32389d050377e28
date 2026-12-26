@@ -1,0 +1,285 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "d2998692f0020e6d8711e70ce4ddeed57aab6399c3bbffe8e33a3f9835c39d7e",
+  "datasets": [
+    {
+      "object": "dataset:NOTES",
+      "definition_hash": "6c7031b98e521df838273e9bec931f3bf66a868db9b3b08641c0cd7d520c6268",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.notes"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "b95bf14c7171e4d80727a6002075bba53e062d27888f14a043b72d5300909f54",
+      "usable": true,
+      "model_inputs": [
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:NOTES.BODY",
+      "definition_hash": "14a004f13673e00c52892572b009c97aa756e0401034a4579189fc1c5f608adc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:NOTES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "body"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:NOTES.NOTE_ID",
+      "definition_hash": "bcadb90114642fc11b4dee05ec29aac4da68741d4e6e8eabea445facf0998e19",
+      "usable": true,
+      "model_inputs": [
+        "dataset:NOTES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "note_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.COST_COPY",
+      "definition_hash": "4b809543bfc6ea9b492b04c7056ba1998750612a4505ee6412c7457abe02e2c5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.UNIT_COST",
+      "definition_hash": "96d24620c8f462c017fc96a0696163a95cdaf9e429a3ca2f42e5922134e65040",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:NOTE_COUNT",
+      "kind": "base",
+      "definition_hash": "9e82be40b761c65f785130716bf1d33e758f81fec2f20ef7ecf88c279cf31011",
+      "usable": true,
+      "model_inputs": [
+        "dataset:NOTES",
+        "field:NOTES.NOTE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.notes",
+          "column": "note_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "kind": "base",
+      "definition_hash": "08efe3667772bc62a408aba1a40d186827317f29ae3d6578fe8bd351ec9ffa77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.COST_COPY",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE",
+        "ORDERS.REGION_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:ORDERS.OPEN_SCOPE",
+      "definition_hash": "05f24956d7ba8bd5668a08f73e79146a6db3d13ea03606eb46a577aae415d4cc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "policy:ORDERS.REGION_SCOPE",
+      "definition_hash": "ae95cee419625e792510a44ef1d2ca09a7e9610c28885556ee135927b2d6f5eb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

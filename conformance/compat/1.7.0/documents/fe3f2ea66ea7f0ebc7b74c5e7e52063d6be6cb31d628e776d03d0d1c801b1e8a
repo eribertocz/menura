@@ -1,0 +1,28 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0D-01",
+      "message": "the name \"order\\u{1}id\" contains a control character (U+0000 to U+001F, or U+007F), which no identifier may contain",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/0/from_columns/0",
+        "line": 28,
+        "column": 24
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "`order\u0001id` is neither a field of `orders` nor a column of its source",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/0/from_columns/0",
+        "line": 28,
+        "column": 24
+      }
+    }
+  ]
+}

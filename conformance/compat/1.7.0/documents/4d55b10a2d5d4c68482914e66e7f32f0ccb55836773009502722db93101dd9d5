@@ -1,0 +1,325 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-typing",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"discount\" AS \"DISCOUNT\",\n      \"order_id\" AS \"ORDER_ID\",\n      \"price\" AS \"PRICE\",\n      \"quantity\" AS \"QUANTITY\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"STATUS\" AS \"dimension_1\",\n      CAST(SUM(\"QUANTITY\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"QUANTITY\") AS HUGEINT) AS \"metric_2_component_1\",\n      CAST(COUNT(\"ORDER_ID\") AS BIGINT) AS \"metric_2_component_2\",\n      CAST(SUM(\"QUANTITY\") AS HUGEINT) AS \"metric_3_component_1\",\n      CAST(SUM(\"PRICE\") AS DECIMAL(38,2)) AS \"metric_4_component_1\",\n      CAST(CASE WHEN COUNT(\"DISCOUNT\") = 0 THEN NULL ELSE CAST(SUM(\"DISCOUNT\") AS DOUBLE) / CAST(COUNT(\"DISCOUNT\") AS DOUBLE) END AS DOUBLE) AS \"metric_5_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"status\",\n      \"metric_1_component_1\" AS \"total_quantity\",\n      CAST(CASE WHEN CAST(\"metric_2_component_2\" AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_2_component_1\" AS DOUBLE) / CAST(\"metric_2_component_2\" AS DOUBLE) END AS DOUBLE) AS \"quantity_per_order\",\n      CAST(CAST(coalesce(CAST(CASE WHEN CAST(0 AS DOUBLE) = 0 THEN NULL ELSE CAST(\"metric_3_component_1\" AS DOUBLE) / CAST(0 AS DOUBLE) END AS DOUBLE), CAST(-1.0e0 AS DOUBLE)) AS DOUBLE) AS DOUBLE) AS \"quantity_per_nothing\",\n      \"metric_4_component_1\" AS \"total_price\",\n      \"metric_5_component_1\" AS \"average_discount\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"status\",\n  \"total_quantity\",\n  \"quantity_per_order\",\n  \"quantity_per_nothing\",\n  \"total_price\",\n  \"average_discount\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "total_quantity",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "quantity_per_order",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "quantity_per_nothing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": false
+    },
+    {
+      "name": "total_price",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "average_discount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "c3a81cbaa492f966595213b6188aae35cfc7fa515101058a219c20da59755283",
+    "plan_hash": "5cc1e7541ec85145dff0aecf463322db1ec8d871fc4c01828538b5b6f75df4d9",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_quantity",
+      "model_inputs": [
+        "field:ORDERS.QUANTITY",
+        "metric:TOTAL_QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "quantity_per_order",
+      "model_inputs": [
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.QUANTITY",
+        "metric:QUANTITY_PER_ORDER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "quantity_per_nothing",
+      "model_inputs": [
+        "field:ORDERS.QUANTITY",
+        "metric:QUANTITY_PER_NOTHING"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_price",
+      "model_inputs": [
+        "field:ORDERS.PRICE",
+        "metric:TOTAL_PRICE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "price"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "average_discount",
+      "model_inputs": [
+        "field:ORDERS.DISCOUNT",
+        "metric:AVERAGE_DISCOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "discount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `customers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the column `payload` has the type `STRUCT(a INTEGER)`, which is unsupported (CAT-4.3)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/7/expression",
+        "line": 28,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an operand of arithmetic must be numeric, not text",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/8/expression",
+        "line": 30,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an aggregate in a field expression",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/9/expression",
+        "line": 32,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "a WHEN condition must be boolean, not text",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/10/expression",
+        "line": 34,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the key `customer_id` (64-bit signed integer) cannot be paired with `customer_code` (text)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/from_columns/0",
+        "line": 65,
+        "column": 24
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the product of decimal(30,20) and decimal(30,20) has scale 40, over 38",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/5/expression",
+        "line": 79,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an aggregate inside another aggregate",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/6/expression",
+        "line": 81,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the argument of SUM is the literal NULL, and no other operand gives it a type; a CAST gives it one",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/10/expression",
+        "line": 89,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "ROUND and TRUNC of decimal(10,2) need from 0 to 2 digits, not -1",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/11/expression",
+        "line": 91,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the part number of SPLIT_PART must be an integer literal of at least 1",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/12/expression",
+        "line": 93,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the fraction of a percentile must be a number literal from 0 to 1",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/13/expression",
+        "line": 95,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression is only the literal NULL; a CAST gives it a type",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/14/expression",
+        "line": 97,
+        "column": 21
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-security-no-context-001",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "d487828b252eb22d52e52d6e874d54f94368d0e57d5cbdb7015a0ee2bf68aa62",
+    "plan_hash": "d929d8902ab0269c97cb6e7aed7ded3411854121bc3590a631c497c60e0d2381",
+    "security_fingerprint": "faceca80cb17680ed7e76414ca277a3367877d395538ce9d3db1a1b82b7a6ed0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    }
+  ]
+}

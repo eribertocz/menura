@@ -1,0 +1,396 @@
+{
+  "contract": "menura.model_description",
+  "contract_version": "1.5.0",
+  "model_hash": "3bb60feb94ccb289c954a392820260b1d27b51af468562f8529947d05d4ff4df",
+  "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+  "datasets": [
+    {
+      "name": "BALANCES",
+      "fields": [
+        {
+          "reference": "BALANCES.BALANCE",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "BALANCES.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "BALANCES.PERIOD",
+          "logical_type": {
+            "kind": "date"
+          },
+          "is_time": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        }
+      ],
+      "sql_metrics": [
+        "FULL_PERIOD_BALANCE",
+        "PERIOD_END_BALANCE",
+        "ROSTER_BALANCE",
+        "STAMPED_BALANCE"
+      ]
+    },
+    {
+      "name": "MEMBERSHIPS",
+      "fields": [
+        {
+          "reference": "MEMBERSHIPS.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "MEMBERSHIPS.VALID_FROM",
+          "logical_type": {
+            "kind": "date"
+          },
+          "is_time": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        },
+        {
+          "reference": "MEMBERSHIPS.VALID_TO",
+          "logical_type": {
+            "kind": "date"
+          },
+          "is_time": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        }
+      ],
+      "sql_metrics": []
+    },
+    {
+      "name": "ROSTER",
+      "fields": [
+        {
+          "reference": "ROSTER.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "ROSTER.PERIOD_AT",
+          "logical_type": {
+            "kind": "timestamp",
+            "precision": "us",
+            "with_time_zone": true
+          },
+          "is_time": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        }
+      ],
+      "sql_metrics": []
+    },
+    {
+      "name": "STAMPED_MEMBERSHIPS",
+      "fields": [
+        {
+          "reference": "STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "STAMPED_MEMBERSHIPS.VALID_FROM",
+          "logical_type": {
+            "kind": "timestamp",
+            "precision": "us",
+            "with_time_zone": true
+          },
+          "is_time": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        },
+        {
+          "reference": "STAMPED_MEMBERSHIPS.VALID_TO",
+          "logical_type": {
+            "kind": "timestamp",
+            "precision": "us",
+            "with_time_zone": true
+          },
+          "is_time": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ]
+        }
+      ],
+      "sql_metrics": []
+    }
+  ],
+  "metrics": [
+    {
+      "reference": "FULL_PERIOD_BALANCE",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "BALANCES"
+      ]
+    },
+    {
+      "reference": "PERIOD_END_BALANCE",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "BALANCES"
+      ]
+    },
+    {
+      "reference": "ROSTER_BALANCE",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "BALANCES"
+      ]
+    },
+    {
+      "reference": "STAMPED_BALANCE",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "BALANCES"
+      ]
+    }
+  ],
+  "ambiguous_paths": [],
+  "capabilities": {
+    "compiler_version": "1.7.0",
+    "slice_version": "1.1.0",
+    "ossie": {
+      "normative": "0.1.1",
+      "tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+      "formats": [
+        "development",
+        "release"
+      ]
+    },
+    "contracts": [
+      {
+        "contract": "menura.audit_record",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.catalog_schema",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.catalog_state",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.compile_error",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.compiled_plan",
+        "version": "1.6.0"
+      },
+      {
+        "contract": "menura.explanation",
+        "version": "1.6.0"
+      },
+      {
+        "contract": "menura.integrity_checks",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.migration_report",
+        "version": "1.0.0"
+      },
+      {
+        "contract": "menura.model_dependencies",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.model_description",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.model_diff",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.query",
+        "version": "1.4.0"
+      },
+      {
+        "contract": "menura.security_context",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.validation_report",
+        "version": "1.3.0"
+      }
+    ],
+    "dialects": [
+      "clickhouse",
+      "duckdb"
+    ],
+    "query_forms": [
+      "sql",
+      "wide_table"
+    ],
+    "extensions": [
+      {
+        "key": "access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "additivity",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "aggregate",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "business",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "derived",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "id",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "populations",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "rankings",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "row_access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "security_context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "window",
+        "versions": [
+          1
+        ]
+      }
+    ],
+    "functions": [
+      "compile",
+      "dependencies",
+      "describe",
+      "diff",
+      "explain",
+      "integrity_checks",
+      "load",
+      "migrate",
+      "validate",
+      "with_state"
+    ],
+    "limits": {
+      "max_identifier_length": 128,
+      "max_decimal_precision": 38
+    }
+  }
+}

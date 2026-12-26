@@ -1,0 +1,234 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-plan-nodes",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"status\" AS \"STATUS\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"STATUS\",\n      \"menura.row_identity\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND (\"STATUS\" <> 'void')\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"REGION\"\n    FROM \"menura_4_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_6_related\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_3_scan\"\n    GROUP BY 1\n  ),\n  \"menura_7_visible\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_filter\"\n    GROUP BY 1\n  ),\n  \"menura_8_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_2_filter\" AS \"menura_row\"\n    JOIN \"menura_6_related\" AS \"menura_related\" ON CAST(\"menura_row\".\"CUSTOMER_ID\" AS HUGEINT) = CAST(\"menura_related\".\"menura.key_1\" AS HUGEINT)\n    LEFT JOIN \"menura_7_visible\" AS \"menura_visible\" ON CAST(\"menura_row\".\"CUSTOMER_ID\" AS HUGEINT) = CAST(\"menura_visible\".\"menura.key_1\" AS HUGEINT)\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_9_scan\" AS (\n    SELECT\n      \"city\" AS \"J1.CITY\",\n      \"customer_id\" AS \"J1.CUSTOMER_ID\",\n      \"region\" AS \"J1.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_10_filter\" AS (\n    SELECT\n      \"J1.CITY\",\n      \"J1.CUSTOMER_ID\",\n      \"J1.REGION\"\n    FROM \"menura_9_scan\"\n    WHERE (\"J1.REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_11_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"menura.row_identity\",\n      \"J1.CITY\"\n    FROM \"menura_8_semijoin\"\n    LEFT JOIN \"menura_10_filter\" ON CAST(\"menura_8_semijoin\".\"CUSTOMER_ID\" AS HUGEINT) = CAST(\"menura_10_filter\".\"J1.CUSTOMER_ID\" AS HUGEINT)\n  ),\n  \"menura_12_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"J1.CITY\"\n    FROM \"menura_11_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.CITY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_13_aggregate\" AS (\n    SELECT\n      \"J1.CITY\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_2_component_1\"\n    FROM \"menura_12_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_14_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"refunds\"\n  ),\n  \"menura_15_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_16_related\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_15_scan\"\n    GROUP BY 1\n  ),\n  \"menura_17_visible\" AS (\n    SELECT\n      \"CUSTOMER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_filter\"\n    GROUP BY 1\n  ),\n  \"menura_18_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_14_scan\" AS \"menura_row\"\n    JOIN \"menura_16_related\" AS \"menura_related\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_17_visible\" AS \"menura_visible\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_19_scan\" AS (\n    SELECT\n      \"city\" AS \"J1.CITY\",\n      \"customer_id\" AS \"J1.CUSTOMER_ID\",\n      \"region\" AS \"J1.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_20_filter\" AS (\n    SELECT\n      \"J1.CITY\",\n      \"J1.CUSTOMER_ID\",\n      \"J1.REGION\"\n    FROM \"menura_19_scan\"\n    WHERE (\"J1.REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_21_join\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"menura.row_identity\",\n      \"J1.CITY\"\n    FROM \"menura_18_semijoin\"\n    LEFT JOIN \"menura_20_filter\" ON \"menura_18_semijoin\".\"CUSTOMER_ID\" = \"menura_20_filter\".\"J1.CUSTOMER_ID\"\n  ),\n  \"menura_22_deduplicate\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"J1.CITY\"\n    FROM \"menura_21_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.CITY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_23_aggregate\" AS (\n    SELECT\n      \"J1.CITY\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_22_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_24_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_2_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_13_aggregate\"\n  ),\n  \"menura_25_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_23_aggregate\"\n  ),\n  \"menura_26_keys\" AS (\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_13_aggregate\"\n    UNION\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_23_aggregate\"\n  ),\n  \"menura_27_stitch\" AS (\n    SELECT\n      \"menura_keys\".\"dimension_1\" AS \"dimension_1\",\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_2_component_1\" ELSE NULL END AS \"metric_2_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_1_component_1\" ELSE NULL END AS \"metric_1_component_1\"\n    FROM \"menura_26_keys\" AS \"menura_keys\"\n    LEFT JOIN \"menura_24_present\" AS \"menura_branch_1\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_1\".\"dimension_1\"\n    LEFT JOIN \"menura_25_present\" AS \"menura_branch_2\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_2\".\"dimension_1\"\n  ),\n  \"menura_28_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"city\",\n      \"metric_1_component_1\" AS \"refund_total\",\n      \"metric_2_component_1\" AS \"order_total\"\n    FROM \"menura_27_stitch\"\n  ),\n  \"menura_29_sort\" AS (\n    SELECT\n      \"city\",\n      \"refund_total\",\n      \"order_total\"\n    FROM \"menura_28_project\"\n    ORDER BY \"city\" ASC NULLS FIRST\n  ),\n  \"menura_30_limit\" AS (\n    SELECT\n      \"city\",\n      \"refund_total\",\n      \"order_total\"\n    FROM \"menura_29_sort\"\n    ORDER BY \"city\" ASC NULLS FIRST\n    LIMIT 2\n  )\nSELECT\n  \"city\",\n  \"refund_total\",\n  \"order_total\"\nFROM \"menura_30_limit\"\nORDER BY \"city\" ASC NULLS FIRST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "list",
+        "element": {
+          "kind": "text"
+        }
+      },
+      "value": [
+        "NORTH"
+      ]
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "city",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "refund_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "order_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "bb643b16c6b094a5152e3c49edcf8f4535d5916ae5d6e0545efe452c5de1822b",
+    "plan_hash": "1e4c5e0db8fa740b0fed2540f5a0eae5aaa208182314f5c1725fc4ae1cfa5062",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "city",
+      "model_inputs": [
+        "field:CUSTOMERS.CITY",
+        "relationship:ORDERS_CUSTOMERS",
+        "relationship:REFUNDS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "city"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMERS.CUSTOMERS_REGION_SCOPE",
+        "ORDERS.ORDERS_NOT_VOID"
+      ]
+    },
+    {
+      "output": "refund_total",
+      "model_inputs": [
+        "field:REFUNDS.AMOUNT",
+        "metric:REFUND_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMERS.CUSTOMERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "order_total",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:ORDER_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMERS.CUSTOMERS_REGION_SCOPE",
+        "ORDERS.ORDERS_NOT_VOID"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:REFUNDS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:REFUNDS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of REFUNDS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:CUSTOMERS.customers_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of CUSTOMERS are visible; reaches ORDERS, REFUNDS"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:REFUNDS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship REFUNDS_CUSTOMERS (E5-3.2a)"
+    }
+  ],
+  "warnings": []
+}

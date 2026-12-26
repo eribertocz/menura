@@ -1,0 +1,272 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "926f233c20d4a10e485c59dcb7c8e6e276db7b807832d57627a7b8707ba5f0d9",
+  "datasets": [
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "a08b6be101d2292332a5b4985ff3cf082a1b0ec2866ed72de4911d8e2d80d79a",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "definition_hash": "97b98bf65a99bb09b8405789a32ad31d00c0c30c70946f3868725d03fd6d701e",
+      "usable": true,
+      "model_inputs": [
+        "field:MEMBERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.members"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "definition_hash": "7bdc4bc1bdf02f95900db815f45313bdfaa823f6e47a1797f7ab83e6fb7292ea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERS.BILLABLE",
+      "definition_hash": "502f7266de068025e1938e232158056b6421115a51592464cc67d885f9b0c17b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS",
+        "field:MEMBERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "billable"
+        },
+        {
+          "source": "shop.members",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:MEMBERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS",
+        "field:MEMBERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:MEMBERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS",
+        "field:MEMBERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "region"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS",
+        "field:MEMBERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "region"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:CLOSING_BALANCE",
+      "kind": "base",
+      "definition_hash": "d9730d4f5425dc1cd33d74ef5913116810bc158561cd44156d0af37b8943f897",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:MEMBERS",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.BILLABLE",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.REGION",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "billable"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "region"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": [
+        "MEMBERS.MEMBERS_REGION_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:MEMBERS.MEMBERS_REGION_SCOPE",
+      "definition_hash": "da248a3a109d43c9cd31092e6cbec2acce38834008d9f9ca27c10404d73ca85b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS",
+        "field:MEMBERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

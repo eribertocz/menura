@@ -1,0 +1,309 @@
+{
+  "contract": "menura.model_description",
+  "contract_version": "1.5.0",
+  "model_hash": "d23add8feb806b84c74ed5fea7cc4919be6199f7eb6f6471d8b2c691769264dc",
+  "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+  "datasets": [
+    {
+      "name": "CUSTOMERS",
+      "fields": [
+        {
+          "reference": "CUSTOMERS.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "CUSTOMERS.REGION",
+          "logical_type": {
+            "kind": "text"
+          },
+          "is_time": false,
+          "time_grains": []
+        }
+      ],
+      "sql_metrics": [
+        "CUSTOMERS.CUSTOMER_COUNT"
+      ]
+    },
+    {
+      "name": "PROFILES",
+      "fields": [
+        {
+          "reference": "PROFILES.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "PROFILES.POINTS",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "PROFILES.TIER",
+          "logical_type": {
+            "kind": "text"
+          },
+          "is_time": false,
+          "time_grains": []
+        }
+      ],
+      "sql_metrics": [
+        "PROFILES.TOTAL_POINTS"
+      ]
+    },
+    {
+      "name": "VISITS",
+      "fields": [
+        {
+          "reference": "VISITS.CUSTOMER_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        },
+        {
+          "reference": "VISITS.VISIT_ID",
+          "logical_type": {
+            "kind": "integer",
+            "bits": 32,
+            "signed": true
+          },
+          "is_time": false,
+          "time_grains": []
+        }
+      ],
+      "sql_metrics": [
+        "VISITS.VISIT_COUNT"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "reference": "CUSTOMERS.CUSTOMER_COUNT",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "CUSTOMERS",
+        "PROFILES"
+      ]
+    },
+    {
+      "reference": "PROFILES.TOTAL_POINTS",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "CUSTOMERS",
+        "PROFILES"
+      ]
+    },
+    {
+      "reference": "VISITS.VISIT_COUNT",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "kind": "base",
+      "reachable_datasets": [
+        "CUSTOMERS",
+        "PROFILES",
+        "VISITS"
+      ]
+    }
+  ],
+  "ambiguous_paths": [],
+  "capabilities": {
+    "compiler_version": "1.7.0",
+    "slice_version": "1.1.0",
+    "ossie": {
+      "normative": "0.1.1",
+      "tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+      "formats": [
+        "development",
+        "release"
+      ]
+    },
+    "contracts": [
+      {
+        "contract": "menura.audit_record",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.catalog_schema",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.catalog_state",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.compile_error",
+        "version": "1.3.0"
+      },
+      {
+        "contract": "menura.compiled_plan",
+        "version": "1.6.0"
+      },
+      {
+        "contract": "menura.explanation",
+        "version": "1.6.0"
+      },
+      {
+        "contract": "menura.integrity_checks",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.migration_report",
+        "version": "1.0.0"
+      },
+      {
+        "contract": "menura.model_dependencies",
+        "version": "1.2.0"
+      },
+      {
+        "contract": "menura.model_description",
+        "version": "1.5.0"
+      },
+      {
+        "contract": "menura.model_diff",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.query",
+        "version": "1.4.0"
+      },
+      {
+        "contract": "menura.security_context",
+        "version": "1.1.0"
+      },
+      {
+        "contract": "menura.validation_report",
+        "version": "1.3.0"
+      }
+    ],
+    "dialects": [
+      "clickhouse",
+      "duckdb"
+    ],
+    "query_forms": [
+      "sql",
+      "wide_table"
+    ],
+    "extensions": [
+      {
+        "key": "access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "additivity",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "aggregate",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "business",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "derived",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "id",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "populations",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "rankings",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "row_access",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "security_context",
+        "versions": [
+          1
+        ]
+      },
+      {
+        "key": "window",
+        "versions": [
+          1
+        ]
+      }
+    ],
+    "functions": [
+      "compile",
+      "dependencies",
+      "describe",
+      "diff",
+      "explain",
+      "integrity_checks",
+      "load",
+      "migrate",
+      "validate",
+      "with_state"
+    ],
+    "limits": {
+      "max_identifier_length": 128,
+      "max_decimal_precision": 38
+    }
+  }
+}

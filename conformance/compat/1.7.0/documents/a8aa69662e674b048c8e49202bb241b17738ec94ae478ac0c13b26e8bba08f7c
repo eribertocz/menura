@@ -1,0 +1,62 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "acdf946a12ac7808854d5f1957af9c33c01ab12de90964f82f8c6204ceeaf112",
+    "plan_hash": "1162683c40b24eefd582d7750c7ceb06052d982272a91aacf462ae16b55265be",
+    "security_fingerprint": "0b6bfff66eb13229b3c62ab1b78377dc91a6b8643f75dd66f6175f77f372c2eb",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:TARGETS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.targets",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

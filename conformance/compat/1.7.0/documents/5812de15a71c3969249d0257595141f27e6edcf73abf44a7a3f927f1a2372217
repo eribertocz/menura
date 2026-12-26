@@ -1,0 +1,282 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "6450bd004509586a79e5ce3e9b6f27f8c1702c77e4a95dfe2aa6450f4547a53b",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8f92bf097329666e7b2094839e88dcb60d5fb362d4f8fd4cda3936b2ca729ad5",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:INVOICES",
+      "definition_hash": "e9423c000991b908b9f902d9c6e01090b8e528ab73df04add6e1f8a51b7a6af1",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.invoices"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:INVOICES_CUSTOMERS",
+      "definition_hash": "4d33853d5df623045a44c01b3aa3bb2af38a7b5a1c77d7228fb8e908a71bc635",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:INVOICES.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "definition_hash": "785e47be088d1747ec5a2c753f36ae8a7a7423c154862bb4094d939b3ed604cf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "definition_hash": "6be1ee2deb8b7cf67a9d0722d58778b12aeaa22e56553b2d69c0060521110440",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "definition_hash": "440ff40faf45ab8aba5d23b505c2e0f9ef2ed623133aa024368770ceaffb0aea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BILLED",
+      "kind": "base",
+      "definition_hash": "0109b01c8139ca45492844966f9317892f56bd90e63146248f6646f8ce8c6b44",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BILLED_CHANGE",
+      "kind": "derived",
+      "definition_hash": "ed05559f730ff333a763ab43007c94c71b0cb129270e98809a118cf85dd80d82",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "metric:BILLED",
+        "metric:BILLED_PRIOR_YEAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BILLED_PRIOR_YEAR",
+      "kind": "context",
+      "definition_hash": "ffd5e4f5215f0c1dc45c4e23bd8b434f47f71f4f5bd777fa82fa5b1edd31b985",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "kind": "context",
+      "definition_hash": "5f00fcec34820a295a7c401467391d7034d53f5a6feea36175b2b4560a73e424",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:INVOICES",
+        "field:CUSTOMERS.REGION",
+        "field:INVOICES.BILLED",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BILLED_YTD",
+      "kind": "context",
+      "definition_hash": "2f0a207754596dcf01b5f73796e414b8da10d76df41356f1e89ed586e734b079",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:CUSTOMER_COUNT",
+      "kind": "base",
+      "definition_hash": "38c225ec5dd60fc3c3f0a557ef5e7b6f7954b5e58968e00cbe33ca294882778b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

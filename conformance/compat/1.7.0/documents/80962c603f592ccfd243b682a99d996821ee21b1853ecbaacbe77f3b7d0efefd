@@ -1,0 +1,138 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "514d3a3249b68829dcb2cd694cb7565900e857875a9e130b4918b8b9fd726ca3",
+  "new_model_hash": "e8f23cd19dd8b27cd5b32aa22501e0329adc54bb5668e44258a4a5715c9326dc",
+  "changes": [
+    {
+      "object": "dataset:BUDGETS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:BUDGETS_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:BUDGETS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:BUDGETS.BUDGET_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:BUDGETS.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.COLLECTED",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:REGIONS.NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:REGIONS.REGION_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BUDGET_TOTAL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:COLLECTED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:COLLECTED_TO_BUDGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:COLLECTION_PERCENT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:COLLECTION_RATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STRICT_COLLECTION_RATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STRICT_RATE_PER_BUDGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    }
+  ]
+}

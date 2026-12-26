@@ -1,0 +1,1160 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "shared_rows",
+        "description": "Shared visible rows, short instance names and pruning: a lattice, a policy cycle and a chain of six relationships",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"analyst\"], \"attributes\": [{\"name\": \"regions\", \"type\": \"list<text>\"}]}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "sales",
+            "source": "shop.sales",
+            "primary_key": [
+              "sale_id"
+            ],
+            "fields": [
+              {
+                "name": "sale_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "sale_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "l1a_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l1a_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "l1b_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l1b_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "l1a",
+            "source": "shop.l1a",
+            "primary_key": [
+              "l1a_id"
+            ],
+            "fields": [
+              {
+                "name": "l1a_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l1a_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "l2a_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l2a_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "l2b_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l2b_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "l1b",
+            "source": "shop.l1b",
+            "primary_key": [
+              "l1b_id"
+            ],
+            "fields": [
+              {
+                "name": "l1b_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l1b_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "l2a_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l2a_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "l2b_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l2b_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "l2a",
+            "source": "shop.l2a",
+            "primary_key": [
+              "l2a_id"
+            ],
+            "fields": [
+              {
+                "name": "l2a_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l2a_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "last_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "last_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "l2b",
+            "source": "shop.l2b",
+            "primary_key": [
+              "l2b_id"
+            ],
+            "fields": [
+              {
+                "name": "l2b_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "l2b_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "last_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "last_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "last",
+            "source": "shop.last",
+            "primary_key": [
+              "last_id"
+            ],
+            "fields": [
+              {
+                "name": "last_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "last_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}, \"row_access\": [{\"name\": \"last_region_scope\", \"condition\": \"region IN (USER_ATTRIBUTE('regions'))\", \"roles\": [\"analyst\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "c1",
+            "source": "shop.c1",
+            "primary_key": [
+              "c1_id"
+            ],
+            "fields": [
+              {
+                "name": "c1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c1_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "c2_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c2_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}, \"row_access\": [{\"name\": \"c1_region_scope\", \"condition\": \"region IN (USER_ATTRIBUTE('regions'))\", \"roles\": [\"analyst\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "c2",
+            "source": "shop.c2",
+            "primary_key": [
+              "c2_id"
+            ],
+            "fields": [
+              {
+                "name": "c2_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c2_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "c3_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c3_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}, \"row_access\": [{\"name\": \"c2_region_scope\", \"condition\": \"region IN (USER_ATTRIBUTE('regions'))\", \"roles\": [\"analyst\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "c3",
+            "source": "shop.c3",
+            "primary_key": [
+              "c3_id"
+            ],
+            "fields": [
+              {
+                "name": "c3_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c3_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "c1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c1_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}, \"row_access\": [{\"name\": \"c3_region_scope\", \"condition\": \"region IN (USER_ATTRIBUTE('regions'))\", \"roles\": [\"analyst\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "h1",
+            "source": "shop.h1",
+            "primary_key": [
+              "h1_id"
+            ],
+            "fields": [
+              {
+                "name": "h1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "h1_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "c1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c1_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "h2",
+            "source": "shop.h2",
+            "primary_key": [
+              "h2_id"
+            ],
+            "fields": [
+              {
+                "name": "h2_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "h2_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "c1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "c1_id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k0",
+            "source": "shop.k0",
+            "primary_key": [
+              "k0_id"
+            ],
+            "fields": [
+              {
+                "name": "k0_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k0_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "k1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k1_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k1",
+            "source": "shop.k1",
+            "primary_key": [
+              "k1_id"
+            ],
+            "fields": [
+              {
+                "name": "k1_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k1_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "k2_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k2_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k2",
+            "source": "shop.k2",
+            "primary_key": [
+              "k2_id"
+            ],
+            "fields": [
+              {
+                "name": "k2_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k2_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "k3_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k3_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k3",
+            "source": "shop.k3",
+            "primary_key": [
+              "k3_id"
+            ],
+            "fields": [
+              {
+                "name": "k3_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k3_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "k4_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k4_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k4",
+            "source": "shop.k4",
+            "primary_key": [
+              "k4_id"
+            ],
+            "fields": [
+              {
+                "name": "k4_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k4_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "k5_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k5_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k5",
+            "source": "shop.k5",
+            "primary_key": [
+              "k5_id"
+            ],
+            "fields": [
+              {
+                "name": "k5_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k5_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "k6_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k6_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "k6",
+            "source": "shop.k6",
+            "primary_key": [
+              "k6_id"
+            ],
+            "fields": [
+              {
+                "name": "k6_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "k6_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "label",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "note",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "note"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "name": "sales_l1a",
+            "from": "sales",
+            "to": "l1a",
+            "from_columns": [
+              "l1a_id"
+            ],
+            "to_columns": [
+              "l1a_id"
+            ]
+          },
+          {
+            "name": "l1a_l2a",
+            "from": "l1a",
+            "to": "l2a",
+            "from_columns": [
+              "l2a_id"
+            ],
+            "to_columns": [
+              "l2a_id"
+            ]
+          },
+          {
+            "name": "l1a_l2b",
+            "from": "l1a",
+            "to": "l2b",
+            "from_columns": [
+              "l2b_id"
+            ],
+            "to_columns": [
+              "l2b_id"
+            ]
+          },
+          {
+            "name": "sales_l1b",
+            "from": "sales",
+            "to": "l1b",
+            "from_columns": [
+              "l1b_id"
+            ],
+            "to_columns": [
+              "l1b_id"
+            ]
+          },
+          {
+            "name": "l1b_l2a",
+            "from": "l1b",
+            "to": "l2a",
+            "from_columns": [
+              "l2a_id"
+            ],
+            "to_columns": [
+              "l2a_id"
+            ]
+          },
+          {
+            "name": "l1b_l2b",
+            "from": "l1b",
+            "to": "l2b",
+            "from_columns": [
+              "l2b_id"
+            ],
+            "to_columns": [
+              "l2b_id"
+            ]
+          },
+          {
+            "name": "l2a_last",
+            "from": "l2a",
+            "to": "last",
+            "from_columns": [
+              "last_id"
+            ],
+            "to_columns": [
+              "last_id"
+            ]
+          },
+          {
+            "name": "l2b_last",
+            "from": "l2b",
+            "to": "last",
+            "from_columns": [
+              "last_id"
+            ],
+            "to_columns": [
+              "last_id"
+            ]
+          },
+          {
+            "name": "c1_c2",
+            "from": "c1",
+            "to": "c2",
+            "from_columns": [
+              "c2_id"
+            ],
+            "to_columns": [
+              "c2_id"
+            ]
+          },
+          {
+            "name": "c2_c3",
+            "from": "c2",
+            "to": "c3",
+            "from_columns": [
+              "c3_id"
+            ],
+            "to_columns": [
+              "c3_id"
+            ]
+          },
+          {
+            "name": "c3_c1",
+            "from": "c3",
+            "to": "c1",
+            "from_columns": [
+              "c1_id"
+            ],
+            "to_columns": [
+              "c1_id"
+            ]
+          },
+          {
+            "name": "h1_c1",
+            "from": "h1",
+            "to": "c1",
+            "from_columns": [
+              "c1_id"
+            ],
+            "to_columns": [
+              "c1_id"
+            ]
+          },
+          {
+            "name": "h2_c1",
+            "from": "h2",
+            "to": "c1",
+            "from_columns": [
+              "c1_id"
+            ],
+            "to_columns": [
+              "c1_id"
+            ]
+          },
+          {
+            "name": "chain_link_from_zero_to_one",
+            "from": "k0",
+            "to": "k1",
+            "from_columns": [
+              "k1_id"
+            ],
+            "to_columns": [
+              "k1_id"
+            ]
+          },
+          {
+            "name": "chain_link_from_one_to_two",
+            "from": "k1",
+            "to": "k2",
+            "from_columns": [
+              "k2_id"
+            ],
+            "to_columns": [
+              "k2_id"
+            ]
+          },
+          {
+            "name": "chain_link_from_two_to_three",
+            "from": "k2",
+            "to": "k3",
+            "from_columns": [
+              "k3_id"
+            ],
+            "to_columns": [
+              "k3_id"
+            ]
+          },
+          {
+            "name": "chain_link_from_three_to_four",
+            "from": "k3",
+            "to": "k4",
+            "from_columns": [
+              "k4_id"
+            ],
+            "to_columns": [
+              "k4_id"
+            ]
+          },
+          {
+            "name": "chain_link_from_four_to_five",
+            "from": "k4",
+            "to": "k5",
+            "from_columns": [
+              "k5_id"
+            ],
+            "to_columns": [
+              "k5_id"
+            ]
+          },
+          {
+            "name": "chain_link_from_five_to_six",
+            "from": "k5",
+            "to": "k6",
+            "from_columns": [
+              "k6_id"
+            ],
+            "to_columns": [
+              "k6_id"
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "sale_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(sales.sale_id)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "h1_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(h1.h1_id)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "h2_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(h2.h2_id)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "k0_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(k0.k0_id)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

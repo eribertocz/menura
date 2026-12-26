@@ -1,0 +1,218 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "4054a252c70983d961fa4939ba68174e13c3b693b16c5ae96f304e514de6eda9",
+  "new_model_hash": "a44fe12909734a6c5f9c00190c6e0484a1e9331732faa1e8eb81ca7fb8312845",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS_MONTHLY",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SUPPLIERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CUSTOMERS_STORES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_PICKUP_STORES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_STORES",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.MARGIN",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PAYLOAD",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PICKUP_STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.SHIPPED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.ORDER_MONTH",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS_MONTHLY.TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.CITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SUPPLIERS.SUPPLIER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:DOUBLE_PRECISION_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ENGINE_SPECIFIC_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ESCAPED_LIKE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:LATE_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:LEFT_ASSOCIATIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:MILLISECOND_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:OPEN_PREFIX_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "metric:POSITIVE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:RANDOM_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALF_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ROUNDED_HALVES",
+      "change": "added"
+    },
+    {
+      "object": "metric:RUNNING_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:STAR_SUM",
+      "change": "added"
+    },
+    {
+      "object": "metric:STORE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SUBQUERY_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:SUPPLIER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_REFORMATTED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_MARGIN",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TRY_CAST_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNPARSABLE_AMOUNT",
+      "change": "added"
+    }
+  ]
+}

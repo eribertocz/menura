@@ -1,0 +1,155 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-evidence",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "dname",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sal",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "6ceec7da8a83f20721cfbda149d039ea1a9ff32d172f7eeef512ee72b125538f",
+    "plan_hash": "1287055d845d5dd5e4417a47ac76c1a5603648fdde13ea2e1cc9354899728980",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "hr.dept",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-evidence",
+          "snapshot": "dept-1"
+        }
+      },
+      {
+        "source": "hr.emp",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-evidence",
+          "snapshot": "emp-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "dname",
+      "model_inputs": [
+        "field:DEPT.DNAME",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "dname"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sal",
+      "model_inputs": [
+        "field:EMP.SAL",
+        "metric:SUM_SAL",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:d",
+      "decision": "inner join",
+      "reason": "it follows EMP_TO_DEPT toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/2",
+        "line": 141,
+        "column": 5
+      }
+    }
+  ]
+}

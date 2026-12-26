@@ -1,0 +1,518 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "ebcac60980010c948f246d14f35b9c2902b07dc7b3d44fa742c809cf7e98a912",
+  "new_model_hash": "e82c4d7d97ca47f5cf5b17a0e230df66e7f1a0daeb475d6562ccd3cbfae4dc4a",
+  "changes": [
+    {
+      "object": "dataset:C1",
+      "change": "added"
+    },
+    {
+      "object": "dataset:C2",
+      "change": "added"
+    },
+    {
+      "object": "dataset:C3",
+      "change": "added"
+    },
+    {
+      "object": "dataset:DESKS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:H1",
+      "change": "added"
+    },
+    {
+      "object": "dataset:H2",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ITEMS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K0",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K1",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K2",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K3",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K4",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K5",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K6",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L1A",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L1B",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L2A",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L2B",
+      "change": "added"
+    },
+    {
+      "object": "dataset:LAST",
+      "change": "added"
+    },
+    {
+      "object": "dataset:QUEUES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SHELVES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:TICKETS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:C1_C2",
+      "change": "added"
+    },
+    {
+      "object": "relationship:C2_C3",
+      "change": "added"
+    },
+    {
+      "object": "relationship:C3_C1",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:H1_C1",
+      "change": "added"
+    },
+    {
+      "object": "relationship:H2_C1",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ITEMS_SHELVES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L1A_L2A",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1A_L2B",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1B_L2A",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1B_L2B",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L2A_LAST",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L2B_LAST",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_L1A",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_L1B",
+      "change": "added"
+    },
+    {
+      "object": "relationship:TICKETS_DESKS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:TICKETS_QUEUES",
+      "change": "removed"
+    },
+    {
+      "object": "field:C1.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C1.C2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C1.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:C2.C2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C2.C3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C2.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:C3.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C3.C3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C3.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:DESKS.DESK_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:DESKS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:H1.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:H1.H1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:H2.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:H2.H2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ITEMS.ITEM_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ITEMS.SHELF_NO",
+      "change": "removed"
+    },
+    {
+      "object": "field:ITEMS.SITE_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K0.K0_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.K1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.K1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.K2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.K2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.K3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.K3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.K4_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.K4_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.K5_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.K5_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.K6_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K6.K6_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K6.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K6.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:L1A.L1A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1A.L2A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1A.L2B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1B.L1B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1B.L2A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1B.L2B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2A.L2A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2A.LAST_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2B.L2B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2B.LAST_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LAST.LAST_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LAST.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:QUEUES.QUEUE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:QUEUES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.L1A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.L1B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SHELVES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SHELVES.SHELF_NO",
+      "change": "removed"
+    },
+    {
+      "object": "field:SHELVES.SITE_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "field:TICKETS.DESK_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:TICKETS.QUEUE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:TICKETS.TICKET_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:H1_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:H2_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ITEM_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:K0_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TICKET_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:C1.C1_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:C2.C2_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:C3.C3_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:DESKS.DESKS_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:LAST.LAST_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:QUEUES.QUEUES_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SHELVES.SHELVES_REGION_SCOPE",
+      "change": "removed"
+    }
+  ]
+}

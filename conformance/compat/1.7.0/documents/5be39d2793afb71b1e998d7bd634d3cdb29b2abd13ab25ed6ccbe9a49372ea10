@@ -1,0 +1,126 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "b082ef42aadecaf3484c3736615e2a1f4758599a78de8462815e6f4e3a66cc38",
+  "new_model_hash": "03d88e52f41b6c3c78f8938ca2d464147c12985b3c2bde0f551e225e4dc17b16",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:RETURNS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.IS_PAST",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "change": "added"
+    },
+    {
+      "object": "metric:NET_SALES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NET_SALES_SHARE_OF_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT_SHARE_OF_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REFUNDS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION_TOO",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NOT_VOID",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.PAST_ONLY",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.STATUS_SCOPE",
+      "change": "added"
+    }
+  ]
+}

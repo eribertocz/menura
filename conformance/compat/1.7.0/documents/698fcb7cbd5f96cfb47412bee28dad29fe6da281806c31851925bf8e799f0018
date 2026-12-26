@@ -1,0 +1,186 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "cb3a04f271b412363f7d1debb05ee7cab9e0c9b589d0fcb810e07a6ab288cfac",
+  "datasets": [
+    {
+      "object": "dataset:DATE_RANGES",
+      "definition_hash": "fa4c43bb2ca47283e08f4510c085a05e88a8a014550700a9b57d00247c83b641",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.date_ranges"
+      ]
+    },
+    {
+      "object": "dataset:OPEN_RANGES",
+      "definition_hash": "874228b592b7b19f48cd587441136d90336a961100c9e0cb3b302cadfc0600d6",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.open_ranges"
+      ]
+    },
+    {
+      "object": "dataset:STAMP_RANGES",
+      "definition_hash": "629606ed9ea46fa7a61a79e92b36a2ef3b019a319a22d1b0f072b878b3abf1ec",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stamp_ranges"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:DATE_RANGES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DATE_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.date_ranges",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DATE_RANGES.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DATE_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:DATE_RANGES.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DATE_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.date_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:OPEN_RANGES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:OPEN_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.open_ranges",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:OPEN_RANGES.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:OPEN_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.open_ranges",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:OPEN_RANGES.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:OPEN_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.open_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMP_RANGES.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMP_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamp_ranges",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMP_RANGES.VALID_FROM",
+      "definition_hash": "3e289e1df34ffcf6456e37546022c36ba997aaa84a79b00418288e8b5dcd0a5e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMP_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STAMP_RANGES.VALID_TO",
+      "definition_hash": "1d92d290b42acd68dbddaa442f6837f0d0ee62bc536cb09a3ff2857600184a77",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STAMP_RANGES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stamp_ranges",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [],
+  "policies": []
+}

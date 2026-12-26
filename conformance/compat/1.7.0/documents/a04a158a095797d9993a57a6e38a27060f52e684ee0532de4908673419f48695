@@ -1,0 +1,78 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-security",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "total_cost",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "65bad023b45a7aa21278ec08d4e701e9656e782d1597cab7f12e431b1ed51c40",
+    "plan_hash": "60cea12666569c84a626cc065e8a37bf749fcbba46af6e6722571bd3005fbcb3",
+    "security_fingerprint": "65ef27e606dd011a30a00a9ab2ff07f89391029b44abeba7617db144f5b41bd9",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "total_cost",
+      "model_inputs": [
+        "field:ORDERS.COST_COPY",
+        "metric:TOTAL_COST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "unit_cost"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.OPEN_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-41",
+      "message": "the dataset `notes` has no `access`; it is inaccessible",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 26,
+        "column": 9
+      }
+    }
+  ]
+}

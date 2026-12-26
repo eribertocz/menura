@@ -1,0 +1,187 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"visited_at\" AS \"VISITED_AT\",\n      \"visit_id\" AS \"VISIT_ID\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      date_trunc('week', \"VISITED_AT\" AT TIME ZONE CAST($1 AS VARCHAR)) AT TIME ZONE CAST($1 AS VARCHAR) AS \"dimension_1\",\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_1_component_1\",\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_2_component_1\",\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_3_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"visited_at\" AS \"VISITED_AT\",\n      \"visit_id\" AS \"VISIT_ID\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_4_window\" AS (\n    SELECT\n      \"menura_rows\".\"VISITED_AT\" AS \"VISITED_AT\",\n      \"menura_rows\".\"VISIT_ID\" AS \"VISIT_ID\",\n      \"menura_keys\".\"menura.key\" AS \"menura.period\"\n    FROM \"menura_3_scan\" AS \"menura_rows\"\n    CROSS JOIN (SELECT DISTINCT \"dimension_1\" AS \"menura.key\", CAST(date_trunc('week', CAST((\"dimension_1\") AT TIME ZONE CAST($1 AS VARCHAR) AS DATE)) AS DATE) AS \"menura.key_start\" FROM \"menura_2_aggregate\" WHERE \"dimension_1\" IS NOT NULL) AS \"menura_keys\"\n    WHERE \"menura_rows\".\"VISITED_AT\" IS NOT NULL AND ((\"menura_keys\".\"menura.key_start\" - CAST(date_trunc('week', CAST((\"menura_rows\".\"VISITED_AT\") AT TIME ZONE CAST($1 AS VARCHAR) AS DATE)) AS DATE)) // 7) BETWEEN 0 AND 1\n  ),\n  \"menura_5_aggregate\" AS (\n    SELECT\n      date_trunc('week', \"menura.period\" AT TIME ZONE CAST($1 AS VARCHAR)) AT TIME ZONE CAST($1 AS VARCHAR) AS \"dimension_1\",\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_4_window\"\n    GROUP BY 1\n  ),\n  \"menura_6_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_5_aggregate\"\n  ),\n  \"menura_7_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"menura_result\".\"metric_3_component_1\" AS \"metric_3_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE CAST(0 AS BIGINT) END AS \"context_1_component_1\"\n    FROM \"menura_2_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_6_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_8_scan\" AS (\n    SELECT\n      \"visited_at\" AS \"VISITED_AT\",\n      \"visit_id\" AS \"VISIT_ID\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_9_window\" AS (\n    SELECT\n      \"menura_rows\".\"VISITED_AT\" AS \"VISITED_AT\",\n      \"menura_rows\".\"VISIT_ID\" AS \"VISIT_ID\",\n      \"menura_keys\".\"menura.key\" AS \"menura.period\"\n    FROM \"menura_8_scan\" AS \"menura_rows\"\n    CROSS JOIN (SELECT DISTINCT \"dimension_1\" AS \"menura.key\", CAST(date_trunc('week', CAST((\"dimension_1\") AT TIME ZONE CAST($1 AS VARCHAR) AS DATE)) AS DATE) AS \"menura.key_start\" FROM \"menura_2_aggregate\" WHERE \"dimension_1\" IS NOT NULL) AS \"menura_keys\"\n    WHERE \"menura_rows\".\"VISITED_AT\" IS NOT NULL AND ((\"menura_keys\".\"menura.key_start\" - CAST(date_trunc('week', CAST((\"menura_rows\".\"VISITED_AT\") AT TIME ZONE CAST($1 AS VARCHAR) AS DATE)) AS DATE)) // 7) >= 0\n  ),\n  \"menura_10_aggregate\" AS (\n    SELECT\n      date_trunc('week', \"menura.period\" AT TIME ZONE CAST($1 AS VARCHAR)) AT TIME ZONE CAST($1 AS VARCHAR) AS \"dimension_1\",\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_9_window\"\n    GROUP BY 1\n  ),\n  \"menura_11_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_10_aggregate\"\n  ),\n  \"menura_12_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"menura_result\".\"metric_3_component_1\" AS \"metric_3_component_1\",\n      \"menura_result\".\"context_1_component_1\" AS \"context_1_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE CAST(0 AS BIGINT) END AS \"context_2_component_1\"\n    FROM \"menura_7_lookup\" AS \"menura_result\"\n    LEFT JOIN \"menura_11_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_13_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"visited_at\",\n      \"metric_1_component_1\" AS \"visit_count\",\n      \"context_1_component_1\" AS \"visits_trailing\",\n      \"context_2_component_1\" AS \"visits_running\"\n    FROM \"menura_12_lookup\"\n  )\nSELECT\n  \"visited_at\",\n  \"visit_count\",\n  \"visits_trailing\",\n  \"visits_running\"\nFROM \"menura_13_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "Asia/Tokyo"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "visited_at",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "timestamp",
+        "precision": "us",
+        "with_time_zone": true
+      },
+      "physical_type": "TIMESTAMP WITH TIME ZONE",
+      "nullable": true
+    },
+    {
+      "name": "visit_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "visits_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    },
+    {
+      "name": "visits_running",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "4f7e36dbb811428feb949cfc1468f9bfce813fd7e357bbd6723225f9db4b087a",
+    "plan_hash": "83cd7feaed26419ea0076e97bba4869f882c0e89e42e4599f069ca4c3681aab7",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "visited_at",
+      "model_inputs": [
+        "field:VISITS.VISITED_AT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visit_count",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visits_trailing",
+      "model_inputs": [
+        "field:VISITS.VISITED_AT",
+        "field:VISITS.VISIT_ID",
+        "metric:VISITS_TRAILING",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "visits_running",
+      "model_inputs": [
+        "field:VISITS.VISITED_AT",
+        "field:VISITS.VISIT_ID",
+        "metric:VISITS_RUNNING",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:VISITS_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of VISIT_COUNT over 2 periods of grain week: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:VISITS_RUNNING",
+      "decision": "window query",
+      "reason": "cumulative window of VISIT_COUNT: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `invoices_segments` are not a declared key of `segments`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 73,
+        "column": 21
+      }
+    }
+  ]
+}

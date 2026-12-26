@@ -1,0 +1,363 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "a5fb334e8357ad26ff251fe801a92a04174fefb899588cb3cec9b5552c4adedb",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "8d335623727103b1ec160775bb18e8240ea47b84e5daec6eb472a9a5fa4f1804",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    },
+    {
+      "object": "dataset:Order Lines",
+      "definition_hash": "56d85d1b241a46b82e7afa0a1be6635fb50400fd1d13b483850c09154416e6a0",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.order_lines"
+      ]
+    },
+    {
+      "object": "dataset:RETURNS",
+      "definition_hash": "9fcd85ee45b71297fca6f8f3744294a36319cf78124e045cde572ba8a734dfc0",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.returns"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "definition_hash": "a7e1ae5b92a46a2edf2685365be04d54b09a2f1b46d7748cf28fdcfde6505c58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:ORDERS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDER_LINES_CUSTOMERS",
+      "definition_hash": "0aaa1450ba53ad1333aaaeeb74623e5d26cf347a682967843af3665fac7d9e2e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:Order Lines",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:Order Lines.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.order_lines",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:RETURNS_CUSTOMERS",
+      "definition_hash": "e2cf4dde04e9857c4b77859f4136164d7f36d7eebc64764fb51715858fcd0623",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:RETURNS",
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "field:RETURNS.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.returns",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "definition_hash": "f216323e98926e22a63d6250dbd244e01a7c6ff8906a8c9209aafdf3afbadd89",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "f216323e98926e22a63d6250dbd244e01a7c6ff8906a8c9209aafdf3afbadd89",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:Order Lines.CUSTOMER_ID",
+      "definition_hash": "f216323e98926e22a63d6250dbd244e01a7c6ff8906a8c9209aafdf3afbadd89",
+      "usable": true,
+      "model_inputs": [
+        "dataset:Order Lines"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.order_lines",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:Order Lines.LINE_ID",
+      "definition_hash": "16423967953563d99ee6783ae9e5192781628a462cee17844f28b2b53de05f74",
+      "usable": true,
+      "model_inputs": [
+        "dataset:Order Lines"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.order_lines",
+          "column": "line_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:Order Lines.QUANTITY",
+      "definition_hash": "cdc88512d7bb2ae7e3f72bdcde1bcc1110fbb32c794fb6b174168491579ceeff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:Order Lines"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.order_lines",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:RETURNS.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:RETURNS.CUSTOMER_ID",
+      "definition_hash": "f216323e98926e22a63d6250dbd244e01a7c6ff8906a8c9209aafdf3afbadd89",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "definition_hash": "737995f1baf9eac0a6b07d1485f80c868af5b6e55b134e6dc82008b02e67b91e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "return_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDERS.TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7ec807fdd687078fbad30104770f511f6b103452de48c2c19f63e3132e84186",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "kind": "base",
+      "definition_hash": "c724bba725345351d959dcc93b848572c6a69047f6d84ead4d195463b4aecb58",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:Order Lines.TOTAL",
+      "kind": "base",
+      "definition_hash": "3996c66bea427f46e54cd7bf892b8901cfe00b5af64a8d3aca9941303caaf366",
+      "usable": true,
+      "model_inputs": [
+        "dataset:Order Lines",
+        "field:Order Lines.QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.order_lines",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:RETURNS.TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7ec807fdd687078fbad30104770f511f6b103452de48c2c19f63e3132e84186",
+      "usable": true,
+      "model_inputs": [
+        "dataset:RETURNS",
+        "field:RETURNS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.returns",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

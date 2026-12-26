@@ -1,0 +1,205 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "e0_derived",
+        "description": "A derived formula that names a metric that does not exist",
+        "datasets": [
+          {
+            "name": "invoices",
+            "source": "shop.invoices",
+            "primary_key": [
+              "invoice_id"
+            ],
+            "fields": [
+              {
+                "name": "invoice_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "invoice_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "billed",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "billed"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "collected",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "collected"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "customers",
+            "source": "shop.customers",
+            "primary_key": [
+              "customer_id"
+            ],
+            "fields": [
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "name": "invoices_customers",
+            "from": "invoices",
+            "to": "customers",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "billed",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(invoices.billed)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "collected",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(invoices.collected)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "collection_rate",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "AGG(collected) / AGG(invoiced)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"derived\": {\"on_division_by_zero\": \"null\"}}"
+              }
+            ]
+          },
+          {
+            "name": "uncollected_rate",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "1 - AGG(collection_rate)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"derived\": {}}"
+              }
+            ]
+          },
+          {
+            "name": "customer_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(DISTINCT customers.customer_id)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "billed_per_customer",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "AGG(billed) / AGG(customer_count)"
+                }
+              ]
+            },
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"derived\": {\"on_division_by_zero\": \"error\"}}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

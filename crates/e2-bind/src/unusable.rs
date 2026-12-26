@@ -2,7 +2,7 @@
 //! element's query error code (E0-4.1). Each row is checked over every named element before the
 //! next row (E2-5.3).
 
-use menura_model::internal_model::{DiagnosticCode, InternalModel, RowAccessCut};
+use menura_model::internal_model::{DiagnosticCode, InternalModel, RowAccessCause, RowAccessCut};
 
 use crate::error::{BindCode, BindDiagnostic};
 use crate::model_elements::{query_errors, row_access_cut};
@@ -79,22 +79,14 @@ fn row_12a_rank(code: &DiagnosticCode) -> Option<(u8, &str)> {
 }
 
 /// The diagnostic of `element`, unusable with `code`. For `E0H-01` the message also names the
-/// dataset whose row policies cannot all be applied and the unusable relationship that cuts
-/// them off (E0-4.2a), never a policy.
+/// cause that E0 recorded (E0-4.2a).
 fn unusable(
     element: &NamedElement,
     bind_code: BindCode,
     code: &str,
     cut: Option<&RowAccessCut>,
 ) -> BindDiagnostic {
-    let cause = cut.map_or_else(String::new, |cut| {
-        format!(
-            ": the row policies reached from the dataset `{}` cannot be applied, because the \
-             relationship `{}` is unusable",
-            cut.dataset.as_str(),
-            cut.relationship.as_str()
-        )
-    });
+    let cause = cut.map_or_else(String::new, row_access_cause);
     BindDiagnostic::new(
         bind_code,
         format!(
@@ -104,6 +96,26 @@ fn unusable(
         ),
         &element.origin,
     )
+}
+
+/// The cause of `E0H-01` in the message: the dataset that reaches an unusable relationship and
+/// that relationship, or the dataset of a row policy that reads an unusable field and that
+/// policy (E0-4.2a).
+fn row_access_cause(cut: &RowAccessCut) -> String {
+    match &cut.cause {
+        RowAccessCause::Relationship(relationship) => format!(
+            ": the row policies reached from the dataset `{}` cannot be applied, because the \
+             relationship `{}` is unusable",
+            cut.dataset.as_str(),
+            relationship.as_str()
+        ),
+        RowAccessCause::Policy(policy) => format!(
+            ": the row policy `{}` of the dataset `{}` cannot be applied, because its condition \
+             reads an unusable field",
+            policy.as_str(),
+            cut.dataset.as_str()
+        ),
+    }
 }
 
 #[cfg(test)]

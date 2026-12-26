@@ -1,0 +1,146 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "scy_shared_source_field",
+        "description": "sales_open reads shop.sales like sales; only its field restriction differs: cost is restricted to analyst",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"admin\", \"analyst\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "sales",
+            "source": "shop.sales",
+            "primary_key": [
+              "sale_id"
+            ],
+            "fields": [
+              {
+                "name": "sale_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "sale_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "amount",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "amount"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "cost",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "cost"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\", \"admin\"], \"fields\": [{\"names\": [\"cost\"], \"roles\": [\"admin\"]}]}, \"row_access\": [{\"name\": \"north_only\", \"condition\": \"region = 'NORTH'\", \"roles\": [\"analyst\"]}, {\"name\": \"all_rows\", \"condition\": \"TRUE\", \"roles\": [\"admin\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "sales_open",
+            "source": "shop.sales",
+            "primary_key": [
+              "sale_id"
+            ],
+            "fields": [
+              {
+                "name": "sale_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "sale_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "amount",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "amount"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "cost",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "cost"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\", \"admin\"], \"fields\": [{\"names\": [\"cost\"], \"roles\": [\"analyst\"]}]}, \"row_access\": [{\"name\": \"open_north\", \"condition\": \"region = 'NORTH'\", \"roles\": [\"analyst\"]}, {\"name\": \"open_all\", \"condition\": \"TRUE\", \"roles\": [\"admin\"]}]}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

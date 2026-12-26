@@ -1,0 +1,173 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:regexp-like",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"name\" AS \"NAME\",\n      \"text_id\" AS \"TEXT_ID\"\n    FROM \"shop\".\"texts\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"NAME\",\n      \"TEXT_ID\"\n    FROM \"menura_1_scan\"\n    WHERE (\"TEXT_ID\" IN (CAST($1 AS BIGINT), CAST($2 AS BIGINT))) AND CAST(regexp_matches(\"NAME\", CAST($3 AS VARCHAR)) AS BOOLEAN)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"TEXT_ID\" AS \"dimension_1\",\n      \"NAME\" AS \"dimension_2\",\n      CAST(COUNT(\"TEXT_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"text_id\",\n      \"dimension_2\" AS \"name\",\n      \"metric_1_component_1\" AS \"text_count\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"text_id\",\n  \"name\",\n  \"text_count\"\nFROM \"menura_4_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 1
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 2
+    },
+    {
+      "position": 3,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "b"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "text_id",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "name",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "text_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "0ce0bb4db2df52ea8e374118228149fd65cedb3a747bd9198f34eb0e1e9d42f8",
+    "plan_hash": "7a19339b12dc75edf81cae14c67e3afe120dff7676646f40375e34553c4a6702",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "text_id",
+      "model_inputs": [
+        "field:TEXTS.TEXT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        },
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "name",
+      "model_inputs": [
+        "field:TEXTS.NAME"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        },
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "text_count",
+      "model_inputs": [
+        "field:TEXTS.TEXT_ID",
+        "metric:TEXT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.texts",
+          "column": "name"
+        },
+        {
+          "source": "shop.texts",
+          "column": "text_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:TEXTS.TEXT_ID"
+      ],
+      "operator": "IN",
+      "parameters": [
+        1,
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WQRY-02",
+      "message": "the query member `filter` is deprecated and removed at 2.0.0; write its text as the one entry of `filters`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      },
+      "removal": "2.0.0"
+    }
+  ]
+}

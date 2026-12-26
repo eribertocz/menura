@@ -1,0 +1,177 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-additivity",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"category\" AS \"CATEGORY\",\n      \"customer_id\" AS \"CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"CATEGORY\" AS \"dimension_1\",\n      CAST(COUNT(\"CUSTOMER_ID\") AS BIGINT) AS \"metric_2_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"balance\" AS \"BALANCE\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"debt\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"category\" AS \"J1.CATEGORY\",\n      \"customer_id\" AS \"J1.CUSTOMER_ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_5_join\" AS (\n    SELECT\n      \"BALANCE\",\n      \"menura.row_identity\",\n      \"J1.CATEGORY\"\n    FROM \"menura_3_scan\"\n    LEFT JOIN \"menura_4_scan\" ON \"menura_3_scan\".\"CUSTOMER_ID\" = \"menura_4_scan\".\"J1.CUSTOMER_ID\"\n  ),\n  \"menura_6_deduplicate\" AS (\n    SELECT\n      \"BALANCE\",\n      \"J1.CATEGORY\"\n    FROM \"menura_5_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J1.CATEGORY\", \"menura.row_identity\") = 1\n  ),\n  \"menura_7_aggregate\" AS (\n    SELECT\n      \"J1.CATEGORY\" AS \"dimension_1\",\n      CAST(SUM(\"BALANCE\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_6_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_8_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_2_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_2_aggregate\"\n  ),\n  \"menura_9_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_7_aggregate\"\n  ),\n  \"menura_10_keys\" AS (\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_2_aggregate\"\n    UNION\n    SELECT\n      \"dimension_1\"\n    FROM \"menura_7_aggregate\"\n  ),\n  \"menura_11_stitch\" AS (\n    SELECT\n      \"menura_keys\".\"dimension_1\" AS \"dimension_1\",\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_2_component_1\" ELSE CAST(0 AS BIGINT) END AS \"metric_2_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_1_component_1\" ELSE NULL END AS \"metric_1_component_1\"\n    FROM \"menura_10_keys\" AS \"menura_keys\"\n    LEFT JOIN \"menura_8_present\" AS \"menura_branch_1\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_1\".\"dimension_1\"\n    LEFT JOIN \"menura_9_present\" AS \"menura_branch_2\" ON \"menura_keys\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_branch_2\".\"dimension_1\"\n  ),\n  \"menura_12_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"category\",\n      \"metric_1_component_1\" AS \"strict_balance\",\n      \"metric_2_component_1\" AS \"customer_count\"\n    FROM \"menura_11_stitch\"\n  )\nSELECT\n  \"category\",\n  \"strict_balance\",\n  \"customer_count\"\nFROM \"menura_12_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "category",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "strict_balance",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "customer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "84fa5bfff1a3a43e6671eb58dc5c118c9942e022f432b18dc41a52624137ba00",
+    "plan_hash": "506e5eac4d5d976bb17b05187754a7c251c2967c4fb0b648e3c6f7d4549bdddd",
+    "security_fingerprint": "faceca80cb17680ed7e76414ca277a3367877d395538ce9d3db1a1b82b7a6ed0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "category",
+      "model_inputs": [
+        "field:CUSTOMERS.CATEGORY",
+        "relationship:DEBT_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "category"
+        },
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "strict_balance",
+      "model_inputs": [
+        "field:DEBT.BALANCE",
+        "metric:STRICT_BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.debt",
+          "column": "balance"
+        },
+        {
+          "source": "shop.debt",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "customer_count",
+      "model_inputs": [
+        "field:CUSTOMERS.CUSTOMER_ID",
+        "metric:CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are read as authenticated",
+      "reason": "grant_authenticated_to_all is true"
+    },
+    {
+      "code": "SEC-3.2",
+      "step": "E2",
+      "subject": "role:analyst",
+      "decision": "role ignored",
+      "reason": "the model does not declare the role, so it grants nothing"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:DEBT",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:DEBT_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of DEBT without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:DEBT",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship DEBT_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:DEBT_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    }
+  ]
+}

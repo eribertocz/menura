@@ -1,0 +1,490 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "e82c4d7d97ca47f5cf5b17a0e230df66e7f1a0daeb475d6562ccd3cbfae4dc4a",
+  "new_model_hash": "2fe67837ba0478bc6921d8d5d4f130e047de9c88151384e19d9b9778f44947a5",
+  "changes": [
+    {
+      "object": "dataset:C1",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:C2",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:C3",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:H1",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:H2",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K0",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K1",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K2",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K3",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K4",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K5",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:K6",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:L1A",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:L1B",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:L2A",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:L2B",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:LAST",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:REFUNDS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:C1_C2",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:C2_C3",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:C3_C1",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:H1_C1",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:H2_C1",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L1A_L2A",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L1A_L2B",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L1B_L2A",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L1B_L2B",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L2A_LAST",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:L2B_LAST",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:REFUNDS_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_L1A",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALES_L1B",
+      "change": "removed"
+    },
+    {
+      "object": "field:C1.C1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:C1.C2_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:C1.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:C2.C2_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:C2.C3_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:C2.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:C3.C1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:C3.C3_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:C3.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CITY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:H1.C1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:H1.H1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:H2.C1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:H2.H2_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K0.K0_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K0.K1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K0.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K0.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K1.K1_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K1.K2_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K1.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K1.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K2.K2_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K2.K3_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K2.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K2.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K3.K3_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K3.K4_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K3.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K3.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K4.K4_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K4.K5_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K4.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K4.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K5.K5_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K5.K6_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K5.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K5.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:K6.K6_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:K6.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:K6.NOTE",
+      "change": "removed"
+    },
+    {
+      "object": "field:L1A.L1A_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L1A.L2A_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L1A.L2B_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L1B.L1B_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L1B.L2A_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L1B.L2B_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L2A.L2A_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L2A.LAST_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L2B.L2B_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:L2B.LAST_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:LAST.LAST_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:LAST.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:REFUNDS.REFUND_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.L1A_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.L1B_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:H1_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:H2_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:K0_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_TOTAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:REFUND_TOTAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:C1.C1_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:C2.C2_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:C3.C3_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMERS_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:LAST.LAST_REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.ORDERS_NOT_VOID",
+      "change": "added"
+    }
+  ]
+}
