@@ -48,3 +48,5 @@ PLN-5.6 deferred to 1.9.0 (#1092): specified before its implementation; this exe
 SCY-4.4 deferred to 1.9.0 (#1092): specified before its implementation; this exemption is removed when its cases land
 E4-6.14 deferred to 1.9.0 (#1093): specified before its implementation; this exemption is removed when its cases land
 CON-0.4 "Changing a public contract follows the evolution rules of architecture section 3.3" pointer to architecture section 3.3, whose rules are covered there
+SQN-2.9 deferred to 1.9.0 (#1123): specified before its implementation; this exemption is removed when its cases land
+SQN-4.9a deferred to 1.9.0 (#1123): specified before its implementation; this exemption is removed when its cases land

@@ -1696,46 +1696,48 @@ Find a rule ID or a section here, then open only that file at that line.
 | [stages/sql-nesting.md](stages/sql-nesting.md#L48) | 48 | rule | SQN-2.6 |
 | [stages/sql-nesting.md](stages/sql-nesting.md#L49) | 49 | rule | SQN-2.7 |
 | [stages/sql-nesting.md](stages/sql-nesting.md#L50) | 50 | rule | SQN-2.8 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L52) | 52 | section | SQN-3 Binding, measures and nested relations |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L56) | 56 | rule | SQN-3.1 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L57) | 57 | rule | SQN-3.2 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L58) | 58 | rule | SQN-3.3 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L59) | 59 | rule | SQN-3.4 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L60) | 60 | rule | SQN-3.5 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L61) | 61 | rule | SQN-3.6 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L62) | 62 | rule | SQN-3.7 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L63) | 63 | rule | SQN-3.8 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L64) | 64 | rule | SQN-3.9 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L66) | 66 | section | SQN-4 Blocks, aggregates and planning |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L70) | 70 | rule | SQN-4.1 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L71) | 71 | rule | SQN-4.2 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L72) | 72 | rule | SQN-4.3 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L73) | 73 | rule | SQN-4.4 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L74) | 74 | rule | SQN-4.5 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L75) | 75 | rule | SQN-4.6 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L76) | 76 | rule | SQN-4.7 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L77) | 77 | rule | SQN-4.8 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L78) | 78 | rule | SQN-4.9 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L79) | 79 | rule | SQN-4.10 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L81) | 81 | section | SQN-5 Set operators and DISTINCT |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L85) | 85 | rule | SQN-5.1 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L86) | 86 | rule | SQN-5.2 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L87) | 87 | rule | SQN-5.3 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L88) | 88 | rule | SQN-5.4 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L89) | 89 | rule | SQN-5.5 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L91) | 91 | section | SQN-6 Window functions |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L95) | 95 | rule | SQN-6.1 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L96) | 96 | rule | SQN-6.2 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L97) | 97 | rule | SQN-6.3 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L98) | 98 | rule | SQN-6.4 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L99) | 99 | rule | SQN-6.5 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L100) | 100 | rule | SQN-6.6 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L102) | 102 | section | SQN-7 Optimization, generation and outputs |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L106) | 106 | rule | SQN-7.1 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L107) | 107 | rule | SQN-7.2 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L108) | 108 | rule | SQN-7.3 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L109) | 109 | rule | SQN-7.4 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L110) | 110 | rule | SQN-7.5 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L111) | 111 | rule | SQN-7.6 |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L113) | 113 | section | SQN-8 Conformance cases |
-| [stages/sql-nesting.md](stages/sql-nesting.md#L184) | 184 | section | SQN-9 Diagnostics |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L51) | 51 | rule | SQN-2.9 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L53) | 53 | section | SQN-3 Binding, measures and nested relations |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L57) | 57 | rule | SQN-3.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L58) | 58 | rule | SQN-3.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L59) | 59 | rule | SQN-3.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L60) | 60 | rule | SQN-3.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L61) | 61 | rule | SQN-3.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L62) | 62 | rule | SQN-3.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L63) | 63 | rule | SQN-3.7 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L64) | 64 | rule | SQN-3.8 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L65) | 65 | rule | SQN-3.9 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L67) | 67 | section | SQN-4 Blocks, aggregates and planning |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L71) | 71 | rule | SQN-4.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L72) | 72 | rule | SQN-4.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L73) | 73 | rule | SQN-4.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L74) | 74 | rule | SQN-4.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L75) | 75 | rule | SQN-4.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L76) | 76 | rule | SQN-4.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L77) | 77 | rule | SQN-4.7 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L78) | 78 | rule | SQN-4.8 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L79) | 79 | rule | SQN-4.9 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L80) | 80 | rule | SQN-4.9a |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L81) | 81 | rule | SQN-4.10 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L83) | 83 | section | SQN-5 Set operators and DISTINCT |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L87) | 87 | rule | SQN-5.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L88) | 88 | rule | SQN-5.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L89) | 89 | rule | SQN-5.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L90) | 90 | rule | SQN-5.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L91) | 91 | rule | SQN-5.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L93) | 93 | section | SQN-6 Window functions |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L97) | 97 | rule | SQN-6.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L98) | 98 | rule | SQN-6.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L99) | 99 | rule | SQN-6.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L100) | 100 | rule | SQN-6.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L101) | 101 | rule | SQN-6.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L102) | 102 | rule | SQN-6.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L104) | 104 | section | SQN-7 Optimization, generation and outputs |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L108) | 108 | rule | SQN-7.1 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L109) | 109 | rule | SQN-7.2 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L110) | 110 | rule | SQN-7.3 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L111) | 111 | rule | SQN-7.4 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L112) | 112 | rule | SQN-7.5 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L113) | 113 | rule | SQN-7.6 |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L115) | 115 | section | SQN-8 Conformance cases |
+| [stages/sql-nesting.md](stages/sql-nesting.md#L186) | 186 | section | SQN-9 Diagnostics |
