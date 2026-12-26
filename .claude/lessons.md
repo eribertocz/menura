@@ -59,3 +59,4 @@ The recipe (WF-11.3). Each line is one rule. Add to it at every hand-over; never
 - Give the tag link only after every check on the tag commit has passed, macOS included, prefilled with tag, target and title, together with the release notes of 7.1 rule 10 (added, changed, fixed, deprecated, contract versions produced and accepted).
 - Read Apache Ossie through the public git proxy (`git clone https://github.com/apache/ossie`); its GitHub API is not available here.
 - Only squash merging is enabled; the changelog script reads the squash subjects.
+- Before every tag, check the last run of every scheduled workflow (generated-inputs, mutants-full, dependency-watch, ruleset-watch, ossie-watch), open watch issues and the compatibility capture of the previous version (7.2a rule 12). 1.6.0 and 1.7.0 needed patches because only pull request CI was checked; 1.8.0 found two defects, a stale Apache Ossie commit and a missing capture this way before the tag.
