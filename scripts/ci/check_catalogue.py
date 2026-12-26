@@ -19,9 +19,10 @@ on pull requests when `pull_request` is one of its triggers.
 Declaration lines (CS-2.6c, CI-3.4). The first line inside the mapping of each job is its
 declaration line, `# enforces: <ID>, <ID>, …`: the rule IDs and ranges of the `Enforces` column of
 its row, in the order and spelling of the row. A job of a pull request workflow is compared with
-its row of CI-1; a job of another workflow with the row of its workflow in CI-2, whose table has no
-`Enforces` column, so that the job declares no rule ID (`# enforces:`). Words of the column that
-are no rule ID or range (`Contracts chapter`) are not declared. From the gate of CS-2.6h, the
+its row of CI-1; each job of another workflow with the row of its workflow in CI-2, whose
+`Enforces` column is read like the one of CI-1 (a table without that column declares no rule ID,
+`# enforces:`). Words of the column that are no rule ID or range (`Contracts chapter`) are not
+declared. From the gate of CS-2.6h, the
 existence of `spec/review-only.txt`, a missing or different declaration line fails the check;
 before it, each difference is reported as a warning and never fails.
 
@@ -120,7 +121,7 @@ def pending_checks(specification_text):
 
 def table_enforces(specification_text, section):
     """The rule items of the `Enforces` column of each row of the table of `section`, by check
-    name; every row maps to `()` when the table has no such column (CI-2)."""
+    name; every row maps to `()` when the table has no such column."""
     enforces = {}
     column = None
     current = None

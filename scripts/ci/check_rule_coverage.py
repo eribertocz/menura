@@ -32,7 +32,10 @@ Gate of the 1.8.0 coverage rules (CS-2.6h). Once `spec/review-only.txt` exists:
   rule ID), `maintainer` or `specification-session` (CS-2.6c). A process rule listed in
   `spec/coverage-exempt.txt` fails, and is not covered by that line;
 - each line of `spec/coverage-exempt.txt` is written `<rule ID> "<clause>" <reason>`, and fails when
-  the clause is not found, word for word, in the text of the rule in its file (CS-2.6f).
+  the clause is not found, word for word, in the text of the rule in its file; or, for a rule
+  specified before its implementation, `<rule ID> deferred to <version> (#<issue>): <reason>`, and
+  fails when its version is not later, by SemVer precedence, than the `version` of
+  `[workspace.package]` in `Cargo.toml` (CS-2.6f).
 
 Before the file exists, the rules above it apply unchanged, and the findings of CS-2.6c and CS-2.6f
 are reported, never failing. Both ways, the number of process rules covered by CI and by review,
@@ -44,6 +47,7 @@ Requires PyYAML.
 import pathlib
 import re
 import sys
+import tomllib
 
 import yaml
 
@@ -77,6 +81,14 @@ REVIEW_CHECKERS = ("review-pr", "maintainer", "specification-session")
 REVIEW_SKILL_CHECKER = "review-pr"
 # CS-2.6f: `<rule ID> "<clause>" <reason>`.
 EXEMPTION_LINE = re.compile(r'^(\S+)\s+"([^"]+)"\s+(\S.*)$')
+# CS-2.6f: the line of a rule specified before its implementation, and the version it names.
+DEFERRAL_LINE = re.compile(r"^(\S+) deferred to (\S+) \(#\d+\): \S.*$")
+VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$")
+FORM_PROBLEM = (
+    'the line is not written <rule ID> "<clause>" <reason> '
+    "or <rule ID> deferred to <version> (#<issue>): <reason>"
+)
+CARGO_MANIFEST = "Cargo.toml"
 INDEX_LINE = re.compile(r"^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|\s*(\d+)\s*\|\s*rule\s*\|\s*([^|\s]+)\s*\|\s*$")
 DECLARED_RANGE = re.compile(r"^([A-Z]{1,4})(\d+)([a-z]?)–(?:\1)?(\d+)([a-z]?)$")
 INDEX_RULE = re.compile(r"^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|[^|]*\|\s*rule\s*\|\s*([^|\s]+)\s*\|\s*$")
@@ -446,21 +458,63 @@ def review_covered(entries, problems):
     return {(rule, checker) for rule, checker, _ in entries if rule not in failing}
 
 
-def exemption_problems(exempt_text, places, file_texts):
-    """`(rule, problem)` of each line of `spec/coverage-exempt.txt` not written `<rule ID>
-    "<clause>" <reason>`, or whose clause is not found word for word in the text of its rule
-    (CS-2.6f). A rule the index does not place is left to `invalid_exemptions`."""
+def exemption_problems(exempt_text, places, file_texts, workspace=None):
+    """`(rule, problem)` of each line of `spec/coverage-exempt.txt` written neither `<rule ID>
+    "<clause>" <reason>` nor `<rule ID> deferred to <version> (#<issue>): <reason>`, whose clause is
+    not found word for word in the text of its rule, or whose deferral names a version not later
+    than `workspace`, the version of the workspace (CS-2.6f). A rule the index does not place is
+    left to `invalid_exemptions`."""
     problems = []
     for line in exempt_text.splitlines():
         fields = line.split(maxsplit=1)
         if not fields or fields[0].startswith("#"):
             continue
+        deferral = DEFERRAL_LINE.match(line.strip())
         match = EXEMPTION_LINE.match(line.strip())
-        if not match:
-            problems.append((fields[0], 'the line is not written <rule ID> "<clause>" <reason>'))
+        if deferral and VERSION.match(deferral.group(2)):
+            problems += deferral_problems(deferral.group(1), deferral.group(2), workspace)
+        elif not match or deferral:
+            problems.append((fields[0], FORM_PROBLEM))
         elif match.group(1) in places and not clause_found(match.group(2), match.group(1), places, file_texts):
             problems.append((match.group(1), f'the clause "{match.group(2)}" is not in the text of the rule'))
     return problems
+
+
+def deferral_problems(rule, version, workspace):
+    """The problem of a deferral of `rule` to `version` when the workspace is at `workspace`:
+    none when `version` is later (CS-2.6f)."""
+    if workspace is None or not VERSION.match(workspace):
+        return [(rule, f"deferred, but the version of the workspace {CARGO_MANIFEST} cannot be read")]
+    if later_version(version, workspace):
+        return []
+    return [(rule, f"deferred to {version}, which is not later than the workspace version {workspace}")]
+
+
+def later_version(version, other):
+    """Whether SemVer `version` has a higher precedence than `other` (SemVer 2.0.0, item 11)."""
+    return precedence(version) > precedence(other)
+
+
+def precedence(version):
+    """A sort key of a SemVer version: its numbers, then a release above any of its pre-releases,
+    then the pre-release identifiers, numeric ones below alphanumeric ones."""
+    major, minor, patch, pre_release = VERSION.match(version).groups()
+    if pre_release is None:
+        return (int(major), int(minor), int(patch), 1, ())
+    identifiers = tuple(
+        (0, int(part), "") if part.isdigit() else (1, 0, part) for part in pre_release.split(".")
+    )
+    return (int(major), int(minor), int(patch), 0, identifiers)
+
+
+def workspace_version(manifest_text):
+    """The `version` of `[workspace.package]` of a `Cargo.toml` text, or None when it has none or
+    is not valid TOML."""
+    try:
+        version = tomllib.loads(manifest_text).get("workspace", {}).get("package", {}).get("version")
+    except tomllib.TOMLDecodeError:
+        return None
+    return version if isinstance(version, str) else None
 
 
 def clause_found(clause, rule, places, file_texts):
@@ -514,9 +568,11 @@ def declared_coverage(root, rules, classes, exempt_text, review_text):
     forbidden = exempt_process_rules(exempt, classes)
     problems += [("CS-2.6c", rule, "a process rule is listed in spec/coverage-exempt.txt") for rule in forbidden]
     index_text = (root / "spec" / "INDEX.md").read_text(encoding="utf-8")
+    manifest = root / CARGO_MANIFEST
+    workspace = workspace_version(manifest.read_text(encoding="utf-8")) if manifest.is_file() else None
     problems += [
         ("CS-2.6f", rule, problem)
-        for rule, problem in exemption_problems(exempt_text, index_lines(index_text), file_reader(root))
+        for rule, problem in exemption_problems(exempt_text, index_lines(index_text), file_reader(root), workspace)
     ]
     process_rules = {rule for rule in defined if classify(rule, classes) == "process"}
     citations = ci | {rule for rule, _ in review}

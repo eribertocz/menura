@@ -510,8 +510,8 @@ class ExemptionClauseTest(unittest.TestCase):
         self.assertEqual(
             self.problems('E3-1 a definition\nT2 "The report"\n'),
             [
-                ("E3-1", 'the line is not written <rule ID> "<clause>" <reason>'),
-                ("T2", 'the line is not written <rule ID> "<clause>" <reason>'),
+                ("E3-1", check_rule_coverage.FORM_PROBLEM),
+                ("T2", check_rule_coverage.FORM_PROBLEM),
             ],
         )
 
@@ -520,6 +520,94 @@ class ExemptionClauseTest(unittest.TestCase):
         status, output = run_check(**{"spec__review-only_dot_txt": REVIEW_ONLY, "spec__coverage-exempt_dot_txt": exempt})
         self.assertEqual(status, 1)
         self.assertIn('::error title=rule-coverage::CS-2.6f: E3-1: the clause "no such words"', output)
+
+
+CARGO_TOML = '[workspace]\nmembers = ["crates/*"]\n\n[workspace.package]\nversion = "1.7.0"\nedition = "2021"\n'
+
+
+class DeferralLineTest(unittest.TestCase):
+    """CS-2.6f: a rule specified before its implementation is deferred to a later version."""
+
+    PLACES = ExemptionClauseTest.PLACES
+
+    def problems(self, text, version="1.7.0"):
+        return check_rule_coverage.exemption_problems(text, self.PLACES, lambda path: FIXTURE_RULES, version)
+
+    def test_cs_2_6f_reads_the_workspace_version(self):
+        self.assertEqual(check_rule_coverage.workspace_version(CARGO_TOML), "1.7.0")
+        self.assertIsNone(check_rule_coverage.workspace_version('[package]\nversion = "1.0.0"\n'))
+        self.assertIsNone(check_rule_coverage.workspace_version("not = [toml"))
+
+    def test_cs_2_6f_versions_compare_by_semver_precedence(self):
+        later = check_rule_coverage.later_version
+        self.assertTrue(later("1.8.0", "1.7.0"))
+        self.assertTrue(later("1.10.0", "1.9.0"))
+        self.assertTrue(later("1.8.0", "1.8.0-rc.1"))
+        self.assertTrue(later("1.8.0-rc.2", "1.8.0-rc.1"))
+        self.assertFalse(later("1.7.0", "1.7.0"))
+        self.assertFalse(later("1.8.0-rc.1", "1.8.0"))
+        self.assertFalse(later("1.6.9", "1.7.0"))
+
+    def test_cs_2_6f_a_deferral_to_a_later_version_passes(self):
+        self.assertEqual(self.problems("E3-1 deferred to 1.8.0 (#994): specified before its implementation\n"), [])
+        self.assertEqual(self.problems("T2 deferred to 1.8.0-rc.1 (#12): not yet\n"), [])
+
+    def test_cs_2_6f_a_deferral_to_a_version_not_later_than_the_workspace_fails(self):
+        for deferred in ("1.7.0", "1.6.0", "1.7.0-rc.1"):
+            with self.subTest(deferred=deferred):
+                self.assertEqual(
+                    self.problems(f"E3-1 deferred to {deferred} (#994): specified before its implementation\n"),
+                    [("E3-1", f"deferred to {deferred}, which is not later than the workspace version 1.7.0")],
+                )
+
+    def test_cs_2_6f_a_deferral_without_a_readable_workspace_version_fails(self):
+        self.assertEqual(
+            self.problems("E3-1 deferred to 1.8.0 (#994): later\n", version=None),
+            [("E3-1", "deferred, but the version of the workspace Cargo.toml cannot be read")],
+        )
+
+    def test_cs_2_6f_a_deferral_line_not_in_its_form_fails(self):
+        for line in (
+            "E3-1 deferred to 1.8 (#994): no patch number",
+            "E3-1 deferred to 1.8.0: no issue",
+            "E3-1 deferred to 1.8.0 (#994)",
+            "E3-1 deferred to 1.8.0 (994): no hash",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(
+                    self.problems(line + "\n"),
+                    [("E3-1", check_rule_coverage.FORM_PROBLEM)],
+                )
+
+    def test_cs_2_6f_a_tagged_deferral_is_reported_before_the_gate(self):
+        exempt = "E3-1 deferred to 1.7.0 (#994): specified before its implementation\n"
+        status, output = run_check(**{"spec__coverage-exempt_dot_txt": exempt, "Cargo_dot_toml": CARGO_TOML})
+        self.assertEqual(status, 0, output)
+        self.assertIn(
+            "report (CS-2.6h, until spec/review-only.txt exists): E3-1: deferred to 1.7.0, which is not later "
+            "than the workspace version 1.7.0 (CS-2.6f)",
+            output,
+        )
+        self.assertNotIn("::error", output)
+
+    def test_cs_2_6f_gated_tagged_deferral_fails(self):
+        exempt = "E3-1 deferred to 1.7.0 (#994): specified before its implementation\n"
+        status, output = run_check(
+            **{"spec__coverage-exempt_dot_txt": exempt, "Cargo_dot_toml": CARGO_TOML, "spec__review-only_dot_txt": REVIEW_ONLY}
+        )
+        self.assertEqual(status, 1)
+        self.assertIn(
+            "::error title=rule-coverage::CS-2.6f: E3-1: deferred to 1.7.0, which is not later than the workspace "
+            "version 1.7.0",
+            output,
+        )
+
+    def test_cs_2_6f_gated_deferral_to_a_later_version_passes(self):
+        exempt = "E3-1 deferred to 1.8.0 (#994): specified before its implementation\n"
+        status, output = run_check(
+            **{"spec__coverage-exempt_dot_txt": exempt, "Cargo_dot_toml": CARGO_TOML, "spec__review-only_dot_txt": REVIEW_ONLY}
+        )
+        self.assertEqual(status, 0, output)
 
 
 class GateTest(unittest.TestCase):
@@ -532,7 +620,7 @@ class GateTest(unittest.TestCase):
         prefix = "report (CS-2.6h, until spec/review-only.txt exists): "
         self.assertIn(prefix + "WF-1: process rule without a declared CI check or a line of spec/review-only.txt (CS-2.6c)", output)
         self.assertIn(prefix + "T2: a process rule is listed in spec/coverage-exempt.txt (CS-2.6c)", output)
-        self.assertIn(prefix + 'E3-1: the line is not written <rule ID> "<clause>" <reason> (CS-2.6f)', output)
+        self.assertIn(prefix + f"E3-1: {check_rule_coverage.FORM_PROBLEM} (CS-2.6f)", output)
         self.assertIn("CS-2.6c: 1 process rules covered by CI, 0 by review", output)
         self.assertNotIn("::error", output)
 
