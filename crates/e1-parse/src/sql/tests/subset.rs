@@ -28,7 +28,7 @@ fn e1_4_parses_the_subset_into_the_query_tree() {
     assert!(matches!(
         columns[2],
         OutputColumn::Metric(metric) if metric.kind == QueryMetricKind::Reference(
-            QueryReference::new(vec![regular("s"), regular("total_amount")]).unwrap_or_else(|| unreachable!())
+            QueryReference::new(vec![regular("s"), regular("total_amount")]).unwrap_or_else(|| panic!("unexpected shape"))
         )
     ));
     assert_eq!(tree.filters().len(), 1);
@@ -241,7 +241,9 @@ fn e1_4_reads_the_from_relation_with_or_without_as() {
         ("SELECT AGG(m) AS m FROM slice.\"Sales\"", None),
     ] {
         let tree = tree(sql);
-        let relation = tree.relation().unwrap_or_else(|| unreachable!());
+        let relation = tree
+            .relation()
+            .unwrap_or_else(|| panic!("unexpected shape"));
         assert_eq!(relation.model.text(), "slice");
         assert_eq!(relation.dataset.text(), "Sales");
         assert!(relation.dataset.is_delimited());

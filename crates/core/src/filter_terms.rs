@@ -62,7 +62,7 @@ pub(crate) fn filter_terms(
         query,
         bindings,
         filter_comparisons,
-        filter_comparisons + range_terms.len(),
+        filter_comparisons.saturating_add(range_terms.len()),
     );
     let mut next = recorded.iter();
     let mut terms = Vec::new();

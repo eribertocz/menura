@@ -4,6 +4,13 @@
 //! second of two equal exposed names (SQJ-2.3) is reported where a reader going from left to
 //! right meets it (SQJ-2.8).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use menura_representations::query_tree::{JoinSides, QueryRelation, QueryUsing, RelationJoinKind};

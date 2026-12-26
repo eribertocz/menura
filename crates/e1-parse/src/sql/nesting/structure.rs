@@ -2,6 +2,13 @@
 //! queries of each query, found from the tokens alone. The statement-level constructs of SQN-1.1,
 //! SQN-2.1, SQN-2.3 and SQN-2.5 are reported here, in text order (SQN-2.8 step 1).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use menura_model::expression::Identifier;

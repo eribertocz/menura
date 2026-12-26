@@ -24,7 +24,7 @@ fn part_texts(text: &str) -> Vec<&str> {
             inside_quotes = !inside_quotes;
         } else if character == '.' && !inside_quotes {
             parts.push(&text[start..offset]);
-            start = offset + 1;
+            start = offset.saturating_add(1);
         }
     }
     parts.push(&text[start..]);

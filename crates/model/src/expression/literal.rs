@@ -89,7 +89,7 @@ impl DecimalLiteral {
     /// ```
     #[must_use]
     pub fn new(integer_digits: &str, fraction_digits: &str) -> Option<Self> {
-        let length = integer_digits.len() + fraction_digits.len();
+        let length = integer_digits.len().saturating_add(fraction_digits.len());
         let valid = length > 0
             && length <= MAXIMUM_EXACT_DIGITS
             && all_digits(integer_digits)
@@ -115,7 +115,9 @@ impl DecimalLiteral {
     /// Every digit written, 1 to 38.
     #[must_use]
     pub fn precision(&self) -> usize {
-        self.integer_digits.len() + self.fraction_digits.len()
+        self.integer_digits
+            .len()
+            .saturating_add(self.fraction_digits.len())
     }
 
     /// The digits after the point.

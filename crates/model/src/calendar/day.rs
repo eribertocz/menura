@@ -92,6 +92,11 @@ impl Day {
 
     /// The day of the week, from 0 for Monday to 6 for Sunday (ISO).
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a Day holds a number from FIRST to LAST, about 2.2e9 days either side of \
+                  1970-01-01, so a shift by a week or less cannot overflow an i64"
+    )]
     pub fn weekday(self) -> u8 {
         // 1970-01-01 is a Thursday, day 3.
         let weekday = (self.0 + 3).rem_euclid(7);
@@ -100,6 +105,11 @@ impl Day {
 
     /// The Monday of the ISO week of this day.
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a Day holds a number from FIRST to LAST, about 2.2e9 days either side of \
+                  1970-01-01, so a shift by a week or less cannot overflow an i64"
+    )]
     pub fn monday(self) -> Self {
         // The first day of the range is a Monday, so this Monday is within it.
         Self(self.0 - i64::from(self.weekday()))
@@ -107,6 +117,11 @@ impl Day {
 
     /// The Sunday of the ISO week of this day.
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a Day holds a number from FIRST to LAST, about 2.2e9 days either side of \
+                  1970-01-01, so a shift by a week or less cannot overflow an i64"
+    )]
     pub fn sunday(self) -> Self {
         // The last day of the range is a Sunday, so this Sunday is within it.
         Self(self.0 - i64::from(self.weekday()) + 6)
@@ -115,6 +130,11 @@ impl Day {
     /// The ISO week-numbering year and the ISO week (1–53) of this day. A week belongs to the
     /// year of its Thursday; week 1 is the week that contains 4 January.
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a Day holds a number from FIRST to LAST, about 2.2e9 days either side of \
+                  1970-01-01, so a shift by a week or less cannot overflow an i64"
+    )]
     pub fn iso_week(self) -> (i64, u8) {
         let thursday = self.0 - i64::from(self.weekday()) + 3;
         let (year, _, _) = civil_of_number(thursday);
@@ -132,6 +152,11 @@ impl From<i32> for Day {
 }
 
 /// The number of days from 1970-01-01 to `year-month-day`, for a month 1–12 and a day of it.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "every caller passes a year from FIRST_YEAR to LAST_YEAR (about 6e6), so no product \
+              or sum of the civil-from-days algorithm comes near the range of an i64"
+)]
 const fn number_of_civil(year: i64, month: i64, day: i64) -> i64 {
     let year = if month <= 2 { year - 1 } else { year };
     let era = year.div_euclid(400);
@@ -143,6 +168,11 @@ const fn number_of_civil(year: i64, month: i64, day: i64) -> i64 {
 }
 
 /// The year, month and day of the day `number` days after 1970-01-01.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "the number is that of a Day, from FIRST to LAST (about 2.2e9), so no product or sum \
+              of the days-from-civil algorithm comes near the range of an i64"
+)]
 fn civil_of_number(number: i64) -> (i64, u8, u8) {
     let shifted = number + 719_468;
     let era = shifted.div_euclid(146_097);

@@ -1,6 +1,13 @@
 //! The clauses of a SQL statement, found at parenthesis depth 0, and the statement-level
 //! constructs outside the version 1 subset (E1-4 "Statement").
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use super::lexer::Token;
@@ -87,7 +94,7 @@ pub(super) fn scan(sql: &str, tokens: &[Token], end: usize) -> Scan {
     let mut failures = Vec::new();
     for (index, &(keyword, body_start)) in starts.iter().enumerate() {
         let body_end = starts.get(index + 1).map_or(stop, |&(next, next_start)| {
-            next_start - keyword_length(next)
+            next_start.saturating_sub(keyword_length(next))
         });
         if body_start >= body_end {
             failures.push(unparsable(

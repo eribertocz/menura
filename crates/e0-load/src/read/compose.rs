@@ -149,7 +149,7 @@ impl Composer {
     }
 
     fn start_document(&mut self, span: &Span) -> Result<(), ReadError> {
-        self.documents += 1;
+        self.documents = self.documents.saturating_add(1);
         if self.documents > 1 {
             return Err(ReadError::new(
                 ReadErrorCode::SeveralDocuments,
@@ -233,7 +233,7 @@ fn empty_document() -> RawNode {
 fn location(marker: Marker) -> Location {
     Location {
         line: marker.line(),
-        column: marker.col() + 1,
+        column: marker.col().saturating_add(1),
     }
 }
 

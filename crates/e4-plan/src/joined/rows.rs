@@ -173,7 +173,7 @@ impl JoinedRows<'_> {
             } else {
                 let name = menura_representations::names::ColumnName::new(&format!(
                     "menura.dimension_{}",
-                    position + 1
+                    position.saturating_add(1)
                 ));
                 let reference = column_reference(name.as_str()).map_err(fail)?;
                 computed
@@ -282,7 +282,7 @@ impl JoinedRows<'_> {
                 &crate::slice::query_root(),
             )
         })?;
-        let relation = index + 1;
+        let relation = index.saturating_add(1);
         let prefix = self
             .columns
             .prefix(relation)

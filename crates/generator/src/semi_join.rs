@@ -248,5 +248,5 @@ fn column_type<'schema>(
 
 /// The name of the key column at `index`, from 0, of a grouped step.
 fn key_name(index: usize) -> String {
-    quote(&format!("menura.key_{}", index + 1))
+    quote(&format!("menura.key_{}", index.saturating_add(1)))
 }

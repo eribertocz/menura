@@ -12,7 +12,7 @@ use crate::vocabulary::{is_decimal_type, simple_cast_target};
 /// The value of `DATE 'YYYY-MM-DD'`, or `None` when the text is not a valid date.
 pub(super) fn date_value(text: &str) -> Option<DateValue> {
     let bytes = text.as_bytes();
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+    if bytes.len() != 10 || bytes.get(4) != Some(&b'-') || bytes.get(7) != Some(&b'-') {
         return None;
     }
     DateValue::new(
@@ -28,8 +28,8 @@ pub(super) fn time_value(text: &str) -> Option<TimeOfDay> {
     let (clock, fraction) = text.split_once('.').unwrap_or((text, ""));
     let bytes = clock.as_bytes();
     if bytes.len() != 8
-        || bytes[2] != b':'
-        || bytes[5] != b':'
+        || bytes.get(2) != Some(&b':')
+        || bytes.get(5) != Some(&b':')
         || (text.contains('.') && fraction.is_empty())
     {
         return None;
@@ -68,7 +68,7 @@ impl Parser<'_> {
             return Err(self.unexpected("a type"));
         };
         let start = self.next_span();
-        self.position += 1;
+        self.advance(1);
         let target = if is_decimal_type(&word) {
             self.decimal_target()?
         } else {
@@ -117,7 +117,7 @@ impl Parser<'_> {
         else {
             return Err(self.unexpected("an integer"));
         };
-        self.position += 1;
+        self.advance(1);
         Ok(number.digits().parse().ok())
     }
 }

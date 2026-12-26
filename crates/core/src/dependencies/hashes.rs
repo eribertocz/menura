@@ -175,11 +175,13 @@ fn population(population: &Population) -> Value {
             });
             // The new keys join the tree only when they differ from their defaults, so the
             // hash of a population without them is unchanged (VAL-1.1, VAL-1.2).
-            if *valid_to_bound != ValidToBound::Inclusive {
-                validity["valid_to_bound"] = json!(valid_to_bound.as_str());
-            }
-            if let Some(open_end) = open_end {
-                validity["open_end"] = json!(open_end.con4_text());
+            if let Some(object) = validity.as_object_mut() {
+                if *valid_to_bound != ValidToBound::Inclusive {
+                    object.insert("valid_to_bound".to_owned(), json!(valid_to_bound.as_str()));
+                }
+                if let Some(open_end) = open_end {
+                    object.insert("open_end".to_owned(), json!(open_end.con4_text()));
+                }
             }
             validity
         }

@@ -12,7 +12,7 @@ struct Counts {
 impl Scanner {
     /// `*`, `+` or `?`, which repeat the last item.
     pub(super) fn repetition_operator(&mut self) -> Result<(), String> {
-        self.position += 1;
+        self.advance(1);
         self.repeat(1)
     }
 
@@ -20,12 +20,12 @@ impl Scanner {
     /// it.
     pub(super) fn counted_repetition(&mut self) -> Result<(), String> {
         let Some((counts, length)) = self.counts() else {
-            self.position += 1;
+            self.advance(1);
             self.push_item(1);
             self.after_repetition = false;
             return Ok(());
         };
-        self.position += length;
+        self.advance(length);
         let too_large = counts.minimum > MAXIMUM_REPEAT
             || counts
                 .maximum
@@ -43,7 +43,7 @@ impl Scanner {
     /// optional non-greedy `?`.
     fn repeat(&mut self, count: u32) -> Result<(), String> {
         if self.peek(0) == Some('?') {
-            self.position += 1;
+            self.advance(1);
         }
         if self.after_repetition {
             return Err("RE2 does not accept two repetition operators in a row".to_owned());
@@ -72,7 +72,7 @@ impl Scanner {
         let mut offset = 1;
         let minimum = self.integer(&mut offset)?;
         let maximum = if self.peek(offset) == Some(',') {
-            offset += 1;
+            offset = offset.saturating_add(1);
             if self.peek(offset) == Some('}') {
                 None
             } else {
@@ -81,7 +81,8 @@ impl Scanner {
         } else {
             Some(minimum)
         };
-        (self.peek(offset) == Some('}')).then_some((Counts { minimum, maximum }, offset + 1))
+        (self.peek(offset) == Some('}'))
+            .then_some((Counts { minimum, maximum }, offset.saturating_add(1)))
     }
 
     /// The decimal integer at `offset`, which moves past it; `None`, as in RE2, when there is
@@ -90,7 +91,7 @@ impl Scanner {
         let first = self.peek(*offset)?.to_digit(10)?;
         if first == 0
             && self
-                .peek(*offset + 1)
+                .peek(offset.saturating_add(1))
                 .is_some_and(|next| next.is_ascii_digit())
         {
             return None;
@@ -100,8 +101,8 @@ impl Scanner {
             if value >= 100_000_000 {
                 return None;
             }
-            value = value * 10 + digit;
-            *offset += 1;
+            value = value.checked_mul(10)?.checked_add(digit)?;
+            *offset = offset.saturating_add(1);
         }
         Some(value)
     }

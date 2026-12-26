@@ -131,7 +131,10 @@ impl<'input> StepWriter<'input> {
 
     /// Adds the step `body` of `kind` and returns its quoted name.
     pub(crate) fn push_step(&mut self, kind: &str, body: SelectBody) -> String {
-        let name = quote(&format!("menura_{}_{kind}", self.steps.len() + 1));
+        let name = quote(&format!(
+            "menura_{}_{kind}",
+            self.steps.len().saturating_add(1)
+        ));
         self.steps.push((name.clone(), body));
         name
     }

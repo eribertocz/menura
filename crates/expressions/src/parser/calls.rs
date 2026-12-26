@@ -128,7 +128,7 @@ impl Parser<'_> {
         let Some((function, arity)) = scalar_function(word) else {
             return Ok(None);
         };
-        self.position += 2;
+        self.advance(2);
         let (arguments, depth) = self.plain_arguments()?;
         self.locate_pattern(function, &arguments);
         let call = function_call(function, arity, arguments, start.to(self.previous_span()))?;
@@ -148,12 +148,12 @@ impl Parser<'_> {
     /// zero or more expressions.
     pub(super) fn call_arguments(&mut self) -> Parsed<CallArguments> {
         if self.symbol_at(0, Symbol::Star) && self.symbol_at(1, Symbol::RightParenthesis) {
-            self.position += 2;
+            self.advance(2);
             return Ok(CallArguments::star());
         }
         let distinct = self.keyword_at(0, "DISTINCT").then(|| self.next_span());
         if distinct.is_some() {
-            self.position += 1;
+            self.advance(1);
         }
         let (arguments, depth) =
             if distinct.is_none() && self.symbol_at(0, Symbol::RightParenthesis) {
@@ -211,7 +211,7 @@ impl Parser<'_> {
 
     /// `AGG(metric)`.
     fn metric_aggregate(&mut self) -> Parsed<Box<Expression>> {
-        self.position += 2;
+        self.advance(2);
         let reference = self.part(Self::reference)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
         Ok(Box::new(Expression::MetricAggregate(reference)))
@@ -219,13 +219,13 @@ impl Parser<'_> {
 
     /// `USER_ATTRIBUTE('name')`: the argument must be a text literal.
     fn user_attribute(&mut self) -> Parsed<Box<Expression>> {
-        self.position += 2;
+        self.advance(2);
         let Some(TokenKind::Text(name)) = self.peek_kind_at(0).cloned() else {
             return Err(self.error_here(ExpressionErrorKind::UnsupportedConstruct(
                 "USER_ATTRIBUTE with an argument that is not a text literal",
             )));
         };
-        self.position += 1;
+        self.advance(1);
         self.expect_symbol(Symbol::RightParenthesis)?;
         Ok(Box::new(Expression::UserAttribute(name)))
     }
@@ -239,7 +239,7 @@ impl Parser<'_> {
     /// rejects comes first: `OVER` exempts only itself, so that form stays `E0F-02`. Without
     /// `OVER` the call is `E0F-02`.
     fn unsupported_call(&mut self, start: Span) -> Parsed<Node> {
-        self.position += 1;
+        self.advance(1);
         let call = self.generic_call(start)?;
         if self.keyword_at(0, "OVER") {
             return match call.rejected_form {
@@ -287,7 +287,7 @@ impl Parser<'_> {
     pub(super) fn trailing_clauses(&mut self, call: &mut GenericCall) -> Parsed<()> {
         if self.keyword_at(0, "WITHIN") && self.keyword_at(1, "GROUP") {
             call.reject(UNSUPPORTED_WITHIN_GROUP, self.next_span());
-            self.position += 2;
+            self.advance(2);
             self.expect_symbol(Symbol::LeftParenthesis)?;
             let (items, depth) = self.sort_items()?;
             call.depth = call.depth.max(depth);
@@ -311,7 +311,7 @@ impl Parser<'_> {
         if !matches!(self.peek_kind_at(0), Some(TokenKind::Word(_))) {
             return Err(self.unexpected("a type"));
         }
-        self.position += 1;
+        self.advance(1);
         if self.eat_symbol(Symbol::LeftParenthesis) {
             self.expression_list()?;
             self.expect_symbol(Symbol::RightParenthesis)?;

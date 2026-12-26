@@ -29,8 +29,8 @@ fn write_value(
         OrderedJson::Array(items) => {
             text.push('[');
             for (index, item) in items.iter().enumerate() {
-                separate(text, index, depth + 1);
-                write_value(text, item, depth + 1)?;
+                separate(text, index, depth.saturating_add(1));
+                write_value(text, item, depth.saturating_add(1))?;
             }
             close(text, ']', depth);
         }
@@ -38,10 +38,10 @@ fn write_value(
         OrderedJson::Object(object) => {
             text.push('{');
             for (index, (name, member)) in object.members().iter().enumerate() {
-                separate(text, index, depth + 1);
+                separate(text, index, depth.saturating_add(1));
                 text.push_str(&serde_json::to_string(name)?);
                 text.push_str(": ");
-                write_value(text, member, depth + 1)?;
+                write_value(text, member, depth.saturating_add(1))?;
             }
             close(text, '}', depth);
         }
@@ -66,7 +66,7 @@ fn close(text: &mut String, bracket: char, depth: usize) {
 
 fn newline(text: &mut String, depth: usize) {
     text.push('\n');
-    let _ = write!(text, "{:width$}", "", width = depth * 2);
+    let _ = write!(text, "{:width$}", "", width = depth.saturating_mul(2));
 }
 
 #[cfg(test)]

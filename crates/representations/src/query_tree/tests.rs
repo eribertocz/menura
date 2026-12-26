@@ -153,7 +153,7 @@ fn e1_5_the_wide_table_form_has_no_relation() {
 }
 
 fn identifier(text: &str) -> Identifier {
-    Identifier::regular(text).unwrap_or_else(|| unreachable!("a regular identifier"))
+    Identifier::regular(text).unwrap_or_else(|| panic!("a regular identifier"))
 }
 
 #[test]

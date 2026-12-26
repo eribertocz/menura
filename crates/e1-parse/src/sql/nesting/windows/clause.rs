@@ -1,6 +1,13 @@
 //! The window clause of a window function, inside the parentheses of `OVER`: its
 //! `PARTITION BY`, its `ORDER BY` and its frame (SQN-6.3, SQN-6.4).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use menura_contracts::types::query::{Direction, NullsOrder};

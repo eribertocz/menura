@@ -186,7 +186,7 @@ impl Preparer<'_> {
     ) -> Result<(Prepared, VirtualKind), BindError> {
         let relation = match position {
             0 => &block.relation,
-            _ => match block.joins.get(position - 1) {
+            _ => match block.joins.get(position.saturating_sub(1)) {
                 Some(join) => &join.relation,
                 None => &block.relation,
             },
@@ -249,7 +249,7 @@ impl Preparer<'_> {
 
     /// A name for a new virtual dataset.
     fn virtual_name(&mut self) -> NormalizedName {
-        self.next += 1;
+        self.next = self.next.saturating_add(1);
         NormalizedName::new(&format!("{VIRTUAL_PREFIX}{}", self.next))
     }
 

@@ -19,17 +19,10 @@ pub(super) fn check(schema: &CatalogSchemaDocument) -> Result<(), RuleViolation>
 
 /// CAT-8.1: `source` is unique within the document.
 fn unique_sources(schema: &CatalogSchemaDocument) -> Result<(), RuleViolation> {
-    let sources = schema
-        .relations
-        .iter()
-        .map(|relation| relation.source.as_str());
-    match first_repeated(sources) {
-        Some(index) => Err(RuleViolation::new(
+    match first_repeated(&schema.relations, |relation| relation.source.as_str()) {
+        Some((index, relation)) => Err(RuleViolation::new(
             format!("/relations/{index}/source"),
-            format!(
-                "relation `{}` is described more than once",
-                schema.relations[index].source
-            ),
+            format!("relation `{}` is described more than once", relation.source),
         )),
         None => Ok(()),
     }
@@ -38,16 +31,15 @@ fn unique_sources(schema: &CatalogSchemaDocument) -> Result<(), RuleViolation> {
 /// CAT-8.2: column names are unique within a relation after normalization as an unquoted
 /// identifier (E0D-1.1), so `amount` and `AMOUNT` are the same name.
 fn unique_column_names(index: usize, relation: &RelationSchema) -> Result<(), RuleViolation> {
-    let names = relation
-        .columns
-        .iter()
-        .map(|column| normalize_unquoted_identifier(&column.name));
-    match first_repeated(names) {
-        Some(column) => Err(RuleViolation::new(
-            format!("/relations/{index}/columns/{column}/name"),
+    let repeated = first_repeated(&relation.columns, |column| {
+        normalize_unquoted_identifier(&column.name)
+    });
+    match repeated {
+        Some((column_index, column)) => Err(RuleViolation::new(
+            format!("/relations/{index}/columns/{column_index}/name"),
             format!(
                 "column `{}` repeats a column name of relation `{}` after normalization",
-                relation.columns[column].name, relation.source
+                column.name, relation.source
             ),
         )),
         None => Ok(()),

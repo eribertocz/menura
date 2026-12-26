@@ -27,7 +27,7 @@ fn is_utc_rfc_3339(text: &str) -> bool {
             .get(range)
             .is_some_and(|part| part.iter().all(u8::is_ascii_digit))
     };
-    let fraction = text.get(19..text.len() - 1).unwrap_or("x");
+    let fraction = text.get(19..text.len().saturating_sub(1)).unwrap_or("x");
     bytes.len() >= 20
         && digits(0..4)
         && bytes[4] == b'-'

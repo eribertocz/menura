@@ -63,7 +63,7 @@ fn contract_tables(readme: &str) -> ContractTables<'_> {
         main: Vec::new(),
         planned: Vec::new(),
     };
-    let mut table_count = 0;
+    let mut table_count: usize = 0;
     let mut in_table = false;
     let mut under_planned_heading = false;
     for line in readme.lines() {
@@ -75,7 +75,7 @@ fn contract_tables(readme: &str) -> ContractTables<'_> {
         }
         let is_row = line.starts_with('|');
         if is_row && !in_table {
-            table_count += 1;
+            table_count = table_count.saturating_add(1);
         }
         in_table = is_row;
         if !is_row {

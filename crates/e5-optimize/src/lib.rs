@@ -156,7 +156,10 @@ fn optimized(plan: &PlanNode, context: &RewriteContext<'_>, summaries: bool) -> 
             let input = current.as_ref().unwrap_or(plan);
             let first = records.len();
             let output = rewrite(input, context, &mut records);
-            explanation.extend(explanation::rewrite_entries(&records[first..], input));
+            explanation.extend(explanation::rewrite_entries(
+                records.get(first..).unwrap_or_default(),
+                input,
+            ));
             output.or(current)
         });
     let plan = rewritten.unwrap_or_else(|| plan.clone());

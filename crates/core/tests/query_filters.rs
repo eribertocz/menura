@@ -12,14 +12,20 @@ use support::{error, plan};
 /// A query of contract 1.4.0 of `total_amount` by `orders.region`, with `members` added to its
 /// `query` member and `filters` as the data of its menura extension, when given.
 fn query_of(members: &Value, extension_filters: Option<&[&str]>) -> String {
-    let mut query = json!({"dimensions": ["orders.region"], "metrics": ["total_amount"]});
+    let mut query = serde_json::Map::new();
+    query.insert("dimensions".to_owned(), json!(["orders.region"]));
+    query.insert("metrics".to_owned(), json!(["total_amount"]));
     for (name, value) in members.as_object().into_iter().flatten() {
-        query[name] = value.clone();
+        query.insert(name.clone(), value.clone());
     }
     if let Some(filters) = extension_filters {
-        query["nonportable_extensions"] = json!([{"vendor_name": "MENURA",
-            "data": {"namespace": "menura", "version": 1, "filters": filters}}]);
+        query.insert(
+            "nonportable_extensions".to_owned(),
+            json!([{"vendor_name": "MENURA",
+                "data": {"namespace": "menura", "version": 1, "filters": filters}}]),
+        );
     }
+    let query = Value::Object(query);
     json!({"contract": "menura.query", "contract_version": "1.4.0", "time_zone": "UTC",
            "query": query})
     .to_string()

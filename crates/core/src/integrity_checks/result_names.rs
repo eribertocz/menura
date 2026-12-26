@@ -9,7 +9,7 @@ pub(super) fn added_column_name(name: &str, field_columns: &[String]) -> String 
         return name.to_owned();
     }
     // Among `field_columns.len() + 1` candidates at least one is free.
-    (1..=field_columns.len() + 1)
+    (1..=field_columns.len().saturating_add(1))
         .map(|suffix| format!("{name}_{suffix}"))
         .find(|candidate| !taken(candidate))
         .unwrap_or_else(|| name.to_owned())

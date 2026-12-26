@@ -181,7 +181,7 @@ impl Writer<'_, '_, '_> {
                 let half = format!(
                     "CAST('0.{}5' AS DECIMAL({width},{width}))",
                     "0".repeat(usize::from(digits)),
-                    width = digits + 1
+                    width = digits.saturating_add(1)
                 );
                 Ok(format!("round({value} - sign({value}) * {half}, {digits})"))
             }

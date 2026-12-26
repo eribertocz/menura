@@ -201,7 +201,7 @@ impl<'model> Layout<'model> {
                 taken.contains(&column) || column.starts_with(&source)
             })
         };
-        let mut text = format!("J{}.", self.instances.len() + 1);
+        let mut text = format!("J{}.", self.instances.len().saturating_add(1));
         while collides(&text) {
             text.push('.');
         }

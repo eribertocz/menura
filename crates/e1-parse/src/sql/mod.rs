@@ -285,7 +285,8 @@ fn checked_items(
                     Ok(menura_model::expression::Expression::Reference(_))
                 )
             {
-                item.alias = Identifier::delimited(&format!("menura.column_{}", position + 1));
+                item.alias =
+                    Identifier::delimited(&format!("menura.column_{}", position.saturating_add(1)));
             }
             let kind = item_kind(sql, &item, joined, Some(context.subqueries))?;
             let key = key(&item.expression);

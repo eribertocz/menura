@@ -250,7 +250,7 @@ fn measures_of(call: SweepCall, instructions: impl Fn(u64) -> u64) -> SweepMeasu
             } else if running == SweepCall::DimensionOnly {
                 1000
             } else {
-                1000 * factor
+                factor.saturating_mul(1000)
             };
             let measure = SweepMeasure {
                 instructions: cost,

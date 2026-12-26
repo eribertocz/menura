@@ -3,6 +3,13 @@
 //! pass each, before any other check of the nested queries and before any allocation
 //! proportional to the expanded query.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::collections::BTreeMap;
 use std::ops::Range;
 

@@ -60,7 +60,9 @@ impl Sources<'_> {
             }
             let mut absorbed = population;
             absorbed.columns.clear();
-            rows[0].absorb_reads(absorbed);
+            if let Some(first_rows) = rows.first_mut() {
+                first_rows.absorb_reads(absorbed);
+            }
             for other in rule.inputs().into_iter().skip(1) {
                 rows.push(self.node(other, None)?);
             }

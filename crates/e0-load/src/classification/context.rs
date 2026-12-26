@@ -60,6 +60,6 @@ impl Classifier<'_, '_> {
             nullable: typed.typed.nullable,
         };
         classification.metrics.push(classified);
-        Status::Classified(classification.metrics.len() - 1)
+        Status::Classified(classification.metrics.len().saturating_sub(1))
     }
 }

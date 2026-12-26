@@ -1,6 +1,13 @@
 //! The checks of each nested query the structure reader finds: where it stands (SQN-1.1,
 //! SQN-2.5), whether a derived table has an alias (SQN-2.3) and the shape of a scalar subquery.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use super::{AGGREGATES, Clause, NestedKind, RELATION_ENDS, StructureReader};

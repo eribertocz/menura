@@ -39,7 +39,7 @@ pub(crate) fn project(
             OutputColumn::Dimension(dimension) => {
                 let (expression, column) =
                     dimension_output(dimension, dimension_position, &aggregate, name)?;
-                dimension_position += 1;
+                dimension_position = dimension_position.saturating_add(1);
                 expressions.push(expression);
                 columns.push(column);
             }

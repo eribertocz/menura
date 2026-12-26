@@ -20,7 +20,7 @@ impl Scanner {
             'C' => Err("`\\C` matches one byte, not one character".to_owned()),
             'Q' | 'E' => Err("`\\Q…\\E` quoting is not read the same by every engine".to_owned()),
             'b' | 'B' | 'A' | 'z' | 'd' | 's' | 'w' | 'D' | 'S' | 'W' => {
-                self.position += 2;
+                self.advance(2);
                 self.push_item(1);
                 Ok(())
             }
@@ -39,19 +39,20 @@ impl Scanner {
 
     /// `\pN`, `\p{Name}` or `\p{^Name}`, or the same with `P`, at the next character, `\`.
     pub(super) fn unicode_class(&mut self) -> Result<(), String> {
-        self.position += 2;
+        self.advance(2);
         let name: String = match self.peek(0) {
             None => return Err("`\\p` has no class name".to_owned()),
             Some('{') => {
-                let rest = &self.characters[self.position + 1..];
+                let rest = self.rest_from(1);
                 let Some(length) = rest.iter().position(|character| *character == '}') else {
                     return Err("the class name of `\\p{` has no closing `}`".to_owned());
                 };
-                self.position += length + 2;
-                rest[..length].iter().collect()
+                let name = rest.iter().take(length).collect();
+                self.advance(length.saturating_add(2));
+                name
             }
             Some(letter) => {
-                self.position += 1;
+                self.advance(1);
                 letter.to_string()
             }
         };
@@ -72,7 +73,7 @@ impl Scanner {
         let Some(letter) = self.peek(1) else {
             return Err("the pattern ends with `\\`".to_owned());
         };
-        self.position += 2;
+        self.advance(2);
         match letter {
             '<' | '>' => Err(format!(
                 "`\\{letter}` is a word boundary in other engines and a literal `{letter}` in RE2"
@@ -93,6 +94,10 @@ impl Scanner {
     /// `\0` followed by up to two octal digits, or `\1` to `\7` followed by one or two:
     /// `first` is read, the rest is next. A lone `\1` to `\7` is a back reference, which RE2
     /// does not have.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "at most three octal digits are read, so the value is below 512"
+    )]
     fn octal_escape(&mut self, first: char) -> Result<u32, String> {
         let octal = |character: Option<char>| character.and_then(|next| next.to_digit(8));
         if first != '0' && octal(self.peek(0)).is_none() {
@@ -104,13 +109,18 @@ impl Scanner {
                 break;
             };
             value = value * 8 + digit;
-            self.position += 1;
+            self.advance(1);
         }
         Ok(value)
     }
 
     /// `\xHH` with exactly two hexadecimal digits, or `\x{H…}` with one or more, up to
     /// U+10FFFF; `\x` is read.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the value is at most U+10FFFF before each digit is added, so it stays below \
+                  2^25; the digit count is at most the pattern length"
+    )]
     fn hexadecimal_escape(&mut self) -> Result<u32, String> {
         let hexadecimal = |character: Option<char>| character.and_then(|next| next.to_digit(16));
         if self.peek(0) != Some('{') {
@@ -118,10 +128,10 @@ impl Scanner {
             else {
                 return Err("`\\x` takes two hexadecimal digits or `{…}`".to_owned());
             };
-            self.position += 2;
+            self.advance(2);
             return Ok(high * 16 + low);
         }
-        self.position += 1;
+        self.advance(1);
         let mut value: u32 = 0;
         let mut digits = 0;
         while let Some(digit) = hexadecimal(self.peek(0)) {
@@ -130,12 +140,12 @@ impl Scanner {
                 return Err("`\\x{…}` is over U+10FFFF".to_owned());
             }
             digits += 1;
-            self.position += 1;
+            self.advance(1);
         }
         if digits == 0 || self.peek(0) != Some('}') {
             return Err("`\\x{` takes one or more hexadecimal digits and `}`".to_owned());
         }
-        self.position += 1;
+        self.advance(1);
         Ok(value)
     }
 }

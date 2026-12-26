@@ -1,5 +1,12 @@
 //! One relation of `FROM`: `<model>.<dataset> [[AS] alias]` (E1-4 "FROM", QRY-5.1, SQJ-2).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
 use menura_representations::query_tree::QueryRelation;

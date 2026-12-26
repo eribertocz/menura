@@ -79,7 +79,9 @@ pub(crate) fn left_join(
 /// last `.`.
 fn right_prefix(right: &PlanNode) -> String {
     let first = right.schema().columns()[0].name.as_str();
-    let end = first.rfind('.').map_or(0, |position| position + 1);
+    let end = first
+        .rfind('.')
+        .map_or(0, |position| position.saturating_add(1));
     first[..end].to_owned()
 }
 

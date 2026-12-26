@@ -10,12 +10,14 @@ pub(crate) fn bounded_distance(left: &str, right: &str, bound: usize) -> Option<
     }
     let mut previous: Vec<usize> = (0..=right.len()).collect();
     for (row, left_char) in left.iter().enumerate() {
-        let mut current = Vec::with_capacity(right.len() + 1);
-        current.push(row + 1);
-        for (column, right_char) in right.iter().enumerate() {
-            let substitution = previous[column] + usize::from(left_char != right_char);
-            let deletion = previous[column + 1] + 1;
-            let insertion = current[column] + 1;
+        let mut current = Vec::with_capacity(previous.len());
+        current.push(row.saturating_add(1));
+        let diagonals_and_aboves = previous.iter().zip(previous.iter().skip(1));
+        for (right_char, (diagonal, above)) in right.iter().zip(diagonals_and_aboves) {
+            let before = current.last().copied().unwrap_or_default();
+            let substitution = diagonal.saturating_add(usize::from(left_char != right_char));
+            let deletion = above.saturating_add(1);
+            let insertion = before.saturating_add(1);
             current.push(substitution.min(deletion).min(insertion));
         }
         if current.iter().all(|distance| *distance > bound) {

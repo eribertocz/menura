@@ -166,7 +166,7 @@ fn r1_sized_model() -> (String, String) {
         let chain = format!("chain_{index:03}");
         let mut fields = vec![format!("{chain}_id")];
         if index < CHAIN {
-            let next = format!("chain_{:03}", index + 1);
+            let next = format!("chain_{:03}", index.saturating_add(1));
             fields.push(format!("{next}_id"));
             relationships.push((chain.clone(), next));
         }

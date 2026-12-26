@@ -1,6 +1,13 @@
 //! The tokens of a SQL text: enough to find its clauses and items (E1-4). Each expression is
 //! then read by the E0F-9 parser of `menura-expressions`, from its own slice of the text.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "offsets, lengths and counts of one SQL text are bounded by its byte length, a \
+              String length, so their sums cannot overflow a usize; each subtraction follows the loop or comparison that \
+              keeps it from going below zero"
+)]
+
 use crate::aliases::has_control_character;
 
 /// What a token is.
@@ -160,15 +167,16 @@ fn quoted_length(rest: &str, quote: char) -> Option<usize> {
 fn number_length(rest: &str) -> usize {
     let bytes = rest.as_bytes();
     let mut length = 0;
-    while length < bytes.len() && (bytes[length].is_ascii_digit() || bytes[length] == b'.') {
+    let at = |length: usize| bytes.get(length).copied();
+    while at(length).is_some_and(|byte| byte.is_ascii_digit() || byte == b'.') {
         length += 1;
     }
-    if length < bytes.len() && (bytes[length] == b'e' || bytes[length] == b'E') {
+    if matches!(at(length), Some(b'e' | b'E')) {
         length += 1;
-        if length < bytes.len() && (bytes[length] == b'+' || bytes[length] == b'-') {
+        if matches!(at(length), Some(b'+' | b'-')) {
             length += 1;
         }
-        while length < bytes.len() && bytes[length].is_ascii_digit() {
+        while at(length).is_some_and(|byte| byte.is_ascii_digit()) {
             length += 1;
         }
     }

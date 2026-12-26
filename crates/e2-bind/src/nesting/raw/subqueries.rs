@@ -40,7 +40,7 @@ pub(super) fn placed(tree: &QueryTree) -> Option<Placed> {
         };
         list.push(subquery.clone());
         replacements.push((
-            placeholder(qualifier, index + 1)?,
+            placeholder(qualifier, index.saturating_add(1))?,
             placeholder(qualifier, list.len())?,
         ));
     }

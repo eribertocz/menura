@@ -35,9 +35,9 @@ fn integer_number(value: &Integer) -> Number {
     let magnitude: Option<u64> = value.magnitude().parse().ok();
     match magnitude {
         Some(magnitude) if !value.is_negative() => Number::from(magnitude),
-        Some(magnitude) => {
-            i64::try_from(-i128::from(magnitude)).map_or_else(|_| stand_in(), Number::from)
-        }
+        Some(magnitude) => 0_i64
+            .checked_sub_unsigned(magnitude)
+            .map_or_else(stand_in, Number::from),
         None => stand_in(),
     }
 }

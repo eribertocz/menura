@@ -55,7 +55,7 @@ pub(crate) fn project(
         let output = match column {
             OutputColumn::Dimension(_) => {
                 let key = dimension_column(dimension_position);
-                dimension_position += 1;
+                dimension_position = dimension_position.saturating_add(1);
                 read(name.as_str(), &key).map_err(fail)?
             }
             OutputColumn::Metric(_) => {

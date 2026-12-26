@@ -58,7 +58,10 @@ fn sum(
         .saturating_sub(left_scale)
         .max(right_precision.saturating_sub(right_scale));
     let scale = left_scale.max(right_scale);
-    let precision = (u16::from(integer_digits) + u16::from(scale) + 1).min(MAXIMUM_DIGITS.into());
+    let precision = u16::from(integer_digits)
+        .saturating_add(u16::from(scale))
+        .saturating_add(1)
+        .min(MAXIMUM_DIGITS.into());
     decimal(u8::try_from(precision).unwrap_or(MAXIMUM_DIGITS), scale)
 }
 
@@ -67,7 +70,7 @@ fn product(
     (left_precision, left_scale): (u8, u8),
     (right_precision, right_scale): (u8, u8),
 ) -> Outcome<LogicalType> {
-    let scale = u16::from(left_scale) + u16::from(right_scale);
+    let scale = u16::from(left_scale).saturating_add(u16::from(right_scale));
     if scale > MAXIMUM_DIGITS.into() {
         return problem(
             TypingCode::DecimalScaleOverflow,
@@ -77,8 +80,9 @@ fn product(
             ),
         );
     }
-    let precision =
-        (u16::from(left_precision) + u16::from(right_precision)).min(MAXIMUM_DIGITS.into());
+    let precision = u16::from(left_precision)
+        .saturating_add(u16::from(right_precision))
+        .min(MAXIMUM_DIGITS.into());
     Ok(decimal(
         u8::try_from(precision).unwrap_or(MAXIMUM_DIGITS),
         u8::try_from(scale).unwrap_or(MAXIMUM_DIGITS),
@@ -98,9 +102,13 @@ pub(crate) fn widened(operand: Numeric, operand_type: &LogicalType) -> LogicalTy
 pub(crate) fn floor(operand: Numeric) -> LogicalType {
     match operand {
         Numeric::Integer { .. } => huge_integer(),
-        Numeric::Decimal { precision, scale } => {
-            decimal((precision.saturating_sub(scale) + 1).min(MAXIMUM_DIGITS), 0)
-        }
+        Numeric::Decimal { precision, scale } => decimal(
+            precision
+                .saturating_sub(scale)
+                .saturating_add(1)
+                .min(MAXIMUM_DIGITS),
+            0,
+        ),
         Numeric::Float => double(),
     }
 }

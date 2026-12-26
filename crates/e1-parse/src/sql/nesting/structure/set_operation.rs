@@ -3,6 +3,13 @@
 //! which group left to right, and the `ORDER BY` and `LIMIT` after the last operand, which
 //! apply to the whole result.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use menura_representations::logical_plan::SetOperator;

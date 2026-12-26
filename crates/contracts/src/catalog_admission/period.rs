@@ -70,7 +70,7 @@ fn days_in_month(year: i64, month: i64) -> i64 {
 /// The number of ISO 8601 weeks of a week-numbering year: 53 when the year ends on a Thursday,
 /// or the previous year ends on a Wednesday; 52 otherwise.
 fn iso_weeks_in_year(year: i64) -> i64 {
-    if weekday_of_december_31(year) == 4 || weekday_of_december_31(year - 1) == 3 {
+    if weekday_of_december_31(year) == 4 || weekday_of_december_31(year.saturating_sub(1)) == 3 {
         53
     } else {
         52
@@ -78,6 +78,10 @@ fn iso_weeks_in_year(year: i64) -> i64 {
 }
 
 /// The weekday of 31 December of `year`, from 0 (Sunday) to 6 (Saturday).
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "the year is read from four ASCII digits (0 to 9999), so the sum cannot overflow an i64"
+)]
 fn weekday_of_december_31(year: i64) -> i64 {
     (year + year.div_euclid(4) - year.div_euclid(100) + year.div_euclid(400)).rem_euclid(7)
 }

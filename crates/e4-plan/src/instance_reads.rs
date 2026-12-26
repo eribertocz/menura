@@ -41,7 +41,9 @@ impl InstanceReads {
             // Every prefix ends with `.`: the candidates are the parts of the name up to each
             // of its `.`.
             for (end, _) in text.match_indices('.') {
-                let (Some(before), Some(field)) = (text.get(..=end), text.get(end + 1..)) else {
+                let (Some(before), Some(field)) =
+                    (text.get(..=end), text.get(end.saturating_add(1)..))
+                else {
                     continue;
                 };
                 let Some(&index) = prefixes.get(before) else {

@@ -5,9 +5,18 @@
 
 use menura_expressions::{ExpressionCode, ExpressionErrorKind, parse, parse_filter};
 
+/// The levels around the innermost term of an expression of depth `depth`, which is at least 1.
+fn levels_inside(depth: usize) -> usize {
+    depth.checked_sub(1).expect("a depth of at least 1")
+}
+
 /// `x` inside `depth - 1` pairs of parentheses: depth `depth`.
 fn parenthesized(depth: usize) -> String {
-    format!("{}x{}", "(".repeat(depth - 1), ")".repeat(depth - 1))
+    format!(
+        "{}x{}",
+        "(".repeat(levels_inside(depth)),
+        ")".repeat(levels_inside(depth))
+    )
 }
 
 /// `depth` terms joined by `AND`: depth `depth`.
@@ -17,31 +26,35 @@ fn conjunction(depth: usize) -> String {
 
 /// `x` after `depth - 1` times `NOT`: depth `depth`.
 fn negation(depth: usize) -> String {
-    format!("{}x", "NOT ".repeat(depth - 1))
+    format!("{}x", "NOT ".repeat(levels_inside(depth)))
 }
 
 /// `1` after `depth - 1` prefix minus signs: depth `depth`.
 fn minus(depth: usize) -> String {
-    format!("{}1", "- ".repeat(depth - 1))
+    format!("{}1", "- ".repeat(levels_inside(depth)))
 }
 
 /// `x` inside `depth - 1` calls of `ABS`: depth `depth`.
 fn calls(depth: usize) -> String {
-    format!("{}x{}", "ABS(".repeat(depth - 1), ")".repeat(depth - 1))
+    format!(
+        "{}x{}",
+        "ABS(".repeat(levels_inside(depth)),
+        ")".repeat(levels_inside(depth))
+    )
 }
 
 /// `x` inside `depth - 1` searched `CASE`s: depth `depth`.
 fn cases(depth: usize) -> String {
     format!(
         "{}x{}",
-        "CASE WHEN TRUE THEN ".repeat(depth - 1),
-        " END".repeat(depth - 1)
+        "CASE WHEN TRUE THEN ".repeat(levels_inside(depth)),
+        " END".repeat(levels_inside(depth))
     )
 }
 
 /// Right-nested sums `x + (x + (… x))`: every level adds a `+` and a pair of parentheses.
 fn right_sums(depth: usize) -> String {
-    let pairs = (depth - 1) / 2;
+    let pairs = levels_inside(depth) / 2;
     format!("{}x{}", "x + (".repeat(pairs), ")".repeat(pairs))
 }
 

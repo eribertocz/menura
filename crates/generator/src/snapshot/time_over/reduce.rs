@@ -61,12 +61,11 @@ impl StepWriter<'_> {
             }
         };
         let branches = violations(self.dialect(), frame, steps);
-        if branches.is_empty() {
+        let Some((first, others)) = branches.split_first() else {
             return Ok(body);
-        }
-        let (first, others) = branches.split_at(1);
+        };
         let dialect = self.dialect();
-        let violations = union_all(dialect, first[0].clone(), others);
+        let violations = union_all(dialect, first.clone(), others);
         let violations = self.push_step("violations", violations);
         Ok(union_all(
             dialect,

@@ -16,10 +16,10 @@ impl Parser<'_> {
     /// An aggregate call named `word`, or `None` when `word` names no aggregate.
     pub(super) fn aggregate_call(&mut self, word: &str, start: Span) -> Parsed<Option<Node>> {
         let (call, mut parts) = if let Some(function) = percentile_function(word) {
-            self.position += 2;
+            self.advance(2);
             self.percentile(function, start)?
         } else if let Some(function) = simple_aggregate(word) {
-            self.position += 2;
+            self.advance(2);
             let arguments = self.call_arguments()?;
             let depth = arguments.depth;
             (self.simple_aggregate(function, arguments, start)?, depth)
@@ -95,7 +95,7 @@ impl Parser<'_> {
                 "PERCENTILE_CONT and PERCENTILE_DISC without WITHIN GROUP",
             )));
         }
-        self.position += 2;
+        self.advance(2);
         self.expect_symbol(Symbol::LeftParenthesis)?;
         let sort_start = self.next_span();
         let (mut items, items_depth) = self.sort_items()?;
@@ -145,7 +145,7 @@ impl Parser<'_> {
         if self.keyword_at(0, "NULLS")
             && (self.keyword_at(1, "FIRST") || self.keyword_at(1, "LAST"))
         {
-            self.position += 2;
+            self.advance(2);
         }
         direction
     }
@@ -155,7 +155,7 @@ impl Parser<'_> {
         if !(self.keyword_at(0, "FILTER") && self.symbol_at(1, Symbol::LeftParenthesis)) {
             return Ok(None);
         }
-        self.position += 2;
+        self.advance(2);
         self.expect_keyword("WHERE")?;
         let condition = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;

@@ -273,7 +273,7 @@ pub(crate) fn and(left: Expression, right: Expression) -> Expression {
 /// The day after `date`; `None` after 9999-12-31.
 fn next_day(date: DateValue) -> Option<DateValue> {
     let (year, month, day) = (date.year(), date.month(), date.day());
-    DateValue::new(year, month, day + 1)
-        .or_else(|| DateValue::new(year, month + 1, 1))
-        .or_else(|| DateValue::new(year + 1, 1, 1))
+    DateValue::new(year, month, day.saturating_add(1))
+        .or_else(|| DateValue::new(year, month.saturating_add(1), 1))
+        .or_else(|| DateValue::new(year.saturating_add(1), 1, 1))
 }

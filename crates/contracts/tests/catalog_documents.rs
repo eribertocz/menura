@@ -87,7 +87,7 @@ fn pointer(text: &str) -> String {
 /// (CON-0.3): a version the crate does not accept yet, whatever the latest version is.
 fn newer_minor_version(kind: ContractKind) -> String {
     let latest = kind.latest_version();
-    format!("{}.{}.0", latest.major, latest.minor + 1)
+    format!("{}.{}.0", latest.major, latest.minor.saturating_add(1))
 }
 
 // CAT-2: two documents.

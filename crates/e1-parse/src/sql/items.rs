@@ -111,7 +111,7 @@ pub(super) fn select_item(
     }
     let (expression_range, alias_token) = match slice {
         [.., keyword, name] if slice.len() >= 3 && keyword.is_keyword(sql, "AS") => {
-            (range.start..range.end - 2, Some(name))
+            (range.start..range.end.saturating_sub(2), Some(name))
         }
         _ => (range, None),
     };

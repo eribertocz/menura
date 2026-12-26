@@ -60,7 +60,7 @@ fn aggregate_parts(plan: &PlanNode) -> (&[NamedExpression], &[AggregateComponent
         Operation::Aggregate {
             keys, components, ..
         } => (keys, components),
-        _ => unreachable!(),
+        _ => panic!("unexpected shape"),
     }
 }
 

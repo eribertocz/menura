@@ -2,6 +2,13 @@
 //! query is blank, and each nested query is replaced by a placeholder of at most its own length,
 //! so that every offset, line and column of the query is the one of the statement.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "offsets, lengths and counts of one SQL text are bounded by its byte length, a \
+              String length, so their sums cannot overflow a usize; each subtraction follows the loop or comparison that \
+              keeps it from going below zero"
+)]
+
 use crate::sql::lexer::{Token, TokenKind};
 
 use super::structure::{NestedKind, QueryText};

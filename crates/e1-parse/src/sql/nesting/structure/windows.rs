@@ -2,6 +2,13 @@
 //! found from the tokens alone. The block parser reads each through a placeholder reference,
 //! and the reader of windows reads the call itself.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use super::words::AGGREGATES;
 use super::{Clause, NestedText, StructureReader};
 use crate::sql::position::outside_subset;

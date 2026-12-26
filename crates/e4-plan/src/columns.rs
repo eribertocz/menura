@@ -12,15 +12,15 @@ use crate::rewrite::rewrite;
 /// The column of the Aggregate key of the dimension at `position` among the dimensions,
 /// from 0.
 pub(crate) fn dimension_column(position: usize) -> ColumnName {
-    ColumnName::new(&format!("dimension_{}", position + 1))
+    ColumnName::new(&format!("dimension_{}", position.saturating_add(1)))
 }
 
 /// The column of the Aggregate component `component` of the metric `metric`, both from 0.
 pub(crate) fn component_column(metric: usize, component: usize) -> ColumnName {
     ColumnName::new(&format!(
         "metric_{}_component_{}",
-        metric + 1,
-        component + 1
+        metric.saturating_add(1),
+        component.saturating_add(1)
     ))
 }
 
@@ -29,21 +29,25 @@ pub(crate) fn component_column(metric: usize, component: usize) -> ColumnName {
 pub(crate) fn context_component_column(context: usize, component: usize) -> ColumnName {
     ColumnName::new(&format!(
         "context_{}_component_{}",
-        context + 1,
-        component + 1
+        context.saturating_add(1),
+        component.saturating_add(1)
     ))
 }
 
 /// The column of the value of the metric `metric`, from 0, computed below the `Project` of the
 /// inline metrics of the SQL form, which reads it.
 pub(crate) fn metric_value_column(metric: usize) -> ColumnName {
-    ColumnName::new(&format!("metric_{}", metric + 1))
+    ColumnName::new(&format!("metric_{}", metric.saturating_add(1)))
 }
 
 /// The column of the input `input` of the metric `metric`, both from 0: the value of an input
 /// of a derived metric, computed below the final `Project` (DER-3.1).
 pub(crate) fn input_column(metric: usize, input: usize) -> ColumnName {
-    ColumnName::new(&format!("metric_{}_input_{}", metric + 1, input + 1))
+    ColumnName::new(&format!(
+        "metric_{}_input_{}",
+        metric.saturating_add(1),
+        input.saturating_add(1)
+    ))
 }
 
 /// The shortest `menura.source` followed by one or more `.` that no field name of `home`

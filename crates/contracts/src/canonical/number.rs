@@ -53,11 +53,16 @@ fn shortest_digits(magnitude: f64) -> ShortestDigits {
 fn parse_scientific(scientific: &str) -> ShortestDigits {
     let (mantissa, exponent_text) = scientific.split_once('e').unwrap_or((scientific, "0"));
     let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let exponent = exponent_text.parse::<i32>().unwrap_or(0) + 1;
+    let exponent = exponent_text.parse::<i32>().unwrap_or(0).saturating_add(1);
     ShortestDigits { digits, exponent }
 }
 
 /// Applies the layout rules of ECMA-262 `Number::toString` to the digits.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "the exponent of a finite double lies between -323 and 309 and the digit count is at \
+              most 17, so no sum or negation here can overflow an i32"
+)]
 fn write_digits(shortest: &ShortestDigits, output: &mut String) {
     let digits = shortest.digits.as_str();
     let digit_count = i32::try_from(digits.len()).unwrap_or(i32::MAX);

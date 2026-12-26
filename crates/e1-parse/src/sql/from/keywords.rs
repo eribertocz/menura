@@ -1,5 +1,12 @@
 //! The keywords of a join and the end of its `ON` condition (SQJ-2.1, SQJ-2.2).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use menura_representations::query_tree::RelationJoinKind;
 
 use super::super::position::{Failure, unparsable};

@@ -132,16 +132,16 @@ fn raw_only(
         .iter()
         .enumerate()
         .map(|(index, (dimension, _))| QueryDimension {
-            output_name: OutputName::new(&key_name(index + 1)),
+            output_name: OutputName::new(&key_name(index.saturating_add(1))),
             ..dimension.clone()
         })
         .collect();
     let mut replacements = key_replacements(&keys, &alias)?;
     let mut metrics = Vec::new();
     for (index, aggregate) in terms.raw.iter().enumerate() {
-        let name = format!("menura.raw_{}", index + 1);
+        let name = format!("menura.raw_{}", index.saturating_add(1));
         let origin = terms.raw_origins.get(index).unwrap_or(&relation.origin);
-        let expression = valued(aggregate, &mut values, index + 1, origin);
+        let expression = valued(aggregate, &mut values, index.saturating_add(1), origin);
         metrics.push(VirtualMetric {
             name: menura_contracts::normalize_unquoted_identifier(&name),
             expression,
@@ -192,7 +192,7 @@ fn column_at(
     alias: &Identifier,
     position: Option<usize>,
 ) -> Option<menura_model::expression::Reference> {
-    column(alias, &key_name(position? + 1))
+    column(alias, &key_name(position?.saturating_add(1)))
 }
 
 /// The `GROUP BY` entries of `tree`, its dimension items that read no scalar subquery, each
@@ -234,7 +234,7 @@ fn key_replacements(
         .map(|(index, (_, expression))| {
             Some((
                 expression.clone(),
-                Expression::Reference(column(alias, &key_name(index + 1))?),
+                Expression::Reference(column(alias, &key_name(index.saturating_add(1)))?),
             ))
         })
         .collect()
@@ -250,12 +250,12 @@ fn valued(
     origin: &QueryLocation,
 ) -> Expression {
     let mut expression = aggregate.clone();
-    let mut part = 0;
+    let mut part: usize = 0;
     crate::walk::for_each_node_mut(&mut expression, &mut |node| {
         if matches!(node, Expression::Aggregate { .. }) || !reads_input(node) {
             return true;
         }
-        part += 1;
+        part = part.saturating_add(1);
         let name = format!("menura.value_{number}_{part}");
         values.push(QueryDimension {
             kind: value_kind(node),

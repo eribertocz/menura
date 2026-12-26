@@ -136,7 +136,9 @@ fn join_parts(node: &PlanNode) -> Option<(PlanNode, Vec<JoinPart>)> {
             }
             continue;
         };
-        let end = *relation + joins_under(right) + 1;
+        let end = relation
+            .saturating_add(joins_under(right))
+            .saturating_add(1);
         joins.push(JoinPart {
             right: first_rows(right).clone(),
             relation: *relation,
@@ -173,11 +175,11 @@ fn first_rows(node: &PlanNode) -> &PlanNode {
 
 /// The number of `RelationJoin` nodes of the join tree rooted at `node`.
 fn joins_under(node: &PlanNode) -> usize {
-    let mut count = 0;
+    let mut count: usize = 0;
     let mut pending = vec![node];
     while let Some(current) = pending.pop() {
         if let Operation::RelationJoin { left, right, .. } = current.operation() {
-            count += 1;
+            count = count.saturating_add(1);
             pending.push(left);
             pending.push(right);
         }

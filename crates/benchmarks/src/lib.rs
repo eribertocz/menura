@@ -23,6 +23,12 @@
     reason = "R4, R6, R7: test tooling like the conformance runner; it measures wall-clock time, \
               reads Callgrind output files and runs Valgrind"
 )]
+#![allow(
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing,
+    reason = "Q2: the panic lints bind the library crates; this crate is test tooling, never \
+              shipped, whose failures stop a check run"
+)]
 
 mod baseline;
 mod callgrind;

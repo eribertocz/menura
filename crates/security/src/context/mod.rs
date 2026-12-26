@@ -75,12 +75,12 @@ pub fn admit_security_context(
         ignored_attributes: Vec::new(),
         former_name: document.contract == SecurityContextContract::FormerSecurityContext,
     };
-    let mut names: Vec<&String> = document.attributes.keys().collect();
-    names.sort_by(|left, right| compare_names(left, right));
-    for name in names {
+    let mut attributes: Vec<_> = document.attributes.iter().collect();
+    attributes.sort_by(|(left, _), (right, _)| compare_names(left, right));
+    for (name, value) in attributes {
         match declared_attributes.get(name.as_str()) {
             Some(declared) => {
-                let typed = check_value(&document.attributes[name], *declared)
+                let typed = check_value(value, *declared)
                     .map_err(|mismatch| mismatch_error(name, &mismatch))?;
                 admitted.attributes.insert(name.clone(), typed);
             }

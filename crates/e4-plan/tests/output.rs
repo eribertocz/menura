@@ -57,7 +57,7 @@ fn sales_plan() -> PlanNode {
 fn project_expressions(plan: &PlanNode) -> &[NamedExpression] {
     match node(plan, "Project").operation() {
         Operation::Project { expressions, .. } => expressions,
-        _ => unreachable!(),
+        _ => panic!("unexpected shape"),
     }
 }
 
@@ -136,7 +136,7 @@ fn e4_9_1_the_sort_uses_the_explicit_items_and_the_limit_follows_it() {
     assert_eq!(plan.origin(), &Origin::Query(at("/query/limit")));
     let sort = node(&plan, "Sort");
     let Operation::Sort { items, .. } = sort.operation() else {
-        unreachable!()
+        panic!("unexpected shape")
     };
     let item = |name: &str, direction, nulls| SortItem {
         column: ColumnName::new(name),

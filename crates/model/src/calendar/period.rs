@@ -25,6 +25,10 @@ pub struct Period {
 impl Period {
     /// The period of `grain` that contains `day`.
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the month of a day is 1 to 12, so the first month of its quarter is too"
+    )]
     pub fn containing(day: Day, grain: Grain) -> Self {
         let (year, month, _) = day.to_civil();
         let first = match grain {
@@ -41,6 +45,10 @@ impl Period {
     /// no such week or is outside the years of a [`Day`]. Week 1 is the week that contains
     /// 4 January; a week belongs to the year of its Thursday.
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the week is checked to be 1 to 53 first, so the day offset is 0 to 364"
+    )]
     pub fn iso_week(year: i64, week: u8) -> Option<Self> {
         if !(1..=53).contains(&week) {
             return None;
@@ -69,6 +77,11 @@ impl Period {
 
     /// The last day of the period.
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the first day of a quarter is in month 1, 4, 7 or 10, so its last month is 12 \
+                  at most"
+    )]
     pub fn last_day(self) -> Day {
         let (year, month, _) = self.first.to_civil();
         let last_of = |month: u8| Day::civil_in_range(year, month, days_in_month(year, month));

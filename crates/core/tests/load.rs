@@ -72,8 +72,8 @@ fn summaries_state(source: &str, periods: &[&str]) -> String {
     }}
   ]
 }}"#,
-        from = periods[0],
-        to = periods[periods.len() - 1],
+        from = periods.first().copied().unwrap_or_default(),
+        to = periods.last().copied().unwrap_or_default(),
     )
 }
 

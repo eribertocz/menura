@@ -132,7 +132,7 @@ impl<'input> Needs<'input> {
             .chain(metric.context.iter().map(|context| &context.base));
         inputs
             .filter_map(|name| self.metric_named(None, name))
-            .any(|read| self.metric(read, depth + 1))
+            .any(|read| self.metric(read, depth.saturating_add(1)))
     }
 
     /// The metric `name`, of the dataset `dataset` when given, else of the semantic model or
@@ -182,7 +182,7 @@ impl<'input> Needs<'input> {
             Expression::MetricAggregate(reference) => {
                 let dataset = reference.qualifier.as_ref().map(identifier_name);
                 self.metric_named(dataset.as_ref(), &identifier_name(&reference.name))
-                    .is_some_and(|metric| self.metric(metric, depth + 1))
+                    .is_some_and(|metric| self.metric(metric, depth.saturating_add(1)))
             }
             Expression::Reference(reference) => self.reference(reference, scope, depth),
             _ => self.typed(part, scope),

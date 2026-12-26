@@ -111,7 +111,7 @@ impl<'name> Steps<'name> {
         for (index, (relationship, next)) in first.iter().enumerate() {
             excluded.relationship = Some(*relationship);
             if let Some(rest) = self.smallest(spur, to, &excluded) {
-                let mut candidate: Path<'name> = first[..index].to_vec();
+                let mut candidate: Path<'name> = first.iter().take(index).copied().collect();
                 candidate.extend(rest);
                 if best
                     .as_ref()
@@ -139,11 +139,12 @@ impl<'name> Steps<'name> {
         let mut current = from;
         while remaining > 0 {
             let step = self.next.get(current).into_iter().flatten().find(|step| {
-                excluded.allows(**step) && distances.get(step.1) == Some(&(remaining - 1))
+                excluded.allows(**step)
+                    && distances.get(step.1) == Some(&remaining.saturating_sub(1))
             })?;
             path.push(*step);
             current = step.1;
-            remaining -= 1;
+            remaining = remaining.saturating_sub(1);
         }
         Some(path)
     }
@@ -154,10 +155,12 @@ impl<'name> Steps<'name> {
         to: &'name NormalizedName,
         excluded: &Excluded<'name>,
     ) -> BTreeMap<&'name NormalizedName, usize> {
-        let mut distances = BTreeMap::from([(to, 0)]);
+        let mut distances = BTreeMap::from([(to, 0_usize)]);
         let mut pending = VecDeque::from([to]);
         while let Some(dataset) = pending.pop_front() {
-            let distance = distances.get(dataset).map_or(0, |found| found + 1);
+            let distance = distances
+                .get(dataset)
+                .map_or(0, |found| found.saturating_add(1));
             for step in self.previous.get(dataset).into_iter().flatten() {
                 if excluded.allows(*step) && !distances.contains_key(step.1) {
                     distances.insert(step.1, distance);

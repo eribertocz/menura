@@ -40,7 +40,7 @@ pub(super) fn attach_subqueries(
     let subqueries = std::mem::take(&mut block.subqueries);
     let mut aliases = Vec::new();
     for (index, subquery) in subqueries.iter().enumerate() {
-        let number = index + 1;
+        let number = index.saturating_add(1);
         let tree = keyed_tree(subquery)?;
         let inner = preparer.prepared(&tree)?;
         let dataset = preparer.virtual_name();
@@ -123,7 +123,7 @@ fn keyed_tree(
                 kind: QueryDimensionKind::Field {
                     reference: query_reference(&correlation.inner)?,
                 },
-                output_name: OutputName::new(&key_name(index + 1)),
+                output_name: OutputName::new(&key_name(index.saturating_add(1))),
                 origin: subquery.origin.clone(),
             }))
         });
@@ -147,7 +147,7 @@ fn correlation_condition(alias: &Identifier, correlations: &[Correlation]) -> Op
         .iter()
         .enumerate()
         .filter_map(|(index, correlation)| {
-            let key = column_reference(alias, &key_name(index + 1))?;
+            let key = column_reference(alias, &key_name(index.saturating_add(1)))?;
             Some(Expression::Binary {
                 operator: BinaryOperator::Equal,
                 left: Box::new(key),

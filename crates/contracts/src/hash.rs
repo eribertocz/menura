@@ -122,6 +122,10 @@ pub fn hash_bytes(bytes: &[u8]) -> Sha256Hash {
     Sha256Hash(text)
 }
 
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "the nibble is below 16, so each sum stays an ASCII digit or lower-case letter"
+)]
 fn hex_digit(nibble: u8) -> char {
     char::from(if nibble < 10 {
         b'0' + nibble

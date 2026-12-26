@@ -148,7 +148,11 @@ jobs:
           path: ${{ env.CARGO_CACHE_PATHS }}
           key: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-${{ github.job }}-${{ env.RUST_TOOLCHAIN }}-
-      - name: Run clippy with every warning denied (Q2, Q3, Q4, Q7)
+      # Q2: the workspace lints of Cargo.toml deny, in library crates, clippy::unwrap_used,
+      # expect_used, panic, indexing_slicing, unreachable, todo, unimplemented and
+      # arithmetic_side_effects; each allowed site states its reason. The release profile sets
+      # overflow-checks, so an overflow the lints miss stops instead of wrapping.
+      - name: Run clippy with every warning denied (Q2 panic and overflow lints, Q3, Q4, Q7)
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Run clippy on the conformance runner without DuckDB, as the platforms job builds it (PLT-1.2)
         run: cargo clippy --locked -p menura-conformance-runner --no-default-features --all-targets -- -D warnings

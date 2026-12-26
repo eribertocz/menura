@@ -94,14 +94,19 @@ pub(super) fn search<'resolved>(metrics: &[Dependent<'resolved>]) -> Graph<'reso
         order: Vec::new(),
     };
     for start in 0..metrics.len() {
-        if search.states[start] == State::Unvisited {
+        if search.states.get(start) == Some(&State::Unvisited) {
             search.visit(start);
         }
     }
-    let by_index = |cycle: &Vec<usize>| cycle.iter().map(|node| metrics[*node]).collect();
+    let by_index = |nodes: &Vec<usize>| {
+        nodes
+            .iter()
+            .filter_map(|node| metrics.get(*node).copied())
+            .collect()
+    };
     Graph {
         cycles: search.cycles.iter().map(by_index).collect(),
-        order: search.order.iter().map(|node| metrics[*node]).collect(),
+        order: by_index(&search.order),
     }
 }
 /// The state of a depth-first search over the dependent metrics, by their index in document
@@ -116,18 +121,25 @@ struct Search<'edges> {
 
 impl Search<'_> {
     fn visit(&mut self, node: usize) {
-        self.states[node] = State::OnPath;
+        self.set_state(node, State::OnPath);
         self.path.push(node);
-        for &next in &self.edges[node] {
-            match self.states[next] {
-                State::Unvisited => self.visit(next),
-                State::OnPath => self.record_cycle(next),
-                State::Done => {}
+        let edges = self.edges;
+        for &next in edges.get(node).into_iter().flatten() {
+            match self.states.get(next) {
+                Some(State::Unvisited) => self.visit(next),
+                Some(State::OnPath) => self.record_cycle(next),
+                Some(State::Done) | None => {}
             }
         }
         self.path.pop();
-        self.states[node] = State::Done;
+        self.set_state(node, State::Done);
         self.order.push(node);
+    }
+
+    fn set_state(&mut self, node: usize, state: State) {
+        if let Some(slot) = self.states.get_mut(node) {
+            *slot = state;
+        }
     }
 
     /// Records the cycle that closes at `start`, on the current path, unless it is known: it
@@ -136,18 +148,20 @@ impl Search<'_> {
         let Some(from) = self.path.iter().position(|node| *node == start) else {
             return;
         };
-        let members = &self.path[from..];
+        let members = self.path.get(from..).unwrap_or_default();
         let first = members
             .iter()
             .enumerate()
             .min_by_key(|(_, node)| **node)
             .map_or(0, |(position, _)| position);
-        let mut cycle: Vec<usize> = members[first..]
+        let mut cycle: Vec<usize> = members
             .iter()
-            .chain(&members[..first])
+            .cycle()
+            .skip(first)
+            .take(members.len())
             .copied()
             .collect();
-        cycle.push(members[first]);
+        cycle.extend(members.get(first));
         if !self.cycles.contains(&cycle) {
             self.cycles.push(cycle);
         }

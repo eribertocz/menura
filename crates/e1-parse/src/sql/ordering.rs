@@ -1,5 +1,12 @@
 //! `ORDER BY` and `LIMIT` (E1-4 "ORDER BY", "LIMIT", E1-4.10).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use menura_contracts::types::query::{Direction, NullsOrder};

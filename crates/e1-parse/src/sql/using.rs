@@ -2,6 +2,13 @@
 //! compared after the upper-case mapping of E0D-1.1, is a statement-level construct outside the
 //! subset (SQJ-2.15).
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use menura_contracts::normalize_unquoted_identifier;
 use menura_representations::query_tree::{QueryUsing, QueryUsingName};
 

@@ -41,7 +41,11 @@ impl<'input> StepWriter<'input> {
         check: &SnapshotCheck<'input>,
     ) -> Result<SelectBody, GenerateError> {
         let rows = check.rows;
-        expect_names(&check.result_columns, check.entity.len() + 2, rows)?;
+        expect_names(
+            &check.result_columns,
+            check.entity.len().saturating_add(2),
+            rows,
+        )?;
         let snapshots = self.snapshots(check)?;
         let duplicate = duplicate_body(self.dialect(), check, &snapshots);
         let Some(time) = &check.time else {
@@ -52,7 +56,10 @@ impl<'input> StepWriter<'input> {
             SelectBody {
                 items: text_items(pair_items(None, &snapshots)),
                 from: snapshots.step.clone(),
-                clauses: vec![format!("GROUP BY {}", ordinals(snapshots.entity.len() + 1))],
+                clauses: vec![format!(
+                    "GROUP BY {}",
+                    ordinals(snapshots.entity.len().saturating_add(1))
+                )],
             },
         );
         let series = self.series(time.grain, &snapshots);
@@ -203,7 +210,10 @@ impl<'input> StepWriter<'input> {
                     Some(&all_not_null(&entity)),
                 )
                 .into_iter()
-                .chain([format!("GROUP BY {}", ordinals(snapshots.entity.len() + 1))])
+                .chain([format!(
+                    "GROUP BY {}",
+                    ordinals(snapshots.entity.len().saturating_add(1))
+                )])
                 .collect(),
             },
         ))
@@ -277,7 +287,10 @@ fn duplicate_body(
         items: text_items(result_items(dialect, check, &values, "duplicate_snapshot")),
         from: snapshots.step.clone(),
         clauses: vec![
-            format!("GROUP BY {}", ordinals(snapshots.entity.len() + 1)),
+            format!(
+                "GROUP BY {}",
+                ordinals(snapshots.entity.len().saturating_add(1))
+            ),
             format!("HAVING {} > 1", dialect.count_all()),
         ],
     }

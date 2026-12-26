@@ -26,7 +26,12 @@ impl Generator {
     }
 
     fn below(&mut self, bound: usize) -> usize {
-        usize::try_from(self.next() % u64::try_from(bound).unwrap()).unwrap()
+        usize::try_from(
+            self.next()
+                .checked_rem(u64::try_from(bound).unwrap())
+                .unwrap(),
+        )
+        .unwrap()
     }
 
     fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
@@ -157,7 +162,7 @@ pub(crate) fn expression(generator: &mut Generator, depth: u32) -> Expression {
     if depth == 0 {
         return leaf(generator);
     }
-    let depth = depth - 1;
+    let depth = depth.saturating_sub(1);
     match generator.below(12) {
         0 => Expression::Unary {
             operator: *generator.pick(&[

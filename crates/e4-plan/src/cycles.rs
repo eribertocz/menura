@@ -31,11 +31,11 @@ impl Cycles {
                 continue;
             }
             let id = sizes.len();
-            let mut size = 0;
+            let mut size: usize = 0;
             let mut pending = vec![start];
             assigned.insert(start, id);
             while let Some(current) = pending.pop() {
-                size += 1;
+                size = size.saturating_add(1);
                 for source in incoming.get(current).into_iter().flatten() {
                     if !assigned.contains_key(source) {
                         assigned.insert(source, id);
@@ -96,7 +96,7 @@ fn finishing_order<'model>(
             let edges = outgoing.get(current).map_or(&[][..], Vec::as_slice);
             match edges.get(next) {
                 Some(edge) => {
-                    pending.push((current, next + 1));
+                    pending.push((current, next.saturating_add(1)));
                     if seen.insert(&edge.to) {
                         pending.push((&edge.to, 0));
                     }

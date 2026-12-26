@@ -2,6 +2,13 @@
 //! outside the subset (SQG-2.5) is kept in its element and reported at step 5 of E1-4.11
 //! (SQG-4.1); a text that does not parse is reported at once, at step 1.
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use super::expression::{SqlExpression, parse_expression};

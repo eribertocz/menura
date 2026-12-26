@@ -15,7 +15,11 @@ fn block_mappings(levels: usize) -> String {
     let mut document = String::new();
     for level in 0..levels {
         let _ = write!(document, "{}a:", "  ".repeat(level));
-        document.push(if level + 1 == levels { ' ' } else { '\n' });
+        document.push(if level.saturating_add(1) == levels {
+            ' '
+        } else {
+            '\n'
+        });
     }
     document.push_str("x\n");
     document
@@ -24,7 +28,7 @@ fn block_mappings(levels: usize) -> String {
 /// `block` block mappings, the last of which holds `flow` flow sequences.
 fn block_then_flow(block: usize, flow: usize) -> String {
     let mut document = block_mappings(block);
-    document.truncate(document.len() - "x\n".len());
+    document.truncate(document.len().saturating_sub("x\n".len()));
     document.push_str(&flow_sequences(flow));
     document
 }

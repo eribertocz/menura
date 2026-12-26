@@ -109,7 +109,8 @@ impl<'layout> LaterReads<'layout> {
         let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
         for instance in layout.instances() {
             for name in left_reads(instance) {
-                *counts.entry(name).or_default() += 1;
+                let count = counts.entry(name).or_default();
+                *count = count.saturating_add(1);
             }
         }
         Self(counts)

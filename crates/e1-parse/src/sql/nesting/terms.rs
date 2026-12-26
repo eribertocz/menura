@@ -140,7 +140,10 @@ pub(in crate::sql) fn ordering(
         let reads_metrics = expression
             .and_then(|expression| expression.tree().ok())
             .is_some_and(|tree| contents_reading(tree, None).aggregates());
-        let count = ordering.hidden.len() + ordering.hidden_dimensions.len();
+        let count = ordering
+            .hidden
+            .len()
+            .saturating_add(ordering.hidden_dimensions.len());
         match (written, expression) {
             (Ok(term), _) => ordering.terms.push(term),
             (Err(_), Some(_)) if distinct => {
@@ -187,7 +190,7 @@ fn hidden_dimension(
     if joined {
         check_qualified(sql, expression, tree)?;
     }
-    let output = OutputName::new(&format!("menura.order_{}", count + 1));
+    let output = OutputName::new(&format!("menura.order_{}", count.saturating_add(1)));
     let dimension = QueryDimension {
         kind: match tree {
             Expression::Reference(reference) => match query_reference(reference) {
@@ -232,9 +235,10 @@ fn hidden_term(
         .and_then(|checked| crate::sql::items::output_identifier(&checked.item, &checked.kind))
     {
         Some(output) => menura_representations::names::OutputName::new(output.text()),
-        None => {
-            menura_representations::names::OutputName::new(&format!("menura.order_{}", count + 1))
-        }
+        None => menura_representations::names::OutputName::new(&format!(
+            "menura.order_{}",
+            count.saturating_add(1)
+        )),
     };
     let metric = same.is_none().then(|| QueryMetric {
         kind: match tree {

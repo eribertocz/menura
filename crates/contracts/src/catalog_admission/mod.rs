@@ -146,8 +146,14 @@ impl RuleViolation {
     }
 }
 
-/// The index of the first item equal to an earlier one.
-fn first_repeated<T: Eq + Hash>(items: impl IntoIterator<Item = T>) -> Option<usize> {
+/// The first item whose key equals the key of an earlier one, with its index.
+fn first_repeated<'item, Item, Key: Eq + Hash>(
+    items: &'item [Item],
+    key: impl Fn(&'item Item) -> Key,
+) -> Option<(usize, &'item Item)> {
     let mut seen = HashSet::default();
-    items.into_iter().position(|item| !seen.insert(item))
+    items
+        .iter()
+        .enumerate()
+        .find(|(_, item)| !seen.insert(key(item)))
 }

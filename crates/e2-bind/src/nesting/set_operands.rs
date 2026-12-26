@@ -55,10 +55,10 @@ pub fn set_operation_types(
                 describe(&ExpressionType::Value((*right_type).clone()))
             )
         };
-        types.push(combined.ok_or_else(|| mismatch(index + 1, &problem()))?);
+        types.push(combined.ok_or_else(|| mismatch(index.saturating_add(1), &problem()))?);
     }
     if left.len() != right.len() {
-        let position = left.len().min(right.len()) + 1;
+        let position = left.len().min(right.len()).saturating_add(1);
         return Err(mismatch(
             position,
             &format!(

@@ -46,19 +46,19 @@ impl Parser<'_> {
             Some(TokenKind::Number(literal)) => {
                 let span = self.next_span();
                 self.literal_spans.push(span);
-                self.position += 1;
+                self.advance(1);
                 Ok(Node::leaf(Expression::Literal(literal)))
             }
             Some(TokenKind::Text(text)) => {
                 self.last_text_span = Some(self.next_span());
-                self.position += 1;
+                self.advance(1);
                 Ok(Node::leaf(Expression::Literal(Literal::Text(text))))
             }
             Some(TokenKind::QuotedIdentifier(_)) => self.reference_leaf(),
             Some(TokenKind::Invalid(ExpressionErrorKind::NumberOutOfRange(_)))
                 if self.reading == Reading::Grammar =>
             {
-                self.position += 1;
+                self.advance(1);
                 Ok(Node::leaf(Expression::Literal(Literal::Null)))
             }
             _ => Err(self.unexpected("an expression")),
@@ -69,16 +69,16 @@ impl Parser<'_> {
     /// `CURRENT_*`, a keyword or typed literal, or a reference.
     fn word_leaf(&mut self, word: &str) -> Parsed<Node> {
         if let Some(current) = current_moment(word) {
-            self.position += 1;
+            self.advance(1);
             if self.symbol_at(0, Symbol::LeftParenthesis)
                 && self.symbol_at(1, Symbol::RightParenthesis)
             {
-                self.position += 2;
+                self.advance(2);
             }
             return Ok(Node::leaf(current));
         }
         if let Some(literal) = keyword_literal(word) {
-            self.position += 1;
+            self.advance(1);
             return Ok(Node::leaf(Expression::Literal(literal)));
         }
         if let Some(TokenKind::Text(text)) = self.peek_kind_at(1).cloned()
@@ -120,7 +120,7 @@ impl Parser<'_> {
             return Ok(None);
         };
         let start = self.next_span();
-        self.position += 2;
+        self.advance(2);
         let span = start.to(self.previous_span());
         literal
             .map(Some)
@@ -160,7 +160,7 @@ impl Parser<'_> {
 
     /// `CASE [operand] WHEN … THEN … [WHEN …] [ELSE …] END`.
     fn case(&mut self) -> Parsed<Node> {
-        self.position += 1;
+        self.advance(1);
         let mut parts = 0;
         let mut operand = None;
         if !self.keyword_at(0, "WHEN") {
@@ -201,7 +201,7 @@ impl Parser<'_> {
 
     /// `CAST(operand AS type)`.
     fn cast(&mut self) -> Parsed<Node> {
-        self.position += 1;
+        self.advance(1);
         self.expect_symbol(Symbol::LeftParenthesis)?;
         let operand = self.part(Self::expression)?;
         self.expect_keyword("AS")?;

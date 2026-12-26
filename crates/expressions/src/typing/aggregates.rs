@@ -128,11 +128,11 @@ fn is_fraction_literal(expression: &Expression) -> bool {
         Expression::Literal(Literal::Integer(number)) => at_most_one(number.digits(), 0),
         Expression::Literal(Literal::Decimal(number)) => at_most_one(
             &format!("{}{}", number.integer_digits(), number.fraction_digits()),
-            -exponent_of(number.fraction_digits()),
+            exponent_of(number.fraction_digits()).saturating_neg(),
         ),
         Expression::Literal(Literal::Float(number)) => at_most_one(
             &format!("{}{}", number.integer_digits(), number.fraction_digits()),
-            i64::from(number.exponent()) - exponent_of(number.fraction_digits()),
+            i64::from(number.exponent()).saturating_sub(exponent_of(number.fraction_digits())),
         ),
         _ => false,
     }
@@ -150,7 +150,7 @@ fn at_most_one(digits: &str, exponent: i64) -> bool {
     if trimmed.is_empty() {
         return true;
     }
-    let dropped = exponent_of(significant) - exponent_of(trimmed);
+    let dropped = exponent_of(significant).saturating_sub(exponent_of(trimmed));
     let integer_digits = exponent_of(trimmed).saturating_add(exponent.saturating_add(dropped));
     integer_digits <= 0 || (integer_digits == 1 && trimmed == "1")
 }

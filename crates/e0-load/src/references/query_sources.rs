@@ -88,7 +88,7 @@ fn problem(text: &str) -> Option<String> {
         Err(unterminated) => return Some(format!("{unterminated} is not terminated")),
     };
     if let Some(position) = tokens.iter().position(|token| *token == Token::Semicolon)
-        && position + 1 != tokens.len()
+        && position.saturating_add(1) != tokens.len()
     {
         return Some("`;` separates statements".to_owned());
     }
@@ -136,7 +136,7 @@ fn tokens(text: &str) -> Result<Vec<Token<'_>>, &'static str> {
             '/' if rest.starts_with("/*") => rest
                 .get(2..)
                 .and_then(|body| body.find("*/"))
-                .map(|end| end + 4)
+                .map(|end| end.saturating_add(4))
                 .ok_or("a block comment")?,
             ';' => {
                 tokens.push(Token::Semicolon);
@@ -164,10 +164,10 @@ fn tokens(text: &str) -> Result<Vec<Token<'_>>, &'static str> {
 fn quoted(text: &str, quote: char) -> Option<usize> {
     let mut position = quote.len_utf8();
     loop {
-        let end = position + text.get(position..)?.find(quote)?;
-        let after = end + quote.len_utf8();
+        let end = position.checked_add(text.get(position..)?.find(quote)?)?;
+        let after = end.checked_add(quote.len_utf8())?;
         if text.get(after..)?.starts_with(quote) {
-            position = after + quote.len_utf8();
+            position = after.checked_add(quote.len_utf8())?;
         } else {
             return Some(after);
         }

@@ -1,6 +1,13 @@
 //! The expressions of a SQL statement, each read from its own slice of the text by the E0F-9
 //! parser (E1-4 "SELECT items", "WHERE").
 
+#![expect(
+    clippy::arithmetic_side_effects,
+    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
+              so adding a few tokens cannot overflow a usize; each subtraction follows the \
+              comparison or length check that keeps it from going below zero"
+)]
+
 use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
@@ -277,7 +284,7 @@ fn rewritten(
     key: Option<&[String]>,
 ) -> String {
     let slice = written.slice;
-    let mut text = String::with_capacity(stop - start);
+    let mut text = String::with_capacity(stop.saturating_sub(start));
     let mut copied = start;
     let mut index = 0;
     while let Some(token) = slice.get(index) {
@@ -291,7 +298,7 @@ fn rewritten(
             let close = call.close.saturating_sub(written.first);
             let end = slice.get(close).map_or(token.end, |last| last.end);
             text.push_str(sql.get(copied..token.start).unwrap_or_default());
-            text.push_str(&placeholder_text(position, end - token.start));
+            text.push_str(&placeholder_text(position, end.saturating_sub(token.start)));
             copied = end;
             index = close + 1;
             continue;

@@ -18,7 +18,7 @@ fn diamonds(count: usize) -> (Vec<NormalizedName>, Vec<NormalizedName>) {
     let mut datasets = Vec::new();
     let mut edges = Vec::new();
     for index in 0..count {
-        let next = index + 1;
+        let next = index.saturating_add(1);
         datasets.extend(names(&[&format!("A{index:02}"), &format!("B{index:02}")]));
         edges.extend(names(&[
             &format!("D{index:02}_A"),

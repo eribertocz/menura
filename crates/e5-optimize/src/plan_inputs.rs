@@ -47,7 +47,7 @@ pub(crate) fn input_mut(operation: &mut Operation, index: usize) -> Option<&mut 
         Operation::Population { input, periods, .. } => pair(input, periods, index),
         Operation::Snapshot { input, rule } => match index {
             0 => Some(input.as_mut()),
-            _ => snapshot_input_mut(&mut rule.over, index - 1),
+            _ => snapshot_input_mut(&mut rule.over, index.saturating_sub(1)),
         },
         Operation::Stitch { branches, .. } => branches.get_mut(index),
         Operation::Concatenate { inputs } => inputs.get_mut(index),

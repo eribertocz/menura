@@ -62,7 +62,7 @@ pub(crate) fn lineage(
     let root = root_lineage(plan, inputs)?;
     let columns = plan.schema().columns();
     let outputs: Vec<&QueryColumn> = query.columns().iter().collect();
-    if columns.len() != outputs.len() + query.rankings().len() {
+    if columns.len() != outputs.len().saturating_add(query.rankings().len()) {
         return Err(InternalError::new(
             "core",
             "the plan does not output one column per query column and rank output",

@@ -126,7 +126,11 @@ pub(crate) fn statement(
     for (index, (name, body)) in steps.iter().enumerate() {
         lines.push(format!("{INDENT}{name} AS ("));
         lines.extend(body.lines(2, dialect));
-        let separator = if index + 1 == count { "" } else { "," };
+        let separator = if index.saturating_add(1) == count {
+            ""
+        } else {
+            ","
+        };
         lines.push(format!("{INDENT}){separator}"));
     }
     lines.extend(last.lines(0, dialect));

@@ -123,7 +123,7 @@ pub(crate) fn schema_text(kind: ContractKind) -> &'static str {
 /// ending in a semantic version.
 pub(crate) fn schema_version(kind: ContractKind) -> Option<ContractVersion> {
     let text = schema_text(kind);
-    let after_key = &text[text.find("\"$id\"")? + "\"$id\"".len()..];
+    let (_, after_key) = text.split_once("\"$id\"")?;
     let after_colon = after_key.trim_start().strip_prefix(':')?.trim_start();
     let identifier = after_colon.strip_prefix('"')?.split('"').next()?;
     ContractVersion::parse(identifier.rsplit('/').next()?)

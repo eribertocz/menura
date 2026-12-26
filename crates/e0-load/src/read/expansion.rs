@@ -36,10 +36,10 @@ impl ExpansionBudget {
     ) -> Result<(), ReadError> {
         let remaining = MAXIMUM_ADDED_NODES.saturating_sub(self.added);
         let highest = MAXIMUM_NESTING.saturating_sub(open);
-        let mut counted = 0;
+        let mut counted: usize = 0;
         let mut pending = vec![(target, 1)];
         while let Some((node, height)) = pending.pop() {
-            counted += 1;
+            counted = counted.saturating_add(1);
             if counted > remaining {
                 return Err(too_many_nodes(location));
             }
@@ -48,18 +48,18 @@ impl ExpansionBudget {
                     return Err(too_deep(location));
                 }
                 Value::Sequence(items) => {
-                    pending.extend(items.iter().map(|item| (item, height + 1)));
+                    pending.extend(items.iter().map(|item| (item, height.saturating_add(1))));
                 }
                 Value::Mapping(entries) => {
                     for entry in entries.iter() {
-                        pending.push((&entry.key, height + 1));
-                        pending.push((&entry.value, height + 1));
+                        pending.push((&entry.key, height.saturating_add(1)));
+                        pending.push((&entry.value, height.saturating_add(1)));
                     }
                 }
                 _ => {}
             }
         }
-        self.added += counted;
+        self.added = self.added.saturating_add(counted);
         Ok(())
     }
 }
