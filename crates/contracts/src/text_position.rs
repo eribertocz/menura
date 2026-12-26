@@ -15,7 +15,7 @@ pub(crate) fn json_error_position(text: &str, error: &serde_json::Error) -> (u64
     let line = error.line().max(1);
     match error.column() {
         // Column 0 is the line feed that ends the line before.
-        0 => end_of_line(text, (line - 1).max(1)),
+        0 => end_of_line(text, line.saturating_sub(1).max(1)),
         byte_column => (
             count(line),
             code_point_column(line_text(text, line), byte_column),
@@ -35,8 +35,8 @@ pub(crate) fn json_error_message(error: &serde_json::Error, (line, column): (u64
 fn end_position(text: &str) -> (u64, u64) {
     let last_line = text.rsplit('\n').next().unwrap_or("");
     (
-        count(text.matches('\n').count() + 1),
-        count(last_line.chars().count() + 1),
+        count(text.matches('\n').count().saturating_add(1)),
+        count(last_line.chars().count().saturating_add(1)),
     )
 }
 
@@ -44,13 +44,13 @@ fn end_position(text: &str) -> (u64, u64) {
 fn end_of_line(text: &str, line: usize) -> (u64, u64) {
     (
         count(line),
-        count(line_text(text, line).chars().count() + 1),
+        count(line_text(text, line).chars().count().saturating_add(1)),
     )
 }
 
 /// The text of line `line`, counted from 1, without its line feed.
 fn line_text(text: &str, line: usize) -> &str {
-    text.split('\n').nth(line - 1).unwrap_or("")
+    text.split('\n').nth(line.saturating_sub(1)).unwrap_or("")
 }
 
 /// The column, in code points, of the character that holds byte `byte_column` (counted from 1)

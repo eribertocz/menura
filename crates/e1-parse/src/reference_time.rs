@@ -36,6 +36,11 @@ pub(crate) fn read_reference_time(text: &str) -> Option<ReferenceTime> {
 
 /// Whether the instant, converted to UTC, still has a year in 0001–9999. Offsets are whole
 /// minutes, so the seconds never change the day.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "the minute of a day is below 1440 and an offset is below 24 hours, so these i32 \
+              sums stay within a few thousand"
+)]
 fn is_in_range_in_utc(time: &ReferenceTime) -> bool {
     let date = time.local.date;
     let minute_of_day =
@@ -77,7 +82,12 @@ fn read_offset(text: &str) -> Option<UtcOffset> {
     let (hours, minutes) = numeric.split_once(':')?;
     let hours: i16 = hours.parse().ok()?;
     let minutes: i16 = minutes.parse().ok()?;
-    UtcOffset::from_minutes(sign * (hours * 60 + minutes))
+    UtcOffset::from_minutes(
+        hours
+            .checked_mul(60)?
+            .checked_add(minutes)?
+            .checked_mul(sign)?,
+    )
 }
 
 #[cfg(test)]

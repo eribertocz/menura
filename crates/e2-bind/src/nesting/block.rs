@@ -125,14 +125,14 @@ impl Block {
             0 => Some(&mut self.relation),
             _ => self
                 .joins
-                .get_mut(position - 1)
+                .get_mut(position.saturating_sub(1))
                 .map(|join| &mut join.relation),
         }
     }
 
     /// The number of relations of `FROM`.
     pub(super) fn relation_count(&self) -> usize {
-        self.joins.len() + 1
+        self.joins.len().saturating_add(1)
     }
 
     /// Calls `rewrite` on every expression of the block, in query order (SQN-3.1): the items,

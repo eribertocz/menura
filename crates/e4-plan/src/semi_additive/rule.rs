@@ -18,7 +18,7 @@ mod tests;
 
 /// The column of the entity field at `position` in the `Snapshot` output, from 0.
 pub(crate) fn entity_column(position: usize) -> ColumnName {
-    ColumnName::new(&format!("entity_{}", position + 1))
+    ColumnName::new(&format!("entity_{}", position.saturating_add(1)))
 }
 
 /// The entity fields of `declaration`, each read from the home `Scan` of `home` and named by

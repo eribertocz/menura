@@ -56,7 +56,7 @@ fn relationship(position: usize) -> Relationship {
     let (from, from_column) = if position == 1 {
         ("ORDERS".to_owned(), "CUSTOMER_ID")
     } else {
-        (link_name(position - 1), "NEXT_ID")
+        (link_name(position.saturating_sub(1)), "NEXT_ID")
     };
     Relationship {
         name: name(&format!("TO_{}", link_name(position))),

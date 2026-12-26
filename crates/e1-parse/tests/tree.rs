@@ -37,7 +37,7 @@ fn field_reference(dimension: &QueryDimension) -> &QueryReference {
     match &dimension.kind {
         QueryDimensionKind::Field { reference, .. } => reference,
         QueryDimensionKind::Expression(_) => {
-            unreachable!("the wide-table form has field dimensions")
+            panic!("the wide-table form has field dimensions")
         }
     }
 }

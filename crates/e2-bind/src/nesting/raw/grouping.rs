@@ -51,7 +51,11 @@ pub(super) fn part_grouping(tree: &QueryTree, key_positions: &[usize]) -> Option
     let discriminators = (0..count)
         .map(|key| {
             let item = GroupingItem::new(GroupingItem::placeholder(0)?, vec![vec![key]]);
-            Some(grouping_column(item, &key_name(count + key + 1), &origin))
+            Some(grouping_column(
+                item,
+                &key_name(count.saturating_add(key).saturating_add(1)),
+                &origin,
+            ))
         })
         .collect::<Option<Vec<_>>>()?;
     let items = items(tree, &part_position)?;
@@ -77,7 +81,11 @@ fn items(
                 .map(|arguments| arguments.iter().map(part_position).collect())
                 .collect::<Option<Vec<_>>>()?;
             let part_item = GroupingItem::new(item.expression().clone(), calls);
-            Some(grouping_column(part_item, &item_name(index + 1), origin))
+            Some(grouping_column(
+                part_item,
+                &item_name(index.saturating_add(1)),
+                origin,
+            ))
         })
         .collect()
 }

@@ -64,6 +64,11 @@ impl Range {
     }
 }
 
+/// The number of result columns of `check`: one per entity field, then three more (CHK-6.3).
+fn result_column_count(check: &ValidityCheck<'_>) -> usize {
+    check.entity.len().saturating_add(3)
+}
+
 impl<'input> StepWriter<'input> {
     /// The union of the `invalid_interval` rows and the `overlap` rows of `check` (CHK-6.3).
     /// Days are those of POP-3.5; each row has a row number, so two rows with equal values
@@ -73,7 +78,7 @@ impl<'input> StepWriter<'input> {
         check: &ValidityCheck<'input>,
     ) -> Result<SelectBody, GenerateError> {
         let rows = check.rows;
-        expect_names(&check.result_columns, check.entity.len() + 3, rows)?;
+        expect_names(&check.result_columns, result_column_count(check), rows)?;
         let written = self.write(rows)?;
         self.parameters.start_node(rows.origin());
         let taken = column_names(rows);

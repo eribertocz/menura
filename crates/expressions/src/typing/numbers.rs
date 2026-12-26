@@ -114,7 +114,7 @@ fn integer_literal(expression: &Expression) -> Option<i64> {
         Expression::Unary {
             operator: UnaryOperator::Minus,
             operand,
-        } => integer_literal(operand).map(|value| -value),
+        } => integer_literal(operand).and_then(i64::checked_neg),
         _ => None,
     }
 }

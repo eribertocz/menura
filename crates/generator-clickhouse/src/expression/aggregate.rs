@@ -144,7 +144,7 @@ impl Writer<'_, '_, '_> {
                 format!(
                     "{sort}(groupArray({value}))[greatest(intDiv(count({value}) * {} + {}, {}), 1)]",
                     fraction.numerator,
-                    fraction.denominator - 1,
+                    fraction.denominator.saturating_sub(1),
                     fraction.denominator
                 )
             }
@@ -238,12 +238,16 @@ impl Fraction {
 
     /// The fraction as a decimal literal, such as `0.25`.
     fn text(self) -> String {
-        let scale = self.denominator.to_string().len() - 1;
+        let scale = self.denominator.to_string().len().saturating_sub(1);
         if scale == 0 {
             return self.numerator.to_string();
         }
-        let digits = format!("{:0>width$}", self.numerator, width = scale + 1);
-        let (integer, fraction) = digits.split_at(digits.len() - scale);
+        let digits = format!(
+            "{:0>width$}",
+            self.numerator,
+            width = scale.saturating_add(1)
+        );
+        let (integer, fraction) = digits.split_at(digits.len().saturating_sub(scale));
         format!("{integer}.{fraction}")
     }
 }

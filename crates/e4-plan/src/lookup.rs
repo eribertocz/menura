@@ -128,8 +128,14 @@ impl TimeKeys {
     fn new(position: usize, time: ShiftedTime) -> Self {
         Self {
             time,
-            shifted: ColumnName::new(&format!("context_{}_shifted_time", position + 1)),
-            present: ColumnName::new(&format!("context_{}_time_present", position + 1)),
+            shifted: ColumnName::new(&format!(
+                "context_{}_shifted_time",
+                position.saturating_add(1)
+            )),
+            present: ColumnName::new(&format!(
+                "context_{}_time_present",
+                position.saturating_add(1)
+            )),
         }
     }
 

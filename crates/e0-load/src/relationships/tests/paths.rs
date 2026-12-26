@@ -57,7 +57,7 @@ fn walk(graph: &RelationshipGraph, at: usize, visited: &mut [bool], counts: &mut
         if visited[next] {
             continue;
         }
-        counts[next] += 1;
+        counts[next] = counts[next].saturating_add(1);
         visited[next] = true;
         walk(graph, next, visited, counts);
         visited[next] = false;
@@ -108,7 +108,7 @@ impl Numbers {
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
         let high = usize::try_from(self.0 >> 33).expect("31 bits fit in usize");
-        high % bound
+        high.checked_rem(bound).expect("a bound above zero")
     }
 }
 
@@ -156,7 +156,7 @@ fn e0e_4_2_path_counts_match_an_enumeration_of_every_path() {
 /// dataset to one of higher index, some of them repeated.
 fn acyclic_edges(numbers: &mut Numbers, size: usize, density: usize) -> Vec<(usize, usize)> {
     let mut edges = Vec::new();
-    for _ in 0..numbers.below(density * size + 1) {
+    for _ in 0..numbers.below(density.saturating_mul(size).saturating_add(1)) {
         let (left, right) = (numbers.below(size), numbers.below(size));
         if left != right {
             edges.push((left.min(right), left.max(right)));

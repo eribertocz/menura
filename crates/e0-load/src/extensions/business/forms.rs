@@ -55,8 +55,9 @@ pub(super) fn is_language_tag(text: &str) -> bool {
 fn is_script(part: &str) -> bool {
     let bytes = part.as_bytes();
     bytes.len() == 4
-        && bytes[0].is_ascii_uppercase()
-        && bytes[1..].iter().all(u8::is_ascii_lowercase)
+        && bytes.split_first().is_some_and(|(first, rest)| {
+            first.is_ascii_uppercase() && rest.iter().all(u8::is_ascii_lowercase)
+        })
 }
 
 /// Whether `part` is a region subtag: two upper-case ASCII letters or three digits.

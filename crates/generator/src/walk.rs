@@ -9,7 +9,7 @@ pub fn subexpressions(expression: &Expression) -> Vec<&Expression> {
     let mut index = 0;
     while let Some(current) = found.get(index).copied() {
         found.extend(current.children());
-        index += 1;
+        index = index.saturating_add(1);
     }
     found
 }

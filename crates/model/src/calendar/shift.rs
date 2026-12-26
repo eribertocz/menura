@@ -11,6 +11,11 @@ impl Day {
     /// the last day of the target month (31 March − 1 month = 28 or 29 February), or `None`
     /// outside the years of a [`Day`].
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the year of a Day is within about 6e6 of year 0, so the month index before \
+                  the checked shift fits an i64, and a remainder of 12 plus 1 is 1 to 12"
+    )]
     pub fn plus_months(self, months: i64) -> Option<Self> {
         let (year, month, day) = self.to_civil();
         let index = (year * 12 + i64::from(month) - 1).checked_add(months)?;

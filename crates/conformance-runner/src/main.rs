@@ -8,6 +8,12 @@
     reason = "A2: like the command-line wrapper, the conformance runner reads its arguments and \
               the `CI` variable"
 )]
+#![allow(
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing,
+    reason = "Q2: the panic lints bind the library crates; this crate is test tooling, never \
+              shipped, whose failures stop a check run"
+)]
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

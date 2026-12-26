@@ -141,7 +141,8 @@ fn metric_groups<'input>(
         let mut distinct = homes.clone();
         distinct.sort_unstable();
         distinct.dedup();
-        *groups.entry(distinct).or_insert(0) += 1;
+        let count: &mut usize = groups.entry(distinct).or_insert(0);
+        *count = count.saturating_add(1);
     }
     groups
 }

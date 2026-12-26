@@ -96,7 +96,7 @@ impl<'query> ContextRegistry<'query> {
             reader: origin.clone(),
             key,
         });
-        Ok(self.found.len() - 1)
+        Ok(self.found.len().saturating_sub(1))
     }
 
     /// What the context or window query of `modifier` keeps: the positions of the query

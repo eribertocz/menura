@@ -71,7 +71,7 @@ impl<'input> StepWriter<'input> {
         Ok(SelectBody {
             items: text_items(items),
             from: values,
-            clauses: group_by(rule.keys.len() + rule.entity.len()),
+            clauses: group_by(rule.keys.len().saturating_add(rule.entity.len())),
         })
     }
 }

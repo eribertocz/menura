@@ -134,7 +134,7 @@ impl Classifier<'_, '_> {
             nullable: typed.typed.nullable,
         };
         classification.metrics.push(derived);
-        Status::Classified(classification.metrics.len() - 1)
+        Status::Classified(classification.metrics.len().saturating_sub(1))
     }
 
     /// The status of `metric` when one of its `inputs` is unusable: unusable with the query

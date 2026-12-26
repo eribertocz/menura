@@ -51,7 +51,8 @@ pub(crate) fn dimension_keys(
         let fail = |violation| at(violation, &dimension.origin);
         let mut expression = dimension_key(dimension, &element, layout).map_err(fail)?;
         if let BoundDimensionKind::Expression { .. } = dimension.kind {
-            let column = layout.synthesized(&format!("menura.dimension_{}", position + 1));
+            let column =
+                layout.synthesized(&format!("menura.dimension_{}", position.saturating_add(1)));
             let reference = column_reference(column.as_str()).map_err(fail)?;
             let named = NamedExpression {
                 name: column,

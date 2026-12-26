@@ -25,7 +25,8 @@ pub(crate) fn is_known_time_zone(name: &str) -> bool {
 /// date falls outside the years 0001–9999.
 pub(crate) fn local_date(reference: &ReferenceTime, time_zone: &str) -> Option<DateValue> {
     let zone = TimeZoneDatabase::bundled().get(time_zone).ok()?;
-    let offset = Offset::from_seconds(i32::from(reference.offset.minutes()) * 60).ok()?;
+    let offset =
+        Offset::from_seconds(i32::from(reference.offset.minutes()).checked_mul(60)?).ok()?;
     let instant = offset.to_timestamp(written_date_time(reference)?).ok()?;
     let date = zone.to_datetime(instant).date();
     DateValue::new(

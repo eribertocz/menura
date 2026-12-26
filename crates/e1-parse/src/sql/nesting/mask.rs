@@ -2,6 +2,7 @@
 //! query is blank, and each nested query is replaced by a placeholder of at most its own length,
 //! so that every offset, line and column of the query is the one of the statement.
 
+use crate::sql::cursor;
 use crate::sql::lexer::{Token, TokenKind};
 
 use super::structure::{NestedKind, QueryText};
@@ -13,12 +14,17 @@ pub(super) fn placeholder_qualifier(sql: &str, tokens: &[Token]) -> String {
     let mut used: Vec<&str> = tokens
         .iter()
         .filter(|token| token.kind == TokenKind::QuotedIdentifier)
-        .filter_map(|token| sql.get(token.start + 1..token.end.saturating_sub(1)))
+        .filter_map(|token| sql.get(cursor::next(token.start)..cursor::back(token.end, 1)))
         .filter(|inner| !inner.is_empty() && inner.bytes().all(|byte| byte == b'$'))
         .collect();
     used.sort_unstable();
     used.dedup();
-    "$".repeat(used.iter().map(|inner| inner.len()).max().unwrap_or(0) + 1)
+    "$".repeat(
+        used.iter()
+            .map(|inner| inner.len())
+            .max()
+            .map_or(1, cursor::next),
+    )
 }
 
 /// The text of `query`, whose text ends at byte `end`, with every other character of `sql`
@@ -75,7 +81,7 @@ fn replacements(
             let placeholder = match nested.kind {
                 NestedKind::Derived => format!("\"{qualifier}\""),
                 NestedKind::Scalar(_) => {
-                    scalars += 1;
+                    scalars = cursor::next(scalars);
                     format!("\"{qualifier}\".\"{scalars}\"")
                 }
             };
@@ -89,7 +95,7 @@ fn replacements(
             .enumerate()
             .filter_map(|(index, window)| {
                 let (name, end) = (tokens.get(window.name)?, tokens.get(window.end)?);
-                let placeholder = format!("\"{qualifier}\".\"w{}\"", index + 1);
+                let placeholder = format!("\"{qualifier}\".\"w{}\"", cursor::next(index));
                 Some((name.start, end.end, placeholder))
             }),
     );
@@ -122,7 +128,9 @@ pub(super) fn set_operation_shell(
     let quoted = format!("\"{qualifier}\"");
     let mut text = blank(sql.get(..first)?);
     text.push_str(&placed(body, &["SELECT", "*", "FROM", &quoted])?);
-    text.push_str(&blank(sql.get(first + body.len()..tail_start)?));
+    text.push_str(&blank(
+        sql.get(cursor::ahead(first, body.len())..tail_start)?,
+    ));
     text.push_str(sql.get(tail_start..last)?);
     text.push_str(&blank(sql.get(last..)?));
     Some(text)
@@ -142,21 +150,21 @@ fn placed(text: &str, words: &[&str]) -> Option<String> {
         let mut used = 0_usize;
         while let Some(word) = words.peek() {
             let gap = usize::from(used > 0);
-            if used + gap + word.len() > line.len() {
+            if cursor::ahead(cursor::ahead(used, gap), word.len()) > line.len() {
                 break;
             }
             written.push_str(&" ".repeat(gap));
             written.push_str(word);
-            used += gap + word.len();
+            used = cursor::ahead(used, cursor::ahead(gap, word.len()));
             words.next();
         }
         let mut consumed = 0;
         let mut characters = line.chars();
         while consumed < used {
-            consumed += characters.next()?.len_utf8();
+            consumed = cursor::ahead(consumed, characters.next()?.len_utf8());
         }
         result.push_str(&written);
-        result.push_str(&" ".repeat(consumed - used));
+        result.push_str(&" ".repeat(cursor::back(consumed, used)));
         result.push_str(&blank(line.get(consumed..)?));
     }
     words.peek().is_none().then_some(result)
@@ -193,10 +201,10 @@ fn replaced(text: &str, placeholder: &str) -> Option<String> {
         let mut consumed = 0;
         let mut characters = line.chars();
         while consumed < placeholder.len() {
-            consumed += characters.next()?.len_utf8();
+            consumed = cursor::ahead(consumed, characters.next()?.len_utf8());
         }
         result.push_str(placeholder);
-        result.push_str(&" ".repeat(consumed - placeholder.len()));
+        result.push_str(&" ".repeat(cursor::back(consumed, placeholder.len())));
         result.push_str(&blank(line.get(consumed..)?));
         placed = true;
     }

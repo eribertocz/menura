@@ -50,8 +50,8 @@ fn decode(bytes: &[u8]) -> Result<&str, ReadError> {
             .unwrap_or_default();
         let last_line = valid.rsplit('\n').next().unwrap_or_default();
         let location = Location {
-            line: valid.matches('\n').count() + 1,
-            column: last_line.chars().count() + 1,
+            line: valid.matches('\n').count().saturating_add(1),
+            column: last_line.chars().count().saturating_add(1),
         };
         ReadError::new(
             ReadErrorCode::InvalidEncoding,

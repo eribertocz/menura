@@ -41,7 +41,7 @@ impl ElementSets {
     fn count(&self) -> u128 {
         match self {
             Self::Listed(sets) => sets.len() as u128,
-            Self::Rollup(keys) => keys.len() as u128 + 1,
+            Self::Rollup(keys) => (keys.len() as u128).saturating_add(1),
             Self::Cube(keys) => u32::try_from(keys.len())
                 .ok()
                 .and_then(|length| 1_u128.checked_shl(length))
@@ -62,9 +62,9 @@ impl ElementSets {
                 (0..1_usize << length)
                     .map(|subset| {
                         keys.iter()
-                            .enumerate()
-                            .filter(|(index, _)| (subset >> (length - 1 - index)) & 1 == 0)
-                            .map(|(_, key)| key)
+                            .zip((0..length).rev())
+                            .filter(|(_, bit)| (subset >> bit) & 1 == 0)
+                            .map(|(key, _)| key)
                             .collect()
                     })
                     .collect()

@@ -31,6 +31,11 @@ impl DatasetBits {
     }
 
     /// The datasets of the set, in increasing position.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "each member rebuilt from its word index and bit is a dataset position that was \
+                  inserted as a usize"
+    )]
     pub(super) fn members(&self) -> impl Iterator<Item = usize> + '_ {
         self.0.iter().enumerate().flat_map(|(index, word)| {
             (0..64)
@@ -98,6 +103,11 @@ pub(super) fn acyclic_reachability(successors: &[Vec<usize>]) -> Option<Vec<Acyc
 
 /// The datasets in an order where each edge goes forward (Kahn's algorithm); `None` when the
 /// graph has a cycle.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "a count is incremented once per edge into its dataset and decremented at most once \
+              per such edge, so it stays from 0 to the edge count; `next` indexes `order`"
+)]
 fn topological_order(successors: &[Vec<usize>]) -> Option<Vec<usize>> {
     let mut incoming = vec![0_usize; successors.len()];
     for &successor in successors.iter().flatten() {

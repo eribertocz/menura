@@ -1,6 +1,7 @@
 //! The window functions of a block (SQN-6.1, SQN-6.3, SQN-6.4): each call read from its own
 //! tokens, which the block parser reads as a placeholder reference.
 
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_contracts::types::query::{Direction, NullsOrder};
@@ -109,7 +110,7 @@ fn read_window(
             "a FILTER or WITHIN GROUP form with OVER",
         ));
     }
-    let arguments = reader.split(window.open + 1..window.close);
+    let arguments = reader.split(cursor::inside(window.open, window.close));
     if let Some(first) = arguments.first()
         && tokens
             .get(first.start)
@@ -118,7 +119,7 @@ fn read_window(
         return Err(outside_subset(sql, start, "DISTINCT with OVER"));
     }
     let (function, arguments) = reader.function(&name, &arguments, start)?;
-    let (partition, order, frame) = reader.over(window.close + 3..window.end)?;
+    let (partition, order, frame) = reader.over(cursor::ahead(window.close, 3)..window.end)?;
     if frame.is_some() && function.ignores_frame() {
         return Err(outside_subset(
             sql,
@@ -161,12 +162,12 @@ impl Reader<'_> {
                 break;
             };
             if token.is_symbol('(') {
-                depth += 1;
+                depth = cursor::deeper(depth);
             } else if token.is_symbol(')') {
                 depth = depth.saturating_sub(1);
             } else if token.is_symbol(',') && depth == 0 {
                 parts.push(start..index);
-                start = index + 1;
+                start = cursor::next(index);
             }
         }
         parts.push(start..range.end);

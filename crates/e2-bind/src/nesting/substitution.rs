@@ -26,7 +26,7 @@ pub(super) fn check_carried(
         0 => &block.relation,
         _ => block
             .joins
-            .get(position - 1)
+            .get(position.saturating_sub(1))
             .map_or(&block.relation, |join| &join.relation),
     };
     let exposed = written_identifier(relation.alias.as_ref().unwrap_or(&relation.dataset));

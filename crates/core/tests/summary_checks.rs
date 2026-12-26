@@ -218,7 +218,7 @@ fn chk_7_2_each_slot_appears_once_and_is_shared_by_every_use() {
 fn first_appearances(sql: &str) -> Vec<u64> {
     let mut positions = Vec::new();
     for (index, _) in sql.match_indices('$') {
-        let digits: String = sql[index + 1..]
+        let digits: String = sql[index.saturating_add(1)..]
             .chars()
             .take_while(char::is_ascii_digit)
             .collect();

@@ -21,7 +21,7 @@ pub(super) fn top_level_members(text: &str) -> Option<Vec<TextMember>> {
     if bytes.get(position) != Some(&b'{') {
         return None;
     }
-    position = skip_whitespace(bytes, position + 1);
+    position = skip_whitespace(bytes, position.saturating_add(1));
     let mut members = Vec::new();
     if bytes.get(position) == Some(&b'}') {
         return Some(members);
@@ -33,7 +33,7 @@ pub(super) fn top_level_members(text: &str) -> Option<Vec<TextMember>> {
         if bytes.get(position) != Some(&b':') {
             return None;
         }
-        let value_start = skip_whitespace(bytes, position + 1);
+        let value_start = skip_whitespace(bytes, position.saturating_add(1));
         let value_end = value_end(bytes, value_start)?;
         members.push(TextMember {
             name,
@@ -41,7 +41,7 @@ pub(super) fn top_level_members(text: &str) -> Option<Vec<TextMember>> {
         });
         position = skip_whitespace(bytes, value_end);
         match bytes.get(position) {
-            Some(b',') => position = skip_whitespace(bytes, position + 1),
+            Some(b',') => position = skip_whitespace(bytes, position.saturating_add(1)),
             Some(b'}') => return Some(members),
             _ => return None,
         }
@@ -51,7 +51,7 @@ pub(super) fn top_level_members(text: &str) -> Option<Vec<TextMember>> {
 /// The first position at or after `position` that is not JSON whitespace.
 fn skip_whitespace(bytes: &[u8], mut position: usize) -> usize {
     while matches!(bytes.get(position), Some(b' ' | b'\t' | b'\n' | b'\r')) {
-        position += 1;
+        position = position.saturating_add(1);
     }
     position
 }
@@ -61,12 +61,12 @@ fn string_end(bytes: &[u8], position: usize) -> Option<usize> {
     if bytes.get(position) != Some(&b'"') {
         return None;
     }
-    let mut index = position + 1;
+    let mut index = position.saturating_add(1);
     loop {
         match bytes.get(index)? {
-            b'\\' => index += 2,
-            b'"' => return Some(index + 1),
-            _ => index += 1,
+            b'\\' => index = index.saturating_add(2),
+            b'"' => return Some(index.saturating_add(1)),
+            _ => index = index.saturating_add(1),
         }
     }
 }
@@ -81,7 +81,7 @@ fn value_end(bytes: &[u8], position: usize) -> Option<usize> {
             while bytes.get(index).is_some_and(|byte| {
                 !matches!(byte, b',' | b'}' | b']' | b' ' | b'\t' | b'\n' | b'\r')
             }) {
-                index += 1;
+                index = index.saturating_add(1);
             }
             (index > position).then_some(index)
         }
@@ -98,16 +98,16 @@ fn container_end(bytes: &[u8], position: usize) -> Option<usize> {
                 index = string_end(bytes, index)?;
                 continue;
             }
-            b'{' | b'[' => depth += 1,
+            b'{' | b'[' => depth = depth.saturating_add(1),
             b'}' | b']' => {
                 depth = depth.checked_sub(1)?;
                 if depth == 0 {
-                    return Some(index + 1);
+                    return Some(index.saturating_add(1));
                 }
             }
             _ => {}
         }
-        index += 1;
+        index = index.saturating_add(1);
     }
 }
 

@@ -56,12 +56,18 @@ fn assert_nesting_diagnostic(output: &Output) -> Result<(), Box<dyn Error>> {
     );
     let report: Value = serde_json::from_slice(&output.stdout)?;
     assert_eq!(
-        report["errors"].as_array().map(Vec::len),
+        report.get("errors").and_then(Value::as_array).map(Vec::len),
         Some(1),
         "{report}"
     );
-    assert_eq!(report["errors"][0]["code"], "E0B-04");
-    assert_eq!(report["errors"][0]["location"]["pointer"], "/nesting");
+    assert_eq!(
+        report.pointer("/errors/0/code"),
+        Some(&Value::from("E0B-04"))
+    );
+    assert_eq!(
+        report.pointer("/errors/0/location/pointer"),
+        Some(&Value::from("/nesting"))
+    );
     Ok(())
 }
 

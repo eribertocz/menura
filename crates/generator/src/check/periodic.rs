@@ -25,7 +25,7 @@ impl<'input> StepWriter<'input> {
     ) -> Result<SelectBody, GenerateError> {
         let rows = check.rows;
         let entity_count = check.entity.len();
-        expect_names(&check.result_columns, entity_count + 2, rows)?;
+        expect_names(&check.result_columns, entity_count.saturating_add(2), rows)?;
         let period_name = synthesized("menura.period", &column_names(rows));
         let periods = self.periods_step(check, &period_name)?;
         let entity = known_columns(rows, &check.entity.iter().collect::<Vec<_>>())?;
@@ -43,7 +43,7 @@ impl<'input> StepWriter<'input> {
             from: periods,
             clauses: vec![
                 format!("WHERE {}", all_not_null(&present)),
-                format!("GROUP BY {}", ordinals(entity_count + 1)),
+                format!("GROUP BY {}", ordinals(entity_count.saturating_add(1))),
                 format!("HAVING {} > 1", self.dialect().count_all()),
             ],
         })

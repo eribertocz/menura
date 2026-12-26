@@ -119,6 +119,11 @@ impl Lexer<'_> {
         &self.text[self.position..]
     }
 
+    /// Moves past `bytes` bytes of the text; every caller moves past text it has just read.
+    fn advance(&mut self, bytes: usize) {
+        self.position = self.position.saturating_add(bytes);
+    }
+
     fn peek(&self) -> Option<char> {
         self.rest().chars().next()
     }
@@ -142,9 +147,9 @@ impl Lexer<'_> {
                 .next()
                 .filter(|character| character.is_whitespace())
             {
-                self.position += character.len_utf8();
+                self.advance(character.len_utf8());
             } else if rest.starts_with("--") {
-                self.position += rest.find('\n').unwrap_or(rest.len());
+                self.advance(rest.find('\n').unwrap_or(rest.len()));
             } else if let Some(comment) = rest.strip_prefix("/*") {
                 let start = self.position;
                 let Some(length) = comment.find("*/") else {
@@ -154,7 +159,7 @@ impl Lexer<'_> {
                         start,
                     ));
                 };
-                self.position += length + 4;
+                self.advance(length.saturating_add(4));
             } else {
                 return Ok(());
             }
@@ -188,7 +193,7 @@ impl Lexer<'_> {
             .rest()
             .find(|character: char| !(character.is_alphanumeric() || character == '_'))
             .unwrap_or(self.rest().len());
-        self.position += length;
+        self.advance(length);
         &self.text[start..self.position]
     }
 
@@ -198,7 +203,7 @@ impl Lexer<'_> {
             .rest()
             .find(|character: char| !character.is_ascii_digit())
             .unwrap_or(self.rest().len());
-        self.position += length;
+        self.advance(length);
         &self.text[start..self.position]
     }
 
@@ -208,11 +213,11 @@ impl Lexer<'_> {
         let integer_digits = self.take_digits().to_owned();
         let point = self.rest().starts_with('.');
         if point {
-            self.position += 1;
+            self.advance(1);
         }
         let fraction_digits = self.take_digits().to_owned();
         let exponent = if self.rest().starts_with(['e', 'E']) {
-            self.position += 1;
+            self.advance(1);
             Some(self.exponent())
         } else {
             None
@@ -232,7 +237,9 @@ impl Lexer<'_> {
         match exponent {
             Some(exponent) => float(&integer_digits, &fraction_digits, exponent)
                 .map_or_else(invalid, |number| TokenKind::Number(Literal::Float(number))),
-            None if integer_digits.len() + fraction_digits.len() > MAXIMUM_EXACT_DIGITS => {
+            None if integer_digits.len().saturating_add(fraction_digits.len())
+                > MAXIMUM_EXACT_DIGITS =>
+            {
                 invalid(ExpressionErrorKind::NumberOutOfRange)
             }
             None if point => DecimalLiteral::new(&integer_digits, &fraction_digits).map_or_else(
@@ -250,14 +257,14 @@ impl Lexer<'_> {
     fn exponent(&mut self) -> Exponent {
         let negative = self.rest().starts_with('-');
         if self.rest().starts_with(['+', '-']) {
-            self.position += 1;
+            self.advance(1);
         }
         let digits = self.take_digits();
         if digits.is_empty() {
             return Exponent::Invalid;
         }
         match digits.parse::<i32>() {
-            Ok(magnitude) if negative => Exponent::Fits(-magnitude),
+            Ok(magnitude) if negative => Exponent::Fits(magnitude.saturating_neg()),
             Ok(magnitude) => Exponent::Fits(magnitude),
             Err(_) if negative => Exponent::TooSmall,
             Err(_) => Exponent::TooLarge,
@@ -270,17 +277,17 @@ impl Lexer<'_> {
         quote: char,
         unterminated: ExpressionErrorKind,
     ) -> Result<String, ExpressionErrorKind> {
-        self.position += quote.len_utf8();
+        self.advance(quote.len_utf8());
         let mut content = String::new();
         loop {
             let Some(character) = self.peek() else {
                 return Err(unterminated);
             };
-            self.position += character.len_utf8();
+            self.advance(character.len_utf8());
             if character != quote {
                 content.push(character);
             } else if self.peek() == Some(quote) {
-                self.position += quote.len_utf8();
+                self.advance(quote.len_utf8());
                 content.push(quote);
             } else {
                 return Ok(content);
@@ -301,10 +308,10 @@ impl Lexer<'_> {
     fn symbol(&mut self, character: char) -> TokenKind {
         let two = self.rest().get(..2).and_then(two_character_symbol);
         if let Some(symbol) = two {
-            self.position += 2;
+            self.advance(2);
             return TokenKind::Symbol(symbol);
         }
-        self.position += character.len_utf8();
+        self.advance(character.len_utf8());
         one_character_symbol(character).map_or(
             TokenKind::Invalid(ExpressionErrorKind::UnexpectedCharacter(character)),
             TokenKind::Symbol,

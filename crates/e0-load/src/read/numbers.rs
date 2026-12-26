@@ -102,6 +102,11 @@ impl Magnitude {
     }
 
     /// `self = self * factor + addend`, with `factor` and `addend` at most 60.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a digit is at most 9 and the factor and the carry at most 60, so each product \
+                  is below 600"
+    )]
     fn multiply_add(&mut self, factor: u32, addend: u32) {
         let mut carry = addend;
         for digit in &mut self.digits {
@@ -116,6 +121,10 @@ impl Magnitude {
     }
 
     /// `self = self + other`.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "two digits and a carry of at most 1 sum to at most 19"
+    )]
     fn add(&mut self, other: &Self) {
         let mut carry = 0;
         for index in 0..self.digits.len().max(other.digits.len()) {
@@ -135,6 +144,10 @@ impl Magnitude {
     }
 
     /// The canonical decimal text: most significant digit first, without leading zeros.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a digit is at most 9, so the sum is an ASCII digit"
+    )]
     fn decimal(&self) -> String {
         let text: String = self
             .digits

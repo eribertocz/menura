@@ -65,7 +65,22 @@ impl Scanner {
 
     /// The character at `offset` from the next one.
     fn peek(&self, offset: usize) -> Option<char> {
-        self.characters.get(self.position + offset).copied()
+        self.characters
+            .get(self.position.saturating_add(offset))
+            .copied()
+    }
+
+    /// The characters from `offset` after the next one to the end, empty past the end.
+    fn rest_from(&self, offset: usize) -> &[char] {
+        self.characters
+            .get(self.position.saturating_add(offset)..)
+            .unwrap_or_default()
+    }
+
+    /// Moves past `count` characters. The position only reads the pattern through `get`, so a
+    /// position past its end reads as the end of the pattern.
+    fn advance(&mut self, count: usize) {
+        self.position = self.position.saturating_add(count);
     }
 
     /// Reads one token.
@@ -76,11 +91,11 @@ impl Scanner {
             '(' => self.open_group()?,
             ')' => self.close_group()?,
             '|' => {
-                self.position += 1;
+                self.advance(1);
                 self.fold_last();
             }
             '[' => {
-                self.position += 1;
+                self.advance(1);
                 self.character_class()?;
                 self.push_item(1);
             }
@@ -88,7 +103,7 @@ impl Scanner {
             '*' | '+' | '?' => self.repetition_operator()?,
             '{' => self.counted_repetition()?,
             _ => {
-                self.position += 1;
+                self.advance(1);
                 self.push_item(1);
             }
         }
@@ -111,9 +126,9 @@ impl Scanner {
 
     /// `(`, `(?:`, `(?flags:`, `(?flags)` or `(?P<name>`.
     fn open_group(&mut self) -> Result<(), String> {
-        self.position += 1;
+        self.advance(1);
         if self.peek(0) == Some('?') {
-            self.position += 1;
+            self.advance(1);
             return self.perl_group();
         }
         self.enter_group();
@@ -127,7 +142,7 @@ impl Scanner {
 
     /// `)`: the group becomes an item of the enclosing one.
     fn close_group(&mut self) -> Result<(), String> {
-        self.position += 1;
+        self.advance(1);
         let Some(parent) = self.open.pop() else {
             return Err("the pattern has a `)` that closes no group".to_owned());
         };
@@ -149,12 +164,12 @@ impl Scanner {
 
     /// A group that starts with `(?`, which is read.
     fn perl_group(&mut self) -> Result<(), String> {
-        let rest: String = self.characters[self.position..].iter().take(3).collect();
+        let rest: String = self.rest_from(0).iter().take(3).collect();
         if rest.starts_with(['=', '!']) || rest.starts_with("<=") || rest.starts_with("<!") {
             return Err("RE2 has no lookaround assertion".to_owned());
         }
         if rest.starts_with("P<") {
-            self.position += 2;
+            self.advance(2);
             return self.named_group();
         }
         if rest.starts_with('<') {
@@ -169,11 +184,11 @@ impl Scanner {
 
     /// `(?P<name>…)`, after `(?P<`.
     fn named_group(&mut self) -> Result<(), String> {
-        let rest = &self.characters[self.position..];
+        let rest = self.rest_from(0);
         let Some(length) = rest.iter().position(|character| *character == '>') else {
             return Err("the name of a group has no closing `>`".to_owned());
         };
-        let name = &rest[..length];
+        let name = rest.get(..length).unwrap_or_default();
         if name.is_empty()
             || !name
                 .iter()
@@ -185,7 +200,7 @@ impl Scanner {
                 name.iter().collect::<String>()
             ));
         }
-        self.position += length + 1;
+        self.advance(length.saturating_add(1));
         self.enter_group();
         Ok(())
     }
@@ -197,7 +212,7 @@ impl Scanner {
         let mut flag_seen = false;
         loop {
             let character = self.peek(0);
-            self.position += 1;
+            self.advance(1);
             match character {
                 Some('i' | 'm' | 's' | 'U') => flag_seen = true,
                 Some('-') if !negated => {

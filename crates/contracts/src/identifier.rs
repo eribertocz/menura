@@ -36,8 +36,8 @@ fn simple_upper_case(character: char) -> char {
 fn iota_subscript_upper_case(character: char) -> Option<char> {
     let code = u32::from(character);
     let upper = match code {
-        0x1F80..=0x1F87 | 0x1F90..=0x1F97 | 0x1FA0..=0x1FA7 => code + 8,
-        0x1FB3 | 0x1FC3 | 0x1FF3 => code + 9,
+        0x1F80..=0x1F87 | 0x1F90..=0x1F97 | 0x1FA0..=0x1FA7 => code.checked_add(8)?,
+        0x1FB3 | 0x1FC3 | 0x1FF3 => code.checked_add(9)?,
         _ => return None,
     };
     char::from_u32(upper)

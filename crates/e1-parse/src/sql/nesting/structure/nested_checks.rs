@@ -1,6 +1,7 @@
 //! The checks of each nested query the structure reader finds: where it stands (SQN-1.1,
 //! SQN-2.5), whether a derived table has an alias (SQN-2.3) and the shape of a scalar subquery.
 
+use crate::sql::cursor;
 use std::ops::Range;
 
 use super::{AGGREGATES, Clause, NestedKind, RELATION_ENDS, StructureReader};
@@ -66,10 +67,10 @@ impl StructureReader<'_> {
     pub(super) fn check_nested(&mut self, kind: NestedKind, open: usize, close: usize) {
         match kind {
             NestedKind::Derived => {
-                let alias = if self.is_word(close + 1, "AS") {
-                    close + 2
+                let alias = if self.is_word(cursor::next(close), "AS") {
+                    cursor::ahead(close, 2)
                 } else {
-                    close + 1
+                    cursor::next(close)
                 };
                 let named = self
                     .token(alias)
@@ -84,7 +85,7 @@ impl StructureReader<'_> {
                     ));
                 }
             }
-            NestedKind::Scalar(_) => self.check_scalar_shape(open + 1..close),
+            NestedKind::Scalar(_) => self.check_scalar_shape(cursor::inside(open, close)),
         }
     }
 
@@ -97,7 +98,7 @@ impl StructureReader<'_> {
                 break;
             };
             if token.is_symbol('(') {
-                depth += 1;
+                depth = cursor::deeper(depth);
                 continue;
             }
             if token.is_symbol(')') {
@@ -107,28 +108,29 @@ impl StructureReader<'_> {
             if depth > 0 {
                 continue;
             }
-            let construct = if self.is_word(index, "GROUP") && self.is_word(index + 1, "BY") {
-                Some("a scalar subquery with GROUP BY")
-            } else if self.is_word(index, "HAVING") {
-                Some("a scalar subquery with HAVING")
-            } else if self.is_word(index, "ORDER") && self.is_word(index + 1, "BY") {
-                Some("a scalar subquery with ORDER BY")
-            } else if self.is_word(index, "LIMIT") {
-                Some("a scalar subquery with LIMIT")
-            } else if ["UNION", "INTERSECT", "EXCEPT"]
-                .iter()
-                .any(|word| self.is_word(index, word))
-            {
-                Some("a scalar subquery with a set operator")
-            } else if self.is_word(index, "DISTINCT")
-                && index
-                    .checked_sub(1)
-                    .is_some_and(|before| self.is_word(before, "SELECT"))
-            {
-                Some("a scalar subquery with DISTINCT")
-            } else {
-                None
-            };
+            let construct =
+                if self.is_word(index, "GROUP") && self.is_word(cursor::next(index), "BY") {
+                    Some("a scalar subquery with GROUP BY")
+                } else if self.is_word(index, "HAVING") {
+                    Some("a scalar subquery with HAVING")
+                } else if self.is_word(index, "ORDER") && self.is_word(cursor::next(index), "BY") {
+                    Some("a scalar subquery with ORDER BY")
+                } else if self.is_word(index, "LIMIT") {
+                    Some("a scalar subquery with LIMIT")
+                } else if ["UNION", "INTERSECT", "EXCEPT"]
+                    .iter()
+                    .any(|word| self.is_word(index, word))
+                {
+                    Some("a scalar subquery with a set operator")
+                } else if self.is_word(index, "DISTINCT")
+                    && index
+                        .checked_sub(1)
+                        .is_some_and(|before| self.is_word(before, "SELECT"))
+                {
+                    Some("a scalar subquery with DISTINCT")
+                } else {
+                    None
+                };
             if let Some(construct) = construct {
                 self.failures
                     .push(outside_subset(self.sql, token.start, construct));

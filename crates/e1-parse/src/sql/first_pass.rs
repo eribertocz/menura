@@ -187,7 +187,7 @@ fn without_quantifier(sql: &str, tokens: &[Token], clause: &Clause) -> (bool, Cl
     if !distinct && !is_word("ALL") {
         return (false, clause.clone());
     }
-    let start = (clause.tokens.start + 1).min(clause.tokens.end);
+    let start = clause.tokens.start.saturating_add(1).min(clause.tokens.end);
     (
         distinct,
         Clause {

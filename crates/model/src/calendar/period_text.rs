@@ -54,7 +54,8 @@ impl Period {
         let rest = rest.strip_prefix('-')?;
         if let Some(quarter) = rest.strip_prefix('Q') {
             let quarter = digits(quarter, 1).filter(|quarter| (1..=4).contains(quarter))?;
-            let first = Day::from_civil(year, u8::try_from(quarter * 3 - 2).ok()?, 1)?;
+            let first_month = u8::try_from(quarter).ok()?.checked_mul(3)?.checked_sub(2)?;
+            let first = Day::from_civil(year, first_month, 1)?;
             return Some(Self::containing(first, Grain::Quarter));
         }
         if let Some(week) = rest.strip_prefix('W') {
@@ -79,8 +80,5 @@ impl Period {
 /// The value of `text` when it is exactly `length` ASCII digits.
 fn digits(text: &str, length: usize) -> Option<i64> {
     let well_formed = text.len() == length && text.bytes().all(|byte| byte.is_ascii_digit());
-    well_formed.then(|| {
-        text.bytes()
-            .fold(0, |value, byte| value * 10 + i64::from(byte - b'0'))
-    })
+    well_formed.then(|| text.parse().ok()).flatten()
 }

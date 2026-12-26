@@ -134,7 +134,7 @@ fn check_output(
 ) -> Result<(), GenerateError> {
     let expected = keys.iter().chain(columns.iter().map(|column| &column.name));
     let schema = node.schema().columns();
-    if schema.len() == keys.len() + columns.len()
+    if schema.len() == keys.len().saturating_add(columns.len())
         && schema
             .iter()
             .zip(expected)
@@ -172,7 +172,7 @@ pub(crate) fn presence_column(branches: &[PlanNode]) -> String {
 
 /// The quoted alias of the branch at `index`.
 fn branch_alias(index: usize) -> String {
-    quote(&format!("menura_branch_{}", index + 1))
+    quote(&format!("menura_branch_{}", index.saturating_add(1)))
 }
 
 /// The distinct key tuples of the branch steps `names`: `SELECT keys FROM branch_1`, then one

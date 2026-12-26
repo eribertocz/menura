@@ -57,18 +57,19 @@ fn read_line(input: &mut impl BufRead, bytes: &mut Vec<u8>, maximum: usize) -> i
             break;
         }
         read_any = true;
-        let (chunk, ends_line) = match available.iter().position(|&byte| byte == b'\n') {
-            Some(index) => (&available[..index], true),
-            None => (available, false),
-        };
-        if !too_long && bytes.len() + chunk.len() > maximum {
+        let line_end = available.iter().position(|&byte| byte == b'\n');
+        let ends_line = line_end.is_some();
+        let chunk = line_end
+            .and_then(|index| available.get(..index))
+            .unwrap_or(available);
+        if !too_long && bytes.len().saturating_add(chunk.len()) > maximum {
             too_long = true;
             *bytes = Vec::new();
         }
         if !too_long {
             bytes.extend_from_slice(chunk);
         }
-        let consumed = chunk.len() + usize::from(ends_line);
+        let consumed = chunk.len().saturating_add(usize::from(ends_line));
         input.consume(consumed);
         if ends_line {
             break;

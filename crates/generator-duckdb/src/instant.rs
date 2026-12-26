@@ -11,6 +11,11 @@ const MINUTES_PER_DAY: i64 = 24 * 60;
 
 /// `reference` converted to UTC, as `YYYY-MM-DDTHH:MM:SS[.fraction]Z`, or `None` when the UTC
 /// date falls outside the years 0001–9999 (E1 rejects such a reference time, QRY-2).
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "the minute of a day is below 1440 and an offset is below 24 hours, so these i64 \
+              sums stay within a few thousand"
+)]
 pub(crate) fn utc_text(reference: &ReferenceTime) -> Option<String> {
     let local = &reference.local;
     let minutes = i64::from(local.time.hour()) * 60 + i64::from(local.time.minute())

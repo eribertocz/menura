@@ -60,7 +60,7 @@ impl Parser<'_> {
     /// The predicate that follows `left`, if any.
     fn predicate_after(&mut self, left: Node) -> Parsed<Node> {
         if let Some(operator) = self.comparison_operator() {
-            self.position += 1;
+            self.advance(1);
             self.reject_quantifier()?;
             let right = self.part(Self::additive)?;
             return self.binary(operator, left, right);
@@ -73,7 +73,7 @@ impl Parser<'_> {
                 .iter()
                 .any(|keyword| self.keyword_at(1, keyword));
         if negated {
-            self.position += 1;
+            self.advance(1);
         }
         if self.eat_keyword("IN") {
             return self.in_list(left, negated);

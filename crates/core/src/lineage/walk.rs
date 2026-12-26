@@ -326,7 +326,7 @@ fn lookup(result: NodeLineage, value: NodeLineage, columns: &[LookupColumn]) -> 
         provenance.branches = provenance
             .branches
             .iter()
-            .map(|branch| branch + offset)
+            .map(|branch| branch.saturating_add(offset))
             .collect();
         lineage
             .columns
@@ -349,7 +349,7 @@ fn concatenate(node: &PlanNode, inputs: Vec<NodeLineage>) -> NodeLineage {
             provenance.branches = provenance
                 .branches
                 .iter()
-                .map(|branch| branch + offset)
+                .map(|branch| branch.saturating_add(offset))
                 .collect();
             lineage
                 .columns

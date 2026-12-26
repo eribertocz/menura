@@ -46,7 +46,7 @@ impl Parser<'_> {
             } else {
                 return Ok(None);
             };
-        self.position += 2;
+        self.advance(2);
         let (arguments, depth) = self.plain_arguments()?;
         let span = start.to(self.previous_span());
         Ok(Some((Box::new(build(arguments, span)?), depth)))
@@ -55,14 +55,14 @@ impl Parser<'_> {
     /// `EXTRACT(part FROM operand)`, with the part as a bare word, and the depth of the
     /// operand.
     fn extract(&mut self) -> Parsed<(Box<Expression>, usize)> {
-        self.position += 2;
+        self.advance(2);
         let Some(TokenKind::Word(word)) = self.peek_kind_at(0).cloned() else {
             return Err(self.unexpected("a date part"));
         };
         let part = extract_part(&word).ok_or_else(|| {
             self.error_here(ExpressionErrorKind::UnsupportedDatePart(word.clone()))
         })?;
-        self.position += 1;
+        self.advance(1);
         self.expect_keyword("FROM")?;
         let operand = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;
@@ -76,7 +76,7 @@ impl Parser<'_> {
     /// `POSITION(needle IN haystack)`, stored like `CHARINDEX(needle, haystack)`, and the
     /// depth of its deeper argument.
     pub(super) fn position_call(&mut self) -> Parsed<(Box<Expression>, usize)> {
-        self.position += 2;
+        self.advance(2);
         let needle = self.part(Self::additive)?;
         self.expect_keyword("IN")?;
         let haystack = self.part(Self::expression)?;

@@ -27,6 +27,12 @@
     reason = "R4: test tooling like the conformance runner; the binary reads its arguments, \
               reads and writes the baseline file and runs Valgrind"
 )]
+#![allow(
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing,
+    reason = "Q2: the panic lints bind the library crates; this crate is test tooling, never \
+              shipped, whose failures stop a check run"
+)]
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

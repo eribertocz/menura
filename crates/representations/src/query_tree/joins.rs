@@ -91,15 +91,15 @@ pub struct QueryJoin {
 /// ```
 #[must_use]
 pub fn paddable(kinds: &[RelationJoinKind]) -> Vec<bool> {
-    let mut padded = vec![false; kinds.len() + 1];
+    let mut padded = vec![false; kinds.len().saturating_add(1)];
     for (index, kind) in kinds.iter().enumerate() {
         if kind.pads_earlier() {
-            for earlier in padded.iter_mut().take(index + 1) {
+            for earlier in padded.iter_mut().take(index.saturating_add(1)) {
                 *earlier = true;
             }
         }
         if kind.pads_joined()
-            && let Some(joined) = padded.get_mut(index + 1)
+            && let Some(joined) = padded.get_mut(index.saturating_add(1))
         {
             *joined = true;
         }

@@ -190,12 +190,12 @@ impl<'model> PolicyGraph<'model> {
     ) -> Vec<(&'model NormalizedName, usize)> {
         let mut seen: BTreeSet<&NormalizedName> = BTreeSet::from([home]);
         let mut found = Vec::new();
-        let mut pending = VecDeque::from([(home, 0)]);
+        let mut pending = VecDeque::from([(home, 0_usize)]);
         while let Some((current, distance)) = pending.pop_front() {
             found.push((current, distance));
             for edge in self.leaving(current) {
                 if seen.insert(&edge.to) {
-                    pending.push_back((&edge.to, distance + 1));
+                    pending.push_back((&edge.to, distance.saturating_add(1)));
                 }
             }
         }

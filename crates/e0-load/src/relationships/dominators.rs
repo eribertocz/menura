@@ -103,7 +103,7 @@ fn depth_first(source: usize, successors: &[Vec<usize>]) -> Walk {
             stack.pop();
             continue;
         };
-        *next += 1;
+        *next = next.saturating_add(1);
         let parent = walk.number.get(vertex).copied().flatten().unwrap_or(0);
         if let Some(slot @ None) = walk.number.get_mut(successor) {
             *slot = Some(walk.preorder.len());
@@ -268,16 +268,16 @@ fn intervals(immediate: &[usize]) -> Vec<(usize, usize)> {
         }
     }
     let mut interval = vec![(0, 0); size];
-    let mut clock = 0;
+    let mut clock: usize = 0;
     let mut stack = vec![(0_usize, 0_usize)];
     if let Some(root) = interval.get_mut(0) {
         root.0 = clock;
     }
     while let Some((vertex, next)) = stack.last_mut() {
         let vertex = *vertex;
-        clock += 1;
+        clock = clock.saturating_add(1);
         if let Some(&child) = children.get(vertex).and_then(|list| list.get(*next)) {
-            *next += 1;
+            *next = next.saturating_add(1);
             if let Some(slot) = interval.get_mut(child) {
                 slot.0 = clock;
             }

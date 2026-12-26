@@ -204,12 +204,12 @@ impl<'text> Parser<'text> {
     /// `E0F-02` before reading when the part cannot fit: the open constructs, the construct
     /// itself and a leaf of the part already pass the bound.
     fn part<T>(&mut self, read: impl FnOnce(&mut Self) -> Parsed<T>) -> Parsed<T> {
-        if self.open + 2 > MAXIMUM_DEPTH {
+        if self.open.saturating_add(2) > MAXIMUM_DEPTH {
             return Err(too_deep(self.next_span()));
         }
-        self.open += 1;
+        self.open = self.open.saturating_add(1);
         let result = read(self);
-        self.open -= 1;
+        self.open = self.open.saturating_sub(1);
         result
     }
 
@@ -220,8 +220,8 @@ impl<'text> Parser<'text> {
     /// `E0F-02` when the construct, with the constructs open around it, passes the bound; it
     /// is located at the token just read, where reading stops.
     fn depth_over(&self, parts: usize) -> Parsed<usize> {
-        let depth = parts + 1;
-        if self.open + depth > MAXIMUM_DEPTH {
+        let depth = parts.saturating_add(1);
+        if self.open.saturating_add(depth) > MAXIMUM_DEPTH {
             return Err(too_deep(self.previous_span()));
         }
         Ok(depth)
@@ -237,13 +237,19 @@ impl<'text> Parser<'text> {
 }
 
 impl Parser<'_> {
+    /// Moves past `count` tokens. The position only indexes the token list through `get`, so
+    /// a position past its end reads as the end of the expression.
+    fn advance(&mut self, count: usize) {
+        self.position = self.position.saturating_add(count);
+    }
+
     fn peek(&self) -> Option<&Token> {
         self.tokens.get(self.position)
     }
 
     fn peek_kind_at(&self, offset: usize) -> Option<&TokenKind> {
         self.tokens
-            .get(self.position + offset)
+            .get(self.position.saturating_add(offset))
             .map(|token| &token.kind)
     }
 
@@ -277,7 +283,7 @@ impl Parser<'_> {
     fn eat_symbol(&mut self, symbol: Symbol) -> bool {
         let found = self.symbol_at(0, symbol);
         if found {
-            self.position += 1;
+            self.advance(1);
         }
         found
     }
@@ -285,7 +291,7 @@ impl Parser<'_> {
     fn eat_keyword(&mut self, keyword: &str) -> bool {
         let found = self.keyword_at(0, keyword);
         if found {
-            self.position += 1;
+            self.advance(1);
         }
         found
     }
@@ -335,7 +341,7 @@ impl Parser<'_> {
             _ => None,
         };
         let identifier = identifier.ok_or_else(|| self.unexpected("an identifier"))?;
-        self.position += 1;
+        self.advance(1);
         Ok(identifier)
     }
 }

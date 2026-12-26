@@ -52,7 +52,10 @@ pub(super) fn joined(
         ("raw", &raw_alias, &terms.raw),
     ] {
         for (index, term) in list.iter().enumerate() {
-            let reference = column(alias, &format!("menura.{prefix}_{}", index + 1))?;
+            let reference = column(
+                alias,
+                &format!("menura.{prefix}_{}", index.saturating_add(1)),
+            )?;
             replacements.push((term.clone(), Expression::Reference(reference)));
         }
     }
@@ -98,7 +101,10 @@ impl Layout<'_> {
                 Vec::new(),
             ),
             (false, false) => {
-                let count = self.keys.len() * if self.grouping.is_some() { 2 } else { 1 };
+                let count =
+                    self.keys
+                        .len()
+                        .saturating_mul(if self.grouping.is_some() { 2 } else { 1 });
                 let join = raw_join(count, measured_alias, raw_alias, self.relation);
                 let parts = vec![
                     self.part("measure", (&terms.measured, &[]), true),
@@ -124,7 +130,7 @@ impl Layout<'_> {
             .enumerate()
             .map(|(index, (dimension, _))| {
                 OutputColumn::Dimension(QueryDimension {
-                    output_name: OutputName::new(&key_name(index + 1)),
+                    output_name: OutputName::new(&key_name(index.saturating_add(1))),
                     ..dimension.clone()
                 })
             })
@@ -172,7 +178,7 @@ fn term_columns<'list>(
     list.iter().enumerate().map(move |(index, term)| {
         OutputColumn::Metric(QueryMetric {
             kind: QueryMetricKind::Inline(term.clone()),
-            output_name: OutputName::new(&format!("menura.{prefix}_{}", index + 1)),
+            output_name: OutputName::new(&format!("menura.{prefix}_{}", index.saturating_add(1))),
             origin: origins.get(index).unwrap_or(&relation.origin).clone(),
             literal_origins: Vec::new(),
         })
@@ -288,7 +294,7 @@ fn reader_columns(
     alias: &Identifier,
     replacements: &[(Expression, Expression)],
 ) -> Option<Vec<OutputColumn<QueryDimension, QueryMetric>>> {
-    let mut items = 0;
+    let mut items: usize = 0;
     tree.columns()
         .iter()
         .map(|written| {
@@ -305,7 +311,7 @@ fn reader_columns(
                     origin,
                     ..
                 }) => {
-                    items += 1;
+                    items = items.saturating_add(1);
                     let item = Expression::Reference(column(alias, &item_name(items))?);
                     value(output_name, &item, origin.clone(), &[])
                 }

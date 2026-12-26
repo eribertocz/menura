@@ -164,8 +164,12 @@ fn parse_offset(reader: &mut Reader<'_>) -> Option<i32> {
     } else {
         0
     };
-    let total = i32::try_from(hours * 60 + minutes).ok()?;
-    Some(if negative { -total } else { total })
+    let total = i32::try_from(hours.checked_mul(60)?.checked_add(minutes)?).ok()?;
+    Some(if negative {
+        total.checked_neg()?
+    } else {
+        total
+    })
 }
 
 /// A position in the bytes of a timestamp.
@@ -189,7 +193,7 @@ impl<'text> Reader<'text> {
     fn eat_one(&mut self, accept: impl Fn(u8) -> bool) -> bool {
         match self.bytes.get(self.position) {
             Some(&byte) if accept(byte) => {
-                self.position += 1;
+                self.position = self.position.saturating_add(1);
                 true
             }
             _ => false,
@@ -205,7 +209,7 @@ impl<'text> Reader<'text> {
     fn skip_blanks(&mut self) -> usize {
         let start = self.position;
         while self.eat_one(|byte| byte == b' ' || byte == b'\t') {}
-        self.position - start
+        self.position.saturating_sub(start)
     }
 
     /// Reads between `minimum` and `maximum` decimal digits as a number.
@@ -217,19 +221,23 @@ impl<'text> Reader<'text> {
     /// Reads between `minimum` and `maximum` decimal digits, and returns the number and how many
     /// digits it had.
     fn counted_digits(&mut self, minimum: usize, maximum: usize) -> Option<(u32, usize)> {
-        let mut value = 0;
+        let mut value: u32 = 0;
         let mut count = 0;
         while count < maximum {
             let Some(digit) = self.next_digit() else {
                 break;
             };
-            value = value * 10 + digit;
-            count += 1;
+            value = value.checked_mul(10)?.checked_add(digit)?;
+            count = count.saturating_add(1);
         }
         (count >= minimum).then_some((value, count))
     }
 
     /// Reads the fraction digits: the first six are the microseconds, padded with zeros.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "at most six digits are kept, so the value is below 10^6 and the count at most 6"
+    )]
     fn microseconds(&mut self) -> u32 {
         let mut value = 0;
         let mut count = 0;
@@ -245,7 +253,7 @@ impl<'text> Reader<'text> {
     fn next_digit(&mut self) -> Option<u32> {
         let byte = *self.bytes.get(self.position)?;
         let digit = char::from(byte).to_digit(10)?;
-        self.position += 1;
+        self.position = self.position.saturating_add(1);
         Some(digit)
     }
 }

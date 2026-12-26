@@ -9,9 +9,16 @@ use crate::pointer::SQL;
 /// `sql` (E1-4.5). A line ends at each `\n`.
 pub(super) fn text_position(sql: &str, offset: usize) -> Option<TextPosition> {
     let before = sql.get(..offset.min(sql.len())).unwrap_or_default();
-    let line = before.matches('\n').count() + 1;
-    let line_start = before.rfind('\n').map_or(0, |newline| newline + 1);
-    let column = before.get(line_start..).unwrap_or_default().chars().count() + 1;
+    let line = before.matches('\n').count().saturating_add(1);
+    let line_start = before
+        .rfind('\n')
+        .map_or(0, |newline| newline.saturating_add(1));
+    let column = before
+        .get(line_start..)
+        .unwrap_or_default()
+        .chars()
+        .count()
+        .saturating_add(1);
     TextPosition::new(line, column)
 }
 

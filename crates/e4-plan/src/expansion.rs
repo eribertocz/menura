@@ -343,7 +343,7 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
         let ValueType::Logical(logical_type) = &typed.value_type else {
             return Err(InvariantViolation::UntypedExpression);
         };
-        let level = value.reads.map_or(0, |read| read + 1);
+        let level = value.reads.map_or(0, |read| read.saturating_add(1));
         let name = input_column(self.position, self.inputs.len());
         let reference = column_reference(name.as_str())?;
         self.inputs.push(InputColumn {
@@ -385,8 +385,8 @@ impl<'model, 'site, 'query> Expansion<'model, 'site, 'query> {
                 component,
                 in_dataset_metric,
             });
-            let column = self.component_column(first + next);
-            next += 1;
+            let column = self.component_column(first.saturating_add(next));
+            next = next.saturating_add(1);
             column_reference(column.as_str()).map(Some)
         })?;
         if next != own.len() {

@@ -65,7 +65,7 @@ fn replaced_inputs(
     let mut index = 0;
     while let Some(slot) = input_mut(&mut operation, index) {
         *slot = *one(index, slot);
-        index += 1;
+        index = index.saturating_add(1);
     }
     operation
 }

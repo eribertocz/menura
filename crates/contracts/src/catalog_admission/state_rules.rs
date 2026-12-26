@@ -34,17 +34,10 @@ pub(super) fn check(
 
 /// CAT-8.1: `source` is unique within the document.
 fn unique_sources(state: &CatalogStateDocument) -> Result<(), RuleViolation> {
-    let sources = state
-        .relations
-        .iter()
-        .map(|relation| relation.source.as_str());
-    match first_repeated(sources) {
-        Some(index) => Err(RuleViolation::new(
+    match first_repeated(&state.relations, |relation| relation.source.as_str()) {
+        Some((index, relation)) => Err(RuleViolation::new(
             format!("/relations/{index}/source"),
-            format!(
-                "relation `{}` is described more than once",
-                state.relations[index].source
-            ),
+            format!("relation `{}` is described more than once", relation.source),
         )),
         None => Ok(()),
     }
@@ -187,13 +180,10 @@ fn period_list(list: &str, versions: &[PeriodVersion], grain: Grain) -> Result<(
     for (index, version) in versions.iter().enumerate() {
         of_grain(format!("{list}/{index}/period"), &version.period, grain)?;
     }
-    match first_repeated(versions.iter().map(|version| version.period.as_str())) {
-        Some(index) => Err(RuleViolation::new(
+    match first_repeated(versions, |version| version.period.as_str()) {
+        Some((index, version)) => Err(RuleViolation::new(
             format!("{list}/{index}/period"),
-            format!(
-                "period `{}` is listed more than once",
-                versions[index].period
-            ),
+            format!("period `{}` is listed more than once", version.period),
         )),
         None => Ok(()),
     }
@@ -225,13 +215,11 @@ fn check_periods(check_index: usize, check: &CheckResult) -> Result<(), RuleViol
             ));
         }
     }
-    let pairs = check
-        .verified
-        .iter()
-        .map(|verified| (verified.source.as_str(), verified.period.as_deref()));
-    match first_repeated(pairs) {
-        Some(index) => {
-            let verified = &check.verified[index];
+    let repeated = first_repeated(&check.verified, |verified| {
+        (verified.source.as_str(), verified.period.as_deref())
+    });
+    match repeated {
+        Some((index, verified)) => {
             let (pointer, period) = match &verified.period {
                 Some(period) => (
                     format!("{list}/{index}/period"),

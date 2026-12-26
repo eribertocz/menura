@@ -54,19 +54,19 @@ impl Constructor {
             }
             RawContent::Sequence(items) => {
                 check_collection_tag(raw, "seq")?;
-                self.level += 1;
+                self.level = self.level.saturating_add(1);
                 let items = items
                     .iter()
                     .map(|item| self.node(item, ScalarPosition::Value))
                     .collect::<Result<Vec<_>, _>>()?;
-                self.level -= 1;
+                self.level = self.level.saturating_sub(1);
                 Value::Sequence(Arc::from(items))
             }
             RawContent::Mapping(entries) => {
                 check_collection_tag(raw, "map")?;
-                self.level += 1;
+                self.level = self.level.saturating_add(1);
                 let entries = self.mapping(entries)?;
-                self.level -= 1;
+                self.level = self.level.saturating_sub(1);
                 Value::Mapping(Arc::from(entries))
             }
         };

@@ -1,6 +1,7 @@
 //! The expressions of a SQL statement, each read from its own slice of the text by the E0F-9
 //! parser (E1-4 "SELECT items", "WHERE").
 
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_contracts::normalize_unquoted_identifier;
@@ -98,7 +99,7 @@ pub(super) fn parse_expression(
     let (start, stop) = (first.start, last.end);
     let (text, calls) = parsed_text(sql, tokens, range.clone(), end)?;
     let failure = |error: ExpressionError| {
-        let offset = start + error.span().start;
+        let offset = cursor::ahead(start, error.span().start);
         match (error.code(), error.kind()) {
             (ExpressionCode::Unparsable, ExpressionErrorKind::UnexpectedEnd { .. }) => unparsable(
                 sql,
@@ -122,7 +123,7 @@ pub(super) fn parse_expression(
         .as_ref()
         .err()
         .and_then(long_reference)
-        .map(|offset| start + offset);
+        .map(|offset| cursor::ahead(start, offset));
     let literal_offsets = literal_offsets(parsed.as_ref().ok(), start);
     let parsed = parsed.map(|(tree, _)| tree).map_err(failure);
     if let Err(invalid) = &parsed {
@@ -215,9 +216,10 @@ fn literal_offsets(
     start: usize,
 ) -> Vec<usize> {
     match parsed {
-        Some((tree, spans)) if located_literals(tree).len() == spans.len() => {
-            spans.iter().map(|span| start + span.start).collect()
-        }
+        Some((tree, spans)) if located_literals(tree).len() == spans.len() => spans
+            .iter()
+            .map(|span| cursor::ahead(start, span.start))
+            .collect(),
         _ => Vec::new(),
     }
 }
@@ -277,33 +279,35 @@ fn rewritten(
     key: Option<&[String]>,
 ) -> String {
     let slice = written.slice;
-    let mut text = String::with_capacity(stop - start);
+    let mut text = String::with_capacity(stop.saturating_sub(start));
     let mut copied = start;
     let mut index = 0;
     while let Some(token) = slice.get(index) {
         let call = written
             .calls
             .iter()
-            .position(|call| call.name == written.first + index);
+            .position(|call| call.name == cursor::ahead(written.first, index));
         if let Some((position, call)) =
             call.and_then(|position| written.calls.get(position).map(|call| (position, call)))
         {
             let close = call.close.saturating_sub(written.first);
             let end = slice.get(close).map_or(token.end, |last| last.end);
             text.push_str(sql.get(copied..token.start).unwrap_or_default());
-            text.push_str(&placeholder_text(position, end - token.start));
+            text.push_str(&placeholder_text(position, end.saturating_sub(token.start)));
             copied = end;
-            index = close + 1;
+            index = cursor::next(close);
             continue;
         }
         let removed =
             key.is_some_and(|qualifiers| is_removed_qualifier(sql, slice, index, qualifiers));
         let replacement = if removed {
-            index += 1;
+            index = cursor::next(index);
             Some(String::new())
         } else if token.kind != TokenKind::Word {
             None
-        } else if slice.get(index + 1).is_some_and(|next| next.is_symbol('('))
+        } else if slice
+            .get(cursor::next(index))
+            .is_some_and(|next| next.is_symbol('('))
             && token.is_keyword(sql, "MEASURE")
         {
             Some(MEASURE_AS_AGG.to_owned())
@@ -315,7 +319,7 @@ fn rewritten(
             text.push_str(&replacement);
             copied = slice.get(index).map_or(token.end, |last| last.end);
         }
-        index += 1;
+        index = cursor::next(index);
     }
     text.push_str(sql.get(copied..stop).unwrap_or_default());
     text
@@ -324,9 +328,11 @@ fn rewritten(
 /// Whether `slice[index]` is a qualifier of `qualifiers` followed by `.` and a name, and not
 /// itself after a `.`.
 fn is_removed_qualifier(sql: &str, slice: &[Token], index: usize, qualifiers: &[String]) -> bool {
-    let (Some(token), Some(dot), Some(name)) =
-        (slice.get(index), slice.get(index + 1), slice.get(index + 2))
-    else {
+    let (Some(token), Some(dot), Some(name)) = (
+        slice.get(index),
+        slice.get(cursor::next(index)),
+        slice.get(cursor::ahead(index, 2)),
+    ) else {
         return false;
     };
     let after_dot = index

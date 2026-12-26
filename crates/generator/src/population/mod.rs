@@ -153,7 +153,7 @@ fn output_items(
     period: &str,
 ) -> Result<Vec<String>, GenerateError> {
     let names = node.schema().columns();
-    if names.len() != rule.entity.len() + 1 {
+    if names.len() != rule.entity.len().saturating_add(1) {
         return Err(error(InvariantViolation::UnknownColumn, node));
     }
     let values = rule

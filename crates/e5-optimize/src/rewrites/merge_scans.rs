@@ -156,8 +156,9 @@ fn merge_targets(
             })
             .flatten();
         let home = home_dataset(branch);
-        let shares_home = branches[..position]
+        let shares_home = branches
             .iter()
+            .take(position)
             .any(|earlier_branch| home.is_some() && home_dataset(earlier_branch) == home);
         if shares_home {
             let outcome = match (mergeable, earlier) {

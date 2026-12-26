@@ -120,7 +120,10 @@ fn same_dimension(block: &Block, reference: &Reference) -> Option<OutputName> {
 
 /// A new hidden output name of `kind`, numbered after the columns of `block`.
 fn hidden_name(block: &Block, kind: &str) -> OutputName {
-    OutputName::new(&format!("menura.{kind}_{}", block.columns.len() + 1))
+    OutputName::new(&format!(
+        "menura.{kind}_{}",
+        block.columns.len().saturating_add(1)
+    ))
 }
 
 /// The reference to the output column `name`.

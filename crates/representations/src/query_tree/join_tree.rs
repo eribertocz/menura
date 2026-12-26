@@ -37,6 +37,11 @@ impl JoinSides {
     /// assert_eq!((sides.left, sides.right), (0..2, 2..3));
     /// ```
     #[must_use]
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the index is the position of a join in a FROM clause, below its relation count, \
+                  a Vec length, so adding two cannot overflow a usize"
+    )]
     pub fn chain(index: usize) -> Self {
         Self {
             left: 0..index + 1,

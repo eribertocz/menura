@@ -55,7 +55,7 @@ pub(super) fn rewritten(tree: &QueryTree) -> Option<WindowRewrite> {
         .windows
         .iter()
         .enumerate()
-        .map(|(index, window)| inner.window(index + 1, window))
+        .map(|(index, window)| inner.window(index.saturating_add(1), window))
         .collect();
     let inner_tree = inner_tree(tree, relation, inner.columns);
     let outer = outer_tree(tree, relation, &alias, inner_tree, columns, hidden);
@@ -183,7 +183,7 @@ impl Inner {
         if let Some(name) = known {
             return name;
         }
-        self.inputs += 1;
+        self.inputs = self.inputs.saturating_add(1);
         let name = format!("{INPUT}{}", self.inputs);
         let origin = QueryLocation::new("/sql", None);
         let output_name = OutputName::new(&name);

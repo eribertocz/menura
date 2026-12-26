@@ -257,7 +257,11 @@ fn former_query_error(query_text: &str) -> (String, Vec<(String, Option<InputDoc
     let former_query = query_text.replace("\"menura.query\"", "\"semantic_compiler.query\"");
     let document = error(compile_default(&handle(), &former_query, &analyst()));
     (
-        document.errors[0].code.clone(),
+        document
+            .errors
+            .first()
+            .map(|error| error.code.clone())
+            .unwrap_or_default(),
         warning_locations(&document.warnings),
     )
 }

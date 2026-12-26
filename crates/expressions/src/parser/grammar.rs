@@ -21,7 +21,7 @@ impl Parser<'_> {
     pub(super) fn grammar_call(&mut self, word: &str) -> Parsed<Node> {
         let start = self.next_span();
         let mut call = if is_keyword(word, "AGG") {
-            self.position += 2;
+            self.advance(2);
             let metric = self.part(Self::grammar_reference)?;
             self.expect_symbol(Symbol::RightParenthesis)?;
             GenericCall::of(vec![*metric.expression], metric.depth)
@@ -31,7 +31,7 @@ impl Parser<'_> {
             let (expression, depth) = self.position_call()?;
             GenericCall::of(vec![*expression], depth)
         } else {
-            self.position += 1;
+            self.advance(1);
             return self.finish_grammar_call(start, None);
         };
         self.trailing_clauses(&mut call)?;
@@ -54,11 +54,11 @@ impl Parser<'_> {
 
     /// `EXTRACT(part FROM operand)`, with any word as the part.
     fn grammar_extract(&mut self) -> Parsed<GenericCall> {
-        self.position += 2;
+        self.advance(2);
         if !matches!(self.peek_kind_at(0), Some(TokenKind::Word(_))) {
             return Err(self.unexpected("a date part"));
         }
-        self.position += 1;
+        self.advance(1);
         self.expect_keyword("FROM")?;
         let operand = self.part(Self::expression)?;
         self.expect_symbol(Symbol::RightParenthesis)?;

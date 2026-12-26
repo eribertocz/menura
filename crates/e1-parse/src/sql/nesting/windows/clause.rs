@@ -1,6 +1,7 @@
 //! The window clause of a window function, inside the parentheses of `OVER`: its
 //! `PARTITION BY`, its `ORDER BY` and its frame (SQN-6.3, SQN-6.4).
 
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_contracts::types::query::{Direction, NullsOrder};
@@ -21,15 +22,15 @@ impl Reader<'_> {
     /// The window clause made of the tokens `range`, inside the parentheses of `OVER`.
     pub(super) fn over(&self, range: Range<usize>) -> Result<Clause, Failure> {
         let order_at = self.top_level(range.clone(), |index| {
-            self.is_word(index, "ORDER") && self.is_word(index + 1, "BY")
+            self.is_word(index, "ORDER") && self.is_word(cursor::next(index), "BY")
         });
         let frame_at = self.top_level(range.clone(), |index| {
             self.is_word(index, "ROWS") || self.is_word(index, "RANGE")
         });
         let partition_end = order_at.or(frame_at).unwrap_or(range.end);
         let mut partition = Vec::new();
-        if self.is_word(range.start, "PARTITION") && self.is_word(range.start + 1, "BY") {
-            for part in self.split(range.start + 2..partition_end) {
+        if self.is_word(range.start, "PARTITION") && self.is_word(cursor::next(range.start), "BY") {
+            for part in self.split(cursor::ahead(range.start, 2)..partition_end) {
                 partition.push(self.expression(part)?);
             }
         } else if range.start < partition_end {
@@ -41,7 +42,7 @@ impl Reader<'_> {
         }
         let mut order = Vec::new();
         if let Some(order_at) = order_at {
-            for part in self.split(order_at + 2..frame_at.unwrap_or(range.end)) {
+            for part in self.split(cursor::ahead(order_at, 2)..frame_at.unwrap_or(range.end)) {
                 order.push(self.order_item(part)?);
             }
         }
@@ -57,7 +58,7 @@ impl Reader<'_> {
         for index in range {
             let token = self.tokens.get(index)?;
             if token.is_symbol('(') {
-                depth += 1;
+                depth = cursor::deeper(depth);
             } else if token.is_symbol(')') {
                 depth = depth.saturating_sub(1);
             } else if depth == 0 && found(index) {
@@ -76,22 +77,22 @@ impl Reader<'_> {
     ) -> Result<(SqlExpression, Direction, NullsOrder), Failure> {
         let mut stop = range.end;
         let mut nulls = None;
-        if stop >= range.start + 2 && self.is_word(stop - 2, "NULLS") {
-            nulls = if self.is_word(stop - 1, "FIRST") {
+        if stop >= cursor::ahead(range.start, 2) && self.is_word(cursor::back(stop, 2), "NULLS") {
+            nulls = if self.is_word(cursor::back(stop, 1), "FIRST") {
                 Some(NullsOrder::First)
-            } else if self.is_word(stop - 1, "LAST") {
+            } else if self.is_word(cursor::back(stop, 1), "LAST") {
                 Some(NullsOrder::Last)
             } else {
                 None
             };
-            stop -= 2;
+            stop = cursor::back(stop, 2);
         }
         let mut direction = Direction::Asc;
-        if stop > range.start && self.is_word(stop - 1, "DESC") {
+        if stop > range.start && self.is_word(cursor::back(stop, 1), "DESC") {
             direction = Direction::Desc;
-            stop -= 1;
-        } else if stop > range.start && self.is_word(stop - 1, "ASC") {
-            stop -= 1;
+            stop = cursor::back(stop, 1);
+        } else if stop > range.start && self.is_word(cursor::back(stop, 1), "ASC") {
+            stop = cursor::back(stop, 1);
         }
         let nulls = nulls.unwrap_or(match direction {
             Direction::Asc => NullsOrder::Last,
@@ -110,7 +111,8 @@ impl Reader<'_> {
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
         let count = |position: usize| {
             self.count(
-                &(range.start + position..range.start + position + 1),
+                &(cursor::ahead(range.start, position)
+                    ..cursor::ahead(range.start, cursor::next(position))),
                 "a frame",
             )
         };

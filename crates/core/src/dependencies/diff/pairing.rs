@@ -23,13 +23,15 @@ pub(super) fn kind_changes(old: &[Entry<'_>], new: &[Entry<'_>]) -> Vec<ModelCha
     let mut partner_of_old = pairs_by_id(old, new);
     let mut paired_new = vec![false; new.len()];
     for partner in partner_of_old.iter().flatten() {
-        paired_new[*partner] = true;
+        if let Some(paired) = paired_new.get_mut(*partner) {
+            *paired = true;
+        }
     }
     pair_by_object(old, new, &mut partner_of_old, &mut paired_new);
     let mut changes = Vec::new();
     for (old_entry, partner) in old.iter().zip(&partner_of_old) {
-        match partner {
-            Some(index) => changes.extend(pair_changes(old_entry, &new[*index])),
+        match partner.and_then(|index| new.get(index)) {
+            Some(new_entry) => changes.extend(pair_changes(old_entry, new_entry)),
             None => changes.push(plain_change(old_entry, ChangeKind::Removed)),
         }
     }
@@ -79,7 +81,7 @@ fn pair_by_object(
 ) {
     let mut unpaired_new: BTreeMap<&str, usize> = BTreeMap::new();
     for (index, entry) in new.iter().enumerate().rev() {
-        if !paired_new[index] {
+        if paired_new.get(index) == Some(&false) {
             unpaired_new.insert(entry.object, index);
         }
     }
@@ -90,12 +92,14 @@ fn pair_by_object(
         let Some(&index) = unpaired_new.get(old_entry.object) else {
             continue;
         };
-        if old_entry.id.is_some() && new[index].id.is_some() {
+        if old_entry.id.is_some() && new.get(index).is_some_and(|entry| entry.id.is_some()) {
             continue;
         }
         unpaired_new.remove(old_entry.object);
         *partner = Some(index);
-        paired_new[index] = true;
+        if let Some(paired) = paired_new.get_mut(index) {
+            *paired = true;
+        }
     }
 }
 

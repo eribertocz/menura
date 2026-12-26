@@ -13,20 +13,20 @@ impl Scanner {
     /// `[` or `[^` is a member, as in RE2.
     pub(super) fn character_class(&mut self) -> Result<(), String> {
         if self.peek(0) == Some('^') {
-            self.position += 1;
+            self.advance(1);
         }
         let mut first = true;
         loop {
             match self.peek(0) {
                 None => return Err("a character class has no closing `]`".to_owned()),
                 Some(']') if !first => {
-                    self.position += 1;
+                    self.advance(1);
                     return Ok(());
                 }
                 Some('[') => self.posix_class()?,
                 Some('\\') if matches!(self.peek(1), Some('p' | 'P')) => self.unicode_class()?,
                 Some('\\') if matches!(self.peek(1), Some('d' | 's' | 'w' | 'D' | 'S' | 'W')) => {
-                    self.position += 2;
+                    self.advance(2);
                 }
                 Some(_) => self.class_range()?,
             }
@@ -41,19 +41,16 @@ impl Scanner {
         if self.peek(1) != Some(':') {
             return nested;
         }
-        let rest = &self.characters[self.position + 2..];
-        let Some(length) = rest
-            .windows(2)
-            .position(|pair| pair[0] == ':' && pair[1] == ']')
-        else {
+        let rest = self.rest_from(2);
+        let Some(length) = rest.windows(2).position(|pair| pair == [':', ']']) else {
             return nested;
         };
-        let name: String = rest[..length].iter().collect();
+        let name: String = rest.iter().take(length).collect();
         let bare = name.strip_prefix('^').unwrap_or(&name);
         if !is_posix_class(bare) {
             return Err(format!("`[:{name}:]` is not a POSIX class of RE2"));
         }
-        self.position += length + 4;
+        self.advance(length.saturating_add(4));
         Ok(())
     }
 
@@ -65,7 +62,7 @@ impl Scanner {
             return Ok(());
         }
         self.refuse_set_operation()?;
-        self.position += 1;
+        self.advance(1);
         let high = self.class_character()?;
         if high < low {
             return Err("a range of a character class ends below its start".to_owned());
@@ -82,7 +79,7 @@ impl Scanner {
             Some('[') => Err(NESTED_CLASS.to_owned()),
             Some(character) => {
                 self.refuse_set_operation()?;
-                self.position += 1;
+                self.advance(1);
                 Ok(u32::from(character))
             }
         }

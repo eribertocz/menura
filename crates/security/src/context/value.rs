@@ -90,9 +90,10 @@ impl std::fmt::Display for DecimalValue {
         let digits = format!(
             "{:0width$}",
             self.unscaled.unsigned_abs(),
-            width = usize::from(self.scale) + 1
+            width = usize::from(self.scale).saturating_add(1)
         );
-        let (integer, fraction) = digits.split_at(digits.len() - usize::from(self.scale));
+        let (integer, fraction) =
+            digits.split_at(digits.len().saturating_sub(usize::from(self.scale)));
         if fraction.is_empty() {
             write!(formatter, "{sign}{integer}")
         } else {

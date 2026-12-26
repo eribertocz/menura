@@ -144,8 +144,9 @@ pub(super) fn collect_text(
 
 pub(super) fn collect_unique(items: &[Value], pointer: &str, found: &mut Found) {
     for (index, item) in items.iter().enumerate() {
-        if items[..index]
+        if items
             .iter()
+            .take(index)
             .any(|earlier| json_equal(earlier, item))
         {
             found.push(violation(

@@ -119,7 +119,7 @@ impl Parameters {
     /// bound it to the same value, a new parameter otherwise (E6-4.2).
     pub(crate) fn bind(&mut self, logical_type: LogicalType, value: Value) -> u64 {
         let ordinal = self.node_literals;
-        self.node_literals += 1;
+        self.node_literals = self.node_literals.saturating_add(1);
         let Some(element) = self.node_element.clone() else {
             return self.bind_new(logical_type, value);
         };
@@ -202,6 +202,7 @@ impl Parameters {
     }
 
     fn next_position(&self) -> u64 {
-        u64::try_from(self.bound.len() + self.slots.len()).map_or(u64::MAX, |count| count + 1)
+        u64::try_from(self.bound.len().saturating_add(self.slots.len()))
+            .map_or(u64::MAX, |count| count.saturating_add(1))
     }
 }

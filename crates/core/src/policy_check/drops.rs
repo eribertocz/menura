@@ -25,7 +25,8 @@ pub(super) fn dropped_with_a_rewrite(
 ) -> bool {
     let mut missing: BTreeMap<&NormalizedName, usize> = BTreeMap::new();
     for site in planned.sites() {
-        *missing.entry(site.dataset).or_default() += 1;
+        let count = missing.entry(site.dataset).or_default();
+        *count = count.saturating_add(1);
     }
     for site in output.sites() {
         let base = summary_of(site.dataset, model).map_or(site.dataset, |summary| &summary.of);

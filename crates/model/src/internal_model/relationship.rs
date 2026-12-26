@@ -248,6 +248,11 @@ impl DatasetSet {
     }
 
     /// The positions in the set, in increasing order.
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "a word is decremented only when it is not zero, and each member rebuilt from \
+                  its word index and bit is a position that was inserted as a usize"
+    )]
     fn members(&self) -> impl Iterator<Item = usize> + '_ {
         self.0.iter().enumerate().flat_map(|(index, word)| {
             let mut rest = *word;

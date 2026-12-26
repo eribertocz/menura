@@ -4,6 +4,7 @@
 
 use super::words::AGGREGATES;
 use super::{Clause, NestedText, StructureReader};
+use crate::sql::cursor;
 use crate::sql::position::outside_subset;
 
 /// A window function of a `SELECT` item: where its tokens are.
@@ -40,13 +41,13 @@ impl StructureReader<'_> {
         windows: &mut Vec<WindowText>,
     ) -> Option<usize> {
         let (enclosing, nested) = context;
-        let (open, close) = closed.filter(|(_, close)| close + 1 == over)?;
-        if !self.is_symbol(over + 1, '(') || open == 0 || clause != Clause::Select {
+        let (open, close) = closed.filter(|&(_, close)| cursor::next(close) == over)?;
+        if !self.is_symbol(cursor::next(over), '(') || open == 0 || clause != Clause::Select {
             return None;
         }
-        let end = self.closing(over + 1).ok()?;
+        let end = self.closing(cursor::next(over)).ok()?;
         let window = WindowText {
-            name: open - 1,
+            name: cursor::back(open, 1),
             open,
             close,
             end,

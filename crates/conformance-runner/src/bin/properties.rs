@@ -21,6 +21,12 @@
     reason = "A2: like the command-line wrapper, the property tests read their arguments and \
               write the documents they are asked for"
 )]
+#![allow(
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing,
+    reason = "Q2: the panic lints bind the library crates; this crate is test tooling, never \
+              shipped, whose failures stop a check run"
+)]
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

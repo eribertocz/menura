@@ -77,7 +77,7 @@ impl<'text> Cursor<'text> {
     fn eat_one(&mut self, accept: impl Fn(u8) -> bool) -> bool {
         match self.peek() {
             Some(next) if accept(next) => {
-                self.position += 1;
+                self.position = self.position.saturating_add(1);
                 true
             }
             _ => false,
@@ -111,7 +111,7 @@ impl<'text> Cursor<'text> {
             .get(self.position..)
             .is_some_and(|rest| rest.starts_with(text.as_bytes()));
         if matches {
-            self.position += text.len();
+            self.position = self.position.saturating_add(text.len());
         }
         matches
     }
@@ -122,18 +122,19 @@ impl<'text> Cursor<'text> {
 
     /// `(?::[0-5]?[0-9])+`, the sexagesimal tail of integers and floats.
     fn eat_sexagesimal_parts(&mut self) -> bool {
-        let mut parts = 0;
+        let mut parts: usize = 0;
         while self.eat(b':') {
             let two_digits = matches!(
-                self.bytes.get(self.position..self.position + 2),
+                self.bytes
+                    .get(self.position..self.position.saturating_add(2)),
                 Some([b'0'..=b'5', b'0'..=b'9'])
             );
             if two_digits {
-                self.position += 2;
+                self.position = self.position.saturating_add(2);
             } else if !self.eat_one(is_decimal) {
                 return false;
             }
-            parts += 1;
+            parts = parts.saturating_add(1);
         }
         parts > 0
     }
