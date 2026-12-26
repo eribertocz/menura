@@ -1,0 +1,116 @@
+# Process rules checked in review, not by a CI check (spec/08-conformance-suite.md CS-2.6c).
+# One rule per line: <rule ID> <checker> <reason>. Only the specification session edits this file.
+CI-3.1 maintainer whether a pull request weakens a check needs reading its intent
+CI-3.2 maintainer ownership is enforced by CODEOWNERS and the maintainer's merge
+CI-3.5 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-4.2 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-4.3 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-4.4 maintainer what documentation claims needs reading it
+CI-5.10 maintainer publishing to a package index happens outside CI, so no job can see its absence
+CI-5.11 maintainer the content of the installation guide needs reading it
+CI-5.3 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-5.5 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-5.6 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-5.7 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-6.1 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-6.2 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-6.3 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-6.4 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-6.5 specification-session how often a session pushes is a habit of the session, not a property of a commit
+CI-6.6 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CI-6.7 specification-session cancelling stale runs of other modules happens outside the repository
+CI-7.6 specification-session listing the new checks is an edit of the specification itself
+CS-2.10a review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-2.10b review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CS-2.3 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-2.4b review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CS-2.5 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-2.6a review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-2.6b review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-2.6g specification-session whether two rules state the same requirement needs reading their meaning
+CS-2.6h specification-session the gate is a one-time step of the specification session
+CS-2.8 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CS-3.1 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CS-3.2 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-4.3 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+CS-4.4 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-4.7 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-5.4 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+CS-6.1 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-1.1 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-1.2 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-3.1 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.1 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+OSS-4.2 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.3 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.4 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+OSS-4.5 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.6 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.7 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.8 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.9 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.9a review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P1 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P10 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P4 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P5 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P6 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P7 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P8 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+P9 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+Q6 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+R4 specification-session whether the benchmarks crate is shipped is a release decision
+S1 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+S10 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+S2 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+S3 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+S4 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+S5 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+S9 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+T16 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+THR-1.1 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-1.2 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-2.1 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-2.2 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-2.3 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-2.4 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-2.5 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-2.6 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-3.1 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-3.2 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-3.3 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-4.1 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-4.2 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-4.3 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-4.4 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-4.5 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-5.1 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-5.2 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+THR-5.3 maintainer a threat-model statement or security policy describes the system as a whole; no single job can verify it, and the rules that implement it are covered one by one
+WF-10.1 specification-session the list of neighbors is a definition kept by the specification session
+WF-10.2 specification-session reading the neighbors happens outside the repository
+WF-10.3 specification-session when the neighbors are read again happens outside the repository
+WF-10.4 specification-session the first line of a plan is a judgment checked when the plan is presented
+WF-10.5 specification-session telling the maintainer happens in conversation, outside the repository
+WF-10.6 specification-session reading and answering the request issue is a judgment about its content
+WF-10.7 specification-session the dependency board lives in another repository
+WF-10.8 specification-session the table of needs is read by another module
+WF-10.9 specification-session reporting a changed promise is a judgment about what was promised
+WF-11.1 specification-session the version hand-over happens at a release, outside any pull request check
+WF-11.2 specification-session the content of the hand-over is a judgment about what the next session needs
+WF-11.3 specification-session the lessons of a version are a judgment about the work done
+WF-11.4 specification-session open sessions and scheduled tasks live outside the repository
+WF-11.5 specification-session what the next session reads happens outside the repository
+WF-4.1 specification-session how issues are cut is a judgment made when an issue is opened
+WF-4.2 specification-session which files a piece of work will touch is known only when the issue is written
+WF-6.1 maintainer the ruleset lives in the repository settings, which only the maintainer reads and changes
+WF-6.10 specification-session what a subagent does inside a session leaves no trace in the repository
+WF-6.2 maintainer denied commands are enforced by Claude Code settings, outside CI
+WF-6.6 maintainer how a session is started happens outside the repository
+WF-6.6a maintainer it states the limits of the other rules; there is nothing more to check
+WF-6.7 maintainer the merge is the maintainer's own act
+WF-6.8 specification-session whether a rule still matches a decision record needs reading both texts
+WF-6.9 specification-session how sessions are started, briefed and archived happens outside the repository
+WF-8.0 maintainer it states where and when CI runs; CI cannot check its own triggers
+WF-9.1 maintainer whether text is English needs reading it; the language check only warns (WF-9.3)
+WF-9.2 maintainer it extends WF-9.1 to every session; whether text is English needs reading it
