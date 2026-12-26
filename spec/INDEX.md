@@ -177,18 +177,18 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
 | [07-roadmap.md](07-roadmap.md#L98) | 98 | section | 7.2a Release policy |
-| [07-roadmap.md](07-roadmap.md#L137) | 137 | section | 7.2b Neighbors |
-| [07-roadmap.md](07-roadmap.md#L143) | 143 | rule | WF-10.1 |
-| [07-roadmap.md](07-roadmap.md#L144) | 144 | rule | WF-10.2 |
-| [07-roadmap.md](07-roadmap.md#L145) | 145 | rule | WF-10.3 |
-| [07-roadmap.md](07-roadmap.md#L146) | 146 | rule | WF-10.4 |
-| [07-roadmap.md](07-roadmap.md#L147) | 147 | rule | WF-10.5 |
-| [07-roadmap.md](07-roadmap.md#L148) | 148 | rule | WF-10.6 |
-| [07-roadmap.md](07-roadmap.md#L149) | 149 | rule | WF-10.7 |
-| [07-roadmap.md](07-roadmap.md#L150) | 150 | rule | WF-10.8 |
-| [07-roadmap.md](07-roadmap.md#L151) | 151 | rule | WF-10.9 |
-| [07-roadmap.md](07-roadmap.md#L164) | 164 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L187) | 187 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L145) | 145 | section | 7.2b Neighbors |
+| [07-roadmap.md](07-roadmap.md#L151) | 151 | rule | WF-10.1 |
+| [07-roadmap.md](07-roadmap.md#L152) | 152 | rule | WF-10.2 |
+| [07-roadmap.md](07-roadmap.md#L153) | 153 | rule | WF-10.3 |
+| [07-roadmap.md](07-roadmap.md#L154) | 154 | rule | WF-10.4 |
+| [07-roadmap.md](07-roadmap.md#L155) | 155 | rule | WF-10.5 |
+| [07-roadmap.md](07-roadmap.md#L156) | 156 | rule | WF-10.6 |
+| [07-roadmap.md](07-roadmap.md#L157) | 157 | rule | WF-10.7 |
+| [07-roadmap.md](07-roadmap.md#L158) | 158 | rule | WF-10.8 |
+| [07-roadmap.md](07-roadmap.md#L159) | 159 | rule | WF-10.9 |
+| [07-roadmap.md](07-roadmap.md#L172) | 172 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L195) | 195 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L24) | 24 | section | CS-2 Case format |
