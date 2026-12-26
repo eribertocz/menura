@@ -40,29 +40,7 @@ EXE-7.1 "**Exact versions.** When `cache_key.data_versions` is not `null` (PLN-3
 EXE-7.2 "**Means.** How the executor guarantees it is its own choice" executor obligation: how it guarantees the data versions is its own choice; verified by the executor's own suite (EXE chapter intro)
 EXE-7.3 "**No versions.** When `data_versions` is `null`, the result is tied to no version and `REXE-04` never applies" executor obligation: results tied to no data version; verified by the executor's own suite (EXE chapter intro)
 EXE-7.4 "**Cache partitions.** `cache_key.key` deliberately contains neither the compiler version nor the engine version (PLN-3)" executor obligation: keeping results of different engine versions apart in its cache; verified by the executor's own suite (EXE chapter intro)
-WF-6.8 specification-session obligation: decision records are checked in review, not by CI
-WF-6.9 specification-session obligation: how sessions are started, briefed and archived is not observable by CI
-WF-6.10 specification-session obligation: what a subagent does inside a session is not observable by CI
-WF-10.1 definition: the list of neighbors whose version the specification pins
-WF-10.2 specification-session obligation: reading neighbors and writing the hand-over is not observable by CI
-WF-10.3 specification-session obligation: when the neighbors are read again is not observable by CI
-WF-10.4 specification-session obligation: the first line of a version's plan is checked by the maintainer when the plan is presented
-WF-10.5 specification-session obligation: telling the maintainer is not observable by CI
-WF-10.6 specification-session obligation: reading and answering the request issue is not observable by CI
-WF-10.7 specification-session obligation: reading the dependency board and acting on it is not observable by CI
-WF-10.8 specification-session obligation: the table of needs is kept by hand and read by another module
-WF-10.9 specification-session obligation: reporting a changed promise is not observable by CI
-CI-6.5 implementation-session obligation: how often a session pushes is not observable by CI
-CI-6.7 specification-session obligation: cancelling stale runs is not observable by CI
-WF-4.1 specification-session obligation: how issues are cut is checked by the maintainer when an issue is opened
-WF-4.2 specification-session obligation: the Files list is checked by the implementation session and the scope check
-WF-11.1 specification-session obligation: the version hand-over is checked by the maintainer at each release
-WF-11.2 specification-session obligation: the version hand-over is checked by the maintainer at each release
-WF-11.3 specification-session obligation: the version hand-over is checked by the maintainer at each release
-WF-11.4 specification-session obligation: the version hand-over is checked by the maintainer at each release
-WF-11.5 specification-session obligation: the version hand-over is checked by the maintainer at each release
 DEV-11 "Removed in 1.7.0 (#920)" removed deviation (1.7.0, #920), kept so that earlier references resolve; it has no behavior of its own
-WF-6.3a deferred to 1.8.0 (#997): specified before its implementation; this exemption is removed when its cases land
 DSC-3.13 deferred to 1.9.0 (#1018): specified before its implementation; this exemption is removed when its cases land
 DSC-3.14 deferred to 1.9.0 (#1018): specified before its implementation; this exemption is removed when its cases land
 ARC-5.12 deferred to 1.9.0 (#1092): specified before its implementation; this exemption is removed when its cases land
@@ -70,4 +48,3 @@ PLN-5.6 deferred to 1.9.0 (#1092): specified before its implementation; this exe
 SCY-4.4 deferred to 1.9.0 (#1092): specified before its implementation; this exemption is removed when its cases land
 E4-6.14 deferred to 1.9.0 (#1093): specified before its implementation; this exemption is removed when its cases land
 CON-0.4 "Changing a public contract follows the evolution rules of architecture section 3.3" pointer to architecture section 3.3, whose rules are covered there
-OSS-2.5 deferred to 1.8.0 (#1096): a test that no document of the repository claims full conformance to an interface with suite cases in the expected-failure list; this line is removed when it lands
