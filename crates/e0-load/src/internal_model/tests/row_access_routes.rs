@@ -3,7 +3,9 @@
 //! usable, because one of its row policies could not be propagated; propagation reports no new
 //! warning.
 
-use menura_model::internal_model::{DiagnosticCode, ElementKind, InternalModel, RowAccessCut};
+use menura_model::internal_model::{
+    DiagnosticCode, ElementKind, InternalModel, RowAccessCause, RowAccessCut,
+};
 
 use menura_contracts::types::audit_record::OssieFormat;
 
@@ -137,7 +139,7 @@ fn cut_of(model: &InternalModel, kind: ElementKind, last: &str) -> Option<RowAcc
 fn cut(dataset: &str, relationship: &str) -> RowAccessCut {
     RowAccessCut {
         dataset: name(dataset),
-        relationship: name(relationship),
+        cause: RowAccessCause::Relationship(name(relationship)),
     }
 }
 

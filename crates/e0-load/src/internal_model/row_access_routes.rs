@@ -7,7 +7,7 @@
 
 use std::collections::VecDeque;
 
-use menura_model::internal_model::{NormalizedName, RowAccessCut};
+use menura_model::internal_model::{NormalizedName, RowAccessCause, RowAccessCut};
 
 use super::ModelInput;
 use super::index::ModelIndex;
@@ -128,7 +128,7 @@ impl<'model> DeclaredGraph<'model> {
                     *pointer,
                     RowAccessCut {
                         dataset: dataset.clone(),
-                        relationship: relationship?.clone(),
+                        cause: RowAccessCause::Relationship(relationship?.clone()),
                     },
                 ))
             })

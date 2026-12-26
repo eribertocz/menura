@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeSet, VecDeque};
 
-use menura_model::internal_model::{DiagnosticCode, NormalizedName, RowAccessCut};
+use menura_model::internal_model::{DiagnosticCode, NormalizedName, RowAccessCause, RowAccessCut};
 
 use super::ModelInput;
 use super::index::{ModelIndex, ReadNames};
@@ -67,8 +67,8 @@ impl Usability {
         self.cuts.get(pointer).cloned()
     }
 
-    /// Records `cut` for the element at `pointer` unless it already has a smaller one, by
-    /// relationship name, then by dataset name; whether it changed.
+    /// Records `cut` for the element at `pointer` unless it already has a smaller one in the
+    /// order of [`cut_order`]; whether it changed.
     fn record_cut(&mut self, pointer: &JsonPointer, cut: RowAccessCut) -> bool {
         let smaller = self
             .cuts
@@ -124,9 +124,10 @@ pub(super) fn usability(input: &ModelInput<'_, '_>, model: &ModelOutline<'_>) ->
     usability
 }
 
-/// The order of cuts: by relationship name, then by dataset name (E0-4.2a).
-fn cut_order(cut: &RowAccessCut) -> (&NormalizedName, &NormalizedName) {
-    (&cut.relationship, &cut.dataset)
+/// The order of cuts: an unusable relationship before a row policy, then by the name of the
+/// relationship or policy, then by dataset name (E0-4.2a).
+fn cut_order(cut: &RowAccessCut) -> (&RowAccessCause, &NormalizedName) {
+    (&cut.cause, &cut.dataset)
 }
 
 /// The causes every substage recorded, in substage order (E0-4 table).
