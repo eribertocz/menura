@@ -1,0 +1,256 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-shared-rows",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k0_id\" AS \"K0_ID\",\n      \"k1_id\" AS \"K1_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"shop\".\"k0\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"k1_id\" AS \"J1.K1_ID\",\n      \"k2_id\" AS \"J1.K2_ID\"\n    FROM \"shop\".\"k1\"\n  ),\n  \"menura_3_join\" AS (\n    SELECT\n      \"K0_ID\",\n      \"menura.row_identity\",\n      \"J1.K2_ID\"\n    FROM \"menura_1_scan\"\n    LEFT JOIN \"menura_2_scan\" ON \"menura_1_scan\".\"K1_ID\" = \"menura_2_scan\".\"J1.K1_ID\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"k2_id\" AS \"J2.K2_ID\",\n      \"k3_id\" AS \"J2.K3_ID\"\n    FROM \"shop\".\"k2\"\n  ),\n  \"menura_5_join\" AS (\n    SELECT\n      \"K0_ID\",\n      \"menura.row_identity\",\n      \"J2.K3_ID\"\n    FROM \"menura_3_join\"\n    LEFT JOIN \"menura_4_scan\" ON \"menura_3_join\".\"J1.K2_ID\" = \"menura_4_scan\".\"J2.K2_ID\"\n  ),\n  \"menura_6_scan\" AS (\n    SELECT\n      \"k3_id\" AS \"J3.K3_ID\",\n      \"k4_id\" AS \"J3.K4_ID\"\n    FROM \"shop\".\"k3\"\n  ),\n  \"menura_7_join\" AS (\n    SELECT\n      \"K0_ID\",\n      \"menura.row_identity\",\n      \"J3.K4_ID\"\n    FROM \"menura_5_join\"\n    LEFT JOIN \"menura_6_scan\" ON \"menura_5_join\".\"J2.K3_ID\" = \"menura_6_scan\".\"J3.K3_ID\"\n  ),\n  \"menura_8_scan\" AS (\n    SELECT\n      \"k4_id\" AS \"J4.K4_ID\",\n      \"label\" AS \"J4.LABEL\"\n    FROM \"shop\".\"k4\"\n  ),\n  \"menura_9_join\" AS (\n    SELECT\n      \"K0_ID\",\n      \"menura.row_identity\",\n      \"J4.LABEL\"\n    FROM \"menura_7_join\"\n    LEFT JOIN \"menura_8_scan\" ON \"menura_7_join\".\"J3.K4_ID\" = \"menura_8_scan\".\"J4.K4_ID\"\n  ),\n  \"menura_10_deduplicate\" AS (\n    SELECT\n      \"K0_ID\",\n      \"J4.LABEL\"\n    FROM \"menura_9_join\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"J4.LABEL\", \"menura.row_identity\") = 1\n  ),\n  \"menura_11_aggregate\" AS (\n    SELECT\n      \"J4.LABEL\" AS \"dimension_1\",\n      CAST(COUNT(\"K0_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_10_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_12_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"label\",\n      \"metric_1_component_1\" AS \"k0_count\"\n    FROM \"menura_11_aggregate\"\n  )\nSELECT\n  \"label\",\n  \"k0_count\"\nFROM \"menura_12_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "label",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "k0_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "da2334007f5dae257950f41f70b56160365bc611e6d7fcd727cf7a4fd55bcf53",
+    "plan_hash": "601360c7510a50816d00ce1f3a73a1651277ee713f70adac6aa7fb9712d98601",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "label",
+      "model_inputs": [
+        "field:K4.LABEL",
+        "relationship:CHAIN_LINK_FROM_ONE_TO_TWO",
+        "relationship:CHAIN_LINK_FROM_THREE_TO_FOUR",
+        "relationship:CHAIN_LINK_FROM_TWO_TO_THREE",
+        "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "k1_id"
+        },
+        {
+          "source": "shop.k1",
+          "column": "k1_id"
+        },
+        {
+          "source": "shop.k1",
+          "column": "k2_id"
+        },
+        {
+          "source": "shop.k2",
+          "column": "k2_id"
+        },
+        {
+          "source": "shop.k2",
+          "column": "k3_id"
+        },
+        {
+          "source": "shop.k3",
+          "column": "k3_id"
+        },
+        {
+          "source": "shop.k3",
+          "column": "k4_id"
+        },
+        {
+          "source": "shop.k4",
+          "column": "k4_id"
+        },
+        {
+          "source": "shop.k4",
+          "column": "label"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "k0_count",
+      "model_inputs": [
+        "field:K0.K0_ID",
+        "metric:K0_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "k0_id"
+        },
+        {
+          "source": "shop.k0",
+          "column": "k1_id"
+        },
+        {
+          "source": "shop.k1",
+          "column": "k1_id"
+        },
+        {
+          "source": "shop.k1",
+          "column": "k2_id"
+        },
+        {
+          "source": "shop.k2",
+          "column": "k2_id"
+        },
+        {
+          "source": "shop.k2",
+          "column": "k3_id"
+        },
+        {
+          "source": "shop.k3",
+          "column": "k3_id"
+        },
+        {
+          "source": "shop.k3",
+          "column": "k4_id"
+        },
+        {
+          "source": "shop.k4",
+          "column": "k4_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:K0",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of K0 without a visible match in K1 falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of K1 without a visible match in K2 falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of K2 without a visible match in K3 falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of K3 without a visible match in K4 falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:K0",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship CHAIN_LINK_FROM_ZERO_TO_ONE (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `l2a`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `l2b`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `l1a` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 22,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `l1b` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/2",
+        "line": 35,
+        "column": 9
+      }
+    }
+  ]
+}

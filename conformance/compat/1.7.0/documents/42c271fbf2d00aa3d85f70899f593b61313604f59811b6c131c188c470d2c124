@@ -1,0 +1,287 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "sqj_grouped",
+        "description": "Orders joined to customers and stores, with a summary of orders by customer, status and day that keeps neither order_id nor store_id, so one summary row stands for several orders of different stores (SQJ-7.7); guest is granted no row of orders (E5-3.6)",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"analyst\", \"clerk\", \"guest\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "orders",
+            "source": "shop.orders",
+            "primary_key": [
+              "order_id"
+            ],
+            "fields": [
+              {
+                "name": "order_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "order_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "store_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "store_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "status",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "status"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "ordered_on",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "ordered_on"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              },
+              {
+                "name": "amount",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "amount"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\", \"clerk\", \"guest\"]}, \"row_access\": [{\"name\": \"not_cancelled\", \"condition\": \"status <> 'CANCELLED'\", \"roles\": [\"clerk\"], \"exempt_roles\": [\"analyst\"]}]}"
+              }
+            ]
+          },
+          {
+            "name": "customers",
+            "source": "shop.customers",
+            "primary_key": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "region",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "region"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\", \"clerk\", \"guest\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "stores",
+            "source": "shop.stores",
+            "primary_key": [
+              "id"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "city",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "city"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\", \"clerk\", \"guest\"]}}"
+              }
+            ]
+          },
+          {
+            "name": "orders_by_customer_day",
+            "source": "shop.orders_by_customer_day",
+            "primary_key": [
+              "customer_id",
+              "status",
+              "ordered_day"
+            ],
+            "fields": [
+              {
+                "name": "customer_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "customer_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "status",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "status"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "ordered_day",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "ordered_day"
+                    }
+                  ]
+                },
+                "dimension": {
+                  "is_time": true
+                }
+              },
+              {
+                "name": "revenue_sum",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "revenue_sum"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"internal\"}, \"aggregate\": {\"of\": \"orders\", \"dimensions\": [{\"field\": \"customer_id\", \"base\": \"customer_id\"}, {\"field\": \"status\", \"base\": \"status\"}, {\"field\": \"ordered_day\", \"base\": \"ordered_on\", \"grain\": \"day\"}], \"measures\": [{\"field\": \"revenue_sum\", \"base_aggregate\": \"SUM(orders.amount)\"}], \"coverage_field\": \"ordered_day\"}}"
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "name": "order_customer",
+            "from": "orders",
+            "to": "customers",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_columns": [
+              "id"
+            ]
+          },
+          {
+            "name": "order_store",
+            "from": "orders",
+            "to": "stores",
+            "from_columns": [
+              "store_id"
+            ],
+            "to_columns": [
+              "id"
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "SUM(orders.amount)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

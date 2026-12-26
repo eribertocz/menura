@@ -1,0 +1,230 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount_count\" AS \"AMOUNT_COUNT\",\n      \"amount_sum\" AS \"AMOUNT_SUM\",\n      \"order_count\" AS \"ORDER_COUNT\",\n      \"order_month\" AS \"ORDER_MONTH\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"orders_by_region_month\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT_COUNT\",\n      \"AMOUNT_SUM\",\n      \"ORDER_COUNT\",\n      \"ORDER_MONTH\",\n      \"REGION\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(date_trunc('month', \"ORDER_MONTH\") AS DATE) AS \"dimension_2\",\n      CAST(SUM(\"AMOUNT_SUM\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(COALESCE(SUM(\"ORDER_COUNT\"), 0) AS BIGINT) AS \"metric_2_component_1\",\n      CAST(CASE WHEN COALESCE(SUM(\"AMOUNT_COUNT\"), 0) = 0 THEN NULL ELSE CAST(SUM(\"AMOUNT_SUM\") AS DOUBLE) / CAST(COALESCE(SUM(\"AMOUNT_COUNT\"), 0) AS DOUBLE) END AS DOUBLE) AS \"metric_3_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"dimension_2\" AS \"order_date\",\n      \"metric_1_component_1\" AS \"total_amount\",\n      \"metric_2_component_1\" AS \"order_count\",\n      \"metric_3_component_1\" AS \"average_amount\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"order_date\",\n  \"total_amount\",\n  \"order_count\",\n  \"average_amount\"\nFROM \"menura_4_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "order_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "order_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "average_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "cd39f6006193cd9eece1e0e3e9afcd8050e367e73e965af78da688fb6788d61b",
+    "plan_hash": "ad962d35bb9ae7c8d544a9581b749f69708497315b97c8742bfde30ce722cb7f",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.orders_by_region_month",
+        "period": "2026-10-05",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-10-05"
+        }
+      },
+      {
+        "source": "shop.orders_by_region_month",
+        "period": "2026-10-20",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-10-20"
+        }
+      },
+      {
+        "source": "shop.orders_by_region_month",
+        "period": "2026-11-01",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-11-01"
+        }
+      },
+      {
+        "source": "shop.orders_by_region_month",
+        "period": "2026-11-02",
+        "version": {
+          "origin": "conformance:catalog",
+          "snapshot": "orders-2026-11-02"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:ORDERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "region"
+        }
+      ],
+      "summary": "ORDERS_BY_REGION_MONTH",
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    },
+    {
+      "output": "order_date",
+      "model_inputs": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "order_month"
+        }
+      ],
+      "summary": "ORDERS_BY_REGION_MONTH",
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "amount_sum"
+        }
+      ],
+      "summary": "ORDERS_BY_REGION_MONTH",
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    },
+    {
+      "output": "order_count",
+      "model_inputs": [
+        "field:ORDERS.ORDER_ID",
+        "metric:ORDER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "order_count"
+        }
+      ],
+      "summary": "ORDERS_BY_REGION_MONTH",
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    },
+    {
+      "output": "average_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:AVERAGE_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "amount_count"
+        },
+        {
+          "source": "shop.orders_by_region_month",
+          "column": "amount_sum"
+        }
+      ],
+      "summary": "ORDERS_BY_REGION_MONTH",
+      "security_policies": [
+        "ORDERS.EVERY_REGION"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_MONTH",
+      "decision": "rejected",
+      "reason": "condition not met: SUM-3.3"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_REGION_MONTH",
+      "decision": "applied",
+      "reason": "equivalence, grain, policy preservation and freshness hold, and the summary has the smallest row_count_estimate"
+    },
+    {
+      "code": "E5-4",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_REGION_MONTH",
+      "decision": "requires authorized executor",
+      "reason": "a branch reads the summary, which is access: internal, so only the authorized executor may read its relation"
+    }
+  ],
+  "warnings": []
+}

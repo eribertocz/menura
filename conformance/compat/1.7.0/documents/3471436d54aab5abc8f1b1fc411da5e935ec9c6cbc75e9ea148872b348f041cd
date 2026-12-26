@@ -1,0 +1,264 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "03d88e52f41b6c3c78f8938ca2d464147c12985b3c2bde0f551e225e4dc17b16",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "f30d7b0e160ac3bbee5fa7b7de5b913a83dfacb7f14d24868f649c28912ed608",
+      "usable": true,
+      "model_inputs": [
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.IS_PAST",
+      "definition_hash": "fae98deba68673679e8b2c75ad3311886b78db560f01e8527175876538f98b49",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "definition_hash": "a211ac7d2e3b8f5a27e4d1874ebd5a9614a8bda5184aefd567d92f1a210bfba6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDERED_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:AMOUNT_TO_DATE",
+      "kind": "base",
+      "definition_hash": "6f57d3c44bdbf98d09fb664fc6915a93285512cc82899d61f2a8f810551d4b10",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "e7c5741143baab46be50ee0847b7a3cdfbddcb1d90659eb5776d98d7714494ec",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.PAST_ONLY",
+        "ORDERS.STATUS_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:ORDERS.PAST_ONLY",
+      "definition_hash": "1f68ac61866414e0a48d79e6f1804acb20fcd31e42ccaf354488ee146e6c5fb1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.ORDERED_ON"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:ORDERS.STATUS_SCOPE",
+      "definition_hash": "d16761a354795f0f497b0745207cb2b5c0da486e3a24b0b74daaf2203e82b651",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

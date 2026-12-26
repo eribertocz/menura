@@ -1,0 +1,82 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "6fe9577d609a670ebb754a97353d3a86435c6f8363c44a6db4604f8ccf6d1511",
+  "new_model_hash": "456f33286cec0b82f05eaa03ecb1ae9f484f50fa8c8b24e44cd65b3aee809b40",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "change": "added"
+    },
+    {
+      "object": "metric:BILLED_YTD",
+      "change": "added"
+    },
+    {
+      "object": "metric:INVOICES.TOTAL_BILLED",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDERS.TOTAL_AMOUNT",
+      "change": "removed"
+    }
+  ]
+}

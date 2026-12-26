@@ -1,0 +1,126 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "1cbd20b5de783fa76bcb0bd16633ed5cf4ab19c9d24fdffa86920cfad672d59e",
+  "new_model_hash": "389cbedb7ec8d7476bb43fbf3e168397e3c0669d7513169c79a15b5c6da83e66",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMER_TIERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_BY_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_TO",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:VISIT_TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.BROKEN_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.BROKEN_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "added"
+    }
+  ]
+}

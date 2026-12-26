@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-70",
+      "message": "the temporal relationship compares from_time `sold_at` of type timestamp with time zone with valid_from of type date and valid_to of type date; all three must be date, or timestamp with the same with_time_zone",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/0/custom_extensions/0/data",
+        "line": 51,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

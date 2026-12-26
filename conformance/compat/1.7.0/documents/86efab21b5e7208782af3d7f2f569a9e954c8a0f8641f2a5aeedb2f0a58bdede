@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT channel, AGG(sale_count) AS n FROM slice.sales WHERE channel = GROUP BY channel","time_zone":"UTC"}

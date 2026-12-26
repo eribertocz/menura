@@ -1,0 +1,104 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "name",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "1d56080a0a2af4a6f57a4897c721d897a07f8042f191042fdcf30eea2884fce1",
+    "plan_hash": "d06266a48042f45a2effd156f3d769da3dabc569e3a79851b42f906f12db8f72",
+    "security_fingerprint": "868274818bbf80ad9e312bc89fe83d9bcbe4f518488744e0c3af8376bd26ddd9",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "name",
+      "model_inputs": [
+        "field:CUSTOMERS.NAME"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "name"
+        },
+        {
+          "source": "shop.customers",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "region"
+        },
+        {
+          "source": "shop.stores",
+          "column": "store_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "STORES.STORES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:STORES.stores_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of STORES are visible; reaches CUSTOMERS"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `lines` to `suppliers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/6",
+        "line": 79,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `visits_zones` are not a declared key of `zones`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/9/to_columns",
+        "line": 224,
+        "column": 21
+      }
+    }
+  ]
+}

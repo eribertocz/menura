@@ -1,0 +1,178 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"billed\" AS \"BILLED\",\n      \"invoice_date\" AS \"INVOICE_DATE\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"BILLED\",\n      \"INVOICE_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_filter\" AS (\n    SELECT\n      \"BILLED\",\n      \"INVOICE_DATE\"\n    FROM \"menura_2_filter\"\n    WHERE (\"INVOICE_DATE\" >= CAST($1 AS DATE)) AND (\"INVOICE_DATE\" <= CAST($2 AS DATE))\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"INVOICE_DATE\") AS DATE) AS \"dimension_1\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_3_filter\"\n    GROUP BY 1\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"billed\" AS \"BILLED\",\n      \"invoice_date\" AS \"INVOICE_DATE\"\n    FROM \"shop\".\"invoices\"\n  ),\n  \"menura_6_filter\" AS (\n    SELECT\n      \"BILLED\",\n      \"INVOICE_DATE\"\n    FROM \"menura_5_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_7_window\" AS (\n    SELECT\n      \"menura_rows\".\"BILLED\" AS \"BILLED\",\n      \"menura_rows\".\"INVOICE_DATE\" AS \"INVOICE_DATE\",\n      \"menura_keys\".\"menura.key\" AS \"menura.period\"\n    FROM \"menura_6_filter\" AS \"menura_rows\"\n    CROSS JOIN (SELECT DISTINCT \"dimension_1\" AS \"menura.key\", CAST(date_trunc('month', \"dimension_1\") AS DATE) AS \"menura.key_start\" FROM \"menura_4_aggregate\" WHERE \"dimension_1\" IS NOT NULL) AS \"menura_keys\"\n    WHERE \"menura_rows\".\"INVOICE_DATE\" IS NOT NULL AND ((date_part('year', \"menura_keys\".\"menura.key_start\") * 12 + date_part('month', \"menura_keys\".\"menura.key_start\")) - (date_part('year', CAST(date_trunc('month', \"menura_rows\".\"INVOICE_DATE\") AS DATE)) * 12 + date_part('month', CAST(date_trunc('month', \"menura_rows\".\"INVOICE_DATE\") AS DATE)))) BETWEEN 0 AND 2\n  ),\n  \"menura_8_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"menura.period\") AS DATE) AS \"dimension_1\",\n      CAST(SUM(\"BILLED\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_7_window\"\n    GROUP BY 1\n  ),\n  \"menura_9_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_8_aggregate\"\n  ),\n  \"menura_10_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_4_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_9_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_11_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"invoice_date\",\n      \"metric_1_component_1\" AS \"billed\",\n      \"context_1_component_1\" AS \"billed_trailing\"\n    FROM \"menura_10_lookup\"\n  )\nSELECT\n  \"invoice_date\",\n  \"billed\",\n  \"billed_trailing\"\nFROM \"menura_11_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2025-04-01"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2025-04-30"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "invoice_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "billed",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "billed_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "56064c0c49ce31fc183a65a267187b67b291cafa1a8762944a6a4d6b2e05bce6",
+    "plan_hash": "53a6246acb9c522b1a57a9e9bc364a3a218ca61ce0d8239087ee56356098b4f9",
+    "security_fingerprint": "b84359465f0581c0c9b2ac0be2913637e58d478f9fe1e6307d9e75eca1490ad0",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "invoice_date",
+      "model_inputs": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "billed",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "billed_trailing",
+      "model_inputs": [
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "metric:BILLED",
+        "metric:BILLED_TRAILING"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:BILLED_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of BILLED over 3 periods of grain month: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-02",
+      "message": "the `to_columns` of relationship `invoices_segments` are not a declared key of `segments`, so the data could violate its many-to-one cardinality",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/to_columns",
+        "line": 73,
+        "column": 21
+      }
+    }
+  ]
+}

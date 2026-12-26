@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-53",
+      "message": "the dimension `region` has `grain`, but its base is text, not a time field",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/custom_extensions/0/data",
+        "line": 38,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,248 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "95b3199a2a6b30c81114e2df8f7fd8311a0f1fbf02f30a674949c8fd334bd9b9",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.PAYLOAD",
+      "definition_hash": "a7276828fbb9f058392c7c139062184ad3c6f264fd408aa87866f118e8c39a6d",
+      "usable": false,
+      "query_error_code": "E0F-04",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "payload"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.PRICE",
+      "definition_hash": "26c8a4f791b5c3c974015965621e98a7da286949386cf20205be9a1ba901a469",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "price"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.QUANTITY",
+      "definition_hash": "cdc88512d7bb2ae7e3f72bdcde1bcc1110fbb32c794fb6b174168491579ceeff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STATUS_PLUS_ONE",
+      "definition_hash": "5dac1c0f37cfcb2c99720544e60c40ec7add3febd2a2a56b0b02e3eba453cc93",
+      "usable": false,
+      "query_error_code": "E0F-03",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDERS.NESTED_COUNT",
+      "kind": "base",
+      "definition_hash": "4a5a0acb741875977187b08c96f1fd2dedd416100690fc9ace76bbb11a1339c0",
+      "usable": false,
+      "query_error_code": "E0F-07",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.SOURCE_PAYLOAD_COUNT",
+      "kind": "base",
+      "definition_hash": "12a2735797a0e3f2ac7712f42a707c7305b08b70d1c95cb479c55176b091a592",
+      "usable": false,
+      "query_error_code": "E0F-04",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "payload"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.SOURCE_TOTAL_PRICE",
+      "kind": "base",
+      "definition_hash": "30b782fbad3f5c890ec08b48841dbf3fbd3a5eb54397f616e49edcc3f375c404",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "price"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.STATUS_TOTAL",
+      "kind": "base",
+      "definition_hash": "31d12e8e5cec2cf271e4fe07ecbb854a9f500a301c84b45746c8e4eb4d2198ab",
+      "usable": false,
+      "query_error_code": "E0F-03",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.TOTAL_QUANTITY",
+      "kind": "base",
+      "definition_hash": "c38debef8126c3d5f645d7c806a142591417950e35b517aef26ae2391b3886a8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_LINE_PRICE",
+      "kind": "base",
+      "definition_hash": "43640214fc189dd3903c14056682d19ca298d2c77b26deaa9b15b84ee861ecc1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.PRICE",
+        "field:ORDERS.QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "price"
+        },
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_OF_STATUS",
+      "kind": "base",
+      "definition_hash": "23c36844dabe1182db26ee197d0a924b9723f14dc9da48c286a0dcfa305f75e0",
+      "usable": false,
+      "query_error_code": "E0F-03",
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

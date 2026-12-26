@@ -1,0 +1,216 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-summary",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"order_id\" AS \"ORDER_ID\",\n      \"revenue_sum\" AS \"REVENUE_SUM\"\n    FROM \"shop\".\"orders_by_customer_day\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDER_ID\",\n      \"REVENUE_SUM\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"id\" AS \"ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"id\" AS \"ID\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"ID\"\n    FROM \"menura_4_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_6_related\" AS (\n    SELECT\n      \"ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_3_scan\"\n    GROUP BY 1\n  ),\n  \"menura_7_visible\" AS (\n    SELECT\n      \"ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_filter\"\n    GROUP BY 1\n  ),\n  \"menura_8_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_2_filter\" AS \"menura_row\"\n    JOIN \"menura_6_related\" AS \"menura_related\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_7_visible\" AS \"menura_visible\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_9_scan\" AS (\n    SELECT\n      \"order_id\" AS \"ORDER_ID\"\n    FROM \"shop\".\"shipments\"\n  ),\n  \"menura_10_scan\" AS (\n    SELECT\n      \"order_id\" AS \"ORDER_ID\"\n    FROM \"shop\".\"shipments\"\n  ),\n  \"menura_11_related\" AS (\n    SELECT\n      \"ORDER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_9_scan\"\n    GROUP BY 1\n  ),\n  \"menura_12_visible\" AS (\n    SELECT\n      \"ORDER_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_10_scan\"\n    GROUP BY 1\n  ),\n  \"menura_13_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_8_semijoin\" AS \"menura_row\"\n    JOIN \"menura_11_related\" AS \"menura_related\" ON \"menura_row\".\"ORDER_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_12_visible\" AS \"menura_visible\" ON \"menura_row\".\"ORDER_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_14_scan\" AS (\n    SELECT\n      \"id\" AS \"C.ID\",\n      \"region\" AS \"C.REGION\"\n    FROM \"shop\".\"customers\"\n  ),\n  \"menura_15_filter\" AS (\n    SELECT\n      \"C.ID\",\n      \"C.REGION\"\n    FROM \"menura_14_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_16_join\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"ORDER_ID\",\n      \"REVENUE_SUM\",\n      \"C.ID\",\n      \"C.REGION\"\n    FROM \"menura_13_semijoin\"\n    LEFT JOIN \"menura_15_filter\" ON \"CUSTOMER_ID\" = \"C.ID\"\n  ),\n  \"menura_17_aggregate\" AS (\n    SELECT\n      \"C.REGION\" AS \"dimension_1\",\n      CAST(SUM(\"REVENUE_SUM\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_16_join\"\n    GROUP BY 1\n  ),\n  \"menura_18_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"revenue\"\n    FROM \"menura_17_aggregate\"\n  ),\n  \"menura_19_sort\" AS (\n    SELECT\n      \"region\",\n      \"revenue\"\n    FROM \"menura_18_project\"\n    ORDER BY \"region\" ASC NULLS LAST\n  )\nSELECT\n  \"region\",\n  \"revenue\"\nFROM \"menura_19_sort\"\nORDER BY \"region\" ASC NULLS LAST",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "revenue",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "f3afa0791ea024e7dfc2ec2c6f59f998bc96e738fb0714f5e70986feb8e63e45",
+    "plan_hash": "87600c155fdcc5a8eee7b6dbc1e112d03540698f2260777f49ddd1fe0cd8d89f",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.customers",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "customers-1"
+        }
+      },
+      {
+        "source": "shop.orders_by_customer_day",
+        "period": "2026-01-10",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-01-10"
+        }
+      },
+      {
+        "source": "shop.orders_by_customer_day",
+        "period": "2026-02-05",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-02-05"
+        }
+      },
+      {
+        "source": "shop.orders_by_customer_day",
+        "period": "2026-03-01",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-03-01"
+        }
+      },
+      {
+        "source": "shop.shipments",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "shipments-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:ORDER_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "summary": "ORDERS_BY_CUSTOMER_DAY",
+      "security_policies": []
+    },
+    {
+      "output": "revenue",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:REVENUE",
+        "relationship:ORDER_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "revenue_sum"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "summary": "ORDERS_BY_CUSTOMER_DAY",
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:c",
+      "decision": "left join",
+      "reason": "it follows ORDER_CUSTOMER toward the one side, forward, and pads c"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:c",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:o",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_CUSTOMER_DAY",
+      "decision": "applied",
+      "reason": "the summary holds every condition of E5-3.5"
+    },
+    {
+      "code": "E5-4",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_CUSTOMER_DAY",
+      "decision": "requires authorized executor",
+      "reason": "a branch reads the summary, which is access: internal, so only the authorized executor may read its relation"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `order_parent` relates `orders` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/2",
+        "line": 99,
+        "column": 9
+      }
+    }
+  ]
+}

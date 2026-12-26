@@ -1,0 +1,242 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "431b098260c5ee932bfe22f6842b0a43db3737f34d1fd87934e52c6e4d348383",
+  "new_model_hash": "be540f3736f0b8012eddff61be5dc36a47694c47e6022d0b01d882bd1b91f70e",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS_BY_REGION_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SEGMENTS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_SEGMENTS",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.ORDER_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS_BY_REGION_MONTH.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_ROW",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BILL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:AVERAGE_BILL_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_TRAILING_AGAIN",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_TWO_QUARTERS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BILLED_YEAR_TO_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BUYERS_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BUYER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:INVOICE_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:INVOICE_COUNT_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:VISITS_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISITS_TRAILING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:VISIT_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:INVOICES.FROM_APRIL",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.EVERY_REGION",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NORTH_ONLY",
+      "change": "added"
+    }
+  ]
+}

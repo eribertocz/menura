@@ -1,0 +1,166 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "regexp_like",
+        "description": "REGEXP_LIKE (E0F-12) with one field per pattern rule, and texts that tell a partial match, line feeds and ASCII classes apart",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"analyst\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "texts",
+            "source": "shop.texts",
+            "primary_key": [
+              "text_id"
+            ],
+            "fields": [
+              {
+                "name": "text_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "text_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "name",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "name"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "has_a",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, 'a')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "dot_default",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, 'a.b')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "dot_all",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, '(?s)a.b')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "start_default",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, '^b')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "start_multiline",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, '(?m)^b')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "word_character",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, '\\w')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "decimal_digit",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, '\\d')"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "folded_e_acute",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "REGEXP_LIKE(name, '(?i)é')"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"analyst\"]}}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "text_count",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "COUNT(texts.text_id)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

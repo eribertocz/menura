@@ -1,0 +1,235 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "product",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "revenue",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    },
+    {
+      "name": "units",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "rank_in_region",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "product_position",
+      "role": "rank",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "f5eeedba8d70a826d065eada16172522bbec97c13c49764229758bfdf77ef0e8",
+    "plan_hash": "013bc5833e4ad65ff98916b8af818d7d0df0e14261f3e3d0462e727d73f608a6",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_EAST"
+      ]
+    },
+    {
+      "output": "product",
+      "model_inputs": [
+        "field:SALES.PRODUCT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "product"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_EAST"
+      ]
+    },
+    {
+      "output": "revenue",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:REVENUE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_EAST"
+      ]
+    },
+    {
+      "output": "units",
+      "model_inputs": [
+        "field:SALES.UNITS",
+        "metric:UNITS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "units"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_EAST"
+      ]
+    },
+    {
+      "output": "rank_in_region",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.REGION",
+        "metric:REVENUE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_EAST"
+      ]
+    },
+    {
+      "output": "product_position",
+      "model_inputs": [
+        "field:SALES.PRODUCT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "product"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_EAST"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:rank_in_region",
+      "decision": "rank, keeps the first rows",
+      "reason": "partitioned by region; ranked by revenue descending, NULLs last over the result rows, before order_by and limit"
+    },
+    {
+      "code": "RNK-6.5",
+      "step": "E4",
+      "subject": "output:product_position",
+      "decision": "dense_rank, removes no rows",
+      "reason": "the whole result is one partition; ranked by product ascending, NULLs last over the result rows, before order_by and limit"
+    }
+  ],
+  "warnings": []
+}

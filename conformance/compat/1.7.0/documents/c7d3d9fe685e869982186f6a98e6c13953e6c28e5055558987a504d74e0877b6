@@ -1,0 +1,166 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "92ec29df3f683cd7a0657944c0aee202b35d3794023328cfa9af5e7e94d26955",
+  "new_model_hash": "ebcac60980010c948f246d14f35b9c2902b07dc7b3d44fa742c809cf7e98a912",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:DESKS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ITEMS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:QUEUES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SHELVES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:TICKETS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ITEMS_SHELVES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:TICKETS_DESKS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:TICKETS_QUEUES",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_KEY",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:DESKS.DESK_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:DESKS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:ITEMS.ITEM_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ITEMS.SHELF_NO",
+      "change": "added"
+    },
+    {
+      "object": "field:ITEMS.SITE_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_CUSTOMER_KEY",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:QUEUES.QUEUE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:QUEUES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SHELVES.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:SHELVES.SHELF_NO",
+      "change": "added"
+    },
+    {
+      "object": "field:SHELVES.SITE_CODE",
+      "change": "added"
+    },
+    {
+      "object": "field:TICKETS.DESK_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:TICKETS.QUEUE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:TICKETS.TICKET_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:ITEM_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TICKET_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMERS.MANAGER_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:DESKS.DESKS_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.STAFF_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:QUEUES.QUEUES_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SHELVES.SHELVES_REGION_SCOPE",
+      "change": "added"
+    }
+  ]
+}

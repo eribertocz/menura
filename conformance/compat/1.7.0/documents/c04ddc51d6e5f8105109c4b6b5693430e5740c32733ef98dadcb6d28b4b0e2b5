@@ -1,0 +1,199 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:catalog",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"sale_date\" AS \"SALE_DATE\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"SALE_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE (\"SALE_DATE\" >= CAST($1 AS DATE)) AND (\"SALE_DATE\" <= CAST($2 AS DATE))\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"SALE_DATE\") AS DATE) AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_3_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"sale_date\" AS \"SALE_DATE\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_5_window\" AS (\n    SELECT\n      \"menura_rows\".\"AMOUNT\" AS \"AMOUNT\",\n      \"menura_rows\".\"SALE_DATE\" AS \"SALE_DATE\",\n      \"menura_keys\".\"menura.key\" AS \"menura.period\"\n    FROM \"menura_4_scan\" AS \"menura_rows\"\n    CROSS JOIN (SELECT DISTINCT \"dimension_1\" AS \"menura.key\", CAST(date_trunc('month', \"dimension_1\") AS DATE) AS \"menura.key_start\" FROM \"menura_3_aggregate\" WHERE \"dimension_1\" IS NOT NULL) AS \"menura_keys\"\n    WHERE \"menura_rows\".\"SALE_DATE\" IS NOT NULL AND ((date_part('year', \"menura_keys\".\"menura.key_start\") * 12 + date_part('month', \"menura_keys\".\"menura.key_start\")) - (date_part('year', CAST(date_trunc('month', \"menura_rows\".\"SALE_DATE\") AS DATE)) * 12 + date_part('month', CAST(date_trunc('month', \"menura_rows\".\"SALE_DATE\") AS DATE)))) BETWEEN 0 AND 2\n  ),\n  \"menura_6_aggregate\" AS (\n    SELECT\n      CAST(date_trunc('month', \"menura.period\") AS DATE) AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_5_window\"\n    GROUP BY 1\n  ),\n  \"menura_7_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_6_aggregate\"\n  ),\n  \"menura_8_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"menura_result\".\"metric_3_component_1\" AS \"metric_3_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_3_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_7_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_9_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"sale_date\",\n      \"metric_1_component_1\" AS \"sales_total\",\n      \"context_1_component_1\" AS \"sales_total_trailing\",\n      CAST(CASE WHEN CAST(3 AS DOUBLE) = 0 THEN NULL ELSE CAST(\"context_1_component_1\" AS DOUBLE) / CAST(3 AS DOUBLE) END AS DOUBLE) AS \"sales_monthly_mean\"\n    FROM \"menura_8_lookup\"\n  )\nSELECT\n  \"sale_date\",\n  \"sales_total\",\n  \"sales_total_trailing\",\n  \"sales_monthly_mean\"\nFROM \"menura_9_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2025-01-01"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2025-04-30"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "sale_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": false
+    },
+    {
+      "name": "sales_total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_total_trailing",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_monthly_mean",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "bcb8c357c19c7a7c4e4c20b5e9968b5739f6da5fca05d60d103606042cdd6632",
+    "plan_hash": "a0247cb8a7cb9288b20de84703ea96a0fbd36a280729771e83ee5add751d59e3",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "sale_date",
+      "model_inputs": [
+        "field:SALES.SALE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_total",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "metric:SALES_TOTAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_total_trailing",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "metric:SALES_TOTAL",
+        "metric:SALES_TOTAL_TRAILING"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_monthly_mean",
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "metric:SALES_MONTHLY_MEAN",
+        "metric:SALES_TOTAL",
+        "metric:SALES_TOTAL_TRAILING"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:SALES.SALE_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:SALES.SALE_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "WIN-6.1",
+      "step": "E4",
+      "subject": "metric:SALES_TOTAL_TRAILING",
+      "decision": "window query",
+      "reason": "trailing window of SALES_TOTAL over 3 periods of grain month: the base is evaluated in its own window query, each source row repeated for every result period whose window holds it, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": []
+}

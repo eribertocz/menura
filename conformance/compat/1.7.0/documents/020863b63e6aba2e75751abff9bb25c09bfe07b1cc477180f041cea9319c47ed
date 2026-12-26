@@ -1,0 +1,189 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:expressions",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"status\" AS \"STATUS\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"STATUS\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"status\",\n      CAST((\"metric_1_component_1\" - CAST(2 AS HUGEINT)) - (CAST(1 AS HUGEINT) * CAST(3 AS HUGEINT)) AS HUGEINT) AS \"left_associative_amount\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"status\",\n  \"left_associative_amount\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "status",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "left_associative_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "19afcd7417891682c3096e5f4ae88475930df9303b62653e0a031cf68831d4e3",
+    "plan_hash": "11a9b720081a391ce8264fb7c0d83135dd2d843d5dbd344ba857a1259d52dff6",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "status",
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "left_associative_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:LEFT_ASSOCIATIVE_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount` cannot be used (E0F-01): E0F-01 at bytes 17..17: expected ), found the end of the expression; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/5/expression",
+        "line": 36,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount * RANDOM())` cannot be used (E0F-02): E0F-02 at bytes 20..26: function RANDOM is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/6/expression",
+        "line": 38,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) + (SELECT 1)` cannot be used (E0F-01): E0F-01 at bytes 29..30: expected ), found 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/7/expression",
+        "line": 40,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(EPOCH(orders.ordered_on))` cannot be used (E0F-02): E0F-02 at bytes 4..9: function EPOCH is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/8/expression",
+        "line": 42,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(TRY_CAST(orders.status AS INTEGER))` cannot be used (E0F-02): E0F-02 at bytes 4..12: function TRY_CAST is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/9/expression",
+        "line": 44,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `COUNT(*) FILTER (WHERE EXTRACT(MILLISECOND FROM orders.ordered_on) > 0)` cannot be used (E0F-02): E0F-02 at bytes 31..42: date part MILLISECOND is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/10/expression",
+        "line": 46,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `COUNT(*) FILTER (WHERE orders.status LIKE 'O!%' ESCAPE '!')` cannot be used (E0F-01): E0F-01 at bytes 48..54: expected ), found ESCAPE; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/11/expression",
+        "line": 48,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(*)` cannot be used (E0F-02): E0F-02 at bytes 0..6: * outside COUNT(*) is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/16/expression",
+        "line": 58,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(CAST(orders.amount AS DOUBLE PRECISION))` cannot be used (E0F-02): E0F-02 at bytes 26..42: CAST target type DOUBLE PRECISION is outside the accepted subset; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/17/expression",
+        "line": 60,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) OVER (ORDER BY orders.order_id)` cannot be used (E_DEFERRED_WINDOWED_METRIC): E0F-02 at bytes 0..50: window functions are not part of version 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/18/expression",
+        "line": 62,
+        "column": 21
+      }
+    }
+  ]
+}

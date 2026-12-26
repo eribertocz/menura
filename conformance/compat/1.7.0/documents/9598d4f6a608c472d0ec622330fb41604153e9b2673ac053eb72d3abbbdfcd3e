@@ -1,0 +1,473 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "87063f3a133a56c0a2eaa11727f6306416652ae052ec3cb47c0f0baf1ec01693",
+  "datasets": [
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "2f48dac00b199b182343e5074c04257e14e0adf88a800fefb007faf20bfe3f9b",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    },
+    {
+      "object": "dataset:INVOICES",
+      "definition_hash": "334ecf0c2b84561aa92339f806f4a8b6163e3e144d0cbe667df36e86084324dd",
+      "usable": true,
+      "model_inputs": [
+        "field:INVOICES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.invoices"
+      ]
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "definition_hash": "1d8a4ef2389f820c57f3c1779876c1dc6ec1985dedfdab6a8fe31621c38091d9",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.members"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PAID",
+      "definition_hash": "00b9fc5693d6da16406632b45d18186cd331b8d22bdd454075c0f3d6b8712530",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "paid"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PAID_ON",
+      "definition_hash": "80f93374fb2ce869ad78a73fb0d706fcfd2eeeeb05d1f56c551c54bb6223bd3d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "paid_on"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "definition_hash": "7bdc4bc1bdf02f95900db815f45313bdfaa823f6e47a1797f7ab83e6fb7292ea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "definition_hash": "785e47be088d1747ec5a2c753f36ae8a7a7423c154862bb4094d939b3ed604cf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "definition_hash": "6be1ee2deb8b7cf67a9d0722d58778b12aeaa22e56553b2d69c0060521110440",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "definition_hash": "440ff40faf45ab8aba5d23b505c2e0f9ef2ed623133aa024368770ceaffb0aea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:INVOICES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:MEMBERS.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:MEMBERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BILLED",
+      "kind": "base",
+      "definition_hash": "0109b01c8139ca45492844966f9317892f56bd90e63146248f6646f8ce8c6b44",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:BILLED_RUNNING",
+      "kind": "context",
+      "definition_hash": "160b423d20c327e0b214adbb8bb4d42208523db1b1476f6a132259a6bc758dff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "field:INVOICES.REGION",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:BILLED_SHARE",
+      "kind": "context",
+      "definition_hash": "9f950522b0edf256dc8fbd680fb213d6ae2eb06ac668b52f93192c5ee565b3a7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.REGION",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:BILLED_YEAR_TO_DATE",
+      "kind": "context",
+      "definition_hash": "d7657166bdd80ef8db4666b541f9c1fe83e8ebed6f40426b7baeddfd732deee1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED",
+        "field:INVOICES.INVOICE_DATE",
+        "field:INVOICES.REGION",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "INVOICES.REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:LAST_BALANCE",
+      "kind": "base",
+      "definition_hash": "9c3c1640437ae917fd850f8ecd4571b82a87e22654cf81434f1032edd7b84611",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "dataset:MEMBERS",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.ACCOUNT_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:PAID_RUNNING",
+      "kind": "context",
+      "definition_hash": "5136340521362d36aecf9b8199bb4db2c98738ea5897ba11d2ddd5407cc377f8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "field:BALANCES.PAID",
+        "field:BALANCES.PAID_ON",
+        "metric:TOTAL_PAID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "paid"
+        },
+        {
+          "source": "shop.balances",
+          "column": "paid_on"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_PAID",
+      "kind": "base",
+      "definition_hash": "04260ea8c712df9a56e34b972b6c3de823d4777c8572c428ce695ed9bf38deb6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "field:BALANCES.PAID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "paid"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:INVOICES.REGION_SCOPE",
+      "definition_hash": "ae95cee419625e792510a44ef1d2ca09a7e9610c28885556ee135927b2d6f5eb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-overlap-policy",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "visit_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "5a76cb9444f8bb78626c78bbca8a5fa8095db7c14b6bf1892716254045505330",
+    "plan_hash": "22a18d49b19403b7a78a5514f9137e3cb11b60c7d1b44c760f4a1e1b259ec7d8",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "visit_count",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMER_TIERS.SILVER_ONLY"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:CUSTOMER_TIERS.silver_only",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of CUSTOMER_TIERS are visible; reaches VISITS; follows the temporal relationships VISIT_TIER, through the versions that cover each row's time"
+    }
+  ],
+  "warnings": []
+}

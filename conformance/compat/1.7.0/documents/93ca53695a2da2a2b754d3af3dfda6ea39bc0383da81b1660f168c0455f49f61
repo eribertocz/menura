@@ -1,0 +1,114 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "7cd6fcff57594e0441134c5145e5db2849ea42306b311a00fb2f35b61508d6f3",
+  "new_model_hash": "8204c85b616c9e6c3a7bdd615f5d1d46971a52ec91aea258266438b64b42bbd2",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BRANCH",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.PRODUCT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.RATING",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.UNITS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REVENUE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REVENUE_PER_UNIT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REVENUE_ROUNDED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REVENUE_RUNNING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REVENUE_SHARE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNITS",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.NOT_EAST",
+      "change": "removed"
+    }
+  ]
+}

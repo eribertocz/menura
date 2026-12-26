@@ -1,0 +1,403 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "724797c67d8a85b633a6867796af0c9f0f96e367070f091a9ceee2212c12b7b7",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "definition_hash": "0aaef6be54b66b6601bfa02086de27e135d02b6198df1e1c438d97fb4ce5ef55",
+      "usable": true,
+      "model_inputs": [
+        "field:CUSTOMER_VERSIONS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ],
+      "sources": [
+        "shop.customer_versions"
+      ]
+    },
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "f2dc846ee5421b6b4f7cd2263d69a861974a2e206b244774e0755de2cfcc7026",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.CUSTOMER_ID",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ],
+      "sources": [
+        "shop.customer_versions",
+        "shop.sales"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "definition_hash": "f11344496039ae4d799023ef9660186c057807e3a3841605b3d997acc109398a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.CUSTOMER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "field:CUSTOMER_VERSIONS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "definition_hash": "f20876bcd5cb513869f20eec86eee7e38f8dbaed8ec54dce7cc57efbb0f1348b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "definition_hash": "f929be533e20edcdc2702f8f8183d54e6798bbec9717e461a67e4b08ef3b913a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "field:CUSTOMER_VERSIONS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_from"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "definition_hash": "efe01cc914a4a00266435108b0f8ae501c8a33c9aeaa4dc2afaf7f3214131b24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "field:CUSTOMER_VERSIONS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "valid_to"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.CUSTOMER_ID",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "definition_hash": "901dce6f039f77b15817bd3405b453e516cbbc50a9deacac062d1f6414aa4a4a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.CUSTOMER_ID",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "definition_hash": "1f45a276072aed6a08c986a9809e88f2cf82d3e626015a698174ccae5b176e6f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.CUSTOMER_ID",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sold_on"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:SALE_COUNT",
+      "kind": "base",
+      "definition_hash": "2e78b5a54a4760562bb4ecff2d0ed82d7a55f04b4cabb320e9244a7f710ca4d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.CUSTOMER_ID",
+        "field:SALES.SALE_ID",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "kind": "base",
+      "definition_hash": "1edbdce249b8134b99a16d7deaa210a78a9bee550f8859e6630b10d9db78d6c1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "dataset:SALES",
+        "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+        "field:CUSTOMER_VERSIONS.SEGMENT",
+        "field:SALES.AMOUNT",
+        "field:SALES.CUSTOMER_ID",
+        "relationship:SALE_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        },
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMER_VERSIONS.RETAIL_ONLY"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:CUSTOMER_VERSIONS.RETAIL_ONLY",
+      "definition_hash": "c359be8bd682167f615850e6868e712d60cfc10df945b9fa88422ccfc1c5c0e0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMER_VERSIONS",
+        "field:CUSTOMER_VERSIONS.SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_versions",
+          "column": "segment"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

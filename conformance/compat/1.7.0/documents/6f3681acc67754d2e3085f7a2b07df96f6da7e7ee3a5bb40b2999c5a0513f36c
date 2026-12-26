@@ -1,0 +1,31 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "87063f3a133a56c0a2eaa11727f6306416652ae052ec3cb47c0f0baf1ec01693",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "population:OPEN_ACCOUNTS",
+      "kind": "population",
+      "target": "OPEN_ACCOUNTS",
+      "definition_hash": "7e56ead5723839fa62d2241e71c5ff4f2e6592d7c93a775b377ee45efc816d7e",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"account_id\" AS \"ACCOUNT_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"members\"\n  ),\n  \"menura_2_days\" AS (\n    SELECT\n      \"ACCOUNT_ID\",\n      \"VALID_FROM\",\n      \"VALID_TO\",\n      \"VALID_FROM\" AS \"menura.from_day\",\n      \"VALID_TO\" AS \"menura.to_day\",\n      row_number() OVER (ORDER BY \"ACCOUNT_ID\", \"VALID_FROM\", \"VALID_TO\") AS \"menura.row\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_3_overlaps\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_2_days\" AS \"menura_row\"\n    JOIN \"menura_2_days\" AS \"menura_other\" ON \"menura_row\".\"menura.row\" <> \"menura_other\".\"menura.row\" AND \"menura_row\".\"ACCOUNT_ID\" IS NOT NULL AND \"menura_row\".\"ACCOUNT_ID\" = \"menura_other\".\"ACCOUNT_ID\" AND \"menura_row\".\"menura.from_day\" IS NOT NULL AND (\"menura_row\".\"menura.to_day\" IS NULL OR \"menura_row\".\"menura.from_day\" <= \"menura_row\".\"menura.to_day\") AND \"menura_other\".\"menura.from_day\" IS NOT NULL AND (\"menura_other\".\"menura.to_day\" IS NULL OR \"menura_other\".\"menura.from_day\" <= \"menura_other\".\"menura.to_day\") AND (\"menura_other\".\"menura.to_day\" IS NULL OR \"menura_row\".\"menura.from_day\" <= \"menura_other\".\"menura.to_day\") AND (\"menura_row\".\"menura.to_day\" IS NULL OR \"menura_other\".\"menura.from_day\" <= \"menura_row\".\"menura.to_day\")\n    GROUP BY 1\n  )\nSELECT\n  \"ACCOUNT_ID\" AS \"ACCOUNT_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'invalid_interval' AS \"violation\"\nFROM \"menura_2_days\"\nWHERE \"menura.from_day\" IS NOT NULL AND \"menura.to_day\" IS NOT NULL AND \"menura.from_day\" > \"menura.to_day\"\nUNION ALL\nSELECT\n  \"ACCOUNT_ID\" AS \"ACCOUNT_ID\",\n  \"VALID_FROM\" AS \"VALID_FROM\",\n  \"VALID_TO\" AS \"VALID_TO\",\n  'overlap' AS \"violation\"\nFROM \"menura_2_days\"\nWHERE \"menura.row\" IN (SELECT \"menura.row\" FROM \"menura_3_overlaps\")",
+      "parameters": [],
+      "sources": [
+        "shop.members"
+      ]
+    },
+    {
+      "check_id": "semi_additive:LAST_BALANCE",
+      "kind": "semi_additive",
+      "target": "LAST_BALANCE",
+      "definition_hash": "122190977993378142c53e2cacda8a6920ced086c12a7ddbe060296a4277da99",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"account_id\" AS \"ACCOUNT_ID\",\n      \"period\" AS \"PERIOD\"\n    FROM \"shop\".\"balances\"\n  ),\n  \"menura_2_snapshots\" AS (\n    SELECT\n      \"ACCOUNT_ID\",\n      CAST(date_trunc('month', \"PERIOD\") AS DATE) AS \"menura.period\"\n    FROM \"menura_1_scan\"\n    WHERE \"ACCOUNT_ID\" IS NOT NULL AND \"PERIOD\" IS NOT NULL\n  ),\n  \"menura_3_seen\" AS (\n    SELECT\n      \"ACCOUNT_ID\",\n      \"menura.period\" AS \"menura.period\"\n    FROM \"menura_2_snapshots\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_bounds\" AS (\n    SELECT\n      MIN(\"menura.period\") AS \"menura.first\",\n      MAX(\"menura.period\") AS \"menura.last\"\n    FROM \"menura_2_snapshots\"\n  ),\n  \"menura_5_starts\" AS (\n    SELECT\n      unnest(generate_series(CAST(\"menura.first\" AS TIMESTAMP), CAST(\"menura.last\" AS TIMESTAMP), INTERVAL 1 MONTH)) AS \"menura.start\"\n    FROM \"menura_4_bounds\"\n  ),\n  \"menura_6_series\" AS (\n    SELECT\n      CAST(\"menura.start\" AS DATE) AS \"menura.period\"\n    FROM \"menura_5_starts\"\n  ),\n  \"menura_7_scan\" AS (\n    SELECT\n      \"account_id\" AS \"ACCOUNT_ID\",\n      \"valid_from\" AS \"VALID_FROM\",\n      \"valid_to\" AS \"VALID_TO\"\n    FROM \"shop\".\"members\"\n  ),\n  \"menura_8_expected\" AS (\n    SELECT\n      \"menura_row\".\"ACCOUNT_ID\" AS \"ACCOUNT_ID\",\n      \"menura_period\".\"menura.period\" AS \"menura.period\"\n    FROM \"menura_7_scan\" AS \"menura_row\"\n    JOIN \"menura_6_series\" AS \"menura_period\" ON \"menura_row\".\"VALID_FROM\" <= CAST(\"menura_period\".\"menura.period\" + INTERVAL 1 MONTH - INTERVAL 1 DAY AS DATE) AND (\"menura_row\".\"VALID_TO\" IS NULL OR \"menura_row\".\"VALID_TO\" >= \"menura_period\".\"menura.period\")\n    WHERE \"menura_row\".\"ACCOUNT_ID\" IS NOT NULL\n    GROUP BY 1, 2\n  )\nSELECT\n  \"ACCOUNT_ID\" AS \"ACCOUNT_ID\",\n  \"menura.period\" AS \"PERIOD\",\n  'duplicate_snapshot' AS \"violation\"\nFROM \"menura_2_snapshots\"\nGROUP BY 1, 2\nHAVING COUNT(*) > 1\nUNION ALL\nSELECT\n  CAST(NULL AS INTEGER) AS \"ACCOUNT_ID\",\n  \"menura.period\" AS \"PERIOD\",\n  'gap' AS \"violation\"\nFROM \"menura_6_series\"\nWHERE \"menura.period\" NOT IN (SELECT \"menura.period\" FROM \"menura_3_seen\")\nUNION ALL\nSELECT\n  \"menura_expected\".\"ACCOUNT_ID\" AS \"ACCOUNT_ID\",\n  \"menura_expected\".\"menura.period\" AS \"PERIOD\",\n  'missing_entity' AS \"violation\"\nFROM \"menura_8_expected\" AS \"menura_expected\"\nLEFT JOIN \"menura_3_seen\" AS \"menura_seen\" ON \"menura_expected\".\"ACCOUNT_ID\" = \"menura_seen\".\"ACCOUNT_ID\" AND \"menura_expected\".\"menura.period\" = \"menura_seen\".\"menura.period\"\nWHERE \"menura_seen\".\"menura.period\" IS NULL\nUNION ALL\nSELECT\n  \"menura_seen\".\"ACCOUNT_ID\" AS \"ACCOUNT_ID\",\n  \"menura_seen\".\"menura.period\" AS \"PERIOD\",\n  'unexpected_entity' AS \"violation\"\nFROM \"menura_3_seen\" AS \"menura_seen\"\nLEFT JOIN \"menura_8_expected\" AS \"menura_expected\" ON \"menura_seen\".\"ACCOUNT_ID\" = \"menura_expected\".\"ACCOUNT_ID\" AND \"menura_seen\".\"menura.period\" = \"menura_expected\".\"menura.period\"\nWHERE \"menura_expected\".\"menura.period\" IS NULL",
+      "parameters": [],
+      "sources": [
+        "shop.balances",
+        "shop.members"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "62bba1d6e9cd6befeb13ea42dbf2720e32da55222cac2c20f7968c0adc5b30f7",
+  "datasets": [
+    {
+      "object": "dataset:SCORES",
+      "definition_hash": "c5e4be4e9ac468c9f6a7b695407d23108c3dbfde93e589f9130c194e847db0f0",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.scores"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:SCORES.PLAYER",
+      "definition_hash": "598d52f2b5ca0dab973161daf06310281fcad1f3b0218ac2cc1b5d13077cd0d2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SCORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.scores",
+          "column": "player"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SCORES.SCORE",
+      "definition_hash": "96b7551cb94a9b7f068fe1f3bd3d7cda7eb6756ad931f4060c3a4e7195b053c3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SCORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.scores",
+          "column": "score"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SCORES.SCORE_ID",
+      "definition_hash": "10bb94030793cc89507a063538522c51df12f99336e1201f920365bc4a046944",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SCORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.scores",
+          "column": "score_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:SCORES.TEAM",
+      "definition_hash": "3d30e8df8ce95bef063c1d23eedaedde7b33e60479d307f6d71f7a853fbe98a5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SCORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.scores",
+          "column": "team"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BEST_SCORE",
+      "kind": "base",
+      "definition_hash": "ca564d7b83ef453717c9c47d5682cd6f1853c2a198be4aa3468de7b7cfc6e793",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SCORES",
+        "field:SCORES.SCORE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.scores",
+          "column": "score"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

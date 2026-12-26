@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E_INVALID_QUERY",
+      "message": "the array needs at least 1 items",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/rankings"
+      }
+    }
+  ],
+  "warnings": []
+}

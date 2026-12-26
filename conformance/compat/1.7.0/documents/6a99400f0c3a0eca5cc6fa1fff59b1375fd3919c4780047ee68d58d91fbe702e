@@ -1,0 +1,3902 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "e82c4d7d97ca47f5cf5b17a0e230df66e7f1a0daeb475d6562ccd3cbfae4dc4a",
+  "datasets": [
+    {
+      "object": "dataset:C1",
+      "definition_hash": "b92db34601be23da055af3d511bbbe9423f647d043751021dd7c8b3fa02d876d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.c1",
+        "shop.c2",
+        "shop.c3"
+      ]
+    },
+    {
+      "object": "dataset:C2",
+      "definition_hash": "9d2ff0d34c92c66b450bb6c9abd3b3c12e31ec3f53a022eba70263a285dbe1d8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.REGION",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C2_C3",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.c1",
+        "shop.c2",
+        "shop.c3"
+      ]
+    },
+    {
+      "object": "dataset:C3",
+      "definition_hash": "f82e1b4753de9adbe9e0e41b445282089bcab4a3a9573696546361686668d863",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.c1",
+        "shop.c2",
+        "shop.c3"
+      ]
+    },
+    {
+      "object": "dataset:H1",
+      "definition_hash": "749fd88d531c01ea7227a3d8eb96a0f03d0e3ea7c01b1e1c58c00dadf8e8da89",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H1.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H1_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.c1",
+        "shop.c2",
+        "shop.c3",
+        "shop.h1"
+      ]
+    },
+    {
+      "object": "dataset:H2",
+      "definition_hash": "17d6b9df7dbb67a6e7a6fffd2527d9496ceb57f378f0874a57067ebdf2a7c308",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H2.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H2_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.c1",
+        "shop.c2",
+        "shop.c3",
+        "shop.h2"
+      ]
+    },
+    {
+      "object": "dataset:K0",
+      "definition_hash": "e81974f4ce329db467ddb79be5098bfe29883c6b5dc537d0f479666a013910c3",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k0"
+      ]
+    },
+    {
+      "object": "dataset:K1",
+      "definition_hash": "fb29f34cf744bf6a8c4e77c6ad14756ee180ab427e71b76f69f19ed98de93bc0",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k1"
+      ]
+    },
+    {
+      "object": "dataset:K2",
+      "definition_hash": "c46a3fa856dffc555ec3aef128a804cdef430c3e76ce281d8c1dcc192bf90eda",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k2"
+      ]
+    },
+    {
+      "object": "dataset:K3",
+      "definition_hash": "e28f6fc4d49d9ae95d02470bb08b3041a9c1fd2c3d5365cc727d82ade608933d",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k3"
+      ]
+    },
+    {
+      "object": "dataset:K4",
+      "definition_hash": "3323e37516879665302665c7959c82edc19f66f4bda9032b805e191506134a09",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k4"
+      ]
+    },
+    {
+      "object": "dataset:K5",
+      "definition_hash": "57af6d37364ca19da88d310fda21764310cbb969ef1f764dadca9b59aea1896b",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k5"
+      ]
+    },
+    {
+      "object": "dataset:K6",
+      "definition_hash": "b2149e7941ba47c876f69b4b1738a24c06a83fdba0b17e6464926ce2bb38d40d",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.k6"
+      ]
+    },
+    {
+      "object": "dataset:L1A",
+      "definition_hash": "71e5769baf10e8aa9376582ad10ba18758228f632b460406aa03655e30201a1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.l1a",
+        "shop.l2a",
+        "shop.l2b",
+        "shop.last"
+      ]
+    },
+    {
+      "object": "dataset:L1B",
+      "definition_hash": "f6e53aac0089951b2b62d7e33f0f6a5e592de923bef575aefcdc0973c411c991",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.l1b",
+        "shop.l2a",
+        "shop.l2b",
+        "shop.last"
+      ]
+    },
+    {
+      "object": "dataset:L2A",
+      "definition_hash": "060bf2ccc70dc53b272e63b87d8d65a505b844b5f86186d3c03c2efe7eff6968",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:L2A.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L2A_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.l2a",
+        "shop.last"
+      ]
+    },
+    {
+      "object": "dataset:L2B",
+      "definition_hash": "fca806b745ecb4ecb49f98d66dd241f8f7d567acb99d14aea375233d10703d31",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.l2b",
+        "shop.last"
+      ]
+    },
+    {
+      "object": "dataset:LAST",
+      "definition_hash": "0b91c3a625fd5c07ca89dc71d8ee870741aa1f775043f323d64b5ef6f4dd8f57",
+      "usable": true,
+      "model_inputs": [
+        "field:LAST.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.last"
+      ]
+    },
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "f2dc846ee5421b6b4f7cd2263d69a861974a2e206b244774e0755de2cfcc7026",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1A_ID",
+        "field:SALES.L1B_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1A",
+        "relationship:SALES_L1B"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.l1a",
+        "shop.l1b",
+        "shop.l2a",
+        "shop.l2b",
+        "shop.last",
+        "shop.sales"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:C1_C2",
+      "definition_hash": "2a898fdc38b59fd61d9a1b97c945b3bf168a49fcffe0467c9d41f060c0d78e2c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C2_C3",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:C2_C3",
+      "definition_hash": "4de6b152bb81089d06decdb8258f41eb52acd68a9cbf9375a661728bd270079b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:C3_C1",
+      "definition_hash": "435d2268be92fcaaddc756944ea524f68f7b442524f283a15b9565b2122fa4e8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "definition_hash": "e50ba58953f9ed645f08bc0bbf388c40e46d075f493a1489566eed2563eadc7a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K5",
+        "dataset:K6",
+        "field:K5.K6_ID",
+        "field:K6.K6_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k5",
+          "column": "k6_id"
+        },
+        {
+          "source": "shop.k6",
+          "column": "k6_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "definition_hash": "ae2fb5847687f412f5e7f80c9bbacca0c66531f9a32f54975120defb141e71e9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K4",
+        "dataset:K5",
+        "field:K4.K5_ID",
+        "field:K5.K5_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k4",
+          "column": "k5_id"
+        },
+        {
+          "source": "shop.k5",
+          "column": "k5_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "definition_hash": "fd985ccf8bbec258095175e97e9e1b4b4ae096027ff08571c3f86c3915548b37",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K1",
+        "dataset:K2",
+        "field:K1.K2_ID",
+        "field:K2.K2_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k1",
+          "column": "k2_id"
+        },
+        {
+          "source": "shop.k2",
+          "column": "k2_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "definition_hash": "d711d61aebaafee777ee7d7d19ae3d94ce1ddd6f71a304affbd1689a0da3c05c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K3",
+        "dataset:K4",
+        "field:K3.K4_ID",
+        "field:K4.K4_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k3",
+          "column": "k4_id"
+        },
+        {
+          "source": "shop.k4",
+          "column": "k4_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "definition_hash": "4739193b98d8269dd1d65b494637fd55cc258d176be91f0399f12d25339923b6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K2",
+        "dataset:K3",
+        "field:K2.K3_ID",
+        "field:K3.K3_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k2",
+          "column": "k3_id"
+        },
+        {
+          "source": "shop.k3",
+          "column": "k3_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "definition_hash": "1b276ae0dfecd69f1208cf41064ed5c174a20c8e7285fbb463515b84002d9fd5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K0",
+        "dataset:K1",
+        "field:K0.K1_ID",
+        "field:K1.K1_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "k1_id"
+        },
+        {
+          "source": "shop.k1",
+          "column": "k1_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:H1_C1",
+      "definition_hash": "bb615688b11950e4dc37fca87d3811c6db4d08be845ba01620992f0061372610",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H1",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H1.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:H2_C1",
+      "definition_hash": "ea90a6a830863e0d3ebf5aef0139c7eb3d5fd46ad96013211daed01c4cebfeb7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H2",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H2.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:L1A_L2A",
+      "definition_hash": "70917e9ebf900e0fdbdf8acb8b0c8e862957414148b43aa3fb3be846c73587a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1A",
+        "dataset:L2A",
+        "dataset:LAST",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1A_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:L1A_L2B",
+      "definition_hash": "b00a3137a50ef6de75fbc2c12e18892e38874e4bd2463c89f621372e1ab4756b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1A",
+        "dataset:L2B",
+        "dataset:LAST",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1A_L2A",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:L1B_L2A",
+      "definition_hash": "92941610e99fd376d83031d29856bd0aefde820eb1c6788d180c07b53b9ee390",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1B",
+        "dataset:L2A",
+        "dataset:LAST",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:L1B_L2B",
+      "definition_hash": "5e0b443819df633dcba62b69b155eaa16ab1ae652914007ef2fd1f5988f762a6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1B",
+        "dataset:L2B",
+        "dataset:LAST",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1B_L2A",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:L2A_LAST",
+      "definition_hash": "a9468f5df67d042db68ce2f0087f30b442bf7da7d4f5105d66d45cfd024ce640",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L2A",
+        "dataset:LAST",
+        "field:L2A.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:L2B_LAST",
+      "definition_hash": "c6fe315ac43af8cbbd359a88c486ff1ae09ae6b58719c3a8f44ba9f04ea1e65f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L2B",
+        "dataset:LAST",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:SALES_L1A",
+      "definition_hash": "df1e9474e07bb036fb6e938800e4c3e38e81f1649abaf90414b58d3a148b41c6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1A",
+        "dataset:LAST",
+        "dataset:SALES",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1A_ID",
+        "field:SALES.L1B_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1B"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:SALES_L1B",
+      "definition_hash": "930e4eba9f067816adae49219ccc6e8ad87871a349ac13b2e47534a6ecc2fd47",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1B",
+        "dataset:LAST",
+        "dataset:SALES",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1A_ID",
+        "field:SALES.L1B_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1A"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:C1.C1_ID",
+      "definition_hash": "a9fe38726e737a984b56594f0d98214e98ae84178a77f3108fa9cb05af39088c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C1.C2_ID",
+      "definition_hash": "2a7c5c05cbb77540e912527554845dfd05ab5fba9c57d7c66c0b40b39470182d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C1.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C2_ID",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C2.C2_ID",
+      "definition_hash": "2a7c5c05cbb77540e912527554845dfd05ab5fba9c57d7c66c0b40b39470182d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.REGION",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C2_C3",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C2.C3_ID",
+      "definition_hash": "488d3f680c634b5c72b1fc1b39d853da82eab3255efe675b22273d3dbadb69cb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.REGION",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C2_C3",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C2.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.REGION",
+        "field:C2.C3_ID",
+        "field:C3.C1_ID",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C2_C3",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C3.C1_ID",
+      "definition_hash": "a9fe38726e737a984b56594f0d98214e98ae84178a77f3108fa9cb05af39088c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.REGION",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C3.C3_ID",
+      "definition_hash": "488d3f680c634b5c72b1fc1b39d853da82eab3255efe675b22273d3dbadb69cb",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:C3.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.REGION",
+        "field:C3.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C3_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:H1.C1_ID",
+      "definition_hash": "a9fe38726e737a984b56594f0d98214e98ae84178a77f3108fa9cb05af39088c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H1",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H1_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:H1.H1_ID",
+      "definition_hash": "417e5845dfbfea875e76a3f13404d9af5565aa1030f89c8c68826a37936a9dde",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H1",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H1.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H1_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h1",
+          "column": "h1_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:H2.C1_ID",
+      "definition_hash": "a9fe38726e737a984b56594f0d98214e98ae84178a77f3108fa9cb05af39088c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H2",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H2_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:H2.H2_ID",
+      "definition_hash": "73c87c8d5bbd31b35af3c355f278c8c3f5a6243e2b6b824441584865ce611c4d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H2",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H2.C1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H2_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h2",
+          "column": "h2_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:K0.K0_ID",
+      "definition_hash": "32bb878040a86201a727e3a5fd1c8e119ce73a2304cfe10cfaf3a8ab9806d36f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K0"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "k0_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K0.K1_ID",
+      "definition_hash": "13aca0fb1581aad1d2e438dd991bc924bfa3c7d0b797c0c58a2b47c6d922c477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K0"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "k1_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K0.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K0"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K0.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K0"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K1.K1_ID",
+      "definition_hash": "13aca0fb1581aad1d2e438dd991bc924bfa3c7d0b797c0c58a2b47c6d922c477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k1",
+          "column": "k1_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K1.K2_ID",
+      "definition_hash": "cce0c5c9a713e3402466b3188fff2e4880eca34b96a98db312dcdaf3f28f977a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k1",
+          "column": "k2_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K1.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k1",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K1.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k1",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K2.K2_ID",
+      "definition_hash": "cce0c5c9a713e3402466b3188fff2e4880eca34b96a98db312dcdaf3f28f977a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K2"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k2",
+          "column": "k2_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K2.K3_ID",
+      "definition_hash": "8881baba3ebdeb6d9fe55867355e3c2d1ce8d1577678fc44f8747321bca21919",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K2"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k2",
+          "column": "k3_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K2.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K2"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k2",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K2.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K2"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k2",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K3.K3_ID",
+      "definition_hash": "8881baba3ebdeb6d9fe55867355e3c2d1ce8d1577678fc44f8747321bca21919",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k3",
+          "column": "k3_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K3.K4_ID",
+      "definition_hash": "e4e0d7a42c0dae0cb12ad6eaadddb290f21e86b43a085197032b1af9a24da17a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k3",
+          "column": "k4_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K3.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k3",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K3.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K3"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k3",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K4.K4_ID",
+      "definition_hash": "e4e0d7a42c0dae0cb12ad6eaadddb290f21e86b43a085197032b1af9a24da17a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K4"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k4",
+          "column": "k4_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K4.K5_ID",
+      "definition_hash": "87125027e6323b536558d588cb16bd16761a59ddb7c3e58e14b2447f8dbe778e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K4"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k4",
+          "column": "k5_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K4.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K4"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k4",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K4.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K4"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k4",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K5.K5_ID",
+      "definition_hash": "87125027e6323b536558d588cb16bd16761a59ddb7c3e58e14b2447f8dbe778e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K5"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k5",
+          "column": "k5_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K5.K6_ID",
+      "definition_hash": "015de4573b3d3d3c59a78c0e25e15c38df2872dfdaaef4f8a5efdb7e09e96c2d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K5"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k5",
+          "column": "k6_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K5.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K5"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k5",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K5.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K5"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k5",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K6.K6_ID",
+      "definition_hash": "015de4573b3d3d3c59a78c0e25e15c38df2872dfdaaef4f8a5efdb7e09e96c2d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K6"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k6",
+          "column": "k6_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K6.LABEL",
+      "definition_hash": "da48041ae660287ce35b985f3a0779d9bc38f97c5c2a8e622d8a033855ae28d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K6"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k6",
+          "column": "label"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:K6.NOTE",
+      "definition_hash": "c96f8d68ec6de381aed2296c759b32ce8d60afe1b1e166dd78fa7041fa5f4f06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K6"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k6",
+          "column": "note"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:L1A.L1A_ID",
+      "definition_hash": "93d9b5d0e225564aa62fd3fec607d2d1a689d767298135e7fe1372bbb7f4731e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1A",
+        "dataset:LAST",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L1A.L2A_ID",
+      "definition_hash": "5ef13d39ca9af5a1ae745191481615fe316f89f5fb0b2818d8b161a89ef4b459",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1A",
+        "dataset:LAST",
+        "field:L1A.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L1A.L2B_ID",
+      "definition_hash": "19387438d4bd109ebb1cb3b88007a2a8d0b8ad9fd125e55e88bb8df2308dd6d0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1A",
+        "dataset:LAST",
+        "field:L1A.L2A_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L1B.L1B_ID",
+      "definition_hash": "7b48af03e56bba1b92052fd967d355632a4441857a09a68ca72907235ae56e07",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1B",
+        "dataset:LAST",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L1B.L2A_ID",
+      "definition_hash": "5ef13d39ca9af5a1ae745191481615fe316f89f5fb0b2818d8b161a89ef4b459",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1B",
+        "dataset:LAST",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L1B.L2B_ID",
+      "definition_hash": "19387438d4bd109ebb1cb3b88007a2a8d0b8ad9fd125e55e88bb8df2308dd6d0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L1B",
+        "dataset:LAST",
+        "field:L1B.L2A_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L2A.L2A_ID",
+      "definition_hash": "5ef13d39ca9af5a1ae745191481615fe316f89f5fb0b2818d8b161a89ef4b459",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L2A",
+        "dataset:LAST",
+        "field:L2A.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L2A_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L2A.LAST_ID",
+      "definition_hash": "1173a5b2e084f1c0ce9f1dd60692e8a9630a76be1f3a5e81ff07161ef9a1a120",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L2A",
+        "dataset:LAST",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L2A_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L2B.L2B_ID",
+      "definition_hash": "19387438d4bd109ebb1cb3b88007a2a8d0b8ad9fd125e55e88bb8df2308dd6d0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L2B",
+        "dataset:LAST",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:L2B.LAST_ID",
+      "definition_hash": "1173a5b2e084f1c0ce9f1dd60692e8a9630a76be1f3a5e81ff07161ef9a1a120",
+      "usable": true,
+      "model_inputs": [
+        "dataset:L2B",
+        "dataset:LAST",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "relationship:L2B_LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:LAST.LAST_ID",
+      "definition_hash": "1173a5b2e084f1c0ce9f1dd60692e8a9630a76be1f3a5e81ff07161ef9a1a120",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:LAST.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:LAST.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.L1A_ID",
+      "definition_hash": "93d9b5d0e225564aa62fd3fec607d2d1a689d767298135e7fe1372bbb7f4731e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "dataset:SALES",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1B_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1A",
+        "relationship:SALES_L1B"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.L1B_ID",
+      "definition_hash": "7b48af03e56bba1b92052fd967d355632a4441857a09a68ca72907235ae56e07",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "dataset:SALES",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1A_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1A",
+        "relationship:SALES_L1B"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "dataset:SALES",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1A_ID",
+        "field:SALES.L1B_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1A",
+        "relationship:SALES_L1B"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:H1_COUNT",
+      "kind": "base",
+      "definition_hash": "9e214e25e3999ea3fb82861f6958d1d5f4ac82bbb53f5542e382d25b2a5cc032",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H1",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H1.C1_ID",
+        "field:H1.H1_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H1_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h1",
+          "column": "h1_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:H2_COUNT",
+      "kind": "base",
+      "definition_hash": "eb986c904ceea43ee25c8e984123286ec093914fd40d5b55f5e918629678753d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "dataset:C2",
+        "dataset:C3",
+        "dataset:H2",
+        "field:C1.C1_ID",
+        "field:C1.C2_ID",
+        "field:C1.REGION",
+        "field:C2.C2_ID",
+        "field:C2.C3_ID",
+        "field:C2.REGION",
+        "field:C3.C3_ID",
+        "field:C3.REGION",
+        "field:H2.C1_ID",
+        "field:H2.H2_ID",
+        "relationship:C1_C2",
+        "relationship:C2_C3",
+        "relationship:H2_C1"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h2",
+          "column": "h2_id"
+        }
+      ],
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:K0_COUNT",
+      "kind": "base",
+      "definition_hash": "3e6b657585dbdd711f4f672d074dcccc2792aff50c32ed17e6466bec43629afc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:K0",
+        "field:K0.K0_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.k0",
+          "column": "k0_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "kind": "base",
+      "definition_hash": "2e78b5a54a4760562bb4ecff2d0ed82d7a55f04b4cabb320e9244a7f710ca4d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "dataset:SALES",
+        "field:L1A.L1A_ID",
+        "field:L1A.L2A_ID",
+        "field:L1A.L2B_ID",
+        "field:L1B.L1B_ID",
+        "field:L1B.L2A_ID",
+        "field:L1B.L2B_ID",
+        "field:L2A.L2A_ID",
+        "field:L2A.LAST_ID",
+        "field:L2B.L2B_ID",
+        "field:L2B.LAST_ID",
+        "field:LAST.LAST_ID",
+        "field:LAST.REGION",
+        "field:SALES.L1A_ID",
+        "field:SALES.L1B_ID",
+        "field:SALES.SALE_ID",
+        "relationship:L1A_L2A",
+        "relationship:L1A_L2B",
+        "relationship:L1B_L2A",
+        "relationship:L1B_L2B",
+        "relationship:L2A_LAST",
+        "relationship:L2B_LAST",
+        "relationship:SALES_L1A",
+        "relationship:SALES_L1B"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.l1a",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1a",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l1b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "l2a_id"
+        },
+        {
+          "source": "shop.l2a",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "l2b_id"
+        },
+        {
+          "source": "shop.l2b",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "last_id"
+        },
+        {
+          "source": "shop.last",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1a_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "l1b_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        }
+      ],
+      "security_policies": [
+        "LAST.LAST_REGION_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:C1.C1_REGION_SCOPE",
+      "definition_hash": "043b84a942f3e0131ab956e1fb5a2ad516f66fe7ec486cf5027ca07f25eb1319",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C1",
+        "field:C1.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:C2.C2_REGION_SCOPE",
+      "definition_hash": "6a8e87d135b08dfc0b0e123ddf2391281a9daa0166c3cdaf02cd025b6bb8299b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C2",
+        "field:C2.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c2",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:C3.C3_REGION_SCOPE",
+      "definition_hash": "d9937b06eb72743cd2e50aeb9daf90b435c647fecb6ad405adf6c59a6993fba4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:C3",
+        "field:C3.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c3",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:LAST.LAST_REGION_SCOPE",
+      "definition_hash": "a0985ab3d27387bbc4d7255cbc59fda4bb21237067e76b1e7427858b30f8c0a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LAST",
+        "field:LAST.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.last",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "a9b555c9b3ff92241e26e2ffaaaecf5de79d3ed777a1911fe6d69f27cf59f589",
+  "datasets": [
+    {
+      "object": "dataset:DAYS",
+      "definition_hash": "5b842b8995df8fcaa33529714751c4951dd3ef3616c4991f31151acfb12aa14b",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.days"
+      ]
+    },
+    {
+      "object": "dataset:INVOICES",
+      "definition_hash": "d3032a00754ecba586382fd2d7bd899bed23d867aecd0c17d06085aaec76ddfb",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.invoices"
+      ]
+    },
+    {
+      "object": "dataset:REFUNDS",
+      "definition_hash": "d8b7cf9035373205702c088cf059afa6bd92bdef7603749048387f465a68df92",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.refunds"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:INVOICES_DAYS",
+      "definition_hash": "4644f059a15f065d21ff4c2c7b02885bab4ea34845bfaf5a044102df98ad66bc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DAYS",
+        "dataset:INVOICES",
+        "field:DAYS.DAY",
+        "field:INVOICES.INVOICE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.days",
+          "column": "day"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:REFUNDS_DAYS",
+      "definition_hash": "6361e839cdf46e464e7750658f56d191a2061d3cbcf1e49a2a37203584fe1b47",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DAYS",
+        "dataset:REFUNDS",
+        "field:DAYS.DAY",
+        "field:REFUNDS.REFUND_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.days",
+          "column": "day"
+        },
+        {
+          "source": "shop.refunds",
+          "column": "refund_date"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:DAYS.DAY",
+      "definition_hash": "84cde964917505ae6e2972a58e44f176523d492768d96747d90709ebf01f626a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DAYS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.days",
+          "column": "day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.BILLED",
+      "definition_hash": "785e47be088d1747ec5a2c753f36ae8a7a7423c154862bb4094d939b3ed604cf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.INVOICE_DATE",
+      "definition_hash": "6be1ee2deb8b7cf67a9d0722d58778b12aeaa22e56553b2d69c0060521110440",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "definition_hash": "440ff40faf45ab8aba5d23b505c2e0f9ef2ed623133aa024368770ceaffb0aea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REFUNDS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REFUNDS.REFUND_DATE",
+      "definition_hash": "b8c2e8d70b65aa7aa1eb794b896fad6f8856dda961dd7442412f5a4a98316a5d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "refund_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:REFUNDS.REFUND_ID",
+      "definition_hash": "f5efd211c6ea50371745273ad771455304390d16ee6426e7226d50080494c288",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "refund_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BILLED",
+      "kind": "base",
+      "definition_hash": "0109b01c8139ca45492844966f9317892f56bd90e63146248f6646f8ce8c6b44",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:BILLED_TRAILING",
+      "kind": "context",
+      "definition_hash": "c3b01f1eaf01e887a9bc9b682eb6a2a50d0f0a5a682de118b096c665cc7368e7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DAYS",
+        "dataset:INVOICES",
+        "field:DAYS.DAY",
+        "field:INVOICES.BILLED",
+        "metric:BILLED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.days",
+          "column": "day"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "billed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:INVOICES_TRAILING",
+      "kind": "context",
+      "definition_hash": "43b6c7be734f393a31dcabacc4ee3f9dbb27166fc548e7a1c397b38c5ad8da37",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DAYS",
+        "dataset:INVOICES",
+        "field:DAYS.DAY",
+        "field:INVOICES.INVOICE_ID",
+        "metric:INVOICE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.days",
+          "column": "day"
+        },
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:INVOICE_COUNT",
+      "kind": "base",
+      "definition_hash": "8129a52ae51f526dd159f84f315516c995a6418cb32ddbf73c3195f6d596bc5b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:INVOICES",
+        "field:INVOICES.INVOICE_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.invoices",
+          "column": "invoice_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:REFUNDED",
+      "kind": "base",
+      "definition_hash": "250b73f287a4988a752df6fb0f430482e3dfb28ef1eb977e8a068bd34f52a390",
+      "usable": true,
+      "model_inputs": [
+        "dataset:REFUNDS",
+        "field:REFUNDS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.refunds",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

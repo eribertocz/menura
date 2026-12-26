@@ -1,0 +1,100 @@
+{
+  "contract": "menura.migration_report",
+  "contract_version": "1.0.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "changes": [],
+  "model": {
+    "version": "0.1.1",
+    "semantic_model": [
+      {
+        "name": "rnk_nan",
+        "description": "Ranking by and partitioning by a float that holds NaN (RNK-4.1, RNK-4.3, RNK-7.4): scores by team and player, where one team and two players have only NaN scores, one team and two players only NULL scores, and two players share a score",
+        "custom_extensions": [
+          {
+            "vendor_name": "COMMON",
+            "data": "{\"namespace\": \"menura\", \"version\": 1, \"security_context\": {\"roles\": [\"admin\"], \"attributes\": []}}"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "scores",
+            "source": "shop.scores",
+            "primary_key": [
+              "score_id"
+            ],
+            "fields": [
+              {
+                "name": "score_id",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "score_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "team",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "team"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "player",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "player"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "score",
+                "expression": {
+                  "dialects": [
+                    {
+                      "dialect": "ANSI_SQL",
+                      "expression": "score"
+                    }
+                  ]
+                }
+              }
+            ],
+            "custom_extensions": [
+              {
+                "vendor_name": "COMMON",
+                "data": "{\"namespace\": \"menura\", \"version\": 1, \"access\": {\"mode\": \"roles\", \"roles\": [\"admin\"]}}"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "name": "best_score",
+            "expression": {
+              "dialects": [
+                {
+                  "dialect": "ANSI_SQL",
+                  "expression": "MAX(scores.score)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

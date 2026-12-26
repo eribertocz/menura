@@ -1,0 +1,256 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-shared-rows",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\",\n      \"h1_id\" AS \"H1_ID\"\n    FROM \"shop\".\"h1\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\",\n      \"c2_id\" AS \"C2_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"C2_ID\",\n      \"REGION\"\n    FROM \"menura_3_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_5_scan\" AS (\n    SELECT\n      \"c2_id\" AS \"C2_ID\"\n    FROM \"shop\".\"c2\"\n  ),\n  \"menura_6_scan\" AS (\n    SELECT\n      \"c2_id\" AS \"C2_ID\",\n      \"c3_id\" AS \"C3_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"c2\"\n  ),\n  \"menura_7_filter\" AS (\n    SELECT\n      \"C2_ID\",\n      \"C3_ID\",\n      \"REGION\"\n    FROM \"menura_6_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_8_scan\" AS (\n    SELECT\n      \"c3_id\" AS \"C3_ID\"\n    FROM \"shop\".\"c3\"\n  ),\n  \"menura_9_scan\" AS (\n    SELECT\n      \"c3_id\" AS \"C3_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"c3\"\n  ),\n  \"menura_10_filter\" AS (\n    SELECT\n      \"C3_ID\",\n      \"REGION\"\n    FROM \"menura_9_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND TRUE\n  ),\n  \"menura_11_related\" AS (\n    SELECT\n      \"C3_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_8_scan\"\n    GROUP BY 1\n  ),\n  \"menura_12_visible\" AS (\n    SELECT\n      \"C3_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_10_filter\"\n    GROUP BY 1\n  ),\n  \"menura_13_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_7_filter\" AS \"menura_row\"\n    JOIN \"menura_11_related\" AS \"menura_related\" ON \"menura_row\".\"C3_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_12_visible\" AS \"menura_visible\" ON \"menura_row\".\"C3_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_14_related\" AS (\n    SELECT\n      \"C2_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_scan\"\n    GROUP BY 1\n  ),\n  \"menura_15_visible\" AS (\n    SELECT\n      \"C2_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_13_semijoin\"\n    GROUP BY 1\n  ),\n  \"menura_16_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_4_filter\" AS \"menura_row\"\n    JOIN \"menura_14_related\" AS \"menura_related\" ON \"menura_row\".\"C2_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_15_visible\" AS \"menura_visible\" ON \"menura_row\".\"C2_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_17_related\" AS (\n    SELECT\n      \"C1_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_2_scan\"\n    GROUP BY 1\n  ),\n  \"menura_18_visible\" AS (\n    SELECT\n      \"C1_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_16_semijoin\"\n    GROUP BY 1\n  ),\n  \"menura_19_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_1_scan\" AS \"menura_row\"\n    JOIN \"menura_17_related\" AS \"menura_related\" ON \"menura_row\".\"C1_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_18_visible\" AS \"menura_visible\" ON \"menura_row\".\"C1_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_20_aggregate\" AS (\n    SELECT\n      CAST(COUNT(\"H1_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_19_semijoin\"\n  ),\n  \"menura_21_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\",\n      \"h2_id\" AS \"H2_ID\"\n    FROM \"shop\".\"h2\"\n  ),\n  \"menura_22_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_23_related\" AS (\n    SELECT\n      \"C1_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_22_scan\"\n    GROUP BY 1\n  ),\n  \"menura_24_visible\" AS (\n    SELECT\n      \"C1_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_16_semijoin\"\n    GROUP BY 1\n  ),\n  \"menura_25_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_21_scan\" AS \"menura_row\"\n    JOIN \"menura_23_related\" AS \"menura_related\" ON \"menura_row\".\"C1_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_24_visible\" AS \"menura_visible\" ON \"menura_row\".\"C1_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_26_aggregate\" AS (\n    SELECT\n      CAST(COUNT(\"H2_ID\") AS BIGINT) AS \"metric_2_component_1\"\n    FROM \"menura_25_semijoin\"\n  ),\n  \"menura_27_present\" AS (\n    SELECT\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_20_aggregate\"\n  ),\n  \"menura_28_present\" AS (\n    SELECT\n      \"metric_2_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_26_aggregate\"\n  ),\n  \"menura_29_stitch\" AS (\n    SELECT\n      CASE WHEN \"menura_branch_1\".\"menura.present\" THEN \"menura_branch_1\".\"metric_1_component_1\" ELSE CAST(0 AS BIGINT) END AS \"metric_1_component_1\",\n      CASE WHEN \"menura_branch_2\".\"menura.present\" THEN \"menura_branch_2\".\"metric_2_component_1\" ELSE CAST(0 AS BIGINT) END AS \"metric_2_component_1\"\n    FROM \"menura_27_present\" AS \"menura_branch_1\"\n    LEFT JOIN \"menura_28_present\" AS \"menura_branch_2\" ON TRUE\n  ),\n  \"menura_30_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"h1_count\",\n      \"metric_2_component_1\" AS \"h2_count\"\n    FROM \"menura_29_stitch\"\n  )\nSELECT\n  \"h1_count\",\n  \"h2_count\"\nFROM \"menura_30_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "list",
+        "element": {
+          "kind": "text"
+        }
+      },
+      "value": [
+        "NORTH"
+      ]
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "h1_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "h2_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "dde3b1da712d5544d6d97bce6d430c415a395f0e121b651d3dc66cb2066b3ea6",
+    "plan_hash": "44d84718e795e7c11a4383e4abdf4e847b883ec7e4461b1ee02cc0b11ed43aa1",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "h1_count",
+      "model_inputs": [
+        "field:H1.H1_ID",
+        "metric:H1_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h1",
+          "column": "h1_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "h2_count",
+      "model_inputs": [
+        "field:H2.H2_ID",
+        "metric:H2_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.c1",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c1",
+          "column": "region"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c2_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c2",
+          "column": "region"
+        },
+        {
+          "source": "shop.c3",
+          "column": "c3_id"
+        },
+        {
+          "source": "shop.c3",
+          "column": "region"
+        },
+        {
+          "source": "shop.h2",
+          "column": "c1_id"
+        },
+        {
+          "source": "shop.h2",
+          "column": "h2_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "C1.C1_REGION_SCOPE",
+        "C2.C2_REGION_SCOPE",
+        "C3.C3_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:C1.c1_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of C1 are visible; reaches H1, H2"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:C2.c2_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of C2 are visible; reaches H1, H2"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:C3.c3_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of C3 are visible; reaches H1, H2"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `l2a`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `l2b`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `sales` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `l1a` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 22,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `l1b` to `last`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/2",
+        "line": 35,
+        "column": 9
+      }
+    }
+  ]
+}

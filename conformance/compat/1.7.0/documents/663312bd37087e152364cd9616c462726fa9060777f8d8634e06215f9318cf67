@@ -1,0 +1,79 @@
+version: "0.1.1"
+semantic_model:
+  - name: val_temporal_unusable_population
+    description: 'Temporal relationships made unusable by an unusable population (E0-4.2a, VAL-2.20): broken_flag and broken_customer read columns their relation does not have'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
+    datasets:
+      - name: sales
+        source: shop.sales
+        primary_key: [sale_id]
+        fields:
+          - name: sale_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sale_id}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: sold_on
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sold_on}]}
+            dimension: {is_time: true}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: customer_versions
+        source: shop.customer_versions
+        primary_key: [customer_id, valid_from]
+        fields:
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: segment
+            expression: {dialects: [{dialect: ANSI_SQL, expression: segment}]}
+          - name: valid_from
+            expression: {dialects: [{dialect: ANSI_SQL, expression: valid_from}]}
+            dimension: {is_time: true}
+          - name: valid_to
+            expression: {dialects: [{dialect: ANSI_SQL, expression: valid_to}]}
+            dimension: {is_time: true}
+          - name: broken_flag
+            expression: {dialects: [{dialect: ANSI_SQL, expression: broken_flag}]}
+          - name: broken_customer
+            expression: {dialects: [{dialect: ANSI_SQL, expression: broken_customer}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}, "populations": [{"name": "customer_history", "mode": "validity", "entity": ["customer_id"], "valid_from": "valid_from", "valid_to": "valid_to", "partial_period": "any_day", "valid_to_bound": "exclusive"}, {"name": "conditional_history", "mode": "validity", "entity": ["customer_id"], "valid_from": "valid_from", "valid_to": "valid_to", "partial_period": "any_day", "valid_to_bound": "exclusive", "required_when": "broken_flag"}, {"name": "broken_entity", "mode": "validity", "entity": ["broken_customer"], "valid_from": "valid_from", "valid_to": "valid_to", "partial_period": "any_day", "valid_to_bound": "exclusive"}]}'
+    relationships:
+      - name: sale_customer
+        from: sales
+        to: customer_versions
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "temporal": {"from_time": "sold_on", "population": "customer_history"}}'
+      - name: sale_customer_condition
+        from: sales
+        to: customer_versions
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "temporal": {"from_time": "sold_on", "population": "conditional_history"}}'
+      - name: sale_customer_entity
+        from: sales
+        to: customer_versions
+        from_columns: [customer_id]
+        to_columns: [broken_customer]
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "temporal": {"from_time": "sold_on", "population": "broken_entity"}}'
+      - name: sale_missing
+        from: sales
+        to: missing_versions
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "temporal": {"from_time": "sold_on", "population": "conditional_history"}}'
+    metrics:
+      - name: sale_count
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'COUNT(sales.sale_id)'}]}

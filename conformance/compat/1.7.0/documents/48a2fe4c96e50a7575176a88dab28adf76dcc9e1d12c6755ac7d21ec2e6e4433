@@ -1,0 +1,166 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "b876efbd7c7ca0b8b5b05eee8df7ccb86c4ad4a89d6af1b8c6e46aab2b075e43",
+  "new_model_hash": "ffe9336bd4d5454b731da7ab048df086970fafd8d395f27adef5eb1da06b79f0",
+  "changes": [
+    {
+      "object": "dataset:BALANCES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMER_TIERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:MEMBERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SEGMENTS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:VISITS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BALANCE_SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALE_CUSTOMER_ANY",
+      "change": "added"
+    },
+    {
+      "object": "relationship:VISIT_TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_TIERS.TIER_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMER_VERSIONS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "added"
+    },
+    {
+      "object": "field:SEGMENTS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:SEGMENTS.SEGMENT_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:VISITS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISITED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:VISITS.VISIT_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:LOWEST_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "added"
+    }
+  ]
+}

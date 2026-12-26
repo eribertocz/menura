@@ -1,0 +1,48 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-12",
+      "message": "an additivity option does not match the kind of `over`: `snapshot_grain` needs a time field `over`, and `over` is text",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/0/custom_extensions/0/data",
+        "line": 42,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0C-40",
+      "message": "the model has no `security_context`; it declares no roles or attributes",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0",
+        "line": 3,
+        "column": 5
+      }
+    },
+    {
+      "code": "W0C-41",
+      "message": "the dataset `debt` has no `access`; it is inaccessible",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 6,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0C-41",
+      "message": "the dataset `customers` has no `access`; it is inaccessible",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1",
+        "line": 16,
+        "column": 9
+      }
+    }
+  ]
+}

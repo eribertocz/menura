@@ -1,0 +1,50 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "3b80b88b6c8c4f67dd0d074a04d1929204219affacf24450cde8be8eb730bb15",
+  "new_model_hash": "49daea4f4c4be60a109b3577e895687f61512b4b25dd94062a44e6056fdfe4a5",
+  "changes": [
+    {
+      "object": "dataset:ENTRIES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "field:ENTRIES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ENTRIES.ENTRY_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "changed"
+    }
+  ]
+}

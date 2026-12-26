@@ -1,0 +1,39 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "9a3b165896e6ab4feba4eb94d69b63a86c4945d3fe276e7dfe7a9d6444a6ce88",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "population:TIER_HISTORY",
+      "kind": "population",
+      "target": "TIER_HISTORY",
+      "definition_hash": "e2384cb7021632fc3c7a5ef66351e0b016803592e30c7199488386e8c81fc418",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"tier_from\" AS \"TIER_FROM\",\n      \"tier_to\" AS \"TIER_TO\"\n    FROM \"shop\".\"customer_tiers\"\n  ),\n  \"menura_2_days\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"TIER_FROM\",\n      \"TIER_TO\",\n      CAST((\"TIER_FROM\") AT TIME ZONE CAST($1 AS VARCHAR) AS DATE) AS \"menura.from_day\",\n      CAST((\"TIER_TO\") AT TIME ZONE CAST($1 AS VARCHAR) AS DATE) AS \"menura.to_day\",\n      row_number() OVER (ORDER BY \"CUSTOMER_ID\", \"TIER_FROM\", \"TIER_TO\") AS \"menura.row\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_3_overlaps\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_2_days\" AS \"menura_row\"\n    JOIN \"menura_2_days\" AS \"menura_other\" ON \"menura_row\".\"menura.row\" <> \"menura_other\".\"menura.row\" AND \"menura_row\".\"CUSTOMER_ID\" IS NOT NULL AND \"menura_row\".\"CUSTOMER_ID\" = \"menura_other\".\"CUSTOMER_ID\" AND \"menura_row\".\"menura.from_day\" IS NOT NULL AND (\"menura_row\".\"menura.to_day\" IS NULL OR \"menura_row\".\"menura.from_day\" <= \"menura_row\".\"menura.to_day\") AND \"menura_other\".\"menura.from_day\" IS NOT NULL AND (\"menura_other\".\"menura.to_day\" IS NULL OR \"menura_other\".\"menura.from_day\" <= \"menura_other\".\"menura.to_day\") AND (\"menura_other\".\"menura.to_day\" IS NULL OR \"menura_row\".\"menura.from_day\" <= \"menura_other\".\"menura.to_day\") AND (\"menura_row\".\"menura.to_day\" IS NULL OR \"menura_other\".\"menura.from_day\" <= \"menura_row\".\"menura.to_day\")\n    GROUP BY 1\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"TIER_FROM\" AS \"TIER_FROM\",\n  \"TIER_TO\" AS \"TIER_TO\",\n  'invalid_interval' AS \"violation\"\nFROM \"menura_2_days\"\nWHERE \"menura.from_day\" IS NOT NULL AND \"menura.to_day\" IS NOT NULL AND \"menura.from_day\" > \"menura.to_day\"\nUNION ALL\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"TIER_FROM\" AS \"TIER_FROM\",\n  \"TIER_TO\" AS \"TIER_TO\",\n  'overlap' AS \"violation\"\nFROM \"menura_2_days\"\nWHERE \"menura.row\" IN (SELECT \"menura.row\" FROM \"menura_3_overlaps\")",
+      "parameters": [
+        {
+          "position": 1,
+          "logical_type": {
+            "kind": "text"
+          },
+          "binding": "time_zone"
+        }
+      ],
+      "sources": [
+        "shop.customer_tiers"
+      ]
+    },
+    {
+      "check_id": "temporal_orphans:VISIT_TIER",
+      "kind": "temporal_orphans",
+      "target": "VISIT_TIER",
+      "definition_hash": "5af17b0dfa61ec4705b64c443abc8d593fd96ed57b6305bd5f12fa60d1e68d37",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"visited_at\" AS \"VISITED_AT\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\"\n    FROM \"menura_1_scan\"\n    WHERE (\"CUSTOMER_ID\" IS NOT NULL) AND (\"VISITED_AT\" IS NOT NULL)\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"tier_from\" AS \"TIER_FROM\",\n      \"tier_to\" AS \"TIER_TO\"\n    FROM \"shop\".\"customer_tiers\"\n  ),\n  \"menura_4_rows\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      row_number() OVER (ORDER BY \"CUSTOMER_ID\", \"VISITED_AT\") AS \"menura.row\"\n    FROM \"menura_2_filter\"\n  ),\n  \"menura_5_covered\" AS (\n    SELECT\n      \"menura_row\".\"menura.row\" AS \"menura.row\"\n    FROM \"menura_4_rows\" AS \"menura_row\"\n    JOIN \"menura_3_scan\" AS \"menura_version\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_version\".\"CUSTOMER_ID\" AND \"menura_version\".\"TIER_FROM\" IS NOT NULL AND \"menura_version\".\"TIER_FROM\" <= \"menura_row\".\"VISITED_AT\" AND (\"menura_version\".\"TIER_TO\" IS NULL OR \"menura_row\".\"VISITED_AT\" <= \"menura_version\".\"TIER_TO\")\n    GROUP BY 1\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"VISITED_AT\" AS \"VISITED_AT\"\nFROM \"menura_4_rows\"\nWHERE \"menura.row\" NOT IN (SELECT \"menura.row\" FROM \"menura_5_covered\")",
+      "parameters": [],
+      "sources": [
+        "shop.customer_tiers",
+        "shop.visits"
+      ]
+    }
+  ]
+}

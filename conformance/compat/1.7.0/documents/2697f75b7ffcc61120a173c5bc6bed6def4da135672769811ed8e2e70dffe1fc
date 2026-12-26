@@ -1,0 +1,255 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "bfdf08310f391a73ab640a89374ba8927fce38a5c283a70ff2664464c5b04c72",
+  "datasets": [
+    {
+      "object": "dataset:SALES",
+      "definition_hash": "4283b885800b000532b9cb20b8032995446ce8e9fc3f2d7375ec6c3a1e10e8e0",
+      "usable": true,
+      "model_inputs": [
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ],
+      "sources": [
+        "shop.sales"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:SALES.AMOUNT",
+      "definition_hash": "a5fc807e33e0da0a37089886fbbf60eca9d6e99379fc963313b31c58b9bfcc1d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.SALE_DATE",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "definition_hash": "d602cdd446901c0f647d152e347e834e906e072af3978809d6c3c9d08b731a0f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.SALE_ID",
+      "definition_hash": "d966535de998503dfd6358d70cc898a0c760818f1cbb07bf713b3a4853bcadda",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "definition_hash": "6edc417724aecf097724a01fc217421102992981abfe58c0343d4cea55b653d8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:SALE_COUNT",
+      "kind": "base",
+      "definition_hash": "2e78b5a54a4760562bb4ecff2d0ed82d7a55f04b4cabb320e9244a7f710ca4d5",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "field:SALES.SALE_ID",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": [
+        "SALES.TYPED_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:SALES.TYPED_SCOPE",
+      "definition_hash": "83eb96ce21706a4c1f180ee702e3d75e5002ab75ec047733873941b15b3c3152",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SALES",
+        "field:SALES.AMOUNT",
+        "field:SALES.SALE_DATE",
+        "field:SALES.VOIDED"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_date"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

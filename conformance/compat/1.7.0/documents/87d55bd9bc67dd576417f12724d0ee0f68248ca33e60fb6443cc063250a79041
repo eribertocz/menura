@@ -1,0 +1,188 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"quantity\" AS \"QUANTITY\",\n      \"region\" AS \"REGION\",\n      \"sale_id\" AS \"SALE_ID\",\n      \"voided\" AS \"VOIDED\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"QUANTITY\",\n      \"REGION\",\n      \"SALE_ID\",\n      \"VOIDED\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_filter\" AS (\n    SELECT\n      \"REGION\",\n      \"SALE_ID\"\n    FROM \"menura_2_filter\"\n    WHERE ((\"QUANTITY\" >= CAST($1 AS BIGINT)) AND (\"AMOUNT\" < CAST($2 AS BIGINT))) AND ((\"VOIDED\" = CAST($3 AS BOOLEAN)) AND (\"AMOUNT\" > CAST($4 AS BIGINT)))\n  ),\n  \"menura_4_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(COUNT(\"SALE_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_3_filter\"\n    GROUP BY 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"sale_count\"\n    FROM \"menura_4_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"sale_count\"\nFROM \"menura_5_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 1
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 30
+    },
+    {
+      "position": 3,
+      "logical_type": {
+        "kind": "boolean"
+      },
+      "value": false
+    },
+    {
+      "position": 4,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 5
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "9f964549caae4ed7ac1edafb9f410a28b9b8ed7389fbcbbb8ed151f5acb7da58",
+    "plan_hash": "00a15da712f0d23bd12de341557b12d79b0332a4fda6b252e8c9a42e818279a6",
+    "security_fingerprint": "a6c4ed4133971642b8c3042444accfc487cf4dba852e3e3849bceb8d31acafff",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "amount"
+        },
+        {
+          "source": "shop.sales",
+          "column": "quantity"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:SALES.QUANTITY"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:SALES.AMOUNT"
+      ],
+      "operator": "<",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:SALES.VOIDED"
+      ],
+      "operator": "=",
+      "parameters": [
+        3
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:SALES.AMOUNT"
+      ],
+      "operator": ">",
+      "parameters": [
+        4
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

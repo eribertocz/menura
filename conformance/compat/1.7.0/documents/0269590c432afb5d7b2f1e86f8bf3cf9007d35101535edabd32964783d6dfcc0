@@ -1,0 +1,90 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "8bc954266e50f5d81f31d13227dce9a4b764b650b0e1bca16411a4b440f4e699",
+  "new_model_hash": "854ec450bd7978a6b8787e612d8c0b9964b0b14e680bd986a5405e4d02f1f14e",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:ORDERS_BY_CUSTOMER_DAY",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:SHIPMENTS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "changed"
+    },
+    {
+      "object": "relationship:ORDER_PARENT",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDER_SHIPMENT",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SHIPMENT_ORDER",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.ACTIVE",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CREDIT_LIMIT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.PARENT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.PARENT_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SHIPMENTS.ORDER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SHIPMENTS.WEIGHT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:CREDIT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SHIPPED_WEIGHT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMERS.NOT_SOUTH",
+      "change": "removed"
+    },
+    {
+      "object": "policy:ORDERS.NOT_CANCELLED",
+      "change": "changed"
+    }
+  ]
+}

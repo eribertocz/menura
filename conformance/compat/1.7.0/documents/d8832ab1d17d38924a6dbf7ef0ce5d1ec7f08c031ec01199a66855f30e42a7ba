@@ -1,0 +1,105 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e5-fold-constants",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"order_id\" AS \"ORDER_ID\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"CUSTOMER_ID\",\n      \"ORDER_ID\"\n    FROM \"menura_1_scan\"\n    WHERE FALSE AND TRUE\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      CAST(COUNT(\"ORDER_ID\") AS BIGINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS DECIMAL(38,2)) AS \"metric_2_component_1\"\n    FROM \"menura_2_filter\"\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"order_count\",\n      \"metric_2_component_1\" AS \"total_amount\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"order_count\",\n  \"total_amount\"\nFROM \"menura_4_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "order_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "50a7856ea3fe1bc9862af98e4fe0f2d12e3f75b9e6bd308b24c49ec95a8ef6a1",
+    "plan_hash": "eea303eff67da3a68344b1015de5ff0f465de834646f936633ab88472b1337bf",
+    "security_fingerprint": "8372753a98f9b81946bffca5f9336cffc4532e63507d282c8f32775d4c428108",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "order_count",
+      "model_inputs": [
+        "field:ORDERS.ORDER_ID",
+        "metric:ORDER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:CUSTOMERS.manager_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of CUSTOMERS are visible; reaches ORDERS"
+    },
+    {
+      "code": "E5-3.6",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "applied",
+      "reason": "the home dataset's row-policy filter is the constant FALSE"
+    }
+  ],
+  "warnings": []
+}

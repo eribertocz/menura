@@ -1,0 +1,166 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "e7ad0cdba64a71d2a58f35ce72a4c1c7a081bc6ed0ab12262e4244f8e54342b5",
+  "new_model_hash": "0fad502021d9f7e2eeaf353966ec454b15573f6c123c1e5426f4624e44cff754",
+  "changes": [
+    {
+      "object": "dataset:ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CALENDAR",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:FISCAL_YEARS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:PROFILES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:REGIONS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:WAREHOUSES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ACCOUNTS_PROFILES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CALENDAR_FISCAL_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDER_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:PROFILES_ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:RETURNS_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SHIP_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ACCOUNTS.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ACCOUNTS.PLAN_NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:CALENDAR.FISCAL_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "field:CALENDAR.MONTH",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_NAME",
+      "change": "added"
+    },
+    {
+      "object": "field:FISCAL_YEARS.FISCAL_YEAR",
+      "change": "removed"
+    },
+    {
+      "object": "field:FISCAL_YEARS.LABEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.SHIP_DAY",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "added"
+    },
+    {
+      "object": "field:PROFILES.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:PROFILES.SEGMENT",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REASON",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.RETURN_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:WAREHOUSES.CITY",
+      "change": "added"
+    },
+    {
+      "object": "field:WAREHOUSES.WAREHOUSE_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:NET_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "change": "added"
+    }
+  ]
+}

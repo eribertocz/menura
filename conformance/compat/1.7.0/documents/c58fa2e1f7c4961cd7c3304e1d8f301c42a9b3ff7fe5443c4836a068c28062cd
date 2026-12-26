@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT DATE_TRUNC('week', period) AS period_week, AGG(last_global) AS balance FROM next_semi_additive.balances GROUP BY ALL","time_zone":"UTC"}

@@ -1,0 +1,308 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-metrics",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "total_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "average_age",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    },
+    {
+      "name": "ordering_customer_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    },
+    {
+      "name": "open_amount",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "d0150af9aff0c40d2ae1c27d635dab8c65da401221c41582bfdedbf8574273b0",
+    "plan_hash": "00052701663f8b90f32a45b5e90118dc43a2393c2f4ec6f1f294df3cba6c2253",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:TOTAL_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "average_age",
+      "model_inputs": [
+        "field:CUSTOMERS.AGE",
+        "metric:AVERAGE_AGE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "age"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "ordering_customer_count",
+      "model_inputs": [
+        "field:ORDERS.CUSTOMER_ID",
+        "metric:ORDERING_CUSTOMER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "open_amount",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS",
+        "metric:OPEN_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:ORDERS",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of ORDERS without a visible match in CUSTOMERS falls into the NULL group of the dimensions read through it"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:ORDERS",
+      "decision": "rejected",
+      "reason": "condition not met: no passing key_uniqueness evidence for relationship ORDERS_CUSTOMERS (E5-3.2a)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:ORDERS_CUSTOMERS",
+      "decision": "rejected",
+      "reason": "condition not met: passing `orphan_keys` evidence for the relationship (CAT-7.3)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) OVER (ORDER BY orders.order_id)` cannot be used (E_DEFERRED_WINDOWED_METRIC): E0F-02 at bytes 0..50: window functions are not part of version 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/14/expression",
+        "line": 73,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an aggregate inside another aggregate",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/15/expression",
+        "line": 75,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the reference `orders.amount` is outside every aggregate (E0G-2.1)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/8",
+        "line": 60,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the reference `orders.amount` is outside every aggregate (E0G-2.1)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/9",
+        "line": 62,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the arguments of an aggregate read more than one dataset (E0G-2.3)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/10",
+        "line": 64,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the FILTER of an aggregate reads a dataset its arguments do not read (E0G-2.4)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/11",
+        "line": 66,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the arguments of an aggregate of a model-level metric read no dataset (E0G-2.5)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/12",
+        "line": 68,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the base metric has no aggregate (E0G-2.7)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/13",
+        "line": 70,
+        "column": 9
+      }
+    }
+  ]
+}

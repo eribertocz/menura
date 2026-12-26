@@ -1,0 +1,135 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:slice",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"region\" AS \"REGION\",\n      \"sale_id\" AS \"SALE_ID\",\n      \"voided\" AS \"VOIDED\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"REGION\",\n      \"SALE_ID\",\n      \"VOIDED\"\n    FROM \"menura_1_scan\"\n    WHERE (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[])))) AND (\"VOIDED\" = FALSE)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"REGION\" AS \"dimension_1\",\n      CAST(COUNT(\"SALE_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"region\",\n      \"metric_1_component_1\" AS \"sale_count\"\n    FROM \"menura_3_aggregate\"\n  )\nSELECT\n  \"region\",\n  \"sale_count\"\nFROM \"menura_4_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "list",
+        "element": {
+          "kind": "text"
+        }
+      },
+      "value": [
+        "SOUTH",
+        "NORTH",
+        "SOUTH"
+      ]
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "sale_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "8167103b43cfd42e4f72828a896262d3b668cc0a66995122ecdf74398314faea",
+    "plan_hash": "5182a43c8087c2fb4b99b67874739c9593e56b4d54c28f06d874ce4e26518b08",
+    "security_fingerprint": "efd594d3873bd80b69b778514e22973a8d31c8c16fbfdc49806f3c23ceeed55f",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:SALES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    },
+    {
+      "output": "sale_count",
+      "model_inputs": [
+        "field:SALES.SALE_ID",
+        "metric:SALE_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.sales",
+          "column": "region"
+        },
+        {
+          "source": "shop.sales",
+          "column": "sale_id"
+        },
+        {
+          "source": "shop.sales",
+          "column": "voided"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "SALES.NOT_VOIDED",
+        "SALES.REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SEC-3.2",
+      "step": "E2",
+      "subject": "role:outsider",
+      "decision": "role ignored",
+      "reason": "the model does not declare the role, so it grants nothing"
+    },
+    {
+      "code": "SEC-3.2a",
+      "step": "E2",
+      "subject": "attribute:nickname",
+      "decision": "attribute ignored",
+      "reason": "the model does not declare the attribute, so no policy reads it"
+    }
+  ],
+  "warnings": []
+}

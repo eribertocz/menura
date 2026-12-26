@@ -1,0 +1,533 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "854ec450bd7978a6b8787e612d8c0b9964b0b14e680bd986a5405e4d02f1f14e",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "ed14c016020a9edd93e547e80737441461e102442add77e7e4159f6d039f2a66",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "d854dcc35a10b9d7b925fa96f501b39ec8e09fa7b16a8575b9ea5f255f1f7402",
+      "usable": true,
+      "model_inputs": [
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ],
+      "sources": [
+        "shop.orders",
+        "shop.orders_by_customer_day"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_BY_CUSTOMER_DAY",
+      "definition_hash": "14f93dfff3247b6a4f77b1c79ddebc29001192789b2deb5b572333460e000a61",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ],
+      "sources": [
+        "shop.orders_by_customer_day"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "b532c69225f4ee0ceb579ddbc2367903ec9bbf0475b0f803e640c4a342528d5b",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stores"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDER_CUSTOMER",
+      "definition_hash": "af05c19c0e9a4c33e32fcaed392794bceb42e4199c14df0ca63c77b44d519346",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDER_STORE",
+      "definition_hash": "778d1d421955cd4c644a4fb2897bd6c62dbc3e2a6bfe937a15bf513fd668f4ce",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:ORDERS.STATUS",
+        "field:ORDERS.STORE_ID",
+        "field:STORES.ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.ID",
+      "definition_hash": "83d637b03c9bd5aaccbfcf75f580ca5b2e8ff8b90a4d19c3bdd031c26b24a971",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "definition_hash": "a211ac7d2e3b8f5a27e4d1874ebd5a9614a8bda5184aefd567d92f1a210bfba6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "customer_id"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.ORDERED_DAY",
+      "definition_hash": "5a97311e52ba507605150a8733b92a4b7f5dbc86152d7dfccdfafeea080fa6f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "ordered_day"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.REVENUE_SUM",
+      "definition_hash": "7298928b05df7d02c41d7df12eb62b3606ad6c718e9be85c2ddcf28339b439f1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "revenue_sum"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:STORES.CITY",
+      "definition_hash": "e8173c89b09bc33a149b6049128418892bd6ae311f4992e27ca5127faf068c87",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "city"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.ID",
+      "definition_hash": "83d637b03c9bd5aaccbfcf75f580ca5b2e8ff8b90a4d19c3bdd031c26b24a971",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:REVENUE",
+      "kind": "base",
+      "definition_hash": "525565d860018fa44fca13798a1c924855a862fad8c7f393503826626cf4c066",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": [
+        "ORDERS.NOT_CANCELLED"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:ORDERS.NOT_CANCELLED",
+      "definition_hash": "8bbef7a71efe30490f4297ac9ce256adf8c9fc3c13366de26d073ed61047a416",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

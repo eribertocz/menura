@@ -1,0 +1,119 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:multi-propagation-keys",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"desk_id\" AS \"DESK_ID\",\n      \"queue_id\" AS \"QUEUE_ID\",\n      \"ticket_id\" AS \"TICKET_ID\"\n    FROM \"shop\".\"tickets\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"desk_id\" AS \"DESK_ID\"\n    FROM \"shop\".\"desks\"\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"desk_id\" AS \"DESK_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"desks\"\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DESK_ID\",\n      \"REGION\"\n    FROM \"menura_3_scan\"\n    WHERE TRUE AND (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[]))))\n  ),\n  \"menura_5_related\" AS (\n    SELECT\n      \"DESK_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_2_scan\"\n    GROUP BY 1\n  ),\n  \"menura_6_visible\" AS (\n    SELECT\n      \"DESK_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_4_filter\"\n    GROUP BY 1\n  ),\n  \"menura_7_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_1_scan\" AS \"menura_row\"\n    JOIN \"menura_5_related\" AS \"menura_related\" ON \"menura_row\".\"DESK_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_6_visible\" AS \"menura_visible\" ON \"menura_row\".\"DESK_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_8_scan\" AS (\n    SELECT\n      \"queue_id\" AS \"QUEUE_ID\"\n    FROM \"shop\".\"queues\"\n  ),\n  \"menura_9_scan\" AS (\n    SELECT\n      \"queue_id\" AS \"QUEUE_ID\",\n      \"region\" AS \"REGION\"\n    FROM \"shop\".\"queues\"\n  ),\n  \"menura_10_filter\" AS (\n    SELECT\n      \"QUEUE_ID\",\n      \"REGION\"\n    FROM \"menura_9_scan\"\n    WHERE TRUE AND (\"REGION\" IN (SELECT unnest(CAST($1 AS VARCHAR[]))))\n  ),\n  \"menura_11_related\" AS (\n    SELECT\n      \"QUEUE_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_8_scan\"\n    GROUP BY 1\n  ),\n  \"menura_12_visible\" AS (\n    SELECT\n      \"QUEUE_ID\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_10_filter\"\n    GROUP BY 1\n  ),\n  \"menura_13_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_7_semijoin\" AS \"menura_row\"\n    JOIN \"menura_11_related\" AS \"menura_related\" ON \"menura_row\".\"QUEUE_ID\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_12_visible\" AS \"menura_visible\" ON \"menura_row\".\"QUEUE_ID\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_14_aggregate\" AS (\n    SELECT\n      CAST(COUNT(\"TICKET_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_13_semijoin\"\n  ),\n  \"menura_15_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"ticket_count\"\n    FROM \"menura_14_aggregate\"\n  )\nSELECT\n  \"ticket_count\"\nFROM \"menura_15_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "list",
+        "element": {
+          "kind": "text"
+        }
+      },
+      "value": [
+        "NORTH"
+      ]
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "ticket_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "fc1848bc4869f5bbdf478e9fa8a809997142e457f57f0ab9ab16e03656c80af5",
+    "plan_hash": "c5c6ffac72610034081e030f23eca2c43d14f3b72ea8f5b489fdd0604855714e",
+    "security_fingerprint": "e05e3622701f4444cf092bfe49c3d282f13e2357a8695991816a7bd8769808c5",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "ticket_count",
+      "model_inputs": [
+        "field:TICKETS.TICKET_ID",
+        "metric:TICKET_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "ticket_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:DESKS.desks_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of DESKS are visible; reaches TICKETS"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:QUEUES.queues_region_scope",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of QUEUES are visible; reaches TICKETS"
+    }
+  ],
+  "warnings": []
+}

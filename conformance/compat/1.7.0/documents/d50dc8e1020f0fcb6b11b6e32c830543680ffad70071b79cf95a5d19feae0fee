@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT DATE_TRUNC('week', s.sold_at) AS sold_week, AGG(s.sale_count) AS sale_count FROM slice.sales AS s GROUP BY 1 ORDER BY sold_week","time_zone":"Pacific/Pago_Pago"}

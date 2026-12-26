@@ -1,0 +1,130 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "e84ca8f3dced91125163085a90e804477bea0cf2b5a842714e0d0f1052b94569",
+  "new_model_hash": "feeeddb023d0ac27ecd48c8443c7ab3d2e5beeb503ad658378e89b1b4fcb195b",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:STOCK",
+      "change": "added"
+    },
+    {
+      "object": "relationship:BALANCES_CUSTOMERS",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PAID",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CATEGORY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.PRODUCT",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:STOCK.WAREHOUSE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:AVERAGE_WITH_ZERO",
+      "change": "added"
+    },
+    {
+      "object": "metric:BALANCE_AND_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:CARRIED_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:FIRST_GLOBAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:FIRST_PER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_GLOBAL",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_PER_ENTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:NULLS_AS_MISSING",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NULLS_ERROR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NULLS_KEPT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NULLS_ZERO",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PEAK_STOCK",
+      "change": "added"
+    },
+    {
+      "object": "metric:STALE_ERROR",
+      "change": "added"
+    },
+    {
+      "object": "metric:STALE_EXCLUDED",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_PAID",
+      "change": "added"
+    },
+    {
+      "object": "metric:UNEXPECTED_ERROR",
+      "change": "removed"
+    },
+    {
+      "object": "metric:UNEXPECTED_EXCLUDED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:UNEXPECTED_INCLUDED",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ZERO_MINIMUM",
+      "change": "added"
+    }
+  ]
+}

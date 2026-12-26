@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "ESEC-03",
+      "message": "supported menura.security_context versions are 1.0.0 to 1.1.0",
+      "location": {
+        "document": "security_context",
+        "pointer": "/contract_version"
+      }
+    }
+  ],
+  "warnings": []
+}

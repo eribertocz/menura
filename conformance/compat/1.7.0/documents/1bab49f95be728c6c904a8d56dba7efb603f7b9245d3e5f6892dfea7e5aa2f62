@@ -1,0 +1,110 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "4ee7d7c330e6bf6abca809e1eee898245923544af1f48e369680e25b09697fd9",
+  "new_model_hash": "2ce146da9c1a7021e3ee25ef03f7a8eb281cbd46c724c477fa59dfe5aee2e64d",
+  "changes": [
+    {
+      "object": "dataset:ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:INVOICES",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STORES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:BALANCES_ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:INVOICES_CUSTOMER",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:INVOICES_STORE",
+      "change": "removed"
+    },
+    {
+      "object": "field:ACCOUNTS.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ACCOUNTS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.SNAPSHOT",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:INVOICES.INVOICE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.CITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.STORE_CODE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ACCOUNT_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:CUSTOMER_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:CUSTOMERS.NORTH_ONLY",
+      "change": "removed"
+    }
+  ]
+}

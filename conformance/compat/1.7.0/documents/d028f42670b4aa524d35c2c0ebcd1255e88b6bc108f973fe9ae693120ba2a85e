@@ -1,0 +1,90 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-cast-text-rounding",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "rounded_amount",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 1
+      },
+      "physical_type": "DECIMAL(10,1)",
+      "nullable": false
+    },
+    {
+      "name": "order_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "0b08d3a8e6b87f4e5555caf2d3860bdb861e1c58510de039c24bef227c17a74e",
+    "plan_hash": "c226f73f52d6d255daabc7266a12fc1535c321e28e8c707c0e956ac3bb32b80e",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "rounded_amount",
+      "model_inputs": [
+        "field:ORDERS.ROUNDED_AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount_text"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "order_count",
+      "model_inputs": [
+        "field:ORDERS.ORDER_ID",
+        "metric:ORDER_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,140 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "7d60fb11fed75e27e5d3ab3abf533aca1ba26d13def1eec4523ffb53efd5ba66",
+  "datasets": [
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [],
+  "fields": [
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ORDERS.AGG_OF_AGGREGATE",
+      "kind": "base",
+      "definition_hash": "ebabecd9b637f9dce4a335de3f61f1ffcbd54501c67115fdda31852ee3584764",
+      "usable": false,
+      "query_error_code": "E0F-02",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.AGG_OF_DATASET_METRIC",
+      "kind": "base",
+      "definition_hash": "37a0eb95d3feeaa84339962e5baedcf99fc13e9a41682fcba81d56b55700f2e5",
+      "usable": false,
+      "query_error_code": "E0F-02",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.AGG_OF_FIELD",
+      "kind": "base",
+      "definition_hash": "5a9dc3095e1a721c1d09525ee3b99fe5f8637a7f0d75f675202e3f67866fdd33",
+      "usable": false,
+      "query_error_code": "E0F-02",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.AGG_OF_SOURCE_COLUMN",
+      "kind": "base",
+      "definition_hash": "1d6fb4edb693b62b36ef8c42f0497fcf8f879d2700c74db187c3070efa3d9485",
+      "usable": false,
+      "query_error_code": "E0F-02",
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [],
+      "security_policies": []
+    },
+    {
+      "object": "metric:ORDERS.AMOUNT_SUM",
+      "kind": "base",
+      "definition_hash": "5417df3998c1e2ec763213cc782776eeb57227d861893fd826aef5e47c9807cf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

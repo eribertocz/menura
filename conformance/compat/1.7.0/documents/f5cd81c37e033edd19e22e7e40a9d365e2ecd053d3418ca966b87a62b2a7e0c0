@@ -1,0 +1,220 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-snapshot",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "segment",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "lowest_balance",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ee5fbd7449cf134f4b191741c6026b1c8ac5f9c13adab2d6738c9529833f9b88",
+    "plan_hash": "0e566d86c36e8ac04b28997db40bc842156113dc6830a3bae6b9df5378dd2fa4",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "segment",
+      "model_inputs": [
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "field:SEGMENTS.SEGMENT",
+        "field:SEGMENTS.SEGMENT_FROM",
+        "field:SEGMENTS.SEGMENT_TO",
+        "relationship:BALANCE_SEGMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.segments",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.segments",
+          "column": "segment"
+        },
+        {
+          "source": "shop.segments",
+          "column": "segment_from"
+        },
+        {
+          "source": "shop.segments",
+          "column": "segment_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "lowest_balance",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.CUSTOMER_ID",
+        "field:BALANCES.PERIOD",
+        "field:MEMBERS.CUSTOMER_ID",
+        "field:MEMBERS.VALID_FROM",
+        "field:MEMBERS.VALID_TO",
+        "metric:LOWEST_BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.members",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_from"
+        },
+        {
+          "source": "shop.members",
+          "column": "valid_to"
+        },
+        {
+          "source": "shop.segments",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.segments",
+          "column": "segment_from"
+        },
+        {
+          "source": "shop.segments",
+          "column": "segment_to"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:BALANCES.PERIOD"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "dataset:BALANCES",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the branch joins other datasets and computes metric components, so a home row counts once in each group it matches"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relationship:BALANCE_SEGMENT",
+      "decision": "the plan can produce a NULL group",
+      "reason": "left join: a row of BALANCES without a visible match in SEGMENTS falls into the NULL group of the dimensions read through it, and so does a row whose time no version covers (VAL-2.10)"
+    },
+    {
+      "code": "VAL-2.8",
+      "step": "E4",
+      "subject": "relationship:BALANCE_SEGMENT",
+      "decision": "temporal join",
+      "reason": "a row of BALANCES matches the versions of SEGMENTS in population SEGMENT_HISTORY that cover its field PERIOD"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "dataset:BALANCES",
+      "decision": "rejected",
+      "reason": "condition not met: no passing population evidence for population SEGMENT_HISTORY of temporal relationship BALANCE_SEGMENT (E5-3.2a, VAL-2.14)"
+    },
+    {
+      "code": "E5-3.3",
+      "step": "E5",
+      "subject": "relationship:BALANCE_SEGMENT",
+      "decision": "rejected",
+      "reason": "condition not met: passing `temporal_orphans` evidence for the temporal relationship (CAT-7.3, VAL-2.15)"
+    }
+  ],
+  "warnings": []
+}

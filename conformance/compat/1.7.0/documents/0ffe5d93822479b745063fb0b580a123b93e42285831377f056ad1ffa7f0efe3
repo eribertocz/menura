@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E4-02",
+      "message": "this metric is evaluated over a period of its time dimension; group by that time dimension once, at a grain equal to or finer than the period's, with a time grain for a timestamp, and not by week for a month or a quarter",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,198 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "7b94ac2e7bcd218696fbc3ee1537116662024d340beb86cbe5d5004195a95faf",
+  "new_model_hash": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+  "changes": [
+    {
+      "object": "dataset:RETURNS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:SALES_COPY",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES_MIRROR",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:TARGETS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:RETURNS_SALES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_TARGETS",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.SALE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "changed"
+    },
+    {
+      "object": "field:SALES.CHANNEL",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "changed"
+    },
+    {
+      "object": "field:SALES.ENTERED_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.TEAM_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.WHOLE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_COPY.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_COPY.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_COPY.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_COPY.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES_MIRROR.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:TARGETS.TARGET",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TEAM_PER_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_TARGET",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_WHOLE_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.ALL_ROWS",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.CHANNEL_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.NORTH_ONLY",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.NOT_VOIDED",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.TEAM_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES_COPY.COPY_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES_COPY.COPY_NORTH",
+      "change": "removed"
+    }
+  ]
+}

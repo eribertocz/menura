@@ -1,0 +1,249 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-summary",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "revenue",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "d966a9a0ea9fad173ba7cb570ce333ec82767d7d109e7f1047a0340dc8c74792",
+    "plan_hash": "359432b217b31dbe7165bf211c8c400fd88fafdeedcb5ec483a58600e4548f77",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": [
+      {
+        "source": "shop.customers",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "customers-1"
+        }
+      },
+      {
+        "source": "shop.orders_by_customer_day",
+        "period": "2026-01-10",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-01-10"
+        }
+      },
+      {
+        "source": "shop.orders_by_customer_day",
+        "period": "2026-02-05",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-02-05"
+        }
+      },
+      {
+        "source": "shop.orders_by_customer_day",
+        "period": "2026-03-01",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "orders-2026-03-01"
+        }
+      },
+      {
+        "source": "shop.shipments",
+        "period": "*",
+        "version": {
+          "origin": "conformance:sqj-summary",
+          "snapshot": "shipments-1"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:ORDER_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "summary": "ORDERS_BY_CUSTOMER_DAY",
+      "security_policies": []
+    },
+    {
+      "output": "revenue",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:REVENUE",
+        "relationship:ORDER_CUSTOMER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "revenue_sum"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "summary": "ORDERS_BY_CUSTOMER_DAY",
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:ORDERS.STATUS"
+      ],
+      "operator": "=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:CUSTOMERS.REGION"
+      ],
+      "operator": "=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:c",
+      "decision": "left join",
+      "reason": "it follows ORDER_CUSTOMER toward the one side, forward, and pads c"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:c",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:o",
+      "decision": "applied",
+      "reason": "the measured relation is not paddable and every join follows a relationship with passing key_uniqueness evidence, so its rows are never repeated"
+    },
+    {
+      "code": "E5-3.5",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_CUSTOMER_DAY",
+      "decision": "applied",
+      "reason": "the summary holds every condition of E5-3.5"
+    },
+    {
+      "code": "E5-4",
+      "step": "E5",
+      "subject": "summary:ORDERS_BY_CUSTOMER_DAY",
+      "decision": "requires authorized executor",
+      "reason": "a branch reads the summary, which is access: internal, so only the authorized executor may read its relation"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `order_parent` relates `orders` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/2",
+        "line": 99,
+        "column": 9
+      }
+    }
+  ]
+}

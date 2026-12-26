@@ -1,0 +1,856 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "ebcac60980010c948f246d14f35b9c2902b07dc7b3d44fa742c809cf7e98a912",
+  "datasets": [
+    {
+      "object": "dataset:DESKS",
+      "definition_hash": "0247ba7bf1405fe6a6fec86012243317c45a708c8ce82e2860fe76631fb32aa9",
+      "usable": true,
+      "model_inputs": [
+        "field:DESKS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.desks"
+      ]
+    },
+    {
+      "object": "dataset:ITEMS",
+      "definition_hash": "8daf06d13e93621aad6463017ec73723ea4dd6af9cf0a863afebf297da80a885",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SHELVES",
+        "field:ITEMS.SHELF_NO",
+        "field:ITEMS.SITE_CODE",
+        "field:SHELVES.REGION",
+        "field:SHELVES.SHELF_NO",
+        "field:SHELVES.SITE_CODE",
+        "relationship:ITEMS_SHELVES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.items",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.items",
+          "column": "site_code"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.items",
+        "shop.shelves"
+      ]
+    },
+    {
+      "object": "dataset:QUEUES",
+      "definition_hash": "3b56b46ad98a6fa6a79b769a2c698db051460f8984391fe67495811f8471dc49",
+      "usable": true,
+      "model_inputs": [
+        "field:QUEUES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.queues",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.queues"
+      ]
+    },
+    {
+      "object": "dataset:SHELVES",
+      "definition_hash": "5c77f29f7d51f54529880ccab7119425ef04923e2669968abdd4795c8fbd5592",
+      "usable": true,
+      "model_inputs": [
+        "field:SHELVES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.shelves"
+      ]
+    },
+    {
+      "object": "dataset:TICKETS",
+      "definition_hash": "c22c5a385e51489f8c52197bcb53d2c8cea525441f3d73c798f57467fc13a824",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.DESK_ID",
+        "field:TICKETS.QUEUE_ID",
+        "relationship:TICKETS_DESKS",
+        "relationship:TICKETS_QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ],
+      "sources": [
+        "shop.desks",
+        "shop.queues",
+        "shop.tickets"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ITEMS_SHELVES",
+      "definition_hash": "ab27c7fef6fc30dec0dc0eaeb6f659a3d41c1d09717247be9328797b948ea45f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ITEMS",
+        "dataset:SHELVES",
+        "field:ITEMS.SHELF_NO",
+        "field:ITEMS.SITE_CODE",
+        "field:SHELVES.REGION",
+        "field:SHELVES.SHELF_NO",
+        "field:SHELVES.SITE_CODE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.items",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.items",
+          "column": "site_code"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:TICKETS_DESKS",
+      "definition_hash": "b088bf41ce6c3560452bc46feedef147ee4e0051fe6a160e073bee1400502199",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "dataset:TICKETS",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.DESK_ID",
+        "field:TICKETS.QUEUE_ID",
+        "relationship:TICKETS_QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:TICKETS_QUEUES",
+      "definition_hash": "9333931a91377022b2ae56e206a0d803224b72b6b7433d1bb991a559fdaeb949",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "dataset:TICKETS",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.DESK_ID",
+        "field:TICKETS.QUEUE_ID",
+        "relationship:TICKETS_DESKS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:DESKS.DESK_ID",
+      "definition_hash": "44f79c4b51460ddfdaf0d9c171a15c3762311f1a82daeecb96a7c31517261749",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "field:DESKS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:DESKS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ITEMS.ITEM_ID",
+      "definition_hash": "248bfa9138849a9a4c4f1722249fe978df9cd0e37527652d5326603ef1bb6add",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ITEMS",
+        "dataset:SHELVES",
+        "field:ITEMS.SHELF_NO",
+        "field:ITEMS.SITE_CODE",
+        "field:SHELVES.REGION",
+        "field:SHELVES.SHELF_NO",
+        "field:SHELVES.SITE_CODE",
+        "relationship:ITEMS_SHELVES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.items",
+          "column": "item_id"
+        },
+        {
+          "source": "shop.items",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.items",
+          "column": "site_code"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ITEMS.SHELF_NO",
+      "definition_hash": "8e559de63e4ac6fdeef97418598acc3bb5533c4862d66edede8d638cbd2aaf20",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ITEMS",
+        "dataset:SHELVES",
+        "field:ITEMS.SITE_CODE",
+        "field:SHELVES.REGION",
+        "field:SHELVES.SHELF_NO",
+        "field:SHELVES.SITE_CODE",
+        "relationship:ITEMS_SHELVES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.items",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.items",
+          "column": "site_code"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:ITEMS.SITE_CODE",
+      "definition_hash": "3c8980eaf60120f8352f885af86cb4336fe5f1b1601fb2643f0b03f46c2883c2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ITEMS",
+        "dataset:SHELVES",
+        "field:ITEMS.SHELF_NO",
+        "field:SHELVES.REGION",
+        "field:SHELVES.SHELF_NO",
+        "field:SHELVES.SITE_CODE",
+        "relationship:ITEMS_SHELVES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.items",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.items",
+          "column": "site_code"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:QUEUES.QUEUE_ID",
+      "definition_hash": "fbefd8ff8e735e6c2ddb5d6531802c93e24d59fed82858847d82bc49c2381b37",
+      "usable": true,
+      "model_inputs": [
+        "dataset:QUEUES",
+        "field:QUEUES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:QUEUES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.queues",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SHELVES.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SHELVES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SHELVES.SHELF_NO",
+      "definition_hash": "34b7165ebd78cae091afac58e3a12b37a623c67dce23d5ef359161503cb1db94",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SHELVES",
+        "field:SHELVES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:SHELVES.SITE_CODE",
+      "definition_hash": "3c8980eaf60120f8352f885af86cb4336fe5f1b1601fb2643f0b03f46c2883c2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SHELVES",
+        "field:SHELVES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TICKETS.DESK_ID",
+      "definition_hash": "44f79c4b51460ddfdaf0d9c171a15c3762311f1a82daeecb96a7c31517261749",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "dataset:TICKETS",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.QUEUE_ID",
+        "relationship:TICKETS_DESKS",
+        "relationship:TICKETS_QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TICKETS.QUEUE_ID",
+      "definition_hash": "fbefd8ff8e735e6c2ddb5d6531802c93e24d59fed82858847d82bc49c2381b37",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "dataset:TICKETS",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.DESK_ID",
+        "relationship:TICKETS_DESKS",
+        "relationship:TICKETS_QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "field:TICKETS.TICKET_ID",
+      "definition_hash": "834e207b38b9252baa32d5c60e3e084dee493b19caf84558878438fc07c85d55",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "dataset:TICKETS",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.DESK_ID",
+        "field:TICKETS.QUEUE_ID",
+        "relationship:TICKETS_DESKS",
+        "relationship:TICKETS_QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "ticket_id"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:ITEM_COUNT",
+      "kind": "base",
+      "definition_hash": "069c15b1bf6a429530443ff20e3437d2b9a3745ff3b48fa447bf0d46e29e3210",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ITEMS",
+        "dataset:SHELVES",
+        "field:ITEMS.ITEM_ID",
+        "field:ITEMS.SHELF_NO",
+        "field:ITEMS.SITE_CODE",
+        "field:SHELVES.REGION",
+        "field:SHELVES.SHELF_NO",
+        "field:SHELVES.SITE_CODE",
+        "relationship:ITEMS_SHELVES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.items",
+          "column": "item_id"
+        },
+        {
+          "source": "shop.items",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.items",
+          "column": "site_code"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "shelf_no"
+        },
+        {
+          "source": "shop.shelves",
+          "column": "site_code"
+        }
+      ],
+      "security_policies": [
+        "SHELVES.SHELVES_REGION_SCOPE"
+      ]
+    },
+    {
+      "object": "metric:TICKET_COUNT",
+      "kind": "base",
+      "definition_hash": "493d9ec9d151831ceace3f711c0ecccce104866e3a5d6a1b38e19fa6e44d2f83",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "dataset:QUEUES",
+        "dataset:TICKETS",
+        "field:DESKS.DESK_ID",
+        "field:DESKS.REGION",
+        "field:QUEUES.QUEUE_ID",
+        "field:QUEUES.REGION",
+        "field:TICKETS.DESK_ID",
+        "field:TICKETS.QUEUE_ID",
+        "field:TICKETS.TICKET_ID",
+        "relationship:TICKETS_DESKS",
+        "relationship:TICKETS_QUEUES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.desks",
+          "column": "region"
+        },
+        {
+          "source": "shop.queues",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.queues",
+          "column": "region"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "desk_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "queue_id"
+        },
+        {
+          "source": "shop.tickets",
+          "column": "ticket_id"
+        }
+      ],
+      "security_policies": [
+        "DESKS.DESKS_REGION_SCOPE",
+        "QUEUES.QUEUES_REGION_SCOPE"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:DESKS.DESKS_REGION_SCOPE",
+      "definition_hash": "797b26b84b4fd8d254f7e372182a91fdfa45d63e6fe8791f10327748e1c716da",
+      "usable": true,
+      "model_inputs": [
+        "dataset:DESKS",
+        "field:DESKS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.desks",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:QUEUES.QUEUES_REGION_SCOPE",
+      "definition_hash": "799b3f1fab1419682ab3a9b7ebdaa30ca24558ffc4bb6de6dc9aa3662852a90d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:QUEUES",
+        "field:QUEUES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.queues",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:SHELVES.SHELVES_REGION_SCOPE",
+      "definition_hash": "445e8e0edddbfce8dbcf4595b79f3e27f93372370346349cf78cca61ace203c6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:SHELVES",
+        "field:SHELVES.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.shelves",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

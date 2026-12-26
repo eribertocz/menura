@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.4.0","query":{"dimensions":["customers.unknown_field"],"filters":["customers.region = 'EAST'","orders.amount > 20"],"metrics":["orders.total_amount"]},"time_zone":"UTC"}

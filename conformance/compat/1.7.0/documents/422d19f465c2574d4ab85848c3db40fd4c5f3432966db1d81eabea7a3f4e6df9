@@ -1,0 +1,180 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:ctx-to-date",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"AMOUNT\",\n      \"ORDER_DATE\"\n    FROM \"menura_1_scan\"\n    WHERE (\"ORDER_DATE\" >= CAST($1 AS DATE)) AND (\"ORDER_DATE\" <= CAST($2 AS DATE))\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"ORDER_DATE\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_2_component_1\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"amount\" AS \"AMOUNT\",\n      \"order_date\" AS \"ORDER_DATE\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_5_todate\" AS (\n    SELECT\n      \"menura_rows\".\"AMOUNT\" AS \"AMOUNT\",\n      \"menura_rows\".\"ORDER_DATE\" AS \"ORDER_DATE\",\n      CAST(\"menura_series\".\"menura.start\" AS DATE) AS \"menura.period\"\n    FROM \"menura_4_scan\" AS \"menura_rows\"\n    CROSS JOIN generate_series(CAST(date_trunc('day', \"menura_rows\".\"ORDER_DATE\") AS TIMESTAMP), CAST(date_trunc('day', \"menura_rows\".\"ORDER_DATE\") AS TIMESTAMP) + INTERVAL 1 MONTH, INTERVAL 1 DAY) AS \"menura_series\"(\"menura.start\")\n    WHERE \"menura_rows\".\"ORDER_DATE\" IS NOT NULL AND date_trunc('month', \"menura_series\".\"menura.start\") = date_trunc('month', CAST(date_trunc('day', \"menura_rows\".\"ORDER_DATE\") AS TIMESTAMP)) AND CAST(\"menura_series\".\"menura.start\" AS DATE) <= CAST($4 AS DATE) AND CAST(\"menura_series\".\"menura.start\" + INTERVAL 1 DAY AS DATE) > CAST($3 AS DATE)\n  ),\n  \"menura_6_aggregate\" AS (\n    SELECT\n      \"menura.period\" AS \"dimension_1\",\n      CAST(SUM(\"AMOUNT\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_5_todate\"\n    GROUP BY 1\n  ),\n  \"menura_7_present\" AS (\n    SELECT\n      \"dimension_1\",\n      \"metric_1_component_1\",\n      TRUE AS \"menura.present\"\n    FROM \"menura_6_aggregate\"\n  ),\n  \"menura_8_lookup\" AS (\n    SELECT\n      \"menura_result\".\"dimension_1\" AS \"dimension_1\",\n      \"menura_result\".\"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"menura_result\".\"metric_2_component_1\" AS \"metric_2_component_1\",\n      CASE WHEN \"menura_context\".\"menura.present\" THEN \"menura_context\".\"metric_1_component_1\" ELSE NULL END AS \"context_1_component_1\"\n    FROM \"menura_3_aggregate\" AS \"menura_result\"\n    LEFT JOIN \"menura_7_present\" AS \"menura_context\" ON \"menura_result\".\"dimension_1\" IS NOT DISTINCT FROM \"menura_context\".\"dimension_1\"\n  ),\n  \"menura_9_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"order_date\",\n      \"metric_1_component_1\" AS \"sales\",\n      \"context_1_component_1\" AS \"sales_mtd\"\n    FROM \"menura_8_lookup\"\n  )\nSELECT\n  \"order_date\",\n  \"sales\",\n  \"sales_mtd\"\nFROM \"menura_9_project\"",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-01-01"
+    },
+    {
+      "position": 2,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-03-31"
+    },
+    {
+      "position": 3,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-01-01"
+    },
+    {
+      "position": 4,
+      "logical_type": {
+        "kind": "date"
+      },
+      "value": "2026-03-31"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "order_date",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": true
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "sales_mtd",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "1db6d59413d391d71219ce33dd6fe2ffae0c0eb273f13737478da4863951d0d6",
+    "plan_hash": "d7a77829b991dd4e4af413ca0b291cd0ff2528f7281ff244ab731bfca2af8063",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "order_date",
+      "model_inputs": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales_mtd",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_MTD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [
+    {
+      "objects": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "operator": ">=",
+      "parameters": [
+        1
+      ],
+      "inlined": false
+    },
+    {
+      "objects": [
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "operator": "<=",
+      "parameters": [
+        2
+      ],
+      "inlined": false
+    }
+  ],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_MTD",
+      "decision": "context query",
+      "reason": "period_to_date of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    }
+  ],
+  "warnings": []
+}

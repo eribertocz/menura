@@ -1,0 +1,530 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "c4779ab20d6e18dbcf1834dfb6ec5a9bab4263d718dac49cdf16bab154292bc4",
+  "new_model_hash": "e82c4d7d97ca47f5cf5b17a0e230df66e7f1a0daeb475d6562ccd3cbfae4dc4a",
+  "changes": [
+    {
+      "object": "dataset:C1",
+      "change": "added"
+    },
+    {
+      "object": "dataset:C2",
+      "change": "added"
+    },
+    {
+      "object": "dataset:C3",
+      "change": "added"
+    },
+    {
+      "object": "dataset:H1",
+      "change": "added"
+    },
+    {
+      "object": "dataset:H2",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K0",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K1",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K2",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K3",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K4",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K5",
+      "change": "added"
+    },
+    {
+      "object": "dataset:K6",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L1A",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L1B",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L2A",
+      "change": "added"
+    },
+    {
+      "object": "dataset:L2B",
+      "change": "added"
+    },
+    {
+      "object": "dataset:LAST",
+      "change": "added"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:TARGETS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:C1_C2",
+      "change": "added"
+    },
+    {
+      "object": "relationship:C2_C3",
+      "change": "added"
+    },
+    {
+      "object": "relationship:C3_C1",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "change": "added"
+    },
+    {
+      "object": "relationship:H1_C1",
+      "change": "added"
+    },
+    {
+      "object": "relationship:H2_C1",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1A_L2A",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1A_L2B",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1B_L2A",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L1B_L2B",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L2A_LAST",
+      "change": "added"
+    },
+    {
+      "object": "relationship:L2B_LAST",
+      "change": "added"
+    },
+    {
+      "object": "relationship:RETURNS_SALES",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:SALES_L1A",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_L1B",
+      "change": "added"
+    },
+    {
+      "object": "relationship:SALES_TARGETS",
+      "change": "removed"
+    },
+    {
+      "object": "field:C1.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C1.C2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C1.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:C2.C2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C2.C3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C2.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:C3.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C3.C3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:C3.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:H1.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:H1.H1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:H2.C1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:H2.H2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.K0_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.K1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K0.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.K1_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.K2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K1.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.K2_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.K3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K2.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.K3_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.K4_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K3.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.K4_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.K5_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K4.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.K5_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.K6_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K5.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:K6.K6_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:K6.LABEL",
+      "change": "added"
+    },
+    {
+      "object": "field:K6.NOTE",
+      "change": "added"
+    },
+    {
+      "object": "field:L1A.L1A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1A.L2A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1A.L2B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1B.L1B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1B.L2A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L1B.L2B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2A.L2A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2A.LAST_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2B.L2B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:L2B.LAST_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LAST.LAST_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LAST.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.SALE_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.CHANNEL",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.COST",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.ENTERED_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.L1A_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.L1B_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SALE_DATE",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.SOLD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.TEAM_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.VOIDED",
+      "change": "removed"
+    },
+    {
+      "object": "field:SALES.WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:TARGETS.TARGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:H1_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:H2_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:K0_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:TEAM_PER_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_COST",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_QUANTITY",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_TARGET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_WHOLE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "policy:C1.C1_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:C2.C2_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:C3.C3_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:LAST.LAST_REGION_SCOPE",
+      "change": "added"
+    },
+    {
+      "object": "policy:SALES.CHANNEL_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.NOT_VOIDED",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.REGION_SCOPE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:SALES.TEAM_SCOPE",
+      "change": "removed"
+    }
+  ]
+}

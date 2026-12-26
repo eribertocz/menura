@@ -1,0 +1,25 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0F-02",
+      "message": "the filter `REGEXP_LIKE(texts.name, 'a', 'i')` is not accepted: REGEXP_LIKE does not take 3 arguments",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WQRY-02",
+      "message": "the query member `filter` is deprecated and removed at 2.0.0; write its text as the one entry of `filters`",
+      "location": {
+        "document": "query",
+        "pointer": "/query/filter"
+      },
+      "removal": "2.0.0"
+    }
+  ]
+}

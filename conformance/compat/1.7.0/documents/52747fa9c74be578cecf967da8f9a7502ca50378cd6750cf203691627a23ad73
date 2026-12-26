@@ -1,0 +1,219 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-typing",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      CASE \"quantity\" WHEN CAST('2.0' AS DECIMAL(2,1)) THEN 'pair' ELSE 'other' END AS \"PAIR_MARKER\",\n      \"quantity\" AS \"QUANTITY\"\n    FROM \"shop\".\"orders\"\n  ),\n  \"menura_2_aggregate\" AS (\n    SELECT\n      \"PAIR_MARKER\" AS \"dimension_1\",\n      CAST(SUM(\"QUANTITY\") AS HUGEINT) AS \"metric_1_component_1\"\n    FROM \"menura_1_scan\"\n    GROUP BY 1\n  ),\n  \"menura_3_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"pair_marker\",\n      \"metric_1_component_1\" AS \"total_quantity\"\n    FROM \"menura_2_aggregate\"\n  )\nSELECT\n  \"pair_marker\",\n  \"total_quantity\"\nFROM \"menura_3_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "pair_marker",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "total_quantity",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "baa3ce79137aff5586c41d4e3a3c586c44ecb9cd68b7c6b5acada29838fd4d16",
+    "plan_hash": "683bafd56b2a9b58bc9756520c52b6afff715363b4773a114136b6b595b01a95",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "pair_marker",
+      "model_inputs": [
+        "field:ORDERS.PAIR_MARKER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_quantity",
+      "model_inputs": [
+        "field:ORDERS.QUANTITY",
+        "metric:TOTAL_QUANTITY"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "quantity"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-01",
+      "message": "there is more than one path from `orders` to `customers`; a query that needs it must name the path",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0",
+        "line": 9,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the column `payload` has the type `STRUCT(a INTEGER)`, which is unsupported (CAT-4.3)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/7/expression",
+        "line": 28,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an operand of arithmetic must be numeric, not text",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/8/expression",
+        "line": 30,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an aggregate in a field expression",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/9/expression",
+        "line": 32,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "a WHEN condition must be boolean, not text",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/10/expression",
+        "line": 34,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the key `customer_id` (64-bit signed integer) cannot be paired with `customer_code` (text)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1/from_columns/0",
+        "line": 65,
+        "column": 24
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the product of decimal(30,20) and decimal(30,20) has scale 40, over 38",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/5/expression",
+        "line": 79,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an aggregate inside another aggregate",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/6/expression",
+        "line": 81,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the argument of SUM is the literal NULL, and no other operand gives it a type; a CAST gives it one",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/10/expression",
+        "line": 89,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "ROUND and TRUNC of decimal(10,2) need from 0 to 2 digits, not -1",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/11/expression",
+        "line": 91,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the part number of SPLIT_PART must be an integer literal of at least 1",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/12/expression",
+        "line": 93,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the fraction of a percentile must be a number literal from 0 to 1",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/13/expression",
+        "line": 95,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the expression is only the literal NULL; a CAST gives it a type",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/14/expression",
+        "line": 97,
+        "column": 21
+      }
+    }
+  ]
+}

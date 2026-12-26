@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-01",
+      "message": "data.version 2 is not supported; the supported version is the integer 1",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics/1/nonportable_extensions/0/data",
+        "line": 41,
+        "column": 15
+      }
+    }
+  ],
+  "warnings": []
+}

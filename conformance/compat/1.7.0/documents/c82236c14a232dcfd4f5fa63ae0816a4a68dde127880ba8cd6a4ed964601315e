@@ -1,0 +1,86 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "6cf8069bf12b1a94b4f65839edc5ea5bd66903fce09ec0c6547e598ab00d9427",
+  "new_model_hash": "cb9b33bf92bd405515ca431278dabf249366501084a69451e6293fe92fe877a3",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:LABELS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CLIENTS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS_BY_CLIENT",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:LABELS.LABEL_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:LABELS.NAME",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.QUALIFIED_AMOUNT",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDERS.QUALIFIED_AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "metric:ORDERS.TOTAL_SOURCE_AMOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDERS.TOTAL_SOURCE_DISCOUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDERS.TOTAL_TAX",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_MISSING_DATASET",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_MISSING_FIELD",
+      "change": "removed"
+    },
+    {
+      "object": "metric:TOTAL_UNQUALIFIED",
+      "change": "added"
+    }
+  ]
+}

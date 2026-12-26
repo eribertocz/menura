@@ -1,0 +1,102 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:e0-references-catalog-columns",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "total_regular",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "total_exact",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ae81b9dc952b6421d7bb8266a7888338f1c5a2df93b056d80032f19f33721837",
+    "plan_hash": "5795d2e51b942bae7c02542bd1cb48d59c49f5ba1ebba182a17f6bc8d8fb5ea0",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "total_regular",
+      "model_inputs": [
+        "field:PAYMENTS.AMOUNT_REGULAR",
+        "metric:TOTAL_REGULAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total_exact",
+      "model_inputs": [
+        "field:PAYMENTS.AMOUNT_EXACT",
+        "metric:TOTAL_EXACT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.payments",
+          "column": "Amount"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the field expression reads `amount`, not a column of its catalog relation",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/3/expression",
+        "line": 20,
+        "column": 25
+      }
+    }
+  ]
+}

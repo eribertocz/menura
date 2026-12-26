@@ -1,0 +1,106 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "3bb60feb94ccb289c954a392820260b1d27b51af468562f8529947d05d4ff4df",
+  "new_model_hash": "926f233c20d4a10e485c59dcb7c8e6e276db7b807832d57627a7b8707ba5f0d9",
+  "changes": [
+    {
+      "object": "dataset:MEMBERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:MEMBERSHIPS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:ROSTER",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:STAMPED_MEMBERSHIPS",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERS.BILLABLE",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_FROM",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERS.VALID_TO",
+      "change": "added"
+    },
+    {
+      "object": "field:MEMBERSHIPS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:MEMBERSHIPS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "field:ROSTER.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ROSTER.PERIOD_AT",
+      "change": "removed"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_FROM",
+      "change": "removed"
+    },
+    {
+      "object": "field:STAMPED_MEMBERSHIPS.VALID_TO",
+      "change": "removed"
+    },
+    {
+      "object": "metric:CLOSING_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:FULL_PERIOD_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:PERIOD_END_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ROSTER_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "metric:STAMPED_BALANCE",
+      "change": "removed"
+    },
+    {
+      "object": "policy:MEMBERS.MEMBERS_REGION_SCOPE",
+      "change": "added"
+    }
+  ]
+}

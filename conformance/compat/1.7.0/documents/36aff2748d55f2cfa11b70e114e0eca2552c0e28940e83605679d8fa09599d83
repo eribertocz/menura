@@ -1,0 +1,1579 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "8bc954266e50f5d81f31d13227dce9a4b764b650b0e1bca16411a4b440f4e699",
+  "datasets": [
+    {
+      "object": "dataset:CUSTOMERS",
+      "definition_hash": "9f985adf9cd00f64cabc5b395b2e32102d8d4d345220438249c491789437efda",
+      "usable": true,
+      "model_inputs": [
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH"
+      ],
+      "sources": [
+        "shop.customers"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "0e455a12c930f6ec6aa3ef8802c695d32aa3ab1e6d59ede2fb30d3f5d5bd74bf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.orders",
+        "shop.orders_by_customer_day",
+        "shop.shipments"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS_BY_CUSTOMER_DAY",
+      "definition_hash": "6cffa029cb987b16ae56fc3f0caa5ce88cfc1a24f766056686f40209f944174c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.orders_by_customer_day",
+        "shop.shipments"
+      ]
+    },
+    {
+      "object": "dataset:SHIPMENTS",
+      "definition_hash": "efeb706796872c295a449f9a35e28a9dc01bf2850df6bdc4d5605f44dfd320b3",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:SHIPMENT_ORDER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ],
+      "sources": [
+        "shop.customers",
+        "shop.orders",
+        "shop.shipments"
+      ]
+    },
+    {
+      "object": "dataset:STORES",
+      "definition_hash": "517faa0df0083db4d59c669573991d453a71d08cd85e8f05a1ef581ea1e24464",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.stores"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:ORDER_CUSTOMER",
+      "definition_hash": "af05c19c0e9a4c33e32fcaed392794bceb42e4199c14df0ca63c77b44d519346",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDER_PARENT",
+      "definition_hash": "b63845c6794f6f493598f4a7e105021def9d3a4ffff57335b3bc6b87b32772a8",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDER_SHIPMENT",
+      "definition_hash": "97203218eff81538fb6b7b1d07c937df81679728acfd4f719fd50811fe94bf42",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:SHIPMENTS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:SHIPMENT_ORDER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDER_STORE",
+      "definition_hash": "778d1d421955cd4c644a4fb2897bd6c62dbc3e2a6bfe937a15bf513fd668f4ce",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:STORES",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:ORDERS.STORE_ID",
+        "field:SHIPMENTS.ORDER_ID",
+        "field:STORES.ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.stores",
+          "column": "id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:SHIPMENT_ORDER",
+      "definition_hash": "d6613a5d5a4a8b43a7260ddcac62aa2b895b74285aa97f12401b4e9a9e40831c",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:SHIPMENTS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:CUSTOMERS.ACTIVE",
+      "definition_hash": "7a7a787f99df3e3c29357b6fe10c7484d21052057b95ecd0d05cbb4eb0190b97",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "active"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.CREDIT_LIMIT",
+      "definition_hash": "a0a5dec871ebf2449205aaa9292c4e12b173ab419f182a779ef01f7682cf93d1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "credit_limit"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.ID",
+      "definition_hash": "83d637b03c9bd5aaccbfcf75f580ca5b2e8ff8b90a4d19c3bdd031c26b24a971",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH"
+      ]
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH"
+      ]
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDERED_ON",
+      "definition_hash": "a211ac7d2e3b8f5a27e4d1874ebd5a9614a8bda5184aefd567d92f1a210bfba6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.PARENT_ID",
+      "definition_hash": "64f69d044f3a0254e2add53f05e07fa7a9b8f83243610d790c1714abf640c9f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS.STORE_ID",
+      "definition_hash": "23e4eab6538707cfe757ccf52d284f6662858e0a9c564708e52e5819b8fe24f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders",
+          "column": "store_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "definition_hash": "ad42047027ee53ef9e6d5ba8f8b48b00f3a8aad8d928204c1385ba11c5095c25",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.ORDERED_DAY",
+      "definition_hash": "5a97311e52ba507605150a8733b92a4b7f5dbc86152d7dfccdfafeea080fa6f6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "ordered_day"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.PARENT_ID",
+      "definition_hash": "64f69d044f3a0254e2add53f05e07fa7a9b8f83243610d790c1714abf640c9f7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.REVENUE_SUM",
+      "definition_hash": "7298928b05df7d02c41d7df12eb62b3606ad6c718e9be85c2ddcf28339b439f1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "revenue_sum"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:ORDERS_BY_CUSTOMER_DAY.STATUS",
+      "definition_hash": "220b280f6ba6b76f50279d3c1b7db9a27ab4586a13484d60d42a0ef9e63461dd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:ORDERS_BY_CUSTOMER_DAY",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDERED_ON",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.PARENT_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "ordered_on"
+        },
+        {
+          "source": "shop.orders",
+          "column": "parent_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.orders_by_customer_day",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:SHIPMENTS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:SHIPMENTS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:SHIPMENT_ORDER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:SHIPMENTS.WEIGHT",
+      "definition_hash": "40de110cc54738d23387194b73be31d3aeef18d0f6f0c35a27846ba16ec45793",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:SHIPMENTS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:SHIPMENT_ORDER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "weight"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "field:STORES.CITY",
+      "definition_hash": "e8173c89b09bc33a149b6049128418892bd6ae311f4992e27ca5127faf068c87",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "city"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:STORES.ID",
+      "definition_hash": "83d637b03c9bd5aaccbfcf75f580ca5b2e8ff8b90a4d19c3bdd031c26b24a971",
+      "usable": true,
+      "model_inputs": [
+        "dataset:STORES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.stores",
+          "column": "id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:CREDIT",
+      "kind": "base",
+      "definition_hash": "bf696cc380a6f64447a680898d9aa65f04ee9bcdfce843a3f3b351145fc29e36",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.CREDIT_LIMIT",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "credit_limit"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH"
+      ]
+    },
+    {
+      "object": "metric:REVENUE",
+      "kind": "base",
+      "definition_hash": "525565d860018fa44fca13798a1c924855a862fad8c7f393503826626cf4c066",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:ORDER_SHIPMENT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    },
+    {
+      "object": "metric:SHIPPED_WEIGHT",
+      "kind": "base",
+      "definition_hash": "80a4510a53c7f7cd9f9096666733f412f3516507d181251970006076ca06fd24",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "dataset:ORDERS",
+        "dataset:SHIPMENTS",
+        "field:CUSTOMERS.ID",
+        "field:CUSTOMERS.REGION",
+        "field:ORDERS.CUSTOMER_ID",
+        "field:ORDERS.ORDER_ID",
+        "field:ORDERS.STATUS",
+        "field:SHIPMENTS.ORDER_ID",
+        "field:SHIPMENTS.WEIGHT",
+        "relationship:ORDER_CUSTOMER",
+        "relationship:SHIPMENT_ORDER"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.shipments",
+          "column": "weight"
+        }
+      ],
+      "security_policies": [
+        "CUSTOMERS.NOT_SOUTH",
+        "ORDERS.NOT_CANCELLED"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "object": "policy:CUSTOMERS.NOT_SOUTH",
+      "definition_hash": "48984a446a3e025fbe3e22979d036e43cfaeae3afd8f4c0774ec6653f7f2b545",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CUSTOMERS",
+        "field:CUSTOMERS.REGION"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "policy:ORDERS.NOT_CANCELLED",
+      "definition_hash": "c651545a0af3f6887b3c8ee5501b17f9595d6c06fb3dd0a1107fb4f6f6956152",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.STATUS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "security_policies": []
+    }
+  ]
+}

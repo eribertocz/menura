@@ -1,0 +1,50 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "da7a102574aeb5a2fbd3cd0274171f7913167088d05da325742485979b140c93",
+  "new_model_hash": "a5f9d4ac36038b54c2e1dde453f612ba83e473d14d65b114a56a7aee6f379053",
+  "changes": [
+    {
+      "object": "dataset:CUSTOMER_VERSIONS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:SALES",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:SALES_BY_CUSTOMER_DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES.CUSTOMER_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:SALES.SOLD_ON",
+      "change": "changed"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.AMOUNT_SUM",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.CUSTOMER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:SALES_BY_CUSTOMER_DAY.SOLD_DAY",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALE_COUNT",
+      "change": "removed"
+    }
+  ]
+}

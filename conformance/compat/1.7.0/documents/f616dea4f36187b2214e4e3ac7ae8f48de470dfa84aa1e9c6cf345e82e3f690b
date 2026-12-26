@@ -1,0 +1,98 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:val-temporal-overlap-policy",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"visited_at\" AS \"VISITED_AT\",\n      \"visit_id\" AS \"VISIT_ID\"\n    FROM \"shop\".\"visits\"\n  ),\n  \"menura_2_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"tier_from\" AS \"TIER_FROM\",\n      \"tier_to\" AS \"TIER_TO\"\n    FROM \"shop\".\"customer_tiers\"\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"tier\" AS \"TIER\",\n      \"tier_from\" AS \"TIER_FROM\",\n      \"tier_to\" AS \"TIER_TO\"\n    FROM \"shop\".\"customer_tiers\"\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"TIER\",\n      \"TIER_FROM\",\n      \"TIER_TO\"\n    FROM \"menura_3_scan\"\n    WHERE (\"TIER\" = 'SILVER') AND TRUE\n  ),\n  \"menura_5_rows\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      ROW_NUMBER() OVER () AS \"menura.row\"\n    FROM \"menura_1_scan\"\n  ),\n  \"menura_6_versions\" AS (\n    SELECT\n      \"menura_row\".\"CUSTOMER_ID\",\n      \"menura_row\".\"VISITED_AT\",\n      \"menura_row\".\"VISIT_ID\",\n      \"menura_row\".\"menura.row\",\n      CASE WHEN \"menura_version\".\"TIER_FROM\" IS NOT NULL AND \"menura_version\".\"TIER_FROM\" <= \"menura_row\".\"VISITED_AT\" AND (\"menura_version\".\"TIER_TO\" IS NULL OR \"menura_row\".\"VISITED_AT\" <= \"menura_version\".\"TIER_TO\") THEN 1 ELSE 0 END AS \"menura.covers\"\n    FROM \"menura_5_rows\" AS \"menura_row\"\n    LEFT JOIN \"menura_2_scan\" AS \"menura_version\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_version\".\"CUSTOMER_ID\"\n  ),\n  \"menura_7_covered\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      \"menura.row\",\n      SUM(\"menura.covers\") OVER (PARTITION BY \"menura.row\") AS \"menura.related\",\n      ROW_NUMBER() OVER (PARTITION BY \"menura.row\") AS \"menura.rank\"\n    FROM \"menura_6_versions\"\n  ),\n  \"menura_8_counted\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      \"menura.row\",\n      \"menura.related\"\n    FROM \"menura_7_covered\"\n    WHERE \"menura.rank\" = 1\n  ),\n  \"menura_9_versions\" AS (\n    SELECT\n      \"menura_row\".\"CUSTOMER_ID\",\n      \"menura_row\".\"VISITED_AT\",\n      \"menura_row\".\"VISIT_ID\",\n      \"menura_row\".\"menura.row\",\n      \"menura_row\".\"menura.related\",\n      CASE WHEN \"menura_version\".\"TIER_FROM\" IS NOT NULL AND \"menura_version\".\"TIER_FROM\" <= \"menura_row\".\"VISITED_AT\" AND (\"menura_version\".\"TIER_TO\" IS NULL OR \"menura_row\".\"VISITED_AT\" <= \"menura_version\".\"TIER_TO\") THEN 1 ELSE 0 END AS \"menura.covers\"\n    FROM \"menura_8_counted\" AS \"menura_row\"\n    LEFT JOIN \"menura_4_filter\" AS \"menura_version\" ON \"menura_row\".\"CUSTOMER_ID\" = \"menura_version\".\"CUSTOMER_ID\"\n  ),\n  \"menura_10_covered\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      \"menura.row\",\n      \"menura.related\",\n      SUM(\"menura.covers\") OVER (PARTITION BY \"menura.row\") AS \"menura.visible\",\n      ROW_NUMBER() OVER (PARTITION BY \"menura.row\") AS \"menura.rank\"\n    FROM \"menura_9_versions\"\n  ),\n  \"menura_11_counted\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\",\n      \"menura.row\",\n      \"menura.related\",\n      \"menura.visible\"\n    FROM \"menura_10_covered\"\n    WHERE \"menura.rank\" = 1\n  ),\n  \"menura_12_semijoin\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"VISITED_AT\",\n      \"VISIT_ID\"\n    FROM \"menura_11_counted\"\n    WHERE \"menura.related\" >= 1 AND \"menura.related\" = \"menura.visible\"\n  ),\n  \"menura_13_aggregate\" AS (\n    SELECT\n      CAST(COUNT(\"VISIT_ID\") AS BIGINT) AS \"metric_1_component_1\"\n    FROM \"menura_12_semijoin\"\n  ),\n  \"menura_14_project\" AS (\n    SELECT\n      \"metric_1_component_1\" AS \"visit_count\"\n    FROM \"menura_13_aggregate\"\n  )\nSELECT\n  \"visit_count\"\nFROM \"menura_14_project\"",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "visit_count",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "5a76cb9444f8bb78626c78bbca8a5fa8095db7c14b6bf1892716254045505330",
+    "plan_hash": "22a18d49b19403b7a78a5514f9137e3cb11b60c7d1b44c760f4a1e1b259ec7d8",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "visit_count",
+      "model_inputs": [
+        "field:VISITS.VISIT_ID",
+        "metric:VISIT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customer_tiers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_from"
+        },
+        {
+          "source": "shop.customer_tiers",
+          "column": "tier_to"
+        },
+        {
+          "source": "shop.visits",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visit_id"
+        },
+        {
+          "source": "shop.visits",
+          "column": "visited_at"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "CUSTOMER_TIERS.SILVER_ONLY"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-6.10",
+      "step": "E4",
+      "subject": "policy:CUSTOMER_TIERS.silver_only",
+      "decision": "row policy propagated",
+      "reason": "a row is visible only if its related rows of CUSTOMER_TIERS are visible; reaches VISITS; follows the temporal relationships VISIT_TIER, through the versions that cover each row's time"
+    }
+  ],
+  "warnings": []
+}

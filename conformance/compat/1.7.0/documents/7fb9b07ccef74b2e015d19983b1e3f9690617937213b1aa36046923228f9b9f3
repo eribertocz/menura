@@ -1,0 +1,161 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.7.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "438b953e991c0e119e9c508592c0552bcc48fad8",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\",\n      \"sal\" AS \"SAL\",\n      ROW_NUMBER() OVER () AS \"menura.row_identity\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"SAL\",\n      \"menura.row_identity\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_4_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_6_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_3_scan\"\n    GROUP BY 1\n  ),\n  \"menura_7_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_filter\"\n    GROUP BY 1\n  ),\n  \"menura_8_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_2_filter\" AS \"menura_row\"\n    JOIN \"menura_6_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_7_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_9_scan\" AS (\n    SELECT\n      \"deptno\" AS \"D.DEPTNO\",\n      \"dname\" AS \"D.DNAME\",\n      \"loc\" AS \"D.LOC\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_10_filter\" AS (\n    SELECT\n      \"D.DEPTNO\",\n      \"D.DNAME\",\n      \"D.LOC\"\n    FROM \"menura_9_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_11_join\" AS (\n    SELECT\n      \"DEPTNO\",\n      \"SAL\",\n      \"menura.row_identity\",\n      \"D.DEPTNO\",\n      \"D.DNAME\",\n      \"D.LOC\"\n    FROM \"menura_8_semijoin\"\n    LEFT JOIN \"menura_10_filter\" ON (\"DEPTNO\" = \"D.DEPTNO\") AND (\"D.LOC\" <> CAST($1 AS VARCHAR))\n  ),\n  \"menura_12_project\" AS (\n    SELECT\n      \"DEPTNO\" AS \"DEPTNO\",\n      \"SAL\" AS \"SAL\",\n      \"menura.row_identity\" AS \"menura.row_identity\",\n      \"D.DEPTNO\" AS \"D.DEPTNO\",\n      \"D.DNAME\" AS \"D.DNAME\",\n      \"D.LOC\" AS \"D.LOC\",\n      CAST(CAST(lower(\"D.DNAME\") AS VARCHAR) AS VARCHAR) AS \"menura.dimension_1\"\n    FROM \"menura_11_join\"\n  ),\n  \"menura_13_deduplicate\" AS (\n    SELECT\n      \"SAL\",\n      \"menura.dimension_1\"\n    FROM \"menura_12_project\"\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY \"menura.dimension_1\", \"menura.row_identity\") = 1\n  ),\n  \"menura_14_aggregate\" AS (\n    SELECT\n      \"menura.dimension_1\" AS \"dimension_1\",\n      CAST(SUM(\"SAL\") AS DECIMAL(38,2)) AS \"metric_1_component_1\"\n    FROM \"menura_13_deduplicate\"\n    GROUP BY 1\n  ),\n  \"menura_15_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"department\",\n      \"metric_1_component_1\" AS \"sal\"\n    FROM \"menura_14_aggregate\"\n  ),\n  \"menura_16_sort\" AS (\n    SELECT\n      \"department\",\n      \"sal\"\n    FROM \"menura_15_project\"\n    ORDER BY \"department\" ASC NULLS LAST\n  )\nSELECT\n  \"department\",\n  \"sal\"\nFROM \"menura_16_sort\"\nORDER BY \"department\" ASC NULLS LAST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "text"
+      },
+      "value": "DALLAS"
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "department",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "sal",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "3cd8b33cfcb4533d019dde8393ae4a4785448b886cb41d1aad38010b24f7b81f",
+    "plan_hash": "4719a7d128f4b05a51f0a81fe6480b80720b3f407a0fd8bfc960dbd2ffcd8fc2",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "department",
+      "model_inputs": [
+        "field:DEPT.DNAME",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "dname"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sal",
+      "model_inputs": [
+        "field:EMP.SAL",
+        "metric:SUM_SAL",
+        "relationship:EMP_TO_DEPT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.dept",
+          "column": "loc"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:d",
+      "decision": "left join",
+      "reason": "it follows EMP_TO_DEPT toward the one side, forward, and pads d"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:e",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:d",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:e",
+      "decision": "rejected",
+      "reason": "condition not met: the join of d follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of e are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}
