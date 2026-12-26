@@ -2,13 +2,7 @@
 //! queries of each query, found from the tokens alone. The statement-level constructs of SQN-1.1,
 //! SQN-2.1, SQN-2.3 and SQN-2.5 are reported here, in text order (SQN-2.8 step 1).
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_model::expression::Identifier;
@@ -122,7 +116,7 @@ pub(super) fn statement(
     end: usize,
 ) -> (Option<StatementText>, Vec<Failure>) {
     let count = match tokens.last() {
-        Some(last) if last.is_symbol(';') => tokens.len() - 1,
+        Some(last) if last.is_symbol(';') => cursor::back(tokens.len(), 1),
         _ => tokens.len(),
     };
     let tokens = tokens.get(..count).unwrap_or_default();
@@ -178,7 +172,7 @@ impl StructureReader<'_> {
                 ctes.push(cte);
                 index = next;
                 if self.is_symbol(index, ',') {
-                    index += 1;
+                    index = cursor::next(index);
                 } else {
                     break;
                 }
@@ -196,20 +190,21 @@ impl StructureReader<'_> {
             .token(index)
             .and_then(|token| identifier(self.sql, token))
             .ok_or_else(|| unparsable(self.sql, offset, "expected the name of a CTE"))?;
-        if self.is_symbol(index + 1, '(') {
+        let after_name = cursor::next(index);
+        let open = cursor::ahead(index, 2);
+        if self.is_symbol(after_name, '(') {
             return Err(outside_subset(
                 self.sql,
-                self.offset(index + 1),
+                self.offset(after_name),
                 "a column list after a CTE name",
             ));
         }
-        if !self.is_word(index + 1, "AS") {
-            return Err(unparsable(self.sql, self.offset(index + 1), "expected AS"));
+        if !self.is_word(after_name, "AS") {
+            return Err(unparsable(self.sql, self.offset(after_name), "expected AS"));
         }
-        if !self.is_symbol(index + 2, '(') {
-            return Err(unparsable(self.sql, self.offset(index + 2), "expected `(`"));
+        if !self.is_symbol(open, '(') {
+            return Err(unparsable(self.sql, self.offset(open), "expected `(`"));
         }
-        let open = index + 2;
         let close = self.closing(open)?;
         let key = self.key(index);
         if before.iter().any(|cte| name_key_of(&cte.name) == key) {
@@ -219,21 +214,22 @@ impl StructureReader<'_> {
                 &format!("a second CTE named `{}`", name.text()),
             ));
         }
-        if !self.is_word(open + 1, "SELECT") && !self.is_symbol(open + 1, '(') {
+        let body = cursor::next(open);
+        if !self.is_word(body, "SELECT") && !self.is_symbol(body, '(') {
             return Err(outside_subset(
                 self.sql,
-                self.offset(open + 1),
+                self.offset(body),
                 "a CTE whose body is not a SELECT query",
             ));
         }
-        let query = self.query(open + 1..close);
+        let query = self.query(cursor::inside(open, close));
         Ok((
             CteText {
                 name,
                 offset,
                 query,
             },
-            close + 1,
+            cursor::next(close),
         ))
     }
 
@@ -250,14 +246,14 @@ impl StructureReader<'_> {
         let mut index = open;
         while let Some(token) = self.token(index) {
             if token.is_symbol('(') {
-                depth += 1;
+                depth = cursor::deeper(depth);
             } else if token.is_symbol(')') {
                 depth = depth.saturating_sub(1);
                 if depth == 0 {
                     return Ok(index);
                 }
             }
-            index += 1;
+            index = cursor::next(index);
         }
         Err(unparsable(self.sql, self.end, "a `(` is never closed"))
     }
@@ -283,7 +279,7 @@ impl StructureReader<'_> {
         };
         if let Some(kind) = self.nested_kind(open, clause, enclosing) {
             self.check_nested(kind, open, close);
-            let query = self.query(open + 1..close);
+            let query = self.query(cursor::inside(open, close));
             nested.push(NestedText {
                 kind,
                 open,
@@ -312,13 +308,13 @@ impl StructureReader<'_> {
                 break;
             };
             if token.is_symbol('(') {
-                if self.is_word(index + 1, "SELECT") {
+                if self.is_word(cursor::next(index), "SELECT") {
                     let Some(close) =
                         self.nested_query(index, range.end, clause, &enclosing, &mut nested)
                     else {
                         break;
                     };
-                    index = close + 1;
+                    index = cursor::next(close);
                     continue;
                 }
                 self.check_inner_with(index);
@@ -331,12 +327,12 @@ impl StructureReader<'_> {
                 && let Some(end) =
                     self.window_at(index, closed, clause, (&enclosing, &nested), &mut windows)
             {
-                index = end + 1;
+                index = cursor::next(end);
                 continue;
             } else if enclosing.is_empty() {
                 clause = self.clause_at(index, clause);
             }
-            index += 1;
+            index = cursor::next(index);
         }
         QueryText {
             tokens: range,
@@ -348,10 +344,10 @@ impl StructureReader<'_> {
 
     /// Records `WITH` after the `(` at `index`, anywhere but at the start of the query.
     fn check_inner_with(&mut self, index: usize) {
-        if self.is_word(index + 1, "WITH") {
+        if self.is_word(cursor::next(index), "WITH") {
             self.failures.push(outside_subset(
                 self.sql,
-                self.offset(index + 1),
+                self.offset(cursor::next(index)),
                 "a WITH clause anywhere but at the start of the query",
             ));
         }
@@ -370,10 +366,10 @@ impl StructureReader<'_> {
         if let Some(&(_, next)) = starts.iter().find(|(word, _)| self.is_word(index, word)) {
             return next;
         }
-        if self.is_word(index, "GROUP") && self.is_word(index + 1, "BY") {
+        if self.is_word(index, "GROUP") && self.is_word(cursor::next(index), "BY") {
             return Clause::GroupBy;
         }
-        if self.is_word(index, "ORDER") && self.is_word(index + 1, "BY") {
+        if self.is_word(index, "ORDER") && self.is_word(cursor::next(index), "BY") {
             return Clause::OrderBy;
         }
         match clause {

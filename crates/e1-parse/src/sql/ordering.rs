@@ -1,12 +1,6 @@
 //! `ORDER BY` and `LIMIT` (E1-4 "ORDER BY", "LIMIT", E1-4.10).
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_contracts::types::query::{Direction, NullsOrder};
@@ -71,17 +65,17 @@ pub(super) fn order_entry(
         } else if word_at(stop.checked_sub(1), "LAST") {
             Some(NullsOrder::Last)
         } else {
-            let at = next_offset(tokens, stop - 1, end);
+            let at = next_offset(tokens, cursor::back(stop, 1), end);
             return Err(unparsable(sql, at, "expected FIRST or LAST after NULLS"));
         };
-        stop -= 2;
+        stop = cursor::back(stop, 2);
     }
     let mut direction = Direction::Asc;
     if word_at(stop.checked_sub(1), "DESC") {
         direction = Direction::Desc;
-        stop -= 1;
+        stop = cursor::back(stop, 1);
     } else if word_at(stop.checked_sub(1), "ASC") {
-        stop -= 1;
+        stop = cursor::back(stop, 1);
     }
     let nulls = nulls.unwrap_or_else(|| default_nulls(direction));
     let target = match integer_literal(sql, tokens, range.start..stop) {

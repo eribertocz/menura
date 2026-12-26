@@ -4,13 +4,7 @@
 //! second of two equal exposed names (SQJ-2.3) is reported where a reader going from left to
 //! right meets it (SQJ-2.8).
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_representations::query_tree::{JoinSides, QueryRelation, QueryUsing, RelationJoinKind};
@@ -145,7 +139,7 @@ impl FromReader<'_> {
         let (first, mut index) = self.item(self.start, 0)?;
         let mut combined = first;
         while self.is_symbol(index, ',') {
-            let (item, next) = self.item(index + 1, 0)?;
+            let (item, next) = self.item(cursor::next(index), 0)?;
             let sides = JoinSides {
                 left: combined.clone(),
                 right: item.clone(),
@@ -248,7 +242,7 @@ impl FromReader<'_> {
         }
         if !self.is_symbol(index, '(') {
             let (position, next) = self.relation(index)?;
-            return Ok((position..position + 1, next));
+            return Ok((position..cursor::next(position), next));
         }
         if depth >= MAXIMUM_DEPTH {
             return Err(unparsable(
@@ -258,11 +252,11 @@ impl FromReader<'_> {
             ));
         }
         self.parenthesis.get_or_insert(self.offset(index));
-        let (item, close) = self.item(index + 1, depth + 1)?;
+        let (item, close) = self.item(cursor::next(index), cursor::deeper(depth))?;
         if !self.is_symbol(close, ')') {
             return Err(unparsable(self.sql, self.offset(close), "expected `)`"));
         }
-        let after = close + 1;
+        let after = cursor::next(close);
         let alias = self.is_word(after, "AS")
             || self.token(after).is_some_and(|token| {
                 identifier(self.sql, token).is_some() && !is_relation_end(self.sql, token)
@@ -292,7 +286,7 @@ impl FromReader<'_> {
         let position = self.relations.len();
         self.relations.push(written.relation);
         self.joins.push(None);
-        Ok((position, index + written.length))
+        Ok((position, cursor::ahead(index, written.length)))
     }
 
     /// The `ON` condition or `USING` list of a join of `kind` that starts at token `index`, and
@@ -315,7 +309,7 @@ impl FromReader<'_> {
         if !self.is_word(index, "ON") {
             return Err(self.outside(index, "a JOIN without ON"));
         }
-        let condition_start = index + 1;
+        let condition_start = cursor::next(index);
         let condition_end = self.condition_end(condition_start);
         let condition = parse_expression(
             self.sql,

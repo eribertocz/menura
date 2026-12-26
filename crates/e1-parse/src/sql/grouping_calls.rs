@@ -2,13 +2,7 @@
 //! the E0F-9 parser does not know them, and each read by that parser as a placeholder reference
 //! of the same length, so that every offset of the rest of the text stays where it is written.
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_representations::grouping::GroupingItem;
@@ -90,10 +84,10 @@ pub(super) fn grouping_calls(
             .and_then(|_| call_at(tokens, index, range.end));
         match call {
             Some(call) => {
-                index = call.close + 1;
+                index = cursor::next(call.close);
                 calls.push(call);
             }
-            None => index += 1,
+            None => index = cursor::next(index),
         }
     }
     calls
@@ -102,7 +96,7 @@ pub(super) fn grouping_calls(
 /// The call whose name is the token at `name`, when `(` follows it and its `)` comes before
 /// token `end`.
 fn call_at(tokens: &[Token], name: usize, end: usize) -> Option<GroupingCall> {
-    let open = name + 1;
+    let open = cursor::next(name);
     if !tokens.get(open)?.is_symbol('(') {
         return None;
     }
@@ -110,7 +104,7 @@ fn call_at(tokens: &[Token], name: usize, end: usize) -> Option<GroupingCall> {
     Some(GroupingCall {
         name,
         close,
-        arguments: split_list(tokens, open + 1..close),
+        arguments: split_list(tokens, cursor::inside(open, close)),
         parsed: Vec::new(),
     })
 }
@@ -130,7 +124,7 @@ pub(super) fn matching_close(tokens: &[Token], open: usize, end: usize) -> Optio
     for index in open..end {
         let token = tokens.get(index)?;
         if token.is_symbol('(') {
-            depth += 1;
+            depth = cursor::deeper(depth);
         } else if token.is_symbol(')') {
             depth = depth.checked_sub(1)?;
             if depth == 0 {
@@ -155,12 +149,12 @@ pub(super) fn split_list(tokens: &[Token], range: Range<usize>) -> Vec<Range<usi
             break;
         };
         if token.is_symbol('(') {
-            depth += 1;
+            depth = cursor::deeper(depth);
         } else if token.is_symbol(')') {
             depth = depth.saturating_sub(1);
         } else if token.is_symbol(',') && depth == 0 {
             parts.push(start..index);
-            start = index + 1;
+            start = cursor::next(index);
         }
     }
     parts.push(start..range.end);

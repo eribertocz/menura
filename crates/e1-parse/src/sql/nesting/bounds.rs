@@ -3,13 +3,7 @@
 //! pass each, before any other check of the nested queries and before any allocation
 //! proportional to the expanded query.
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::collections::BTreeMap;
 use std::ops::Range;
 
@@ -54,10 +48,10 @@ fn too_deep(sql: &str, tokens: &[Token]) -> Option<usize> {
     for (index, token) in tokens.iter().enumerate() {
         if token.is_symbol('(') {
             let query = tokens
-                .get(index + 1)
+                .get(cursor::next(index))
                 .is_some_and(|next| next.is_keyword(sql, "SELECT"));
             if query {
-                depth += 1;
+                depth = cursor::deeper(depth);
                 if depth > MAXIMUM_DEPTH {
                     return Some(token.start);
                 }
@@ -134,7 +128,7 @@ fn count_instances(sql: &str, tokens: &[Token], range: Range<usize>, known: &mut
             .and_then(|before| tokens.get(before))
             .is_some_and(|before| before.is_keyword(sql, "FROM") || before.is_keyword(sql, "JOIN"));
         let dotted = tokens
-            .get(index + 1)
+            .get(cursor::next(index))
             .is_some_and(|next| next.is_symbol('.'));
         if !after_relation_keyword || dotted {
             continue;
@@ -165,22 +159,22 @@ fn scanned(sql: &str, tokens: &[Token]) -> (Vec<ScannedCte>, Range<usize>) {
     let mut index = 1;
     while let (Some(name), Some(keyword), Some(open)) = (
         tokens.get(index),
-        tokens.get(index + 1),
-        tokens.get(index + 2),
+        tokens.get(cursor::next(index)),
+        tokens.get(cursor::ahead(index, 2)),
     ) {
         if !keyword.is_keyword(sql, "AS") || !open.is_symbol('(') {
             break;
         }
-        let Some(close) = closing(tokens, index + 2) else {
+        let Some(close) = closing(tokens, cursor::ahead(index, 2)) else {
             break;
         };
         ctes.push(ScannedCte {
             key: name_key(sql, name),
-            body: index + 3..close,
+            body: cursor::ahead(index, 3)..close,
         });
-        index = close + 1;
+        index = cursor::next(close);
         if tokens.get(index).is_some_and(|comma| comma.is_symbol(',')) {
-            index += 1;
+            index = cursor::next(index);
         } else {
             break;
         }
@@ -193,7 +187,7 @@ fn closing(tokens: &[Token], open: usize) -> Option<usize> {
     let mut depth = 0_usize;
     for (index, token) in tokens.iter().enumerate().skip(open) {
         if token.is_symbol('(') {
-            depth += 1;
+            depth = cursor::deeper(depth);
         } else if token.is_symbol(')') {
             depth = depth.checked_sub(1)?;
             if depth == 0 {

@@ -1,14 +1,8 @@
 //! The tokens of a SQL text: enough to find its clauses and items (E1-4). Each expression is
 //! then read by the E0F-9 parser of `menura-expressions`, from its own slice of the text.
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "offsets, lengths and counts of one SQL text are bounded by its byte length, a \
-              String length, so their sums cannot overflow a usize; each subtraction follows the loop or comparison that \
-              keeps it from going below zero"
-)]
-
 use crate::aliases::has_control_character;
+use crate::sql::cursor;
 
 /// What a token is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,11 +82,11 @@ pub(super) fn tokenize(sql: &str) -> (Vec<Token>, Option<LexicalError>) {
             tokens.push(Token {
                 kind,
                 start,
-                end: start + length,
+                end: cursor::ahead(start, length),
             });
             length
         };
-        start += length;
+        start = cursor::ahead(start, length);
     }
     (tokens, None)
 }
@@ -109,7 +103,7 @@ fn skipped_length(rest: &str, first: char) -> Result<Option<usize>, &'static str
     if rest.starts_with("/*") {
         let end = rest.get(2..).and_then(|after| after.find("*/"));
         return end
-            .map(|end| Some(end + 4))
+            .map(|end| Some(cursor::ahead(end, 4)))
             .ok_or("the block comment is not closed");
     }
     Ok(None)
@@ -156,7 +150,7 @@ fn quoted_length(rest: &str, quote: char) -> Option<usize> {
         if characters.peek().is_some_and(|&(_, next)| next == quote) {
             characters.next();
         } else {
-            return Some(offset + 1);
+            return Some(cursor::next(offset));
         }
     }
     None
@@ -169,15 +163,15 @@ fn number_length(rest: &str) -> usize {
     let mut length = 0;
     let at = |length: usize| bytes.get(length).copied();
     while at(length).is_some_and(|byte| byte.is_ascii_digit() || byte == b'.') {
-        length += 1;
+        length = cursor::next(length);
     }
     if matches!(at(length), Some(b'e' | b'E')) {
-        length += 1;
+        length = cursor::next(length);
         if matches!(at(length), Some(b'+' | b'-')) {
-            length += 1;
+            length = cursor::next(length);
         }
         while at(length).is_some_and(|byte| byte.is_ascii_digit()) {
-            length += 1;
+            length = cursor::next(length);
         }
     }
     length

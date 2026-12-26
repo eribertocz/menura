@@ -1,13 +1,7 @@
 //! The clauses of a SQL statement, found at parenthesis depth 0, and the statement-level
 //! constructs outside the version 1 subset (E1-4 "Statement").
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use super::lexer::Token;
@@ -82,7 +76,7 @@ const UNSUPPORTED_KEYWORDS: [(&str, &str); 8] = [
 /// a reader stops reading at byte `end`.
 pub(super) fn scan(sql: &str, tokens: &[Token], end: usize) -> Scan {
     let count = match tokens.last() {
-        Some(last) if last.is_symbol(';') => tokens.len() - 1,
+        Some(last) if last.is_symbol(';') => cursor::back(tokens.len(), 1),
         _ => tokens.len(),
     };
     let tokens = tokens.get(..count).unwrap_or_default();
@@ -93,9 +87,11 @@ pub(super) fn scan(sql: &str, tokens: &[Token], end: usize) -> Scan {
     let mut clauses = Vec::new();
     let mut failures = Vec::new();
     for (index, &(keyword, body_start)) in starts.iter().enumerate() {
-        let body_end = starts.get(index + 1).map_or(stop, |&(next, next_start)| {
-            next_start.saturating_sub(keyword_length(next))
-        });
+        let body_end = starts
+            .get(cursor::next(index))
+            .map_or(stop, |&(next, next_start)| {
+                next_start.saturating_sub(keyword_length(next))
+            });
         if body_start >= body_end {
             failures.push(unparsable(
                 sql,
@@ -148,11 +144,11 @@ fn clause_starts(sql: &str, tokens: &[Token], end: usize) -> Result<Starts, Box<
         ) {
             Ok(Step::Next(new_depth)) => {
                 depth = new_depth;
-                index += 1;
+                index = cursor::next(index);
             }
-            Ok(Step::Skip(length)) => index += length,
+            Ok(Step::Skip(length)) => index = cursor::ahead(index, length),
             Ok(Step::Clause(keyword)) => {
-                index += keyword_length(keyword);
+                index = cursor::ahead(index, keyword_length(keyword));
                 starts.push((keyword, index));
             }
             Err(failure) => return Err(broken(starts, index, failure)),
@@ -220,7 +216,7 @@ fn structural_step(
         return Ok(Step::Skip(1));
     };
     if token.is_symbol('(') {
-        return Ok(Step::Next(depth + 1));
+        return Ok(Step::Next(cursor::deeper(depth)));
     }
     if token.is_symbol(')') {
         return depth
@@ -289,7 +285,7 @@ fn clause_keyword(
         // `WITHIN GROUP (ORDER BY …)` of an ordered-set aggregate (E0F-9.4, SQN-4.1).
         return Ok(None);
     }
-    match tokens.get(index + 1) {
+    match tokens.get(cursor::next(index)) {
         Some(next) if next.is_keyword(sql, "BY") => Ok(Some(keyword)),
         next => Err(unparsable(
             sql,
@@ -308,7 +304,7 @@ fn distinct_length(sql: &str, tokens: &[Token], index: usize) -> usize {
         |token: Option<&Token>, word: &str| token.is_some_and(|token| token.is_keyword(sql, word));
     let in_comparison =
         is_word(before(1), "IS") || (is_word(before(1), "NOT") && is_word(before(2), "IS"));
-    let followed_by_from = is_word(tokens.get(index + 1), "FROM");
+    let followed_by_from = is_word(tokens.get(cursor::next(index)), "FROM");
     if in_comparison && followed_by_from {
         2
     } else {
@@ -348,7 +344,7 @@ pub(super) fn items(
             break;
         };
         if token.is_symbol('(') {
-            depth += 1;
+            depth = cursor::deeper(depth);
         } else if token.is_symbol(')') {
             depth = depth.saturating_sub(1);
         } else if token.is_symbol(',') && depth == 0 {
@@ -356,7 +352,7 @@ pub(super) fn items(
                 return Err(unparsable(sql, token.start, "expected an item before `,`"));
             }
             items.push(start..index);
-            start = index + 1;
+            start = cursor::next(index);
         }
     }
     if start == clause.tokens.end {

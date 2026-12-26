@@ -2,13 +2,7 @@
 //! outside the subset (SQG-2.5) is kept in its element and reported at step 5 of E1-4.11
 //! (SQG-4.1); a text that does not parse is reported at once, at step 1.
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use super::expression::{SqlExpression, parse_expression};
@@ -248,18 +242,18 @@ impl Reader<'_> {
         let keyword = keywords
             .iter()
             .find(|keyword| first.is_keyword(self.sql, keyword))?;
-        let inner = self.closed_from(range.start + 1, range)?;
+        let inner = self.closed_from(cursor::next(range.start), range)?;
         Some(((*keyword).to_owned(), inner))
     }
 
     /// The tokens inside `GROUPING SETS (…)`, when the tokens `range` are that.
     fn grouping_sets(&self, range: &Range<usize>) -> Option<Range<usize>> {
         let grouping = self.tokens.get(range.start)?;
-        let sets = self.tokens.get(range.start + 1)?;
+        let sets = self.tokens.get(cursor::next(range.start))?;
         if !(grouping.is_keyword(self.sql, "GROUPING") && sets.is_keyword(self.sql, "SETS")) {
             return None;
         }
-        self.closed_from(range.start + 2, range)
+        self.closed_from(cursor::ahead(range.start, 2), range)
     }
 
     /// The tokens inside the parentheses, when the tokens `range` are one parenthesized list.
@@ -274,7 +268,7 @@ impl Reader<'_> {
             return None;
         }
         let close = matching_close(self.tokens, open, range.end)?;
-        (close + 1 == range.end).then_some(open + 1..close)
+        (cursor::next(close) == range.end).then_some(cursor::inside(open, close))
     }
 
     /// Whether the tokens `range` are `ALL` alone.

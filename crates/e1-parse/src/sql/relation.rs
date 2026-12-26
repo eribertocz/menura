@@ -1,12 +1,6 @@
 //! One relation of `FROM`: `<model>.<dataset> [[AS] alias]` (E1-4 "FROM", QRY-5.1, SQJ-2).
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use menura_contracts::normalize_unquoted_identifier;
 use menura_model::expression::Identifier;
 use menura_representations::query_tree::QueryRelation;
@@ -82,7 +76,7 @@ pub(super) fn written_relation(
     let name_offset = match alias_length {
         0 => dataset_offset,
         length => rest
-            .get(length - 1)
+            .get(cursor::back(length, 1))
             .map_or(dataset_offset, |token| token.start),
     };
     Ok(WrittenRelation {
@@ -93,7 +87,7 @@ pub(super) fn written_relation(
             origin: location(sql, slice.first().map_or(sql.len(), |token| token.start)),
         },
         name_offset,
-        length: name_length + alias_length,
+        length: cursor::ahead(name_length, alias_length),
         one_part,
     })
 }
@@ -106,11 +100,11 @@ pub(super) fn dotted_length(sql: &str, slice: &[Token]) -> usize {
         .and_then(|token| identifier(sql, token))
         .is_some()
     {
-        index += 1;
+        index = cursor::next(index);
         if !slice.get(index).is_some_and(|token| token.is_symbol('.')) {
             break;
         }
-        index += 1;
+        index = cursor::next(index);
     }
     index
 }

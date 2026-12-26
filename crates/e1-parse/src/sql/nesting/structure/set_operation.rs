@@ -3,13 +3,7 @@
 //! which group left to right, and the `ORDER BY` and `LIMIT` after the last operand, which
 //! apply to the whole result.
 
-#![expect(
-    clippy::arithmetic_side_effects,
-    reason = "token indexes and parenthesis depths count the tokens of one SQL text, a Vec length, \
-              so adding a few tokens cannot overflow a usize; each subtraction follows the \
-              comparison or length check that keeps it from going below zero"
-)]
-
+use crate::sql::cursor;
 use std::ops::Range;
 
 use menura_representations::logical_plan::SetOperator;
@@ -62,7 +56,7 @@ impl StructureReader<'_> {
         ends.push(tail_start);
         let mut terms: Vec<Term> = Vec::with_capacity(starts.len());
         for (index, (&start, &end)) in starts.iter().zip(&ends).enumerate() {
-            if index + 1 < starts.len() {
+            if cursor::next(index) < starts.len() {
                 self.check_operand_end(start..end);
             }
             terms.push(self.operand(start..end));
@@ -86,7 +80,7 @@ impl StructureReader<'_> {
         let mut depth = 0_usize;
         for index in range {
             if self.is_symbol(index, '(') {
-                depth += 1;
+                depth = cursor::deeper(depth);
             } else if self.is_symbol(index, ')') {
                 depth = depth.saturating_sub(1);
             } else if depth == 0 {
@@ -106,13 +100,17 @@ impl StructureReader<'_> {
         .into_iter()
         .find(|(word, _)| self.is_word(index, word))
         .map(|(_, operator)| operator)?;
-        let all = self.is_word(index + 1, "ALL");
-        let quantified = all || self.is_word(index + 1, "DISTINCT");
+        let all = self.is_word(cursor::next(index), "ALL");
+        let quantified = all || self.is_word(cursor::next(index), "DISTINCT");
         Some(WrittenOperator {
             token: index,
             operator,
             all,
-            next: if quantified { index + 2 } else { index + 1 },
+            next: if quantified {
+                cursor::ahead(index, 2)
+            } else {
+                cursor::next(index)
+            },
         })
     }
 
@@ -128,12 +126,12 @@ impl StructureReader<'_> {
         let mut depth = 0_usize;
         for index in range {
             if self.is_symbol(index, '(') {
-                depth += 1;
+                depth = cursor::deeper(depth);
             } else if self.is_symbol(index, ')') {
                 depth = depth.saturating_sub(1);
             } else if depth == 0
                 && (self.is_word(index, "LIMIT")
-                    || (self.is_word(index, "ORDER") && self.is_word(index + 1, "BY")))
+                    || (self.is_word(index, "ORDER") && self.is_word(cursor::next(index), "BY")))
             {
                 return Some(index);
             }
@@ -169,7 +167,7 @@ impl StructureReader<'_> {
                 .closing(range.start)
                 .is_ok_and(|close| close == last && last > range.start);
         let text = if parenthesized {
-            self.query(range.start + 1..last)
+            self.query(cursor::inside(range.start, last))
         } else {
             self.query(range.clone())
         };

@@ -10,6 +10,7 @@
 //! `ORDER BY`, then `LIMIT`.
 
 mod clauses;
+mod cursor;
 mod expression;
 mod first_pass;
 mod from;
