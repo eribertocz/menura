@@ -10,19 +10,20 @@ then [lessons.md](lessons.md). Implementation sessions do not read it.
 1.8.0, tag `v1.8.0` on `bf1ac61a`, 2026-12-26, shipped early (7.2a rule 2) after the pre-tag
 check of 7.2a rule 12: Layer 2 completion, `grouping_sets`, the coverage gate (CS-2.6h,
 `spec/review-only.txt`), Apache Ossie at `f756246`, the `generated-inputs` defects (#1107), the
-compatibility capture of 1.7.0. Still to do: confirm `release-distribution` and
-`release-assets` passed, capture `conformance/compat/1.8.0` (CS-6.1), release checklist 9 to 12.
+compatibility capture of 1.7.0. `release-distribution` passed; `release-assets` started before
+the CI of the tag commit ended and passed on a re-run (CI-4.6 fixes the cause). The capture of
+`conformance/compat/1.8.0` is PR #1128 (#1127); once it merges, release checklist 9 to 12 remain.
 
-## Next version: 1.9.0, target 2026-12-31
+## Next version: 1.9.0, target 2026-12-31, specified, implementation not started
 
-Plan in #1117 (financial statements and `menura test` moved to 1.10.0). Ready to implement:
-#1092, #1093, #1094 (PRM; the maintainer lists their contract paths in
-`.github/contract-paths.txt` first, WF-6.3a), #1018 (PR #1046 open), #1102, #1072, #813–#815.
-Not specified yet, specification session first: the three Apache Ossie cases left from 1.8.0
-(`NATURAL JOIN` in `WITH`, a query `source`, `a04`); the download verification added to #1102
-(pinned SHA-256 for the four `cargo install` tools, the ornis checksum list signature, the
-DuckDB source); one aggregate required check `all-checks` (CI-3.3), which closes #921. Their
-issues were not created: the auto-mode check refused the calls.
+The maintainer starts a 1.9.0 implementer session; this session prepares, never implements.
+Issues: #1092, #1093, #1094 (PRM; their contract paths go into `.github/contract-paths.txt`
+first through a small issue, WF-6.3a), #1018 (PR #1046 open), #1102, #1072, #813, #814, #815,
+#1120 (CI-3.3a `all-checks`, CI-4.6, T17a verified downloads; after it, the maintainer requires
+only `all-checks` and #921 closes, and a specification pull request adds its CI-1 row),
+#1123 (SQN-2.9 `NATURAL` between derived relations, SQN-4.9a order completed for a limit; it
+sets `query/join_without_measures#7` to 1.10.0). Financial statements and `menura test` are in
+1.10.0, with the Apache Ossie in full review of the deviations (P10, #1125).
 
 ## Neighbors, read on 2026-12-26
 
