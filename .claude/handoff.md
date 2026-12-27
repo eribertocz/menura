@@ -47,6 +47,8 @@ sets `query/join_without_measures#7` to 1.10.0). Financial statements and `menur
 
 ## Maintainer decisions since the last hand-over
 
+Compatibility (P11, decision 0010): nothing is removed in 1.x; every removal is in roadmap row
+2.0.0 (#1134); #1133 (1.9.0) corrects the warnings that still say 1.0.0.
 Apache Ossie in full and natively (P10): a custom extension only for what Apache Ossie does not specify; deviations that reject a model Apache Ossie defines go in 1.10.0. Reply in Spanish, short; platform answers in one English block. No patch release: nothing
 pending at the tag (7.2a rule 12). A merge link only when CI is green, with the full SHA; the
 tag link prefilled. Root fixes only; Apache Ossie standard first.
