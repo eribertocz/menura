@@ -769,8 +769,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L1) | 1 | section | 0010 Backward compatibility by major version |
 | [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L3) | 3 | section | Context |
 | [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L18) | 18 | section | Decision |
-| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L32) | 32 | section | Consequences |
-| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L37) | 37 | section | Rules changed |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L36) | 36 | section | Consequences |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L41) | 41 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
 | [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |

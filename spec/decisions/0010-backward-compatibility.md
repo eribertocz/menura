@@ -28,6 +28,10 @@ Menura is past 1.0.0, so points 2 and 3 govern it. CON-6 (1.7.0) already said mo
    point 1 until its own contract reaches 1.0.0, included (CON-6.1b). This supersedes the end of
    decision 0008 item 9: when Apache Ossie defines an ontology query, Menura's own is removed in
    the release that adopts it, not deprecated, if its contract is still at `0.x`.
+6. 2.0.0 is clean (owner, 2026-12-27): it keeps no backward compatibility with 1.x. The former
+   rule that a Menura major version also accepts the previous major version of an input
+   contract contradicted this and is deleted (CON-6.1, architecture section 3.3 item 3). The
+   compatibility suite starts again at each major version (CS-6.1).
 
 ## Consequences
 
@@ -36,5 +40,5 @@ Menura is past 1.0.0, so points 2 and 3 govern it. CON-6 (1.7.0) already said mo
 
 ## Rules changed
 
-P11 (new), CON-0.5, CON-6.1a and CON-6.1b (new), CON-6.2, section 4.6, roadmap 7.2 and 7.2a
+P11 (new), CON-0.5, CON-6.1, CS-6.1, architecture section 3.3, CON-6.1a and CON-6.1b (new), CON-6.2, section 4.6, roadmap 7.2 and 7.2a
 rules 8 and 10.
