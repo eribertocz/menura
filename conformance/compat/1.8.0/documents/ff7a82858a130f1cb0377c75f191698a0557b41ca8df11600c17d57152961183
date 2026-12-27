@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT deptno, AGG(emp_count) AS emp_count FROM sqj.emp AS e WHERE sal > (SELECT AGG(x.average_sal) FROM sqj.emp AS x WHERE x.sal > e.sal) GROUP BY deptno","time_zone":"UTC"}

@@ -1,0 +1,17 @@
+{
+  "contract": "menura.validation_report",
+  "contract_version": "1.3.0",
+  "errors": [],
+  "warnings": [
+    {
+      "code": "W0E-04",
+      "message": "relationship `orders_suppliers` has 2 `from_columns` and 1 `to_columns`; it is excluded from the graph",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/relationships/1",
+        "line": 54,
+        "column": 9
+      }
+    }
+  ]
+}

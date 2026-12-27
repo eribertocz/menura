@@ -1,0 +1,144 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "deptno",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": true
+    },
+    {
+      "name": "job",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": true
+    },
+    {
+      "name": "sal",
+      "role": "metric",
+      "logical_type": {
+        "kind": "decimal",
+        "precision": 38,
+        "scale": 2
+      },
+      "physical_type": "DECIMAL(38,2)",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "bdfd82cf8fa6dc4e94b8369a63e04a111f3e82ca5aaa7f8ffa1c8439c3f3a8e3",
+    "plan_hash": "5ffe8aadf8d2873f7a59b84b843928e209606c6ba330e4ddd4151fb16b3af56c",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "deptno",
+      "model_inputs": [
+        "field:EMP.DEPTNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "job",
+      "model_inputs": [
+        "field:EMP.JOB"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "job"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sal",
+      "model_inputs": [
+        "field:EMP.SAL",
+        "metric:SUM_SAL"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "sal"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

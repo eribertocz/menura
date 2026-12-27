@@ -1,0 +1,77 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "ebcac60980010c948f246d14f35b9c2902b07dc7b3d44fa742c809cf7e98a912",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "key_uniqueness:ITEMS_SHELVES",
+      "kind": "key_uniqueness",
+      "target": "ITEMS_SHELVES",
+      "definition_hash": "e19352642e7da6fc41de164bf6fd77eae67b7f251c8f47ca14b0858e9599ca19",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"site_code\" AS \"SITE_CODE\",\n      \"shelf_no\" AS \"SHELF_NO\"\n    FROM \"shop\".\"shelves\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"SITE_CODE\",\n      \"SHELF_NO\"\n    FROM \"menura_1_scan\"\n    WHERE (\"SITE_CODE\" IS NOT NULL) AND (\"SHELF_NO\" IS NOT NULL)\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"SITE_CODE\" AS \"SITE_CODE\",\n      \"SHELF_NO\" AS \"SHELF_NO\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1, 2\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"SITE_CODE\",\n      \"SHELF_NO\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"SITE_CODE\" AS \"SITE_CODE\",\n      \"SHELF_NO\" AS \"SHELF_NO\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"SITE_CODE\",\n  \"SHELF_NO\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.shelves"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:TICKETS_DESKS",
+      "kind": "key_uniqueness",
+      "target": "TICKETS_DESKS",
+      "definition_hash": "ea61319e4e75d16cb3a72475d7931d539f730b8559f1c24d9f585f8e2f41bcb6",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"desk_id\" AS \"DESK_ID\"\n    FROM \"shop\".\"desks\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DESK_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"DESK_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"DESK_ID\" AS \"DESK_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"DESK_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"DESK_ID\" AS \"DESK_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"DESK_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.desks"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:TICKETS_QUEUES",
+      "kind": "key_uniqueness",
+      "target": "TICKETS_QUEUES",
+      "definition_hash": "3fa4e8b8138edc4809ec7822b7036195a350e26e2cb455e345e717788800e5ab",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"queue_id\" AS \"QUEUE_ID\"\n    FROM \"shop\".\"queues\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"QUEUE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"QUEUE_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"QUEUE_ID\" AS \"QUEUE_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"QUEUE_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"QUEUE_ID\" AS \"QUEUE_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"QUEUE_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.queues"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:ITEMS_SHELVES",
+      "kind": "orphan_keys",
+      "target": "ITEMS_SHELVES",
+      "definition_hash": "610fc33c91583ff0c64b4a1fe993cc80186a1c17692453db5d30e49a84b36834",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"site_code\" AS \"SITE_CODE\",\n      \"shelf_no\" AS \"SHELF_NO\"\n    FROM \"shop\".\"items\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"SITE_CODE\",\n      \"SHELF_NO\"\n    FROM \"menura_1_scan\"\n    WHERE (\"SITE_CODE\" IS NOT NULL) AND (\"SHELF_NO\" IS NOT NULL)\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"site_code\" AS \"ITEMS_SHELVES.SITE_CODE\",\n      \"shelf_no\" AS \"ITEMS_SHELVES.SHELF_NO\"\n    FROM \"shop\".\"shelves\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"SITE_CODE\",\n      \"SHELF_NO\",\n      \"ITEMS_SHELVES.SITE_CODE\",\n      \"ITEMS_SHELVES.SHELF_NO\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON (\"menura_2_filter\".\"SITE_CODE\" = \"menura_3_scan\".\"ITEMS_SHELVES.SITE_CODE\") AND (\"menura_2_filter\".\"SHELF_NO\" = \"menura_3_scan\".\"ITEMS_SHELVES.SHELF_NO\")\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"SITE_CODE\",\n      \"SHELF_NO\",\n      \"ITEMS_SHELVES.SITE_CODE\",\n      \"ITEMS_SHELVES.SHELF_NO\"\n    FROM \"menura_4_join\"\n    WHERE \"ITEMS_SHELVES.SITE_CODE\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"SITE_CODE\" AS \"SITE_CODE\",\n      \"SHELF_NO\" AS \"SHELF_NO\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"SITE_CODE\",\n  \"SHELF_NO\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.items",
+        "shop.shelves"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:TICKETS_DESKS",
+      "kind": "orphan_keys",
+      "target": "TICKETS_DESKS",
+      "definition_hash": "3bf131ed3f995636a0903267176bf336d926e1ba6a0527d026fca8f8fa6cac5f",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"desk_id\" AS \"DESK_ID\"\n    FROM \"shop\".\"tickets\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DESK_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"DESK_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"desk_id\" AS \"TICKETS_DESKS.DESK_ID\"\n    FROM \"shop\".\"desks\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"DESK_ID\",\n      \"TICKETS_DESKS.DESK_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"DESK_ID\" = \"menura_3_scan\".\"TICKETS_DESKS.DESK_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"DESK_ID\",\n      \"TICKETS_DESKS.DESK_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"TICKETS_DESKS.DESK_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"DESK_ID\" AS \"DESK_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"DESK_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.desks",
+        "shop.tickets"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:TICKETS_QUEUES",
+      "kind": "orphan_keys",
+      "target": "TICKETS_QUEUES",
+      "definition_hash": "b3dda4218dabe1d1ec2aa46d95a7678addfbbad31bb0a871f7d18c35f64f896b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"queue_id\" AS \"QUEUE_ID\"\n    FROM \"shop\".\"tickets\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"QUEUE_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"QUEUE_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"queue_id\" AS \"TICKETS_QUEUES.QUEUE_ID\"\n    FROM \"shop\".\"queues\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"QUEUE_ID\",\n      \"TICKETS_QUEUES.QUEUE_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"QUEUE_ID\" = \"menura_3_scan\".\"TICKETS_QUEUES.QUEUE_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"QUEUE_ID\",\n      \"TICKETS_QUEUES.QUEUE_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"TICKETS_QUEUES.QUEUE_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"QUEUE_ID\" AS \"QUEUE_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"QUEUE_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.queues",
+        "shop.tickets"
+      ]
+    }
+  ]
+}

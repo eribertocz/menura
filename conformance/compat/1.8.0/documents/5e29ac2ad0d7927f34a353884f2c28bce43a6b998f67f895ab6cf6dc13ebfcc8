@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT AGG(sum_sal) AS sum_sal FROM sqj.emp HAVING AGG(emp_count) > 100","time_zone":"UTC"}

@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["orders.status"],"metrics":[{"alias":"total_amount","metric":"total_amount"}],"nonportable_extensions":[{"data":{"filters":["orders.status = 'open'","returns.reason = 'late'"],"namespace":"menura","version":1},"vendor_name":"MENURA"}]},"time_zone":"UTC"}

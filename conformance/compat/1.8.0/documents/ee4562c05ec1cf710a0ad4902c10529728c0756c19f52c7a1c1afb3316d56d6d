@@ -1,0 +1,174 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-special",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "month",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "date"
+      },
+      "physical_type": "DATE",
+      "nullable": false
+    },
+    {
+      "name": "sales",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "ytd",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "4c639ac46bce1d1e2b4037865f6d594adf71a7601d258a5ca24d447cbac017de",
+    "plan_hash": "63c1659500bf5076a2060599bf2f1f350b55dbcecca39be65fa63d8922bb55cc",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "month",
+      "model_inputs": [
+        "field:ORDERS.ORDER_DATE",
+        "relationship:LINES_ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "sales",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "relationship:LINES_ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "ytd",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_YTD",
+        "relationship:LINES_ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:l",
+      "decision": "inner join",
+      "reason": "it follows LINES_ORDERS toward the many side, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_YTD",
+      "decision": "context query",
+      "reason": "period_to_date of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:o",
+      "decision": "rejected",
+      "reason": "condition not met: the join of l follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of o are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": []
+}

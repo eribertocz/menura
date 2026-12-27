@@ -1,0 +1,20 @@
+version: "0.3.0.dev0"
+name: dev_12_nonportable_ansi
+description: Development-line model whose field has no sql and one ANSI_SQL entry of nonportable_dialects (DEV-12)
+nonportable_extensions:
+  - vendor_name: MENURA
+    data: {namespace: menura, version: 1, security_context: {roles: [analyst], attributes: []}}
+datasets:
+  - name: orders
+    source: main.orders
+    fields:
+      - name: region
+        expression: {sql: region}
+      - name: amount
+        expression: {nonportable_dialects: [{dialect: ANSI_SQL, expression: amount}]}
+    metrics:
+      - name: total_amount
+        expression: {sql: SUM(amount)}
+    nonportable_extensions:
+      - vendor_name: MENURA
+        data: {namespace: menura, version: 1, access: {mode: roles, roles: [analyst]}}

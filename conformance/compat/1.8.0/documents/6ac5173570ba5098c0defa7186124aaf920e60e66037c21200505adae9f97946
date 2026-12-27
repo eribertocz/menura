@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT d.deptno, (SELECT AGG(e.emp_count) FROM sqj.emp AS e WHERE e.deptno = d.deptno) AS employees, AGG(d.dept_count) AS departments FROM sqj.dept AS d GROUP BY d.deptno ORDER BY d.deptno","time_zone":"UTC"}

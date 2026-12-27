@@ -1,0 +1,58 @@
+version: "0.1.1"
+semantic_model:
+  - name: e5_summary_join
+    description: 'Sales with a summary by customer and day, joined to their customer: the summary branch keeps the Join, whose columns are NULL for a sale without a customer (E5-3.5a, E4-4.1)'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst"], "attributes": []}}'
+    datasets:
+      - name: sales
+        source: shop.sales
+        primary_key: [sale_id]
+        fields:
+          - name: sale_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sale_id}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: sold_on
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sold_on}]}
+            dimension: {is_time: true}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: customers
+        source: shop.customers
+        primary_key: [customer_id]
+        fields:
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: segment
+            expression: {dialects: [{dialect: ANSI_SQL, expression: segment}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst"]}}'
+      - name: sales_by_customer_day
+        source: shop.sales_by_customer_day
+        primary_key: [customer_id, sold_day]
+        fields:
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: sold_day
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sold_day}]}
+            dimension: {is_time: true}
+          - name: amount_sum
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount_sum}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "internal"}, "aggregate": {"of": "sales", "dimensions": [{"field": "customer_id", "base": "customer_id"}, {"field": "sold_day", "base": "sold_on", "grain": "day"}], "measures": [{"field": "amount_sum", "base_aggregate": "SUM(sales.amount)"}], "coverage_field": "sold_day"}}'
+    relationships:
+      - name: sale_customer
+        from: sales
+        to: customers
+        from_columns: [customer_id]
+        to_columns: [customer_id]
+    metrics:
+      - name: total_amount
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(sales.amount)'}]}

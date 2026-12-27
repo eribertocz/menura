@@ -1,0 +1,96 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E_AMBIGUOUS_MEASURE_GRAIN",
+      "message": "`amount_times_age` cannot be used: the model marks it unusable (E_AMBIGUOUS_MEASURE_GRAIN); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `SUM(orders.amount) OVER (ORDER BY orders.order_id)` cannot be used (E_DEFERRED_WINDOWED_METRIC): E0F-02 at bytes 0..50: window functions are not part of version 1; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/14/expression",
+        "line": 73,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "an aggregate inside another aggregate",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/15/expression",
+        "line": 75,
+        "column": 21
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the reference `orders.amount` is outside every aggregate (E0G-2.1)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/8",
+        "line": 60,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the reference `orders.amount` is outside every aggregate (E0G-2.1)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/9",
+        "line": 62,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the arguments of an aggregate read more than one dataset (E0G-2.3)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/10",
+        "line": 64,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the FILTER of an aggregate reads a dataset its arguments do not read (E0G-2.4)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/11",
+        "line": 66,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the arguments of an aggregate of a model-level metric read no dataset (E0G-2.5)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/12",
+        "line": 68,
+        "column": 9
+      }
+    },
+    {
+      "code": "W0G-01",
+      "message": "the base metric has no aggregate (E0G-2.7)",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/13",
+        "line": 70,
+        "column": 9
+      }
+    }
+  ]
+}

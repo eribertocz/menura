@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.4.0","query":{"dimensions":[{"alias":"x","field":"customers.region"}],"filters":["orders.amount > 20 AND customers.region IS NULL"],"metrics":[{"alias":"X","metric":"orders.total_amount"}]},"time_zone":"UTC"}

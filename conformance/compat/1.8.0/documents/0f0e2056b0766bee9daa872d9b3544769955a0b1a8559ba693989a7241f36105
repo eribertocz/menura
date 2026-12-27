@@ -1,0 +1,146 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:ctx-share",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "share",
+      "role": "metric",
+      "logical_type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "physical_type": "DOUBLE",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "555140e3be06b1821fb7a6be7ef986bac30d3c6fecfc38971aa2c00e89ce48e3",
+    "plan_hash": "a5dfffc24b6b7dacefc3be2a28423432e2d2cb7dbe2e01b5fcf4ed4db051386b",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:CUSTOMERS.REGION",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.customers",
+          "column": "region"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    },
+    {
+      "output": "share",
+      "model_inputs": [
+        "field:ORDERS.AMOUNT",
+        "metric:SALES",
+        "metric:SALES_SHARE_OF_ALL",
+        "relationship:ORDERS_CUSTOMERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.customers",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "customer_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "status"
+        }
+      ],
+      "summary": null,
+      "security_policies": [
+        "ORDERS.NOT_VOID"
+      ]
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:c",
+      "decision": "inner join",
+      "reason": "it follows ORDERS_CUSTOMERS toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:o",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E4-8.2",
+      "step": "E4",
+      "subject": "metric:SALES_SHARE_OF_ALL",
+      "decision": "context query",
+      "reason": "share_of_total of SALES: the base is evaluated in its own context query, attached to the result rows by a Lookup"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:o",
+      "decision": "rejected",
+      "reason": "condition not met: the join of c follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of o are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": []
+}

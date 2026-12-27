@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT deptno, AGG(sum_sal) AS payroll FROM sqj.emp GROUP BY ROLLUP (deptno) HAVING AGG(sum_sal) > 9000 ORDER BY deptno","time_zone":"UTC"}

@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0A-03",
+      "message": "the stream holds more than one YAML document",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 43,
+        "column": 1
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["invoices.region"],"metrics":[{"alias":"billed_year_to_date","metric":"billed_year_to_date"},{"alias":"billed_share","metric":"billed_share"}]},"time_zone":"UTC"}

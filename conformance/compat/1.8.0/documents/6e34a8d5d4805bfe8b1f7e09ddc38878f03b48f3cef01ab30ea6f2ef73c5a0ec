@@ -1,0 +1,130 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "deptno",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": true
+    },
+    {
+      "name": "departments",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "42907d6e522a30be5a81658dee6c82c68f364621e5b2fbc3e002ca902ae37e96",
+    "plan_hash": "b04e3b7c9b9a2a1320b64f24fbfc30f0849e3d2881d63c9e3efd092d1c16be05",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "deptno",
+      "model_inputs": [
+        "field:EMP.DEPTNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "departments",
+      "model_inputs": [
+        "field:DEPT.DEPTNO",
+        "metric:DEPT_COUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "E4-4.1",
+      "step": "E4",
+      "subject": "relation:$1",
+      "decision": "the plan can produce a NULL group",
+      "reason": "an outer join pads this relation: in a padded row its dimensions are NULL, and that group is kept"
+    },
+    {
+      "code": "SQJ-4.7",
+      "step": "E4",
+      "subject": "relation:$raw",
+      "decision": "adds group keys",
+      "reason": "every measured relation is paddable, so a key branch supplies every group of the joined rows"
+    },
+    {
+      "code": "SQN-4.8",
+      "step": "E4",
+      "subject": "relation:subquery:1",
+      "decision": "lookup",
+      "reason": "a correlated scalar subquery, whose row for each value of its correlation keys d.deptno is looked up for each row"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

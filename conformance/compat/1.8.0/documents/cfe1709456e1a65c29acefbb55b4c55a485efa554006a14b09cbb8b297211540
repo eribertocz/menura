@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","query":{"dimensions":["texts.text_id"],"filter":"REGEXP_LIKE(texts.name, 'a', 'i')","metrics":[{"alias":"text_count","metric":"text_count"}]},"time_zone":"UTC"}

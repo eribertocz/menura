@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT d.dname, COUNT(*) AS joined_rows, SUM(e.sal) AS raw_sal, AGG(d.dept_count) AS departments FROM sqj.dept AS d JOIN sqj.emp AS e ON d.deptno = e.deptno GROUP BY d.dname ORDER BY d.dname","time_zone":"UTC"}

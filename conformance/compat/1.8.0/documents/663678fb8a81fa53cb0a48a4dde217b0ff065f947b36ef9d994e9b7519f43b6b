@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"WITH staff AS (SELECT job, sum_sal AS payroll FROM sqj.emp) SELECT \"JOB\", AGG(staff.\"PAYROLL\") AS payroll FROM staff GROUP BY \"JOB\" ORDER BY \"JOB\"","time_zone":"UTC"}

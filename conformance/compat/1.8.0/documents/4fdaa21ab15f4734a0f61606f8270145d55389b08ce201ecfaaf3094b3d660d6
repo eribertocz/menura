@@ -1,0 +1,808 @@
+{
+  "contract": "menura.model_dependencies",
+  "contract_version": "1.2.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "model_hash": "7a6db26d64a5a8e069853a262724c6ca26730b8b0f0267d44d34fbf272a5f22c",
+  "datasets": [
+    {
+      "object": "dataset:ACCOUNTS",
+      "definition_hash": "95aae0a992aaf4065fdecd6c8795c92d3f18e83266686887e3efe1f892bebc70",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.accounts"
+      ]
+    },
+    {
+      "object": "dataset:BALANCES",
+      "definition_hash": "0ba5c7f5e4ea47f52fc82911a2b7606a1ed62f9c7806c1cff1941a3a71101d17",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.balances"
+      ]
+    },
+    {
+      "object": "dataset:CALENDAR",
+      "definition_hash": "00cad1229dd87a1e430c91aa7e4ffdff64d895de82930f614b19a9f516e71071",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.calendar"
+      ]
+    },
+    {
+      "object": "dataset:HOLDERS",
+      "definition_hash": "412f9da4a59cce87befb2e7667acf502e5e71a367b7474c67c4321adc12e4fe1",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.holders"
+      ]
+    },
+    {
+      "object": "dataset:LINES",
+      "definition_hash": "e217de6e3d25ae62de1510eac470fb2318439165aadbad943a701c8cb169babf",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.lines"
+      ]
+    },
+    {
+      "object": "dataset:ORDERS",
+      "definition_hash": "9f69b247aa274e5739088c0db7ca8ffccb2648ce99e3481d37974e2b62826962",
+      "usable": true,
+      "model_inputs": [],
+      "physical_inputs": [],
+      "security_policies": [],
+      "sources": [
+        "shop.orders"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "object": "relationship:BALANCES_ACCOUNTS",
+      "definition_hash": "4077275bdf6394483300c48ce45bda21e75ae39e27ffed64dc2bb8395f21a2c9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:BALANCES.ACCOUNT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:HOLDERS_ACCOUNTS",
+      "definition_hash": "53eefe4d18162eead839db26d18fc013e6b64fef0a2e463cc1c4bfdefe06fbd7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:HOLDERS",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:HOLDERS.ACCOUNT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:LINES_ORDERS",
+      "definition_hash": "983c1b3bf6eba25f23e7e7994aea708dd78a68484426c87dfbdc8bfe8b7fa7b1",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES",
+        "dataset:ORDERS",
+        "field:LINES.ORDER_ID",
+        "field:ORDERS.ORDER_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "order_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_ACCOUNTS",
+      "definition_hash": "b38d71a301205c6b283e7b204fcf09dbc41e9cc8e2c3b15adcf04f3d89e87df0",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:ORDERS",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:ORDERS.ACCOUNT_ID"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "relationship:ORDERS_CALENDAR",
+      "definition_hash": "9878a951cfe27f0200660a85ed80a6e5448e1337a8b56fdbdaaba6969b20038d",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DAY",
+        "field:ORDERS.ORDER_DATE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "fields": [
+    {
+      "object": "field:ACCOUNTS.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNTS.BRANCH",
+      "definition_hash": "eab921a09e716b04844cb9213c82abd8ee28939614a6fe9ce43d79e8bbb74fd4",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "branch"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNTS.CLOSED",
+      "definition_hash": "52bba03362c585f04929e6148a76e7d7f429a14ddca03549e39cec110be1a4d2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "closed"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNTS.OPENED",
+      "definition_hash": "ea2533fbb4b1221d5b6e9631a624b428ca4ef6d19fdf7c4f2586507921b423e6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "opened"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ACCOUNTS.REGION",
+      "definition_hash": "ca27c1acc07d85e626c2dabaac9149ba0ea8315a23d2d6bcaa33398744ad0672",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "region"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "definition_hash": "74d7d104efd61350c36aef4a2b58ff13b41680b90be8d300100f847e285987d6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "definition_hash": "7bdc4bc1bdf02f95900db815f45313bdfaa823f6e47a1797f7ab83e6fb7292ea",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CALENDAR.DAY",
+      "definition_hash": "84cde964917505ae6e2972a58e44f176523d492768d96747d90709ebf01f626a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:CALENDAR.HOLIDAY",
+      "definition_hash": "9bf053da5c3e646d2486c70cd1a5e524e48f1a577c6094504b4d082e3748512e",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "holiday"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:HOLDERS.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:HOLDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:HOLDERS.HOLDER",
+      "definition_hash": "dadb79c80e59878038fb76172335efadc556fbcf14670ffd255231f0728c1bd6",
+      "usable": true,
+      "model_inputs": [
+        "dataset:HOLDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.holders",
+          "column": "holder"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:LINES.LINE_ID",
+      "definition_hash": "16423967953563d99ee6783ae9e5192781628a462cee17844f28b2b53de05f74",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "line_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:LINES.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:LINES.QUANTITY",
+      "definition_hash": "cdc88512d7bb2ae7e3f72bdcde1bcc1110fbb32c794fb6b174168491579ceeff",
+      "usable": true,
+      "model_inputs": [
+        "dataset:LINES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.lines",
+          "column": "quantity"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ACCOUNT_ID",
+      "definition_hash": "e9e9c66f4c2846a3e45afd37c660d95eff005f7bc8a1c16648face3cda447477",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "account_id"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.AMOUNT",
+      "definition_hash": "f014a990913bb069b8a42dc3750154adc67ce3dd26bea137fa5a7ac6eee9cddd",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "definition_hash": "8666b8934d9af4715043f7410278ed6fe3b8971953cf87ab92132758220ab7c7",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "field:ORDERS.ORDER_ID",
+      "definition_hash": "e58a16f0bbd17721f9d0ab7bb02990903cf86f8f196e4c4bd1f60f0c7ddd0650",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "order_id"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "metrics": [
+    {
+      "object": "metric:BRANCH_PEAK",
+      "kind": "base",
+      "definition_hash": "e3807c0da84265dd9354946627698bc89cf6e72cba5477b8eed394051a7df54b",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.BRANCH",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "branch"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:CARRIED_BALANCE",
+      "kind": "base",
+      "definition_hash": "2003b11b2e8029114b36b74d62a3d6d265ae55f58cfe7dc53d4a5f1118738bbc",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:ACCOUNTS.CLOSED",
+        "field:ACCOUNTS.OPENED",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.PERIOD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "closed"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "opened"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:FIRST_BALANCE",
+      "kind": "base",
+      "definition_hash": "620fd44d2fcf8de9fe9fac66a8e49f0732a89da7825730ae7d890e2a20eb32bf",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:ACCOUNTS.CLOSED",
+        "field:ACCOUNTS.OPENED",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.PERIOD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "closed"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "opened"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:LAST_BALANCE",
+      "kind": "base",
+      "definition_hash": "9c3c1640437ae917fd850f8ecd4571b82a87e22654cf81434f1032edd7b84611",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:BALANCES",
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:ACCOUNTS.CLOSED",
+        "field:ACCOUNTS.OPENED",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.PERIOD"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "closed"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "opened"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES",
+      "kind": "base",
+      "definition_hash": "29b011be9cf2fc84099e62461767c14074630ee0e3d572f6e41fc12b769b70ce",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_PRIOR_MONTH",
+      "kind": "context",
+      "definition_hash": "5f83b3f992cde218499201c269197101a64cd9d932cd5037326567d2ff31fd99",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DAY",
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_RUNNING",
+      "kind": "context",
+      "definition_hash": "5e54f47970e0f46af2d8e6129bc86ad1ee758e4ddc01e6d21ae4380aa0628b2a",
+      "usable": true,
+      "model_inputs": [
+        "dataset:CALENDAR",
+        "dataset:ORDERS",
+        "field:CALENDAR.DAY",
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.calendar",
+          "column": "day"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION",
+      "kind": "context",
+      "definition_hash": "90eecb1678a3888455db51191118d195d28e87fbd807899489ef34294588cb28",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ACCOUNTS",
+        "dataset:ORDERS",
+        "field:ACCOUNTS.BRANCH",
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "branch"
+        },
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_ALL",
+      "kind": "context",
+      "definition_hash": "f899d1cf0d1a63ce5fabcf0604e986e52500c0fdb43b6229d238787d91e5b34f",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_TRAILING",
+      "kind": "context",
+      "definition_hash": "4ed183aeb06d7c95ed44acd6a2c4c4b82f747787b7941d9de29067b1b76300a9",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:SALES_YTD",
+      "kind": "context",
+      "definition_hash": "1365cd40c8ef85c63adc1d89b688b53c37d1f357f499e73ff9639bf80c0f2d06",
+      "usable": true,
+      "model_inputs": [
+        "dataset:ORDERS",
+        "field:ORDERS.AMOUNT",
+        "field:ORDERS.ORDER_DATE",
+        "metric:SALES"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.orders",
+          "column": "amount"
+        },
+        {
+          "source": "shop.orders",
+          "column": "order_date"
+        }
+      ],
+      "security_policies": []
+    },
+    {
+      "object": "metric:TOTAL_BALANCE",
+      "kind": "base",
+      "definition_hash": "692d37ba54968d17f92daacd6513fbbcf9f83d08b06e701ad73a9197e36b04a2",
+      "usable": true,
+      "model_inputs": [
+        "dataset:BALANCES",
+        "field:BALANCES.BALANCE"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        }
+      ],
+      "security_policies": []
+    }
+  ],
+  "policies": []
+}

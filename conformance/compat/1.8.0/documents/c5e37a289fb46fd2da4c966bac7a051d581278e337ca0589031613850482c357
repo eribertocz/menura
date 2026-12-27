@@ -1,0 +1,445 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "e82c4d7d97ca47f5cf5b17a0e230df66e7f1a0daeb475d6562ccd3cbfae4dc4a",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "key_uniqueness:C1_C2",
+      "kind": "key_uniqueness",
+      "target": "C1_C2",
+      "definition_hash": "9d5d8de0376eedf64871d6f7dea9a2a4dd1976c8fe32055412a3634d496c2a97",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c2_id\" AS \"C2_ID\"\n    FROM \"shop\".\"c2\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C2_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C2_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"C2_ID\" AS \"C2_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"C2_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"C2_ID\" AS \"C2_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"C2_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c2"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:C2_C3",
+      "kind": "key_uniqueness",
+      "target": "C2_C3",
+      "definition_hash": "402edb734aea1848e692c830bbd92a57ed7e174e8fd690211dce21d960cdf118",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c3_id\" AS \"C3_ID\"\n    FROM \"shop\".\"c3\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C3_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C3_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"C3_ID\" AS \"C3_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"C3_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"C3_ID\" AS \"C3_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"C3_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c3"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:C3_C1",
+      "kind": "key_uniqueness",
+      "target": "C3_C1",
+      "definition_hash": "e296e97891381e2314bc0f0ead66bc91cc3fe85090d3ddf6d7319cc2ddf29b0d",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C1_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"C1_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "kind": "key_uniqueness",
+      "target": "CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "definition_hash": "d7668b31923dd534a77284af3362427eb3cfcfc74c87bf42df163487991e8802",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k6_id\" AS \"K6_ID\"\n    FROM \"shop\".\"k6\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K6_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K6_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"K6_ID\" AS \"K6_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"K6_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"K6_ID\" AS \"K6_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"K6_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k6"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "kind": "key_uniqueness",
+      "target": "CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "definition_hash": "39b46a46d5580ae6578882d827525adce2041397790945a640463c1f404407a1",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k5_id\" AS \"K5_ID\"\n    FROM \"shop\".\"k5\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K5_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K5_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"K5_ID\" AS \"K5_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"K5_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"K5_ID\" AS \"K5_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"K5_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k5"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "kind": "key_uniqueness",
+      "target": "CHAIN_LINK_FROM_ONE_TO_TWO",
+      "definition_hash": "c0a781a320dafc8275344538aecf1d2aa053b78fe9771fa28e0a92a3db9b8676",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k2_id\" AS \"K2_ID\"\n    FROM \"shop\".\"k2\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K2_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K2_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"K2_ID\" AS \"K2_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"K2_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"K2_ID\" AS \"K2_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"K2_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k2"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "kind": "key_uniqueness",
+      "target": "CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "definition_hash": "00cdf009d3adf90f1a7d91a4c477ff5a86fbb2e7e02f54a4a2a1ea1d83db972b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k4_id\" AS \"K4_ID\"\n    FROM \"shop\".\"k4\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K4_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K4_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"K4_ID\" AS \"K4_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"K4_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"K4_ID\" AS \"K4_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"K4_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k4"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "kind": "key_uniqueness",
+      "target": "CHAIN_LINK_FROM_TWO_TO_THREE",
+      "definition_hash": "90d5d612a5527490e413963241599b508297ccb095483d1161630610c64689ff",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k3_id\" AS \"K3_ID\"\n    FROM \"shop\".\"k3\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K3_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K3_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"K3_ID\" AS \"K3_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"K3_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"K3_ID\" AS \"K3_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"K3_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k3"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "kind": "key_uniqueness",
+      "target": "CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "definition_hash": "7fbd42844943a3e365a28c2b3eef21b095601ae73afc9c69bd2c7fd23a873016",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k1_id\" AS \"K1_ID\"\n    FROM \"shop\".\"k1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K1_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"K1_ID\" AS \"K1_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"K1_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"K1_ID\" AS \"K1_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"K1_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k1"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:H1_C1",
+      "kind": "key_uniqueness",
+      "target": "H1_C1",
+      "definition_hash": "a9cb954c4e76893238f7f58e3ebbd35472b40afd585efcea8fea08295508f174",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C1_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"C1_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:H2_C1",
+      "kind": "key_uniqueness",
+      "target": "H2_C1",
+      "definition_hash": "e43c6cf7f78c17ea4a19a4952641e52451029f2dc95ca307b9895f1a71534fc5",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C1_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"C1_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:L1A_L2A",
+      "kind": "key_uniqueness",
+      "target": "L1A_L2A",
+      "definition_hash": "f80e175261ad6e577f19d2096cd7b5a9ba7bd3044b2236fd73dc7382db3d2269",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2a_id\" AS \"L2A_ID\"\n    FROM \"shop\".\"l2a\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2A_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2A_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"L2A_ID\" AS \"L2A_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"L2A_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"L2A_ID\" AS \"L2A_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"L2A_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l2a"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:L1A_L2B",
+      "kind": "key_uniqueness",
+      "target": "L1A_L2B",
+      "definition_hash": "f14e3d4910bc45098abcea39b029d6413dda7ecbd10be276b171a928e6731274",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2b_id\" AS \"L2B_ID\"\n    FROM \"shop\".\"l2b\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2B_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2B_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"L2B_ID\" AS \"L2B_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"L2B_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"L2B_ID\" AS \"L2B_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"L2B_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l2b"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:L1B_L2A",
+      "kind": "key_uniqueness",
+      "target": "L1B_L2A",
+      "definition_hash": "73d925b09f686aa2b920bd4b3ef5457a0d4a6f8fac7d92abe824bfad38c4e673",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2a_id\" AS \"L2A_ID\"\n    FROM \"shop\".\"l2a\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2A_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2A_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"L2A_ID\" AS \"L2A_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"L2A_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"L2A_ID\" AS \"L2A_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"L2A_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l2a"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:L1B_L2B",
+      "kind": "key_uniqueness",
+      "target": "L1B_L2B",
+      "definition_hash": "47b09dd62279e94556b778f2f465c0c07bcfbab3234f43e1316e02a2b9f2918e",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2b_id\" AS \"L2B_ID\"\n    FROM \"shop\".\"l2b\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2B_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2B_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"L2B_ID\" AS \"L2B_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"L2B_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"L2B_ID\" AS \"L2B_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"L2B_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l2b"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:L2A_LAST",
+      "kind": "key_uniqueness",
+      "target": "L2A_LAST",
+      "definition_hash": "aca96861e73213119bb22f9e6fc8217d3715a973b67d3e326fcfa397d3438ab4",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"last_id\" AS \"LAST_ID\"\n    FROM \"shop\".\"last\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"LAST_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"LAST_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"LAST_ID\" AS \"LAST_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"LAST_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"LAST_ID\" AS \"LAST_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"LAST_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.last"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:L2B_LAST",
+      "kind": "key_uniqueness",
+      "target": "L2B_LAST",
+      "definition_hash": "39f7f0947f4a84d0ee1462edbfedf8c5715ad6cc7500b32a1d86506375f615fd",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"last_id\" AS \"LAST_ID\"\n    FROM \"shop\".\"last\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"LAST_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"LAST_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"LAST_ID\" AS \"LAST_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"LAST_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"LAST_ID\" AS \"LAST_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"LAST_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.last"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:SALES_L1A",
+      "kind": "key_uniqueness",
+      "target": "SALES_L1A",
+      "definition_hash": "cd7d096bf41eafcf270196b1e60a65a7b720b71be01c0b5a8faea93e94d203d3",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l1a_id\" AS \"L1A_ID\"\n    FROM \"shop\".\"l1a\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L1A_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L1A_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"L1A_ID\" AS \"L1A_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"L1A_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"L1A_ID\" AS \"L1A_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"L1A_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1a"
+      ]
+    },
+    {
+      "check_id": "key_uniqueness:SALES_L1B",
+      "kind": "key_uniqueness",
+      "target": "SALES_L1B",
+      "definition_hash": "52f66a2e2893cd0151c51fdcdfd58ab7fd2267ed175d61d61d8554ef818b0b49",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l1b_id\" AS \"L1B_ID\"\n    FROM \"shop\".\"l1b\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L1B_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L1B_ID\" IS NOT NULL\n  ),\n  \"menura_3_aggregate\" AS (\n    SELECT\n      \"L1B_ID\" AS \"L1B_ID\",\n      CAST(COUNT(*) AS BIGINT) AS \"menura.row_count\"\n    FROM \"menura_2_filter\"\n    GROUP BY 1\n  ),\n  \"menura_4_filter\" AS (\n    SELECT\n      \"L1B_ID\",\n      \"menura.row_count\"\n    FROM \"menura_3_aggregate\"\n    WHERE \"menura.row_count\" > 1\n  ),\n  \"menura_5_project\" AS (\n    SELECT\n      \"L1B_ID\" AS \"L1B_ID\",\n      \"menura.row_count\" AS \"row_count\"\n    FROM \"menura_4_filter\"\n  )\nSELECT\n  \"L1B_ID\",\n  \"row_count\"\nFROM \"menura_5_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1b"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:C1_C2",
+      "kind": "orphan_keys",
+      "target": "C1_C2",
+      "definition_hash": "23a4e7937f470e885745aa96e7187a98401f1373d16ed375000518f2ab1c9353",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c2_id\" AS \"C2_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C2_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C2_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"c2_id\" AS \"C1_C2.C2_ID\"\n    FROM \"shop\".\"c2\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"C2_ID\",\n      \"C1_C2.C2_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"C2_ID\" = \"menura_3_scan\".\"C1_C2.C2_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"C2_ID\",\n      \"C1_C2.C2_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"C1_C2.C2_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"C2_ID\" AS \"C2_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"C2_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1",
+        "shop.c2"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:C2_C3",
+      "kind": "orphan_keys",
+      "target": "C2_C3",
+      "definition_hash": "0a00ef0359c618a54f919da113a7772808dfa703ba1813225f5d6803eb1a62f6",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c3_id\" AS \"C3_ID\"\n    FROM \"shop\".\"c2\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C3_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C3_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"c3_id\" AS \"C2_C3.C3_ID\"\n    FROM \"shop\".\"c3\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"C3_ID\",\n      \"C2_C3.C3_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"C3_ID\" = \"menura_3_scan\".\"C2_C3.C3_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"C3_ID\",\n      \"C2_C3.C3_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"C2_C3.C3_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"C3_ID\" AS \"C3_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"C3_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c2",
+        "shop.c3"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:C3_C1",
+      "kind": "orphan_keys",
+      "target": "C3_C1",
+      "definition_hash": "5e9e4bc4fae973d89e09b4c93691ac60193ac724abc2d6c060269f259fb7fa85",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"c3\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C1_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C3_C1.C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"C1_ID\",\n      \"C3_C1.C1_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"C1_ID\" = \"menura_3_scan\".\"C3_C1.C1_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"C3_C1.C1_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"C3_C1.C1_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"C1_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1",
+        "shop.c3"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "kind": "orphan_keys",
+      "target": "CHAIN_LINK_FROM_FIVE_TO_SIX",
+      "definition_hash": "32908501aa7bfbb8e4ab9ace154886b7e9514ed40cd2ef9847f508633fa20d2d",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k6_id\" AS \"K6_ID\"\n    FROM \"shop\".\"k5\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K6_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K6_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"k6_id\" AS \"CHAIN_LINK_FROM_FIVE_TO_SIX.K6_ID\"\n    FROM \"shop\".\"k6\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"K6_ID\",\n      \"CHAIN_LINK_FROM_FIVE_TO_SIX.K6_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"K6_ID\" = \"menura_3_scan\".\"CHAIN_LINK_FROM_FIVE_TO_SIX.K6_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"K6_ID\",\n      \"CHAIN_LINK_FROM_FIVE_TO_SIX.K6_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CHAIN_LINK_FROM_FIVE_TO_SIX.K6_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"K6_ID\" AS \"K6_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"K6_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k5",
+        "shop.k6"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "kind": "orphan_keys",
+      "target": "CHAIN_LINK_FROM_FOUR_TO_FIVE",
+      "definition_hash": "eaacd8c33681231b5f602d42062b195da674dfebb484898dee71d42784f0794b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k5_id\" AS \"K5_ID\"\n    FROM \"shop\".\"k4\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K5_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K5_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"k5_id\" AS \"CHAIN_LINK_FROM_FOUR_TO_FIVE.K5_ID\"\n    FROM \"shop\".\"k5\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"K5_ID\",\n      \"CHAIN_LINK_FROM_FOUR_TO_FIVE.K5_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"K5_ID\" = \"menura_3_scan\".\"CHAIN_LINK_FROM_FOUR_TO_FIVE.K5_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"K5_ID\",\n      \"CHAIN_LINK_FROM_FOUR_TO_FIVE.K5_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CHAIN_LINK_FROM_FOUR_TO_FIVE.K5_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"K5_ID\" AS \"K5_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"K5_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k4",
+        "shop.k5"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CHAIN_LINK_FROM_ONE_TO_TWO",
+      "kind": "orphan_keys",
+      "target": "CHAIN_LINK_FROM_ONE_TO_TWO",
+      "definition_hash": "d594a56df0f93b5c26b6637548d027cd0d5a107f1d90026a500600b0a16b266c",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k2_id\" AS \"K2_ID\"\n    FROM \"shop\".\"k1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K2_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K2_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"k2_id\" AS \"CHAIN_LINK_FROM_ONE_TO_TWO.K2_ID\"\n    FROM \"shop\".\"k2\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"K2_ID\",\n      \"CHAIN_LINK_FROM_ONE_TO_TWO.K2_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"K2_ID\" = \"menura_3_scan\".\"CHAIN_LINK_FROM_ONE_TO_TWO.K2_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"K2_ID\",\n      \"CHAIN_LINK_FROM_ONE_TO_TWO.K2_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CHAIN_LINK_FROM_ONE_TO_TWO.K2_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"K2_ID\" AS \"K2_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"K2_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k1",
+        "shop.k2"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "kind": "orphan_keys",
+      "target": "CHAIN_LINK_FROM_THREE_TO_FOUR",
+      "definition_hash": "d34ef645b789d8af3a596b2e73d22a15dd1b870e3f7afc714d4be821bd323ec2",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k4_id\" AS \"K4_ID\"\n    FROM \"shop\".\"k3\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K4_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K4_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"k4_id\" AS \"CHAIN_LINK_FROM_THREE_TO_FOUR.K4_ID\"\n    FROM \"shop\".\"k4\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"K4_ID\",\n      \"CHAIN_LINK_FROM_THREE_TO_FOUR.K4_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"K4_ID\" = \"menura_3_scan\".\"CHAIN_LINK_FROM_THREE_TO_FOUR.K4_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"K4_ID\",\n      \"CHAIN_LINK_FROM_THREE_TO_FOUR.K4_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CHAIN_LINK_FROM_THREE_TO_FOUR.K4_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"K4_ID\" AS \"K4_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"K4_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k3",
+        "shop.k4"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CHAIN_LINK_FROM_TWO_TO_THREE",
+      "kind": "orphan_keys",
+      "target": "CHAIN_LINK_FROM_TWO_TO_THREE",
+      "definition_hash": "87f97bc89c1ae05e136070950da51214a804c0e221db14af3721bad15f510703",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k3_id\" AS \"K3_ID\"\n    FROM \"shop\".\"k2\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K3_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K3_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"k3_id\" AS \"CHAIN_LINK_FROM_TWO_TO_THREE.K3_ID\"\n    FROM \"shop\".\"k3\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"K3_ID\",\n      \"CHAIN_LINK_FROM_TWO_TO_THREE.K3_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"K3_ID\" = \"menura_3_scan\".\"CHAIN_LINK_FROM_TWO_TO_THREE.K3_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"K3_ID\",\n      \"CHAIN_LINK_FROM_TWO_TO_THREE.K3_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CHAIN_LINK_FROM_TWO_TO_THREE.K3_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"K3_ID\" AS \"K3_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"K3_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k2",
+        "shop.k3"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "kind": "orphan_keys",
+      "target": "CHAIN_LINK_FROM_ZERO_TO_ONE",
+      "definition_hash": "4eeea77b5e39b528e3e4c27de0cfb064899c23987ac37c68a8c1154599f88259",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"k1_id\" AS \"K1_ID\"\n    FROM \"shop\".\"k0\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"K1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"K1_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"k1_id\" AS \"CHAIN_LINK_FROM_ZERO_TO_ONE.K1_ID\"\n    FROM \"shop\".\"k1\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"K1_ID\",\n      \"CHAIN_LINK_FROM_ZERO_TO_ONE.K1_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"K1_ID\" = \"menura_3_scan\".\"CHAIN_LINK_FROM_ZERO_TO_ONE.K1_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"K1_ID\",\n      \"CHAIN_LINK_FROM_ZERO_TO_ONE.K1_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"CHAIN_LINK_FROM_ZERO_TO_ONE.K1_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"K1_ID\" AS \"K1_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"K1_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.k0",
+        "shop.k1"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:H1_C1",
+      "kind": "orphan_keys",
+      "target": "H1_C1",
+      "definition_hash": "fad0f0f195e59fd93208515249c417e2e2be831a3c7f2a1e6f26dc578f55809f",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"h1\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C1_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"H1_C1.C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"C1_ID\",\n      \"H1_C1.C1_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"C1_ID\" = \"menura_3_scan\".\"H1_C1.C1_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"H1_C1.C1_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"H1_C1.C1_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"C1_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1",
+        "shop.h1"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:H2_C1",
+      "kind": "orphan_keys",
+      "target": "H2_C1",
+      "definition_hash": "3638f708e471800a73b047344043e363943aebc208501038f60b40a192c06c1b",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"C1_ID\"\n    FROM \"shop\".\"h2\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"C1_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"C1_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"c1_id\" AS \"H2_C1.C1_ID\"\n    FROM \"shop\".\"c1\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"C1_ID\",\n      \"H2_C1.C1_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"C1_ID\" = \"menura_3_scan\".\"H2_C1.C1_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"C1_ID\",\n      \"H2_C1.C1_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"H2_C1.C1_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"C1_ID\" AS \"C1_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"C1_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.c1",
+        "shop.h2"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:L1A_L2A",
+      "kind": "orphan_keys",
+      "target": "L1A_L2A",
+      "definition_hash": "3f3c705609c11fd3b7d643bc57affcbaaf6a202ba1a516e4796eb210a0883ccb",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2a_id\" AS \"L2A_ID\"\n    FROM \"shop\".\"l1a\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2A_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2A_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"l2a_id\" AS \"L1A_L2A.L2A_ID\"\n    FROM \"shop\".\"l2a\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"L2A_ID\",\n      \"L1A_L2A.L2A_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"L2A_ID\" = \"menura_3_scan\".\"L1A_L2A.L2A_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"L2A_ID\",\n      \"L1A_L2A.L2A_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"L1A_L2A.L2A_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"L2A_ID\" AS \"L2A_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"L2A_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1a",
+        "shop.l2a"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:L1A_L2B",
+      "kind": "orphan_keys",
+      "target": "L1A_L2B",
+      "definition_hash": "5fcd3118c8820a7a4cb941be64859a65b33f2c3baa8953e7539448f8125a3852",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2b_id\" AS \"L2B_ID\"\n    FROM \"shop\".\"l1a\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2B_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2B_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"l2b_id\" AS \"L1A_L2B.L2B_ID\"\n    FROM \"shop\".\"l2b\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"L2B_ID\",\n      \"L1A_L2B.L2B_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"L2B_ID\" = \"menura_3_scan\".\"L1A_L2B.L2B_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"L2B_ID\",\n      \"L1A_L2B.L2B_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"L1A_L2B.L2B_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"L2B_ID\" AS \"L2B_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"L2B_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1a",
+        "shop.l2b"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:L1B_L2A",
+      "kind": "orphan_keys",
+      "target": "L1B_L2A",
+      "definition_hash": "6e3d20ea31ecf04d062a561cf0d4edc6a44ebf5a5ebfd9bd4734141e482fb826",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2a_id\" AS \"L2A_ID\"\n    FROM \"shop\".\"l1b\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2A_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2A_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"l2a_id\" AS \"L1B_L2A.L2A_ID\"\n    FROM \"shop\".\"l2a\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"L2A_ID\",\n      \"L1B_L2A.L2A_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"L2A_ID\" = \"menura_3_scan\".\"L1B_L2A.L2A_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"L2A_ID\",\n      \"L1B_L2A.L2A_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"L1B_L2A.L2A_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"L2A_ID\" AS \"L2A_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"L2A_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1b",
+        "shop.l2a"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:L1B_L2B",
+      "kind": "orphan_keys",
+      "target": "L1B_L2B",
+      "definition_hash": "a55aed2255cb33bd2a62491a69cd5bfb54ce247603174fb5b37b6a5dba506811",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l2b_id\" AS \"L2B_ID\"\n    FROM \"shop\".\"l1b\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L2B_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L2B_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"l2b_id\" AS \"L1B_L2B.L2B_ID\"\n    FROM \"shop\".\"l2b\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"L2B_ID\",\n      \"L1B_L2B.L2B_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"L2B_ID\" = \"menura_3_scan\".\"L1B_L2B.L2B_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"L2B_ID\",\n      \"L1B_L2B.L2B_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"L1B_L2B.L2B_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"L2B_ID\" AS \"L2B_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"L2B_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1b",
+        "shop.l2b"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:L2A_LAST",
+      "kind": "orphan_keys",
+      "target": "L2A_LAST",
+      "definition_hash": "418a2ab65140807b09066550a0804143be74b9e0b61869f23f159fccef53f888",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"last_id\" AS \"LAST_ID\"\n    FROM \"shop\".\"l2a\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"LAST_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"LAST_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"last_id\" AS \"L2A_LAST.LAST_ID\"\n    FROM \"shop\".\"last\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"LAST_ID\",\n      \"L2A_LAST.LAST_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"LAST_ID\" = \"menura_3_scan\".\"L2A_LAST.LAST_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"LAST_ID\",\n      \"L2A_LAST.LAST_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"L2A_LAST.LAST_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"LAST_ID\" AS \"LAST_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"LAST_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l2a",
+        "shop.last"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:L2B_LAST",
+      "kind": "orphan_keys",
+      "target": "L2B_LAST",
+      "definition_hash": "5cdc0270642a23fd11322bdc9d9cdcc940517e9cfad9e840410999daded3d79e",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"last_id\" AS \"LAST_ID\"\n    FROM \"shop\".\"l2b\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"LAST_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"LAST_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"last_id\" AS \"L2B_LAST.LAST_ID\"\n    FROM \"shop\".\"last\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"LAST_ID\",\n      \"L2B_LAST.LAST_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"LAST_ID\" = \"menura_3_scan\".\"L2B_LAST.LAST_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"LAST_ID\",\n      \"L2B_LAST.LAST_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"L2B_LAST.LAST_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"LAST_ID\" AS \"LAST_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"LAST_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l2b",
+        "shop.last"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:SALES_L1A",
+      "kind": "orphan_keys",
+      "target": "SALES_L1A",
+      "definition_hash": "1d4e581e578f158b8746bee4cdc2c36db185c00549e1ad6c42080c2ad20e4489",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l1a_id\" AS \"L1A_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L1A_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L1A_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"l1a_id\" AS \"SALES_L1A.L1A_ID\"\n    FROM \"shop\".\"l1a\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"L1A_ID\",\n      \"SALES_L1A.L1A_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"L1A_ID\" = \"menura_3_scan\".\"SALES_L1A.L1A_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"L1A_ID\",\n      \"SALES_L1A.L1A_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"SALES_L1A.L1A_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"L1A_ID\" AS \"L1A_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"L1A_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1a",
+        "shop.sales"
+      ]
+    },
+    {
+      "check_id": "orphan_keys:SALES_L1B",
+      "kind": "orphan_keys",
+      "target": "SALES_L1B",
+      "definition_hash": "c9328f541de207f0173dea6e14f270f7190bae2f388225e67b174b8aae882137",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"l1b_id\" AS \"L1B_ID\"\n    FROM \"shop\".\"sales\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"L1B_ID\"\n    FROM \"menura_1_scan\"\n    WHERE \"L1B_ID\" IS NOT NULL\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"l1b_id\" AS \"SALES_L1B.L1B_ID\"\n    FROM \"shop\".\"l1b\"\n  ),\n  \"menura_4_join\" AS (\n    SELECT\n      \"L1B_ID\",\n      \"SALES_L1B.L1B_ID\"\n    FROM \"menura_2_filter\"\n    LEFT JOIN \"menura_3_scan\" ON \"menura_2_filter\".\"L1B_ID\" = \"menura_3_scan\".\"SALES_L1B.L1B_ID\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"L1B_ID\",\n      \"SALES_L1B.L1B_ID\"\n    FROM \"menura_4_join\"\n    WHERE \"SALES_L1B.L1B_ID\" IS NULL\n  ),\n  \"menura_6_project\" AS (\n    SELECT\n      \"L1B_ID\" AS \"L1B_ID\"\n    FROM \"menura_5_filter\"\n  )\nSELECT\n  \"L1B_ID\"\nFROM \"menura_6_project\"",
+      "parameters": [],
+      "sources": [
+        "shop.l1b",
+        "shop.sales"
+      ]
+    }
+  ]
+}

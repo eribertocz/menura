@@ -1,0 +1,17 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0B-05",
+      "message": "the value is not one of the allowed values",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets/0/source/kind",
+        "line": 9,
+        "column": 20
+      }
+    }
+  ],
+  "warnings": []
+}

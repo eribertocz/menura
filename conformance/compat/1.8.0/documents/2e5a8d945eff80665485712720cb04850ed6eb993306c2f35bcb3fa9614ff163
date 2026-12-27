@@ -1,0 +1,87 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0B-02",
+      "message": "the required member `semantic_model` is missing",
+      "location": {
+        "document": "model",
+        "pointer": "",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "code": "E0B-01",
+      "message": "the value must be \"0.1.1\"",
+      "location": {
+        "document": "model",
+        "pointer": "/version",
+        "line": 1,
+        "column": 10
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `name` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/name",
+        "line": 2,
+        "column": 7
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `description` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/description",
+        "line": 3,
+        "column": 14
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `nonportable_extensions` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/nonportable_extensions",
+        "line": 5,
+        "column": 3
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `datasets` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/datasets",
+        "line": 8,
+        "column": 3
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `relationships` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships",
+        "line": 38,
+        "column": 3
+      }
+    },
+    {
+      "code": "E0B-04",
+      "message": "the member `metrics` is not allowed",
+      "location": {
+        "document": "model",
+        "pointer": "/metrics",
+        "line": 44,
+        "column": 3
+      }
+    }
+  ],
+  "warnings": []
+}

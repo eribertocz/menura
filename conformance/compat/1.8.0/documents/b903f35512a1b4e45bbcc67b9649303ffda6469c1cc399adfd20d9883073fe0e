@@ -1,0 +1,242 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "b082ef42aadecaf3484c3736615e2a1f4758599a78de8462815e6f4e3a66cc38",
+  "new_model_hash": "7a6db26d64a5a8e069853a262724c6ca26730b8b0f0267d44d34fbf272a5f22c",
+  "changes": [
+    {
+      "object": "dataset:ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:BALANCES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CALENDAR",
+      "change": "added"
+    },
+    {
+      "object": "dataset:CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "dataset:HOLDERS",
+      "change": "added"
+    },
+    {
+      "object": "dataset:LINES",
+      "change": "added"
+    },
+    {
+      "object": "dataset:ORDERS",
+      "change": "changed"
+    },
+    {
+      "object": "dataset:RETURNS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:BALANCES_ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:HOLDERS_ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:LINES_ORDERS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_ACCOUNTS",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CALENDAR",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "relationship:RETURNS_CUSTOMERS",
+      "change": "removed"
+    },
+    {
+      "object": "field:ACCOUNTS.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ACCOUNTS.BRANCH",
+      "change": "added"
+    },
+    {
+      "object": "field:ACCOUNTS.CLOSED",
+      "change": "added"
+    },
+    {
+      "object": "field:ACCOUNTS.OPENED",
+      "change": "added"
+    },
+    {
+      "object": "field:ACCOUNTS.REGION",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "field:BALANCES.PERIOD",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.DAY",
+      "change": "added"
+    },
+    {
+      "object": "field:CALENDAR.HOLIDAY",
+      "change": "added"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:HOLDERS.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:HOLDERS.HOLDER",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.LINE_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.ORDER_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:LINES.QUANTITY",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.ACCOUNT_ID",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:ORDERS.ORDER_DATE",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.STATUS",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.CUSTOMER_ID",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.REFUND",
+      "change": "removed"
+    },
+    {
+      "object": "field:RETURNS.RETURN_ID",
+      "change": "removed"
+    },
+    {
+      "object": "metric:BRANCH_PEAK",
+      "change": "added"
+    },
+    {
+      "object": "metric:CARRIED_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:FIRST_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:LAST_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "metric:NET_SALES",
+      "change": "removed"
+    },
+    {
+      "object": "metric:NET_SALES_SHARE_OF_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT",
+      "change": "removed"
+    },
+    {
+      "object": "metric:ORDER_COUNT_SHARE_OF_ALL",
+      "change": "removed"
+    },
+    {
+      "object": "metric:REFUNDS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_PRIOR_MONTH",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_RUNNING",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION",
+      "change": "changed"
+    },
+    {
+      "object": "metric:SALES_SHARE_IN_REGION_TOO",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_SHARE_OF_REGIONS",
+      "change": "removed"
+    },
+    {
+      "object": "metric:SALES_TRAILING",
+      "change": "added"
+    },
+    {
+      "object": "metric:SALES_YTD",
+      "change": "added"
+    },
+    {
+      "object": "metric:TOTAL_BALANCE",
+      "change": "added"
+    },
+    {
+      "object": "policy:ORDERS.NOT_VOID",
+      "change": "removed"
+    }
+  ]
+}

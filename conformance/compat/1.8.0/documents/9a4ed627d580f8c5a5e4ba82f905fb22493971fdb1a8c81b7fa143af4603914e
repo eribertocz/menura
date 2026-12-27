@@ -1,0 +1,26 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E_NAME_NOT_FOUND",
+      "message": "`daily_amount` does not name a field or metric of the model; check the name and how it is written",
+      "location": {
+        "document": "query",
+        "pointer": "/query/metrics/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0D-01",
+      "message": "the metric refers to `orders_daily`.`total_amount`, not a field of a dataset of the model",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/metrics/2/expression",
+        "line": 45,
+        "column": 21
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0F-09",
+      "message": "`texts.unclosed_group` cannot be used: the model marks it unusable (E0F-09); see the load warnings of the model",
+      "location": {
+        "document": "query",
+        "pointer": "/query/dimensions/0"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0F-01",
+      "message": "the expression `REGEXP_LIKE(name, 'a', 'i')` cannot be used (E0F-02): E0F-02 at bytes 0..27: REGEXP_LIKE does not take 3 arguments; the element is unusable until its expression is fixed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/2/expression",
+        "line": 18,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the pattern of REGEXP_LIKE must be a text literal",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/3/expression",
+        "line": 20,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the pattern of REGEXP_LIKE must be a text literal",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/4/expression",
+        "line": 22,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the text argument of REGEXP_LIKE must be text, not 32-bit signed integer",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/5/expression",
+        "line": 24,
+        "column": 25
+      }
+    },
+    {
+      "code": "W0F-01",
+      "message": "the pattern of REGEXP_LIKE is not accepted: the pattern has a `(` that is never closed",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/0/fields/6/expression",
+        "line": 26,
+        "column": 25
+      }
+    }
+  ]
+}

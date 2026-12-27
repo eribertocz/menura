@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.2.0","sql":"SELECT s.product, AGG(s.revenue) AS revenue FROM rnk_plan.sales AS s GROUP BY 1 ORDER BY RANK() OVER (ORDER BY AGG(s.revenue) DESC)","time_zone":"UTC"}

@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT CASE WHEN s.channel = 'web' THEN 'online' ELSE 'offline' END AS kind, AGG(s.total_amount) AS amount FROM slice.sales AS s WHERE s.quantity > 0 GROUP BY 1 ORDER BY kind","time_zone":"UTC"}

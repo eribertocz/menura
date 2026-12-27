@@ -1,0 +1,58 @@
+{
+  "contract": "menura.model_diff",
+  "contract_version": "1.1.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "old_model_hash": "82852645f2880edbe8dad3e58029b15522e2f7954ddfbea88d4ccabc97ba7406",
+  "new_model_hash": "8a2972959f65f4637bcd84f93ce0d5d07e905b2483e700974a1f84583fa86f26",
+  "changes": [
+    {
+      "object": "dataset:STORES",
+      "change": "added"
+    },
+    {
+      "object": "relationship:ORDERS_CUSTOMERS",
+      "change": "changed"
+    },
+    {
+      "object": "field:CUSTOMERS.CUSTOMER_ID",
+      "change": "changed"
+    },
+    {
+      "object": "field:CUSTOMERS.REGION",
+      "change": "changed"
+    },
+    {
+      "object": "field:CUSTOMERS.TIER",
+      "change": "added"
+    },
+    {
+      "object": "field:ORDERS.REGION",
+      "change": "removed"
+    },
+    {
+      "object": "field:STORES.CITY",
+      "change": "added"
+    },
+    {
+      "object": "field:STORES.STORE_ID",
+      "change": "added"
+    },
+    {
+      "object": "metric:STORE_COUNT",
+      "change": "added"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_REGION",
+      "change": "changed"
+    },
+    {
+      "object": "policy:CUSTOMERS.CUSTOMER_TIER",
+      "change": "added"
+    }
+  ]
+}

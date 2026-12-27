@@ -1,0 +1,15 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E_NAME_COLLISION",
+      "message": "output name `product` is already the name of an earlier column, ignoring case; give one of them another alias",
+      "location": {
+        "document": "query",
+        "pointer": "/query/nonportable_extensions/0/data/rankings/0/output"
+      }
+    }
+  ],
+  "warnings": []
+}

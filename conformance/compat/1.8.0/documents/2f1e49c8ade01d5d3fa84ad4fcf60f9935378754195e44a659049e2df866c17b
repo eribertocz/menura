@@ -1,0 +1,27 @@
+{
+  "contract": "menura.compile_error",
+  "contract_version": "1.3.0",
+  "errors": [
+    {
+      "code": "E0C-80",
+      "message": "the id \"DUP\" is already declared by `dataset:CUSTOMERS` as \"dup\"; ids are unique in the model, whatever their case",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/1/fields/0/custom_extensions/0/data",
+        "line": 39,
+        "column": 23
+      }
+    },
+    {
+      "code": "E0C-80",
+      "message": "the id \"dup\" is already declared by `dataset:CUSTOMERS` as \"dup\"; ids are unique in the model, whatever their case",
+      "location": {
+        "document": "model",
+        "pointer": "/semantic_model/0/datasets/2/custom_extensions/0/data",
+        "line": 78,
+        "column": 19
+      }
+    }
+  ],
+  "warnings": []
+}

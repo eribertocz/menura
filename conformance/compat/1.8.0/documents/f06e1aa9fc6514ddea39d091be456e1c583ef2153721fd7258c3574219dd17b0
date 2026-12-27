@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"WITH a AS (SELECT deptno, sum_sal FROM sqj.emp), b AS (SELECT deptno, sum_sal FROM sqj.emp) SELECT deptno, AGG(sum_sal) AS total FROM (SELECT deptno, sum_sal FROM a UNION SELECT deptno, sum_sal FROM b) AS u GROUP BY deptno","time_zone":"UTC"}

@@ -1,0 +1,116 @@
+{
+  "contract": "menura.compiled_plan",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj",
+  "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"emp\"\n  ),\n  \"menura_2_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_1_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_3_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_4_scan\" AS (\n    SELECT\n      \"deptno\" AS \"DEPTNO\"\n    FROM \"hr\".\"dept\"\n  ),\n  \"menura_5_filter\" AS (\n    SELECT\n      \"DEPTNO\"\n    FROM \"menura_4_scan\"\n    WHERE TRUE AND TRUE\n  ),\n  \"menura_6_related\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_3_scan\"\n    GROUP BY 1\n  ),\n  \"menura_7_visible\" AS (\n    SELECT\n      \"DEPTNO\" AS \"menura.key_1\",\n      COUNT(*) AS \"menura.rows\"\n    FROM \"menura_5_filter\"\n    GROUP BY 1\n  ),\n  \"menura_8_semijoin\" AS (\n    SELECT\n      \"menura_row\".*\n    FROM \"menura_2_filter\" AS \"menura_row\"\n    JOIN \"menura_6_related\" AS \"menura_related\" ON \"menura_row\".\"DEPTNO\" = \"menura_related\".\"menura.key_1\"\n    LEFT JOIN \"menura_7_visible\" AS \"menura_visible\" ON \"menura_row\".\"DEPTNO\" = \"menura_visible\".\"menura.key_1\"\n    WHERE \"menura_related\".\"menura.rows\" = \"menura_visible\".\"menura.rows\"\n  ),\n  \"menura_9_project\" AS (\n    SELECT\n      \"DEPTNO\" AS \"dimension_1\"\n    FROM \"menura_8_semijoin\"\n  ),\n  \"menura_10_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"menura.key_1\"\n    FROM \"menura_9_project\"\n  ),\n  \"menura_11_project\" AS (\n    SELECT\n      \"menura.key_1\" AS \"MENURA.KEY_1\"\n    FROM \"menura_10_project\"\n  ),\n  \"menura_12_aggregate\" AS (\n    SELECT\n      \"MENURA.KEY_1\" AS \"dimension_1\",\n      CAST(COUNT(*) AS BIGINT) AS \"metric_1_component_1\",\n      CAST(COUNT(*) AS BIGINT) AS \"metric_2_component_1\"\n    FROM \"menura_11_project\"\n    GROUP BY 1\n  ),\n  \"menura_13_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"dimension_1\",\n      \"metric_1_component_1\" AS \"metric_1_component_1\",\n      \"metric_2_component_1\" AS \"metric_2_component_1\",\n      \"metric_2_component_1\" AS \"metric_2\"\n    FROM \"menura_12_aggregate\"\n  ),\n  \"menura_14_project\" AS (\n    SELECT\n      \"dimension_1\" AS \"deptno\",\n      \"metric_1_component_1\" AS \"staff\",\n      \"metric_2\" AS \"menura.having_3\"\n    FROM \"menura_13_project\"\n  ),\n  \"menura_15_filter\" AS (\n    SELECT\n      \"deptno\",\n      \"staff\",\n      \"menura.having_3\"\n    FROM \"menura_14_project\"\n    WHERE \"menura.having_3\" > CAST($1 AS BIGINT)\n  ),\n  \"menura_16_sort\" AS (\n    SELECT\n      \"deptno\",\n      \"staff\",\n      \"menura.having_3\"\n    FROM \"menura_15_filter\"\n    ORDER BY \"deptno\" ASC NULLS LAST\n  )\nSELECT\n  \"deptno\",\n  \"staff\"\nFROM \"menura_16_sort\"\nORDER BY \"deptno\" ASC NULLS LAST",
+  "parameters": [
+    {
+      "position": 1,
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "value": 3
+    }
+  ],
+  "result_schema": [
+    {
+      "name": "deptno",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 32,
+        "signed": true
+      },
+      "physical_type": "INTEGER",
+      "nullable": false
+    },
+    {
+      "name": "staff",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 64,
+        "signed": true
+      },
+      "physical_type": "BIGINT",
+      "nullable": false
+    }
+  ],
+  "cache_key": {
+    "key": "88cd4620831e13e0b2ed745784458e96b5a855c317d297bbcf6472499d4a77f3",
+    "plan_hash": "70eadffd6d7abdc28473506ea97b1730f3dfa8d7eafae1e7a284f23d9c0223f1",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "deptno",
+      "model_inputs": [
+        "field:EMP.DEPTNO"
+      ],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "staff",
+      "model_inputs": [],
+      "physical_inputs": [
+        {
+          "source": "hr.dept",
+          "column": "deptno"
+        },
+        {
+          "source": "hr.emp",
+          "column": "deptno"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "W0E-03",
+      "message": "relationship `emp_to_manager` relates `emp` to itself; it is never used in a path",
+      "location": {
+        "document": "model",
+        "pointer": "/relationships/1",
+        "line": 134,
+        "column": 5
+      }
+    }
+  ]
+}

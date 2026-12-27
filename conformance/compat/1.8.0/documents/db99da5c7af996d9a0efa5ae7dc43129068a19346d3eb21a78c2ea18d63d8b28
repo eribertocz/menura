@@ -1,0 +1,198 @@
+{
+  "contract": "menura.explanation",
+  "contract_version": "1.6.0",
+  "producer": {
+    "compiler_version": "1.8.0",
+    "ossie_normative": "0.1.1",
+    "ossie_tracked_commit": "f756246ede24a68e780c164a0bbe7af6b4b8633c",
+    "tzdata_version": "2026f"
+  },
+  "dialect": "duckdb",
+  "data_source": "conformance:sqj-special",
+  "sql": "",
+  "parameters": [],
+  "result_schema": [
+    {
+      "name": "region",
+      "role": "dimension",
+      "logical_type": {
+        "kind": "text"
+      },
+      "physical_type": "VARCHAR",
+      "nullable": false
+    },
+    {
+      "name": "last",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    },
+    {
+      "name": "total",
+      "role": "metric",
+      "logical_type": {
+        "kind": "integer",
+        "bits": 128,
+        "signed": true
+      },
+      "physical_type": "HUGEINT",
+      "nullable": true
+    }
+  ],
+  "cache_key": {
+    "key": "ae4cd36d19e5a195677dc51edf58134fa3e3ae95ee7dd6c31b6dacc17f8572ab",
+    "plan_hash": "b4b0a699a882515d422eb9e8aa03ad95298c4218946a43a6d09e25d4c98b47f7",
+    "security_fingerprint": "30d13aa6c87ba32c75378137b7255651b50380b708ed9ce366602a029f97d286",
+    "data_versions": null
+  },
+  "limits": {
+    "timeout_ms": 30000,
+    "max_rows": null
+  },
+  "lineage": [
+    {
+      "output": "region",
+      "model_inputs": [
+        "field:ACCOUNTS.REGION",
+        "relationship:BALANCES_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "region"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "last",
+      "model_inputs": [
+        "field:ACCOUNTS.ACCOUNT_ID",
+        "field:ACCOUNTS.CLOSED",
+        "field:ACCOUNTS.OPENED",
+        "field:BALANCES.ACCOUNT_ID",
+        "field:BALANCES.BALANCE",
+        "field:BALANCES.PERIOD",
+        "metric:LAST_BALANCE",
+        "relationship:BALANCES_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "closed"
+        },
+        {
+          "source": "shop.accounts",
+          "column": "opened"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.balances",
+          "column": "period"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    },
+    {
+      "output": "total",
+      "model_inputs": [
+        "field:BALANCES.BALANCE",
+        "metric:TOTAL_BALANCE",
+        "relationship:BALANCES_ACCOUNTS"
+      ],
+      "physical_inputs": [
+        {
+          "source": "shop.accounts",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "account_id"
+        },
+        {
+          "source": "shop.balances",
+          "column": "balance"
+        },
+        {
+          "source": "shop.holders",
+          "column": "account_id"
+        }
+      ],
+      "summary": null,
+      "security_policies": []
+    }
+  ],
+  "filter_terms": [],
+  "explanation": [
+    {
+      "code": "DEV-4",
+      "step": "E0",
+      "subject": "load_option:grant_authenticated_to_all",
+      "decision": "datasets without access are inaccessible",
+      "reason": "grant_authenticated_to_all is false"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:h",
+      "decision": "inner join",
+      "reason": "it follows no relationship, and pads no relation"
+    },
+    {
+      "code": "SQJ-4.2",
+      "step": "E3",
+      "subject": "relation:a",
+      "decision": "inner join",
+      "reason": "it follows BALANCES_ACCOUNTS toward the one side, forward, and pads no relation"
+    },
+    {
+      "code": "E4-4.0e",
+      "step": "E4",
+      "subject": "relation:b",
+      "decision": "deduplication by (group, row identity)",
+      "reason": "the query joins other relations and evaluates metrics through this one, so each of its rows counts once in each group it matches, and a padded row, which derives from none, counts in none"
+    },
+    {
+      "code": "E5-3.2",
+      "step": "E5",
+      "subject": "relation:b",
+      "decision": "rejected",
+      "reason": "condition not met: the join of h follows a relationship with passing `key_uniqueness` evidence (CAT-7.3) such that the rows of b are never repeated (SQJ-7.2)"
+    }
+  ],
+  "warnings": []
+}

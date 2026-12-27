@@ -1,0 +1,125 @@
+version: "0.1.1"
+semantic_model:
+  - name: sqj_summary_context
+    description: 'The model of sqj-summary with a share_of_total context metric on revenue: a branch of the query reads the summary, while no branch of the context query is considered for it (SQJ-7.10)'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["analyst", "regional", "clerk"], "attributes": []}}'
+    datasets:
+      - name: orders
+        source: shop.orders
+        primary_key: [order_id]
+        fields:
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: store_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: store_id}]}
+          - name: parent_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: parent_id}]}
+          - name: status
+            expression: {dialects: [{dialect: ANSI_SQL, expression: status}]}
+          - name: ordered_on
+            expression: {dialects: [{dialect: ANSI_SQL, expression: ordered_on}]}
+            dimension: {is_time: true}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: amount}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst", "regional", "clerk"]}, "row_access": [{"name": "not_cancelled", "condition": "status <> ''CANCELLED''", "roles": ["clerk"], "exempt_roles": ["analyst", "regional"]}]}'
+      - name: customers
+        source: shop.customers
+        primary_key: [id]
+        fields:
+          - name: id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: id}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: region}]}
+          - name: credit_limit
+            expression: {dialects: [{dialect: ANSI_SQL, expression: credit_limit}]}
+          - name: active
+            expression: {dialects: [{dialect: ANSI_SQL, expression: active}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst", "regional", "clerk"]}, "row_access": [{"name": "not_south", "condition": "region <> ''SOUTH''", "roles": ["regional", "clerk"], "exempt_roles": ["analyst"]}]}'
+      - name: stores
+        source: shop.stores
+        primary_key: [id]
+        fields:
+          - name: id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: id}]}
+          - name: city
+            expression: {dialects: [{dialect: ANSI_SQL, expression: city}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst", "regional", "clerk"]}}'
+      - name: shipments
+        source: shop.shipments
+        primary_key: [order_id]
+        fields:
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
+          - name: weight
+            expression: {dialects: [{dialect: ANSI_SQL, expression: weight}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst", "regional", "clerk"]}}'
+      - name: orders_by_customer_day
+        source: shop.orders_by_customer_day
+        primary_key: [order_id, customer_id, parent_id, status, ordered_day]
+        fields:
+          - name: order_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: order_id}]}
+          - name: customer_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: customer_id}]}
+          - name: parent_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: parent_id}]}
+          - name: status
+            expression: {dialects: [{dialect: ANSI_SQL, expression: status}]}
+          - name: ordered_day
+            expression: {dialects: [{dialect: ANSI_SQL, expression: ordered_day}]}
+            dimension: {is_time: true}
+          - name: revenue_sum
+            expression: {dialects: [{dialect: ANSI_SQL, expression: revenue_sum}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "internal"}, "aggregate": {"of": "orders", "dimensions": [{"field": "order_id", "base": "order_id"}, {"field": "customer_id", "base": "customer_id"}, {"field": "parent_id", "base": "parent_id"}, {"field": "status", "base": "status"}, {"field": "ordered_day", "base": "ordered_on", "grain": "day"}], "measures": [{"field": "revenue_sum", "base_aggregate": "SUM(orders.amount)"}], "coverage_field": "ordered_day"}}'
+    relationships:
+      - name: order_customer
+        from: orders
+        to: customers
+        from_columns: [customer_id]
+        to_columns: [id]
+      - name: order_store
+        from: orders
+        to: stores
+        from_columns: [store_id]
+        to_columns: [id]
+      - name: order_parent
+        from: orders
+        to: orders
+        from_columns: [parent_id]
+        to_columns: [order_id]
+      - name: order_shipment
+        from: orders
+        to: shipments
+        from_columns: [order_id]
+        to_columns: [order_id]
+      - name: shipment_order
+        from: shipments
+        to: orders
+        from_columns: [order_id]
+        to_columns: [order_id]
+    metrics:
+      - name: revenue
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(orders.amount)'}]}
+      - name: revenue_share
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'AGG(revenue)'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "context": {"base": "revenue", "modifier": {"type": "share_of_total", "remove": "all"}}}'
+      - name: credit
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(customers.credit_limit)'}]}
+      - name: shipped_weight
+        expression: {dialects: [{dialect: ANSI_SQL, expression: 'SUM(shipments.weight)'}]}

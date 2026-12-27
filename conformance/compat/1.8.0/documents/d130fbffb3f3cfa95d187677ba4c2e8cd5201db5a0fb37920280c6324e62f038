@@ -1,0 +1,38 @@
+version: "0.1.1"
+semantic_model:
+  - name: scy_shared_source_row_policy
+    description: 'sales_south reads shop.sales like sales; only the condition of its first row policy differs'
+    custom_extensions:
+      - vendor_name: COMMON
+        data: '{"namespace": "menura", "version": 1, "security_context": {"roles": ["admin", "analyst"], "attributes": []}}'
+    datasets:
+      - name: sales
+        source: shop.sales
+        primary_key: [sale_id]
+        fields:
+          - name: sale_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'sale_id'}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'region'}]}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'amount'}]}
+          - name: cost
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'cost'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst", "admin"], "fields": [{"names": ["cost"], "roles": ["admin"]}]}, "row_access": [{"name": "north_only", "condition": "region = ''NORTH''", "roles": ["analyst"]}, {"name": "all_rows", "condition": "TRUE", "roles": ["admin"]}]}'
+      - name: sales_south
+        source: shop.sales
+        primary_key: [sale_id]
+        fields:
+          - name: sale_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'sale_id'}]}
+          - name: region
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'region'}]}
+          - name: amount
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'amount'}]}
+          - name: cost
+            expression: {dialects: [{dialect: ANSI_SQL, expression: 'cost'}]}
+        custom_extensions:
+          - vendor_name: COMMON
+            data: '{"namespace": "menura", "version": 1, "access": {"mode": "roles", "roles": ["analyst", "admin"], "fields": [{"names": ["cost"], "roles": ["admin"]}]}, "row_access": [{"name": "south_only", "condition": "region = ''SOUTH''", "roles": ["analyst"]}, {"name": "south_all", "condition": "TRUE", "roles": ["admin"]}]}'

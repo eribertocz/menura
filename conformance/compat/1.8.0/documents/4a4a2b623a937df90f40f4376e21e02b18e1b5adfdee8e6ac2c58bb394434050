@@ -1,0 +1,19 @@
+{
+  "contract": "menura.integrity_checks",
+  "contract_version": "1.5.0",
+  "model_hash": "3cd0bf6759bfeb73acae23974db6b6d808e6e822c658d906fba24e102d63d6ac",
+  "dialect": "duckdb",
+  "checks": [
+    {
+      "check_id": "semi_additive:TOTAL_BALANCE",
+      "kind": "semi_additive",
+      "target": "TOTAL_BALANCE",
+      "definition_hash": "f6b4f0af593f433d1a6d395971a4cced1048187c6fb61595097a4357fc9792f6",
+      "sql": "WITH\n  \"menura_1_scan\" AS (\n    SELECT\n      \"customer_id\" AS \"CUSTOMER_ID\",\n      \"branch\" AS \"BRANCH\"\n    FROM \"shop\".\"balances\"\n  ),\n  \"menura_2_snapshots\" AS (\n    SELECT\n      \"CUSTOMER_ID\",\n      \"BRANCH\" AS \"menura.period\"\n    FROM \"menura_1_scan\"\n    WHERE \"CUSTOMER_ID\" IS NOT NULL AND \"BRANCH\" IS NOT NULL\n  )\nSELECT\n  \"CUSTOMER_ID\" AS \"CUSTOMER_ID\",\n  \"menura.period\" AS \"BRANCH\",\n  'duplicate_snapshot' AS \"violation\"\nFROM \"menura_2_snapshots\"\nGROUP BY 1, 2\nHAVING COUNT(*) > 1",
+      "parameters": [],
+      "sources": [
+        "shop.balances"
+      ]
+    }
+  ]
+}

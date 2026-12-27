@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.1.0","sql":"SELECT DATE_TRUNC('month', o.order_date) AS month, a.region, AGG(o.sales) AS sales, AGG(o.sales_trailing) AS trailing FROM sqj_special.orders AS o JOIN sqj_special.accounts AS a ON o.account_id = a.account_id JOIN sqj_special.holders AS h ON h.account_id = a.account_id GROUP BY 1, 2 ORDER BY 2, 1","time_zone":"UTC"}

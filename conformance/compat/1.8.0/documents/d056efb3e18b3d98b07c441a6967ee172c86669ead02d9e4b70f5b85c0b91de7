@@ -1,0 +1,1 @@
+{"contract":"menura.query","contract_version":"1.2.0","query":{"metrics":[{"alias":"revenue","metric":"revenue"}],"nonportable_extensions":[{"data":{"namespace":"menura","rankings":[{"keep":1,"method":"rank","order_by":[{"direction":"desc","nulls":"last","output":"revenue"}],"output":"position"}],"version":1},"vendor_name":"MENURA"}]},"time_zone":"UTC"}
