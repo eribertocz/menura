@@ -127,9 +127,10 @@ session plans, the maintainer tags.
 8. **Only major versions remove.** A major version (X.0.0) is the only place for a removal or
    any other breaking change, announced in 7.2 at least one minor version ahead. Until then the
    replaced form keeps working with its warning: what 1.4 replaces works in every 1.x and is
-   deleted in 2.0.0, with all its code (P11, CON-6.1a). Before 1.0.0 the rule of the platform
-   is the opposite, no backward compatibility at all; Menura passed 1.0.0, so it no longer
-   applies here (decision 0010).
+   deleted in 2.0.0, with all its code (P11, CON-6.1a). Up to and including
+   1.0.0 the rule of the platform is the opposite, no backward compatibility and no exception.
+   Menura passed 1.0.0, so in Menura that rule governs only contracts at `0.x` (CON-6.1b,
+   decision 0010).
 9. **Cross-project needs.** A request from another project goes into the next planned release
    of its kind (patch or minor), not into a release of its own, unless it blocks that
    project's production use.

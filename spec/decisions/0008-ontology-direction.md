@@ -1,5 +1,7 @@
 # 0008 Ontology direction (F23)
 
+Item 9 is superseded in part by [0010](0010-backward-compatibility.md), item 5.
+
 ## Context
 
 The maintainer set the direction for the ontology of the platform on 2026-12-17. The ontology is thin, virtual, deterministic and read-only. It is the business map of concepts, relationships, identity, constraints and mappings to tables, defined over the existing tables. It copies no data and uses no graph database and no AI.

@@ -4,10 +4,10 @@
 
 On 2026-12-27 the owner set one rule for every project of the platform:
 
-1. Before 1.0 there is no backward compatibility. What is replaced is removed in the same
+1. Up to and including 1.0 there is no backward compatibility, without exception. What is replaced is removed in the same
    version, with all its code and no converter; the old form is an ordinary error that gives the
    file, the line and what to write.
-2. From 1.0 there is. What is replaced keeps working, with a warning that names the new form,
+2. After 1.0 there is. What is replaced keeps working, with a warning that names the new form,
    until the next major version. Only a major version removes, announced at least one minor
    version before, and then all the old code is deleted.
 3. Always: user data is never lost by an upgrade, and what another project reads has its own
@@ -24,6 +24,10 @@ Menura is past 1.0.0, so points 2 and 3 govern it. CON-6 (1.7.0) already said mo
 4. A deviation from Apache Ossie whose removal changes a result waits for 2.0.0. The text of
    section 4.6 of 2026-12-26 (#1125), which removed every such deviation in 1.10.0, contradicted
    the rule and is corrected.
+5. What is still experimental, at contract version `0.x` (the ontology, decision 0008), follows
+   point 1 until its own contract reaches 1.0.0, included (CON-6.1b). This supersedes the end of
+   decision 0008 item 9: when Apache Ossie defines an ontology query, Menura's own is removed in
+   the release that adopts it, not deprecated, if its contract is still at `0.x`.
 
 ## Consequences
 

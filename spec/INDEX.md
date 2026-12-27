@@ -178,18 +178,18 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
 | [07-roadmap.md](07-roadmap.md#L99) | 99 | section | 7.2a Release policy |
-| [07-roadmap.md](07-roadmap.md#L150) | 150 | section | 7.2b Neighbors |
-| [07-roadmap.md](07-roadmap.md#L156) | 156 | rule | WF-10.1 |
-| [07-roadmap.md](07-roadmap.md#L157) | 157 | rule | WF-10.2 |
-| [07-roadmap.md](07-roadmap.md#L158) | 158 | rule | WF-10.3 |
-| [07-roadmap.md](07-roadmap.md#L159) | 159 | rule | WF-10.4 |
-| [07-roadmap.md](07-roadmap.md#L160) | 160 | rule | WF-10.5 |
-| [07-roadmap.md](07-roadmap.md#L161) | 161 | rule | WF-10.6 |
-| [07-roadmap.md](07-roadmap.md#L162) | 162 | rule | WF-10.7 |
-| [07-roadmap.md](07-roadmap.md#L163) | 163 | rule | WF-10.8 |
-| [07-roadmap.md](07-roadmap.md#L164) | 164 | rule | WF-10.9 |
-| [07-roadmap.md](07-roadmap.md#L177) | 177 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L200) | 200 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L151) | 151 | section | 7.2b Neighbors |
+| [07-roadmap.md](07-roadmap.md#L157) | 157 | rule | WF-10.1 |
+| [07-roadmap.md](07-roadmap.md#L158) | 158 | rule | WF-10.2 |
+| [07-roadmap.md](07-roadmap.md#L159) | 159 | rule | WF-10.3 |
+| [07-roadmap.md](07-roadmap.md#L160) | 160 | rule | WF-10.4 |
+| [07-roadmap.md](07-roadmap.md#L161) | 161 | rule | WF-10.5 |
+| [07-roadmap.md](07-roadmap.md#L162) | 162 | rule | WF-10.6 |
+| [07-roadmap.md](07-roadmap.md#L163) | 163 | rule | WF-10.7 |
+| [07-roadmap.md](07-roadmap.md#L164) | 164 | rule | WF-10.8 |
+| [07-roadmap.md](07-roadmap.md#L165) | 165 | rule | WF-10.9 |
+| [07-roadmap.md](07-roadmap.md#L178) | 178 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L201) | 201 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L24) | 24 | section | CS-2 Case format |
@@ -757,10 +757,10 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L19) | 19 | section | Consequences |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L23) | 23 | section | Rules changed |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L1) | 1 | section | 0008 Ontology direction (F23) |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L3) | 3 | section | Context |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L16) | 16 | section | Decision |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L53) | 53 | section | Consequences |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L59) | 59 | section | Rules changed |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L5) | 5 | section | Context |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L18) | 18 | section | Decision |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L55) | 55 | section | Consequences |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L61) | 61 | section | Rules changed |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L1) | 1 | section | 0009 Agent channels: corrections to decision 0007 |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L5) | 5 | section | Context |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L14) | 14 | section | Decision |
@@ -769,8 +769,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L1) | 1 | section | 0010 Backward compatibility by major version |
 | [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L3) | 3 | section | Context |
 | [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L18) | 18 | section | Decision |
-| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L28) | 28 | section | Consequences |
-| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L33) | 33 | section | Rules changed |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L32) | 32 | section | Consequences |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L37) | 37 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
 | [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |
