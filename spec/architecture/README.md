@@ -39,7 +39,7 @@ Every contract has exactly one owner, which is the only party allowed to change 
 
 1. Each contract is a JSON Schema (2020-12) with its own semantic version, independent of the compiler version.
 2. A minor version only adds optional fields, and is direction-aware: input contracts as CON-6.3 states, output contracts as CON-6.4 states. A major version may break compatibility.
-3. The compiler MUST accept the current and the previous major version during the transition window of CON-6.1.
+3. The compiler accepts one major version of each contract, the current one. The transition window of CON-6.1 runs inside a Menura major version, and a new Menura major version starts with no form of the previous one.
 4. Every document MUST declare its contract version. An unknown version MUST produce an early error.
 5. The owner publishes valid and invalid examples and a conformance suite that other modules run in their CI.
 6. Nothing is removed without first being deprecated with a warning that names the Menura version that removes it (CON-6.2). The compatibility suite (CON-6.5) and the supported Rust surface (CON-6.6) make these rules testable.

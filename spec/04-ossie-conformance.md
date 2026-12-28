@@ -87,7 +87,7 @@ the same internal model:
 
 Each deviation is deliberate, justified, and reported with its own code.
 
-From 1.10.0 a deviation stays only if it rejects what Apache Ossie leaves undefined or ambiguous, or adds security Apache Ossie does not define (P10). A deviation that rejects or changes a model or query Apache Ossie defines (such as DEV-3, a `source` that is a query; DEV-6, division semantics; DEV-7, several semantic models; DEV-10, the `MILLISECOND` part) is reviewed in 1.10.0 and removed, or kept with the reason this rule accepts.
+From 1.10.0 a deviation stays only if it rejects what Apache Ossie leaves undefined or ambiguous, or adds security Apache Ossie does not define (P10). A deviation that rejects or changes a model or query Apache Ossie defines (such as DEV-3, a `source` that is a query; DEV-6, division semantics; DEV-7, several semantic models; DEV-10, the `MILLISECOND` part) is reviewed in 1.10.0. When removing it only accepts what was rejected, 1.10.0 removes it. When removing it changes the result of a model or query that compiles today (DEV-6), or rejects one, the change waits for 2.0.0, with a deprecation warning until then (CON-6.1). It is otherwise kept, with the reason this rule accepts.
 
 | ID | Apache Ossie behavior | Compiler behavior | Reason |
 |---|---|---|---|

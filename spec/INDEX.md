@@ -21,6 +21,7 @@ Find a rule ID or a section here, then open only that file at that line.
 | [02-principles.md](02-principles.md#L12) | 12 | rule | P8 |
 | [02-principles.md](02-principles.md#L13) | 13 | rule | P9 |
 | [02-principles.md](02-principles.md#L14) | 14 | rule | P10 |
+| [02-principles.md](02-principles.md#L15) | 15 | rule | P11 |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L1) | 1 | section | 4. Apache Ossie conformance |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L3) | 3 | section | 4.1 Normative base |
 | [04-ossie-conformance.md](04-ossie-conformance.md#L10) | 10 | rule | OSS-1.1 |
@@ -176,19 +177,19 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L56) | 56 | rule | VS-5 |
 | [07-roadmap.md](07-roadmap.md#L58) | 58 | section | 7.1b What 1.0.0 guarantees |
 | [07-roadmap.md](07-roadmap.md#L70) | 70 | section | 7.2 After the MVP |
-| [07-roadmap.md](07-roadmap.md#L98) | 98 | section | 7.2a Release policy |
-| [07-roadmap.md](07-roadmap.md#L145) | 145 | section | 7.2b Neighbors |
-| [07-roadmap.md](07-roadmap.md#L151) | 151 | rule | WF-10.1 |
-| [07-roadmap.md](07-roadmap.md#L152) | 152 | rule | WF-10.2 |
-| [07-roadmap.md](07-roadmap.md#L153) | 153 | rule | WF-10.3 |
-| [07-roadmap.md](07-roadmap.md#L154) | 154 | rule | WF-10.4 |
-| [07-roadmap.md](07-roadmap.md#L155) | 155 | rule | WF-10.5 |
-| [07-roadmap.md](07-roadmap.md#L156) | 156 | rule | WF-10.6 |
-| [07-roadmap.md](07-roadmap.md#L157) | 157 | rule | WF-10.7 |
-| [07-roadmap.md](07-roadmap.md#L158) | 158 | rule | WF-10.8 |
-| [07-roadmap.md](07-roadmap.md#L159) | 159 | rule | WF-10.9 |
-| [07-roadmap.md](07-roadmap.md#L172) | 172 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L195) | 195 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L99) | 99 | section | 7.2a Release policy |
+| [07-roadmap.md](07-roadmap.md#L151) | 151 | section | 7.2b Neighbors |
+| [07-roadmap.md](07-roadmap.md#L157) | 157 | rule | WF-10.1 |
+| [07-roadmap.md](07-roadmap.md#L158) | 158 | rule | WF-10.2 |
+| [07-roadmap.md](07-roadmap.md#L159) | 159 | rule | WF-10.3 |
+| [07-roadmap.md](07-roadmap.md#L160) | 160 | rule | WF-10.4 |
+| [07-roadmap.md](07-roadmap.md#L161) | 161 | rule | WF-10.5 |
+| [07-roadmap.md](07-roadmap.md#L162) | 162 | rule | WF-10.6 |
+| [07-roadmap.md](07-roadmap.md#L163) | 163 | rule | WF-10.7 |
+| [07-roadmap.md](07-roadmap.md#L164) | 164 | rule | WF-10.8 |
+| [07-roadmap.md](07-roadmap.md#L165) | 165 | rule | WF-10.9 |
+| [07-roadmap.md](07-roadmap.md#L178) | 178 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L201) | 201 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L24) | 24 | section | CS-2 Case format |
@@ -400,12 +401,14 @@ Find a rule ID or a section here, then open only that file at that line.
 | [contracts/README.md](contracts/README.md#L41) | 41 | rule | CON-5 |
 | [contracts/README.md](contracts/README.md#L43) | 43 | section | Evolution |
 | [contracts/README.md](contracts/README.md#L48) | 48 | rule | CON-6.1 |
-| [contracts/README.md](contracts/README.md#L49) | 49 | rule | CON-6.2 |
-| [contracts/README.md](contracts/README.md#L50) | 50 | rule | CON-6.3 |
-| [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.4 |
-| [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.5 |
-| [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.6 |
-| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.6a |
+| [contracts/README.md](contracts/README.md#L49) | 49 | rule | CON-6.1a |
+| [contracts/README.md](contracts/README.md#L50) | 50 | rule | CON-6.1b |
+| [contracts/README.md](contracts/README.md#L51) | 51 | rule | CON-6.2 |
+| [contracts/README.md](contracts/README.md#L52) | 52 | rule | CON-6.3 |
+| [contracts/README.md](contracts/README.md#L53) | 53 | rule | CON-6.4 |
+| [contracts/README.md](contracts/README.md#L54) | 54 | rule | CON-6.5 |
+| [contracts/README.md](contracts/README.md#L55) | 55 | rule | CON-6.6 |
+| [contracts/README.md](contracts/README.md#L56) | 56 | rule | CON-6.6a |
 | [contracts/catalog.md](contracts/catalog.md#L1) | 1 | section | Contract: catalog |
 | [contracts/catalog.md](contracts/catalog.md#L5) | 5 | section | CAT-1 Purpose |
 | [contracts/catalog.md](contracts/catalog.md#L10) | 10 | section | CAT-2 Two documents |
@@ -754,15 +757,20 @@ Find a rule ID or a section here, then open only that file at that line.
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L19) | 19 | section | Consequences |
 | [decisions/0007-agent-channels-and-dependencies.md](decisions/0007-agent-channels-and-dependencies.md#L23) | 23 | section | Rules changed |
 | [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L1) | 1 | section | 0008 Ontology direction (F23) |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L3) | 3 | section | Context |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L16) | 16 | section | Decision |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L53) | 53 | section | Consequences |
-| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L59) | 59 | section | Rules changed |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L5) | 5 | section | Context |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L18) | 18 | section | Decision |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L55) | 55 | section | Consequences |
+| [decisions/0008-ontology-direction.md](decisions/0008-ontology-direction.md#L61) | 61 | section | Rules changed |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L1) | 1 | section | 0009 Agent channels: corrections to decision 0007 |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L5) | 5 | section | Context |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L14) | 14 | section | Decision |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L23) | 23 | section | Consequences |
 | [decisions/0009-agent-channels-corrections.md](decisions/0009-agent-channels-corrections.md#L29) | 29 | section | Rules changed |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L1) | 1 | section | 0010 Backward compatibility by major version |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L3) | 3 | section | Context |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L18) | 18 | section | Decision |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L36) | 36 | section | Consequences |
+| [decisions/0010-backward-compatibility.md](decisions/0010-backward-compatibility.md#L41) | 41 | section | Rules changed |
 | [decisions/README.md](decisions/README.md#L1) | 1 | section | Decision records |
 | [extensions/README.md](extensions/README.md#L1) | 1 | section | Extensions |
 | [extensions/README.md](extensions/README.md#L24) | 24 | section | EXT-1 Runtime failure policies |
