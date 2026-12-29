@@ -188,8 +188,8 @@ Find a rule ID or a section here, then open only that file at that line.
 | [07-roadmap.md](07-roadmap.md#L163) | 163 | rule | WF-10.7 |
 | [07-roadmap.md](07-roadmap.md#L164) | 164 | rule | WF-10.8 |
 | [07-roadmap.md](07-roadmap.md#L165) | 165 | rule | WF-10.9 |
-| [07-roadmap.md](07-roadmap.md#L178) | 178 | section | 7.3 Capability scope |
-| [07-roadmap.md](07-roadmap.md#L201) | 201 | section | 7.4 Backlog after the MVP |
+| [07-roadmap.md](07-roadmap.md#L180) | 180 | section | 7.3 Capability scope |
+| [07-roadmap.md](07-roadmap.md#L203) | 203 | section | 7.4 Backlog after the MVP |
 | [08-conformance-suite.md](08-conformance-suite.md#L1) | 1 | section | 8. Conformance suite |
 | [08-conformance-suite.md](08-conformance-suite.md#L5) | 5 | section | CS-1 Layout |
 | [08-conformance-suite.md](08-conformance-suite.md#L24) | 24 | section | CS-2 Case format |
