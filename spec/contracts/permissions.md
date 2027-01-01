@@ -1,6 +1,6 @@
 # Contract: permissions
 
-**Contract version:** 1.0.0 · **Owner:** `menura` · **Producer:** the host that governs permissions (Ceyx writes it, Accipiter stores and activates it) · **Consumer:** compiler · **From:** Menura 1.9.0
+**Contract version:** 1.0.0 · **Owner:** `menura` · **Producer:** the host that governs permissions (Ceyx writes it, Accipiter stores and activates it) · **Consumer:** compiler · **From:** Menura 1.11.0, tentative: an extension, implemented only if the maintainer approves it by name (P10)
 
 ## PRM-1 Purpose
 
