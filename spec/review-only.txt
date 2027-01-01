@@ -41,10 +41,14 @@ OSS-1.1 review-pr it needs reading the change against the rule; no job can judge
 OSS-1.2 review-pr it needs reading the change against the rule; no job can judge it from the files alone
 OSS-3.1 review-pr it needs reading the change against the rule; no job can judge it from the files alone
 OSS-4.1 maintainer a CI check can verify it and none does yet; #1102 adds the check and removes this line
+OSS-4.1a review-pr a CI check can verify it and none does yet; #814 adds the check and removes this line
 OSS-4.2 review-pr it needs reading the change against the rule; no job can judge it from the files alone
 OSS-4.3 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.3a review-pr it defines two terms; the review checks that they are used as defined
 OSS-4.4 review-pr a CI check can verify it and none does yet; #1102 adds the check and removes this line
+OSS-4.4a review-pr a CI check can verify it and none does yet; #814 adds the check and removes this line
 OSS-4.5 review-pr it needs reading the change against the rule; no job can judge it from the files alone
+OSS-4.5a review-pr a CI check can verify it and none does yet; #814 adds the check and removes this line
 OSS-4.6 review-pr it needs reading the change against the rule; no job can judge it from the files alone
 OSS-4.7 review-pr it needs reading the change against the rule; no job can judge it from the files alone
 OSS-4.8 review-pr it needs reading the change against the rule; no job can judge it from the files alone

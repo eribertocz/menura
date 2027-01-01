@@ -36,6 +36,7 @@ lowering, with row policies, additivity rules and context modifiers applied.
 | E4-3.19 | `SetOperation(kind, all, inputs)` | Combine the rows of two inputs by `UNION` (distinct only), `INTERSECT` or `EXCEPT`, `all` or distinct, NULLs compared equal (SQN-5); `UNION ALL` is a `Concatenate` (E4-3.18) |
 | E4-3.20 | `Distinct(input)` | Keep one row of each set of equal rows, NULLs compared equal (SQN-5.4) |
 | E4-3.21 | `WindowFunctions(input, functions)` | Compute the window functions of a SQL-form block over its rows, each with its partition, order and frame (SQN-6) |
+| E4-3.22 | `SingleRow()` | One row with no column: the input of the `Project` of a block without `FROM` (SQN-2.10, from 1.9.0) |
 
 The window extension adds the node `Window(input, dimension, window, keys)`, defined by WIN-6.2.
 

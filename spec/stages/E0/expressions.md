@@ -17,14 +17,14 @@ an extension (population conditions, row policies, summary definitions).
 | References | `dataset.field` in metrics; `source` columns in field expressions; `AGG(metric)` only in derived, context and window metrics; `AGG(reference)` in a development-line dataset metric, whatever the reference names, is `E0F-02`, reported in written order like every other typing problem (a form the grammar does not accept as `AGG`, such as `AGG(1)` or `AGG(*)`, stays `E0F-01`), because a `source` is never a measure relation (section 4.5); `USER_ATTRIBUTE('name')` only in row policies |
 | Operators | Arithmetic (including `%`), comparison (including `!=`), `AND`, `OR`, `NOT`, `IS [NOT] NULL`, `IS [NOT] DISTINCT FROM`, `[NOT] IN (list)`, `BETWEEN`, `LIKE`, `ILIKE`, `||` |
 | Conditionals | Simple and searched `CASE`, and the conditional functions of E0F-10.4 |
-| Conversion | `CAST(x AS type)` with the target types of E0F-11 |
+| Conversion | `CAST(x AS type)` and, from 1.9.0, `TRY_CAST(x AS type)`, with the target types of E0F-11 |
 | Scalar functions | Exactly those of E0F-10, with the arguments it gives |
 | Aggregates | `SUM`, `SUM(DISTINCT)`, `COUNT`, `COUNT(*)`, `COUNT(DISTINCT)`, `AVG`, `MIN`, `MAX`, `STDDEV`, `STDDEV_POP`, `STDDEV_SAMP`, `VARIANCE`, `VAR_POP`, `VAR_SAMP`, `MEDIAN`, `PERCENTILE_CONT(p) WITHIN GROUP (ORDER BY x)`, `PERCENTILE_DISC(p) WITHIN GROUP (ORDER BY x)`, each with optional `FILTER (WHERE …)`; only in metrics and summary definitions (E0F-10.5) |
 
 - **E0F-2.3** Forbidden everywhere: subqueries, non-deterministic functions and engine-specific functions. `CURRENT_DATE` and `CURRENT_TIMESTAMP` are allowed and are resolved at compilation from the query's `reference_time` and `time_zone`, never from a clock; a query that needs them without `reference_time` fails with `EQRY-03`.
 - **E0F-2.4** Window functions are part of `OSSIE_SQL_2026` but not of version 1; in metrics they produce `E_DEFERRED_WINDOWED_METRIC`, and in query filters `E_WINDOW_IN_WHERE` (E1-3.2, E2-5 row 7), as in Apache Ossie Layer 3. The `OVER` clause itself is never `E0F-02` in either place; the rest of the call still follows E0F-9.4 and E0F-10, so a call form they reject, such as `MEDIAN(DISTINCT x) OVER ()`, stays `E0F-02`.
 - **E0F-2.5** Numeric semantics follow Apache Ossie: `/` is true division, also between integers; `ROUND` rounds half away from zero.
-- **E0F-2.6** Everything else the language allows is outside the subset (`E0F-02`): `TRY_CAST`, the RECOMMENDED and EXPERIMENTAL functions, dialect functions, and any function or form E0F-10 does not list. The REQUIRED functions the subset leaves out are deviation DEV-10 (from 1.7.0, only the `MILLISECOND` date part). A call to `METRIC`, in any capitalization, is also `E0F-02`, unless it carries `OVER`, which is a windowed call like any other (E0F-2.4): Apache Ossie reserves the name for metric definition and forbids `OSSIE_SQL_2026` expressions to call it. The reservation covers only the call: a field, metric or column named `metric` stays valid.
+- **E0F-2.6** Everything else the language allows is outside the subset (`E0F-02`): `TRY_CAST` up to 1.8.0 (E0F-11.3 from 1.9.0), the other RECOMMENDED and EXPERIMENTAL functions, dialect functions, and any function or form E0F-10 does not list. The REQUIRED functions the subset leaves out are deviation DEV-10 (from 1.7.0, only the `MILLISECOND` date part). A call to `METRIC`, in any capitalization, is also `E0F-02`, unless it carries `OVER`, which is a windowed call like any other (E0F-2.4): Apache Ossie reserves the name for metric definition and forbids `OSSIE_SQL_2026` expressions to call it. The reservation covers only the call: a field, metric or column named `metric` stays valid.
 
 The source of E0F-9 to E0F-11 is Apache Ossie `core-spec/expression_language.md`,
 `core-spec/grammar/OssieExpression.g4` and `compliance/expressions/` at the tracked commit
@@ -137,6 +137,7 @@ and have no effect, because these aggregates ignore NULLs.
 
 - **E0F-11.1** Any other type name, `DECIMAL` without precision, and parameters on any other type are `E0F-02`.
 - **E0F-11.2** Text converts only from the ISO forms of E0F-9.3. For a number, that is a number literal form of E0F-9.3, optionally preceded by one `-` and with no spaces. A conversion that fails, or a value that does not fit, is an execution error, never NULL. A conversion to fewer fractional digits rounds half away from zero, like `ROUND`.
+- **E0F-11.3** **`TRY_CAST` (1.9.0).** `TRY_CAST(x AS type)` has the target types, the accepted source types, the text forms and the rounding of `CAST` (E0F-11.1, E0F-11.2), and its result type is the target type, always nullable. Where `CAST` fails at run time because the value does not convert or does not fit, `TRY_CAST` gives NULL. Only the conversion is covered: an error raised while computing `x` stays an error. A pair of types that `CAST` rejects when the expression is typed is rejected here with the same code. A text the engine would convert but E0F-11.2 does not list gives NULL, on every engine, so that the result is the same on DuckDB and ClickHouse (P3).
 
 ## E0F-12 `REGEXP_LIKE`
 
@@ -203,7 +204,7 @@ The compiler fixes these types, and E6 enforces them with casts, whatever the en
 | `*` | `decimal(p1,s1)`, `decimal(p2,s2)` (an integer counts as `decimal(38,0)`) | `decimal(min(38, p1+p2), s1+s2)`; `s1+s2 > 38` is `E0F-08` |
 | `/` | integers or decimals | 64-bit float (true division, E0F-2.5) |
 | any arithmetic | at least one float | 64-bit float |
-| `CASE`, `COALESCE`, `NULLIF` | branch types | The branch type to which every other branch converts implicitly (E0F-3); none is `E0F-03` |
+| `CASE`, `COALESCE`, `NULLIF` | branch types | The branch type to which every other branch converts implicitly (E0F-3); none is `E0F-03`. From 1.9.0 a numeric literal branch follows E0F-5b |
 | `ROUND(x, n)` | `decimal(p,s)`, literal `0 ≤ n ≤ s` | `decimal(p, n)` |
 | `ROUND(x, n)` | float | 64-bit float |
 | `ROUND(x, n)` | integer, literal `n ≤ 0` | 128-bit integer |
@@ -212,6 +213,8 @@ The compiler fixes these types, and E6 enforces them with casts, whatever the en
 | `REGEXP_LIKE` | a `pattern` that is not a text literal (E0F-12.3) | `E0F-03` |
 | unary `-` | any numeric | Operand type (integers widen to 128-bit) |
 | Scalar functions | As E0F-10 | As E0F-10 |
+
+- **E0F-5b** **Numeric literals take the type of the other branches (1.9.0).** A *literal branch* of the CASE rule, or an argument of `NULLIF`, `GREATEST` or `LEAST`, is an exact number literal (E0F-9.3: integer or decimal), optionally preceded by unary `-` or `+`. When at least one branch is neither a literal branch nor `NULL`, the common type is first found among those other branches alone. When it is numeric and holds the value of every literal branch exactly, it is the result type and each literal branch is converted to it: `NULLIF(comm, 0)`, `COALESCE(comm, -1)` and `GREATEST(sal, comm, 1000)` are `decimal(7,2)` when `comm` and `sal` are. A 64-bit float holds a literal of at most 15 significant digits. When that type does not hold a literal, the rule of the table applies to the types of every branch, as before, so no expression that compiled in 1.8.0 is rejected. When every branch is a literal branch or `NULL`, the rule of the table applies. An expression that compiled in 1.8.0 keeps its result type: this rule is read only where the table gives `E0F-03`.
 
 ## E0F-6 Division
 

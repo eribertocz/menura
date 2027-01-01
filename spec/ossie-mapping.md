@@ -19,7 +19,7 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 | dev (tracked) | Layer 2 §8.1, §8.3 | Input sets, no fan-out, no chasm trap | SQJ-4.3, SQJ-5.1, SQJ-5.2 | — |
 | dev (tracked) | Layer 2 §8.1 | Groups fixed by joins, filters and grouping | SQJ-4.7, SQJ-5.4 | — |
 | dev (tracked) | Layer 2 §7.4 | `GROUP BY`, `GROUPING SETS`, `CUBE`, `ROLLUP` range over fields; the grouping sets the level of each measure; `GROUP BY ALL` skips measures | SQG-1.2, SQG-2, SQG-2.6 (from 1.8.0) | — |
-| dev (tracked) | Layer 2 §7.6 (not named) | `USING`, relations separated by commas, parenthesized joins; `NATURAL` and `LATERAL` over model relations | SQJ-2.9 to SQJ-2.11; SQJ-2.12 and SQJ-2.13 keep `EQRY-05` (from 1.8.0) | — |
+| dev (tracked) | Layer 2 §7.6 (not named) | `USING`, relations separated by commas, parenthesized joins; `NATURAL` and `LATERAL` | SQJ-2.9 to SQJ-2.11 (from 1.8.0); `NATURAL` from 1.9.0 (SQN-2.9); SQJ-2.13 keeps `EQRY-05` for `LATERAL` | — |
 | dev (tracked) | Layer 3 appendix A.1 | Grouping sets are a possible future option of Layer 3; `GROUPING()` tells subtotals from NULL groups | SQG-1.1 (the wide-table form has none), SQG-3.1 | — |
 | dev (tracked) | Layer 2 §7.1, §7.7 | Measures pass unchanged through unaggregated selects, derived tables, scalar subqueries and CTEs | SQN-1.4, SQN-3.2, SQN-3.3 | `sqn-cte-001`, `sqn-cte-002`, `sqn-measure-002` |
 | dev (tracked) | Layer 2 §7.2, §7.5 | Aggregated selects, `HAVING` and `ORDER BY` over `AGG()` and ordinary aggregates | SQN-4.1 to SQN-4.3, SQN-4.9 | `sqn-having-001`, `sqn-having-002`, `sqn-raw-001` |
@@ -49,10 +49,12 @@ conformance cases that cover it (OSS-4.5). Rows are added by the issues that imp
 
 Read at `f756246ede24a68e780c164a0bbe7af6b4b8633c` (2026-12-26); latest release tag `osi-0.1.1-rc1`. Core specification on that commit: `0.3.0.dev0` (draft). Since `438b953`: `compliance/wide_table/` (README, `a34`, `e34`, the retail keys model) and 13 lines of `compliance/expressions/invalid.txt` (vendored; two of them needed the E0F-9.1 code `E0F-01` for an unclosed `CAST`, #1108); `ontology/ontology.md` states that `derived_by` entries combine by union and `requires` entries by conjunction (#1207, recorded for the Layer 4 design); `python/` and the portability grader are Ossie tooling, not vendored. `core-spec/ossie-schema.json`, `compliance/query/` and the vendored portability files are byte-identical. No registry difference with E6 (OSS-4.9a).
 
+Read again at `409d704ec12ab7033cb91907fe27ec0243ca7e87` (2026-12-31), to plan 1.9.0; #1131 moves the tracked commit. No specification document of `core-spec/` or `ontology/` changed since `f756246`; the changes are new cases of `compliance/query/`, `compliance/wide_table/` and `compliance/expressions/`, the grammar tests, and Ossie's own tooling (`validation/`, `ost/`, `python/`). Against the query, wide-table and portability suites of that commit, Menura 1.8.0 passes 226 of 236 cases; the other 10 are in 1.9.0 (roadmap 7.2). Apache Ossie still defines no ontology query and no permissions.
+
 | Directory or document | Status | Rule, reason or plan |
 |---|---|---|
 | `core-spec/spec.md`, `ossie-schema.json`, `spec.yaml`, `extended_metadata.md` | Implemented, with deviations | Layer 1, section 4.1 and the rows above; the object `source` in 1.7.0 (OSS-5.6, #920); DEV-12 |
-| `core-spec/expression_language.md`, `grammar/` | Implemented, with deviations | E0F; `REGEXP_LIKE` in 1.7.0 (E0F-12, #920); DEV-10 (`MILLISECOND`); the RECOMMENDED and EXPERIMENTAL functions and `TRY_CAST` are outside the subset (E0F-2.6) |
+| `core-spec/expression_language.md`, `grammar/` | Implemented, with deviations | E0F; `REGEXP_LIKE` in 1.7.0 (E0F-12, #920); DEV-10 (`MILLISECOND`); `TRY_CAST` (RECOMMENDED) from 1.9.0 (E0F-11.3); the other RECOMMENDED and the EXPERIMENTAL functions are outside the subset (E0F-2.6) |
 | `core-spec/relational_semantics.md` | Partly implemented | Layer 2: SQJ; SQN (nested queries) and the rest in 1.8.0 (F28) |
 | `core-spec/wide_table_semantics.md` | Implemented except `filters` | Layer 3; `filters` in 1.7.0 (#809) |
 | `core-spec/spec_layers.md` | Not applicable | Informational overview |

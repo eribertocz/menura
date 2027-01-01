@@ -14,36 +14,36 @@ compatibility capture of 1.7.0. `release-distribution` passed; `release-assets` 
 the CI of the tag commit ended and passed on a re-run (CI-4.6 fixes the cause). The capture of
 `conformance/compat/1.8.0` is PR #1128 (#1127); once it merges, release checklist 9 to 12 remain.
 
-## Next version: 1.9.0, target 2026-12-31, specified, implementation not started
+## Next version: 1.9.0, target 2027-01-07, Apache Ossie standard only, not started
 
-The maintainer starts a 1.9.0 implementer session; this session prepares, never implements.
-Issues: #1092, #1093, #1094 (PRM; their contract paths go into `.github/contract-paths.txt`
-first through a small issue, WF-6.3a), #1018 (PR #1046 open), #1102, #1072, #813, #814, #815,
-#1120 (CI-3.3a `all-checks`, CI-4.6, T17a verified downloads; after it, the maintainer requires
-only `all-checks` and #921 closes, and a specification pull request adds its CI-1 row),
-#1123 (SQN-2.9 `NATURAL` between derived relations, SQN-4.9a order completed for a limit; it
-sets `query/join_without_measures#7` to 1.10.0). Financial statements and `menura test` are in
-1.10.0, with the Apache Ossie in full review of the deviations (P10, #1125).
+Decided on 2027-01-01: no extension enters 1.9.0. The maintainer starts its session.
+Order: #1131 (tracked commit `409d704` or later, suite reader CS-4.4) first. Then #1072
+(E0F-5b), then #1142 (`TRY_CAST`), in that order; #1123 (SQN-2.9 to 2.11, 3.4a, 4.9a) beside
+them; #1139; #1133; #1140; #814; #1120, then #1138 (same workflow file, never together).
+After #1120 the maintainer requires only `all-checks`, #921 closes, and a specification pull
+request adds its CI-1 row. Done means: every case of the newest suites passes.
+Out: PRM (#1092 to #1094), an extension, 1.11.0 tentative; #1018 (PR #1046), #1102, #813 and
+#815 in 1.10.0. Financial statements (1.10.0) need the maintainer's approval by name (P10).
 
-## Neighbors, read on 2026-12-26
+## Neighbors, read on 2027-01-01
 
 | Neighbor | Pinned | Last published |
 |---|---|---|
-| Apache Ossie | suites at `f756246` (2026-12-26) | `f756246`; 8 pending cases listed |
+| Apache Ossie | suites at `f756246` | `409d704` (2026-12-31); 226 of 236 cases pass; no new release; no ontology query, no permissions |
 | DuckDB | 2.0.1 | checked by #1026 on 2026-12-23 |
 | ClickHouse | 26.3.80.13 | checked by #1026 on 2026-12-23 |
-| ornis | 0.1.1 | 0.1.1 per #850 |
+| ornis | 0.1.1 | 0.2.3 (#850, 2026-12-28) |
 
 ## Open items
 
 - #921: the ruleset of `main` requires none of the 29 checks; replaced by `all-checks` in 1.9.0.
-- `mutants-full` has never run (weekly); check its first run before the 1.9.0 tag.
+- `mutants-full`: its first run (2026-12-28) was cut off without a score; #1140, before the tag.
 - Open questions: multi-word `CAST` types (E0F-9.1 against E0F-11.1); Ontology #1207 for Layer 4.
 
 ## Requests to other modules
 
-- `ornis` (#850) and Accipiter (#863): a scheduled task checks both every 12 h; no news.
-- PRM rule IDs to post to the platform once 1.9.0 starts, as one block.
+- `ornis` (#850) and Accipiter (#863): a scheduled task checks both every 12 h.
+- Ceyx and Accipiter wait for PRM; the maintainer tells them it has no date.
 
 ## Maintainer decisions since the last hand-over
 
